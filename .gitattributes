@@ -25,6 +25,13 @@
 *.js text eol=lf
 Makefile text eol=lf
 LICENSE text eol=lf
+# Linux-Pakete: alles, was in .deb/.rpm/tar.gz geht, ist LF. rpm macht aus einem CR am Ende der MimeType-Zeile ein Provides mit Zeilenumbruch
+# und lehnt das Paket ab (Windows-Export mit core.autocrlf=true). `release.py check` und der Bau melden CR in diesen Dateien.
+*.desktop text eol=lf
+*.1 text eol=lf
+*.command text eol=lf
+installer/linux/** text eol=lf
+tools/docker/** text eol=lf
 # Binärdateien nie umwandeln
 *.png binary
 *.ico binary

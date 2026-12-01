@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
   import { adresseOeffnen, danksagungOeffnen, cfg, dateiZeigen, feedbackOeffnen, inf, infoLaden, updatePruefen, updateSpaeter, updateUeberspringen, einzeln, exportieren, geaendert, importJa, importWaehlen, kurz, ordnerWaehlen, resetJa, romsLaden, SEITEN, speichern, verwerfen, zieleLaden, type SeiteId } from "../lib/settings.svelte";
-  import { wizStarten } from "../lib/wiz.svelte";
+  import { wizFragen, wizStarten } from "../lib/wiz.svelte";
+  import { call } from "../lib/api";
   import ArgsEditor from "../lib/components/ArgsEditor.svelte";
   import Wortmarke from "../lib/components/Wortmarke.svelte";
   import Ziele from "./einst/Ziele.svelte";
@@ -19,6 +20,9 @@
   $effect(() => { if (cfg.draft && cfg.page === "ziele") void zieleLaden(); });
   $effect(() => { if (cfg.draft && cfg.page === "roms") void romsLaden(); });
   $effect(() => { if (cfg.draft && cfg.page === "info") void infoLaden(); });
+  // Beim Start nach der Einrichtung fragen (Willkommenskarte): Stand aus dem Kern
+  let fragenAn = $state(true);
+  $effect(() => { if (cfg.page === "allgemein") void call("wiz_stand").then((r) => { fragenAn = !r.disabled; }).catch(() => {}); });
   let impOpen = $state(false); let resetOpen = $state(false);
   $effect(() => { impOpen = cfg.imp !== null; }); $effect(() => { if (!impOpen && cfg.imp) cfg.imp = null; });
   $effect(() => { resetOpen = cfg.reset; }); $effect(() => { if (!resetOpen && cfg.reset) cfg.reset = false; });
@@ -53,7 +57,8 @@
         <p class="small dim">{t("einst-projektordner-hinweis")}</p></div>
       <div class="card"><h3>{t("wiz-einrichtung")}</h3><p class="small dim">{t("wiz-einrichtung-text")}</p>
         <div class="row"><button type="button" class="btn sm" data-es="wiz-schnell" onclick={() => void wizStarten("quick")}>{t("wiz-schnell")}</button><button type="button" class="btn sm" data-es="wiz-voll" onclick={() => void wizStarten("full")}>{t("wiz-voll")}</button></div>
-        <div class="row"><button type="button" class="btn sm" onclick={() => void wizStarten("roms")}>{t("wiz-teil-roms")}</button><button type="button" class="btn sm" onclick={() => void wizStarten("emulators")}>{t("wiz-teil-emulatoren")}</button><button type="button" class="btn sm" onclick={() => void wizStarten("hardware")}>{t("wiz-teil-hardware")}</button><button type="button" class="btn sm" onclick={() => void wizStarten("design")}>{t("wiz-teil-design")}</button></div></div>
+        <div class="row"><button type="button" class="btn sm" onclick={() => void wizStarten("roms")}>{t("wiz-teil-roms")}</button><button type="button" class="btn sm" onclick={() => void wizStarten("emulators")}>{t("wiz-teil-emulatoren")}</button><button type="button" class="btn sm" onclick={() => void wizStarten("hardware")}>{t("wiz-teil-hardware")}</button><button type="button" class="btn sm" onclick={() => void wizStarten("design")}>{t("wiz-teil-design")}</button></div>
+        <div data-es="einrichtung-fragen"><Switch checked={fragenAn} label={t("einst-einrichtung-fragen-an")} onchange={(on) => { fragenAn = on; void wizFragen(on ? "again" : "never"); }} /><p class="small dim">{t("einst-einrichtung-fragen-hinweis")}</p></div></div>
       <div class="card"><h3>{t("einst-fehlersuche")}</h3><Switch checked={!!d.debug_log} label={t("einst-debuglog")} onchange={(on) => void einzeln((c) => { c.debug_log = on; })} /><p class="small dim">{t("einst-debuglog-hinweis")}</p></div>
       <div class="card"><h3>{t("einst-datei")}</h3><p class="mono small" data-es="file">{cfg.file ? kurz(cfg.file) : "–"}</p><button type="button" class="btn sm" data-es="file-show" onclick={() => void dateiZeigen()}>{t("einst-datei-zeigen")}</button></div>
     {:else if cfg.page === "ziele"}<Ziele />

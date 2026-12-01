@@ -625,7 +625,7 @@ You do not have to export anything. When building, the assembler converts the me
 - The **old way** through `build/export/hero.asm` (and `hero.anim.asm`) still works but warns with **W208** and names the media file that you should include instead. A line with `hero.anim.asm` after the include is no longer needed: the media file supplies data and tables together. `vcc migrate includes` converts old projects (without `--apply` it only shows what would change).
 - In the export dialog (Cmd/Ctrl+Shift+E), **Insert as include** inserts the line into the open source (see [Export](help:export)).
 
-*[Bild folgt in E13: include-eingefuegt]*
+<!-- Bild offen: include-eingefuegt -->
 
 ## Running the program
 
@@ -890,7 +890,7 @@ warning[W203]: branch too far for BEQ: long form (5 bytes) used
 .target c64
 ```
 
-Writes the target system into the source text (`c64`, `c128`, `plus4`, `vic20`, `atari8`, `mega65`). The **assembler itself ignores the line**; the tools read it: if the target in the IDE is set to "automatic", the build uses this target (in the build log: "from .target"). In a project (`.vcprj`), the project file determines the target; on the command line, `--target`.
+Writes the target system into the source text (`c64`, `c128`, `plus4`, `vic20`, `atari8`, `mega65`). The **assembler itself ignores the line**; the tools read it: if the target in the IDE is set to "automatic", the build uses this target (in the build log: "from .target"). In a project (`.vcprj`), the project file determines the target; on the command line, `--target` applies, and **without that switch `vcc asm` takes the first `.target` line of the source**. If `--target` contradicts the line, `vcc asm` reports warning **W215** (unknown target: **W217**) and builds for the target of the command line.
 
 ### `.cpu`
 
@@ -898,7 +898,7 @@ Writes the target system into the source text (`c64`, `c128`, `plus4`, `vic20`, 
 .cpu 6510 { illegals = warn }
 ```
 
-Only the setting `illegals = deny | warn | allow` has an effect (handling of **undocumented commands** such as `lax` or `dcp`: not allowed, allowed with warning **W104**, allowed). The assembler does not read the CPU identifier before it (`6510`): the CPU follows from the target system. The default is what is set in the project or `--illegals`. Commands that are considered *unstable* (`xaa`) always warn with **W105**; a use that is not allowed reports **E201**.
+Only the setting `illegals = deny | warn | allow` has an effect (handling of **undocumented commands** such as `lax` or `dcp`: not allowed, allowed with warning **W104**, allowed). The CPU identifier before it (`6510`) does not choose the CPU: it follows from the target system (or `--cpu`); if it does not match, `vcc asm` warns with **W216** (`.cpu 6502` is valid for all NMOS descendants). The default is what is set in the project or `--illegals`. Commands that are considered *unstable* (`xaa`) always warn with **W105**; a use that is not allowed reports **E201**.
 
 ```asm fehler illegals=deny
  lax $d020

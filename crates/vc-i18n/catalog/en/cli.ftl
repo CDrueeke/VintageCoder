@@ -45,6 +45,10 @@ cli-disk-boot-add-conflict = --boot and --add cannot be combined (the boot disk 
 
 cli-disk-written = { $out }: { $bytes } bytes, { $free } blocks free
 
+cli-disk-type-unknown = Unknown file type "{ $t }" for --add (allowed: PRG, SEQ, USR)
+
+cli-disk-type-rel = File type REL is not created (it needs side sectors); allowed: PRG, SEQ, USR
+
 cli-file-error-out = { $out }: { $e }
 
 cli-disk-blocks-free = { $blocks } blocks free

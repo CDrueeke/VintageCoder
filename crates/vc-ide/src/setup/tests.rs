@@ -40,6 +40,29 @@ fn erststart_erkennung() {
 }
 
 #[test]
+fn karte_beim_start_bis_abschluss_oder_abschalten() {
+    let d = tmp(); let p = Paths::in_dir(&d);
+    // ohne Datei: fragen
+    let st = WizardState::load(&p.wizard); assert!(st.asks_at_start() && st.card_due());
+    // Datei aus einer älteren Version (ohne `completed`): gilt als abgeschlossen, kein Aufdrängen
+    std::fs::write(&p.wizard, "{\"version\":1,\"first_run_done\":true,\"mode\":\"quick\"}").unwrap();
+    let alt = WizardState::load(&p.wizard); assert!(alt.completed && !alt.asks_at_start() && !alt.card_due());
+    // angefangen, aber nicht übernommen (z. B. nur „Später“): fragt weiter
+    let mut w = WizardState::default(); w.mark_later(Topic::Hardware); w.save(&p.wizard).unwrap();
+    let w = WizardState::load(&p.wizard); assert!(!w.completed && w.asks_at_start() && w.card_due());
+    // Abschluss (Übernehmen) setzt `completed`: nur noch „unvollständig“ zeigt die Karte
+    let mut w = w; w.completed = true; w.save(&p.wizard).unwrap();
+    let w = WizardState::load(&p.wizard); assert!(w.completed && !w.asks_at_start() && w.card_due(), "offene Themen zeigen die Karte weiter");
+    // ausdrücklich abgeschaltet: nie
+    let mut w = w; w.disabled = true; w.save(&p.wizard).unwrap();
+    let w = WizardState::load(&p.wizard); assert!(w.disabled && !w.card_due());
+    // Bestandsdatei bleibt nach dem Speichern abgeschlossen (das Feld wird geschrieben)
+    std::fs::write(&p.wizard, "{\"version\":1,\"first_run_done\":true}").unwrap();
+    let mut alt = WizardState::load(&p.wizard); alt.no_news_hint = true; alt.save(&p.wizard).unwrap();
+    assert!(WizardState::load(&p.wizard).completed);
+}
+
+#[test]
 fn wizard_json_ohne_zugangsdaten_und_mit_englischen_schluesseln() {
     let d = tmp(); let p = Paths::in_dir(&d);
     let mut w = WizardState { first_run_done: true, mode: "quick".into(), ..Default::default() };

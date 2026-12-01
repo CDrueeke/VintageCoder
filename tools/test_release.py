@@ -346,6 +346,18 @@ class StageTests(unittest.TestCase):
         self.assertLessEqual(spiegel, projekte, "Spiegel ohne ausgeliefertes Projekt")
         self.assertIn("examples/en/c64/border/border.asm", files)
 
+    def test_beispielbilder_kommen_als_projektbild_ins_paket(self):
+        """release/beispielbilder/<system>-<name>.png wird zu examples/<system>/<name>/projektbild.png im Staging (nie im Quelltext unter examples/)."""
+        rc, out, text = self.stage("voll", "macos")
+        self.assertEqual(rc, 0, text)
+        files = self.files(out)
+        bilder = {f for f in files if f.endswith("/projektbild.png") and f.startswith("examples/")}
+        self.assertIn("examples/c64/jumprun/projektbild.png", bilder)
+        for b in bilder:   # jedes Bild hat seine Quelle im Repository
+            sys_, name = b.split("/")[1:3]
+            self.assertTrue(os.path.isfile(os.path.join(release.ROOT, "release", "beispielbilder", "%s-%s.png" % (sys_, name))), b)
+        self.assertFalse([f for f in os.listdir(os.path.join(release.ROOT, "examples", "c64", "jumprun")) if f == "projektbild.png"], "im Quelltext liegen keine Beispielbilder")
+
     def test_standard_oberflaeche_ist_tauri(self):
         """Ohne --oberflaeche gilt tauri: ein Programm ohne eingebettetes Frontend wird abgelehnt, egui nur mit --oberflaeche egui."""
         bindir = os.path.join(self.tmp, "bin-std"); os.makedirs(bindir, exist_ok=True)

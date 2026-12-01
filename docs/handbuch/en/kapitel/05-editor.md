@@ -7,7 +7,7 @@ zeit: 25 minutes
 siehe_auch: [assembler, basic, projekte, debugger]
 referenz: [editor, shortcuts, asm-text]
 i18n_status: maschinell
-i18n_quelle: 4ca3b277f0ee
+i18n_quelle: e744712fe4f8
 ---
 
 # The code editor
@@ -86,7 +86,7 @@ Long source codes become hard to read. With **folding** you hide sections.
 2. Click the arrow next to the start of the block to fold the section. Its lines are then hidden, and a placeholder is in its place. A click on the arrow or the placeholder unfolds it again.
 3. **Fold all** and **Unfold all** (menu **Edit > Folding**, command palette and right click in the editor) fold or unfold all sections at once; they have no shortcut.
 
-*[Bild folgt in E13: editor-falten]*
+<!-- Bild offen: editor-falten -->
 
 ## Step by step: Find and replace
 
@@ -173,7 +173,7 @@ Sometimes you want to see two files side by side, for example a source code and 
 3. Send a tab to the other half: menu **View > Tabs and splitting > Send tab to the other half**, or drag the tab over.
 4. The same command **Split editor / remove split** removes the split again. You can split the editor only once.
 
-*[Bild folgt in E13: editor-zweiter-bereich]*
+<!-- Bild offen: editor-zweiter-bereich -->
 
 If the window is narrow, the two halves are one below the other instead of side by side.
 

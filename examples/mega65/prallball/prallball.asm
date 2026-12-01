@@ -1356,7 +1356,7 @@ wait_frames:
         bne .wf
         rts
 
-; HINWEIS ZU .screen: Der Assembler wandelt KLEINBUCHSTABEN in die Bildschirmcodes 1..26 (= Grossbuchstaben im Zeichensatz, den wir
+; HINWEIS ZU .screencode: Der Assembler wandelt KLEINBUCHSTABEN in die Bildschirmcodes 1..26 (= Grossbuchstaben im Zeichensatz, den wir
 ; aus dem ROM kopieren); Grossbuchstaben ergaeben 65..90 (Grafikzeichen bzw. unsere eigenen Zeichen).  Deshalb stehen alle
 ; Anzeigetexte hier in Kleinbuchstaben und erscheinen auf dem Bildschirm in GROSSBUCHSTABEN.
 ; ---------------------------------------------------------------------------------------------------------------------
@@ -7952,7 +7952,7 @@ tk_seqs: .byte 0, 1, 0, 0                                 ; Folge Titel (Texte 0
          .byte 2, 0, 1, 0                                 ; Folge Demo (Texte 2, 0, 1)
 tk_seq:  .byte 0, 2                                       ; erster Text je Folge
 tk_seqlen: .byte 2, 3                                     ; Laenge je Folge
-; Texte, je 32 Zeichen, mittig aufgefuellt (Kleinbuchstaben = Bildschirmcodes 1..26, siehe Hinweis zu .screen)
+; Texte, je 32 Zeichen, mittig aufgefuellt (Kleinbuchstaben = Bildschirmcodes 1..26, siehe Hinweis zu .screencode)
 tk_msgs:
         .screencode "  pralle action fuer den mega65 "
         .screencode " ein demospiel von vintagecoder "

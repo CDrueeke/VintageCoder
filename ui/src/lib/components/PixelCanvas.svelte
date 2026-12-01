@@ -8,7 +8,7 @@
   // Zeichenfläche (E3.1): Canvas mit lokalem Vorschaustrich. Beim Ziehen zeichnet die Fläche sofort selbst; beim Loslassen geht der ganze Strich als EIN Vorgang
   // an den Kern (ein Rückgängig-Schritt, Lücken werden dort mit Linien geschlossen). Textalternative: Pfeiltasten bewegen die Zellmarke, Eingabetaste setzt, die Zelle
   // wird angesagt (aria-live). Leertaste + Ziehen verschiebt die Fläche, Cmd/Strg + Mausrad zoomt.
-  let { view, fit = $bindable(8) }: { view: PixelView; fit?: number } = $props();
+  let { view, fit = $bindable(8), fest = false }: { view: PixelView; fit?: number; fest?: boolean } = $props();   // fest: fester dunkler Hintergrund in allen Farbschemata (Sprite-Editor)
   let box: HTMLDivElement | undefined = $state();
   let cv: HTMLCanvasElement | undefined = $state();
   let W = $state(600), H = $state(400);
@@ -185,7 +185,7 @@
   const status = $derived(sp.cursor ? t("sprite-zelle", { x: sp.cursor[0], y: sp.cursor[1] }) : "");
 </script>
 
-<div bind:this={box} class="area">
+<div bind:this={box} class="area" class:festdunkel={fest}>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
   <div class="wrap" role="application" tabindex="0" aria-label={t("sprite-flaeche-label")} aria-describedby="sp-hilfe" onkeydown={key} onkeyup={keyup} oncopy={(e) => { e.preventDefault(); void copySel(false); }} oncut={(e) => { e.preventDefault(); void copySel(true); }} onpaste={(e) => { e.preventDefault(); void pasteAt(); }}>
     <canvas bind:this={cv} data-ox={ox} data-oy={oy} data-cw={cw} data-ch={ch} data-z={z} style={`width:${W}px;height:${H}px;cursor:${schieben ? "grabbing" : space ? "grab" : "crosshair"}`}

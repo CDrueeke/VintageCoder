@@ -2,7 +2,7 @@
 <script lang="ts">
   import { ui } from "../state.svelte";
   // Kleine Vorschau eines Bildes (Bilderliste, Vorschau im Spiel): Pixel, Breite und Farbe je Wert kommen aus dem Kern; durchsichtig bleibt durchsichtig
-  let { pixels, w, h, aspect = 1, colors, scale = 0 , boxW = 72, boxH = 56 }: { pixels: number[]; w: number; h: number; aspect?: number; colors: (string | null)[]; scale?: number; boxW?: number; boxH?: number } = $props();
+  let { pixels, w, h, aspect = 1, colors, scale = 0 , boxW = 72, boxH = 56, fest = false }: { pixels: number[]; w: number; h: number; aspect?: number; colors: (string | null)[]; scale?: number; boxW?: number; boxH?: number; fest?: boolean } = $props();
   let cv: HTMLCanvasElement | undefined = $state();
   $effect(() => {
     void [pixels, w, h, aspect, colors, scale, boxW, boxH, ui.theme, cv]; if (!cv) return;
@@ -13,4 +13,4 @@
   });
 </script>
 
-<canvas bind:this={cv} aria-hidden="true" style={`width:${boxW}px;height:${boxH}px`}></canvas>
+<canvas bind:this={cv} class:festdunkel={fest} aria-hidden="true" style={`width:${boxW}px;height:${boxH}px`}></canvas>

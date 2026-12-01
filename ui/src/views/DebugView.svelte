@@ -54,7 +54,7 @@
       <ul class="liste" data-dbg="punkte">
         {#each s.points ?? [] as p (p.id)}
           <li class="pt"><span class="art">{kindText(p.kind)}</span><span class="mono">${hex(p.start, 4)}{p.end !== p.start ? `–$${hex(p.end, 4)}` : ""}</span>{#if p.cond}<span class="dim small" title={t("dbgui-bedingung")}>if {p.cond}</span>{/if}{#if p.ignore}<span class="dim small">×{p.ignore}</span>{/if}{#if p.hits}<span class="dim small" title={t("dbgui-treffer")}>{p.hits}×</span>{/if}
-            <button type="button" class="ibtn" aria-label={t("dbgui-punkt-loeschen")} data-dbg="punkt-weg" onclick={() => void punktWeg(p.id)}><Icon name="x" size={14} /></button></li>
+            <Tooltip text={t("dbgui-punkt-loeschen")}><button type="button" class="ibtn" aria-label={t("dbgui-punkt-loeschen")} data-dbg="punkt-weg" onclick={() => void punktWeg(p.id)}><Icon name="x" size={14} /></button></Tooltip></li>
         {/each}
         {#each editorBps as b (b.f + ":" + b.l)}<li class="pt dim small" data-dbg="editor-bp"><span class="art">{t("dbgui-editor")}</span><span>{b.f}:{b.l}</span></li>{/each}
         {#if !(s.points?.length) && !editorBps.length}<li class="dim small">{t("dbgui-keine-punkte")}</li>{/if}
@@ -74,7 +74,7 @@
       <ul class="liste" data-dbg="beobachten">
         {#each s.watch ?? [] as w, i (w.expr + i)}
           <li class="pt"><span class="nm">{w.expr}</span>{#if w.error}<span class="warn small" data-dbg="beob-fehler">{w.error}</span>{:else if w.value !== undefined}<b class="mono" data-dbg="beob-wert">{zahl(w.value)}</b>{:else}<span class="dim small">…</span>{/if}
-            <button type="button" class="ibtn" aria-label={t("dbgui-beob-weg")} data-dbg="beob-weg" onclick={() => void beobachtenSetzen(dbg.watches.filter((_, k) => k !== i))}><Icon name="x" size={14} /></button></li>
+            <Tooltip text={t("dbgui-beob-weg")}><button type="button" class="ibtn" aria-label={t("dbgui-beob-weg")} data-dbg="beob-weg" onclick={() => void beobachtenSetzen(dbg.watches.filter((_, k) => k !== i))}><Icon name="x" size={14} /></button></Tooltip></li>
         {/each}
         {#if !dbg.watches.length}<li class="dim small">{t("dbgui-keine-beobachtungen")}</li>{/if}
       </ul>

@@ -36,4 +36,4 @@ With the check mark for each file (column **Mark**), you mark it; **All**, **Non
 A project can have its image written when building: section `disk` of the project file (format, name, output file, programs), selectable as "Disk" in the dialog "New project".
 
 ## Command line
-`vcc disk <format> -o output --add file[:NAME]` creates an image (`d64`, `d71`, `d81`, `atr [--boot prog.xex]`). `vcc disk list x.d64` shows the directory and checks the BAM, `vcc disk extract x.d64 NAME -o file` gets a file back. The images are cross-checked with `c1541`.
+`vcc disk <format> -o output --add file[:NAME[:TYPE]]` creates an image (`d64`, `d71`, `d81`, `atr [--boot prog.xex]`). With `d64`, `d71` and `d81`, `:TYPE` sets the file type: `PRG` (default), `SEQ` or `USR` (for example `--add data.txt:CONFIG:SEQ`); `REL` is not created. The directory listing shows the type; the project file and the disk editor still create PRG. `vcc disk list x.d64` shows the directory and checks the BAM, `vcc disk extract x.d64 NAME -o file` gets a file back. The images are cross-checked with `c1541`.

@@ -138,7 +138,7 @@ def main():
         assert 'Loading' in o, o
         # ---- statische Pruefungen
         check('Teil 1 des Programms endet vor dem Zeichensatz ($1C00)', SYM['cap_color'] + 6 <= 0x1c00, hex(SYM['cap_color'] + 6))
-        check('Teil 2 beginnt bei $2000', SYM['blit'] == 0x2000, hex(SYM['blit']))
+        check('Teil 2 beginnt bei $2000 (mit auto_input)', SYM['auto_input'] == 0x2000, hex(SYM['auto_input']))
         end = max(v for k, v in SYM.items() if k in ('song_patterns', 'level_kind'))
         check('Programmende liegt unter $3F00 (Falle des Testlaeufers, Ende des 8-KB-Ausbaus $3FFF)', end + 400 < 0x3f00, hex(end))
         # ---- add_score

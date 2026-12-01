@@ -111,7 +111,7 @@ Auf dem C64 ergibt Zeile 10 beim Start `?SYNTAX ERROR IN 10`. Dazu kommt eine **
 
 Die Meldungen erscheinen im Reiter **Probleme** in der Ablage unter dem Editor und als Markierung an der Zeile. Du schaltest die Prüfung oder einzelne Warnungen im Bereich **Projekt**, Seite **Quellen**, auf der Karte „BASIC“ ab („Syntaxprüfung beim Bauen“, „Abgeschaltete Meldungen“, zum Beispiel `B152, B154`). Auf der Kommandozeile prüft `vcc basic datei.bas --check`, ohne etwas zu schreiben; `--no-check` und `--disable B152,B154` schalten ab. Fehler lassen sich nicht abschalten.
 
-*[Bild folgt in E13: basic-karte-pruefung]*
+<!-- Bild offen: basic-karte-pruefung -->
 
 Prüfe außerdem, ob die **Quellgruppe den richtigen Dialekt** hat (Seite [Dialekte](help:basic-dialects)), und probiere das Programm im Emulator aus. Nur dort, wo der Übersetzer eindeutig etwas nicht abbilden kann, meldet er einen Fehler: ein Zeichen ohne Entsprechung im Zeichensatz des Systems, eine unbekannte Marke, eine zu lange Zeile.
 

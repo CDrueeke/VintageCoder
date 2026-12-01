@@ -7,7 +7,7 @@ zeit: 10 minutes
 siehe_auch: [installation, erstes-projekt, oberflaeche]
 referenz: [start, settings, roms, linux]
 i18n_status: maschinell
-i18n_quelle: 38fdcb623a14
+i18n_quelle: 8639816a03cc
 ---
 
 # Welcome to VintageCoder
@@ -54,7 +54,7 @@ How you install VintageCoder, set it up with the **setup assistant**, check the 
 - VintageCoder runs your program in an **emulator** that you install yourself (to get started, VICE for the C64 is enough).
 - VintageCoder does not include **ROM files** (operating system, BASIC, character set of the old computers). For your first program with VICE you do not need any.
 
-The **start page** appears in the section **Code** as long as no project is open. It has the cards **New project**, **Open project** and **Open example**, the link **Choose project file (.vcprj) …**, the list **Recently opened projects**, the **Example projects** and, at the bottom, the box **Toolchain and hardware** with the **detected emulators** (ready or not found) and the **quick reference** of the most important keyboard shortcuts. At the first start, the card **Welcome to VintageCoder** with the button **Start setup** is in the place of the box; the **setup assistant** also opens by itself at the very first start.
+The **start page** appears in the section **Code** as long as no project is open. It has the cards **New project**, **Open project** and **Open example**, the link **Choose project file (.vcprj) …**, the list **Recently opened projects**, the **Example projects** and, at the bottom, the box **Toolchain and hardware** with the **detected emulators** (ready or not found) and the **quick reference** of the most important keyboard shortcuts. As long as the setup has not been completed, the window **Welcome to VintageCoder** with **Start setup**, **Later** and **Do not ask again** appears at start-up; the **setup assistant** never opens uninvited.
 
 ![The start page with no project open: the title VintageCoder, the cards Neues Projekt, Projekt oeffnen, and Beispiel oeffnen, the link Projektdatei (.vcprj) waehlen, the section Zuletzt geoeffnete Projekte (still empty), and the sample projects with filters per system and cards with Oeffnen and Kopieren.](bild:willkommen-seite "The start page appears as long as no project is open.")
 

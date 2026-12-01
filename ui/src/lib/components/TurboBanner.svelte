@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import Tooltip from "./Tooltip.svelte";
   import { t } from "../i18n.svelte";
   import { openProvide, tb } from "../turbo.svelte";
   import Icon from "./Icon.svelte";
@@ -10,7 +11,7 @@
   <div class="tbn" role="region" aria-label={t("turboui-banner-label")} data-testid="turbo-banner">
     <Icon name="disk" size={16} /><span class="txt">{t("turboui-banner-text")}</span>
     <button type="button" class="btn pri" onclick={() => openProvide(tb.state?.disk ? "replace" : "provide")} data-testid="turbo-banner-bereitstellen">{t("turboui-banner-bereitstellen")}</button>
-    <button type="button" class="ibtn" aria-label={t("turboui-banner-schliessen")} onclick={() => (tb.banner = false)}><Icon name="close" size={14} /></button>
+    <Tooltip text={t("turboui-banner-schliessen")}><button type="button" class="ibtn" aria-label={t("turboui-banner-schliessen")} onclick={() => (tb.banner = false)}><Icon name="close" size={14} /></button></Tooltip>
   </div>
 {/if}
 

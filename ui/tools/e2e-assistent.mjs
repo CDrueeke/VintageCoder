@@ -37,8 +37,13 @@ await page.locator("[data-wz=weiter]").click(); await warte(500); ok(await page.
 const hat = async () => (await wz()).settings.targets.map((t) => t.system);
 ok((await hat()).includes("c64"), "C64 ist vorgewählt: " + (await hat()).join(", "));
 await page.getByRole("switch", { name: /Commodore 128/ }).click(); await warte(600); ok((await hat()).includes("c128"), "C128 hinzugeschaltet"); await snap("wiz-3-systeme");
+// Veraltete Kopie der Einstellungsseiten (cfg.draft ohne Systeme): der Plan des Assistenten ist maßgeblich, Schritt 4 und Zusammenfassung zeigen dieselben Systeme
+const planVorher = (await hat()).join(",");
+await page.evaluate(() => { window.__vc.cfg.draft = { ...window.__vc.cfg.draft, targets: [] }; });
 // 4) Toolchain (Emulatoren), Projekte
-await page.locator("[data-wz=weiter]").click(); await warte(900); ok(await page.locator("[data-wz=thema-toolchain]").isVisible() && (await page.locator("[data-zl=emu]").count()) >= 1, "Schritt Toolchain zeigt die Emulatoren der gewählten Systeme (" + (await page.locator("[data-zl=emu]").count()) + ")"); await snap("wiz-4-toolchain");
+await page.locator("[data-wz=weiter]").click(); await warte(900);
+ok(((await page.locator("[data-es=ziele] li.sys").count()) === planVorher.split(",").length) && !(await page.getByText("Kein Zielsystem gewählt").count()), "Schritt 4 zeigt die im Assistenten gewählten Systeme (" + planVorher + "), obwohl die Kopie der Einstellungsseiten leer war");
+ok((await hat()).join(",") === planVorher, "Der Plan hat beim Weiterschalten nicht gelitten (kein Überschreiben mit der leeren Kopie)"); ok(await page.locator("[data-wz=thema-toolchain]").isVisible() && (await page.locator("[data-zl=emu]").count()) >= 1, "Schritt Toolchain zeigt die Emulatoren der gewählten Systeme (" + (await page.locator("[data-zl=emu]").count()) + ")"); await snap("wiz-4-toolchain");
 await page.locator("[data-wz=weiter]").click(); await warte(500); ok(await page.locator("[data-wz=thema-projects]").isVisible(), "Schritt Projekte");
 await page.locator("[data-wz=projekte]").fill(proj); await page.locator("[data-wz=projekte]").blur(); await warte(600);
 const bsp = await page.locator("[data-wz=beispiele] li").count(); ok(bsp === 0 || bsp >= 1, "Beispiele: " + bsp + " zur Wahl");

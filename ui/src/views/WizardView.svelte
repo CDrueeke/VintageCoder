@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import Tooltip from "../lib/components/Tooltip.svelte";
   import Ziele from "./einst/Ziele.svelte";
   import Roms from "./einst/Roms.svelte";
   import Segment from "../lib/components/Segment.svelte";
@@ -7,7 +8,7 @@
   import { cfg, ordnerWaehlen, romsLaden, zieleLaden, zl } from "../lib/settings.svelte";
   import { ed, fontStep, setPrettyLine, toggleWrap } from "../lib/editor.svelte";
   import { setLanguage, setTheme, setZoom, ui, type Theme } from "../lib/state.svelte";
-  import { schalten, thema, wizBeenden, wizRueckgaengig, wizSchritt, wizSetzen, wizSpaeter, wizSpeichern, wizSystem, wizUebernehmen, wizWeg, wz } from "../lib/wiz.svelte";
+  import { schalten, thema, wizBeenden, wizRueckgaengig, wizSchritt, wizSetzen, wizSpaeter, wizSpeichern, wizSystem, wizUebernehmen, wizWeg, wizFragen, wz } from "../lib/wiz.svelte";
   import { t } from "../lib/i18n.svelte";
   import type { LangChoice } from "../lib/api";
   // Einrichtungsassistent (E12.3): ein Assistent, zwei Wege (Schnelleinrichtung, alles selbst) und Teil-Assistenten. Er arbeitet auf einem Entwurf; geschrieben wird erst bei „Übernehmen“ (mit Sicherung, danach Rückgängig).
@@ -53,10 +54,11 @@
         <div class="row"><button type="button" class="btn" class:pri={d.mode === "quick"} data-wz="weg-schnell" onclick={() => void wizWeg("quick")}>{t("wiz-schnell")}</button><button type="button" class="btn" class:pri={d.mode === "full"} data-wz="weg-voll" onclick={() => void wizWeg("full")}>{t("wiz-voll")}</button></div>
         <p class="small dim">{t("wiz-keine-installation")}</p></div>
       {#if d.later.length}<p class="small warn">{t("wiz-unvollstaendig")}</p>{/if}
+      <div class="card"><Switch checked={!d.disabled} label={t("wiz-beim-start-fragen")} onchange={(on) => void wizFragen(on ? "again" : "never")} /><p class="small dim">{t("wiz-beim-start-fragen-hinweis")}</p></div>
     {:else if th === "design"}
       <div class="card"><h3>{t("einst-schema")}</h3><Segment small label={t("einst-schema")} items={schemata} value={d.view.scheme} onselect={(id) => void schema(id)} /></div>
-      <div class="card"><h3>{t("einst-zoom")}</h3><div class="row"><button type="button" class="ibtn" aria-label={t("einst-zoom-kleiner")} data-wz="zoom-minus" onclick={() => void zoom(-0.1)}>−</button><span class="mono" data-wz="zoom">{Math.round(ui.zoom * 100)} %</span><button type="button" class="ibtn" aria-label={t("einst-zoom-groesser")} data-wz="zoom-plus" onclick={() => void zoom(0.1)}>+</button></div></div>
-      <div class="card"><h3>{t("einst-schrift")}</h3><div class="row"><button type="button" class="ibtn" aria-label={t("einst-schrift-kleiner")} onclick={() => void schrift(-1)}>−</button><span class="mono">{ed.fontSize} pt</span><button type="button" class="ibtn" aria-label={t("einst-schrift-groesser")} onclick={() => void schrift(1)}>+</button></div></div>
+      <div class="card"><h3>{t("einst-zoom")}</h3><div class="row"><Tooltip text={t("einst-zoom-kleiner")}><button type="button" class="ibtn" aria-label={t("einst-zoom-kleiner")} data-wz="zoom-minus" onclick={() => void zoom(-0.1)}>−</button></Tooltip><span class="mono" data-wz="zoom">{Math.round(ui.zoom * 100)} %</span><Tooltip text={t("einst-zoom-groesser")}><button type="button" class="ibtn" aria-label={t("einst-zoom-groesser")} data-wz="zoom-plus" onclick={() => void zoom(0.1)}>+</button></Tooltip></div></div>
+      <div class="card"><h3>{t("einst-schrift")}</h3><div class="row"><Tooltip text={t("einst-schrift-kleiner")}><button type="button" class="ibtn" aria-label={t("einst-schrift-kleiner")} onclick={() => void schrift(-1)}>−</button></Tooltip><span class="mono">{ed.fontSize} pt</span><Tooltip text={t("einst-schrift-groesser")}><button type="button" class="ibtn" aria-label={t("einst-schrift-groesser")} onclick={() => void schrift(1)}>+</button></Tooltip></div></div>
     {:else if th === "systems"}
       <div class="card"><p>{t("wiz-systeme-text")}</p><ul class="liste" data-wz="systeme">{#each zl.info as s (s.id)}<li><Switch checked={hatSystem(s.id)} label={`${s.name} · ${s.group}`} onchange={(on) => void wizSystem(s.id, on)} /></li>{/each}</ul></div>
     {:else if th === "toolchain"}
@@ -65,7 +67,7 @@
       <p class="small dim">{th === "emulators" ? t("wiz-emulatoren-text") : th === "hardware" ? t("wiz-hardware-text") : t("ziele-start-hinweis")}</p><Ziele />
     {:else if th === "roms"}<Roms />
     {:else if th === "editor"}
-      <div class="card"><h3>{t("einst-schrift")}</h3><div class="row"><button type="button" class="ibtn" aria-label={t("einst-schrift-kleiner")} onclick={() => void schrift(-1)}>−</button><span class="mono">{ed.fontSize} pt</span><button type="button" class="ibtn" aria-label={t("einst-schrift-groesser")} onclick={() => void schrift(1)}>+</button></div></div>
+      <div class="card"><h3>{t("einst-schrift")}</h3><div class="row"><Tooltip text={t("einst-schrift-kleiner")}><button type="button" class="ibtn" aria-label={t("einst-schrift-kleiner")} onclick={() => void schrift(-1)}>−</button></Tooltip><span class="mono">{ed.fontSize} pt</span><Tooltip text={t("einst-schrift-groesser")}><button type="button" class="ibtn" aria-label={t("einst-schrift-groesser")} onclick={() => void schrift(1)}>+</button></Tooltip></div></div>
       <div class="card"><Switch checked={ed.wrap} label={t("einst-umbruch")} onchange={() => toggleWrap()} /><Switch checked={ed.prettyLine} label={t("einst-pretty")} onchange={(on) => setPrettyLine(on)} /></div>
     {:else if th === "projects"}
       <div class="card"><h3>{t("einst-projektordner")}</h3><div class="row"><input class="inp" data-wz="projekte" aria-label={t("einst-projektordner")} value={cfg.draft?.projects_dir || d.projects} onchange={ordner} /><button type="button" class="btn sm" onclick={() => void ordnerWahl()}>{t("einst-waehlen")}</button></div><p class="small dim">{t("einst-projektordner-hinweis")}</p></div>

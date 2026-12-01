@@ -16,7 +16,7 @@ VintageCoder sends no data: there is **no telemetry**, the disk is not transmitt
 
 You can do this in three places: in the area **Project** on the page **Disk** through the card "Turbo BASIC XL" (button **Provide ...**, with an existing copy **Replace ...**), through the banner "This project needs a Turbo BASIC XL disk" that appears above the editor when you run without a disk (button **Provide ...**), and through the command palette ("Provide Turbo BASIC XL disk ..."). The card appears only for projects with the BASIC dialect "Turbo BASIC XL" for the Atari. On the command line: `vcc turbo provide`; there are also `vcc turbo check` (check), `vcc turbo reduce` (reduce) and `vcc turbo run` (build and run).
 
-*[Bild folgt in E13: turbo-karte-diskette]*
+<!-- Bild offen: turbo-karte-diskette -->
 
 The assistant "Provide Turbo BASIC XL disk" has three steps (choose file, check, copy). It checks the file (ATR, DOS 2, `AUTORUN.SYS` with the signature "TURBO-BASIC XL", version, free sectors) and shows the findings. If the file does not look like Turbo BASIC XL, it asks "Use it anyway?". Then you use it at your own risk. Images of 90 KB (720 sectors of 128 bytes) are supported; other sizes are reported as "not supported yet".
 

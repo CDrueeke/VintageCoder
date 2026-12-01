@@ -115,13 +115,13 @@ Rechts unter **Vorlage** wählst du in der Liste **Vorlage zum Laden** eine ande
 
 Darunter sagt die Karte **Herkunft** in Worten, woher die Zeichen stammen, mit einem Etikett: **EIGEN**, **EIGEN, GEÄNDERT**, **AUS DEINEM ROM** oder **ROM FEHLT**. Ein Satz, den du selbst gestaltet hast, trägt den Hinweis „Selbst gestaltet, keine Vorlage geladen“. Ist eine Vorlage geladen, zeigt der Editor außerdem, wie viele Zeichen von ihr abweichen („Gegenüber der Vorlage geändert“ oder „Wie die Vorlage“ für das gewählte Zeichen). Geänderte Zeichen haben in der Übersicht einen kleinen Punkt. Der Knopf **Zeichen auf Vorlage zurücksetzen** holt das Original des gewählten Zeichens zurück.
 
-*[Bild folgt in E13: zeichensatz-standard]*
+<!-- Bild offen: zeichensatz-standard -->
 
 ### Multicolor malen
 
 Bei einem Multicolor-Profil bekommt jeder Punkt einen von vier **Pixelwerten**. Die Karte **Farben** listet jeden Wert mit seiner Farbe; welches Register welche Farbe bestimmt, steht beim jeweiligen Wert (beim C64 Hintergrund `$D021`, dazu `$D022` und `$D023`; die vierte Farbe kommt aus dem **Farb-RAM `$D800`**). Den Wert wählst du per Klick oder Taste 1 bis 4. Darunter wählst du für den gewählten Wert die Farbe aus dem Farbraster des Systems. Drei der Farben (Hintergrund und zwei weitere) gelten für den ganzen Bildschirm, die vierte kommt aus dem Farbspeicher der jeweiligen Bildschirmzelle. Bei Systemen mit PAL- und NTSC-Farben (Atari) stellst du die **Palettenansicht** zwischen **Projekt**, **PAL** und **NTSC** um.
 
-*[Bild folgt in E13: zeichensatz-multicolor]*
+<!-- Bild offen: zeichensatz-multicolor -->
 
 ### MEGA65: Vollfarbzeichen
 

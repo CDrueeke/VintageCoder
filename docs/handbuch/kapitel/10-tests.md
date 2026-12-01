@@ -122,7 +122,7 @@ Typisch sieht eine Fehlermeldung so aus: *Erwartung „peekw($0200) == 90000“ 
 
 Schlägt ein Test fehl und du siehst nicht, warum, wähle ihn aus und klicke auf **Diesen Test debuggen**. VintageCoder startet eine Debug-Sitzung mit der „Falle“ des Tests und öffnet den Bereich **Debug**. Dort steht neben dem Status der Hinweis **Test-Sitzung**. Das Programm hält gleich am Anfang des Aufrufs an, mit den Startwerten aus dem `setup`. Von dort gehst du Schritt für Schritt weiter und siehst Register, Flags und Speicher (siehe [Der Debugger](kapitel:debugger)). Dieser Knopf baut nicht neu: Baue vorher mit **F7**, damit das Programm zum Test passt. Nicht für jedes Zielsystem gibt es das Debuggen im Trap-Modus; dann meldet VintageCoder das.
 
-*[Bild folgt in E13: debug-test-sitzung]*
+<!-- Bild offen: debug-test-sitzung -->
 
 ## Zyklen zählen
 

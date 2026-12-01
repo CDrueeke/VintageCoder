@@ -183,7 +183,11 @@ pub fn build_with(c: &Ctx, rel: &str, target: Option<&str>, dialect: Option<&str
                     for s in &out.segments { log.line(vc_i18n::t!("build-segment-p1-p2-p3-bytes-p4", p1 = format!("{:04X}", s.start), p2 = format!("{:04X}", s.start as usize + s.bytes.len().max(1) - 1), p3 = s.bytes.len(), p4 = if s.bank != 0 { format!("  {}", vc_i18n::t!("build-bank-p1", p1 = &s.bank)) } else { String::new() })); }
                     if let Some(r) = out.run { log.line(vc_i18n::t!("build-startadresse-r", r = format!("{:04X}", r))); }
                     for b in &out.cycles { log.line(vc_i18n::t!("build-zyklen-p1-p2-p3-p4", p1 = &b.name, p2 = &b.min, p3 = &b.max, p4 = b.budget.map(|x| format!(" {}", vc_i18n::t!("build-budget-x", x = &x))).unwrap_or_default())); }
-                    for w in &out.warnings { log.line(diag_line(c.root, w)); }
+                    // PRG und BIN füllen Lücken zwischen Segmenten mit Nullbytes: bei großen Lücken Warnung W218 (Format wie unten bestimmt)
+                    let fmt_vorab = if out.cart.is_some() { if tgt.default_format == "xex" { "car" } else if tid == "vic20" { "vic20cart" } else { "crt" } } else { tgt.default_format.as_str() };
+                    let luecken: Vec<Diagnostic> = if matches!(fmt_vorab, "prg" | "bin") { vc_asm::gap_warnings(&out, &abs) } else { vec![] };
+                    let warns: Vec<Diagnostic> = out.warnings.iter().cloned().chain(luecken).collect();
+                    for w in &warns { log.line(diag_line(c.root, w)); }
                     // Lizenzen der eingebundenen Quelltexte: Hinweis bei Copyleft (kein Fehler), Sperre aus der Projektdatei oder von `--deny-license`
                     let licenses = vc_asm::license::scan(&out.sources);
                     let unlicensed = out.sources.len() - licenses.len();
@@ -196,7 +200,7 @@ pub fn build_with(c: &Ctx, rel: &str, target: Option<&str>, dialect: Option<&str
                     }
                     let license_notes = crate::license::copyleft_notes(&licenses, &policy, &show);
                     for n in &license_notes { log.line(vc_i18n::t!("build-hinweis-l001-n", n = &n)); }
-                    log.done(if out.warnings.is_empty() { Status::Ok } else { Status::Warn });
+                    log.done(if warns.is_empty() { Status::Ok } else { Status::Warn });
                     // `.cartridge` im Quelltext → Modulformat (crt für C64, car für Atari)
                     log.stage(&vc_i18n::t!("build-ausgabe-schreiben"));
                     let fmt = if out.cart.is_some() { if tgt.default_format == "xex" { "car" } else if tid == "vic20" { "vic20cart" } else { "crt" } } else { tgt.default_format.as_str() };
@@ -232,7 +236,7 @@ pub fn build_with(c: &Ctx, rel: &str, target: Option<&str>, dialect: Option<&str
                     let symbols: Vec<Value> = out.symbols.iter().take(500).map(|(n, v)| json!({ "name": n, "value": v })).collect();
                     Ok(json!({
                         "ok": true, "file": rel, "target": tid, "kind": "asm", "artifact": format!("build/{stem}.{ext}"), "size": bytes.len(),
-                        "diagnostics": out.warnings.iter().map(|d| diag_json(c.root, d)).chain(media_diags.iter().cloned())
+                        "diagnostics": warns.iter().map(|d| diag_json(c.root, d)).chain(media_diags.iter().cloned())
                             .chain(license_notes.iter().map(|n| json!({ "file": rel, "line": 0, "severity": "info", "code": "L001", "message": vc_i18n::t!("build-hinweis-l001-n", n = &n) }))).collect::<Vec<_>>(),
                         "licenses": licenses.iter().map(|e| crate::license::entry_json(e, &show)).collect::<Vec<_>>(), "unlicensed": unlicensed,
                         "export": exported,

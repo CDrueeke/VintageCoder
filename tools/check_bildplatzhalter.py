@@ -3,7 +3,7 @@
 """Prüft Handbuchbilder und Bildplatzhalter in Handbuch und Hilfe (Regel: docs/doku-regeln-030.md).
 
 Gemischter Zustand: Für Kennungen mit fertigem Bild steht im Text `![alt](bild:id "Unterschrift")`, für alle anderen der Platzhalter
-`*[Bild folgt in E13: bild-id]*` als eigener Absatz. Quelle der Wahrheit ist `docs/handbuch/bilder/manifest.json`:
+der unsichtbare Anker `<!-- Bild offen: bild-id -->` als eigene Zeile (Kommentar: erscheint weder in der Hilfe der App noch im Handbuch). Quelle der Wahrheit ist `docs/handbuch/bilder/manifest.json`:
 je Eintrag `id`, `status` (`vorhanden` | `offen`), `alt`, `caption` (deutsch), `alt_en`, `caption_en` (englisch).
 
 Funde (Rückgabewert 1):
@@ -22,9 +22,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BILDER = ROOT / "docs/handbuch/bilder"
-GUT = re.compile(r"^\*\[Bild folgt in E13: [a-z0-9]+(-[a-z0-9]+)*\]\*$")
-LOSE = re.compile(r"Bild folgt", re.I)
-PH = re.compile(r"^\*\[Bild folgt in E13: ([a-z0-9-]+)\]\*$")
+GUT = re.compile(r"^<!-- Bild offen: [a-z0-9]+(-[a-z0-9]+)* -->$")
+LOSE = re.compile(r"Bild (folgt|offen)", re.I)
+PH = re.compile(r"^<!-- Bild offen: ([a-z0-9-]+) -->$")
 IMG = re.compile(r'^!\[([^\]]*)\]\(bild:([a-z0-9-]+)(?: "([^"]*)")?\)$')
 IMG_LOSE = re.compile(r'!\[[^\]]*\]\(bild:')
 ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")

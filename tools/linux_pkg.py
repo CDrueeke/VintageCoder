@@ -134,6 +134,21 @@ def stage_files(stage):
     return sorted(out)
 
 
+CR_PRUEFEN = (".desktop", ".1", ".xml", ".sh")
+
+
+def cr_in_staging(stage, files):
+    """Dateien des Staging (Textarten, die in Linux-Pakete gehen: .desktop, Manpages, MIME-XML, Skripte) mit CR. Ein CRLF-Zeilenende bricht z. B. rpm:
+    aus dem CR am Ende der MimeType-Zeile wird ein ungültiges Provides (Windows-Export mit core.autocrlf=true)."""
+    bad = []
+    for rel in files:
+        if rel.endswith(CR_PRUEFEN):
+            with open(os.path.join(stage, rel), "rb") as f:
+                if b"\r" in f.read():
+                    bad.append(rel)
+    return bad
+
+
 def is_ide_file(rel):
     """Gehoert die Datei zum Paket 'vintagecoder' (IDE) statt zu 'vintagecoder-cli'?"""
     return (rel == "usr/bin/vintagecoder" or rel == "usr/share/man/man1/vintagecoder.1"
@@ -493,8 +508,18 @@ def package(stage, out, fmt, distro, version, arch=None, cfg=None, reproducible=
     bad = forbidden_in(installed_paths(files))
     if bad:
         raise PackageError("Verbotene Dateien im Staging: " + ", ".join(bad))
+    cr = cr_in_staging(stage, files)
+    if cr:
+        raise PackageError("Zeilenende CRLF in Dateien fuer Linux-Pakete (Staging aus einem Arbeitsbaum mit core.autocrlf=true? aus dem Index exportieren, .gitattributes: eol=lf): " + ", ".join(cr))
     epoch = REPRODUCIBLE_EPOCH if reproducible else None
     os.makedirs(out, exist_ok=True)
+    # Marke fuer den Pakettest (tools/linux-package-expect.sh): ist die IDE gewaehlt, muss ein IDE-Paket im Ordner liegen
+    marke = os.path.join(out, ".ide-erwartet")
+    if ide and any(f in ("deb", "rpm") for f in formats):
+        with open(marke, "w", encoding="utf-8", newline="\n") as mf:
+            mf.write("1\n")
+    elif os.path.exists(marke):
+        os.remove(marke)
     results = []
     for f in formats:
         if f == "tar":

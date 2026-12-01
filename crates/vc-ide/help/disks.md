@@ -36,4 +36,4 @@ Mit dem Häkchen je Datei (Spalte **Vormerken**) wird sie vorgemerkt; **Alle**, 
 Ein Projekt kann sein Image beim Bauen schreiben lassen: Abschnitt `disk` der Projektdatei (Format, Name, Ausgabedatei, Programme), im Dialog „Neues Projekt“ unter **Diskette** wählbar.
 
 ## Kommandozeile
-`vcc disk <format> -o ausgabe --add datei[:NAME]` erzeugt ein Image (`d64`, `d71`, `d81`, `atr [--boot prog.xex]`). `vcc disk list x.d64` zeigt das Verzeichnis und prüft die BAM, `vcc disk extract x.d64 NAME -o datei` holt eine Datei zurück. Die Images sind mit `c1541` gegengeprüft.
+`vcc disk <format> -o ausgabe --add datei[:NAME[:TYP]]` erzeugt ein Image (`d64`, `d71`, `d81`, `atr [--boot prog.xex]`). Bei `d64`, `d71` und `d81` legt `:TYP` den Dateityp fest: `PRG` (Standard), `SEQ` oder `USR` (zum Beispiel `--add daten.txt:KONFIG:SEQ`); `REL` wird nicht angelegt. Das Directory-Listing zeigt den Typ, die Projektdatei und der Disk-Editor legen weiter PRG an. `vcc disk list x.d64` zeigt das Verzeichnis und prüft die BAM, `vcc disk extract x.d64 NAME -o datei` holt eine Datei zurück. Die Images sind mit `c1541` gegengeprüft.

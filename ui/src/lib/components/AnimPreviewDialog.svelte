@@ -35,7 +35,7 @@
         <span class="small dim" data-pv="step">{t("sprite-vorschau-schritt", { i: step + 1, n: anim.steps.length })}</span>
       </div>
       <div class="stage" data-pv="stage" style={`max-width:${BOX_W}px;max-height:${BOX_H}px`}>
-        {#if th}<div class="chk" style={`width:${sz.w}px;height:${sz.h}px`}><FrameThumb pixels={th.pixels} w={th.w} h={th.pixels.length / th.w} aspect={th.aspect} colors={th.colors} boxW={sz.w} boxH={sz.h} scale={zoom === "fit" ? 0 : Number(zoom)} /></div>{/if}
+        {#if th}<div class="chk festdunkel" style={`width:${sz.w}px;height:${sz.h}px`}><FrameThumb pixels={th.pixels} w={th.w} h={th.pixels.length / th.w} aspect={th.aspect} colors={th.colors} boxW={sz.w} boxH={sz.h} scale={zoom === "fit" ? 0 : Number(zoom)} /></div>{/if}
       </div>
       <AnimSteps {view} an={anim} playing={playing ? step : null} />
     {/snippet}

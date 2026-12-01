@@ -7,7 +7,7 @@ zeit: 15 minutes
 siehe_auch: [zeichensatz, sprites]
 referenz: [mega65, export, graphics]
 i18n_status: maschinell
-i18n_quelle: bc5a16fa5b8e
+i18n_quelle: d0d7dbbbea56
 ---
 
 # Palettes
@@ -123,7 +123,7 @@ vic4_palette_runtime
 
 The other systems have **no** freely changeable palette, because the colors are hardware. The sprite editor and the character set editor show the color grid of the system on the right in the **Colors** card: on the C64 16 fields, on the Atari 128 (with the **Palette view** **Project**, **PAL** or **NTSC**). You first choose a color value (for example the sprite color), then you click a field and assign it to the value. The number is saved, not the color tone.
 
-*[Bild folgt in E13: palette-atari]*
+<!-- Bild offen: palette-atari -->
 
 How the Atari colors really look in PAL or NTSC is shown by the small measuring programs `examples/atari/palette0` and `examples/atari/palette1`: they paint each color value as a stripe on the screen.
 

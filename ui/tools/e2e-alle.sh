@@ -4,16 +4,17 @@
 # VC_E2E_SLOW=5 verlängert alle Wartezeiten der Tests (langsame Rechner, Container). Voraussetzung: `cargo build -p vc-shell --features testbridge` ist gelaufen und Vite (VC_CSP=release) läuft auf Port 1420. Aufruf: zsh ui/tools/e2e-alle.sh
 cd "$(dirname "$0")/.." || exit 1
 pkill -f "target/debug/vintagecoder"; sleep 1
-rm -rf /tmp/vc-bef /tmp/vc-home /tmp/vc-karten /tmp/vc-en3 /tmp/vc-en4 /tmp/vc-en5 /tmp/vc-en /tmp/vc-en2 /tmp/vc-enneu /tmp/vc-rfr /tmp/vc-md /tmp/vc-inc /tmp/vc-konfig /tmp/vc-dat /tmp/vc-dbg /tmp/vc-abl /tmp/vc-abl-ext /tmp/vc-spr /tmp/vc-disk /tmp/vc-home /tmp/vc-e2e-proj2 /tmp/vc-bau /tmp/vc-lsp /tmp/vc-sitz /tmp/vc-lay /tmp/vc-split /tmp/vc-proj /tmp/vc-pal /tmp/vc-kach /tmp/vc-bild /tmp/vc-trk /tmp/vc-trk-a /tmp/vc-np /tmp/vc-st
+rm -rf /tmp/vc-ff /tmp/vc-auswahl /tmp/vc-tip /tmp/vc-sprf /tmp/vc-bef /tmp/vc-home /tmp/vc-karten /tmp/vc-en3 /tmp/vc-en4 /tmp/vc-en5 /tmp/vc-en /tmp/vc-en2 /tmp/vc-enneu /tmp/vc-rfr /tmp/vc-md /tmp/vc-inc /tmp/vc-konfig /tmp/vc-dat /tmp/vc-dbg /tmp/vc-abl /tmp/vc-abl-ext /tmp/vc-spr /tmp/vc-disk /tmp/vc-home /tmp/vc-e2e-proj2 /tmp/vc-bau /tmp/vc-lsp /tmp/vc-sitz /tmp/vc-lay /tmp/vc-split /tmp/vc-proj /tmp/vc-pal /tmp/vc-kach /tmp/vc-bild /tmp/vc-trk /tmp/vc-trk-a /tmp/vc-np /tmp/vc-st
 printf '{"format":1,"sequence":4,"channel":"stable","published":"2026-12-02T09:00:00Z","latest":"9.9.9","releases":[{"version":"9.9.9","title":"Testversion","notes":"- Neues Zeug\\n- Noch mehr"}]}' > /tmp/vc-manifest.json; mkdir -p /tmp/vc-konfig /tmp/vc-disk /tmp/vc-home /tmp/vc-bau/c64 /tmp/vc-sitz /tmp/vc-np /tmp/vc-st/zielordner
 rm -rf /tmp/vc-st; mkdir -p /tmp/vc-st/zielordner   # Zielordner des Kopierdialogs leer: sonst schlägt er nach früheren Läufen „jumprun Kopie 2“ vor
-for d in /tmp/vc-bef /tmp/vc-abl /tmp/vc-e2e-proj2 /tmp/vc-lsp /tmp/vc-lay /tmp/vc-split /tmp/vc-proj /tmp/vc-st/A_jumprun /tmp/vc-st/B_jumprun; do cp -R ../examples/c64/jumprun $d; done
+for d in /tmp/vc-bef /tmp/vc-abl /tmp/vc-e2e-proj2 /tmp/vc-lsp /tmp/vc-lay /tmp/vc-split /tmp/vc-proj /tmp/vc-st/A_jumprun /tmp/vc-st/B_jumprun /tmp/vc-auswahl /tmp/vc-tip; do cp -R ../examples/c64/jumprun $d; done
 cp -R ../examples/c64/jumprun /tmp/vc-dbg; cp -R ../examples/c64/jumprun /tmp/vc-dat; cp -R ../examples/c64/music_demo /tmp/vc-trk; cp -R ../examples/atari/music_demo /tmp/vc-trk-a
 cp -R ../examples/c64/gfx_demo /tmp/vc-bild
 cp -R ../examples/c64/gfx_demo /tmp/vc-karten
 cp -R ../examples/c64/gfx_demo /tmp/vc-kach
 cp -R ../examples/mega65/pal_demo /tmp/vc-pal
-cp -R ../examples/c64/sprite_demo /tmp/vc-inc; cp -R ../examples/c64/jumprun /tmp/vc-md; cp -R ../examples/c64/jumprun /tmp/vc-en; cp -R ../examples/c64/sprite_demo /tmp/vc-en2; cp -R ../examples/c64/gfx_demo /tmp/vc-en3; cp -R ../examples/mega65/pal_demo /tmp/vc-en4; cp -R ../examples/c64/music_demo /tmp/vc-en5; mkdir -p /tmp/vc-enneu; cp -R ../examples/c64/jumprun /tmp/vc-rfr; cp -R ../examples/c64/sprite_demo /tmp/vc-spr; cp ../examples/c64/sprite_demo/graphics/hero.vcsprite /tmp/vc-spr/graphics/hero2.vcsprite; cp ../examples/atari/pmg_ship/graphics/ship.vcpmg /tmp/vc-spr/graphics/ship.vcpmg; cp ../examples/c64/gfx_demo/graphics/font.vcchar /tmp/vc-spr/graphics/font.vcchar; printf '10 REM DATEN\n20 END\n' > /tmp/vc-spr/daten.bas; printf '.target c64\n.org $0801\nstart: rts\n' > /tmp/vc-spr/leer.asm
+cp -R ../examples/c64/sprite_demo /tmp/vc-inc; cp -R ../examples/c64/sprite_demo /tmp/vc-sprf; cp -R ../examples/c64/jumprun /tmp/vc-md; cp -R ../examples/c64/jumprun /tmp/vc-en; cp -R ../examples/c64/sprite_demo /tmp/vc-en2; cp -R ../examples/c64/gfx_demo /tmp/vc-en3; cp -R ../examples/mega65/pal_demo /tmp/vc-en4; cp -R ../examples/c64/music_demo /tmp/vc-en5; mkdir -p /tmp/vc-enneu; cp -R ../examples/c64/jumprun /tmp/vc-rfr; cp -R ../examples/c64/sprite_demo /tmp/vc-spr; cp ../examples/c64/sprite_demo/graphics/hero.vcsprite /tmp/vc-spr/graphics/hero2.vcsprite; cp ../examples/atari/pmg_ship/graphics/ship.vcpmg /tmp/vc-spr/graphics/ship.vcpmg; cp ../examples/c64/gfx_demo/graphics/font.vcchar /tmp/vc-spr/graphics/font.vcchar; printf '10 REM DATEN\n20 END\n' > /tmp/vc-spr/daten.bas; printf '.target c64\n.org $0801\nstart: rts\n' > /tmp/vc-spr/leer.asm
+mkdir -p /tmp/vc-ff; cp -R ../examples/c64/gfx_demo /tmp/vc-ff/gfx; cp -R ../examples/mega65/pal_demo /tmp/vc-ff/pal
 cp -R ../examples/c64/jumprun /tmp/vc-sitz/; cp -R ../examples/c64/jumprun /tmp/vc-bau/c64/; [ -d ../examples/common ] && cp -R ../examples/common /tmp/vc-bau/
 # Disketten für den Disk-Editor (Fremddateien als Programme auf Abbilder gelegt)
 for i in 1 2 3; do head -c $((300 * i * 7)) /dev/urandom > /tmp/vc-disk/f$i.bin; done
@@ -27,17 +28,22 @@ sleep 6
 run() { n=$1; shift; timeout $((290 * ${VC_E2E_SLOW:-1})) node --import ./tools/e2e-zeit.mjs tools/e2e-$n.mjs "$@" > /tmp/e2e-$n.txt 2>&1; echo "$n: $(grep -E 'Prüfungen' /tmp/e2e-$n.txt | tail -1) $(grep -cE '^FEHLER|Error:' /tmp/e2e-$n.txt) Fehlerzeilen"; }
 run start /tmp/vc-st/A_jumprun /tmp/vc-st/B_jumprun /tmp/vc-st/zielordner
 run editor /tmp/vc-e2e-proj2
+run auswahlfarbe /tmp/vc-auswahl
+run tooltips /tmp/vc-tip
 run befehle /tmp/vc-bef
 run lsp /tmp/vc-lsp
 VC_TEST_FAKE_EMU=6 run bau /tmp/vc-bau
 run layout /tmp/vc-lay
+run dialoge /tmp/vc-lay
 run split /tmp/vc-split
 run sitzung /tmp/vc-sitz/jumprun /tmp/vc-home
 rm -f /tmp/vc-home/.config/vintagecoder/scratch.json   # der Sitzungstest lässt gesicherte Reiter zurück: sie würden den folgenden Tests die Wiederherstellen-Frage zeigen
 run disk /tmp/vc-disk/proj
 run sprite /tmp/vc-spr
+run spritefarbe /tmp/vc-sprf
 run zeichensatz /tmp/vc-spr
 run palette /tmp/vc-pal
+run farbfeld /tmp/vc-ff/gfx /tmp/vc-ff/pal
 run kacheln /tmp/vc-kach
 run bildschirm /tmp/vc-bild
 run karten /tmp/vc-karten
@@ -97,14 +103,14 @@ mkdir -p /tmp/vc-reg/autor.demo/examples/c64/demobsp /tmp/vc-reg/autor.demo/data
 echo '{ kein json' > /tmp/vc-reg/kaputt/extension.json; printf '{"id":"anders","version":"1"}' > /tmp/vc-reg/falsch/extension.json
 printf '{"format":1,"studios":["tracker","disk"]}' > /tmp/vc-reg-release.json
 cp -R ../examples/c64/jumprun /tmp/vc-reg-proj
-(cd .. && HOME=/tmp/vc-reg-home VC_EXTENSIONS_DEV=/tmp/vc-reg VC_RELEASE=/tmp/vc-reg-release.json VC_TESTBRIDGE=17420 VC_TEST_NO_SPAWN=1 VC_NO_SAVE=1 nohup target/debug/vintagecoder /tmp/vc-reg-proj --open hal_c64.asm --view disk > /tmp/app-reg.txt 2>&1 &)
+(cd .. && HOME=/tmp/vc-reg-home VC_NO_WIZARD=1 VC_EXTENSIONS_DEV=/tmp/vc-reg VC_RELEASE=/tmp/vc-reg-release.json VC_TESTBRIDGE=17420 VC_TEST_NO_SPAWN=1 VC_NO_SAVE=1 nohup target/debug/vintagecoder /tmp/vc-reg-proj --open hal_c64.asm --view disk > /tmp/app-reg.txt 2>&1 &)
 sleep 6
 run registry /tmp/vc-reg-proj
 pkill -f "target/debug/vintagecoder"
 # BASIC: Projekt-Einstellungen/Bau (e2e-basic) und Umwandeln im Editor (e2e-basicconv); je eine Projektkopie, eigener Kernstart
 for t in basic basicconv; do
   pkill -f "target/debug/vintagecoder"; sleep 1; rm -rf /tmp/vc-$t-proj /tmp/vc-$t-home; mkdir -p /tmp/vc-$t-home; cp -R ../examples/c64/basic_native /tmp/vc-$t-proj
-  (cd .. && HOME=/tmp/vc-$t-home VC_TESTBRIDGE=17420 VC_TEST_NO_SPAWN=1 VC_NO_SAVE=1 nohup target/debug/vintagecoder > /tmp/app-$t.txt 2>&1 &)
+  (cd .. && HOME=/tmp/vc-$t-home VC_NO_WIZARD=1 VC_TESTBRIDGE=17420 VC_TEST_NO_SPAWN=1 VC_NO_SAVE=1 nohup target/debug/vintagecoder > /tmp/app-$t.txt 2>&1 &)
   sleep 6
   VC_SPRITE="$PWD/../examples/c64/sprite_demo/graphics/hero.vcsprite" run $t /tmp/vc-$t-proj
 done

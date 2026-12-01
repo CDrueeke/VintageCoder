@@ -5,6 +5,7 @@
 
 <script lang="ts">
   import { tick, type Snippet } from "svelte";
+  import Tooltip from "./Tooltip.svelte";
   // Aufklappmenü: Knopf mit aria-haspopup, Einträge role=menuitem/menuitemradio, Pfeiltasten, Esc, Klick daneben schließt
   let { label, items, onselect, radio = false, button, align = "left" }: { label: string; items: MenuItem[]; onselect: (id: string) => void; radio?: boolean; button: Snippet; align?: "left" | "right" } = $props();
   let open = $state(false);
@@ -37,7 +38,7 @@
 
 <svelte:window onpointerdown={outside} onresize={() => (open = false)} />
 <span bind:this={root} style="position:relative;display:inline-flex">
-  <button bind:this={btn} type="button" class="ibtn" aria-haspopup="menu" aria-expanded={open} aria-label={label} onclick={toggle}>{@render button()}</button>
+  <Tooltip text={label} aus={open}><button bind:this={btn} type="button" class="ibtn" aria-haspopup="menu" aria-expanded={open} aria-label={label} onclick={toggle}>{@render button()}</button></Tooltip>
   {#if open}
     <div class="popup" role="menu" aria-label={label} tabindex="-1" style="position:fixed;top:{pos.top}px;{pos.side === 'right' ? `right:${pos.right}px` : `left:${pos.left}px`};visibility:{pos.ready ? 'visible' : 'hidden'};max-height:calc(100vh - 16px);overflow:auto" onkeydown={key}>
       {#each items as it (it.id)}

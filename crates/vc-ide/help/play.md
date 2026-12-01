@@ -5,7 +5,7 @@ Raster aus **Schritten × Stimmen** für den BASIC-65-Befehl `PLAY`. Ein Schritt
 - Neue PLAY-Songs legt der Dialog **Neue Datei** in dieser Version noch nicht an. Öffne ein vorhandenes Stück oder das Beispiel (siehe unten).
 - Eingabe wie im Tracker: Tastaturreihen Z S X D C V G B H N J M, Q 2 W 3 E R 5 T 6 Y 7 U I (nach Tastenposition; auf QWERTZ sind Y und Z vertauscht); Entf oder Rücktaste leeren die Zelle, `1` setzt eine Pause, `[` und `]` wählen die Hüllkurve, `,` und `.` ändern die Oktave. **Tempo**, **Zeilen** (Schritte) und **Oktave** stehen in der Werkzeugleiste, die **Lautstärke** rechts unter der Klaviatur.
 
-*[Bild folgt in E13: play-tracker]*
+<!-- Bild offen: play-tracker -->
 
 - Hüllkurven 0–9 entsprechen `ENVELOPE n,a,d,s,r,wellenform,pw`.
 - **Exportieren …** (Werkzeugleiste) öffnet den Export-Dialog; **In Projekt speichern** schreibt `build/export/NAME.bas`: `VOL`, `TEMPO`, `ENVELOPE` und je Stimme ein oder mehrere `PLAY "V1T0O4QC…"`-Strings (T Hüllkurve, O Oktave, W/H/Q/I/S Dauer, `.` punktiert, R Pause).

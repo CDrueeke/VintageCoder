@@ -64,7 +64,7 @@ Einen neuen PLAY-Song legt der Dialog **Neue Datei** in dieser Version noch nich
 
 Wie im [Tracker](kapitel:tracker): links der Song mit den Hüllkurven, in der Mitte das Raster mit der Werkzeugleiste, rechts die Einstellungen der gewählten Hüllkurve mit Klaviatur und Lautstärke. Statt der Reihenfolge steht links der Hinweis „PLAY-Dateien haben ein Muster und keine Reihenfolge.“; ein Muster wird einmal gespielt. In der Werkzeugleiste stellst du **Tempo** (1 bis 255) und **Zeilen** (die Zahl der Schritte) ein, die **Lautstärke** (0 bis 15) rechts unter der Klaviatur. Noten tippst du wie beim Tracker nach der Tastenposition: untere Reihe `Y S X D C V G B H N J M` für eine Oktave, obere Reihe `Q 2 W 3 E R 5 T 6 Z 7 U I` (QWERTZ) für die nächste. **Entf oder Rücktaste** leeren, **1** setzt eine Pause (`===`), **[** und **]** wählen die Hüllkurve, **,** und **.** die Oktave, **Leertaste** spielt ab.
 
-*[Bild folgt in E13: play-tracker]*
+<!-- Bild offen: play-tracker -->
 
 ### Hüllkurven bearbeiten
 

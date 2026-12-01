@@ -1599,7 +1599,7 @@ wait_frames:
         bne .wf
         rts
 
-; HINWEIS ZU .screen: Der Assembler wandelt KLEINBUCHSTABEN in die Bildschirmcodes 1..26 (= Grossbuchstaben im Zeichensatz, den wir
+; HINWEIS ZU .screencode: Der Assembler wandelt KLEINBUCHSTABEN in die Bildschirmcodes 1..26 (= Grossbuchstaben im Zeichensatz, den wir
 ; aus dem ROM kopieren); Grossbuchstaben ergaeben 65..90 (Grafikzeichen bzw. unsere eigenen Zeichen).  Deshalb stehen alle
 ; Anzeigetexte hier in Kleinbuchstaben und erscheinen auf dem Bildschirm in GROSSBUCHSTABEN.
 ; ---------------------------------------------------------------------------------------------------------------------
@@ -1855,7 +1855,7 @@ scrollreg: .byte 0                      ; UNGENUTZT (Rest der VIC-II-Fassung: We
 
 ; Lauftext: 40 Leerzeichen vorweg (der Text laeuft von rechts herein), dann die Beschreibung der Kapselfarben (Kapseln: siehe cap_tcol); mit 0
 ;   abgeschlossen, laenger als
-; 256 Zeichen (darum der 16-Bit-Zeiger stq).  Kleinbuchstaben erscheinen als Grossbuchstaben (siehe Hinweis zu .screen).
+; 256 Zeichen (darum der 16-Bit-Zeiger stq).  Kleinbuchstaben erscheinen als Grossbuchstaben (siehe Hinweis zu .screencode).
 scroll_text:
         .screencode "                                        prallball - zerstoere alle steine mit ball und schlaeger!   fange die muenzen, die aus zerstoerten steinen fallen:  hellblau = breiter schlaeger,  hellrot = schmaler schlaeger,  rot = umgekehrte steuerung,  gruen = ball langsamer,  gelb = ball schneller,  dunkelgelb = ball klebt,  weiss = extraball,  tuerkis = bonuspunkte,  violett = mehrball,  hellgruen = laser,  grau = durchschlag.   viel spass!                "
         .byte 0
@@ -5256,7 +5256,7 @@ tk_seqs: .byte 0, 1, 0, 0                                 ; Folge Titel (Texte 0
          .byte 2, 0, 1, 0                                 ; Folge Demo (Texte 2, 0, 1)
 tk_seq:  .byte 0, 2                                       ; erster Text je Folge
 tk_seqlen: .byte 2, 3                                     ; Laenge je Folge
-; Texte, je 32 Zeichen, mittig aufgefuellt (Kleinbuchstaben = Bildschirmcodes 1..26, siehe Hinweis zu .screen)
+; Texte, je 32 Zeichen, mittig aufgefuellt (Kleinbuchstaben = Bildschirmcodes 1..26, siehe Hinweis zu .screencode)
 tk_msgs:
         .screencode "  pralle action fuer den c128   "
         .screencode " ein demospiel von vintagecoder "

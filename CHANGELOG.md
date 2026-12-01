@@ -6,6 +6,39 @@ der Projektinhaber fest. Änderungen für die nächste Version stehen unter „U
 
 ## Unveröffentlicht
 
+## 0.3.1“ in `release/CHANGELOG.public.md`. Nur belegte Funktionen; Lagerhaus ist nicht enthalten.
+
+## 0.3.1
+
+0.3.1 ist ein kleines Folgerelease zu 0.3.0: Es behebt einen Darstellungsfehler unter Linux, bringt Beispielkarten mit Bildern auf die Startseite, überarbeitet den Einrichtungsassistenten beim Start und ergänzt den Assembler um Hinweise.
+
+### Neu
+
+- **Beispielkarten mit Bild.** Die Beispiele der Startseite zeigen je ein Bild; der Knopf heißt „Kopieren …“. Fehlt ein Bild, steht eine Ersatzkachel mit Systemname und Systemfarbe.
+- **Willkommensfenster als Popup.** Der Einrichtungsassistent wird beim Start als Fenster angeboten (statt als Karte auf der Startseite), bis du ihn abgeschlossen oder „Nicht mehr fragen“ gewählt hast. Esc oder „Später“ blendet es nur für diesen Start aus. Wiedereinschalten: Einstellungen ▸ Allgemein ▸ Einrichtung.
+- **Assembler: `vcc asm` wertet `.target` aus.** Ohne `--target` gilt das Ziel aus dem Quelltext. Neue Warnungen: W215 (Widerspruch zu `--target`), W216 (`.cpu` passt nicht zum Ziel), W217 (unbekanntes `.target`).
+- **Assembler: Warnung W218 bei großer Lücke zwischen Segmenten.** PRG und BIN füllen Lücken stillschweigend mit Nullbytes; ab 4096 Byte warnt der Assembler (feste Schwelle). Die erzeugten Dateien bleiben unverändert.
+- **Kommandozeile: Dateityp auf der Diskette.** `vcc disk d64|d71|d81 --add datei:NAME:TYP` legt die Datei als `PRG` (Standard), `SEQ` oder `USR` an; `REL` wird nicht angelegt.
+
+### Geändert
+
+- Code-Editor: eigene, deutlich stärkere Auswahlfarbe in allen Farbschemata.
+- Sprite-Editor: Zeichenfläche, Bilderliste und Animationsvorschau bleiben in allen Farbschemata dunkel.
+- Farbfelder (Kacheln, Bildschirm, Karten, Zeichensatz, Sprite, Palette) haben je Farbschema einen Rand; weiße Felder sind auch im hellen Schema abgegrenzt.
+- Alle Symbolknöpfe haben einen Tooltip, auch Globus (Sprache) und Sonne/Mond (Farbschema) in der Kopfzeile.
+- Handbuch und Hilfe: sichtbare „Bild folgt“-Zeilen entfallen.
+- Prallball: Kommentare nennen `.screencode` statt des alten Namens `.screen` (erzeugte Programme unverändert).
+
+### Behoben
+
+- **Linux (WebKitGTK ab 2.52):** Breite Dialoge fielen auf eine kaum sichtbare Höhe zusammen (Issue #23).
+- **Einrichtungsassistent:** Schritt 4 „Toolchain“ zeigte keine Systeme, obwohl Schritt 3 und die Zusammenfassung sie enthielten; der Assistent behält jetzt seine Auswahl.
+- Prallball VIC-20: Der Testläufer prüft den zweiten Teil an der richtigen Adresse.
+
+### Bekannte Einschränkungen
+
+- Wie 0.3.0: Windows ohne WebView2 und ohne Internet, Ton unter Linux, Bildschirmleser unter Windows und Linux nicht geprüft. Die Anbindung an einen echten MEGA65 fehlt noch.
+
 ## 0.3.0
 
 0.3.0 bringt eine neu gebaute Oberfläche und macht VintageCoder zweisprachig: Oberfläche, Meldungen, Hilfe und Handbuch gibt es auf Deutsch und auf Englisch. Die Oberfläche ist komplett neu aufgebaut und hat jetzt für jeden Bereich einen eigenen Editor. Assembler, BASIC und Kommandozeile bleiben im Kern, werden aber an vielen Stellen erweitert. VintageCoder ist weiter in Entwicklung und enthält mit Sicherheit noch Fehler.

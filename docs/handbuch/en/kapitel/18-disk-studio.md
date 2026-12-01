@@ -7,7 +7,7 @@ zeit: 30 minutes
 siehe_auch: [bauen-starten, assembler, debugger]
 referenz: [disks, cartridges, roms, memmap, asm-directives]
 i18n_status: maschinell
-i18n_quelle: 1f04b836eded
+i18n_quelle: 723e5b034809
 ---
 
 # Disk editor, segments, ROMs
@@ -117,7 +117,7 @@ All actions are on the left in the **Disk** card:
 
 New empty disk: **New disk …**, in the dialog enter the **Format** (D64, D71, D81 or ATR), the **Disk name** (up to 16 characters) and the **ID (2 characters)**, then **Create**. ATR has neither name nor ID. The new disk stays "unsaved" until you store it with **Save**.
 
-*[Bild folgt in E13: disk-neu]*
+<!-- Bild offen: disk-neu -->
 
 **Unsaved changes are lost when you close**; the editor shows "Image not saved" and asks first.
 
@@ -125,7 +125,7 @@ New empty disk: **New disk …**, in the dialog enter the **Format** (D64, D71, 
 
 Click **Check**. In the field **Check report** it then says either "No problems found." or one line per finding. If something is conspicuous, the **Disk** card also shows the number of problems.
 
-*[Bild folgt in E13: disk-validieren]*
+<!-- Bild offen: disk-validieren -->
 
 ### Import files into the project
 
@@ -139,7 +139,7 @@ You have an old disk (for example from an archive) and want to fetch programs fr
    - **Also as assembler:** machine programs as source text. This is purely mechanical, data appears as instructions and must be checked by hand.
 4. Click **Import into project**. What was written is then shown in the list **Import**; the file tree reads itself again.
 
-*[Bild folgt in E13: disk-editor-uebernahme]*
+<!-- Bild offen: disk-editor-uebernahme -->
 
 ### Have a disk written when building
 
@@ -182,7 +182,7 @@ tabelle: .byte 1,2,3,4
 
 After a build, the machine panel on the right lists the segments as a table under **Last build**: number, start address (**from**), end address (**to**) and **length**. Next to it are source, program, size and the start address (SYS). You show and hide the panel with **Cmd/Ctrl+Alt+B**. You see the address space as a grid in the **Memory map** (main section **Data**, second row **Memory**): 256 pages of 256 bytes each, with the program from the last build drawn in, with a **Filter** (All, Program, RAM, ROM, I/O) and, where the system knows it, **Bank switching**. The map exists only after a build (**F7**). The details are in the reference [Memory Map](hilfe:memmap).
 
-*[Bild folgt in E13: segmente-baenke]*
+<!-- Bild offen: segmente-baenke -->
 
 > **Caution:** In the C64 PRG format, everything becomes **one** block from the lowest address; the assembler fills gaps with zero bytes. The example above therefore results in a file of about 47 KB, although there is only a few bytes of content. In the Atari XEX, each segment stays a block of its own.
 

@@ -127,7 +127,7 @@ You do not have to export anything: when building, VintageCoder converts the med
 
 You do not have to type the `#include` entry. In the export dialog (Cmd/Ctrl+Shift+E), **Insert as include** inserts the line into the open source. If the format there is **BASIC DATA**, **Copy into source** copies the data, together with a read-in routine, into the source.
 
-*[Bild folgt in E13: basic-medium-include]*
+<!-- Bild offen: basic-medium-include -->
 
 ### The old way through `build/export`
 

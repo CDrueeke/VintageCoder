@@ -7,7 +7,7 @@ zeit: 40 minutes
 siehe_auch: [play-tracker, grafik-ueberblick, systeme]
 referenz: [tracker, envelope, export]
 i18n_status: maschinell
-i18n_quelle: 1113bb6dcaac
+i18n_quelle: b97d5b79016d
 ---
 
 # The Tracker
@@ -141,7 +141,7 @@ On the right you see the instrument chosen in the list **Instruments** (number a
 
 **POKEY (Atari):** Here there is no ADSR envelope, but a **Distortion** (Pure tone, Bass, Buzz or Gritty) and the **Envelope per frame**: 16 vertical sliders from 0 to 15, one value per frame. The field **Envelope repeats from frame** says from which frame the curve repeats.
 
-*[Bild folgt in E13: tracker-pokey]*
+<!-- Bild offen: tracker-pokey -->
 
 The **Volume** (0 to 15) below the keyboard applies to the whole song.
 
@@ -176,7 +176,7 @@ Listening uses a **built-in synthesizer** and sounds similar, but not identical,
 - **Convert** (toolbar) brings a song from another system into this project (**SID <-> POKEY**), a **GoatTracker file** (`.sng`) or a **SID file** (`.sid`). You choose the file and, in the dialog **Convert a song from another system**, the **Name of the new file** and the **Target system**. For SID files, the player routine runs in a built-in 6502 core; the editor records the register values and builds notes and instruments from them (fields **Subtune** and **Recording length in seconds**). The result is an approximation; vibrato, filter and similar things are dropped. The output says what was not kept.
 - **Import RMT module** (POKEY only) loads a module of the **Raster Music Tracker**, the classic Atari tracker.
 
-*[Bild folgt in E13: tracker-sid-pokey]*
+<!-- Bild offen: tracker-sid-pokey -->
 
 ## Using it in the program
 

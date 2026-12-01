@@ -7,7 +7,7 @@ zeit: 40 minutes
 siehe_auch: [editor, basic, bauen-starten, debugger]
 referenz: [assembler, asm-directives, asm-macros, asm-library, asm-index]
 i18n_status: maschinell
-i18n_quelle: 707a275467ec
+i18n_quelle: ede64c264bba
 ---
 
 # Assembler (VCASM) for beginners
@@ -55,7 +55,7 @@ text:   .screencode "hallo"     ; text as screen codes
 
 2. Press **F5** (Run start program; with the template, `main.asm` is the start program). The emulator starts, the border turns red, and "HALLO" appears at the top left.
 
-*[Bild folgt in E13: asm-erstes-programm]*
+<!-- Bild offen: asm-erstes-programm -->
 
 Line by line:
 
@@ -226,7 +226,7 @@ The assembler treats the medium as a **virtual file**: When including it, it tur
 - **Matching target system.** A medium belongs to a target system. If it does not match the target of the build, the assembler reports the error **E219** with the reason, for example "Medium graphics/hero.vcsprite is for c64, the target of the build is atari8".
 - **Old paths.** Earlier projects include `build/export/hero.asm`. This keeps working, but the assembler warns (**W208**) and names the line that you write instead. On the command line, `vcc migrate includes` converts a whole project (without `--apply`, the command only shows what would change).
 
-*[Bild folgt in E13: include-eingefuegt]*
+<!-- Bild offen: include-eingefuegt -->
 
 > **Info:** From BASIC, you include media with `#include` as `DATA` lines (see [BASIC in the IDE](kapitel:basic)). If you need a different format or a fixed address, you export the medium by hand in the editor (see [Graphics and sound overview](kapitel:grafik-ueberblick)).
 

@@ -53,7 +53,7 @@ text:   .screencode "hallo"     ; Text als Bildschirmcodes
 
 2. Drücke **F5** (Startprogramm starten; bei der Vorlage ist `main.asm` das Startprogramm). Der Emulator startet, der Rahmen wird rot, und oben links steht „HALLO“.
 
-*[Bild folgt in E13: asm-erstes-programm]*
+<!-- Bild offen: asm-erstes-programm -->
 
 Zeile für Zeile:
 
@@ -224,7 +224,7 @@ Der Assembler behandelt das Medium wie eine **virtuelle Datei**: Er wandelt es b
 - **Passendes Zielsystem.** Ein Medium gehört zu einem Zielsystem. Passt es nicht zum Ziel des Baus, meldet der Assembler den Fehler **E219** mit dem Grund, zum Beispiel „Medium graphics/hero.vcsprite ist für c64, das Ziel des Baus ist atari8“.
 - **Alte Pfade.** Frühere Projekte binden `build/export/hero.asm` ein. Das läuft weiter, der Assembler warnt aber (**W208**) und nennt die Zeile, die du stattdessen schreibst. Auf der Kommandozeile stellt `vcc migrate includes` ein ganzes Projekt um (ohne `--apply` zeigt der Befehl nur, was sich ändern würde).
 
-*[Bild folgt in E13: include-eingefuegt]*
+<!-- Bild offen: include-eingefuegt -->
 
 > **Info:** Aus BASIC bindest du Medien mit `#include` als `DATA`-Zeilen ein (siehe [BASIC in der IDE](kapitel:basic)). Brauchst du ein anderes Format oder eine feste Adresse, exportierst du das Medium im Editor von Hand (siehe [Grafik und Klang im Überblick](kapitel:grafik-ueberblick)).
 

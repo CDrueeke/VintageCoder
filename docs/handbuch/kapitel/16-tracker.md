@@ -139,7 +139,7 @@ Rechts siehst du das in der Liste **Instrumente** gewählte Instrument (Nummer u
 
 **POKEY (Atari):** Hier gibt es keine ADSR-Hüllkurve, sondern eine **Verzerrung** (Reiner Ton, Bass, Buzz oder Gritty) und die **Hüllkurve je Bild**: 16 senkrechte Regler von 0 bis 15, ein Wert je Bild. Das Feld **Hüllkurve wiederholt ab Bild** sagt, ab welchem Bild sich die Kurve wiederholt.
 
-*[Bild folgt in E13: tracker-pokey]*
+<!-- Bild offen: tracker-pokey -->
 
 Die **Lautstärke** (0 bis 15) unter der Klaviatur gilt für den ganzen Song.
 
@@ -174,7 +174,7 @@ Das Anhören verwendet einen **eingebauten Synthesizer** und klingt ähnlich, ab
 - **Übernehmen …** (Werkzeugleiste) holt einen Song aus einem anderen System in dieses Projekt (**SID ↔ POKEY**), eine **GoatTracker-Datei** (`.sng`) oder eine **SID-Datei** (`.sid`). Du wählst die Datei und im Dialog **Song aus anderem System übernehmen** den **Namen der neuen Datei** und das **Zielsystem**. Bei SID-Dateien läuft das Abspielprogramm in einem eingebauten 6502-Kern; der Editor zeichnet die Registerwerte auf und baut daraus Noten und Instrumente (Felder **Subtune** und **Aufnahme in Sekunden**). Das Ergebnis ist eine Annäherung; Vibrato, Filter und Ähnliches fallen weg. Die Ausgabe nennt, was nicht übernommen wurde.
 - **RMT-Modul importieren …** (nur POKEY) lädt ein Modul des **Raster Music Trackers**, des klassischen Atari-Trackers.
 
-*[Bild folgt in E13: tracker-sid-pokey]*
+<!-- Bild offen: tracker-sid-pokey -->
 
 ## Einbinden im Programm
 

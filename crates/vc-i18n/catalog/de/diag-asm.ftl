@@ -325,6 +325,7 @@ diag-asm-e208-branchlong = .branchlong erwartet auto, jmp oder off
 # $value: Wert | Beispiel: viel
 diag-asm-e208-illegals-value = illegals: unbekannter Wert '{ $value }'
 
+
 # Fehler E208: unbekannte Direktive
 # $name: Direktive | Beispiel: .foo
 diag-asm-e208-unknown-directive = unbekannte Direktive '{ $name }'
@@ -614,6 +615,28 @@ diag-asm-w206 = .run hat auf diesem Ziel keine Wirkung (PRG hat keinen Startvekt
 
 # Warnung W207: Programm ohne Startvektor
 diag-asm-w207 = Kein Startvektor festgelegt; mit .run label ergänzen
+
+# Warnung W215: .target im Quelltext widerspricht dem Zielsystem der Befehlszeile (vcc asm --target)
+# $declared: Zielsystem aus .target | Beispiel: mega65
+# $actual: Zielsystem, für das übersetzt wird | Beispiel: c64
+diag-asm-w215 = Der Quelltext verlangt das Zielsystem „{ $declared }“ (.target), übersetzt wird aber für „{ $actual }“ (--target); ohne --target gilt das Ziel aus dem Quelltext
+
+# Warnung W216: .cpu im Quelltext passt nicht zur CPU des Zielsystems oder zu --cpu
+# $declared: CPU aus .cpu | Beispiel: 45gs02
+# $actual: CPU, für die übersetzt wird | Beispiel: 6510
+diag-asm-w216 = Der Quelltext verlangt die CPU „{ $declared }“ (.cpu), übersetzt wird aber für „{ $actual }“; die CPU bestimmt das Zielsystem (--target) oder --cpu
+
+# Warnung W217: .target nennt ein unbekanntes Zielsystem
+# $declared: Name hinter .target | Beispiel: c65
+# $actual: Zielsystem, für das übersetzt wird | Beispiel: c64
+diag-asm-w217 = .target „{ $declared }“ ist kein bekanntes Zielsystem; übersetzt wird für „{ $actual }“
+
+# Warnung W218: große Lücke zwischen Segmenten bei PRG/BIN (wird mit Nullbytes gefüllt)
+# $gap: Größe der Lücke in Byte | Beispiel: 40000
+# $from: Adresse hinter dem vorigen Segment (hex ohne $) | Beispiel: 2010
+# $to: Anfang des nächsten Segments (hex ohne $) | Beispiel: C000
+# $limit: Schwelle in Byte | Beispiel: 4096
+diag-asm-w218 = Lücke von { $gap } Byte zwischen ${ $from } und ${ $to }: PRG/BIN füllt sie mit Nullbytes (Schwelle { $limit } Byte)
 
 # --- Meldungen ohne Code: Bau der Modulformate und Ausgabe (to_prg, to_crt, to_car, …); sie sind keine Diagnostic
 

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import Tooltip from "../lib/components/Tooltip.svelte";
   import { call } from "../lib/api";
   import { hex, hexBreite, hexSeite, hexSuchen, hx, loadHexFiles, openHex, pickHexDatei } from "../lib/daten.svelte";
   import Icon from "../lib/components/Icon.svelte";
@@ -81,11 +82,11 @@
       {#if p.load !== null}<p class="small dim" data-hx="lade">{t("hexui-ladeadresse", { a: hex(p.load, 4) })}</p>{/if}
       <p class="small dim" data-hx="umfang">{p.truncated ? t("hexui-nur-erste", { mib: 4, n: p.total }) : t("hexui-ganze-datei")}</p>
       <div class="seite" role="group" aria-label={t("hexui-seite-label")}>
-        <button type="button" class="ibtn" disabled={p.page === 0} aria-label={t("hexui-anfang")} data-hx="anfang" onclick={() => void hexSeite(0)}>⏮</button>
-        <button type="button" class="ibtn" disabled={p.page === 0} aria-label={t("hexui-vorige")} data-hx="zurueck" onclick={() => void hexSeite(p.page - 1)}><Icon name="arrl" size={16} /></button>
+        <Tooltip text={t("hexui-anfang")}><button type="button" class="ibtn" disabled={p.page === 0} aria-label={t("hexui-anfang")} data-hx="anfang" onclick={() => void hexSeite(0)}>⏮</button></Tooltip>
+        <Tooltip text={t("hexui-vorige")}><button type="button" class="ibtn" disabled={p.page === 0} aria-label={t("hexui-vorige")} data-hx="zurueck" onclick={() => void hexSeite(p.page - 1)}><Icon name="arrl" size={16} /></button></Tooltip>
         <span class="mono" data-hx="seite">{p.page + 1} / {p.pages}</span>
-        <button type="button" class="ibtn" disabled={p.page >= p.pages - 1} aria-label={t("hexui-naechste")} data-hx="weiter" onclick={() => void hexSeite(p.page + 1)}><Icon name="chevr" size={16} /></button>
-        <button type="button" class="ibtn" disabled={p.page >= p.pages - 1} aria-label={t("hexui-ende")} data-hx="ende" onclick={() => void hexSeite(p.pages - 1)}>⏭</button>
+        <Tooltip text={t("hexui-naechste")}><button type="button" class="ibtn" disabled={p.page >= p.pages - 1} aria-label={t("hexui-naechste")} data-hx="weiter" onclick={() => void hexSeite(p.page + 1)}><Icon name="chevr" size={16} /></button></Tooltip>
+        <Tooltip text={t("hexui-ende")}><button type="button" class="ibtn" disabled={p.page >= p.pages - 1} aria-label={t("hexui-ende")} data-hx="ende" onclick={() => void hexSeite(p.pages - 1)}>⏭</button></Tooltip>
       </div>
       <p class="small dim">{t("hexui-4kb")}</p>
       <button type="button" class="btn sm" data-hx="extern" onclick={() => void download()}>{t("hexui-extern")}</button>

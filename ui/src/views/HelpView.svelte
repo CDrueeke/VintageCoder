@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import Tooltip from "../lib/components/Tooltip.svelte";
   import { renderHilfe } from "../lib/hilfemd";
   import { bildLaden, bilderErlauben, hilfeOeffnen, hp, suchen, thema, zurueck } from "../lib/hilfe.svelte";
   import Icon from "../lib/components/Icon.svelte";
@@ -26,7 +27,7 @@
 <svelte:window onkeydown={taste} />
 <div class="hv" aria-label={t("view-title-hilfe")}>
   <aside class="col l" aria-label={t("hilfe-themen")}>
-    <div class="kopf"><button type="button" class="ibtn" data-hp="schliessen" aria-label={t("hilfe-schliessen")} title={t("hilfe-schliessen")} onclick={schliessen}><Icon name="x" size={16} /></button><span class="grow small dim">{t("view-title-hilfe")}</span></div>
+    <div class="kopf"><Tooltip text={t("hilfe-schliessen")}><button type="button" class="ibtn" data-hp="schliessen" aria-label={t("hilfe-schliessen")} onclick={schliessen}><Icon name="x" size={16} /></button></Tooltip><span class="grow small dim">{t("view-title-hilfe")}</span></div>
     <input class="inp" type="search" data-hp="suche" aria-label={t("hilfe-suche")} placeholder={t("hilfe-suche")} value={hp.suche} oninput={(e) => suchen(e.currentTarget.value)} />
     {#if hp.suche.trim()}
       <ul class="liste" data-hp="treffer">{#each hp.treffer as r (r.id)}<li><button type="button" class="tb" data-hp="treffer-eintrag" onclick={() => void thema(r.id)}><b>{r.title}</b><span class="small dim">{r.snippet}</span></button></li>{:else}<li class="small dim">{t("hilfe-nichts-gefunden")}</li>{/each}</ul>

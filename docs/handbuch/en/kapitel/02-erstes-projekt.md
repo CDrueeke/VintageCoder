@@ -7,7 +7,7 @@ zeit: 15 minutes
 siehe_auch: [oberflaeche, assembler, bauen-starten]
 referenz: [wizard, start, build]
 i18n_status: maschinell
-i18n_quelle: 7fe2f0a3578c
+i18n_quelle: dfdb4d62fb9a
 ---
 
 # Your first project
@@ -44,7 +44,7 @@ You do **not** need any previous knowledge of the C64 or of assembler.
 
 The project is created and opens in the section **Code**. You see the result in the editor: the file `main.asm` is open, and in the **sidebar** (heading **Project**) you see the folder `src/c64/`.
 
-*[Bild folgt in E13: projekt-neu-ergebnis]*
+<!-- Bild offen: projekt-neu-ergebnis -->
 
 > **Tip:** On the command line you do the same with `vcc new hallo --target c64 --template asm-hello`. You can find more about the dialog in the help page [Start page, setup assistant and new project](hilfe:wizard).
 
@@ -80,7 +80,7 @@ You do not have to understand this yet; the assembler chapter explains everythin
 1. In the header bar, click the icon **Build** or press **F7**. VintageCoder saves the file and translates it. Afterwards the status bar at the bottom says "built: 28 bytes". A click on it opens the **tray** below the editor with the tab **Output**. There a line "Done: 28 bytes in ..." shows that the program was built.
 2. Click the icon **Run** or press **F5**. If needed, VintageCoder builds once more and starts VICE with your program. After a short moment you see the emulator window: the border of the C64 screen runs through the colors in colorful stripes.
 
-*[Bild folgt in E13: bauen-knopf]*
+<!-- Bild offen: bauen-knopf -->
 
 3. Close the emulator window when you are done, or click **Stop** in the header bar (the icon appears as long as the emulator runs). End the emulator before you run again.
 

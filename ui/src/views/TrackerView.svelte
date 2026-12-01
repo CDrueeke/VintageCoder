@@ -97,8 +97,8 @@
           <button type="button" class="btn sm" data-act="ord-append" onclick={() => void op({ kind: "ord_append" })}>{t("tracker-anhaengen")}</button>
           <button type="button" class="btn sm" data-act="ord-set" onclick={() => void op({ kind: "ord_set" })}>{t("tracker-setzen")}</button>
           <button type="button" class="btn sm" data-act="ord-remove" disabled={v.order.length < 2} onclick={() => void op({ kind: "ord_remove" })}>{t("tracker-entfernen")}</button>
-          <button type="button" class="ibtn" data-act="ord-up" aria-label={t("tracker-nach-oben")} onclick={() => void op({ kind: "ord_move", d: -1 })}><Icon name="arru" size={15} /></button>
-          <button type="button" class="ibtn" data-act="ord-down" aria-label={t("tracker-nach-unten")} onclick={() => void op({ kind: "ord_move", d: 1 })}><Icon name="arrd" size={15} /></button>
+          <Tooltip text={t("tracker-nach-oben")}><button type="button" class="ibtn" data-act="ord-up" aria-label={t("tracker-nach-oben")} onclick={() => void op({ kind: "ord_move", d: -1 })}><Icon name="arru" size={15} /></button></Tooltip>
+          <Tooltip text={t("tracker-nach-unten")}><button type="button" class="ibtn" data-act="ord-down" aria-label={t("tracker-nach-unten")} onclick={() => void op({ kind: "ord_move", d: 1 })}><Icon name="arrd" size={15} /></button></Tooltip>
         </div>
         <label class="small dim">{t("tracker-schleife-ab")} <input class="inp num" type="number" min="0" max={v.order.length - 1} data-tk="loop" value={v.loop} onchange={(e) => void op({ kind: "loop", l: Number(e.currentTarget.value) })} /></label>
         <div class="row"><button type="button" class="btn sm" data-act="pattern-dup" onclick={() => void op({ kind: "pattern_dup" })}>{t("tracker-muster-dup")}</button><button type="button" class="btn sm" data-act="pattern-delete" disabled={v.patternCount < 2} onclick={() => void op({ kind: "pattern_delete" })}>{t("tracker-muster-loeschen")}</button></div>

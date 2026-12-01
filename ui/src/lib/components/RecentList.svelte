@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import Tooltip from "./Tooltip.svelte";
   import type { RecentProject } from "../api";
   import { t } from "../i18n.svelte";
   import Icon from "./Icon.svelte";
@@ -38,7 +39,7 @@
       <span class="path mono" title={r.path}>{mid(r.pretty)}</span>
     </button>
     {#if r.missing}<span class="gone">{t("startui-ordner-fehlt")}</span>{:else}<span class="ago">{r.ago}</span>{/if}
-    {#if !r.missing}<button type="button" class="ibtn sm star" class:on={r.pinned} aria-pressed={r.pinned} aria-label={t(r.pinned ? "start-loesen" : "start-anheften")} title={t(r.pinned ? "start-loesen" : "start-anheften")} onclick={() => onpin(r)}>{r.pinned ? "★" : "☆"}</button>{:else}<span class="ph"></span>{/if}
+    {#if !r.missing}<Tooltip text={t(r.pinned ? "start-loesen" : "start-anheften")}><button type="button" class="ibtn sm star" class:on={r.pinned} aria-pressed={r.pinned} aria-label={t(r.pinned ? "start-loesen" : "start-anheften")} onclick={() => onpin(r)}>{r.pinned ? "★" : "☆"}</button></Tooltip>{:else}<span class="ph"></span>{/if}
     <span class="mn"><Menu label={t("start-aktionen", { name: r.name })} items={entries(r)} onselect={(id) => menu(r, id)} align="right">{#snippet button()}<Icon name="more" size={16} />{/snippet}</Menu></span>
   </li>
 {/snippet}

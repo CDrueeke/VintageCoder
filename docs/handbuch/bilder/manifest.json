@@ -961,9 +961,9 @@
   {
    "id": "einstellungen-info",
    "status": "vorhanden",
-   "alt": "Die Einstellungen, Seite „Info und Update“. Oben die Karte „Über VintageCoder“ mit Name, Version 0.3.0, Copyright, Lizenz und den Knöpfen „Webseite“, „Quelltext“ und „Feedback …“. Darunter die Karte „Danksagungen“ mit einer Liste von Programmen und Bibliotheken.",
+   "alt": "Die Einstellungen, Seite „Info und Update“. Oben die Karte „Über VintageCoder“ mit Name, Version 0.3.1, Copyright, Lizenz und den Knöpfen „Webseite“, „Quelltext“ und „Feedback …“. Darunter die Karte „Danksagungen“ mit einer Liste von Programmen und Bibliotheken.",
    "caption": "Die Seite „Info und Update“ mit der Karte „Über VintageCoder“ und den Danksagungen.",
-   "alt_en": "The settings, page 'Info und Update'. At the top the card 'Ueber VintageCoder' with name, version 0.3.0, copyright, license and the buttons 'Webseite', 'Quelltext' and 'Feedback ...'. Below it the card 'Danksagungen' with a list of programs and libraries.",
+   "alt_en": "The settings, page 'Info und Update'. At the top the card 'Ueber VintageCoder' with name, version 0.3.1, copyright, license and the buttons 'Webseite', 'Quelltext' and 'Feedback ...'. Below it the card 'Danksagungen' with a list of programs and libraries.",
    "caption_en": "The 'Info und Update' page with the 'Ueber VintageCoder' card and the acknowledgments.",
    "kapitel": ""
   },

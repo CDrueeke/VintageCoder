@@ -2,14 +2,14 @@
 ; Der Installer packt nur noch das Staging ein, das "python tools\release.py stage --os windows --out <Ordner> --build" erzeugt
 ; (Programme, data\, Beispiele, Lizenzen, installer.inc). Was drin ist, bestimmt FEATURES.md.
 ; Bauen: installer\build-installer.ps1 (ruft das Skript auf und dann ISCC).
-; Direkt: ISCC.exe /DAppVersion=0.3.0 /DStage=<Staging-Ordner> [/DWebView2Setup=<MicrosoftEdgeWebview2Setup.exe>] vintagecoder.iss
+; Direkt: ISCC.exe /DAppVersion=0.3.1 /DStage=<Staging-Ordner> [/DWebView2Setup=<MicrosoftEdgeWebview2Setup.exe>] vintagecoder.iss
 ; Die Oberflaeche (vintagecoder.exe) ist eine Tauri-Anwendung und braucht die Microsoft-WebView2-Laufzeit. Mit /DWebView2Setup=<Pfad zu MicrosoftEdgeWebview2Setup.exe>
 ; (Evergreen-Bootstrapper, laedt build-installer.ps1 und prueft die Signatur; nicht im Repository) wird sie bei Bedarf leise nachinstalliert (Internet noetig);
 ; ohne diese Angabe prueft der Installer nur und weist auf die Installation hin.
 ; installer.inc im Staging setzt HasIde (mit Entwicklungsumgebung) und HasExamples (mit Beispielen).
 
 #ifndef AppVersion
-  #define AppVersion "0.3.0"
+  #define AppVersion "0.3.1"
 #endif
 #ifndef Stage
   #define Stage "..\build\stage-windows"

@@ -1,6 +1,6 @@
 # VintageCoder: Entwicklungsstand
 
-Stand: 2026-11-25 · Version im Quelltext: 0.3.0 (noch nicht veröffentlicht; veröffentlicht ist 0.2.0). Sie bringt die **neue Oberfläche** (Tauri und Svelte: Ordner `ui/`, Kern `crates/vc-shell`; die Iced-Oberfläche `vc-gui` ist eingefroren und nur noch im Quelltext), Deutsch und Englisch und die Registry für Erweiterungen; ihr Release-Umfang steht in `FEATURES.md`; die offenen Punkte stehen in `docs/befehle-ohne-funktion.md` und `docs/paritaetsmatrix-0.3.0.md`. Der Abschnitt „Stand der Version 0.1.0“ beschreibt den früheren Paketstand.
+Stand: 2026-11-25 · Version im Quelltext: 0.3.1 (noch nicht veröffentlicht; 0.3.0 brachte die **neue Oberfläche**). Sie bringt die **neue Oberfläche** (Tauri und Svelte: Ordner `ui/`, Kern `crates/vc-shell`; die Iced-Oberfläche `vc-gui` ist eingefroren und nur noch im Quelltext), Deutsch und Englisch und die Registry für Erweiterungen; ihr Release-Umfang steht in `FEATURES.md`; die offenen Punkte stehen in `docs/befehle-ohne-funktion.md` und `docs/paritaetsmatrix-0.3.0.md`. Der Abschnitt „Stand der Version 0.1.0“ beschreibt den früheren Paketstand.
 
 Was in ein Release kommt, wird **nur in `FEATURES.md`** angehakt. Diese Datei hat keine Häkchen: sie führt die Stände der wählbaren und der festen Bestandteile, die Release-Kriterien und die bekannten Lücken. Die Versionsnummer vergibt ausschließlich der Projektinhaber; Änderungen folgen dem Entwicklungsstand (`CHANGELOG.md`, Abschnitt „Unveröffentlicht“).
 

@@ -7,7 +7,7 @@ zeit: 30 minutes
 siehe_auch: [willkommen, erstes-projekt, oberflaeche]
 referenz: [start, settings, roms, mega65-hardware]
 i18n_status: maschinell
-i18n_quelle: bf1dda76812a
+i18n_quelle: e66858c62919
 ---
 
 # Installation and first-time setup
@@ -117,13 +117,13 @@ The archive `vintagecoder-<Version>-linux-x86_64.tar.gz` needs no installation: 
 ![The start page with no project open: the title VintageCoder, the cards Neues Projekt, Projekt oeffnen, and Beispiel oeffnen, the link Projektdatei (.vcprj) waehlen, the section Zuletzt geoeffnete Projekte (still empty), and the sample projects with filters per system and cards with Oeffnen and Kopieren.](bild:willkommen-seite "The start page appears as long as no project is open.")
 
 5. At the top are the cards **New project**, **Open project** (Cmd/Ctrl+Shift+O) and **Open example** (opens a dialog with the supplied examples and a search field). Below them follow the link **Choose project file (.vcprj) …**, the list of **recently opened projects** (empty at the first start) and the **example projects** with a filter for each system.
-6. At the bottom, the box **Toolchain and hardware** shows for each emulator a green dot with "ready" (found) or a gray one with "not found". Next to it is the **quick reference** with the most important keyboard shortcuts. As long as you have not set anything up, the card **Welcome to VintageCoder** with **Start setup** and **Later** is in the place of the box. At start-up there is no network access.
+6. At the bottom, the box **Toolchain and hardware** shows for each emulator a green dot with "ready" (found) or a gray one with "not found". Next to it is the **quick reference** with the most important keyboard shortcuts. As long as you have not set anything up, the window **Welcome to VintageCoder** with **Start setup**, **Later** (also Esc) and **Do not ask again** appears at every start. At start-up there is no network access.
 
 > **Info:** On the Mac, Cmd means what Ctrl is on Windows. In the manual you therefore see **Cmd/Ctrl**. You reach the start page later with the command **Start page** (menu **File**, also in the command palette).
 
 > **Info:** The menu bar with **File**, **Edit**, **View**, **Project** and **Help** exists on all systems: on the Mac at the top edge of the screen, otherwise in the window. You can also reach all commands through the command palette (**Cmd/Ctrl+K**), the shortcuts, the header bar and the context menus. You open the area **Settings** with the gear icon in the header bar or with **Cmd/Ctrl+Comma**.
 
-> **Tip:** If you hid the card **Welcome to VintageCoder** with **Later**, it stays away. You can find the setup at any time under **Settings > General > Setup** and in the menu **Help**.
+> **Tip:** **Later** (or Esc) closes the window **Welcome to VintageCoder** only until the next start. It no longer appears once the setup has been completed up to applying the settings (quick setup, "Set everything yourself" or one part; cancelling earlier does not count), or with **Do not ask again**. You can turn this back on under **Settings > General > Setup > Ask about the setup at startup**. The setup itself is always available there and in the menu **Help**.
 
 ## The setup assistant
 
@@ -191,7 +191,7 @@ You can open the assistant again at any time:
 
 - menu **Help > Setup assistant ...**,
 - in the **Settings** on the page **General** in the card **Setup** (**Quick setup (7 steps)**, **Set everything myself (12 steps)** or one part),
-- on the start page with **Start setup**, as long as the card **Welcome to VintageCoder** is visible,
+- in the welcome window with **Start setup**, as long as it appears at start-up,
 - in the command palette (Cmd/Ctrl+K) with the word "Setup assistant".
 
 The **partial assistants** set up only one part: **Setup assistant: ROMs only ...**, **emulators only ...**, **real hardware only ...** and **design and editor only ...**. **Setup assistant: Look for new items ...** opens the part for the ROMs. You reach them in the **Help** menu, in the command palette and in the card **Setup** of the settings. If VintageCoder has found a new emulator since the last setup, the start page shows the card **New finds** with **Set up emulators**.

@@ -62,12 +62,13 @@
   import HelpView from "./views/HelpView.svelte";
   import FeedbackDialog from "./lib/components/FeedbackDialog.svelte";
   import ZahlenDialog from "./lib/components/ZahlenDialog.svelte";
+  import WillkommenDialog from "./lib/components/WillkommenDialog.svelte";
   import SpeicherView from "./views/SpeicherView.svelte";
   import { beobachtenSetzen, dbg, debugTest } from "./lib/debug.svelte";
   import { md } from "./lib/markdown.svelte";
   import { hx, spk } from "./lib/daten.svelte";
   import { cfg, einstellungenOeffnen, inf, ri, rm, updateAutoStart } from "./lib/settings.svelte";
-  import { wizAutoStart, wizStarten, wz, willkommen } from "./lib/wiz.svelte";
+  import { wizAutoStart, wizStarten, wz } from "./lib/wiz.svelte";
   import { hp } from "./lib/hilfe.svelte";
   import { tk } from "./lib/tracker.svelte";
   import { bs } from "./lib/bildschirm.svelte";
@@ -278,7 +279,7 @@
     {#if dbg.s?.active}<button type="button" class="btn" style="margin-left:10px;border:0;background:none;color:var(--accent2)" data-status="debug-pc" onclick={() => setMode("debug")}>{dbg.s.running ? t("dbgui-status-laeuft") : dbg.s.regs ? t("status-debug-pc", { pc: dbg.s.regs.pc.toString(16).toUpperCase().padStart(4, "0") }) : t("dbgui-status-startet")}</button>{/if}
     {#if turboStatus()}<span style="margin-left:14px" data-testid="turbo-status">{turboStatus()}</span>{/if}
     {#if bauText}<button type="button" class="btn" style="margin-left:10px;border:0;background:none;color:var(--dim)" onclick={() => (ed.dock = "output")}>{bauText}{#if bau.started} · {t("bar-laeuft")}{/if}</button><MemStrip />{/if}
-    {#if wz.hinweis && ui.project && !wz.open && !willkommen.weg}<button type="button" class="btn" style="margin-left:10px;border:0;background:none;color:var(--accent2)" data-status="einrichtung" onclick={() => void wizStarten("quick")}>{t("status-einrichtung-hinweis")}</button>{/if}
+    {#if wz.hinweis && ui.project && !wz.open && !wz.popup}<button type="button" class="btn" style="margin-left:10px;border:0;background:none;color:var(--accent2)" data-status="einrichtung" onclick={() => void wizStarten("quick")}>{t("status-einrichtung-hinweis")}</button>{/if}
     {#if inf.upd?.badge}<button type="button" class="btn" style="margin-left:10px;border:0;background:none;color:var(--accent2)" data-status="update" onclick={() => void einstellungenOeffnen("info")}>{t("info-update-hinweis", { v: inf.upd.badge })}</button>{/if}
     <span class="sp"></span>
     <span class="hint"><Kbd parts={paletteKeys} /><button type="button" class="btn" style="border:0;background:none;color:var(--dim)" onclick={() => (ui.palette = true)}>{t("status-keys-hint")}</button></span>
@@ -289,6 +290,7 @@
 <ZahlenDialog />
 <EditorDialogs />
 <NewProjectDialog />
+<WillkommenDialog />
 <CopyDialog />
 <ExportDialog />
 <TurboDialog />

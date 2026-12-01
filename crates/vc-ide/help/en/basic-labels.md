@@ -159,7 +159,7 @@ hallo.prg: 24 bytes
 
 The step must be at least 1, the start at most the highest number of the dialect (63999, Atari 32767); otherwise the build reports **B191**. If the numbers are not enough for all lines, it reports **B192** and names a smaller step.
 
-*[Bild folgt in E13: basic-karte-nummerierung]*
+<!-- Bild offen: basic-karte-nummerierung -->
 
 Use a number of your own to get a different start in the project: `1000 print "start"` continues the count from 1000. This is also useful if a routine must have a **fixed line number**, for example because machine code or another program knows it:
 

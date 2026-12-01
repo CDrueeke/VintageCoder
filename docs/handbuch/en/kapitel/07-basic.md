@@ -7,7 +7,7 @@ zeit: 30 minutes
 siehe_auch: [assembler, editor, bauen-starten]
 referenz: [basic, basic-labels, basic-names, basic-dialects, basic-directives, basic-tools, turbo-disk]
 i18n_status: maschinell
-i18n_quelle: 4acf880d0711
+i18n_quelle: 2ec2c3ce55e6
 ---
 
 # BASIC in the IDE
@@ -103,7 +103,7 @@ goto @ende
 
 Which line a label got (`@schleife = line 30`), you can see in the built program; it is stored as text in `build/<name>.classic.txt`. If you do want to number a line yourself, write the number in front as usual; you can mix both.
 
-*[Bild folgt in E13: basic-marken]*
+<!-- Bild offen: basic-marken -->
 
 If you already have a program with line numbers, or want line numbers again to pass the program on, you convert it. How this works is described further down in the section "Converting: labels, numbers, renumbering".
 
@@ -134,7 +134,7 @@ Long names -> short names:
 
 The warning (W313) only says: The two names differ only after the first two characters, and VintageCoder has separated them for you. The built program uses `PU` and `PN`.
 
-*[Bild folgt in E13: basic-langenamen]*
+<!-- Bild offen: basic-langenamen -->
 
 The assignment table is also stored as a file in the folder `build/` (`....vars.txt`). A detailed example is in the project `examples/c64/basic_langenamen`. On the **Atari**, you do not need `#longnames`: There, all characters of a name count.
 
@@ -237,7 +237,7 @@ Turbo BASIC XL runs on the Atari from a **disk** that you must own yourself. Tur
 6. Click **Copy**. The copy is then in `turbo/`, the project tree marks it as "Disk (user)", and `turbo/*.atr` is listed in the `.gitignore`. The window reports "Done" with the number of free sectors.
 7. Press **F5**. VintageCoder builds `build/<name>.atr` (your program as `AUTORUN.BAS`) and boots it in the atari800 emulator. At the end of the program, Turbo BASIC XL shows `READY` and waits for input.
 
-*[Bild folgt in E13: turbo-diskette-assistent]*
+<!-- Bild offen: turbo-diskette-assistent -->
 
 The card **Turbo BASIC XL** (area **Project**, page **Disk**) shows the state ("Disk ready" or "Disk missing"), the copy in the project, the free sectors and the files on the disk. With the buttons **Replace ...**, **Check**, **Reduce ...** and **Open in the Disk Editor**, you maintain the copy. The field **Program name on the disk** is a name like `AUTORUN.BAS`; Turbo BASIC XL starts only this name by itself. Under **Additional files on the disk**, you enter one source from the project per line, optionally with a name on the disk (`daten/hallo.dat:HALLO.DAT`). **Save** applies the changes. The status bar shows "Turbo disk: ..." with the free sectors.
 

@@ -98,7 +98,7 @@ Ein **Haltepunkt** sagt dem Emulator: „Halte an, bevor du diese Zeile ausführ
 2. Ein zweiter Klick (oder **F9**) entfernt den Haltepunkt wieder.
 3. Drücke **F6**. Das Programm startet und hält an, sobald es Zeile 18 erreicht. In der Werkzeugleiste steht dann zum Beispiel `Angehalten bei $0817`, daneben die Quellzeile.
 
-*[Bild folgt in E13: debug-haltepunkt-gutter]*
+<!-- Bild offen: debug-haltepunkt-gutter -->
 
 > **Info:** Haltepunkte im Editor kannst du schon vor dem Start setzen. VintageCoder ordnet sie über die Zeilenzuordnung des letzten Baus einer Adresse zu. Hast du den Quelltext seit dem Bauen geändert, baue neu (F7 oder einfach F6, das baut mit).
 
@@ -117,7 +117,7 @@ Unter der Liste liegt ein kleines Formular für Haltepunkte, die du nicht über 
 5. Bei **Ignorieren** gibst du an, wie viele Treffer übersprungen werden, bevor der Punkt anhält.
 6. Klicke auf **Hinzufügen**.
 
-*[Bild folgt in E13: debug-bedingung]*
+<!-- Bild offen: debug-bedingung -->
 
 Stimmt etwas mit einer Bedingung nicht, zeigt eine rote Meldung unter der Liste den Fehler. Die Ausdrücke selbst kennst du auch aus dem Kapitel [Automatisch testen](kapitel:tests).
 
@@ -223,7 +223,7 @@ Du hast ein Programm, das etwas Schönes auf den Bildschirm bringt, und möchtes
 3. Schalte ein, was gespeichert werden soll: **Sprites übernehmen** und **Kacheln aus dem Bildschirm bilden**. Liegt der Zeichensatz im ROM, gibt es außerdem **Zeichensatz aus dem ROM holen**.
 4. Vergib einen **Namen** (nur Buchstaben, Ziffern, `_` und `-`) und klicke **Als Dateien sichern**.
 
-*[Bild folgt in E13: debug-momentaufnahme]*
+<!-- Bild offen: debug-momentaufnahme -->
 
 Es entstehen je nach Auswahl ein Bildschirm (`.vcscreen`), ein Zeichensatz (`.vcchar`), Sprites (`.vcsprite`) und ein Kachelsatz (`_tiles.vctiles`). Nicht möglich sind Bitmap-Modi und ANTIC-Modi außer Modus 2.
 
@@ -235,7 +235,7 @@ Es entstehen je nach Auswahl ein Bildschirm (`.vcscreen`), ein Zeichensatz (`.vc
 
 Rechts unter dem Stapel zeigt der Abschnitt **Bildschirm** das **Bild des Emulators direkt in VintageCoder**. Das geht für VICE-Systeme (C64, C128, Plus/4, VC-20), nicht für Atari und MEGA65; dort steht „Dieser Emulator liefert kein Bild.“ Ein kleineres Einzelbild zeigt auch das Panel **Maschine**.
 
-*[Bild folgt in E13: live-bild]*
+<!-- Bild offen: live-bild -->
 
 - **Bild aktualisieren** holt das Bild sofort. Solange noch keines da ist, steht „Noch kein Bild. „Bild aktualisieren“ holt eines.“
 - **Bei jedem Halt aktualisieren**: Mit diesem Schalter holt VintageCoder das Bild bei jedem Halt (Haltepunkt, Einzelschritt, Pause) selbst. Du siehst also genau den Zustand, in dem die Maschine steht.

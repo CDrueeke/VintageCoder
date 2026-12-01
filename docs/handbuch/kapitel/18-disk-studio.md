@@ -115,7 +115,7 @@ Alle Aktionen stehen links in der Karte **Diskette**:
 
 Neue leere Diskette: **Neue Diskette …**, im Dialog das **Format** (D64, D71, D81 oder ATR), den **Namen der Diskette** (bis 16 Zeichen) und die **Kennung** (2 Zeichen) eingeben, **Anlegen**. Bei ATR gibt es weder Name noch Kennung. Die neue Diskette bleibt „ungespeichert“, bis du sie mit **Speichern** ablegst.
 
-*[Bild folgt in E13: disk-neu]*
+<!-- Bild offen: disk-neu -->
 
 **Ungespeicherte Änderungen gehen beim Schließen verloren**, der Editor zeigt „Image ungespeichert“ und fragt vorher nach.
 
@@ -123,7 +123,7 @@ Neue leere Diskette: **Neue Diskette …**, im Dialog das **Format** (D64, D71, 
 
 Klicke **Prüfen**. Im Feld **Prüfbericht** steht danach entweder „Keine Probleme gefunden.“ oder je Befund eine Zeile. Ist etwas auffällig, zeigt die Karte **Diskette** außerdem die Zahl der Probleme an.
 
-*[Bild folgt in E13: disk-validieren]*
+<!-- Bild offen: disk-validieren -->
 
 ### Dateien ins Projekt übernehmen
 
@@ -137,7 +137,7 @@ Du hast eine alte Diskette (zum Beispiel aus einem Archiv) und möchtest Program
    - **Auch als Assembler:** Maschinenprogramme als Quelltext. Das ist rein mechanisch, Daten erscheinen als Befehle und müssen von Hand geprüft werden.
 4. Klicke **Ins Projekt übernehmen**. Was geschrieben wurde, steht danach in der Liste **Übernahme**; der Projektbaum liest sich neu ein.
 
-*[Bild folgt in E13: disk-editor-uebernahme]*
+<!-- Bild offen: disk-editor-uebernahme -->
 
 ### Diskette beim Bauen schreiben lassen
 
@@ -180,7 +180,7 @@ tabelle: .byte 1,2,3,4
 
 Nach einem Bau listet das rechte Panel **Maschine** unter **Letzter Bau** die Segmente als Tabelle: Nummer, Anfangsadresse (**von**), Endadresse (**bis**) und **Länge**. Daneben stehen Quelle, Programm, Größe und die Startadresse (SYS). Das Panel blendest du mit **Cmd/Strg+Alt+B** ein und aus. Den Adressraum als Raster siehst du in der **Speicherkarte** (Hauptbereich **Daten**, zweite Reihe **Speicher**): 256 Seiten zu je 256 Byte, das Programm aus dem letzten Bau darin eingezeichnet, mit **Filter** (Alle, Programm, RAM, ROM, E/A) und, wo das System es kennt, der **Bankumschaltung**. Die Karte entsteht erst nach einem Bau (**F7**). Die Einzelheiten stehen in der Referenz [Memory Map](hilfe:memmap).
 
-*[Bild folgt in E13: segmente-baenke]*
+<!-- Bild offen: segmente-baenke -->
 
 > **Achtung:** Beim C64-PRG-Format wird alles zu **einem** Block ab der niedrigsten Adresse; Lücken füllt der Assembler mit Nullbytes. Das obige Beispiel ergibt deshalb eine Datei von rund 47 KB, obwohl nur wenige Bytes Inhalt da sind. Beim Atari-XEX bleibt jedes Segment ein eigener Block.
 

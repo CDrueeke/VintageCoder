@@ -42,7 +42,7 @@ Vorwissen über den C64 oder über Assembler brauchst du **nicht**.
 
 Das Projekt ist angelegt und öffnet sich im Bereich **Code**. Das Ergebnis siehst du im Editor: die Datei `main.asm` ist offen, in der **Seitenleiste** (Überschrift **Projekt**) steht der Ordner `src/c64/`.
 
-*[Bild folgt in E13: projekt-neu-ergebnis]*
+<!-- Bild offen: projekt-neu-ergebnis -->
 
 > **Tipp:** Auf der Kommandozeile erreichst du dasselbe mit `vcc new hallo --target c64 --template asm-hello`. Mehr zum Dialog steht in der Hilfeseite [Startseite, Konfigurationsassistent und neues Projekt](hilfe:wizard).
 
@@ -78,7 +78,7 @@ Du musst das noch nicht verstehen; das Assembler-Kapitel erklärt alles. Hier nu
 1. Klicke in der Kopfzeile auf das Symbol **Bauen** oder drücke **F7**. VintageCoder speichert die Datei und übersetzt sie. In der Statusleiste unten steht danach „gebaut: 28 Bytes“. Ein Klick darauf öffnet die **Ablage** unter dem Editor mit dem Reiter **Ausgabe**. Dort zeigt eine Zeile „Fertig: 28 Bytes in …“, dass das Programm gebaut wurde.
 2. Klicke auf das Symbol **Starten** oder drücke **F5**. VintageCoder baut bei Bedarf noch einmal und startet VICE mit deinem Programm. Nach einem kurzen Moment siehst du das Emulator-Fenster: Der Rahmen des C64-Bildschirms läuft in bunten Streifen durch die Farben.
 
-*[Bild folgt in E13: bauen-knopf]*
+<!-- Bild offen: bauen-knopf -->
 
 3. Schließe das Emulator-Fenster, wenn du fertig bist, oder klicke in der Kopfzeile auf **Beenden** (das Symbol erscheint, solange der Emulator läuft). Beende den Emulator, bevor du erneut startest.
 

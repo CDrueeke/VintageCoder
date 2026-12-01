@@ -7,7 +7,7 @@ zeit: 20 minutes
 siehe_auch: [willkommen, erstes-projekt, debugger, tests, grafik-ueberblick]
 referenz: [overview, c128-plus4, vic20, mega65, mega65-hardware, roms, settings]
 i18n_status: maschinell
-i18n_quelle: dd3a81cdd519
+i18n_quelle: a8a73317f0eb
 ---
 
 # Target systems compared
@@ -62,7 +62,7 @@ The classic. Programs start with a small BASIC stub (`.basicstub`) at `$0801`.
 - **Real hardware:** The **Ultimate 64 / II+** can be connected over the network (run, read memory, mailbox tests, cycle measurement on the Ultimate 64).
 - **Example:** `examples/c64/border` (border color), `examples/c64/sprite_demo` (sprites), `examples/c64/rasterbars` (raster bars), `examples/c64/prallball`.
 
-*[Bild folgt in E13: system-vergleich-c64]*
+<!-- Bild offen: system-vergleich-c64 -->
 
 ## Commodore 128 (`c128`)
 

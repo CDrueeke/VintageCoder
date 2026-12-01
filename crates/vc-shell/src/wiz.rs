@@ -21,6 +21,13 @@ fn entdecke(kind: &str) -> Option<String> { vc_ide::launch::detect(kind) }
 fn news(st: &WizardState) -> Vec<Value> {
     setup::news_since_last_run(st, &entdecke).into_iter().map(|k| json!({ "kind": k, "label": vc_ide::emulators::for_kind(&k).map(|e| e.labels.get(&k).cloned().unwrap_or_else(|| e.name.clone())).unwrap_or_else(|| k.clone()) })).collect()
 }
+/// Beim Start fragen: `never` schaltet die Willkommenskarte ab („Nicht mehr fragen“), `again` schaltet sie wieder ein und verlangt den Assistenten erneut (bis zur nächsten Übernahme)
+pub fn fragen_antwort(modus: &str, sitzung: Option<&mut Wiz>) -> Result<(), String> {
+    let p = Paths::current().ok_or_else(|| vc_i18n::t!("err-wiz-kein-ordner").to_string())?;
+    let setzen = |st: &mut WizardState| match modus { "never" => st.disabled = true, _ => { st.disabled = false; st.completed = false; } };
+    // läuft der Assistent, gilt sein Zustand (er schreibt ihn beim Beenden zurück); sonst die Datei
+    match sitzung { Some(w) => { setzen(&mut w.zustand); w.zustand.save(&p.wizard) } None => { let mut st = WizardState::load(&p.wizard); setzen(&mut st); st.save(&p.wizard) } }
+}
 /// „Neues erkannt“ beantworten: `seen` merkt die jetzt gefundenen Sorten als bekannt, `off` schaltet den Hinweis ab
 pub fn news_antwort(modus: &str) -> Result<(), String> {
     let p = Paths::current().ok_or_else(|| vc_i18n::t!("err-wiz-kein-ordner").to_string())?; let mut st = WizardState::load(&p.wizard);
@@ -28,9 +35,9 @@ pub fn news_antwort(modus: &str) -> Result<(), String> {
     st.save(&p.wizard)
 }
 pub fn start_stand() -> Value {
-    let Some(p) = Paths::current() else { return json!({ "start": "normal", "suppressed": true, "incomplete": false }) };
+    let Some(p) = Paths::current() else { return json!({ "start": "normal", "suppressed": true, "incomplete": false, "ask": false, "completed": false, "disabled": false }) };
     let st = WizardState::load(&p.wizard);
-    json!({ "start": match setup::start_state(&p) { setup::Start::FirstRun => "first", setup::Start::OfferOnce => "offer", setup::Start::Normal => "normal" }, "suppressed": setup::auto_start_suppressed(), "incomplete": st.incomplete(), "later": st.later, "news": news(&st) })
+    json!({ "start": match setup::start_state(&p) { setup::Start::FirstRun => "first", setup::Start::OfferOnce => "offer", setup::Start::Normal => "normal" }, "suppressed": setup::auto_start_suppressed(), "incomplete": st.incomplete(), "ask": st.card_due(), "completed": st.completed, "disabled": st.disabled, "later": st.later, "news": news(&st) })
 }
 
 pub fn starten(data: &std::path::Path, modus: &str) -> Result<Wiz, Fehler> {
@@ -60,7 +67,7 @@ pub fn json(w: &Wiz, abgewaehlt: &BTreeSet<String>) -> Value {
         "projects": setup::effective_projects_dir(&w.draft.settings),
         "changes": changes.iter().map(|c| json!({ "key": c.key, "area": c.area, "kind": kind_text(c.kind), "label": c.label, "old": c.old, "new": c.new, "selected": c.selected && !abgewaehlt.contains(&c.key), "sensitive": c.sensitive, "note": c.note, "topic": c.topic.id() })).collect::<Vec<_>>(),
         "problems": setup::problems(&w.draft.settings).into_iter().map(|p| json!({ "topic": p.topic.id(), "text": p.text })).collect::<Vec<_>>(),
-        "later": w.zustand.later,
+        "later": w.zustand.later, "disabled": w.zustand.disabled,
     })
 }
 
@@ -88,7 +95,7 @@ pub fn uebernehmen(w: &mut Wiz, abgewaehlt: &BTreeSet<String>) -> Result<Value, 
     setup::apply_replace_memory(&a);
     let kopiert = a.copy.copied.clone(); let notes = a.notes.clone(); let backup = a.backup.as_ref().map(|p| p.to_string_lossy().into_owned());
     w.zustand_vorher = Some(if w.paths.wizard.exists() { Some(w.zustand.clone()) } else { None });
-    w.zustand.known_programs = setup::found_kinds(&entdecke); w.zustand.first_run_done = true; w.zustand.mode = w.mode.id().to_string(); w.zustand.later.clear(); for k in &kopiert { if !w.zustand.examples_copied.contains(k) { w.zustand.examples_copied.push(k.clone()) } }
+    w.zustand.known_programs = setup::found_kinds(&entdecke); w.zustand.first_run_done = true; w.zustand.completed = true; w.zustand.mode = w.mode.id().to_string(); w.zustand.later.clear(); for k in &kopiert { if !w.zustand.examples_copied.contains(k) { w.zustand.examples_copied.push(k.clone()) } }
     let _ = w.zustand.save(&w.paths.wizard);
     w.cur = setup::load_snapshot(&w.paths).map_err(fehler)?; w.applied = Some(a);
     Ok(json!({ "notes": notes, "copied": kopiert, "backup": backup }))

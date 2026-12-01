@@ -1783,7 +1783,7 @@ title_fx:
         jmp color_rows
 .tf9:   rts
 
-; Titeltexte in Bildschirmcodes (.screen: ASCII - 32), mit $FF abgeschlossen (fuer puts).  t_sub ist ungenutzt (der Ticker zeigt den Untertitel).
+; Titeltexte in Bildschirmcodes (.screencode: ASCII - 32), mit $FF abgeschlossen (fuer puts).  t_sub ist ungenutzt (der Ticker zeigt den Untertitel).
 t_sub:   .screencode "PRALLE ACTION FUER DEN ATARI"
          .byte $ff
 t_best:  .screencode "BESTENLISTE"
@@ -4584,7 +4584,7 @@ tk_seqs: .byte 0, 1, 0, 0                                 ; Folge Titel (Texte 0
          .byte 2, 0, 1, 0                                 ; Folge Demo (Texte 2, 0, 1)
 tk_seq:  .byte 0, 2                                       ; erster Text je Folge
 tk_seqlen: .byte 2, 3                                     ; Laenge je Folge
-; Texte, je 32 Zeichen, mittig aufgefuellt (Bildschirmcodes: .screen wandelt ASCII in Atari-Bildschirmcodes = ASCII - 32)
+; Texte, je 32 Zeichen, mittig aufgefuellt (Bildschirmcodes: .screencode wandelt ASCII in Atari-Bildschirmcodes = ASCII - 32)
 tk_msgs:
         .screencode "  PRALLE ACTION FUER DEN ATARI  "
         .screencode " EIN DEMOSPIEL VON VINTAGECODER "

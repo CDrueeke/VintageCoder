@@ -126,7 +126,7 @@
   },
   "about.md": {
    "status": "maschinell",
-   "source_hash": "565c15ba6298"
+   "source_hash": "1fd28320bb27"
   },
   "license.md": {
    "status": "maschinell",
@@ -134,7 +134,7 @@
   },
   "feedback.md": {
    "status": "maschinell",
-   "source_hash": "3d018288dce0"
+   "source_hash": "9f8ed53d01a2"
   },
   "updates.md": {
    "status": "maschinell",
@@ -154,7 +154,7 @@
   },
   "asm-directives.md": {
    "status": "maschinell",
-   "source_hash": "08365d20cda0"
+   "source_hash": "9e63e1713ce6"
   },
   "asm-text.md": {
    "status": "maschinell",
@@ -170,15 +170,15 @@
   },
   "asm-index.md": {
    "status": "maschinell",
-   "source_hash": "42d850603ff2"
+   "source_hash": "f132081246fe"
   },
   "basic.md": {
    "status": "maschinell",
-   "source_hash": "b0108adfb8e7"
+   "source_hash": "983a8261a68f"
   },
   "basic-labels.md": {
    "status": "maschinell",
-   "source_hash": "e6cf3fad3550"
+   "source_hash": "1d9195b933cf"
   },
   "basic-names.md": {
    "status": "maschinell",
@@ -186,7 +186,7 @@
   },
   "basic-directives.md": {
    "status": "maschinell",
-   "source_hash": "c2e75eb13d8c"
+   "source_hash": "4db650db779d"
   },
   "basic-dialects.md": {
    "status": "maschinell",
@@ -242,7 +242,7 @@
   },
   "charset.md": {
    "status": "maschinell",
-   "source_hash": "3e2514953bc1"
+   "source_hash": "5040f5ccd5aa"
   },
   "screen.md": {
    "status": "maschinell",
@@ -266,15 +266,15 @@
   },
   "disks.md": {
    "status": "maschinell",
-   "source_hash": "a9166fe54124"
+   "source_hash": "e9b2332b5335"
   },
   "play.md": {
    "status": "maschinell",
-   "source_hash": "eb0c9a6facd1"
+   "source_hash": "7059172816d1"
   },
   "wizard.md": {
    "status": "maschinell",
-   "source_hash": "b9354f23b959"
+   "source_hash": "88ed8c9192bb"
   },
   "vic20.md": {
    "status": "maschinell",
@@ -310,7 +310,7 @@
   },
   "turbo-basic-diskette.md": {
    "status": "maschinell",
-   "source_hash": "e051aa4f9dd6"
+   "source_hash": "ea63b9e1f22f"
   },
   "extensions-security.md": {
    "status": "maschinell",

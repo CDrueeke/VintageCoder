@@ -20,7 +20,7 @@ loop:   lda text,x          ; ein Zeichen holen ...
         bne loop            ; nein: weiter
         rts                 ; zurück zu BASIC
 
-text:   .screen "hallo"     ; Text als Bildschirmcodes
+text:   .screencode "hallo"     ; Text als Bildschirmcodes
 ASM
 $S $O/asm-erstes-programm.png /tmp/demo/Retro/hallo src/c64/main.asm "" 60
 VC_WAIT=150 $S $O/ausgabe-panel.png /tmp/demo/Retro/hallo src/c64/main.asm runit,showout 450

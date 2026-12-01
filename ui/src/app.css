@@ -8,7 +8,7 @@
   --bg: #0b0c0f; --win: #101216; --card: #171a20; --raise: #1e222a; --hover: #252a33;
   --line: rgba(255, 255, 255, 0.07); --line2: rgba(255, 255, 255, 0.12);
   --text: #e9ebef; --dim: #9097a3; --faint: #5d6471;
-  --accent: #8c7dff; --accent2: #b3a8ff; --accentbg: rgba(140, 125, 255, 0.16); --on-accent: #ffffff;
+  --accent: #8c7dff; --accent2: #b3a8ff; --accentbg: rgba(140, 125, 255, 0.16); --swborder: rgba(255, 255, 255, 0.32); --selbg: rgba(140, 125, 255, 0.42); --on-accent: #ffffff;
   --ok: #4ade80; --warn: #fbbf24; --err: #ff6b6b; --errbg: rgba(255, 107, 107, 0.12);
   --shadow: 0 10px 40px rgba(0, 0, 0, 0.45); --codebg: #12141a; --canvas: #0a0b0e; --check1: #14171c; --check2: #1a1e25;
   --r-card: 14px; --r-ctl: 8px; --r-pill: 14px; --gap: 10px;
@@ -22,7 +22,7 @@
   --bg: #000000; --win: #000000; --card: #000000; --raise: #14141a; --hover: #26262e;
   --line: rgba(255, 255, 255, 0.55); --line2: rgba(255, 255, 255, 0.75);
   --text: #ffffff; --dim: #e4e6ee; --faint: #c2c6d2;
-  --accent: #ffd400; --accent2: #ffe45c; --accentbg: rgba(255, 212, 0, 0.22);
+  --accent: #ffd400; --accent2: #ffe45c; --accentbg: rgba(255, 212, 0, 0.22); --swborder: rgba(255, 255, 255, 0.9); --selbg: rgba(255, 212, 0, 0.5);
   --ok: #4cff7a; --warn: #ffb84d; --err: #ff6b6b; --errbg: rgba(255, 107, 107, 0.22);
   --shadow: 0 0 0 2px #ffffff; --codebg: #000000; --canvas: #000000; --check1: #1c1c22; --check2: #2c2c34;
 }
@@ -31,7 +31,7 @@
   --bg: #e4e5ea; --win: #f4f4f7; --card: #ffffff; --raise: #f1f2f6; --hover: #e8eaf0;
   --line: rgba(20, 22, 30, 0.08); --line2: rgba(20, 22, 30, 0.14);
   --text: #16181d; --dim: #636a77; --faint: #9aa1ad;
-  --accent: #5b4bdb; --accent2: #4636c4; --accentbg: rgba(91, 75, 219, 0.11);
+  --accent: #5b4bdb; --accent2: #4636c4; --accentbg: rgba(91, 75, 219, 0.11); --swborder: rgba(20, 22, 30, 0.4); --selbg: rgba(91, 75, 219, 0.3);
   --ok: #16a34a; --warn: #b45309; --err: #dc2626; --errbg: rgba(220, 38, 38, 0.08);
   --shadow: 0 8px 30px rgba(30, 30, 60, 0.14); --codebg: #ffffff; --canvas: #eceef3; --check1: #e6e8ee; --check2: #f1f2f6;
   --tok-comment: #6b7280; --tok-string: #1f7a3a; --tok-number: #b45309; --tok-hex: #b45309; --tok-bin: #b45309; --tok-bad: #dc2626; --tok-directive: #b0286a; --tok-mnemonic: #4636c4; --tok-label: #0b6bb5; --tok-symbol: #16181d; --tok-keyword: #b0286a; --tok-register: #0b6bb5; --mk-bp: #d93636; --mk-bm: #1c7bd6; --find-bg: #fde68a; --find-line: #b45309; --find-sel: #f59e0b; --find-sel-text: #111318;
@@ -42,7 +42,7 @@
     --bg: #e4e5ea; --win: #f4f4f7; --card: #ffffff; --raise: #f1f2f6; --hover: #e8eaf0;
     --line: rgba(20, 22, 30, 0.08); --line2: rgba(20, 22, 30, 0.14);
     --text: #16181d; --dim: #636a77; --faint: #9aa1ad;
-    --accent: #5b4bdb; --accent2: #4636c4; --accentbg: rgba(91, 75, 219, 0.11);
+    --accent: #5b4bdb; --accent2: #4636c4; --accentbg: rgba(91, 75, 219, 0.11); --swborder: rgba(20, 22, 30, 0.4); --selbg: rgba(91, 75, 219, 0.3);
     --ok: #16a34a; --warn: #b45309; --err: #dc2626; --errbg: rgba(220, 38, 38, 0.08);
     --shadow: 0 8px 30px rgba(30, 30, 60, 0.14); --codebg: #ffffff; --canvas: #eceef3; --check1: #e6e8ee; --check2: #f1f2f6;
     --tok-comment: #6b7280; --tok-string: #1f7a3a; --tok-number: #b45309; --tok-hex: #b45309; --tok-bin: #b45309; --tok-bad: #dc2626; --tok-directive: #b0286a; --tok-mnemonic: #4636c4; --tok-label: #0b6bb5; --tok-symbol: #16181d; --tok-keyword: #b0286a; --tok-register: #0b6bb5; --mk-bp: #d93636; --mk-bm: #1c7bd6; --find-bg: #fde68a; --find-line: #b45309; --find-sel: #f59e0b; --find-sel-text: #111318;
@@ -246,9 +246,10 @@ dialog .df { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 1
 .grp.second { border-left: 1px solid var(--line); }
 .tbar.focus { box-shadow: inset 0 2px 0 var(--accent); }
 
-dialog.wide { width: 96vw; max-width: 1180px; max-height: 92vh; display: none; flex-direction: column; }
+/* Breite Dialoge: Höhe aus dem Inhalt (bis 92vh), der Körper scrollt. `flex: 1` (= Basis 0%) in einer Spalte mit unbestimmter Höhe lässt WebKitGTK ab 2.52 den Körper auf ~0 zusammenfallen (Dialog nur ~118 px hoch, Issue #23): darum Basis `auto`. */
+dialog.wide { width: 96vw; max-width: 1180px; height: auto; max-height: 92vh; display: none; flex-direction: column; }
 dialog.wide[open] { display: flex; }
-dialog.wide .db { flex: 1; min-height: 0; overflow: auto; }
+dialog.wide .db { flex: 1 1 auto; min-height: 0; overflow: auto; }
 
 /* Schmal: Seitenleiste und Panel liegen über der Dokumentenfläche */
 .card.ovl { position: absolute; top: 0; bottom: 0; left: 10px; z-index: 20; box-shadow: var(--shadow); }
@@ -260,3 +261,8 @@ dialog.wide .db { flex: 1; min-height: 0; overflow: auto; }
 /* Eingabefelder (Klasse inp): gemeinsame Grundform für Textfelder, Zahlenfelder und Auswahlfelder */
 .inp { padding: 6px 9px; border: 1px solid var(--line2); border-radius: 8px; background: var(--raise); color: var(--text); font: inherit; min-width: 0; }
 .inp:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Feste dunkle Zeichenflächen der Sprite-Werkzeuge (Zeichenfläche, Bilderliste, Vorschau): schemaunabhängig wie ein C64-Bildschirm, damit Weiß (Standardfarbe neuer Hires-Sprites) in allen Schemata zu sehen ist */
+.festdunkel { --canvas: #0b0d12; --check1: #14171c; --check2: #1a1e25; --line2: rgba(255, 255, 255, 0.16); --accent: #8c7dff; --accent2: #b3a8ff; --text: #e9ebef; --dim: #9097a3; }
+:root[data-theme="contrast"] .festdunkel { --canvas: #000000; --check1: #000000; --check2: #101014; --line2: rgba(255, 255, 255, 0.55); --accent: #ffd400; --accent2: #ffe45c; --text: #ffffff; --dim: #e4e6ee; }
+canvas.festdunkel { background: var(--canvas); border-radius: 4px; }

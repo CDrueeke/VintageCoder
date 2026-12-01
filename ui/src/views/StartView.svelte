@@ -4,7 +4,7 @@
   import { runCommand } from "../lib/commands";
   import { openCopy } from "../lib/kopieren.svelte";
   import { currentLang, t } from "../lib/i18n.svelte";
-  import { willkommen, wz, wizStarten } from "../lib/wiz.svelte";
+  import { wz, wizStarten } from "../lib/wiz.svelte";
   import { fail, openProject, pickProject, ui } from "../lib/state.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import Wortmarke from "../lib/components/Wortmarke.svelte";
@@ -19,21 +19,20 @@
   let tools = $state<{ id: string; label: string; found: boolean; text: string }[]>([]);
   let allExamples = $state(false);
   let filter = $state("");
+  /** Farbton der Ersatzkachel je System (feste Werte für die bekannten Systeme, sonst aus dem Namen) */
+  const SYSTEMFARBE: Record<string, number> = { "C64": 236, "C128": 168, "C16": 190, "Plus/4": 28, "PET": 120, "MEGA65": 330, "VC-20": 45, "VIC-20": 45, "Atari 8-Bit": 14 };
+  function systemFarbe(sys: string): number { return SYSTEMFARBE[sys] ?? [...sys].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 11); }
   const systeme = $derived([...new Set(examples.map((e) => e.system))]);
   const gezeigt = $derived([...examples].sort((a, b) => Number(b.featured) - Number(a.featured)).filter((e) => !filter || e.system === filter).slice(0, 8));
   const keyVon = (id: string): string => ui.commands.find((c) => c.id === id)?.keysDisplay ?? "";
   let version = $state("");
-  // Willkommenskarte: nur solange noch nichts eingerichtet ist; „Später“ blendet sie dauerhaft aus (Einrichtung bleibt unter Einstellungen)
-  let neu = $state(false);
   // „Neues erkannt“: Emulatoren, die jetzt gefunden werden und beim letzten Lauf des Assistenten nicht
   let news = $state<{ kind: string; label: string }[]>([]);
   async function newsAntwort(mode: "seen" | "off") { try { await call("wiz_news", { mode }); news = []; } catch (e) { fail(e); } }
-  let weg = $state((() => { try { return localStorage.getItem("willkommen-weg") === "1"; } catch { return false; } })());
-  const spaeter = () => { weg = true; willkommen.weg = true; try { localStorage.setItem("willkommen-weg", "1"); } catch { /* ohne Speicher */ } };
   $effect(() => { void ui.ready; void currentLang(); if (!ui.ready) return;   // neu laden, wenn die Sprache wechselt (Zuletzt „vor 3 Min.“, Beispiele, Programme)
     call("recent_list").then((r) => { recent = r; loaded = true; }).catch((e) => { fail(e); loaded = true; });
     call("examples_list").then((r) => (examples = r)).catch(() => {});
-    call("wiz_stand").then((r) => { neu = r.start === "first" || r.incomplete; news = r.news ?? []; }).catch(() => {});
+    call("wiz_stand").then((r) => { news = r.news ?? []; }).catch(() => {});
     call("tools_list").then((r) => (tools = r)).catch(() => {});
     call("app_info").then((i) => (version = i.version)).catch(() => {});
   });
@@ -75,29 +74,22 @@
         </div>
         <ul class="bsp">{#each gezeigt as e (e.path)}
           <li class="bk" data-start="beispiel-karte">
-            {#if e.image}<img class="pic" src={e.image} alt="" loading="lazy" />{:else}<span class="pic ph" aria-hidden="true" style={`--h:${[...e.title].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 11)}`}>{e.title.slice(0, 2).toUpperCase()}</span>{/if}
+            {#if e.image}<img class="pic" src={e.image} alt="" loading="lazy" />{:else}<span class="pic ph" aria-hidden="true" data-start="beispiel-kachel" style={`--h:${systemFarbe(e.system)}`}>{e.system}</span>{/if}
             <div class="txt"><div class="line"><b>{e.title}</b><span class="chip">{e.system}</span></div><div class="dim small">{e.description}</div></div>
-            <div class="bt">{#if !e.readonly}<button type="button" class="btn sm" onclick={() => openProject(e.path)}>{t("startui-oeffnen")}</button>{/if}<button type="button" class="btn sm" onclick={() => void openCopy(e.path)}>{t("startui-kopieren")} …</button></div>
+            <div class="bt">{#if !e.readonly}<button type="button" class="btn sm" onclick={() => openProject(e.path)}>{t("startui-oeffnen")}</button>{/if}<button type="button" class="btn sm" onclick={() => void openCopy(e.path)}>{t("startui-kopieren")}</button></div>
           </li>
         {/each}</ul>
         <div class="act"><button type="button" class="btn sm" onclick={() => (allExamples = true)}>{t("start-beispiele-alle")}</button></div>
       </section>
     {/if}
 
-    {#if news.length && !neu && !wz.open}
+    {#if news.length && !wz.open}
       <section class="tafel" data-start="news" role="status" aria-label={t("startui-neues-erkannt")}>
         <h3>{t("startui-neues-erkannt")}</h3><p class="small">{t("startui-neues-text", { liste: news.map((x) => x.label).join(", ") })}</p>
         <div class="row"><button type="button" class="btn pri sm" data-start="news-einrichten" onclick={() => void wizStarten("emulators")}>{t("startui-neues-einrichten")}</button><button type="button" class="btn sm" data-start="news-merken" onclick={() => void newsAntwort("seen")}>{t("startui-neues-merken")}</button><button type="button" class="btn sm" data-start="news-aus" onclick={() => void newsAntwort("off")}>{t("startui-neues-aus")}</button></div>
       </section>
     {/if}
     <div class="unten">
-      {#if neu && !weg && !wz.open}
-      <section class="tafel willkommen" data-start="welcome-card" aria-label={t("startui-willkommen")}>
-        <h3>{t("startui-willkommen")}</h3>
-        <p class="small">{t("startui-willkommen-text")}</p>
-        <div class="row"><button type="button" class="btn pri sm" data-start="welcome-setup" onclick={() => void wizStarten("quick")}>{t("startui-willkommen-einrichten")}</button><button type="button" class="btn sm" data-start="welcome-later" onclick={spaeter}>{t("startui-willkommen-spaeter")}</button></div>
-      </section>
-      {:else}
       <section class="tafel" aria-label={t("startui-toolchain-und-hardware")}>
         <h3>{t("startui-toolchain-und-hardware")}</h3>
         <span class="lbl">{t("startui-erkannte-emulatoren")}</span>
@@ -105,7 +97,6 @@
           <li class="row"><span class="dot" class:ok={x.found} aria-hidden="true"></span><span class="mono grow" title={x.text}>{x.label}</span><span class="chip" class:okc={x.found}>{x.found ? t("startui-bereit") : t("startui-nicht-gefunden")}</span></li>
         {/each}</ul>
       </section>
-      {/if}
       <section class="tafel" aria-label={t("startui-schnellreferenz")}>
         <h3>{t("startui-schnellreferenz")}</h3>
         <span class="lbl">{t("startui-tastenkuerzel")}</span>
@@ -133,7 +124,7 @@
   .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; } .fc { padding: 4px 14px; border-radius: 16px; border: 1px solid var(--line2); background: var(--card); color: var(--text); } .fc.on { border-color: var(--accent); background: var(--accentbg); color: var(--accent2); }
   .bsp { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
   .bk { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line2); border-radius: 12px; overflow: hidden; }
-  .bk .pic { width: 100%; height: 130px; object-fit: contain; background: #0b0c10; image-rendering: pixelated; display: block; } .bk .pic.ph { display: flex; align-items: center; justify-content: center; font: 700 36px var(--font-mono, monospace); color: rgba(255, 255, 255, 0.85); background: hsl(var(--h) 38% 30%); image-rendering: auto; }
+  .bk .pic { width: 100%; height: 130px; object-fit: contain; background: #0b0c10; image-rendering: pixelated; display: block; } .bk .pic.ph { display: flex; align-items: center; justify-content: center; font: 700 26px var(--font-mono, monospace); text-align: center; padding: 0 8px; color: rgba(255, 255, 255, 0.85); background: hsl(var(--h) 38% 30%); image-rendering: auto; }
   .bk .txt { padding: 10px 12px 4px; flex: 1; } .line { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; } .bt { display: flex; gap: 6px; padding: 6px 12px 12px; flex-wrap: wrap; }
   .unten { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } @container (max-width: 760px) { .unten { grid-template-columns: 1fr; } }
   .tafel { background: var(--card); border: 1px solid var(--line2); border-radius: 12px; padding: 14px; } h3 { margin: 0 0 8px; font-size: 14px; }

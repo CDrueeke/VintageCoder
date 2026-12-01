@@ -127,11 +127,35 @@ fn asm(args: &[String]) -> ExitCode {
     }
     let Some(input) = input else { return help::usage_error("asm") };
     let Some(data) = find_data_dir(data_dir) else { return fail_msg(vc_core::msg!("cli-no-data-dir-hint")) };
-    if target.is_empty() { target = vc_target::default_target_or_c64(Some(&data)); }
+    let src_res = vc_core::textfile::read_source(&input);   // ein Lesefehler wird erst nach den Zielsystem-Fehlern gemeldet (wie bisher)
+    // Zielsystem: `--target`, sonst die erste `.target`-Zeile des Quelltextes, sonst der Standard; Widersprüche werden gemeldet (W215 bis W217), nichts bricht
+    let mut vorab: Vec<vc_core::Diagnostic> = vec![];
+    let declared = src_res.as_ref().ok().and_then(|s| vc_asm::declared_target(s));
+    if target.is_empty() {
+        match &declared {
+            Some((id, _)) if vc_target::load_target(&data, id).is_ok() => target = id.clone(),
+            _ => target = vc_target::default_target_or_c64(Some(&data)),
+        }
+    }
     let mut tgt = match vc_target::load_target(&data, &target) { Ok(t) => t, Err(e) => return fail_target(e) };
+    if let Some((id, line)) = &declared {
+        if vc_target::load_target(&data, id).is_err() {
+            vorab.push(vc_core::Diagnostic::warning("W217", &input, *line, vc_core::msg!("diag-asm-w217", declared = id.as_str(), actual = tgt.id.as_str())));
+        } else if *id != tgt.id {
+            vorab.push(vc_core::Diagnostic::warning("W215", &input, *line, vc_core::msg!("diag-asm-w215", declared = id.as_str(), actual = tgt.id.as_str())));
+        }
+    }
     if let Err(e) = tgt.apply_memory(memory.as_deref()) { return fail(e); }
-    let cpu = match vc_target::load_cpu(&data, cpu_id.as_deref().unwrap_or(&tgt.cpu)) { Ok(c) => c, Err(e) => return fail(e) };
-    let src = match vc_core::textfile::read_source(&input) { Ok(s) => s, Err(e) => return fail(format!("{input}: {e}")) };
+    let cpu_name = cpu_id.clone().unwrap_or_else(|| tgt.cpu.clone());
+    let cpu = match vc_target::load_cpu(&data, &cpu_name) { Ok(c) => c, Err(e) => return fail(e) };
+    let src = match src_res { Ok(s) => s, Err(e) => return fail(format!("{input}: {e}")) };
+    if let Some((c, line)) = vc_asm::declared_cpu(&src) {
+        let norm = |n: &str| if n == "6502" { "nmos6502".to_string() } else { n.to_ascii_lowercase() };   // `6502` ist die übliche Schreibweise für die NMOS-6502
+        let nmos = |n: &str| matches!(n, "nmos6502" | "6510" | "7501" | "8502" | "sally");   // `.cpu 6502` ist für alle NMOS-Abkömmlinge eine gültige Angabe
+        if norm(&c) != norm(&cpu_name) && !(norm(&c) == "nmos6502" && nmos(&norm(&cpu_name))) {
+            vorab.push(vc_core::Diagnostic::warning("W216", &input, line, vc_core::msg!("diag-asm-w216", declared = c.as_str(), actual = cpu_name.as_str())));
+        }
+    }
     let mut opts = Options::new(input.clone(), illegals);
     opts.include_dirs = dirs;
     opts.include_dirs.push(data.join("sys"));
@@ -149,9 +173,11 @@ fn asm(args: &[String]) -> ExitCode {
     opts.predefined.extend(tgt.test_symbols());
     match assemble(&src, &cpu, &opts) {
         Ok(out) => {
-            for w in &out.warnings { print_diag(w); }
             // ohne --format: Modul (`.cartridge` im Quelltext) → crt/car, sonst das Standardformat des Targets
             let format = format.unwrap_or_else(|| if out.cart.is_some() { if tgt.default_format == "xex" { "car".into() } else if tgt.id == "vic20" { "vic20cart".into() } else { "crt".into() } } else { tgt.default_format.clone() });
+            // PRG, BIN und Diskettenabbilder füllen Lücken zwischen Segmenten mit Nullbytes: bei großen Lücken Warnung W218
+            let luecken = if matches!(format.as_str(), "prg" | "bin" | "d64" | "d71" | "d81") { vc_asm::gap_warnings(&out, &input) } else { vec![] };
+            for w in vorab.iter().chain(out.warnings.iter()).chain(&luecken) { print_diag(w); }
             // VC-20-Steckmodul: rohes Abbild, Dateiendung = Speicherblock (a0, 20, 40, 60)
             let mut ext_override: Option<&'static str> = None;
             let vcart = if matches!(format.as_str(), "vic20cart" | "a0" | "20" | "40" | "60") { Some(vc_asm::to_vic20_cart(&out, if format == "vic20cart" { None } else { Some(format.as_str()) })) } else { None };
@@ -170,10 +196,9 @@ fn asm(args: &[String]) -> ExitCode {
             if let Some(l) = labels { let _ = std::fs::write(l, vice_labels(&out)); }
             if let Some(d) = debug { let _ = std::fs::write(d, vcdbg(&out)); }
             if let Some(l) = lst { let _ = std::fs::write(l, listing(&out)); }
-            println!("{}", vc_i18n::t!("cli-asm-done", out_path = &out_path, bytes = bytes.len(), symbols = out.symbols.len(), warnings = out.warnings.len()));
-            ExitCode::SUCCESS
+            println!("{}", vc_i18n::t!("cli-asm-done", out_path = &out_path, bytes = bytes.len(), symbols = out.symbols.len(), warnings = out.warnings.len() + vorab.len() + luecken.len()));            ExitCode::SUCCESS
         }
-        Err(diags) => { for d in &diags { print_diag(d); } ExitCode::FAILURE }
+        Err(diags) => { for d in vorab.iter().chain(&diags) { print_diag(d); } ExitCode::FAILURE }
     }
 }
 
@@ -431,6 +456,18 @@ fn basic_atari(mode: &str, input: &str, output: Option<String>, data: &Path, did
     }
 }
 
+/// `datei[:NAME[:TYP]]` für `vcc disk … --add`: Pfad, Name (Standard: Dateiname ohne Endung, groß) und Dateityp (PRG, SEQ oder USR; Standard PRG)
+fn disk_add_spec(spec: &str) -> Result<(String, String, vc_disk::FileType), String> {
+    let mut p = spec.splitn(3, ':');
+    let path = p.next().unwrap_or("").to_string();
+    let name = match p.next() { Some(n) => n.to_string(), None => Path::new(&path).file_stem().map(|n| n.to_string_lossy().to_ascii_uppercase()).unwrap_or_default() };
+    let ft = match p.next() {
+        None => vc_disk::FileType::Prg,
+        Some(t) => vc_disk::FileType::parse(t).ok_or_else(|| if t.eq_ignore_ascii_case("rel") { vc_i18n::t!("cli-disk-type-rel") } else { vc_i18n::t!("cli-disk-type-unknown", t = t) })?,
+    };
+    Ok((path, name, ft))
+}
+
 fn disk(args: &[String]) -> ExitCode {
     let Some(sub) = args.first().map(String::as_str) else { return help::usage_error("disk") };
     let (mut positional, mut output, mut boot, mut adds, mut data_dir) = (vec![], None, None, vec![], None);
@@ -496,9 +533,9 @@ fn disk(args: &[String]) -> ExitCode {
             let Some(out) = output else { return help::usage_error("disk") };
             let mut d = match vc_disk::D64::blank(&dname, &did) { Ok(d) => d, Err(e) => return fail(e) };
             for spec in &adds {
-                let (path, name) = match spec.split_once(':') { Some((p, n)) => (p.to_string(), n.to_string()), None => (spec.clone(), Path::new(spec).file_stem().map(|n| n.to_string_lossy().to_ascii_uppercase()).unwrap_or_default()) };
+                let (path, name, ft) = match disk_add_spec(spec) { Ok(t) => t, Err(e) => return fail(e) };
                 let bytes = match std::fs::read(&path) { Ok(b) => b, Err(e) => return fail(format!("{path}: {e}")) };
-                if let Err(e) = d.add_prg(&name, &bytes) { return fail(e); }
+                if let Err(e) = d.add_typed(&name, &bytes, ft) { return fail(e); }
             }
             match std::fs::write(&out, d.to_bytes()) { Ok(()) => { println!("{}", vc_i18n::t!("cli-disk-written", out = &out, bytes = d.to_bytes().len(), free = d.free_blocks())); ExitCode::SUCCESS } Err(e) => fail_msg(vc_core::msg!("cli-file-error-out", out = &out, e = &e)) }
         }
@@ -507,9 +544,9 @@ fn disk(args: &[String]) -> ExitCode {
             let kind = if sub == "d71" { vc_disk::Kind::D71 } else { vc_disk::Kind::D81 };
             let mut d = match vc_disk::Disk::blank(kind, &dname, &did) { Ok(d) => d, Err(e) => return fail(e) };
             for spec in &adds {
-                let (path, name) = match spec.split_once(':') { Some((p, n)) => (p.to_string(), n.to_string()), None => (spec.clone(), Path::new(spec).file_stem().map(|n| n.to_string_lossy().to_ascii_uppercase()).unwrap_or_default()) };
+                let (path, name, ft) = match disk_add_spec(spec) { Ok(t) => t, Err(e) => return fail(e) };
                 let bytes = match std::fs::read(&path) { Ok(b) => b, Err(e) => return fail(format!("{path}: {e}")) };
-                if let Err(e) = d.add_prg(&name, &bytes) { return fail(e); }
+                if let Err(e) = d.add_typed(&name, &bytes, ft) { return fail(e); }
             }
             match std::fs::write(&out, d.to_bytes()) { Ok(()) => { println!("{}", vc_i18n::t!("cli-disk-written", out = &out, bytes = d.to_bytes().len(), free = d.free_blocks())); ExitCode::SUCCESS } Err(e) => fail_msg(vc_core::msg!("cli-file-error-out", out = &out, e = &e)) }
         }

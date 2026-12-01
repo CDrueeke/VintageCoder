@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Setzt Handbuchbilder in Handbuch und Hilfe ein oder nimmt sie wieder heraus, passend zum Status im Manifest.
 
-Für jede Kennung mit `status: vorhanden` wird der Absatz `*[Bild folgt in E13: id]*` durch `![alt](bild:id "Unterschrift")` ersetzt
+Für jede Kennung mit `status: vorhanden` wird der Anker `<!-- Bild offen: id -->` durch `![alt](bild:id "Unterschrift")` ersetzt
 (deutsche Texte: alt/caption, englische: alt_en/caption_en). Bereits eingesetzte Bildzeilen werden aus dem Manifest neu geschrieben.
 Kennungen mit `status: offen` werden zurück in Platzhalter verwandelt (Bildzeile -> Platzhalter).
 Aufruf: python3 tools/bilder_einsetzen.py   (danach: python3 tools/check_bildplatzhalter.py und python3 tools/check_i18n_data.py --stempeln)
@@ -15,7 +15,7 @@ SPRACHEN = (
     (["docs/handbuch/kapitel/*.md", "docs/handbuch/GLOSSAR.md", "crates/vc-ide/help/*.md"], "alt", "caption"),
     (["docs/handbuch/en/kapitel/*.md", "docs/handbuch/en/GLOSSAR.md", "crates/vc-ide/help/en/*.md"], "alt_en", "caption_en"),
 )
-PH = re.compile(r"(?m)^\*\[Bild folgt in E13: ([a-z0-9-]+)\]\*$")
+PH = re.compile(r"(?m)^<!-- Bild offen: ([a-z0-9-]+) -->$")
 IMG = re.compile(r'(?m)^!\[[^\n]*\]\(bild:([a-z0-9-]+)(?: "[^"\n]*")?\)$')
 
 
@@ -31,7 +31,7 @@ def main():
                     return m.group(0) if not e or e["status"] != "vorhanden" else '![%s](bild:%s "%s")' % (e[fa], m.group(1), e[fc])
                 def platz(m):
                     e = man.get(m.group(1))
-                    return m.group(0) if not e or e["status"] != "offen" else "*[Bild folgt in E13: %s]*" % m.group(1)
+                    return m.group(0) if not e or e["status"] != "offen" else "<!-- Bild offen: %s -->" % m.group(1)
                 s = PH.sub(bild, s)
                 s = IMG.sub(lambda m: bild(m) if man.get(m.group(1), {}).get("status") == "vorhanden" else platz(m), s)
                 if s != o:

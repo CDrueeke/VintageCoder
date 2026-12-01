@@ -72,7 +72,7 @@
         {#each v.thumbs as th, i (i)}
           {@const mk = sp.marked.includes(i)}
           <button type="button" class="fr" class:on={i === v.fi} class:mk role="option" aria-selected={mk || i === v.fi} data-frame={i} data-marked={mk ? "1" : undefined} use:dragSource={() => ({ kind: "frame", id: String(i), label: String(i + 1) })} use:dropTarget={() => ({ accept: (p) => p.kind === "frame" && Number(p.id) !== i && !v.fixedFrames, drop: (p) => void frameMove(Number(p.id), i) })} title={v.frameNames[i] ?? String(i + 1)} onclick={(e) => void markFrame(i, e)} oncontextmenu={(e) => frameMenu(e, i)}>
-            <FrameThumb pixels={th.pixels} w={th.w} h={th.pixels.length / th.w} aspect={th.aspect} colors={th.colors} boxW={64} boxH={50} /><span class="fn">{v.frameNames[i] ?? i + 1}</span>{#if mk && sp.marked.length > 1}<span class="mkdot" aria-hidden="true">✓</span>{/if}</button>
+            <FrameThumb pixels={th.pixels} w={th.w} h={th.pixels.length / th.w} aspect={th.aspect} colors={th.colors} boxW={64} boxH={50} fest /><span class="fn">{v.frameNames[i] ?? i + 1}</span>{#if mk && sp.marked.length > 1}<span class="mkdot" aria-hidden="true">✓</span>{/if}</button>
         {/each}
       </div>
       {#if v.anims && sp.marked.length >= 2}
@@ -127,7 +127,7 @@
         <button type="button" class="btn sm" data-act="export" onclick={() => sp.docId !== null && void openExport(sp.docId)}>{t("export-titel")} …</button>
         <button type="button" class="btn sm" disabled={!v.dirty} data-act="save" onclick={() => void saveSprite()}>{t("cmd-speichern")}</button>
       </div>
-      <PixelCanvas view={v} bind:fit />
+      <PixelCanvas view={v} bind:fit fest />
       {#if v.anims}<AnimTimeline view={v} />{/if}
       <p class="foot small dim" data-sp="fuss">{#if v.dirty}<span class="warn">● {t("sprite-ungespeichert")} · </span>{/if}{t("sprite-fuss", { name: v.title, w: v.width, h: v.height, i: v.fi + 1, n: v.frames })}{#if v.sel} · {t("sprite-auswahl-ansage", { w: v.sel[2] - v.sel[0] + 1, h: v.sel[3] - v.sel[1] + 1 })}{/if}</p>
     </section>
@@ -222,7 +222,7 @@
   .vals { display: grid; grid-template-columns: 1fr; gap: 6px; }
   .val { display: flex; align-items: center; gap: 6px; padding: 6px 7px; border-radius: 8px; background: var(--raise); border: 1px solid var(--line2); color: var(--text); font-size: 12px; text-align: left; min-width: 0; }
   .val.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-  .wsw { width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--line2); flex: none; } .wsw.tr { background: repeating-conic-gradient(var(--check1) 0 25%, var(--check2) 0 50%) 0 0 / 8px 8px; }
+  .wsw { width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--swborder); flex: none; } .wsw.tr { background: repeating-conic-gradient(var(--check1) 0 25%, var(--check2) 0 50%) 0 0 / 8px 8px; }
   .k { color: var(--dim); } .vn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .farbraster { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
   .frames { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; overflow: auto; min-height: 60px; } .fr { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px; border-radius: 8px; background: var(--raise); border: 1px solid var(--line2); color: var(--dim); font-size: 11px; } .fr.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); color: var(--text); } .fr :global(canvas) { background: repeating-conic-gradient(var(--check1) 0 25%, var(--check2) 0 50%) 0 0 / 8px 8px; border-radius: 4px; max-width: 100%; }
@@ -230,5 +230,5 @@
   .sw2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; border-top: 1px solid var(--line); } .swt { width: 34px; height: 20px; border-radius: 10px; background: var(--hover); position: relative; flex: none; } .swt::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.4); transition: left .12s; } .swt[aria-checked="true"] { background: var(--accent); } .swt[aria-checked="true"]::after { left: 16px; }
   .sel { width: 118px; flex: none; }
   .pfeile { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .pfeile :global(.btn) { justify-content: center; }
-  .pc { aspect-ratio: 1; border-radius: 5px; border: 1px solid var(--line2); min-width: 14px; } .pc.on { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .pc { aspect-ratio: 1; border-radius: 5px; border: 1px solid var(--swborder); min-width: 14px; } .pc.on { outline: 2px solid var(--accent); outline-offset: 1px; }
 </style>

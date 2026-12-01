@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import Tooltip from "./Tooltip.svelte";
   import type { Group } from "../groups";
   import { activate, closeEvery, closeOthers, closeTab, copyPath, ed, moveTab, revealIn, shiftTab, tabName } from "../editor.svelte";
   import { t } from "../i18n.svelte";
@@ -39,7 +40,7 @@
       onclick={() => activate(tb.rel)} onauxclick={(e) => { if (e.button === 1) closeTab(tb.rel); }} onkeydown={(e) => key(e, tb.rel)}>
       <span class="nm">{tabName(tb.rel)}</span>
       {#if tb.dirty}<span class="dot" role="img" aria-label={t("tab-ungespeichert")}></span>{/if}
-      <button type="button" class="x" data-nodrag tabindex="-1" aria-label={t("tab-schliessen", { name: tabName(tb.rel) })} onclick={(e) => { e.stopPropagation(); closeTab(tb.rel); }}><Icon name="close" size={12} /></button>
+      <Tooltip text={t("tab-schliessen", { name: tabName(tb.rel) })}><button type="button" class="x" data-nodrag tabindex="-1" aria-label={t("tab-schliessen", { name: tabName(tb.rel) })} onclick={(e) => { e.stopPropagation(); closeTab(tb.rel); }}><Icon name="close" size={12} /></button></Tooltip>
     </div>
   {/each}
 </div>

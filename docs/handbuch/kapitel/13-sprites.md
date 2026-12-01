@@ -103,7 +103,7 @@ Alle Werkzeuge, Zoom, Raster und Onion Skin erreichst du auch über die **Befehl
 
 Du kannst Bilder eines Sprites mischen: In der Karte **Sprite** schaltest du **Mehrfarbig** ein oder aus (der Schalter gilt für das gewählte Bild). Beim Umschalten rechnet der Editor die Punkte um (bei Hires zu Multicolor werden zwei Punkte zu einem). **Cmd/Strg+Z** macht den Wechsel rückgängig. Die zwei gemeinsamen Farben **Multicolor 1** und **Multicolor 2** gelten für alle Bilder der Datei.
 
-*[Bild folgt in E13: sprite-c64-multicolor]*
+<!-- Bild offen: sprite-c64-multicolor -->
 
 ### Weitere Sprite-Eigenschaften (C64)
 
@@ -127,7 +127,7 @@ In der Karte **Farben** stehen die Farbwerte des Sprites als Liste (zum Beispiel
 2. Links stehen unter **Bilder** die **vier Player P0 bis P3**. Jeder ist 8 Punkte breit und standardmäßig 32 Zeilen hoch. Die Farbe jedes Players wählst du rechts in der Karte **Farben**. Beim Atari gibt es dafür 128 Töne (Palettenansicht PAL oder NTSC umschaltbar).
 3. Mal wie beim C64.
 
-*[Bild folgt in E13: sprite-atari-pmg]*
+<!-- Bild offen: sprite-atari-pmg -->
 
 Die Karte **Player/Missile** stellt zwei Dinge ein, die im Export als Konstanten landen:
 

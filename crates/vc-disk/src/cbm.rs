@@ -5,6 +5,7 @@
 //! Bitmaps (3 Bytes je Spur) in 53/0; Spur 53 ist vollständig belegt. D81: Kopf 40/0, BAM 40/1 (Spuren 1–40) und 40/2 (41–80,
 //! je 6 Bytes: Freizähler + 5 Bytes Bitmap ab Offset 16), Verzeichnis ab 40/3. Dateiketten und Verzeichniseinträge wie bei der D64.
 use crate::d64::{name_text, petscii_name, D64Entry};
+use crate::FileType;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Kind { D71, D81 }
@@ -129,7 +130,9 @@ impl Disk {
         for (o, c) in used.iter().zip(inh) { self.data[o + 2..o + 32].copy_from_slice(&c); }
         Ok(())
     }
-    pub fn add_prg(&mut self, name: &str, data: &[u8]) -> Result<(), String> {
+    pub fn add_prg(&mut self, name: &str, data: &[u8]) -> Result<(), String> { self.add_typed(name, data, FileType::Prg) }
+    /// Datei mit Dateityp anlegen (PRG, SEQ oder USR; geschlossene Datei, Bit 7 gesetzt)
+    pub fn add_typed(&mut self, name: &str, data: &[u8], ftype: FileType) -> Result<(), String> {
         let n = petscii_name(name)?;
         if data.is_empty() { return Err(vc_i18n::t!("disk-name-leere-dateien-werden-nicht-unterstuetzt", name = &name)); }
         if self.entries().iter().any(|e| e.name == name_text(&n)) { return Err(vc_i18n::t!("disk-name-existiert-bereits", name = &name)); }
@@ -157,7 +160,7 @@ impl Disk {
             match chain.get(k + 1) { Some(&(nt, ns)) => { sec[0] = nt as u8; sec[1] = ns as u8; } None => { sec[0] = 0; sec[1] = (chunk.len() + 1) as u8; } }
         }
         let e = &mut self.data[slot..slot + 32]; let (k0, k1) = (e[0], e[1]);
-        e.fill(0); e[0] = k0; e[1] = k1; e[2] = 0x82; e[3] = chain[0].0 as u8; e[4] = chain[0].1 as u8; e[5..21].copy_from_slice(&n);
+        e.fill(0); e[0] = k0; e[1] = k1; e[2] = ftype.byte(); e[3] = chain[0].0 as u8; e[4] = chain[0].1 as u8; e[5..21].copy_from_slice(&n);
         e[30] = (need & 0xFF) as u8; e[31] = (need >> 8) as u8;
         Ok(())
     }

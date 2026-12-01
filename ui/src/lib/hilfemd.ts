@@ -31,6 +31,7 @@ export function renderHilfe(text: string, rr: Rueckrufe): HTMLElement {
   while (i < zeilen.length) {
     const l = zeilen[i]!;
     if (!l.trim()) { i++; continue; }
+    if (/^\s*<!--.*-->\s*$/.test(l)) { i++; continue; }   // Anker für offene Bilder (<!-- Bild offen: id -->): unsichtbar
     if (l.trim().startsWith("```")) { const lang = l.trim().slice(3); const buf: string[] = []; i++; while (i < zeilen.length && !zeilen[i]!.trim().startsWith("```")) buf.push(zeilen[i++]!); i++; const pre = document.createElement("pre"); if (lang) pre.setAttribute("data-lang", lang); const c = document.createElement("code"); c.textContent = buf.join("\n"); pre.appendChild(c); root.appendChild(pre); continue; }
     const h = /^(#{1,4})\s+(.*)$/.exec(l); if (h) { const el = document.createElement(`h${Math.min(4, h[1]!.length + 1)}`); inline(el, h[2]!, rr); root.appendChild(el); i++; continue; }
     if (/^\s*([-*_])\1{2,}\s*$/.test(l)) { root.appendChild(document.createElement("hr")); i++; continue; }

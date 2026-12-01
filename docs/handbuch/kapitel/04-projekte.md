@@ -63,7 +63,7 @@ Rechts stehen die erkannten Emulatoren („bereit“ oder „nicht gefunden“) 
 
 Der **Dateibaum** steht in der Seitenleiste des Hauptbereichs **Code** (Überschrift „Projekt“). Er zeigt die Ordner und Dateien des Projekts so, wie sie auf der Platte liegen. Bei manchen Dateien steht hinter dem Namen eine Marke, die ihre Art nennt. Die Seitenleiste blendest du mit **Cmd/Strg+B** ein und aus.
 
-*[Bild folgt in E13: projektbaum]*
+<!-- Bild offen: projektbaum -->
 
 Ein Klick auf eine Datei öffnet sie als Reiter im Editor, ein Klick auf einen Ordner klappt ihn auf oder zu. Mit den Pfeiltasten, **→**, **←**, **Enter**, **F2** (umbenennen) und **Entf** (löschen) bedienst du den Baum auch ohne Maus. Ziehst du eine Datei oder einen Ordner auf einen anderen Ordner im Baum, wird sie dorthin verschoben; ziehst du sie auf die freie Fläche, kommt sie in den Projektordner.
 

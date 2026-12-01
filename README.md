@@ -41,7 +41,7 @@ Eine bebilderte Anleitung steht im [Handbuch](docs/handbuch/kapitel/) (auch in d
 
 ### Fertige Pakete
 
-Die Pakete für Version 0.3.0 gibt es unter [GitHub ▸ Releases](https://github.com/CDrueeke/VintageCoder/releases) (Tag `v0.3.0`) und auf der [Webseite des Projekts](https://vintagecoder.drueeke.de/). Zu jedem Release gehört eine Datei `SHA256SUMS` zum Prüfen der Downloads.
+Die Pakete für Version 0.3.1 gibt es unter [GitHub ▸ Releases](https://github.com/CDrueeke/VintageCoder/releases) (Tag `v0.3.1`) und auf der [Webseite des Projekts](https://vintagecoder.drueeke.de/). Zu jedem Release gehört eine Datei `SHA256SUMS` zum Prüfen der Downloads.
 
 | System | Paket | Voraussetzung |
 |---|---|---|

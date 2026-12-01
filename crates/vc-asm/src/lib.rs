@@ -1084,6 +1084,43 @@ fn new_pass<'a>(cpu: &'a Cpu, opts: &'a Options, macros: &'a Macros, syms: &'a H
            last_cycles: None, macro_counter: 0, structs: HashMap::new(), branch_auto: opts.branch_long, branch_jmp: false, branch_idx: 0, long: Default::default(), vars: HashMap::new(), funcs: HashMap::new(), loop_ctl: None, loop_depth: 0, exit_macro: false, depth: 0, anon_minus: 0, anon_plus: 0, first_run: None, first_ins: None }
 }
 
+/// Schwelle der Lückenwarnung W218 in Byte (fest; eine Einstellung im Quelltext gibt es nicht).
+pub const GAP_LIMIT: usize = 4096;
+
+/// Warnung W218 für jede Lücke über `GAP_LIMIT` zwischen zwei Segmenten derselben Bank: PRG und BIN füllen sie still mit Nullbytes (`to_bin`).
+/// Nur für diese Formate aufrufen (XEX, Module und Diskettenabbilder aus Segmenten kennen keine Füllung); `file` ist die Quelldatei für die Meldung.
+pub fn gap_warnings(out: &Output, file: &str) -> Vec<Diagnostic> {
+    let limit = GAP_LIMIT;
+    let mut v = vec![];
+    for w in out.segments.windows(2) {
+        if w[0].bank != w[1].bank { continue; }
+        let end = w[0].start as usize + w[0].bytes.len();
+        let gap = (w[1].start as usize).saturating_sub(end);
+        if gap > limit {
+            v.push(Diagnostic::warning("W218", file, 0, msg!("diag-asm-w218", gap = gap, from = format!("{:04X}", end), to = format!("{:04X}", w[1].start), limit = limit)));
+        }
+    }
+    v
+}
+
+/// Erste Zeile `.target <name>` des Quelltextes (nur Direktivenzeilen, Kommentare und Leerraum davor ignoriert): (Name in Kleinschrift, Zeilennummer ab 1).
+/// `vcc asm` nimmt damit das Zielsystem aus dem Quelltext, wenn kein `--target` angegeben ist.
+pub fn declared_target(src: &str) -> Option<(String, usize)> { declared_word(src, ".target") }
+
+/// Erste Zeile `.cpu <name> [{ … }]` des Quelltextes: (CPU-Name in Kleinschrift, Zeilennummer ab 1).
+pub fn declared_cpu(src: &str) -> Option<(String, usize)> { declared_word(src, ".cpu") }
+
+fn declared_word(src: &str, dir: &str) -> Option<(String, usize)> {
+    for (i, line) in src.lines().enumerate() {
+        let t = line.trim_start();
+        let Some(rest) = t.get(..dir.len()).filter(|h| h.eq_ignore_ascii_case(dir)).map(|_| &t[dir.len()..]) else { continue };
+        if !rest.starts_with(|c: char| c.is_whitespace()) { continue; }   // `.targetx` ist eine andere Direktive
+        let w: String = rest.trim_start().trim_start_matches('"').chars().take_while(|c| c.is_alphanumeric() || matches!(c, '_' | '-' | '+')).collect();
+        if !w.is_empty() { return Some((w.to_ascii_lowercase(), i + 1)); }
+    }
+    None
+}
+
 /// PRG: 2 Byte Ladeadresse + zusammenhängende Daten (Lücken mit 0 gefüllt).
 fn single_bank(out: &Output) -> Result<(), Msg> {
     if out.segments.iter().any(|s| s.bank != 0) { Err(msg!("asm-out-banks")) } else { Ok(()) }
@@ -1212,5 +1249,48 @@ pub fn line_parts(line: &str) -> (Option<String>, Option<LineParts>) {
             (label, part)
         }
         Err(_) => (None, None),
+    }
+}
+
+#[cfg(test)]
+mod gap_tests {
+    use super::*;
+    fn cpu() -> vc_target::Cpu { vc_target::load_cpu(std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data")), "6510").unwrap() }
+    fn bauen(src: &str) -> Output { assemble(src, &cpu(), &Options::new("t.asm", Policy::Warn)).unwrap() }
+    #[test]
+    fn grosse_luecke_warnt_kleine_nicht() {
+        let o = bauen(".org $2001
+ .byte 1
+.org $c000
+ .byte 2
+");
+        let w = gap_warnings(&o, "t.asm");
+        assert_eq!(w.len(), 1, "{w:?}"); assert_eq!(w[0].code, "W218");
+        assert!(w[0].message.contains("40958"), "{}", w[0].message);   // $C000 - $2002
+        assert!(gap_warnings(&bauen(".org $2001
+ .byte 1
+.org $3000
+ .byte 2
+"), "t.asm").is_empty(), "unter 4096 Byte keine Warnung");
+    }
+    #[test]
+    fn schwelle_ist_fest_4096_und_gleiche_bank() {
+        assert_eq!(GAP_LIMIT, 4096);
+        // genau 4096 Byte Lücke: keine Warnung, 4097: Warnung
+        assert!(gap_warnings(&bauen(".org $2000\n .byte 1\n.org $3001\n .byte 2\n"), "t.asm").is_empty());
+        assert_eq!(gap_warnings(&bauen(".org $2000\n .byte 1\n.org $3002\n .byte 2\n"), "t.asm").len(), 1);
+    }
+}
+
+#[cfg(test)]
+mod declared_tests {
+    use super::{declared_cpu, declared_target};
+    #[test]
+    fn erste_target_und_cpu_zeile() {
+        let s = "; Kopf\n  .TARGET MEGA65   ; Kommentar\n.target c64\n.cpu 45GS02 { illegals = deny }\n";
+        assert_eq!(declared_target(s), Some(("mega65".into(), 2)));
+        assert_eq!(declared_cpu(s), Some(("45gs02".into(), 4)));
+        assert_eq!(declared_target("lda #1\n.targets x\n"), None, "`.targets` ist eine andere Direktive");
+        assert_eq!(declared_target("x = 1 ; .target c64\n"), None, "nur Direktivenzeilen");
     }
 }

@@ -61,6 +61,13 @@ cli-disk-boot-add-conflict = --boot und --add lassen sich nicht kombinieren (die
 # Kontext: main.rs, println
 cli-disk-written = { $out }: { $bytes } Bytes, { $free } Blöcke frei
 
+# Fehler: unbekannter Dateityp bei vcc disk --add datei:NAME:TYP
+# $t: angegebener Typ | Beispiel: ABC
+cli-disk-type-unknown = Unbekannter Dateityp „{ $t }“ bei --add (erlaubt: PRG, SEQ, USR)
+
+# Fehler: REL-Dateien lassen sich nicht anlegen
+cli-disk-type-rel = Dateityp REL wird nicht angelegt (er braucht Side-Sektoren); erlaubt: PRG, SEQ, USR
+
 # Kontext: main.rs, Text
 cli-file-error-out = { $out }: { $e }
 

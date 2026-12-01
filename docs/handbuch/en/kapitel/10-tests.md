@@ -7,7 +7,7 @@ zeit: 30 minutes
 siehe_auch: [debugger, bauen-starten, systeme]
 referenz: [tests, debugger]
 i18n_status: maschinell
-i18n_quelle: 4852ebaa2c9e
+i18n_quelle: 830008bec394
 ---
 
 # Automatic testing
@@ -124,7 +124,7 @@ A typical error message looks like this: *Expectation "peekw($0200) == 90000" is
 
 If a test fails and you do not see why, select it and click **Debug this test**. VintageCoder starts a debug session with the "trap" of the test and opens the **Debug** area. There, next to the status, you see the note **Test session**. The program stops right at the start of the call, with the start values from the `setup`. From there you go on step by step and see registers, flags and memory (see [The debugger](kapitel:debugger)). This button does not build again: Build with **F7** first, so that the program matches the test. Debugging in trap mode does not exist for every target system; then VintageCoder reports this.
 
-*[Bild folgt in E13: debug-test-sitzung]*
+<!-- Bild offen: debug-test-sitzung -->
 
 ## Count cycles
 

@@ -159,7 +159,7 @@ hallo.prg: 24 Bytes
 
 Die Schrittweite muss mindestens 1 sein, der Start höchstens die größte Nummer des Dialekts (63999, Atari 32767); sonst meldet der Bau **B191**. Reichen die Nummern nicht für alle Zeilen, meldet er **B192** und nennt eine kleinere Schrittweite.
 
-*[Bild folgt in E13: basic-karte-nummerierung]*
+<!-- Bild offen: basic-karte-nummerierung -->
 
 Nutze eine eigene Nummer, um im Projekt einen anderen Start zu bekommen: `1000 print "start"` setzt die Zählung ab 1000 fort. Das ist auch nützlich, wenn eine Routine eine **feste Zeilennummer** haben muss, etwa weil Maschinencode oder ein anderes Programm sie kennt:
 

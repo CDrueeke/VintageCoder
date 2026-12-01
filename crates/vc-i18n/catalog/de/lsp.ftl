@@ -463,7 +463,7 @@ lsp-directive-run = Startadresse für XEX-Dateien (Atari): `.run start`
 lsp-directive-assert = Bedingung prüfen: `.assert ausdruck, "meldung"`
 lsp-directive-error = Fehler ausgeben
 lsp-directive-warning = Warnung ausgeben
-lsp-directive-target = Zielsystem im Quelltext vormerken (`.target c64` oder `.target atari8`); der Assembler ignoriert die Zeile, die IDE liest sie bei „automatisch“.
+lsp-directive-target = Zielsystem im Quelltext vormerken (`.target c64` oder `.target atari8`); der Assembler selbst ignoriert die Zeile; die IDE liest sie bei „automatisch“, `vcc asm` ohne `--target` ebenfalls (bei Widerspruch zu `--target` Warnung W215).
 lsp-directive-cpu =
     Umgang mit undokumentierten Befehlen: `.cpu 6510 { "{" } illegals = warn { "}" }`. Werte:
 

@@ -114,11 +114,11 @@
   h3 { margin: 6px 0 0; font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--dim); }
   .bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .grow { flex: 1; } .sep { width: 1px; height: 20px; background: var(--line2); margin: 0 6px; } .nm { font-size: 14px; }
   .flaeche { background: var(--canvas, #0a0b0e); border-radius: 10px; padding: 14px; display: flex; justify-content: center; }
-  .raster { display: grid; gap: 4px; width: min(100%, 640px, max(280px, calc(100vh - 380px))); } .fz { aspect-ratio: 1; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.12); cursor: pointer; min-width: 0; }
+  .raster { display: grid; gap: 4px; width: min(100%, 640px, max(280px, calc(100vh - 380px))); } .fz { aspect-ratio: 1; border-radius: 6px; border: 1px solid var(--swborder); cursor: pointer; min-width: 0; }
   .fz.on { outline: 2px solid var(--accent); outline-offset: 2px; } .fz:focus-visible { outline: 3px solid var(--accent2); outline-offset: 2px; }
   .fbtn { display: flex; align-items: center; gap: 7px; width: 100%; padding: 6px 8px; border-radius: 8px; color: var(--text); text-align: left; } .fbtn:hover { background: var(--hover); } .fbtn.on { background: var(--accentbg); color: var(--accent2); }
   .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .udot, .warn { color: var(--warn); }
-  .swatch { height: 96px; border-radius: 12px; border: 1px solid var(--line2); }
+  .swatch { height: 96px; border-radius: 12px; border: 1px solid var(--swborder); }
   .regler { display: flex; flex-direction: column; gap: 8px; } .rg { display: grid; grid-template-columns: 44px 1fr 34px; align-items: center; gap: 8px; } .lbl { color: var(--dim); font-size: 12px; } .wert { text-align: right; font-size: 12px; }
   input[type="range"] { -webkit-appearance: none; appearance: none; height: 8px; border-radius: 4px; background: linear-gradient(90deg, rgb(0, 0, 0), rgb(var(--c))); outline-offset: 3px; }
   input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 1px solid var(--line2); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }

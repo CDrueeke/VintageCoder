@@ -179,6 +179,7 @@ diag-asm-e208-branchlong = .branchlong expects auto, jmp or off
 
 diag-asm-e208-illegals-value = illegals: unknown value '{ $value }'
 
+
 diag-asm-e208-unknown-directive = unknown directive '{ $name }'
 
 diag-asm-e208-assignment-expected = assignment expected instead of '{ $text }'
@@ -322,6 +323,14 @@ diag-asm-w205 = .basicstub has no effect on this target (no BASIC with SYS); use
 diag-asm-w206 = .run has no effect on this target (a PRG has no start vector); use .basicstub label to set the start
 
 diag-asm-w207 = No start vector set; add one with .run label
+
+diag-asm-w215 = The source asks for target system "{ $declared }" (.target), but the build is for "{ $actual }" (--target); without --target the source's target is used
+
+diag-asm-w216 = The source asks for CPU "{ $declared }" (.cpu), but the build is for "{ $actual }"; the CPU follows the target system (--target) or --cpu
+
+diag-asm-w217 = .target "{ $declared }" is not a known target system; the build is for "{ $actual }"
+
+diag-asm-w218 = Gap of { $gap } bytes between ${ $from } and ${ $to }: PRG/BIN fills it with zero bytes (limit { $limit } bytes)
 
 
 asm-out-empty = no output

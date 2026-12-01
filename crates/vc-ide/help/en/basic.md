@@ -111,7 +111,7 @@ On the C64, line 10 gives `?SYNTAX ERROR IN 10` at start. In addition there is a
 
 The messages appear in the tab **Problems** in the tray below the editor and as a mark on the line. You turn off the check or single warnings in the area **Project**, page **Sources**, on the card "BASIC" ("Syntax check when building", "Disabled messages", for example `B152, B154`). On the command line, `vcc basic file.bas --check` checks without writing anything; `--no-check` and `--disable B152,B154` turn checks off. Errors cannot be turned off.
 
-*[Bild folgt in E13: basic-karte-pruefung]*
+<!-- Bild offen: basic-karte-pruefung -->
 
 Also check that the **source group has the right dialect** (page [Dialects](help:basic-dialects)), and try the program in the emulator. Only where the translator clearly cannot map something does it report an error: a character with no equivalent in the character set of the system, an unknown label, a line that is too long.
 

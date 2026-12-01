@@ -242,6 +242,7 @@ def build_asm():
 def md_convert(text, known, with_images):
     """Handbuch-Markdown -> Standard-Markdown mit Anker-Verweisen und relativen Bildern."""
     used = []
+    text = re.sub(r"(?m)^<!-- Bild offen: [a-z0-9-]+ -->[ \t]*\n(?:[ \t]*\n)?", "", text)   # Anker für offene Bilder (siehe docs/doku-regeln-030.md): weder im PDF noch im Markdown
     def img(m):
         alt, bid, cap = m.group(1), m.group(2), m.group(3) or m.group(1)
         if not os.path.exists(os.path.join(HB, "bilder", bid + ".png")):

@@ -19,7 +19,7 @@ If you have no mail program set up (for example only webmail), use **To the clip
 
 In the subject: version, commit of the build, operating system with version and architecture, and the type of installation. Example:
 
-`VintageCoder 0.3.0 (Commit abc1234) · macOS 27.2 arm64 · Package: macOS app package`
+`VintageCoder 0.3.1 (Commit abc1234) · macOS 27.2 arm64 · Package: macOS app package`
 
 In the text under **Details about the installation**: version, commit, system, type of installation (Windows installer, macOS app package, Linux package, source build or unknown), installation folder, data folder, configuration folder, the target system of the open project and the release selection of this installation (which editors, connections and target systems are included).
 

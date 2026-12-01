@@ -115,13 +115,13 @@ Das Archiv `vintagecoder-<Version>-linux-x86_64.tar.gz` braucht keine Installati
 ![Die Startseite ohne offenes Projekt: der Titel VintageCoder, die Karten Neues Projekt, Projekt öffnen und Beispiel öffnen, der Link Projektdatei (.vcprj) wählen, der Abschnitt Zuletzt geöffnete Projekte (noch leer) und die Beispielprojekte mit Filtern je System und Karten mit Öffnen und Kopieren.](bild:willkommen-seite "Die Startseite erscheint, solange kein Projekt offen ist.")
 
 5. Oben stehen die Karten **Neues Projekt**, **Projekt öffnen** (Cmd/Strg+Umschalt+O) und **Beispiel öffnen** (öffnet einen Dialog mit den mitgelieferten Beispielen und einem Suchfeld). Darunter folgen der Link **Projektdatei (.vcprj) wählen …**, die Liste der **zuletzt geöffneten Projekte** (beim ersten Start leer) und die **Beispielprojekte** mit Filter je System.
-6. Unten zeigt der Kasten **Toolchain und Hardware** je Emulator einen grünen Punkt mit „bereit“ (gefunden) oder einen grauen mit „nicht gefunden“. Daneben steht die **Schnellreferenz** mit den wichtigsten Tastenkürzeln. Solange du noch nichts eingerichtet hast, steht an der Stelle des Kastens die Karte **Willkommen bei VintageCoder** mit **Einrichtung starten** und **Später**. Beim Start findet kein Netzwerkzugriff statt.
+6. Unten zeigt der Kasten **Toolchain und Hardware** je Emulator einen grünen Punkt mit „bereit“ (gefunden) oder einen grauen mit „nicht gefunden“. Daneben steht die **Schnellreferenz** mit den wichtigsten Tastenkürzeln. Solange die Einrichtung noch nicht durchgelaufen ist, erscheint bei jedem Start das Fenster **Willkommen bei VintageCoder** mit **Einrichtung starten**, **Später** (auch Esc) und **Nicht mehr fragen**. Beim Start findet kein Netzwerkzugriff statt.
 
 > **Info:** Cmd bedeutet auf dem Mac, was unter Windows Strg ist. Im Handbuch steht deshalb **Cmd/Strg**. Die Startseite erreichst du später mit dem Befehl **Startseite** (Menü **Datei**, auch in der Befehlspalette).
 
 > **Info:** Die Menüleiste mit **Datei**, **Bearbeiten**, **Ansicht**, **Projekt** und **Hilfe** gibt es auf allen Systemen: auf dem Mac oben am Bildschirmrand, sonst im Fenster. Alle Befehle erreichst du außerdem über die Befehlspalette (**Cmd/Strg+K**), die Kürzel, die Kopfzeile und die Kontextmenüs. Den Bereich **Einstellungen** öffnest du mit dem Zahnrad ⚙ in der Kopfzeile oder mit **Cmd/Strg+Komma**.
 
-> **Tipp:** Hast du die Karte **Willkommen bei VintageCoder** mit **Später** ausgeblendet, bleibt sie weg. Die Einrichtung findest du jederzeit unter **Einstellungen ▸ Allgemein ▸ Einrichtung** und im Menü **Hilfe**.
+> **Tipp:** **Später** (oder Esc) schließt das Fenster **Willkommen bei VintageCoder** nur bis zum nächsten Start. Es erscheint nicht mehr, sobald die Einrichtung einmal bis zur Übernahme der Einstellungen durchgelaufen ist (egal ob Schnelleinrichtung, „Alles selbst einstellen“ oder ein Teil; Abbrechen vorher zählt nicht), oder mit **Nicht mehr fragen**. Wieder einschalten kannst du das unter **Einstellungen ▸ Allgemein ▸ Einrichtung ▸ Beim Start nach der Einrichtung fragen**. Die Einrichtung selbst findest du jederzeit dort und im Menü **Hilfe**.
 
 ## Der Konfigurationsassistent
 
@@ -189,7 +189,7 @@ Du kannst den Assistenten jederzeit erneut öffnen:
 
 - Menü **Hilfe ▸ Konfigurationsassistent …**,
 - in den **Einstellungen** auf der Seite **Allgemein** in der Karte **Einrichtung** (**Schnelleinrichtung (7 Schritte)**, **Alles selbst einstellen (12 Schritte)** oder ein Teil),
-- auf der Startseite mit **Einrichtung starten**, solange die Karte **Willkommen bei VintageCoder** zu sehen ist,
+- im Willkommensfenster mit **Einrichtung starten**, solange es beim Start erscheint,
 - in der Befehlspalette (Cmd/Strg+K) mit dem Wort „Konfigurationsassistent“.
 
 Die **Teil-Assistenten** richten nur einen Teil ein: **Konfigurationsassistent: nur ROMs …**, **nur Emulatoren …**, **nur echte Hardware …** und **nur Design und Editor …**. **Konfigurationsassistent: Nach Neuem suchen …** öffnet den Teil für die ROMs. Du erreichst sie im Menü **Hilfe**, in der Befehlspalette und in der Karte **Einrichtung** der Einstellungen. Hat VintageCoder seit der letzten Einrichtung einen neuen Emulator gefunden, zeigt die Startseite die Karte **Neues erkannt** mit **Emulatoren einrichten**.

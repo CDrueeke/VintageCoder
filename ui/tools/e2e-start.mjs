@@ -22,13 +22,12 @@ const start = async () => { await page.goto("http://127.0.0.1:1420/?bridge=17420
 await start();
 const dlg = page.getByRole("dialog");
 const nameA = projA.split("/").pop();
-// Willkommenskarte (erste Einrichtung fehlt): statt der Werkzeugliste; „Später“ blendet sie dauerhaft aus
-ok(await page.locator("[data-start=welcome-card]").count() === 1, "Willkommenskarte erscheint ohne Einstellungen");
-ok(await page.getByRole("button", { name: "Einrichtung starten" }).count() === 1 && await page.getByRole("button", { name: "Später" }).count() === 1, "… mit „Einrichtung starten“ und „Später“");
+// Willkommensfenster (Popup): mit VC_NO_WIZARD (diese Läufe) erscheint es nicht von selbst; Verhalten des Fensters selbst prüft e2e-erststart. Hier nur: kein Popup, Startseite bedienbar, Fenster lässt sich zeigen
+ok(await page.locator("[data-start=welcome-card]").count() === 0 && await page.locator("dialog[open]").count() === 0, "Mit VC_NO_WIZARD erscheint kein Willkommensfenster");
+await page.evaluate(() => { window.__vc.wz.popup = true; }); await page.waitForTimeout(300);
+ok(await page.getByRole("button", { name: "Einrichtung starten" }).count() === 1 && await page.getByRole("button", { name: "Später" }).count() === 1 && await page.getByRole("button", { name: "Nicht mehr fragen" }).count() === 1, "Das Willkommensfenster hat „Einrichtung starten“, „Später“ und „Nicht mehr fragen“");
 await page.locator("[data-start=welcome-later]").click(); await page.waitForTimeout(200);
-ok(await page.locator("[data-start=welcome-card]").count() === 0, "„Später“ blendet die Karte aus");
-await start();
-ok(await page.locator("[data-start=welcome-card]").count() === 0, "… auch nach Neuladen");
+ok(await page.locator("[data-start=welcome-card]").count() === 0, "„Später“ schließt das Fenster");
 // Hauptnavigation: „Startseite“ steht ganz links und ist auf der Startseite hervorgehoben; schmal nur Symbol für die anderen
 ok(await page.locator("nav .seg button[aria-current=page]").innerText().then((x) => /Startseite/.test(x)) && /Startseite/.test(await page.locator("nav .seg button").first().innerText()), "Startseite: „Startseite“ ist ganz links und in der Hauptnavigation hervorgehoben");
 await page.setViewportSize({ width: 800, height: 700 }); await page.waitForTimeout(200);
@@ -142,6 +141,9 @@ await ad.getByRole("searchbox").fill("jumprun"); await page.waitForTimeout(200);
 await snap("start-3-beispiele");
 await page.keyboard.press("Escape"); await page.waitForTimeout(300);
 
+{ const kn = await bsp.locator("li").first().getByRole("button", { name: /^Kopieren/ }).innerText(); ok(kn.trim() === "Kopieren …", "Knopf „Kopieren …“ ohne doppelte Auslassungspunkte (ist: „" + kn.trim() + "“)"); }
+{ const kacheln = await bsp.locator("[data-start=beispiel-kachel]").allInnerTexts(); const sys = await bsp.locator("li .chip").allInnerTexts();
+  ok(kacheln.every((k) => k.length > 2 && k !== k.toUpperCase().slice(0, 2)) && kacheln.every((k, i) => k.trim() === sys[sys.length - kacheln.length + i]?.trim() || sys.includes(k.trim())), "Ersatzkachel zeigt den Systemnamen ausgeschrieben statt eines Kürzels: " + kacheln.join(", ")); }
 await bsp.locator("li", { hasText: "jumprun" }).first().getByRole("button", { name: "Kopieren …" }).click(); await page.waitForSelector("dialog[open]");
 ok(/Projekt kopieren/.test(await dlg.innerText()) && (await dlg.getByLabel("Name der Kopie").inputValue()) === "jumprun Kopie", "Kopierdialog schlägt „jumprun Kopie“ vor (ist: „" + (await dlg.getByLabel("Name der Kopie").inputValue()) + "“)");
 await dlg.getByRole("button", { name: "Wählen …" }).click(); await page.waitForTimeout(400);

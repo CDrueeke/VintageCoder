@@ -205,7 +205,7 @@
   .vals { display: grid; grid-template-columns: 1fr; gap: 6px; }
   .val { display: flex; align-items: center; gap: 6px; padding: 6px 7px; border-radius: 8px; background: var(--raise); border: 1px solid var(--line2); color: var(--text); font-size: 12px; text-align: left; min-width: 0; }
   .val.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-  .wsw { width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--line2); flex: none; } .wsw.tr { background: repeating-conic-gradient(var(--check1) 0 25%, var(--check2) 0 50%) 0 0 / 8px 8px; }
+  .wsw { width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--swborder); flex: none; } .wsw.tr { background: repeating-conic-gradient(var(--check1) 0 25%, var(--check2) 0 50%) 0 0 / 8px 8px; }
   .k { color: var(--dim); } .vn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .farbraster { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
   .sw2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; border-top: 1px solid var(--line); }
@@ -214,5 +214,5 @@
   .chips { display: flex; flex-wrap: wrap; gap: 5px; } .chipbtn { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line2); background: var(--raise); color: var(--text); font-size: 12px; } .chipbtn.on { border-color: var(--accent); background: var(--accentbg); color: var(--accent2); }
   .custom { display: flex; gap: 8px; } .custom label { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--dim); } .custom .inp { width: 72px; }
   .vl { display: flex; gap: 6px; flex-wrap: wrap; } .vl .inp { flex: 1; min-width: 140px; } .her { align-items: flex-start; } .badge { padding: 2px 8px; border-radius: 6px; border: 1px solid var(--line2); background: var(--raise); font-size: 11px; white-space: nowrap; }
-  .pc { aspect-ratio: 1; border-radius: 5px; border: 1px solid var(--line2); min-width: 14px; } .pc.on { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .pc { aspect-ratio: 1; border-radius: 5px; border: 1px solid var(--swborder); min-width: 14px; } .pc.on { outline: 2px solid var(--accent); outline-offset: 1px; }
 </style>

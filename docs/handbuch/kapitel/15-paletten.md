@@ -121,7 +121,7 @@ vic4_palette_runtime
 
 Bei den anderen Systemen gibt es **keine** frei veränderbare Palette, denn die Farben sind Hardware. Der Sprite- und der Zeichensatz-Editor zeigen rechts in der Karte **Farben** das Farbraster des Systems: beim C64 16 Felder, beim Atari 128 (mit der **Palettenansicht** **Projekt**, **PAL** oder **NTSC**). Du wählst erst einen Farbwert (zum Beispiel die Sprite-Farbe), dann klickst du ein Feld an und weist es dem Wert zu. Gespeichert wird die Nummer, nicht der Farbton.
 
-*[Bild folgt in E13: palette-atari]*
+<!-- Bild offen: palette-atari -->
 
 Wie die Atari-Farben nach PAL oder NTSC wirklich aussehen, zeigen die kleinen Messprogramme `examples/atari/palette0` und `examples/atari/palette1`: Sie malen jeden Farbwert als Streifen auf den Bildschirm.
 

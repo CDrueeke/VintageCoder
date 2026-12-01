@@ -27,7 +27,7 @@ Die Datei enthält dann nur `"base": "rom:c64/chargen#upper"` und **deine Änder
 
 Die Karte **Herkunft** sagt in Worten, woher die Zeichen stammen, mit einem Etikett (**EIGEN**, **EIGEN, GEÄNDERT**, **AUS DEINEM ROM** oder **ROM FEHLT**). Geänderte Zeichen haben in der Übersicht einen kleinen Punkt; **Zeichen auf Vorlage zurücksetzen** holt das Original des gewählten Zeichens zurück.
 
-*[Bild folgt in E13: zeichensatz-standard]*
+<!-- Bild offen: zeichensatz-standard -->
 
 ## Standardzeichensätze
 Die Standardzeichensätze für die Zielsysteme des Projekts (mit Verweis auf dein ROM, `VC-Standard` als eigene Kopie) legt die Kommandozeile an: `vcc media std-charset` (Liste der Quellen mit Status) und `vcc media std-charset rom:c64/chargen#upper [--profile ID] [--copy]`. Der Dialog **Zeichensatz hinzufügen** in der Oberfläche steht noch nicht zur Verfügung. Im Dialog **Neues Projekt erstellen** wählst du den **Zeichensatz des Projekts** (*Automatisch*, *Nur Standard (eigen)* oder *Keinen*), siehe [Startseite, Konfigurationsassistent und neues Projekt](help:wizard).

@@ -15,7 +15,7 @@ Erzeugt von `tools/diag_codes_doc.py` aus `crates/vc-i18n/catalog/de|en/diag-*.f
 
 Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlagen, `args` als Fluent-Variablen übergeben; verschachtelte Parameter zuerst formatieren und als Text einsetzen. Fehlt `key`, den `message`-Text anzeigen.
 
-450 Meldungen.
+454 Meldungen.
 
 ## B100
 
@@ -3591,6 +3591,56 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 
 - de: Veralteter Pfad 'build/export/hero.asm': das Medium direkt einbinden, z. B. .include "graphics/hero.vcsprite"
 - en: Outdated path 'build/export/hero.asm': include the media file directly, e.g. .include "graphics/hero.vcsprite"
+
+## W215
+
+### `diag-asm-w215` (Warnung): .target im Quelltext widerspricht dem Zielsystem der Befehlszeile (vcc asm --target)
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `declared` | Zielsystem aus .target | mega65 |
+| `actual` | Zielsystem, für das übersetzt wird | c64 |
+
+- de: Der Quelltext verlangt das Zielsystem „mega65“ (.target), übersetzt wird aber für „c64“ (--target); ohne --target gilt das Ziel aus dem Quelltext
+- en: The source asks for target system "mega65" (.target), but the build is for "c64" (--target); without --target the source's target is used
+
+## W216
+
+### `diag-asm-w216` (Warnung): .cpu im Quelltext passt nicht zur CPU des Zielsystems oder zu --cpu
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `declared` | CPU aus .cpu | 45gs02 |
+| `actual` | CPU, für die übersetzt wird | 6510 |
+
+- de: Der Quelltext verlangt die CPU „45gs02“ (.cpu), übersetzt wird aber für „6510“; die CPU bestimmt das Zielsystem (--target) oder --cpu
+- en: The source asks for CPU "45gs02" (.cpu), but the build is for "6510"; the CPU follows the target system (--target) or --cpu
+
+## W217
+
+### `diag-asm-w217` (Warnung): .target nennt ein unbekanntes Zielsystem
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `declared` | Name hinter .target | c65 |
+| `actual` | Zielsystem, für das übersetzt wird | c64 |
+
+- de: .target „c65“ ist kein bekanntes Zielsystem; übersetzt wird für „c64“
+- en: .target "c65" is not a known target system; the build is for "c64"
+
+## W218
+
+### `diag-asm-w218` (Warnung): große Lücke zwischen Segmenten bei PRG/BIN (wird mit Nullbytes gefüllt)
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `gap` | Größe der Lücke in Byte | 40000 |
+| `from` | Adresse hinter dem vorigen Segment (hex ohne $) | 2010 |
+| `to` | Anfang des nächsten Segments (hex ohne $) | C000 |
+| `limit` | Schwelle in Byte | 4096 |
+
+- de: Lücke von 40000 Byte zwischen $2010 und $C000: PRG/BIN füllt sie mit Nullbytes (Schwelle 4096 Byte)
+- en: Gap of 40000 bytes between $2010 and $C000: PRG/BIN fills it with zero bytes (limit 4096 bytes)
 
 ## W312
 

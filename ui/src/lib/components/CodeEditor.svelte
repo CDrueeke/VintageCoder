@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import Tooltip from "./Tooltip.svelte";
   import { dropTarget } from "../dnd.svelte";
   import { EditorView } from "@codemirror/view";
   import { onDestroy, onMount } from "svelte";
@@ -66,7 +67,7 @@
     {#if tab && mdTab}
       <div class="mdbar" role="toolbar" aria-label={t("md-leiste")} data-md="leiste">
         <div class="seg" role="group" aria-label={t("md-ansicht")}><button type="button" data-md="vorschau-an" aria-pressed={preview} onclick={() => (md.quelltext[tab!.rel] = false)}>{t("md-vorschau")}</button><button type="button" data-md="quelltext-an" aria-pressed={!preview} onclick={() => (md.quelltext[tab!.rel] = true)}>{t("md-quelltext")}</button></div>
-        {#if !preview}{#each FORMAT as [id, zeichen] (id)}<button type="button" class="fb" data-md="format" data-id={id} title={t(`cmd-${id}`)} aria-label={t(`cmd-${id}`)} onclick={() => void mdBefehl(id)}>{zeichen}</button>{/each}{/if}
+        {#if !preview}{#each FORMAT as [id, zeichen] (id)}<Tooltip text={t(`cmd-${id}`)}><button type="button" class="fb" data-md="format" data-id={id} aria-label={t(`cmd-${id}`)} onclick={() => void mdBefehl(id)}>{zeichen}</button></Tooltip>{/each}{/if}
       </div>
     {/if}
     <div class="cmhost" class:weg={preview} bind:this={host}></div>

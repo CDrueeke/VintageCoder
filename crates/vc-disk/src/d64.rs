@@ -4,6 +4,8 @@
 //! Spur 18 enthält BAM (18/0) und Verzeichnis (18/1…). Datensektoren: Bytes 0–1 = nächste Spur/Sektor, 254 Datenbytes;
 //! im letzten Sektor ist die Spur 0 und Byte 1 der Index des letzten benutzten Bytes.
 
+use crate::FileType;
+
 pub const TRACKS: usize = 35;
 pub const SIZE: usize = 174_848;
 const DIR_TRACK: usize = 18;
@@ -116,7 +118,9 @@ impl D64 {
         for (o, c) in used.iter().zip(inh) { self.data[o + 2..o + 32].copy_from_slice(&c); }
         Ok(())
     }
-    pub fn add_prg(&mut self, name: &str, data: &[u8]) -> Result<(), String> {
+    pub fn add_prg(&mut self, name: &str, data: &[u8]) -> Result<(), String> { self.add_typed(name, data, FileType::Prg) }
+    /// Datei mit Dateityp anlegen (PRG, SEQ oder USR; geschlossene Datei, Bit 7 gesetzt)
+    pub fn add_typed(&mut self, name: &str, data: &[u8], ftype: FileType) -> Result<(), String> {
         let n = petscii_name(name)?;
         if data.is_empty() { return Err(vc_i18n::t!("disk-name-leere-dateien-werden-nicht-unterstuetzt", name = &name)); }
         if self.entries().iter().any(|e| e.name == name_text(&n)) { return Err(vc_i18n::t!("disk-name-existiert-bereits", name = &name)); }
@@ -150,7 +154,7 @@ impl D64 {
         let (keep0, keep1) = (e[0], e[1]);
         e.fill(0);
         e[0] = keep0; e[1] = keep1;
-        e[2] = 0x82;
+        e[2] = ftype.byte();
         e[3] = chain[0].0 as u8; e[4] = chain[0].1 as u8;
         e[5..21].copy_from_slice(&n);
         e[30] = (need & 0xFF) as u8; e[31] = (need >> 8) as u8;

@@ -7,7 +7,7 @@ zeit: 25 minutes
 siehe_auch: [grafik-ueberblick, bildschirm-kacheln, sprites]
 referenz: [charset, graphics, roms, export]
 i18n_status: maschinell
-i18n_quelle: f85b27eaf0d5
+i18n_quelle: 4b771b0efa27
 ---
 
 # Character set editor
@@ -117,13 +117,13 @@ On the right under **Template**, you choose another base font in the list **Temp
 
 Below it, the card **Origin** says in words where the characters come from, with a label: **OWN**, **OWN, CHANGED**, **FROM YOUR ROM** or **ROM MISSING**. A set that you designed yourself has the note "Designed by you, no template loaded". If a template is loaded, the editor also shows how many characters differ from it ("Changed from the template" or "Same as the template" for the chosen character). Changed characters have a small dot in the overview. The button **Reset character to template** brings back the original of the chosen character.
 
-*[Bild folgt in E13: zeichensatz-standard]*
+<!-- Bild offen: zeichensatz-standard -->
 
 ### Drawing multicolor
 
 With a multicolor profile, each dot gets one of four **pixel values**. The card **Colors** lists each value with its color; which register sets which color is shown next to the respective value (on the C64 background `$D021`, plus `$D022` and `$D023`; the fourth color comes from the **Color RAM `$D800`**). You choose the value with a click or with the key 1 to 4. Below that, for the chosen value you choose the color from the color grid of the system. Three of the colors (background and two more) apply to the whole screen, the fourth comes from the color memory of the respective screen cell. On systems with PAL and NTSC colors (Atari), you switch the **Palette view** between **Project**, **PAL** and **NTSC**.
 
-*[Bild folgt in E13: zeichensatz-multicolor]*
+<!-- Bild offen: zeichensatz-multicolor -->
 
 ### MEGA65: full color characters
 

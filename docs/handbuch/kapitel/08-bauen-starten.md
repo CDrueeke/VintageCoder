@@ -32,7 +32,7 @@ Mit **Alt+Umschalt** (**Alt+Umschalt+F7**, **Alt+Umschalt+F5**, **Alt+Umschalt+F
 
 > **Info:** Für das Debuggen gibt es kein Symbol in der Kopfzeile. Du startest es mit **F6**, über das Menü **Projekt** oder im Bereich **Debug** mit dem Knopf **Debuggen starten**. Schlägt der letzte Bau fehl, startet es nicht: Behebe zuerst die Fehler.
 
-*[Bild folgt in E13: bauen-knopf]*
+<!-- Bild offen: bauen-knopf -->
 
 Während ein Bau läuft, ist das Symbol **Bauen** gesperrt, und die Statusleiste zeigt „baut …“. Danach steht dort „gebaut: N Bytes“ (bei Fehlern „Bau: N Fehler“). Die Ergebnisse liegen im Ordner `build/` deines Projekts:
 
@@ -72,7 +72,7 @@ Die Knöpfe **Kopieren** und **Leeren** im Reiter und das Kontextmenü (Rechtskl
 
 Bei Fehlern steht in der Ausgabe eine Zeile je Meldung, und ein Hinweis nennt „Bauen fehlgeschlagen“ mit der Zahl der Fehler.
 
-*[Bild folgt in E13: ausgabe-panel]*
+<!-- Bild offen: ausgabe-panel -->
 
 ## Schritt für Schritt: Fehler beheben mit dem Reiter „Probleme“
 

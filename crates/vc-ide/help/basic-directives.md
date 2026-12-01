@@ -127,7 +127,7 @@ Du musst nichts exportieren: Beim Bauen wandelt VintageCoder das Medium selbst i
 
 Den `#include`-Eintrag musst du nicht tippen. Im Export-Dialog (Cmd/Strg+Umschalt+E) fügt **Als Include einfügen** die Zeile in den geöffneten Quelltext ein. Ist das Format dort **BASIC DATA**, kopiert **In Quelltext kopieren** die Daten samt einer Einleseroutine in den Quelltext.
 
-*[Bild folgt in E13: basic-medium-include]*
+<!-- Bild offen: basic-medium-include -->
 
 ### Der alte Weg über `build/export`
 

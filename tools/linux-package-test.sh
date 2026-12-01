@@ -34,8 +34,8 @@ esac
 # cli zuerst: so bleibt die Reihenfolge fuer den Paketmanager stabil
 cli=(); ide=()
 for p in "${pkgs[@]}"; do case "$(basename "$p")" in vintagecoder-cli*) cli+=("$p") ;; *) ide+=("$p") ;; esac; done
-[ ${#cli[@]} -eq 1 ] || { bad "genau ein vintagecoder-cli-Paket erwartet, gefunden ${#cli[@]}"; }
-[ ${#ide[@]} -le 1 ] || bad "hoechstens ein vintagecoder-Paket erwartet, gefunden ${#ide[@]}"
+# Erwartete Pakete (Paketordner enthaelt .ide-erwartet, wenn die IDE gewaehlt war): fehlt ein erwartetes Paket, ist der Test rot
+if ! "$(dirname "${BASH_SOURCE[0]}")/linux-package-expect.sh" "$kind" "$dir"; then bad "erwartete Pakete fehlen oder sind zu viele (siehe oben)"; fi
 
 # Nur Shell, sort, comm, grep, sed: auf frischen Basis-Images fehlen awk (openSUSE) und diff (Fedora); es werden keine Zusatzpakete installiert.
 list_pkg() {   # absolute Pfade der Dateien (ohne Verzeichnisse und Verknuepfungen), sortiert

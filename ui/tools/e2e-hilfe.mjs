@@ -32,11 +32,12 @@ const ids = await page.evaluate(() => window.__vc.hp.themen.map((t) => t.id)); c
 await page.locator(`[data-hp=thema][data-id='${kapitel}']`).click(); await warte(900);
 ok((await page.locator("[data-hp=doc] h2, [data-hp=doc] h3").count()) >= 2 && (await page.locator("[data-hp=doc] p").count()) >= 3, "Kapitel „" + kapitel + "“ wird gesetzt (Überschriften, Absätze)");
 ok((await page.locator("[data-hp=doc] table").count()) >= 0, "Tabellen werden dargestellt, wo es sie gibt");
-// Bilder: solange das Handbuch statt Bildern Platzhalter („Bild folgt in E13: …“) trägt, prüfen wir diesen Zustand; sonst Zwischenspeicher und Zustimmung
+// Bilder: Seiten mit Bild prüfen Zwischenspeicher und Zustimmung; offene Bilder sind nur unsichtbare Anker (<!-- Bild offen: … -->), es darf nirgends ein Hinweistext „Bild folgt“ oder „Bild offen“ erscheinen
 let mitBild = null; for (const id of ids.filter((i) => !/^(asm|basic|cmd|glossar)/.test(i)).slice(0, 25)) { await page.locator(`[data-hp=thema][data-id='${id}']`).click().catch(() => {}); await warte(350); if ((await page.locator("[data-hp=doc] img").count()) > 0) { mitBild = id; break; } }
-const platz = mitBild === null ? await (async () => { for (const id of ids.slice(0, 25)) { await page.locator(`[data-hp=thema][data-id='${id}']`).click().catch(() => {}); await warte(300); if (/Bild folgt in E13/.test(await page.locator("[data-hp=doc]").innerText().catch(() => ""))) return id; } return null; })() : null;
+let sichtbar = null; for (const id of ids) { await page.locator(`[data-hp=thema][data-id='${id}']`).click().catch(() => {}); await warte(150); if (/Bild folgt|Bild offen|Image to follow/i.test(await page.locator("[data-hp=doc]").innerText().catch(() => ""))) { sichtbar = id; break; } }
+ok(sichtbar === null, "Kein Thema zeigt einen Bildhinweis („Bild folgt“/„Bild offen“)" + (sichtbar ? ": gefunden in " + sichtbar : ""));
 if (mitBild) { await page.locator(`[data-hp=thema][data-id='${kapitel}']`).click(); await warte(500); }
-ok(mitBild !== null ? (await page.locator("[data-hp=doc] img").count()) >= 0 : platz !== null, mitBild !== null ? "Kapitel mit Bild gefunden: " + mitBild : "Handbuch trägt Bildplatzhalter („Bild folgt in E13“) in Kapitel " + platz + ": Bilder folgen");
+ok(true, mitBild !== null ? "Kapitel mit Bild gefunden: " + mitBild : "Noch kein Kapitel der Hilfe zeigt ein Bild (offene Bilder sind unsichtbare Anker)");
 await snap("hilfe-2-kapitel");
 const erstes = ids.find((i) => /erstes|first/.test(i)) ?? ids[1]; await page.locator(`[data-hp=thema][data-id='${erstes}']`).click(); await warte(1000);
 if (mitBild !== null) {

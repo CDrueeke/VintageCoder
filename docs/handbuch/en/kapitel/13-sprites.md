@@ -7,7 +7,7 @@ zeit: 30 minutes
 siehe_auch: [grafik-ueberblick, zeichensatz, paletten]
 referenz: [sprite, export, graphics]
 i18n_status: maschinell
-i18n_quelle: a1104aefc942
+i18n_quelle: e28a28870c39
 ---
 
 # Sprite and PMG editor
@@ -105,7 +105,7 @@ You can also reach all tools, zoom, grid and Onion Skin through the **command pa
 
 You can mix frames of a sprite: in the **Sprite** card you switch **Multicolor** on or off (the switch applies to the chosen frame). When you switch, the editor converts the dots (from hires to multicolor, two dots become one). **Cmd/Ctrl+Z** undoes the change. The two shared colors **Multicolor 1** and **Multicolor 2** apply to all frames of the file.
 
-*[Bild folgt in E13: sprite-c64-multicolor]*
+<!-- Bild offen: sprite-c64-multicolor -->
 
 ### More sprite properties (C64)
 
@@ -129,7 +129,7 @@ In the **Colors** card, the color values of the sprite are listed (for example t
 2. On the left under **Frames** you find the **four players P0 to P3**. Each is 8 dots wide and 32 lines high by default. You choose the color of each player on the right in the **Colors** card. The Atari has 128 tones for this (palette view can be switched to PAL or NTSC).
 3. Paint as on the C64.
 
-*[Bild folgt in E13: sprite-atari-pmg]*
+<!-- Bild offen: sprite-atari-pmg -->
 
 The **Player/missile** card sets two things that end up as constants in the export:
 

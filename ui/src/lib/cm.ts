@@ -169,7 +169,7 @@ const theme = EditorView.theme({
   ".cm-activeLine": { backgroundColor: "var(--accentbg)" },
   ".cm-debugline": { backgroundColor: "rgba(250, 204, 21, 0.22)", boxShadow: "inset 3px 0 0 #facc15" },
   ".cm-activeLineGutter": { backgroundColor: "transparent", color: "var(--text)" },
-  "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": { backgroundColor: "var(--accentbg) !important" },
+  "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": { backgroundColor: "var(--selbg) !important" },
   ".cm-selectionMatch": { backgroundColor: "var(--line2)" },
   ".cm-matchingBracket": { outline: "1px solid var(--accent)", backgroundColor: "transparent" },
   ".cm-nonmatchingBracket": { outline: "1px solid var(--err)" },

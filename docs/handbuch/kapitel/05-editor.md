@@ -84,7 +84,7 @@ Lange Quelltexte werden unübersichtlich. Mit dem **Falten** blendest du Abschni
 2. Klicke auf den Pfeil neben dem Blockanfang, um den Abschnitt einzuklappen. Seine Zeilen sind dann versteckt, und an der Stelle steht ein Platzhalter. Ein Klick auf den Pfeil oder den Platzhalter klappt ihn wieder auf.
 3. **Alles falten** und **Alles entfalten** (Menü **Bearbeiten ▸ Falten**, Befehlspalette und Rechtsklick im Editor) klappen alle Abschnitte auf einmal zu oder auf; sie haben kein Tastenkürzel.
 
-*[Bild folgt in E13: editor-falten]*
+<!-- Bild offen: editor-falten -->
 
 ## Schritt für Schritt: Suchen und Ersetzen
 
@@ -171,7 +171,7 @@ Manchmal möchtest du zwei Dateien nebeneinander sehen, zum Beispiel einen Quell
 3. Schicke einen Reiter in die andere Hälfte: Menü **Ansicht ▸ Reiter und Teilen ▸ Reiter in die andere Hälfte schicken**, oder ziehe den Reiter hinüber.
 4. Derselbe Befehl **Editor teilen / Teilung aufheben** hebt die Teilung wieder auf. Teilen kannst du den Editor nur einmal.
 
-*[Bild folgt in E13: editor-zweiter-bereich]*
+<!-- Bild offen: editor-zweiter-bereich -->
 
 Ist das Fenster schmal, liegen die beiden Hälften untereinander statt nebeneinander.
 

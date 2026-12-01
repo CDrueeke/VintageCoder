@@ -60,7 +60,7 @@ Der Klassiker. Programme starten mit einem kleinen BASIC-Vorspann (`.basicstub`)
 - **Echte Hardware:** Die **Ultimate 64 / II+** lässt sich über das Netzwerk anbinden (Starten, Speicher lesen, Postfach-Tests, Zyklenmessung auf der Ultimate 64).
 - **Beispiel:** `examples/c64/border` (Rahmenfarbe), `examples/c64/sprite_demo` (Sprites), `examples/c64/rasterbars` (Rasterbalken), `examples/c64/prallball`.
 
-*[Bild folgt in E13: system-vergleich-c64]*
+<!-- Bild offen: system-vergleich-c64 -->
 
 ## Commodore 128 (`c128`)
 

@@ -7,7 +7,7 @@ zeit: 25 minutes
 siehe_auch: [erstes-projekt, assembler, basic, debugger]
 referenz: [build, settings, mega65-hardware, memmap, turbo-disk]
 i18n_status: maschinell
-i18n_quelle: 6f00707aa121
+i18n_quelle: 63e644fabc58
 ---
 
 # Build and run
@@ -34,7 +34,7 @@ With **Alt+Shift** (**Alt+Shift+F7**, **Alt+Shift+F5**, **Alt+Shift+F6**) the **
 
 > **Info:** There is no icon in the header for debugging. You start it with **F6**, through the **Project** menu or in the **Debug** area with the button **Start debugging**. If the last build failed, it does not start: Fix the errors first.
 
-*[Bild folgt in E13: bauen-knopf]*
+<!-- Bild offen: bauen-knopf -->
 
 While a build is running, the icon **Build** is locked, and the status bar shows "building …". Afterwards it shows "built: N bytes" (with errors, "Build: N errors"). The results are in the `build/` folder of your project:
 
@@ -74,7 +74,7 @@ The buttons **Copy** and **Clear** in the tab and the context menu (right-click)
 
 If there are errors, the output has one line per message, and a note names "Build failed" with the number of errors.
 
-*[Bild folgt in E13: ausgabe-panel]*
+<!-- Bild offen: ausgabe-panel -->
 
 ## Step by step: fix errors with the "Problems" tab
 

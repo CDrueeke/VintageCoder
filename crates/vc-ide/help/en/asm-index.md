@@ -134,6 +134,10 @@ Errors stop the build, warnings do not. The message gives the file, line and cod
 | **W202** | floating-point number was truncated | `.byte 7 / 2.0` |
 | **W203** | branch that was too far was extended automatically | `.branchlong auto` |
 | **W204** | `.basicstub` not at the BASIC start address of the target system | `.org $0801` on the C128 |
+| **W218** | gap of more than 4096 bytes between segments in PRG, BIN and disk image (filled with zero bytes; fixed, not configurable; XEX and modules do not warn) | `.org $2001` and `.org $c000` |
 | **W208** | old include path `build/export/...` | instead `.include "graphics/hero.vcsprite"` |
+| **W215** | `.target` in the source contradicts `--target` (`vcc asm`) | `.target mega65`, but `--target c64` |
+| **W216** | `.cpu` in the source does not match the CPU of the target or `--cpu` (`vcc asm`) | `.cpu 45gs02` on the C64 |
+| **W217** | `.target` names an unknown target system (`vcc asm`) | `.target c65x` |
 
 The BASIC translation ([BASIC](help:basic)) also assigns numbers from E301 on for its own errors (for example `E320 TYPE MISMATCH`). The texts on the BASIC page apply there. Errors when creating a cartridge (`crt`, `car`, `rom`, `a0`) appear without a code as plain text, for example "standard cartridge: code must be in $8000-$BFFF"; see [Cartridges](help:cartridges).

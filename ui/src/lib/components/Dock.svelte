@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import Tooltip from "./Tooltip.svelte";
   import { ed } from "../editor.svelte";
   import { lay, setSize, toggleMax } from "../layout.svelte";
   import { SIZES } from "../layout";
@@ -30,7 +31,7 @@
           <button type="button" role="tab" class="dt" data-tab={id} aria-selected={ed.dock === id} tabindex={ed.dock === id ? 0 : -1} onclick={() => (ed.dock = id)} onkeydown={(e) => key(e, i)}>{t(`dock-${id}`)}</button>
         {/each}
       </div>
-      <span class="acts"><AreaButton area="schublade" /><button type="button" class="ibtn" aria-label={t("dock-close")} onclick={() => { if (lay.max === "schublade") lay.max = null; ed.dock = null; }}><Icon name="close" size={12} /></button></span>
+      <span class="acts"><AreaButton area="schublade" /><Tooltip text={t("dock-close")}><button type="button" class="ibtn" aria-label={t("dock-close")} onclick={() => { if (lay.max === "schublade") lay.max = null; ed.dock = null; }}><Icon name="close" size={12} /></button></Tooltip></span>
     </header>
     <div class="body" role="tabpanel">
       {#if ed.dock === "problems"}<ProblemsPanel />{:else if ed.dock === "output"}<OutputPanel />{:else if ed.dock === "tests"}<TestsPanel />{:else if ed.dock === "search"}<SearchPanel />{:else}<OutlinePanel />{/if}

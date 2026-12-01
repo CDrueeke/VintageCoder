@@ -408,6 +408,76 @@ class StagedTests(unittest.TestCase):
         with self.assertRaisesRegex(lp.PackageError, "usr/bin/vcc fehlt"):
             lp.package(nobin, out, "tar", None, "0.1.0", cfg=self.cfg, oberflaeche="egui")
 
+    def test_cr_im_staging_ist_ein_fehler(self):
+        """Ein CRLF in einer .desktop-Datei (Export aus einem Windows-Arbeitsbaum mit core.autocrlf=true) bricht rpm: der Bau meldet es vorher klar."""
+        st = os.path.join(self.tmp, "st-cr")
+        shutil.copytree(self.stage("voll"), st, symlinks=True)
+        desk = [r for r in lp.stage_files(st) if r.endswith(".desktop")]
+        self.assertTrue(desk, "das Staging hat keine .desktop-Datei (Testauswahl ohne IDE?)")
+        p = os.path.join(st, desk[0])
+        with open(p, "rb") as f:
+            data = f.read()
+        with open(p, "wb") as f:
+            f.write(data.replace(b"\n", b"\r\n"))
+        self.assertEqual(lp.cr_in_staging(st, lp.stage_files(st)), [desk[0]])
+        with self.assertRaisesRegex(lp.PackageError, "CRLF"):
+            lp.package(st, os.path.join(self.tmp, "pk-cr"), "tar", None, "0.1.0", cfg=self.cfg, oberflaeche="egui")
+
+    def test_quelldateien_fuer_linux_haben_kein_cr(self):
+        root = os.path.dirname(HERE)
+        base = os.path.join(root, "installer", "linux")
+        bad = []
+        for d, _, files in os.walk(base):
+            for f in files:
+                if f.endswith((".desktop", ".1", ".xml", ".sh")):
+                    with open(os.path.join(d, f), "rb") as fh:
+                        if b"\r" in fh.read():
+                            bad.append(os.path.relpath(os.path.join(d, f), root))
+        self.assertEqual(bad, [], "CR in Dateien, die unverändert in Linux-Pakete gehen (core.autocrlf=true im Arbeitsbaum?)")
+        with open(os.path.join(root, ".gitattributes"), encoding="utf-8") as f:
+            ga = f.read()
+        for regel in ("*.desktop text eol=lf", "*.1 text eol=lf", "installer/linux/** text eol=lf", "*.sh text eol=lf"):
+            self.assertIn(regel, ga)
+
+    def test_desktop_mimetype_eintraege_sind_gueltig(self):
+        """Jeder MimeType-Eintrag wird von rpm zu einem Provides (mimehandler(...)): nicht leer, alphanumerischer Anfang, genau ein Schrägstrich, kein Leerraum."""
+        root = os.path.dirname(HERE)
+        for name in ("vintagecoder-tauri.desktop", "vintagecoder.desktop"):
+            with open(os.path.join(root, "installer", "linux", name), encoding="utf-8", newline="") as f:
+                zeilen = [l for l in f.read().split("\n") if l.startswith("MimeType=")]
+            for z in zeilen:
+                eintraege = [e for e in z[len("MimeType="):].split(";") if e != ""]
+                self.assertTrue(eintraege, name)
+                for e in eintraege:
+                    self.assertRegex(e, r"^[A-Za-z0-9][A-Za-z0-9.+_-]*/[A-Za-z0-9][A-Za-z0-9.+_-]*$", name + ": " + repr(e))
+
+    @unittest.skipUnless(shutil.which("bash"), "bash nicht vorhanden")
+    def test_pakettest_verlangt_das_ide_paket(self):
+        """tools/linux-package-expect.sh (vom Pakettest aufgerufen): ohne IDE-Paket bei gewählter IDE rot, sonst grün (reine Shell, ohne Container)."""
+        import subprocess
+        script = os.path.join(HERE, "linux-package-expect.sh")
+
+        def lauf(dateien, marke=False, env=None):
+            d = tempfile.mkdtemp(prefix="expect-", dir=self.tmp)
+            for n in dateien:
+                open(os.path.join(d, n), "w").close()
+            if marke:
+                open(os.path.join(d, ".ide-erwartet"), "w").close()
+            e = dict(os.environ); e.pop("IDE_ERWARTET", None); e.update(env or {})
+            r = subprocess.run(["bash", script, "rpm", d], capture_output=True, text=True, env=e)
+            return r.returncode, r.stdout
+        cli, ide = "vintagecoder-cli-0.1.0-1.x86_64.rpm", "vintagecoder-0.1.0-1.x86_64.rpm"
+        rc, out = lauf([cli], marke=True)
+        self.assertEqual(rc, 1, out); self.assertIn("IDE-Paket erwartet", out)
+        rc, out = lauf([cli, ide], marke=True)
+        self.assertEqual(rc, 0, out)
+        rc, out = lauf([cli])                                   # IDE nicht gewählt: nur CLI ist richtig
+        self.assertEqual(rc, 0, out)
+        rc, out = lauf([cli], env={"IDE_ERWARTET": "1"})         # auch per Umgebung
+        self.assertEqual(rc, 1, out)
+        rc, out = lauf([ide], marke=True)                        # CLI fehlt
+        self.assertEqual(rc, 1, out); self.assertIn("vintagecoder-cli-Paket erwartet", out)
+
     @unittest.skipUnless(shutil.which("dpkg-deb"), "dpkg-deb nicht vorhanden (Bau-Container Debian/Ubuntu)")
     def test_deb_bauen(self):
         st = self.stage("voll")

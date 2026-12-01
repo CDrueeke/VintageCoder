@@ -27,7 +27,7 @@ The file then contains only `"base": "rom:c64/chargen#upper"` and **your changes
 
 The card **Origin** says in words where the characters come from, with a label (**OWN**, **OWN, CHANGED**, **FROM YOUR ROM** or **ROM MISSING**). Changed characters have a small dot in the overview; **Reset character to template** brings back the original of the chosen character.
 
-*[Bild folgt in E13: zeichensatz-standard]*
+<!-- Bild offen: zeichensatz-standard -->
 
 ## Standard character sets
 The command line creates the standard character sets for the target systems of the project (with a reference to your ROM, `VC-Standard` as own copy): `vcc media std-charset` (list of sources with status) and `vcc media std-charset rom:c64/chargen#upper [--profile ID] [--copy]`. The dialog **Add character set** in the user interface is not yet available. In the dialog **Create new project**, you choose the **Character set of the project** (*Automatic*, *Standard only (own)* or *None*), see [Start page, setup assistant and new project](help:wizard).

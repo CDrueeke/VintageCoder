@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import Tooltip from "./Tooltip.svelte";
   import type { PixelView } from "../api";
   import { animMode, selectFrame, sp, stepAt } from "../sprite.svelte";
   import FrameThumb from "./FrameThumb.svelte";
@@ -32,13 +33,13 @@
     <button type="button" class="play" class:on={playing} aria-pressed={playing} aria-label={playing ? t("sprite-stopp") : t("sprite-abspielen")} data-act="play" disabled={anim.steps.length === 0} onclick={() => { playing = !playing; if (!playing) cur = 0; }}><Icon name={playing ? "stop" : "play"} size={15} /></button>
     <button type="button" class="btn sm" data-act="anim-mode" title={t("sprite-ablauf")} onclick={nextMode}>{t(`sprite-ablauf-${anim.mode}`)}</button>
     <span class="nm" data-sp="anim-name"><b>{anim.name}</b> <span class="dim small">{t("sprite-anim-dauer", { ticks, s: (ticks / 50).toFixed(2) })}</span></span>
-    <button type="button" class="ibtn" data-act="preview-big" title={t("sprite-vorschau-gross")} aria-label={t("sprite-vorschau-gross")} onclick={() => (sp.previewDialog = true)}><Icon name="max" size={16} /></button>
-    {#if th}<span class="pv" data-sp="anim-preview" aria-hidden="true"><FrameThumb pixels={th.pixels} w={th.w} h={th.pixels.length / th.w} aspect={th.aspect} colors={th.colors} boxW={48} boxH={40} /></span>{/if}
+    <Tooltip text={t("sprite-vorschau-gross")}><button type="button" class="ibtn" data-act="preview-big" aria-label={t("sprite-vorschau-gross")} onclick={() => (sp.previewDialog = true)}><Icon name="max" size={16} /></button></Tooltip>
+    {#if th}<span class="pv festdunkel" data-sp="anim-preview" aria-hidden="true"><FrameThumb pixels={th.pixels} w={th.w} h={th.pixels.length / th.w} aspect={th.aspect} colors={th.colors} boxW={48} boxH={40} /></span>{/if}
     <div class="strip" role="group" aria-label={t("sprite-anim-schritte")}>
       {#each anim.steps as st, i (i)}
         {@const tn = view.thumbs[st[0]]}
         <button type="button" class="st" class:on={playing ? stepIdx(cur) === i : st[0] === view.fi} data-step={i} title={t("sprite-schritt-titel", { i: i + 1, f: st[0] + 1, d: st[1] })} onclick={() => void selectFrame(st[0])}>
-          <span class="no">{st[0] + 1}</span>{#if tn}<FrameThumb pixels={tn.pixels} w={tn.w} h={tn.pixels.length / tn.w} aspect={tn.aspect} colors={tn.colors} boxW={40} boxH={34} />{/if}</button>
+          <span class="no">{st[0] + 1}</span>{#if tn}<FrameThumb pixels={tn.pixels} w={tn.w} h={tn.pixels.length / tn.w} aspect={tn.aspect} colors={tn.colors} boxW={40} boxH={34} fest />{/if}</button>
       {/each}
     </div>
   {/if}

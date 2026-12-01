@@ -7,7 +7,7 @@ zeit: 20 minutes
 siehe_auch: [tracker, basic]
 referenz: [play, envelope, mega65]
 i18n_status: maschinell
-i18n_quelle: b98d99f7beda
+i18n_quelle: 55907f570eb6
 ---
 
 # PLAY tracker (MEGA65)
@@ -66,7 +66,7 @@ The **New file** dialog does not yet create a new PLAY song in this version. Sta
 
 As in the [Tracker](kapitel:tracker): on the left the song with the envelopes, in the middle the grid with the toolbar, on the right the settings of the chosen envelope with the keyboard and the volume. Instead of the order, the hint "PLAY files have one pattern and no order." is on the left; a pattern is played once. In the toolbar you set **Tempo** (1 to 255) and **Rows** (the number of steps), and the **Volume** (0 to 15) is on the right below the keyboard. You type notes as in the tracker, by key position: the bottom row `Y S X D C V G B H N J M` for one octave, the top row `Q 2 W 3 E R 5 T 6 Z 7 U I` (QWERTZ) for the next. **Del or Backspace** clear a cell, **1** sets a rest (`===`), **[** and **]** choose the envelope, **,** and **.** the octave, and the **Space** key plays.
 
-*[Bild folgt in E13: play-tracker]*
+<!-- Bild offen: play-tracker -->
 
 ### Editing envelopes
 

@@ -3,7 +3,7 @@
   import { onDestroy } from "svelte";
   import type { Snippet } from "svelte";
   // Tooltip bei Maus und bei Tastaturfokus; Text hängt per aria-describedby am Inhalt (Sprachausgabe liest ihn nach dem Namen)
-  let { text, children }: { text: string; children: Snippet } = $props();
+  let { text, children, aus = false }: { text: string; children: Snippet; aus?: boolean } = $props();   // aus: Tooltip unterdrücken (z. B. solange ein Menü am Knopf offen ist)
   let show = $state(false);
   let x = $state(0), y = $state(0);
   let wrap: HTMLElement;
@@ -14,10 +14,12 @@
   let pointer: { x: number; y: number } | null = null;
   // Hohe Auslöser (z. B. der Streifen der eingeklappten Seitenleiste): der Tooltip erscheint am Mauszeiger, sonst unter dem Auslöser
   function enter(e?: Event) {
+    if (aus) return;
     pointer = e instanceof PointerEvent ? { x: e.clientX, y: e.clientY } : null;
     timer = setTimeout(() => { if (!wrap) return; const r = wrap.getBoundingClientRect(); anchor = { top: pointer && r.height > 48 ? pointer.y : r.top, bottom: pointer && r.height > 48 ? pointer.y : r.bottom }; if (pointer && r.height > 48) { x = pointer.x + 14; y = pointer.y + 18; } else { x = r.left; y = r.bottom + 6; } show = true; }, 350);
   }
   onDestroy(() => clearTimeout(timer));
+  $effect(() => { if (aus) { clearTimeout(timer); show = false; } });
   // Am Fenster- oder Bildschirmrand anpassen: nach oben aufklappen, wenn unten kein Platz ist; rechts nicht abschneiden
   $effect(() => {
     if (!show || !tip) return;

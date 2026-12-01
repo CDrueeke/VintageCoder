@@ -7,7 +7,7 @@ zeit: 30 minutes
 siehe_auch: [bauen-starten, editor, tests, systeme]
 referenz: [debugger, breakpoints, memmap]
 i18n_status: maschinell
-i18n_quelle: fefa2fe009e3
+i18n_quelle: 496f0b6a758d
 ---
 
 # The debugger
@@ -100,7 +100,7 @@ A **breakpoint** tells the emulator: "Stop before you run this line."
 2. A second click (or **F9**) removes the breakpoint again.
 3. Press **F6**. The program starts and stops as soon as it reaches line 18. The toolbar then shows, for example, `Stopped at $0817`, and next to it the source line.
 
-*[Bild folgt in E13: debug-haltepunkt-gutter]*
+<!-- Bild offen: debug-haltepunkt-gutter -->
 
 > **Info:** You can set breakpoints in the editor even before the start. VintageCoder assigns them to an address through the line mapping of the last build. If you changed the source text after building, build again (F7, or simply F6, which builds as well).
 
@@ -119,7 +119,7 @@ Below the list is a small form for breakpoints that you do not want to set throu
 5. Under **Ignore**, you enter how many hits are skipped before the point stops.
 6. Click **Add**.
 
-*[Bild folgt in E13: debug-bedingung]*
+<!-- Bild offen: debug-bedingung -->
 
 If something is wrong with a condition, a red message below the list shows the error. You also know the expressions themselves from the chapter [Automatic testing](kapitel:tests).
 
@@ -225,7 +225,7 @@ You have a program that puts something nice on the screen, and you want to take 
 3. Switch on what should be saved: **Include sprites** and **Build tiles from the screen**. If the character set is in ROM, there is also **Fetch charset from ROM**.
 4. Enter a **Name of the snapshot** (only letters, digits, `_` and `-`) and click **Save as files**.
 
-*[Bild folgt in E13: debug-momentaufnahme]*
+<!-- Bild offen: debug-momentaufnahme -->
 
 Depending on your choice, this creates a screen (`.vcscreen`), a character set (`.vcchar`), sprites (`.vcsprite`) and a tile set (`_tiles.vctiles`). Bitmap modes and ANTIC modes other than mode 2 are not possible.
 
@@ -237,7 +237,7 @@ Depending on your choice, this creates a screen (`.vcscreen`), a character set (
 
 On the right below the stack, the section **Screen** shows the **image of the emulator directly in VintageCoder**. This works for VICE systems (C64, C128, Plus/4, VIC-20), not for Atari and MEGA65; there it says "This emulator does not provide a picture." The machine panel also shows a smaller single image.
 
-*[Bild folgt in E13: live-bild]*
+<!-- Bild offen: live-bild -->
 
 - **Refresh picture** gets the image immediately. As long as there is none yet, it says "No picture yet. "Refresh picture" fetches one."
 - **Refresh at every stop**: With this switch, VintageCoder gets the image by itself at every stop (breakpoint, single step, pause). So you see exactly the state in which the machine stands.

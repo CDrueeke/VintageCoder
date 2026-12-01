@@ -127,10 +127,25 @@ pub struct WizardState {
     #[serde(default)] pub known_programs: Vec<String>,
     /// Hinweis „Neues erkannt“ abgeschaltet
     #[serde(default)] pub no_news_hint: bool,
+    /// Der Assistent ist mindestens einmal bis zur Übernahme der Einstellungen durchgelaufen (Schnellweg, alles selbst oder Teilassistent). Abbruch oder Schließen vorher zählt nicht.
+    /// Fehlt das Feld in einer bestehenden Datei, gilt der Assistent als abgeschlossen (siehe `load`): Bestandsnutzer werden nicht plötzlich gefragt.
+    #[serde(default)] pub completed: bool,
+    /// Der Anwender hat das Fragen beim Start ausdrücklich abgeschaltet („Nicht mehr fragen“)
+    #[serde(default)] pub disabled: bool,
 }
 
 impl WizardState {
-    pub fn load(path: &Path) -> WizardState { std::fs::read_to_string(path).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default() }
+    pub fn load(path: &Path) -> WizardState {
+        let Some(t) = std::fs::read_to_string(path).ok() else { return WizardState::default() };
+        let Ok(mut st) = serde_json::from_str::<WizardState>(&t) else { return WizardState::default() };
+        // Datei aus einer Version ohne `completed`: gilt als abgeschlossen (nur wer noch gar keine Datei hat, wird bei jedem Start gefragt)
+        if serde_json::from_str::<Value>(&t).ok().is_some_and(|v| v.get("completed").is_none()) { st.completed = true; }
+        st
+    }
+    /// Die Willkommenskarte erscheint beim Start: der Assistent ist noch nicht bis zur Übernahme durchgelaufen und nicht ausdrücklich abgeschaltet
+    pub fn asks_at_start(&self) -> bool { !self.completed && !self.disabled }
+    /// Die Karte erscheint beim Start (auch wegen „Einrichtung unvollständig“), außer das Fragen ist abgeschaltet
+    pub fn card_due(&self) -> bool { !self.disabled && (!self.completed || self.incomplete()) }
     pub fn save(&mut self, path: &Path) -> Result<(), String> {
         self.version = WIZARD_VERSION;
         if let Some(d) = path.parent() { std::fs::create_dir_all(d).map_err(|e| format!("{}: {e}", d.display()))?; }

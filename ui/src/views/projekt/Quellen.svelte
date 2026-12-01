@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import Tooltip from "../../lib/components/Tooltip.svelte";
   import { pj, setzeProjekt } from "../../lib/projekt.svelte";
   import { runCommand } from "../../lib/commands";
   import Icon from "../../lib/components/Icon.svelte";
@@ -38,9 +39,9 @@
               {#if f.missing}<span class="mw">{t("projekt-fehlt")}</span>{/if}
               <span class="sp"></span>
               {#if f.file !== start && !f.missing}<button type="button" class="btn sm" data-pj-start={f.file} onclick={() => void setzeProjekt({ main: f.file })}>{t("projekt-als-start")}</button>{/if}
-              <button type="button" class="ibtn" data-pj-weg={f.file} aria-label={t("projekt-quelle-entfernen", { f: f.file })} title={t("projekt-quelle-entfernen", { f: f.file })} onclick={() => void setzeProjekt({ fileRemove: f.file })}><Icon name="close" size={14} /></button>
-              <button type="button" class="ibtn" data-pj-hoch={f.file} aria-label={t("projekt-nach-oben", { f: f.file })} disabled={fi === 0} onclick={() => void setzeProjekt({ move: { file: f.file, dir: -1 } })}><Icon name="arru" size={15} /></button>
-              <button type="button" class="ibtn" data-pj-runter={f.file} aria-label={t("projekt-nach-unten", { f: f.file })} disabled={fi === g.files.length - 1} onclick={() => void setzeProjekt({ move: { file: f.file, dir: 1 } })}><Icon name="arrd" size={15} /></button>
+              <Tooltip text={t("projekt-quelle-entfernen", { f: f.file })}><button type="button" class="ibtn" data-pj-weg={f.file} aria-label={t("projekt-quelle-entfernen", { f: f.file })} onclick={() => void setzeProjekt({ fileRemove: f.file })}><Icon name="close" size={14} /></button></Tooltip>
+              <Tooltip text={t("projekt-nach-oben", { f: f.file })}><button type="button" class="ibtn" data-pj-hoch={f.file} aria-label={t("projekt-nach-oben", { f: f.file })} disabled={fi === 0} onclick={() => void setzeProjekt({ move: { file: f.file, dir: -1 } })}><Icon name="arru" size={15} /></button></Tooltip>
+              <Tooltip text={t("projekt-nach-unten", { f: f.file })}><button type="button" class="ibtn" data-pj-runter={f.file} aria-label={t("projekt-nach-unten", { f: f.file })} disabled={fi === g.files.length - 1} onclick={() => void setzeProjekt({ move: { file: f.file, dir: 1 } })}><Icon name="arrd" size={15} /></button></Tooltip>
             </li>
           {/each}
         </ol>

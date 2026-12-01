@@ -134,6 +134,10 @@ Fehler brechen den Bau ab, Warnungen nicht. Die Meldung nennt Datei, Zeile und C
 | **W202** | Kommazahl wurde abgeschnitten | `.byte 7 / 2.0` |
 | **W203** | zu weiter Sprung automatisch verlängert | `.branchlong auto` |
 | **W204** | `.basicstub` nicht an der BASIC-Startadresse des Zielsystems | `.org $0801` auf dem C128 |
+| **W218** | Lücke von mehr als 4096 Byte zwischen Segmenten bei PRG, BIN und Diskettenabbild (wird mit Nullbytes gefüllt; fest, nicht einstellbar; XEX und Module warnen nicht) | `.org $2001` und `.org $c000` |
 | **W208** | alter Include-Pfad `build/export/…` | stattdessen `.include "graphics/hero.vcsprite"` |
+| **W215** | `.target` im Quelltext widerspricht `--target` (`vcc asm`) | `.target mega65`, aber `--target c64` |
+| **W216** | `.cpu` im Quelltext passt nicht zur CPU des Ziels oder zu `--cpu` (`vcc asm`) | `.cpu 45gs02` auf dem C64 |
+| **W217** | `.target` nennt ein unbekanntes Zielsystem (`vcc asm`) | `.target c65x` |
 
 Die BASIC-Übersetzung ([BASIC](help:basic)) vergibt für ihre eigenen Fehler ebenfalls Nummern ab E301 (zum Beispiel `E320 TYPE MISMATCH`); dort gelten die Texte der BASIC-Seite. Fehler beim Erzeugen eines Moduls (`crt`, `car`, `rom`, `a0`) erscheinen ohne Code als Klartext, zum Beispiel „Standardmodul: Code muss in $8000-$BFFF liegen“; siehe [Module](help:cartridges).

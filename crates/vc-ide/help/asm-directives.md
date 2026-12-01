@@ -625,7 +625,7 @@ Du musst nichts exportieren. Beim Bauen wandelt der Assembler das Medium selbst 
 - Der **alte Weg** über `build/export/hero.asm` (und `hero.anim.asm`) funktioniert noch, warnt aber mit **W208** und nennt die Mediendatei, die du stattdessen einbinden sollst. Eine Zeile mit `hero.anim.asm` hinter dem Include entfällt: Die Mediendatei liefert Daten und Tabellen zusammen. `vcc migrate includes` stellt alte Projekte um (ohne `--apply` zeigt es nur, was sich ändern würde).
 - Im Export-Dialog (Cmd/Strg+Umschalt+E) fügt **Als Include einfügen** die Zeile in den geöffneten Quelltext ein (siehe [Export](help:export)).
 
-*[Bild folgt in E13: include-eingefuegt]*
+<!-- Bild offen: include-eingefuegt -->
 
 ## Programm starten
 
@@ -890,7 +890,7 @@ warning[W203]: Sprung zu weit für BEQ: lange Form (5 Bytes) verwendet
 .target c64
 ```
 
-Schreibt das Zielsystem in den Quelltext (`c64`, `c128`, `plus4`, `vic20`, `atari8`, `mega65`). Der **Assembler selbst ignoriert die Zeile**; sie wird von den Werkzeugen gelesen: Steht in der IDE das Ziel auf „automatisch“, nimmt der Bau dieses Ziel (im Bauprotokoll: „aus .target“). In einem Projekt (`.vcprj`) bestimmt die Projektdatei das Ziel; auf der Kommandozeile `--target`.
+Schreibt das Zielsystem in den Quelltext (`c64`, `c128`, `plus4`, `vic20`, `atari8`, `mega65`). Der **Assembler selbst ignoriert die Zeile**; sie wird von den Werkzeugen gelesen: Steht in der IDE das Ziel auf „automatisch“, nimmt der Bau dieses Ziel (im Bauprotokoll: „aus .target“). In einem Projekt (`.vcprj`) bestimmt die Projektdatei das Ziel; auf der Kommandozeile gilt `--target`, und **ohne diesen Schalter nimmt `vcc asm` die erste `.target`-Zeile des Quelltextes**. Widerspricht `--target` der Zeile, meldet `vcc asm` die Warnung **W215** (unbekanntes Ziel: **W217**) und baut für das Ziel der Befehlszeile.
 
 ### `.cpu`
 
@@ -898,7 +898,7 @@ Schreibt das Zielsystem in den Quelltext (`c64`, `c128`, `plus4`, `vic20`, `atar
 .cpu 6510 { illegals = warn }
 ```
 
-Nur die Angabe `illegals = deny | warn | allow` wirkt (Behandlung **undokumentierter Befehle** wie `lax` oder `dcp`: nicht erlaubt, mit Warnung **W104**, erlaubt). Die CPU-Kennung davor (`6510`) liest der Assembler nicht: die CPU ergibt sich aus dem Zielsystem. Als Standard gilt, was in Projekt oder `--illegals` steht. Befehle, die als *instabil* gelten (`xaa`), warnen immer mit **W105**; eine nicht erlaubte Verwendung meldet **E201**.
+Nur die Angabe `illegals = deny | warn | allow` wirkt (Behandlung **undokumentierter Befehle** wie `lax` oder `dcp`: nicht erlaubt, mit Warnung **W104**, erlaubt). Die CPU-Kennung davor (`6510`) wählt die CPU nicht: sie ergibt sich aus dem Zielsystem (oder `--cpu`); passt sie nicht dazu, warnt `vcc asm` mit **W216** (`.cpu 6502` gilt für alle NMOS-Abkömmlinge). Als Standard gilt, was in Projekt oder `--illegals` steht. Befehle, die als *instabil* gelten (`xaa`), warnen immer mit **W105**; eine nicht erlaubte Verwendung meldet **E201**.
 
 ```asm fehler illegals=deny
  lax $d020

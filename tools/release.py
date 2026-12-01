@@ -516,6 +516,22 @@ def check_repo_files_fehler():
     return out
 
 
+def check_linux_cr_fehler():
+    """Dateien in installer/linux (.desktop, Manpages, MIME-XML, Skripte) dürfen kein CR enthalten: sie gehen unverändert in die Linux-Pakete
+    (rpm lehnt eine MimeType-Zeile mit CR ab). Ursache sonst: Arbeitsbaum mit core.autocrlf=true statt LF (siehe .gitattributes)."""
+    out = []
+    base = os.path.join(ROOT, "installer", "linux")
+    for d, dirs, files in os.walk(base):
+        dirs.sort()
+        for f in sorted(files):
+            if f.endswith((".desktop", ".1", ".xml", ".sh")):
+                p = os.path.join(d, f)
+                with open(p, "rb") as fh:
+                    if b"\r" in fh.read():
+                        out.append("%s enthält CR (CRLF-Zeilenende); LF erzwingt .gitattributes, der Arbeitsbaum muss LF haben" % os.path.relpath(p, ROOT).replace(os.sep, "/"))
+    return out
+
+
 def check_ui_fehler():
     """Neue Oberfläche (Tauri, ui/): Prüfbrücke nicht im Auslieferungsbau, strenge Inhaltsrichtlinie, kein Updater, Lizenzen und Paketzahl der npm-Pakete,
     gebautes Frontend (falls vorhanden) ohne Fremdadressen und ohne Brückencode."""
@@ -568,6 +584,8 @@ def cmd_check(args):
         res.errors.append("Repository: " + m)
     for m in check_i18n_fehler():
         res.errors.append("i18n: " + m)
+    for m in check_linux_cr_fehler():
+        res.errors.append("Linux-Pakete: " + m)
     for m in check_ui_fehler():
         res.errors.append("ui: " + m)
     print_result(res, args.verbose)
@@ -979,6 +997,11 @@ def cmd_stage(args):
         copy_file(p, out, dest_rel=posix_join(share_sub, p))
     for p in plan["example_files"]:
         copy_file(p, out, dest_rel=posix_join(share_sub, p))
+    # Beispielbilder der Startseitenkarten: release/beispielbilder/<system>-<name>.png (tools/beispielbilder.sh) kommt als projektbild.png ins Paket, nie nach examples/ im Quelltext
+    for proj, _pkg in plan["examples"]:
+        bild = "release/beispielbilder/" + proj.replace("/", "-") + ".png"
+        if os.path.isfile(os.path.join(ROOT, bild)):
+            copy_file(bild, out, dest_rel=posix_join(share_sub, "examples", proj, "projektbild.png"))
     # 3. feste Dateien (Linux: unter usr/share/doc/vintagecoder)
     for rel in reg.get("root_files", []):
         copy_file(rel, out, dest_rel=posix_join(doc_sub, rel))

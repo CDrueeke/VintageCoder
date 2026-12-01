@@ -7,7 +7,7 @@ zeit: 20 minutes
 siehe_auch: [oberflaeche, editor, bauen-starten]
 referenz: [overview, editor, wizard, layout]
 i18n_status: maschinell
-i18n_quelle: 1bc6c64f7191
+i18n_quelle: 4637d82f3a38
 ---
 
 # Projects and files
@@ -65,7 +65,7 @@ On the right are the detected emulators ("ready" or "not found") and a **Quick r
 
 The **file tree** is in the sidebar of the main area **Code** (heading "Project"). It shows the folders and files of the project as they are on the disk. For some files, a tag after the name says their type. You show and hide the sidebar with **Cmd/Ctrl+B**.
 
-*[Bild folgt in E13: projektbaum]*
+<!-- Bild offen: projektbaum -->
 
 A click on a file opens it as a tab in the editor, a click on a folder expands or collapses it. With the arrow keys, the **Right arrow** and **Left arrow** keys, **Enter**, **F2** (rename) and **Del** (delete) you can also use the tree without a mouse. If you drag a file or a folder onto another folder in the tree, it is moved there; if you drag it onto the empty area, it goes into the project folder.
 

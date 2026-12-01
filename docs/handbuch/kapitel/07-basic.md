@@ -101,7 +101,7 @@ goto @ende
 
 Welche Zeile eine Marke bekommen hat (`@schleife = Zeile 30`), siehst du im gebauten Programm; es liegt als Text in `build/<name>.classic.txt`. Willst du doch eine Zeile selbst nummerieren, schreibst du die Nummer wie gewohnt davor; beides lässt sich mischen.
 
-*[Bild folgt in E13: basic-marken]*
+<!-- Bild offen: basic-marken -->
 
 Besitzt du schon ein Programm mit Zeilennummern, oder willst du für eine Weitergabe wieder Nummern haben, wandelst du es um. Wie das geht, steht weiter unten im Abschnitt „Umwandeln: Labels, Nummern, neu nummerieren“.
 
@@ -132,7 +132,7 @@ Lange Namen → Kurznamen:
 
 Die Warnung (W313) sagt nur: Die beiden Namen unterscheiden sich erst nach den ersten zwei Zeichen, und VintageCoder hat sie für dich getrennt. Das gebaute Programm benutzt `PU` und `PN`.
 
-*[Bild folgt in E13: basic-langenamen]*
+<!-- Bild offen: basic-langenamen -->
 
 Die Zuordnungstabelle liegt außerdem als Datei im Ordner `build/` (`….vars.txt`). Ein ausführliches Beispiel liefert das Projekt `examples/c64/basic_langenamen`. Beim **Atari** brauchst du `#longnames` nicht: Dort zählen alle Zeichen eines Namens.
 
@@ -235,7 +235,7 @@ Turbo BASIC XL läuft auf dem Atari von einer **Diskette**, die du selbst besitz
 6. Klicke auf **Kopieren**. Die Kopie liegt dann in `turbo/`, der Projektbaum markiert sie mit „Diskette (Anwender)“, und `turbo/*.atr` steht in der `.gitignore`. Das Fenster meldet „Fertig“ mit der Zahl der freien Sektoren.
 7. Drücke **F5**. VintageCoder baut `build/<name>.atr` (dein Programm als `AUTORUN.BAS`) und bootet sie im Emulator atari800. Am Programmende zeigt Turbo BASIC XL `READY` und wartet auf Eingaben.
 
-*[Bild folgt in E13: turbo-diskette-assistent]*
+<!-- Bild offen: turbo-diskette-assistent -->
 
 Die Karte **Turbo BASIC XL** (Bereich **Projekt**, Seite **Diskette**) zeigt den Zustand („Diskette bereit“ oder „Diskette fehlt“), die Kopie im Projekt, die freien Sektoren und die Dateien auf der Diskette. Mit den Knöpfen **Ersetzen …**, **Prüfen**, **Verkleinern …** und **Im Disk-Editor öffnen** pflegst du die Kopie. Das Feld **Programmname auf der Diskette** ist ein Name wie `AUTORUN.BAS`; nur diesen Namen startet Turbo BASIC XL von selbst. Unter **Zusatzdateien auf der Diskette** trägst du je Zeile eine Quelle aus dem Projekt ein, optional mit Namen auf der Diskette (`daten/hallo.dat:HALLO.DAT`). **Speichern** übernimmt die Änderungen. Die Statuszeile zeigt „Turbo-Diskette: …“ mit den freien Sektoren.
 
