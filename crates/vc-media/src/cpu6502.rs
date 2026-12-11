@@ -79,7 +79,7 @@ impl Cpu {
     fn rol(&mut self, v: u8) -> u8 { let c = self.c as u8; self.c = v & 0x80 != 0; self.nz(v << 1 | c) }
     fn ror(&mut self, v: u8) -> u8 { let c = (self.c as u8) << 7; self.c = v & 1 != 0; self.nz(v >> 1 | c) }
 
-    /// Springt in die Unterbrechungsroutine (wie ein IRQ): Rückkehradresse und Status auf den Stapel
+    /// Springt in die Unterbrechungsroutine (wie ein IRQ): Rückkehradresse und Status auf den Stack
     pub fn irq<B: Bus>(&mut self, b: &mut B, vector: u16) {
         let pc = self.pc; self.push(b, (pc >> 8) as u8); self.push(b, pc as u8); let p = self.status(false); self.push(b, p); self.i = true; self.pc = vector;
     }

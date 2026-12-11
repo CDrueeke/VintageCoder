@@ -8,7 +8,7 @@ use vc_ide::debug::Session;
 
 fn session() -> Session {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let prg = root.join("build/border.prg"); assert!(prg.exists(), "build/border.prg fehlt (vcc asm examples/c64/border/border.asm -o build/border.prg)");
+    let prg = root.join("build/border.prg"); assert!(prg.exists(), "build/border.prg fehlt (vcc asm testdata/beispiele/c64/border/border.asm -o build/border.prg)");
     let cpu = vc_target::load_cpu(&root.join("data"), "6510").unwrap();
     let v: Box<dyn Backend> = Box::new(Vice::launch(prg.to_str().unwrap(), None).expect("VICE starten"));
     Session::new(v, cpu, "c64".into(), HashMap::new())
@@ -44,7 +44,7 @@ fn vice_conditions_and_data_watchpoints() {
 fn atari800_condition_on_the_single_breakpoint() {
     if std::env::var("VC_EMU_TESTS").is_err() { eprintln!("übersprungen (VC_EMU_TESTS=1 setzen)"); return; }
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let xex = root.join("build/colorbars.xex"); assert!(xex.exists(), "build/colorbars.xex fehlt (vcc asm examples/atari/colorbars/colorbars.asm --target atari8 --format xex)");
+    let xex = root.join("build/colorbars.xex"); assert!(xex.exists(), "build/colorbars.xex fehlt (vcc asm testdata/beispiele/atari/colorbars/colorbars.asm --target atari8 --format xex)");
     let labels = std::fs::read_to_string(root.join("build/colorbars.vs")).unwrap();
     let wsync: u16 = u16::from_str_radix(&labels.lines().find_map(|l| l.strip_prefix("al C:").and_then(|r| r.strip_suffix(" .start_line"))).expect("Label .start_line").to_string(), 16).unwrap() + 3;
     let cpu = vc_target::load_cpu(&root.join("data"), "sally").unwrap();
@@ -65,7 +65,7 @@ fn atari800_condition_on_the_single_breakpoint() {
 fn mega65_in_xemu_breakpoint_step_and_memory() {
     if std::env::var("VC_EMU_TESTS").is_err() || std::env::var("VC_XEMU").is_err() { eprintln!("übersprungen (VC_EMU_TESTS=1, VC_XEMU, VC_XEMU_SD setzen)"); return; }
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let bin = std::fs::read(root.join("build/cputest.bin")).expect("build/cputest.bin fehlt (vcc asm examples/mega65/cputest/cputest.asm --target mega65 --format bin)");
+    let bin = std::fs::read(root.join("build/cputest.bin")).expect("build/cputest.bin fehlt (vcc asm testdata/beispiele/mega65/cputest/cputest.asm --target mega65 --format bin)");
     let labels = std::fs::read_to_string(root.join("build/cputest.vs")).unwrap();
     let addr = |name: &str| u16::from_str_radix(labels.lines().find_map(|l| l.strip_prefix("al C:").and_then(|r| r.strip_suffix(&format!(" .{name}")))).unwrap(), 16).unwrap();
     let mut prg = vec![0x00, 0x20]; prg.extend(&bin);
@@ -140,9 +140,9 @@ fn vice_c128_and_plus4_breakpoint() {
 #[test]
 fn c64_music_demo_runs_at_frame_rate() {
     if std::env::var("VC_EMU_TESTS").is_err() { eprintln!("übersprungen (VC_EMU_TESTS=1 setzen)"); return; }
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/c64/music_demo");
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/c64/musik");
     let data = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data");
-    let b = vc_ide::build::build(&vc_ide::build::Ctx { root: &root, data: &data }, "music_demo.asm", None).unwrap();
+    let b = vc_ide::build::build(&vc_ide::build::Ctx { root: &root, data: &data }, "musik.asm", None).unwrap();
     assert_eq!(b["ok"], true, "{b}");
     let sym = |n: &str| b["symbols"].as_array().unwrap().iter().find(|s| s["name"] == n).and_then(|s| s["value"].as_u64()).unwrap_or_else(|| panic!("Symbol {n}")) as u16;
     let (row, ord) = (sym("mus_row"), sym("mus_ord"));
@@ -212,7 +212,7 @@ fn vice_vic20_cartridge_template() {
     let data = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data");
     let dir = std::env::temp_dir().join(format!("vc-vic20cart-{}", std::process::id())); let _ = std::fs::remove_dir_all(&dir);
     vc_media::wizard::create(&data, &dir, "probe", &["vic20".to_string()], "cartridge").unwrap();
-    let b = vc_ide::build::build(&vc_ide::build::Ctx { root: &dir, data: &data }, "src/vic20/module.asm", Some("vic20")).unwrap();
+    let b = vc_ide::build::build(&vc_ide::build::Ctx { root: &dir, data: &data }, "module.asm", Some("vic20")).unwrap();
     assert_eq!(b["ok"], true, "{b}");
     let art = dir.join(b["artifact"].as_str().unwrap());
     assert_eq!(art.extension().unwrap(), "a0"); assert_eq!(std::fs::metadata(&art).unwrap().len(), 8192);

@@ -7,7 +7,8 @@
   import Segment from "../lib/components/Segment.svelte";
   import { fail, ui } from "../lib/state.svelte";
   import { oeffneExtern } from "../lib/editor.svelte";
-  import { t } from "../lib/i18n.svelte";
+  import { currentLang, t } from "../lib/i18n.svelte";
+  import { dezimal } from "../lib/i18n";
   // Hex-Ansicht (E11, nach Mockup neu-12): links die Binärdateien des Projekts, in der Mitte Adresse, Bytes und Text (nur lesen), rechts Auswahl, Deutung (Byte, Wort, Text) und Seitenwahl.
   // Die Bytes sind eine Auswahlliste (Pfeiltasten, Umschalt erweitert); gelesen werden höchstens die ersten 4 MiB.
   $effect(() => { if (ui.project) void loadHexFiles(); });
@@ -16,7 +17,7 @@
   const bytesFlach = $derived(p ? p.rows.flatMap((r) => r.bytes) : []);
   const basis = $derived(p ? p.page * p.pageSize : 0);
   const wert = (off: number): number | null => { const v = off >= basis ? bytesFlach[off - basis] : undefined; return v === undefined ? null : v; };
-  const kb = (n: number) => (n >= 1024 ? `${(n / 1024).toFixed(1).replace(".", ",")} KB` : `${n} B`);
+  const kb = (n: number) => (n >= 1024 ? `${dezimal((n / 1024).toFixed(1), currentLang())} KB` : `${n} B`);
   const byteW = $derived(sel ? wert(sel.lo) : null);
   const wortW = $derived(sel && wert(sel.lo) !== null && wert(sel.lo + 1) !== null ? wert(sel.lo)! + wert(sel.lo + 1)! * 256 : null);
   const textW = $derived(sel ? Array.from({ length: Math.min(24, sel.hi - sel.lo + 1) }, (_, i) => wert(sel.lo + i)).map((b) => (b !== null && b >= 0x20 && b < 0x7f ? String.fromCharCode(b) : "·")).join("") : "");

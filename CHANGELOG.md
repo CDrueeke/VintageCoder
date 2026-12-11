@@ -4,7 +4,33 @@ Die Versionsnummer hat die Form `MAJOR.MINOR.PATCH`. Solange sie unter 1.0 liegt
 einen Bruch bei Projektdateien oder Einstellungen und `PATCH` für Fehlerkorrekturen. Die Nummer und die Tags (`vMAJOR.MINOR.PATCH`) legt
 der Projektinhaber fest. Änderungen für die nächste Version stehen unter „Unveröffentlicht“.
 
-## Unveröffentlicht
+## 0.4.0
+
+### Neu
+
+- **MEGA65 am echten Gerät:** Starten über USB und Ethernet, Debuggen über USB (USB braucht einen JTAG-Adapter).
+- **Mehrere Disketten je Projekt.**
+- **Inline-Assembler im BASIC:** `#asm` … `#endasm`, auf Wunsch als DATA-Zeilen mit Loader.
+- **Nicht benötigte Editoren lassen sich je Projekt ausblenden.**
+- **Projektpakete (`.vcpack`)** zum Weitergeben.
+- **Eigene ROMs je Projekt.**
+- **Projekte einfacher anlegen und umbenennen.**
+- **Reihenfolge und Namen der Dateien auf der Diskette festlegen.**
+- **Atari-Disketten mit DOS 2.5 und MyDOS.**
+- **Assembler-Bibliothek für Joystick, Zeit und Zufall.**
+- **Befehlsreferenz für 6502 und 45GS02 in Hilfe und Handbuch.**
+- **Zeichensätze importieren** (ROM, PNG).
+- **Fujisan als Debugger für Atari.**
+
+### Geändert
+
+- **Handbuch neu gegliedert**, Hilfebilder auch offline.
+- **Bereich Projekt vereinfacht.**
+
+### Behoben
+
+- **Windows: Tastenkürzel (F5, F7 …) funktionieren wieder.**
+- Viele kleinere Fehler behoben.
 
 ## 0.3.1“ in `release/CHANGELOG.public.md`. Nur belegte Funktionen; Lagerhaus ist nicht enthalten.
 

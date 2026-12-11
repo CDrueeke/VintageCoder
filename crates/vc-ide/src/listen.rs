@@ -71,7 +71,7 @@ pub fn stop_hardware(svc: &mut crate::streams::StreamService, reset: bool) -> Re
 mod tests {
     use super::*;
     fn data() -> std::path::PathBuf { crate::find_data_dir(Path::new(env!("CARGO_MANIFEST_DIR"))).expect("data/") }
-    fn demo() -> String { std::fs::read_to_string(data().parent().unwrap().join("examples/c64/music_demo/music/tune.vcsong")).unwrap() }
+    fn demo() -> String { std::fs::read_to_string(data().parent().unwrap().join("examples/c64/musik/music/tune.vcsong")).unwrap() }
 
     #[test]
     fn builds_a_player_prg_with_basic_stub() {

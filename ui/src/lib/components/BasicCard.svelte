@@ -2,7 +2,6 @@
 <script lang="ts">
   import { t } from "../i18n.svelte";
   import { bs, saveBasic } from "../basic.svelte";
-  import Card from "./Card.svelte";
   import Switch from "./Switch.svelte";
   // Karte „BASIC“ in den Projekt-Einstellungen: Start und Schrittweite der Zeilennummern, Bauoption „kompakt“, Syntaxprüfung (ein/aus, abgeschaltete Meldungen)
   const s = $derived(bs.state);
@@ -23,32 +22,31 @@
 </script>
 
 {#if s?.present}
-  <Card title={t("basicui-karte-titel")} class="bcard">
-    <div class="body" data-testid="basic-card">
-      <h3>{t("basicui-nummerierung-titel")}</h3>
+  <section class="pjc" data-pj-karte="basic" aria-label={t("basicui-karte-titel")}>
+    <h3>{t("basicui-karte-titel")}</h3>
+    <div class="binhalt" data-testid="basic-card">
+      <h4>{t("basicui-nummerierung-titel")}</h4>
       <p class="small dim">{t("basicui-nummerierung-hinweis")}</p>
-      <div class="row">
-        <label class="lbl">{t("basicui-feld-start")}<input class="inp mono" type="number" min="0" max={s.maxLine} bind:value={start} aria-invalid={rangeBad} data-testid="basic-start" /></label>
-        <label class="lbl">{t("basicui-feld-schritt")}<input class="inp mono" type="number" min="1" bind:value={step} aria-invalid={rangeBad} data-testid="basic-step" /></label>
+      <div class="pjrow">
+        <label class="pjfld"><span class="l">{t("basicui-feld-start")}</span><input class="pjin mono zahl" type="number" min="0" max={s.maxLine} bind:value={start} aria-invalid={rangeBad} data-testid="basic-start" /></label>
+        <label class="pjfld"><span class="l">{t("basicui-feld-schritt")}</span><input class="pjin mono zahl" type="number" min="1" bind:value={step} aria-invalid={rangeBad} data-testid="basic-step" /></label>
       </div>
-      {#if rangeBad}<p class="small err" role="alert" data-testid="basic-fehler">{t("basicui-fehler-bereich", { max: s.maxLine })}</p>{/if}
+      {#if rangeBad}<p class="small bad" role="alert" data-testid="basic-fehler">{t("basicui-fehler-bereich", { max: s.maxLine })}</p>{/if}
 
-      <div class="swrow" data-testid="basic-kompakt"><span><Switch bind:checked={compact} label={t("basicui-kompakt")} /></span></div>
+      <div class="swrow" data-testid="basic-kompakt"><Switch bind:checked={compact} label={t("basicui-kompakt")} /></div>
       <p class="small dim">{t("basicui-kompakt-hinweis")}</p>
 
-      <div class="swrow" data-testid="basic-pruefung"><span><Switch bind:checked={check} label={t("basicui-pruefung")} /></span></div>
+      <div class="swrow" data-testid="basic-pruefung"><Switch bind:checked={check} label={t("basicui-pruefung")} /></div>
       <p class="small dim">{t("basicui-pruefung-hinweis")}</p>
-      <label class="lbl">{t("basicui-abgeschaltet")}<input class="inp mono" bind:value={disabled} disabled={!check} aria-describedby="basic-abg-h" data-testid="basic-abgeschaltet" /></label>
+      <label class="pjfld"><span class="l">{t("basicui-abgeschaltet")}</span><input class="pjin mono" bind:value={disabled} disabled={!check} aria-describedby="basic-abg-h" data-testid="basic-abgeschaltet" /></label>
       <p class="small dim" id="basic-abg-h">{t("basicui-abgeschaltet-hinweis")}</p>
 
-      <div class="row save"><button type="button" class="btn pri" disabled={!dirty || rangeBad} onclick={() => void save()} data-testid="basic-speichern">{t("basicui-speichern")}</button></div>
+      <div class="pjrow"><button type="button" class="btn pri" disabled={!dirty || rangeBad} onclick={() => void save()} data-testid="basic-speichern">{t("basicui-speichern")}</button></div>
     </div>
-  </Card>
+  </section>
 {/if}
 
 <style>
-  .body { display: flex; flex-direction: column; gap: 8px; padding: 10px 14px 14px; } h3 { margin: 6px 0 0; font-size: 13px; }
-  .row { display: flex; gap: 14px; align-items: end; } .lbl { display: flex; flex-direction: column; gap: 4px; font-size: 12px; } .inp { width: 110px; }
-  .lbl:last-of-type .inp { width: auto; }
-  .small { font-size: 12px; margin: 0; } .dim { color: var(--dim); } .err { color: var(--err, #d33); } .save { margin-top: 6px; } .swrow { margin-top: 6px; } .swrow :global(label) { white-space: nowrap; }
+  .binhalt { display: flex; flex-direction: column; gap: 8px; } h4 { margin: 0; font-size: 13px; }
+  .zahl { width: 110px; } .swrow { margin-top: 6px; display: flex; } .swrow :global(label) { white-space: nowrap; }
 </style>

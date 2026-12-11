@@ -155,6 +155,45 @@
 ; KNOWN LIMITS: only one laser shot at a time (one missile); paddle input untested; the high score list was only checked with DOS and with
 ;   the host device of the emulator; some constants and tables come from the C64 version and are unused (noted in place).
 ; =====================================================================================================================
+;
+; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Bauen):
+;   .target      für welches System übersetzt wird
+;   .cpu         Prozessor; illegals = deny/warn/allow regelt undokumentierte Befehle
+;   .org         ab dieser Adresse liegt der folgende Code im Speicher
+;   .run         Startadresse der ausführbaren Datei
+;   .const       benannte Konstante; sie belegt keinen Speicher
+;   .set         einer Variablen beim Übersetzen einen neuen Wert geben
+;   .byte        Bytes ablegen
+;   .text        Text in der aktuellen Kodierung ablegen
+;   .screencode  Text als Bildschirmcodes ablegen
+;   .fill        mehrere Bytes füllen oder eine berechnete Tabelle erzeugen
+;   .repeat      Block mehrmals einsetzen
+;   .ifdef       Code nur, wenn der Name bekannt ist
+;   .ifndef      Code nur, wenn der Name noch unbekannt ist
+;   .include     Quell- oder Mediendatei einbinden (Medien werden dabei umgewandelt)
+;   .branchlong  Sprung, der auch weiter als 127 Byte reicht
+;   #include     Datei der Systembibliothek oder eigene Datei einbinden
+; Mehr dazu: Hilfe, Seite "Assembler: Direktiven". Systembibliotheken stehen in spitzen Klammern.
+;
+; VCASM DIRECTIVES IN THIS PROJECT (the assembler's own instructions; they act while building):
+;   .target      which system the code is assembled for
+;   .cpu         processor; illegals = deny/warn/allow controls undocumented instructions
+;   .org         the following code is placed from this address
+;   .run         start address of the executable file
+;   .const       named constant; it takes no memory
+;   .set         give a variable a new value while assembling
+;   .byte        store bytes
+;   .text        store text in the current encoding
+;   .screencode  store text as screen codes
+;   .fill        fill several bytes or create a computed table
+;   .repeat      insert a block several times
+;   .ifdef       code only if the name is known
+;   .ifndef      code only if the name is not yet known
+;   .include     include a source or media file (media are converted)
+;   .branchlong  branch that also reaches farther than 127 bytes
+;   #include     include a system library file or a file of your own
+; More: help page "Assembler: directives". System libraries are written in angle brackets.
+;
 .target atari8
 .cpu sally { illegals = deny }
 .branchlong auto                        ; zu weite bedingte Spruenge verlaengert der Assembler selbst (Warnung W203)
@@ -1792,7 +1831,7 @@ t_ctrl:  .screencode "JOYSTICK PORT 1: LINKS / RECHTS"
          .byte $ff
 t_keys:  .screencode "TASTEN Z / X, LEERTASTE = FEUER"
          .byte $ff
-t_start: .screencode "FEUER = START"
+t_start: .screencode "LOS MIT FEUER"
          .byte $ff
 
 ; draw_logo: "PRALLBALL" in einer 3 x 5 Pixel grossen Blockschrift aus Bloecken (CH_BLOCK, Modus-4-Zeilen 3..7); Farbe je Zeile aus den Tabellen.
@@ -3811,7 +3850,7 @@ game_over:
         jmp wait_frames
 
 ; Texte des Spielendes und der Namenseingabe (Bildschirmcodes, $FF = Ende)
-g_over:  .screencode "SPIEL ZU ENDE"
+g_over:  .screencode "SPIEL VORBEI!"
          .byte $ff
 g_new:   .screencode "NEUER REKORD!"
          .byte $ff
@@ -3821,7 +3860,7 @@ g_nosave: .screencode "NICHT GESPEICHERT!"
          .byte $ff
 g_name:  .screencode "NAME:"
          .byte $ff
-g_help:  .screencode "TIPPEN + RETURN  ODER  JOYSTICK"
+g_help:  .screencode "TIPPEN, RETURN  ODER  JOYSTICK!"
          .byte $ff
 
 ; ---------------------------------------------------------------------------------------------------------------------
@@ -3966,7 +4005,7 @@ name_entry:
 .done:  rts
 
 .ifdef TESTKEY
-; testkey: spielt Atari-Tastencodes D ($3A), A ($3F), Z ($17), X ($16) im Abstand von 32 Bildern in den OS-Tastaturpuffer CH ein (wie die Tastatur-Unterbrechung des OS).
+; testkey: spielt Atari-Tastencodes D ($3A), A ($3F), Z ($17), X ($16) im Abstand von 32 Bildern in den OS-Tastaturpuffer CH ein (wie der Tastatur-Interrupt des OS).
 testkey:
         inc tk_n
         lda tk_n
@@ -4657,7 +4696,7 @@ over_screen:
 ; ---------------------------------------------------------------------------------------------------------------------
 ; Bibliotheken und Daten
 ; ---------------------------------------------------------------------------------------------------------------------
-.include "lib/input.asm"
+#include <atari8bit/input.asm>
 .include "lib/rand.asm"
 .include "lib/sound.asm"
 .include "lib/hiscore.asm"

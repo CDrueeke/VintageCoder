@@ -54,7 +54,7 @@
     {
       "id": "basic-hello",
       "name": "BASIC",
-      "description": "Natives BASIC des Systems mit Sprungmarken (@name)",
+      "description": "Natives BASIC des Systems mit Labels (@name)",
       "systems": [
         "c64",
         "c128",
@@ -81,7 +81,7 @@
     {
       "id": "empty",
       "name": "Leeres Projekt",
-      "description": "Nur die Projektdatei und ein Ordner src/",
+      "description": "Nur die Projektdatei",
       "systems": [
         "c64",
         "c128",

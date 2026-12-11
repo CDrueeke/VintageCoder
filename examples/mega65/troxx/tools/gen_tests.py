@@ -5,7 +5,7 @@
 # (examples/c64/troxx/troxx.vctest), mit den Massen des MEGA65-Gitters (14 x 7 Rechtecke, 71 x 43 Zellen).
 #
 # MEGA65: Der Testlaeufer startet Xemu mit dem Original-ROM; darin liegt das ROM-BASIC ueber $2000-$7FFF (und weitere ROMs ueber $8000-$FFFF), so dass Code,
-#   den der Laeufer ins RAM schreibt, nicht ausgefuehrt wird.  Der erste Test ("Vorbereitung") blendet die ROMs aus (MAP 0, $D030 = 0, kein 8-Bit-Stapel noetig);
+#   den der Laeufer ins RAM schreibt, nicht ausgefuehrt wird.  Der erste Test ("Vorbereitung") blendet die ROMs aus (MAP 0, $D030 = 0, kein 8-Bit-Stack noetig);
 #   er laeuft vor allen anderen und das ROM bleibt danach aus.  Nach einer Zeitueberschreitung startet der Laeufer Xemu neu: dann schlaegt der Rest der
 #   Datei fehl (das ist dann der erste Fehler, nicht die folgenden).
 import json, re

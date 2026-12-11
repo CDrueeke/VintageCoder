@@ -53,12 +53,12 @@ Mit `<` und `>` (siehe unten) holst du Low- und High-Byte eines 16-Bit-Wertes he
 | Label | `start`, `.schleife` | Adresse an dieser Stelle (`.name` = lokales Label, siehe [Labels und Scopes](help:asm-macros)) |
 | Konstante | `BREITE` | Wert aus `BREITE = 40` oder `.const` |
 | Variable | `i`, `x` | Wert aus `.var` (ändert sich beim Übersetzen) |
-| Programmzähler | `*` | Adresse des aktuellen Befehls bzw. der aktuellen Datenzeile |
+| Program Counter | `*` | Adresse des aktuellen Befehls bzw. der aktuellen Datenzeile |
 | Chip-Register | `vic2.border` | Adresse laut Hardware-Datenbank des Zielsystems |
 | Scope-Name | `init.loop`, `music.play` | Symbol in einem Namensraum |
 | `pi` | `pi` | die Kreiszahl 3.14159… |
 
-Das Sternchen steht an zwei Stellen mit verschiedener Bedeutung: am **Zeilenanfang** vor `=` ist es der Programmzähler setzen (`*= $c000`), im **Ausdruck** ist es der Programmzähler lesen, und zwischen zwei Zahlen ist es das Malzeichen.
+Das Sternchen steht an zwei Stellen mit verschiedener Bedeutung: am **Zeilenanfang** vor `=` ist es der Program Counter setzen (`*= $c000`), im **Ausdruck** ist es der Program Counter lesen, und zwischen zwei Zahlen ist es das Malzeichen.
 
 ```asm
 anfang: nop
@@ -68,7 +68,7 @@ laenge = * - anfang        ; 2 Bytes zwischen anfang und hier
 ;= ea ea 02
 ```
 
-Der Programmzähler `*` ist bei Zeilen mit einem Befehl die Adresse **vor** dem Befehl. In einem [Pseudo-PC](help:asm-directives)-Abschnitt (`.relocate`) ist es die Laufzeitadresse.
+Der Program Counter `*` ist bei Zeilen mit einem Befehl die Adresse **vor** dem Befehl. In einem [Pseudo-PC](help:asm-directives)-Abschnitt (`.relocate`) ist es die Laufzeitadresse.
 
 ### Vorwärtsreferenzen
 
@@ -220,7 +220,7 @@ Funktionen schreibst du mit Klammer, auch ohne Argumente den Klammern wegen: `si
 | `min(a, b, …)` `max(a, b, …)` | 1 oder mehr | kleinster / größter Wert |
 | `len(liste)` | 1 | Anzahl der Elemente einer Liste |
 | `range(n)` `range(a, b)` `range(a, b, schritt)` | 1 bis 3 | Zahlenliste (höchstens 65536 Elemente) |
-| `next(n)` oder `align(n)` | 1 | nächste durch `n` teilbare Adresse ab dem Programmzähler (bleibt stehen, wenn sie schon passt) |
+| `next(n)` oder `align(n)` | 1 | nächste durch `n` teilbare Adresse ab dem Program Counter (bleibt stehen, wenn sie schon passt) |
 
 Alle Funktionen außer `len` und `range` brauchen Zahlen, keine Listen. Falsche Argumentzahl und unbekannte Funktionen melden **E202**:
 

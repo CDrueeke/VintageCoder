@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Screenshot der IDE über den Selbsttest-Modus der App.
 # Aufruf: shot.sh AUSGABE.png PROJEKT [DATEI] [DEMO] [BILD] [e]
-#   PROJEKT  Ordner unter examples/ (z. B. c64/music_demo)      DATEI  im Projekt zu öffnende Datei ("" = keine)
+#   PROJEKT  Ordner unter examples/ (z. B. c64/musik)      DATEI  im Projekt zu öffnende Datei ("" = keine)
 #   DEMO     VC_DEMO-Werte, durch Komma getrennt (z. B. media, build, showmm, showhelp, dlgp, settings, projed, debug,snap, charpick, bp, fold, complete)
 #   BILD     Bildnummer, bei der aufgenommen wird (VC_SHOT_AT; Standard 60; Debugger 925, Tracker/Editoren ~220)
 #   e        VC_EMBED=1: Editorfenster (Sprite, Zeichensatz, Tracker …) erscheinen im Hauptfenster-Bild
@@ -16,11 +16,11 @@ DATA=${VC_DATA:-/tmp/demo/VintageCoder/data}
 # Neutrales Zuhause: Einstellungen, Layout und „Zuletzt geöffnet“ liegen unter /tmp/demo/home (keine echten Nutzerpfade im Bild).
 export HOME=${VC_HOME:-/tmp/demo/home}; mkdir -p $HOME/.config/vintagecoder
 [ -n "$VC_KEEP_CONFIG" ] || rm -f $HOME/.config/vintagecoder/{settings,layout,layout_code,layout_debug,view}.json
-mkdir -p /tmp/demo/Retro; for p in c64/rasterbars c64/music_demo atari/colorbars; do ln -sfn $R/examples/$p /tmp/demo/Retro/${p:t}; done
+mkdir -p /tmp/demo/Retro; for p in c64/rasterbars c64/musik atari/colorbars; do ln -sfn $R/examples/$p /tmp/demo/Retro/${p:t}; done
 [ -e $HOME/.config/vintagecoder/recent.json ] || python3 - <<PY
 import json,time
 n=int(time.time()); r="/tmp/demo/Retro"
-json.dump([{"path":r+"/rasterbars","name":"C64: rasterbars","pinned":False,"last":n-3600},{"path":r+"/music_demo","name":"C64: music_demo","pinned":False,"last":n-86400},{"path":r+"/colorbars","name":"Atari: colorbars","pinned":False,"last":n-3*86400}],open("$HOME/.config/vintagecoder/recent.json","w"))
+json.dump([{"path":r+"/rasterbars","name":"C64: rasterbars","pinned":False,"last":n-3600},{"path":r+"/musik","name":"C64: musik","pinned":False,"last":n-86400},{"path":r+"/colorbars","name":"Atari: colorbars","pinned":False,"last":n-3*86400}],open("$HOME/.config/vintagecoder/recent.json","w"))
 PY
 OUT=$1; rm -f $OUT; cd $R
 PROJ=examples/$2; [ "${2[1]}" = "/" ] && PROJ=$2

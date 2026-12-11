@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "project": {
+    "name": "hello_basic",
+    "description": "Hello World in BASIC 7.0 (40 Zeichen): Labels, lange Namen, Konstanten; läuft die 16 Rahmenfarben durch"
+  },
+  "targets": [
+    {
+      "id": "c128",
+      "system": "c128",
+      "variant": "pal",
+      "cpu": "8502",
+      "illegals": "warn",
+      "emulator": "vice"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "c128"
+      ],
+      "kind": "basic",
+      "files": [
+        "hello_basic.bas"
+      ]
+    }
+  ],
+  "main": "hello_basic.bas"
+}

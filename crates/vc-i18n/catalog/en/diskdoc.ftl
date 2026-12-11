@@ -34,6 +34,7 @@ diskdoc-kopf-bam = Header / BAM
 diskdoc-n-b = { $n } B
 
 diskdoc-n-hinzugefuegt = “{ $n }” added
+diskdoc-geloescht = “{ $name }” deleted (use “Undo” to get it back; the disk image file only changes when you save)
 
 diskdoc-neu-nicht-gespeichert = (new, not saved)
 
@@ -52,4 +53,25 @@ diskdoc-zeiger-p1-p2 = Pointer { $p1 }/{ $p2 }
 diskdoc-frei = free
 diskdoc-atari-geometrie = { $dos } · { $n } sectors of { $ssz } bytes
 diskdoc-atari-ohne-dos = Atari boot disk (no file system) · { $n } sectors of { $ssz } bytes
-diskdoc-atari-boot-128 =  (sectors 1–3 of 128 bytes)
+diskdoc-atari-boot-128 = {" "}(sectors 1–3 of 128 bytes)
+
+# Kontext: diskdoc.rs, Zeiger einer MyDOS-Datei mit 16-Bit-Verknüpfung
+diskdoc-folgesektor-p1-p2 = Next sector { $p1 } · { $p2 } data bytes
+
+# Kontext: Disk-Editor, Sektor-Inspektor: Sektor des Atari-Dateisystems
+diskdoc-bootsektor = Boot sector
+
+# Kontext: Disk-Editor, Sektor-Inspektor: Sektor des Atari-Dateisystems
+diskdoc-vtoc = VTOC (allocation table)
+
+# Kontext: Disk-Editor, Sektor-Inspektor: Sektor des Atari-Dateisystems
+diskdoc-vtoc-weitere = additional VTOC sector
+
+# Kontext: Disk-Editor, Sektor-Inspektor: Sektor des Atari-Dateisystems
+diskdoc-vtoc-zweite = second VTOC (DOS 2.5, with mirror)
+
+# Kontext: Disk-Editor, Sektor-Inspektor: Sektor des Atari-Dateisystems
+diskdoc-unterverzeichnis = Subdirectory
+
+# Kontext: Disk-Editor, Sektor-Inspektor: Sektor des Atari-Dateisystems
+diskdoc-reserviert = reserved (not used by DOS)

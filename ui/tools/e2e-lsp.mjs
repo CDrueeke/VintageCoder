@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ablauftest der Sprachdienste im Editor (E1.2): Playwright (WebKit) gegen die laufende Prüfbrücke des echten Kerns.
+// Projekt: eine Kopie von examples/c64/jumprun (Suche und Projektmeldungen erwarten mehrere Dateien; mit einem Ein-Datei-Projekt sind drei Prüfungen rot).
 // Aufruf: node tools/e2e-lsp.mjs <Projektkopie (wird verändert!)> [Bilderordner]   (Vite auf :1420 mit VC_CSP=release und `vintagecoder` mit VC_TESTBRIDGE=17420 VC_TEST_NO_SPAWN=1 VC_NO_SAVE=1 müssen laufen)
 import { webkit } from "playwright";
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";

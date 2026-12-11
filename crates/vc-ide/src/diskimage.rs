@@ -52,7 +52,8 @@ impl Image {
             let a = Atr::from_bytes(b)?;
             let entries = a.dos2_entries().into_iter().map(|e| ImageEntry {
                 data: a.dos2_read(&e.name), name: e.name, kind: "DOS".into(), blocks: e.sectors, locked: e.locked }).collect();
-            Ok(Image { format: vc_i18n::t!("diskimage-atr-dos-2"), title: String::new(), free: vc_i18n::t!("diskimage-p1-sektoren-frei", p1 = a.free_sectors()), atari: true, entries })
+            let format = match a.kind() { vc_disk::DosKind::Dos25 | vc_disk::DosKind::MyDos => format!("ATR ({})", a.kind().name()), _ => vc_i18n::t!("diskimage-atr-dos-2").to_string() };
+            Ok(Image { format, title: String::new(), free: vc_i18n::t!("diskimage-p1-sektoren-frei", p1 = a.free_sectors()), atari: true, entries })
         } else if n.ends_with(".d64") {
             let d = D64::from_bytes(b)?;
             let entries = d.entries().into_iter().map(|e| ImageEntry { data: d.read(&e.name), name: e.name, kind: e.kind.into(), blocks: e.blocks, locked: false }).collect();

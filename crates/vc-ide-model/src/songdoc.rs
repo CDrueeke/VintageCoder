@@ -254,7 +254,7 @@ mod tests {
     #[test]
     fn oeffnen_eingeben_navigieren_speichern_c64_und_atari_mega65() {
         let data = repo().join("data");
-        for (bsp, kan, chip) in [("c64/music_demo/music/tune.vcsong", 3, "sid"), ("atari/music_demo/music/tune_pokey.vcsong", 4, "pokey"), ("mega65/music_demo/music/tune4.vcsong", 12, "sid")] {
+        for (bsp, kan, chip) in [("c64/musik/music/tune.vcsong", 3, "sid"), ("atari/musik/music/tune_pokey.vcsong", 4, "pokey"), ("mega65/musik/music/tune4.vcsong", 12, "sid")] {
             let (dir, rel) = kopie("a", bsp); let mut s = SongDoc::oeffnen(&dir, &rel, &data).unwrap();
             assert_eq!((s.kanaele, s.chip.as_str(), s.zeilen()), (kan, chip, 32), "{bsp}"); assert!(s.anzahl_muster() >= 1 && !s.reihenfolge().is_empty() && s.anzahl_instrumente() >= 1 && !s.dirty());
             // Note eingeben: C-3 (Taste Z in Oktave 3) mit Instrument 0, Cursor rückt eine Zeile weiter
@@ -272,7 +272,7 @@ mod tests {
 
     #[test]
     fn muster_reihenfolge_und_instrumente_bearbeiten() {
-        let data = repo().join("data"); let (dir, rel) = kopie("m", "c64/music_demo/music/tune.vcsong"); let mut s = SongDoc::oeffnen(&dir, &rel, &data).unwrap();
+        let data = repo().join("data"); let (dir, rel) = kopie("m", "c64/musik/music/tune.vcsong"); let mut s = SongDoc::oeffnen(&dir, &rel, &data).unwrap();
         assert_eq!((s.anzahl_muster(), s.reihenfolge()), (2, vec![0, 1, 0, 1]));
         // Muster neu/duplizieren; Reihenfolge anhängen, setzen, verschieben, entfernen, Schleife
         s.muster_neu(); assert_eq!((s.anzahl_muster(), s.muster, s.zelle(2, 5, 1).as_str()), (3, 2, "--- --")); s.muster_waehlen(0); s.muster_duplizieren(); assert_eq!((s.anzahl_muster(), s.zelle(3, 0, 0)), (4, s.zelle(0, 0, 0)));
@@ -290,7 +290,7 @@ mod tests {
     #[test]
     fn play_tracker_wie_ein_song_mit_einem_muster() {
         let data = repo().join("data"); let dir = std::env::temp_dir().join(format!("vc-songdoc-play-{}", std::process::id())); let _ = std::fs::remove_dir_all(&dir); std::fs::create_dir_all(dir.join("music")).unwrap();
-        std::fs::copy(repo().join("examples/mega65/play_demo/music/tune_play.vcplay"), dir.join("music/tune_play.vcplay")).unwrap(); let rel = "music/tune_play.vcplay";
+        std::fs::copy(repo().join("testdata/beispiele/mega65/play_demo/music/tune_play.vcplay"), dir.join("music/tune_play.vcplay")).unwrap(); let rel = "music/tune_play.vcplay";
         let mut s = SongDoc::oeffnen(&dir, rel, &data).unwrap(); assert!(s.ist_play() && !s.pokey); assert_eq!((s.kanaele, s.zeilen(), s.anzahl_muster(), s.reihenfolge(), s.tempo(), s.lautstaerke()), (6, 64, 1, vec![0], 8, 8)); assert_eq!(s.zelle(0, 0, 0), "C-4 00");
         s.setze_cursor(1, 2); s.oktave = 3; s.note_eingeben(klaviertaste('z').unwrap()); assert_eq!(s.zelle(0, 1, 2), "C-3 00"); assert_eq!(s.media["steps"][1][2], "C-3 00", "schreibt in steps, nicht in patterns"); assert!(s.media.get("patterns").is_none());
         s.muster_neu(); s.ord_anhaengen(); assert_eq!((s.anzahl_muster(), s.reihenfolge()), (1, vec![0]), "es gibt nur ein Muster");
@@ -302,7 +302,7 @@ mod tests {
 
     #[test]
     fn pokey_huellkurve() {
-        let data = repo().join("data"); let (dir, rel) = kopie("p", "atari/music_demo/music/tune_pokey.vcsong"); let mut s = SongDoc::oeffnen(&dir, &rel, &data).unwrap(); assert!(s.pokey);
+        let data = repo().join("data"); let (dir, rel) = kopie("p", "atari/musik/music/tune_pokey.vcsong"); let mut s = SongDoc::oeffnen(&dir, &rel, &data).unwrap(); assert!(s.pokey);
         s.instrument_waehlen(0); s.huellkurve_setzen(3, 9, true); s.huellkurve_setzen(4, 20, false); let env: Vec<u64> = s.media["instruments"][0]["env"].as_array().unwrap().iter().map(|x| x.as_u64().unwrap()).collect(); assert_eq!((env.len(), env[3], env[4]), (16, 9, 15), "auf 15 begrenzt");
         s.instrument_wert("dist", json!("buzz"), true); assert_eq!(s.instrumente()[0], Instr::Pokey { dist: "buzz".into(), env: env.iter().map(|x| *x as u8).collect(), loop_at: s.media["instruments"][0]["loop"].as_u64().unwrap_or(15) as usize });
         let _ = std::fs::remove_dir_all(&dir);
@@ -310,7 +310,7 @@ mod tests {
 
     #[test]
     fn block_kopieren_einfuegen_transponieren_zeilen_und_sequenzerdaten() {
-        let data = repo().join("data"); let (dir, rel) = kopie("b", "c64/music_demo/music/tune.vcsong"); let mut s = SongDoc::oeffnen(&dir, &rel, &data).unwrap();
+        let data = repo().join("data"); let (dir, rel) = kopie("b", "c64/musik/music/tune.vcsong"); let mut s = SongDoc::oeffnen(&dir, &rel, &data).unwrap();
         s.setze_cursor(0, 0); s.oktave = 2; s.note_eingeben(0); s.note_eingeben(4); s.note_eingeben(7); // C-2 E-2 G-2 in Kanal 0, Zeilen 0–2
         s.waehle((0, 0), (2, 0)); s.kopieren(); assert!(s.status.starts_with("Kopiert (3×1")); s.setze_cursor(8, 1); s.einfuegen(); assert_eq!((s.zelle(0, 8, 1).as_str(), s.zelle(0, 9, 1).as_str(), s.zelle(0, 10, 1).as_str()), ("C-2 00", "E-2 00", "G-2 00"));
         s.waehle((8, 1), (10, 1)); s.transponieren(12); assert_eq!(s.zelle(0, 8, 1), "C-3 00"); s.transponieren(-24); assert_eq!(s.zelle(0, 8, 1), "C-1 00"); s.ausschneiden(); assert_eq!(s.zelle(0, 9, 1), "--- --");

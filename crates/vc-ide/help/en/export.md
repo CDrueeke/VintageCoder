@@ -2,7 +2,7 @@
 
 The editors for sprites, character sets, palettes, tiles, screens and songs have the button **Export ...** (menu File > Export ..., **Cmd/Ctrl+Shift+E**). It opens the export dialog for the file that is open in the editor. A strip with the output file and the chip "current" or "outdated" does not exist in the user interface yet.
 
-![The 'Exportieren' (export) dialog over the sprite editor for graphics/hero.vcsprite. At the top are the formats Assembler, Konstanten, Binaer, PRG and BASIC DATA (Assembler selected), below that the name field with 'hero' and the generated assembler text. At the bottom are the ready files, a yellow note under 'Ziel im Quelltext' and the buttons 'Abbrechen', 'Im Emulator testen', 'In Projekt speichern', 'Als Include einfuegen' and 'In Quelltext kopieren'.](bild:grafik-exportieren "The export dialog with format, name, generated text and target choice.")
+![The 'Export' dialog over the sprite editor for graphics/bit.vcsprite. At the top are the formats Assembler, Constants, Binary, PRG and BASIC DATA (Assembler selected), below that the name field with 'bit' and the generated assembler text. At the bottom are the ready files, the choice 'Target in the source' with figur.asm and the buttons 'Cancel', 'Test in emulator', 'Save in project', 'Insert as include' and 'Copy into source'.](bild:grafik-exportieren "The export dialog with format, name, generated text and target choice.")
 
 The exported files and the formats are free to use (see [License and acknowledgements](help:license)).
 

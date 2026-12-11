@@ -118,6 +118,22 @@ impl D64 {
         for (o, c) in used.iter().zip(inh) { self.data[o + 2..o + 32].copy_from_slice(&c); }
         Ok(())
     }
+    /// Datei löschen (Nummer wie in [`Self::entries`]) wie „scratch“ am Laufwerk: Blöcke in der BAM freigeben, der Eintrag erhält den Typ 0. Blöcke, die auch eine
+    /// andere Datei benutzt, bleiben belegt. Geschützte Dateien und Partitionen bleiben stehen. Gibt die Zahl der freigegebenen Blöcke zurück.
+    pub fn delete_entry(&mut self, i: usize) -> Result<usize, String> {
+        let used: Vec<usize> = self.entry_slots().into_iter().map(|(o, _)| o).filter(|&o| self.data[o + 2] != 0).collect();
+        let Some(&o) = used.get(i) else { return Err(vc_i18n::t!("disk-eintrag-nummer-ungueltig").into()) };
+        let name = name_text(&self.data[o + 5..o + 21]);
+        if self.data[o + 2] & 0x40 != 0 { return Err(vc_i18n::t!("turbo-datei-name-ist-schreibgeschuetzt", name = &name).into()); }
+        if self.data[o + 2] & 7 > 4 { return Err(vc_i18n::t!("disk-loeschen-typ-nicht-unterstuetzt", name = &name).into()); }
+        let naechster = |t: usize, s: usize| if t == 0 || t > TRACKS || s >= sectors_in_track(t) || t == DIR_TRACK { None } else { Some((self.sec(t, s)[0] as usize, self.sec(t, s)[1] as usize)) };
+        let fremd: Vec<(usize, usize)> = used.iter().filter(|&&x| x != o).flat_map(|&x| crate::eintrag_sektoren(&self.data[x..x + 32], naechster)).collect();
+        let weg: Vec<(usize, usize)> = crate::eintrag_sektoren(&self.data[o..o + 32], naechster).into_iter().filter(|s| !fremd.contains(s)).collect();
+        let mut n = 0;
+        for (t, s) in weg { if !self.is_free(t, s) { self.set_free(t, s, true); n += 1; } }
+        self.data[o + 2] = 0;
+        Ok(n)
+    }
     pub fn add_prg(&mut self, name: &str, data: &[u8]) -> Result<(), String> { self.add_typed(name, data, FileType::Prg) }
     /// Datei mit Dateityp anlegen (PRG, SEQ oder USR; geschlossene Datei, Bit 7 gesetzt)
     pub fn add_typed(&mut self, name: &str, data: &[u8], ftype: FileType) -> Result<(), String> {

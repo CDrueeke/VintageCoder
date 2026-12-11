@@ -101,7 +101,7 @@ diag-asm-e203-basicstub-line = .basicstub: line number { $line } outside 0–639
 
 diag-asm-e203-basicstub-too-long = .basicstub: BASIC line too long ({ $len } bytes, at most 200)
 
-diag-asm-e203-branch-range = branch too far ({ $off } bytes)
+diag-asm-e203-branch-range = branch too far ({ $off } bytes): `.branchlong auto` lengthens branches that are too far by itself, and the 45GS02 also has long branches by hand (`lbra`, `lbne` …)
 
 diag-asm-e203-address-range = address { $value } outside 0..65535
 
@@ -129,6 +129,7 @@ diag-asm-e206-operand-needed = { $mn } needs an operand
 
 diag-asm-e206-mode-unsupported = { $mn } does not support addressing mode { $mode }
 
+diag-asm-e206-name-register = "{ $name }" is the register A (accumulator) here, not a label or a constant, and { $mn } has no accumulator form: if your label or constant is called A, give it another name
 diag-asm-e206-quad-mode = { $mn } does not support addressing mode { $mode }
 
 diag-asm-e206-ptr32-cpu = 32-bit pointers [..] do not exist on this CPU
@@ -332,6 +333,17 @@ diag-asm-w217 = .target "{ $declared }" is not a known target system; the build 
 
 diag-asm-w218 = Gap of { $gap } bytes between ${ $from } and ${ $to }: PRG/BIN fills it with zero bytes (limit { $limit } bytes)
 
+# Warning W219: Q lint: after LDQ, X, Y or Z is used as an index or counter before it was set again
+# $reg: register | Example: X
+# $line: line of the LDQ | Example: 12
+diag-asm-w219 = { $reg } no longer has its old value after the LDQ in line { $line }: LDQ overwrites A, X, Y and Z, and { $reg } is used here as an index or counter before it was set again
+
+# Warning W220: unknown warning code in the warning filter (--no-warn, no_warn)
+# $code: the unknown code | Example: W999
+diag-asm-w220 = Unknown warning code "{ $code }" in the warning filter (no_warn): known codes are listed in the help page "Assembler: cheat sheet and error codes" (for example W218, W219)
+
+
+asm-export-symbols-header = Symbols of { $source } (vcc asm --export-symbols): only .const lines to include in separately built blocks
 
 asm-out-empty = no output
 
@@ -384,3 +396,14 @@ asm-cart-vic20-outside = VIC-20 cartridge: code outside ${ $from }-${ $to }
 asm-cart-vic20-id = VIC-20 cartridge at $A000: signature A0CBM missing at $A004 (.byte $41,$30,$c3,$c2,$cd; the start vectors .word cold, warm come before it)
 diag-asm-e219-media = { $error }
 diag-asm-w208-legacy-export = Outdated path '{ $path }': include the media file directly, e.g. .include "{ $media }"
+
+# Warning W221: second .else in the same .if
+diag-asm-w221-else = Second `.else` in the same `.if`: it is ignored and its branch stays off (the first `.else` counts)
+
+# Warning W221: .elseif after .else
+diag-asm-w221-elseif = `.elseif` after `.else`: it is ignored and its branch stays off (only `.endif` may follow `.else`)
+
+# Warning W222 (only on request): deprecated directive name
+# $name: deprecated name | Example: .rta
+# $instead: replacement | Example: .retaddr
+diag-asm-w222 = `{ $name }` is deprecated, use `{ $instead }`

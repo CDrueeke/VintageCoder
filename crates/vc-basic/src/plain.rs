@@ -54,6 +54,8 @@ pub struct Numbered {
     pub labels: Vec<(String, u32)>,
     /// Die Quelle enthält `#longnames`: lange Variablennamen sind eingeschaltet (siehe `longnames`)
     pub long_names: bool,
+    /// lange Namen von selbst erkannt (ohne `#longnames`)
+    pub auto_long: bool,
 }
 
 pub(crate) fn is_ident_start(c: char) -> bool { c.is_ascii_alphabetic() || c == '_' }
@@ -182,7 +184,7 @@ pub fn number_lines(src: &str, o: &PlainOptions) -> Result<Numbered, Vec<Diagnos
     }
     if !errs.is_empty() { return Err(errs); }
     let mut text = out.join("\n"); text.push('\n');
-    Ok(Numbered { text, labels: order, long_names: crate::longnames::has_directive(src) })
+    Ok(Numbered { text, labels: order, long_names: crate::longnames::has_directive(src), auto_long: false })
 }
 
 /// Vorschau für den Editor: die Zeilennummer, die jede Quellzeile beim Bauen automatisch bekommt.

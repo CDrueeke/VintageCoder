@@ -6,8 +6,8 @@ use vc_ide::tests::{find_tests, run_file, Level, Options, Outcome, State, TestFi
 
 fn data() -> PathBuf { PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data") }
 
-const DEMO_ASM: &str = include_str!("../../../examples/c64/tests_demo/tests_demo.asm");
-const DEMO_TEST: &str = include_str!("../../../examples/c64/tests_demo/tests_demo.vctest");
+const DEMO_ASM: &str = include_str!("../../../examples/c64/programmtest/programmtest.asm");
+const DEMO_TEST: &str = include_str!("../../../examples/c64/programmtest/programmtest.vctest");
 
 /// Baut `asm` als Projekt in einem frischen Ordner und liefert den Ordner
 fn project(tag: &str, target: &str, asm: &str) -> PathBuf {
@@ -32,7 +32,7 @@ fn by<'a>(o: &'a [Outcome], needle: &str) -> &'a Outcome { o.iter().find(|x| x.n
 #[test]
 fn demo_project_results() {
     let dir = project("demo", "c64", DEMO_ASM);
-    let o = run(&dir, &DEMO_TEST.replace("build/tests_demo.prg", "build/p.prg"), false);
+    let o = run(&dir, &DEMO_TEST.replace("build/programmtest.prg", "build/p.prg"), false);
     let irq = by(&o, "Zyklen irq ≤");
     assert_eq!((irq.state, irq.measured.as_deref()), (State::Passed, Some("20")), "{irq:?}");                // pha 3 + lda zp 3 + sta abs 4 + pla 4 + rti 6
     let nc = by(&o, "Zyklen next_color ≤ 20");
@@ -48,7 +48,7 @@ fn demo_project_results() {
     assert_eq!(by(&o, "next_color: 15").state, State::Skipped, "Emulator-Tests laufen noch nicht");
     assert_eq!(o.iter().filter(|x| x.is_error()).count(), 0);
     // --strict: derselbe Hinweis ist ein Fehler
-    let o = run(&dir, &DEMO_TEST.replace("build/tests_demo.prg", "build/p.prg"), true);
+    let o = run(&dir, &DEMO_TEST.replace("build/programmtest.prg", "build/p.prg"), true);
     assert!(by(&o, "next_color ≤ 18").is_error());
     assert_eq!(o.iter().filter(|x| x.is_error()).count(), 1);
     std::fs::remove_dir_all(&dir).ok();
@@ -80,7 +80,7 @@ fn zeropage_segments_and_accesses() {
         { "check": "zeropage", "forbid": "$fb" }, { "check": "zeropage", "forbid": ["$02-$1f", "$d000-$dfff"] }, { "check": "zeropage", "forbid": "$0800-$0810" }, { "check": "zeropage", "forbid": "$zz" }
     ] }"#, false);
     assert!(o[0].is_error() && o[0].detail.contains("lda spricht $FB an"), "{:?}", o[0]);
-    assert!(o[0].location.as_ref().is_some_and(|(f, l)| f.ends_with("p.asm") && *l == 52), "Fundstelle: lda COLOR in irq_handler, {:?}", o[0].location);
+    assert!(o[0].location.as_ref().is_some_and(|(f, l)| f.ends_with("p.asm") && *l == 63), "Fundstelle: lda COLOR in irq_handler, {:?}", o[0].location);
     assert_eq!(o[1].state, State::Passed);      // $D020 steht nur im Operanden von sta, Abs-Zugriffe oberhalb der Zeropage zählen nur im Bereich selbst
     assert!(o[2].is_error() && o[2].detail.contains("Segment"), "Segment auf dem verbotenen Bereich: {:?}", o[2]);
     assert!(o[3].is_error() && o[3].detail.contains("nicht verständlich"));
@@ -210,4 +210,15 @@ fn find_tests_skips_build_and_hidden_folders() {
     assert_eq!(names, vec!["a.vctest", "sub/deep/c.vctest", "tests/b.vctest"]);
     assert_eq!(find_tests(&dir.join("a.vctest")).len(), 1);
     std::fs::remove_dir_all(&dir).ok();
+}
+
+/// Englische Oberfläche: Meldungen zur Testdatei und zu Ausdrücken sind übersetzt
+#[test]
+fn meldungen_auf_englisch() {
+    vc_i18n::set_thread_language(Some(vc_i18n::Lang::En));
+    let e = TestFile::parse(std::path::Path::new("a.vctest"), r#"{"target":"c64","program":"a","static":[{"check":"zeropage"}]}"#).unwrap_err();
+    assert!(e.contains("zeropage needs"), "{e}");
+    let e = vc_ide::cond::Expr::parse("1 # 2", &Default::default()).err().unwrap();
+    assert_eq!(e, "Character '#' not allowed");
+    vc_i18n::set_thread_language(None);
 }

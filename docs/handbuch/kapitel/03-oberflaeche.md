@@ -6,6 +6,7 @@ stufe: Einsteiger
 zeit: 20 Minuten
 siehe_auch: [erstes-projekt, projekte, editor]
 referenz: [layout, settings, shortcuts, overview]
+teil: Teil I: Einstieg
 ---
 
 # Die Oberfläche im Überblick
@@ -16,7 +17,9 @@ referenz: [layout, settings, shortcuts, overview]
 
 - Ein geöffnetes Projekt, zum Beispiel das aus dem Kapitel [Dein erstes Projekt](kapitel:erstes-projekt). Ist kein Projekt offen, zeigt der Hauptbereich **Code** die **Startseite** (neues Projekt, zuletzt geöffnete Projekte, Beispiele). Du holst sie mit dem Befehl **Startseite** (Menü **Datei**) jederzeit zurück; das schließt das Projekt.
 
-## Das Gerüst des Fensters
+## Überblick
+
+### Das Gerüst des Fensters
 
 Oben stehen die **Kopfzeile** und darunter, wo es sie gibt, eine **zweite Reihe**. Darunter liegt die Arbeitsfläche, ganz unten die **Statusleiste**. Die Hauptbereiche wechselst du in der Kopfzeile; was die Arbeitsfläche zeigt, hängt vom Hauptbereich ab.
 
@@ -27,26 +30,27 @@ Oben stehen die **Kopfzeile** und darunter, wo es sie gibt, eine **zweite Reihe*
 | **Menüleiste** | Datei, Bearbeiten, Ansicht, Projekt, Hilfe. Auf dem Mac liegt sie in der Menüleiste des Systems. Lange Menüs (Bearbeiten, Ansicht, Projekt) haben Untermenüs. Nicht mögliche Einträge sind grau (zum Beispiel ohne offenes Projekt). |
 | **Kopfzeile** | Knopf für die Seitenleiste, Projektname mit Pfad, die **Hauptbereiche**, die Knöpfe **Bauen**, **Starten** und (solange ein Programm läuft) **Beenden**, der **Ziel**-Knopf, die Menüs für **Sprache** und **Farbschema** und das Zahnrad für die Einstellungen und das Suchsymbol für die Befehlspalette |
 | **Zweite Reihe** | Unterbereiche des gewählten Hauptbereichs (bei **Projekt**, **Grafik** und **Daten**) |
-| **Seitenleiste** (links, nur im Hauptbereich **Code**) | der Dateibaum des Projekts |
+| **Seitenleiste** (links in **Code**, **Grafik**, **Musik** und **Daten**) | der Dateibaum des Projekts |
 | **Editor** (Mitte) | die geöffneten Dateien als **Reiter** |
 | **Ablage** (unter dem Editor) | **Probleme**, **Ausgabe**, **Tests**, **Suche**, **Gliederung** |
 | **Panel Maschine** (rechts, nur im Hauptbereich **Code**) | Ziel, Zustand und Ergebnis des letzten Baus; in einer Debug-Sitzung auch Register, Flags und das Bild des Emulators |
-| **Statusleiste** | Projektname, Art der Datei und Zeilenende, Zahl der Probleme, Zeile und Spalte, Zustand des Baus, bei laufender Debug-Sitzung der Programmzähler, bei einer neuen Version der Update-Hinweis und der Hinweis auf die Befehlspalette |
+| **Statusleiste** | Projektname, Art der Datei und Zeilenende, Zahl der Probleme, Zeile und Spalte, Zustand des Baus, bei laufender Debug-Sitzung der Program Counter, bei einer neuen Version der Update-Hinweis und der Hinweis auf die Befehlspalette |
 
-## Die Hauptbereiche
+### Die Hauptbereiche
 
 In der Kopfzeile stehen die Hauptbereiche nebeneinander. Ein Klick wechselt den Bereich; der gewählte ist hervorgehoben.
 
 | Hauptbereich | Wofür er da ist |
 |---|---|
-| **Projekt** | Einstellungen und Überblick für das ganze Projekt. Zweite Reihe: **Übersicht**, **Allgemein**, **Ziele**, **Quellen**, **Bauen und Starten**, **Diskette**, **Weitergeben**. Mehr dazu im Kapitel [Projekte und Dateien](kapitel:projekte). Kürzel: **Cmd/Strg+Alt+0** |
+| **Startseite** | neue, zuletzt geöffnete und Beispielprojekte. Ist ein Projekt offen, fragt ein Klick „Zur Startseite wechseln?“ und schließt es erst mit **Projekt schließen**. Ohne Projekt ist sie hervorgehoben |
+| **Projekt** | Einstellungen und Übersicht zum ganzen Projekt. Zweite Reihe: **Übersicht**, **Einstellungen**, **Ausgabe**, **Export**. Mehr im Kapitel [Projekte und Dateien](kapitel:projekte). Kürzel: **Cmd/Strg+Alt+0** |
 | **Code** | Quelltexte schreiben (Seitenleiste, Editor, Ablage, Panel Maschine) und ohne Projekt die Startseite. Mehr dazu im Kapitel [Der Code-Editor](kapitel:editor) |
 | **Grafik** | Zweite Reihe: **Sprites**, **Zeichensatz**, **Kacheln**, **Bildschirm**, **Karten**, **Palette**. Hier arbeiten der Sprite-Editor, der Zeichensatz-Editor, der Kachel-Editor, der Bildschirm-Editor, der Karten-Editor und die Palette. Mehr dazu im Kapitel [Grafik und Klang im Überblick](kapitel:grafik-ueberblick) |
 | **Musik** | der Tracker für Songs (Dateien `.vcsong` und `.vcplay`). Mehr dazu im Kapitel [Der Tracker](kapitel:tracker) |
-| **Daten** | Zweite Reihe: **Disk**, **Hex**, **Speicher**. **Disk** ist der Disk-Editor (siehe [Disk-Editor, Segmente, ROMs](kapitel:disk-studio)), **Hex** zeigt Binärdateien des Projekts nur zum Ansehen, **Speicher** ist die grafische Speicherkarte des letzten Baus |
+| **Daten** | Zweite Reihe: **Disk**, **Hex**, **Speicher**. **Disk** ist der Disk-Editor (siehe [Disketten](kapitel:disketten)), **Hex** zeigt Binärdateien des Projekts nur zum Ansehen, **Speicher** ist die grafische Speicherkarte des letzten Baus |
 | **Debug** | die Debug-Sitzung mit Haltepunkten, Einzelschritt, Registern, Speicher und Bild des Emulators. Mehr dazu im Kapitel [Der Debugger](kapitel:debugger) |
 
-Ein Bereich oder Unterbereich kann fehlen, wenn die Ausgabe von VintageCoder, die du benutzt, den zugehörigen Editor nicht enthält.
+**Editoren abschalten.** Welche Editoren ein Projekt braucht, legst du im Bereich **Projekt** auf der Seite **Einstellungen** in der Karte **Editoren** fest (siehe [Projekte und Dateien](kapitel:projekte)). Die Navigation zeigt dann nur, was bleibt: **Grafik** verschwindet, wenn alle Grafik-Editoren abgeschaltet sind, **Musik** ohne den Tracker und **Daten**, wenn Disk, Hex und Speicher abgeschaltet sind. **Startseite**, **Projekt**, **Code** und **Debug** sowie Einstellungen und Hilfe bleiben immer sichtbar. Ein Bereich oder Unterbereich kann außerdem fehlen, wenn die Ausgabe von VintageCoder, die du benutzt, den zugehörigen Editor nicht enthält.
 
 ## Die Kopfzeile
 
@@ -56,7 +60,7 @@ Einen eigenen Speichern-Knopf gibt es im Fenster nicht: **Cmd/Strg+S** speichert
 
 ## Die Seitenleiste
 
-Die Seitenleiste zeigt im Hauptbereich **Code** den **Dateibaum** des Projekts (Überschrift „Projekt“). Oben in ihr stehen die Knöpfe **Dateien filtern**, **Neue Datei**, **Neuer Ordner** und **Projekt schließen**. Die Pfeiltasten wählen Einträge, **→** und **←** klappen Ordner auf und zu, **Enter** öffnet, **F2** benennt um, **Entf** löscht. Alles Weitere zu Dateien steht im Kapitel [Projekte und Dateien](kapitel:projekte).
+Die Seitenleiste zeigt in den Hauptbereichen **Code**, **Grafik**, **Musik** und **Daten** den **Dateibaum** des Projekts (Überschrift „Projekt“). So wechselst du auch aus einem Editor heraus direkt zu einer anderen Datei; ein Klick öffnet sie im passenden Editor. Oben in ihr stehen die Knöpfe **Dateien filtern**, **Neue Datei**, **Neuer Ordner** und **Projekt schließen**. Die Pfeiltasten wählen Einträge, **→** und **←** klappen Ordner auf und zu, **Enter** öffnet, **F2** benennt um, **Entf** löscht. Alles Weitere zu Dateien steht im Kapitel [Projekte und Dateien](kapitel:projekte).
 
 **Cmd/Strg+B** klappt die Seitenleiste ein und aus. Ist sie eingeklappt, bleibt ein schmaler Streifen mit Symbolen (Dateien, Suche), über den du sie wieder öffnest.
 
@@ -74,7 +78,7 @@ Die **Ablage** liegt unter dem Editor und hat fünf Reiter:
 - **Ausgabe:** was beim Bauen und Starten geschehen ist, mit den Knöpfen **Kopieren** und **Leeren**.
 - **Tests:** die Testergebnisse (siehe [Tests](kapitel:tests)).
 - **Suche:** sucht Text in allen Textdateien des Projekts (**Cmd/Strg+Umschalt+F** öffnet sie).
-- **Gliederung:** die Marken, Konstanten und Makros der Datei im Reiter; ein Klick springt dorthin.
+- **Gliederung:** die Labels, Konstanten und Makros der Datei im Reiter; ein Klick springt dorthin.
 
 ![Der Reiter Code mit der Datei jumprun.asm und dem geöffneten Fach unter dem Editor, Reiter „Probleme“ aktiv (daneben Ausgabe, Tests, Suche, Gliederung). Es steht dort „Projekt: 2 Meldungen in 2 Dateien, davon 0 Fehler“ und zwei Hinweise zu lib/core.asm und lib/music.inc über automatisch verlängerte Sprünge.](bild:probleme-panel "Das Fach unter dem Editor mit dem Reiter „Probleme“ (hier nur Hinweise, keine Fehler).")
 
@@ -120,7 +124,7 @@ Befehle, die jetzt nicht möglich sind, sind ausgegraut (zum Beispiel ohne offen
 
 Die Menüs bieten dieselben Befehle wie die Befehlspalette, geordnet nach Aufgabe:
 
-- **Datei:** Neues Projekt, Projekt öffnen, Startseite, neue Datei, Speichern, Projekt kopieren, Exportieren und mehr.
+- **Datei:** Neues Projekt, Projekt öffnen, Startseite, neue Datei, Speichern, Projekt kopieren, Als Paket sichern, Paket öffnen, Exportieren und mehr.
 - **Bearbeiten:** Rückgängig, Suchen und Ersetzen, Falten, Formatieren, Markdown und weitere Hilfen für den Quelltext.
 - **Ansicht:** Befehlspalette, Bereiche (Seitenleiste, Ablage, Panel, Maximieren, Layout), Editor-Schrift, Farbschema, Reiter und Teilen, Zen-Modus, Bereich Projekt.
 - **Projekt:** Bauen, Starten, Probleme und Protokoll, Tests, Projekt schließen.
@@ -142,9 +146,9 @@ Die **Einstellungen** gelten für alle Projekte. Du öffnest sie mit dem Zahnrad
 
 Du musst Größen und Sichtbarkeit der Bereiche nicht speichern: VintageCoder merkt sie sich selbst. Gespeichert werden nur Zahlen und Schalter, nie Inhalte. Ein maximierter Bereich und der Zen-Modus werden nicht gemerkt: Beim nächsten Start ist das gemerkte Normal-Layout da.
 
-## Häufige Stolpersteine
+## Fehlerfälle
 
-- **Seitenleiste, Ablage und Panel fehlen.** Du hast vielleicht den **Zen-Modus** (Cmd/Strg+Alt+Z) oder einen maximierten Bereich eingeschaltet; derselbe Befehl bringt sie zurück. Außerdem zeigen nur der Hauptbereich **Code** (mit offenem Projekt) Seitenleiste und Panel.
+- **Seitenleiste, Ablage und Panel fehlen.** Du hast vielleicht den **Zen-Modus** (Cmd/Strg+Alt+Z) oder einen maximierten Bereich eingeschaltet; derselbe Befehl bringt sie zurück. Außerdem gibt es die Seitenleiste nur mit offenem Projekt in **Code**, **Grafik**, **Musik** und **Daten**, das Panel nur in **Code**.
 - **Das Panel ist nicht da.** Es ist nur auf Wunsch sichtbar: **Cmd/Strg+Alt+B**.
 - **Das Layout ist verkorkst.** **Ansicht ▸ Bereiche ▸ Layout zurücksetzen**.
 - **Cmd/Strg+B baut nicht.** Das Kürzel blendet die Seitenleiste ein und aus. Gebaut wird mit F7.

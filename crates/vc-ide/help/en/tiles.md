@@ -7,7 +7,7 @@ but in a screen bank (`.vcscreen`) that names the set in `tilesets`.
 ## Layout
 The editor has three areas side by side (in narrow windows the right one moves down).
 
-![The tile editor in the Graphics area with the file level_tiles.vctiles. On the left is the tile set with the tiles leer, stein, gras and kiste. In the middle are the large 2 by 2 tile and the character picker with a grid. On the right are the cards Kachel, Farbe, Eigenschaften, Groesse der Kacheln, Zielzeichensatz and Kachel.](bild:kachel-editor "The tile editor with tile set, tile area and character picker.")
+![The tile editor in the Graphics area with the file hg.vctiles. On the left is the tile set with the tiles leer, gras, erde, ziegel and more. In the middle are the large 2 by 2 tile and the character picker with a grid. On the right are the sections 'Tile', 'Color', 'Properties', 'Size of the tiles', 'Target charset' and 'Tile'.](bild:kachel-editor "The tile editor with tile set, tile area and character picker.")
 
 - **Left** is the **tile set**: thumbnail, name and how often the tile is used in the screen banks of the project ("0x" means unused); a **=** marks a tile that is equal to an earlier one. **New tile** (plus) creates one. If the project has several tile sets, the **Tile sets** are listed below.
 - **In the middle** are the toolbar (Undo, Redo, flip horizontally and vertically, **Rotate tile** by 90 degrees only for square tiles, roll cells in four directions, **Clear**, **Copy**, **Paste**, **Export ...**, **Save**) and the large tile. The left button (also dragging) puts the chosen character into the cell, the right button or Alt+click picks up the character of the cell as a brush, the arrow keys move, **Enter** sets the character, **I** picks it up. Next to it is the **character table** (with tabs if there are several character sets).
@@ -20,7 +20,7 @@ The color type applies to the whole set (section **Tile**, **Color applies**): *
 On the Atari, the switch "Set character bit 7 (color selection of the character)" sets character bit 7 (second color group, target character set at most 128 characters).
 
 ## Character sets and usage
-The tabs above the character table show the character sets of the set. Under **Target charset**, **Add** adds one from the project (only with the same profile as the first one), **Remove <name>** takes an unused one out again. On export, **one** target character set is made from all used glyphs; equal images count once. The bar shows how full it becomes (for example "187 of 256 characters used") and reports an overflow.
+The tabs above the character table show the character sets of the set. Under **Target charset**, **Add** adds one from the project (only with the same profile as the first one), **Remove `<name>`** takes an unused one out again. On export, **one** target character set is made from all used glyphs; equal images count once. The bar shows how full it becomes (for example "187 of 256 characters used") and reports an overflow.
 
 ## Properties
 Freely named features such as "solid" or "ladder" (at most eight per set): type the name under **New property**, click **Add**, then set the switch for each tile. The export writes them as the byte table `<name>_props` and the constants `<name>_p_<property>`.
@@ -31,8 +31,6 @@ Freely named features such as "solid" or "ladder" (at most eight per set): type 
 
 ## Examples
 - `examples/c64/jumprun`: a tile set `hg` (21 tiles of 2x2, properties "solid" and "ladder") and a screen bank `levels` with the four images; drawing, map copy into RAM and properties come from the library (`#include <c64/tiles.asm>`). All 256 characters of the character set are pinned, so the target character set `hg_chars` is the game character set. Checking the images in the emulator: `python3 tools/check_jumprun_c64.py`.
-- `examples/c64/gfx_demo`: tile set `level_tiles` and bank `level`; `gfx_draw_map` in `lib/gfx.inc` is now only a wrapper around `screen_draw`.
-- `examples/c64/tiles_demo`: all sizes and variants of the library with tests.
 
 ## Old tile maps
 `vcc` converts files of the earlier kind `tilemap` (tiles and map in one file) on the command line: `vcc media migrate-tiles` makes one tile set and one screen bank (one screen per map) per folder from all old maps of the project; with `--keep` the old files stay.

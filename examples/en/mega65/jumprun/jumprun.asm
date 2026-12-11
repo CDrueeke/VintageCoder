@@ -36,11 +36,32 @@
 ;   Zero page: $10-$43 game logic, $50-$56 HAL, $F7-$FA music        Color RAM: $D800 (hires text: color value < 8)
 ;   Between $4000 and $5FFF there is only the screen at $4400; the rest of bank 1 up to $5FFF is unused.
 ; =====================================================================================================================
+;
+; VCASM DIRECTIVES IN THIS PROJECT (the assembler's own instructions; they act while building):
+;   .target      which system the code is assembled for
+;   .cpu         processor; illegals = deny/warn/allow controls undocumented instructions
+;   .org         the following code is placed from this address
+;   .basicstub   creates the BASIC line with SYS so that RUN starts the program
+;   .const       named constant; it takes no memory
+;   .byte        store bytes
+;   .word        store 16-bit values (low byte first)
+;   .fill        fill several bytes or create a computed table
+;   .macro       macro: a named instruction sequence inserted at every call
+;   .repeat      insert a block several times
+;   .ifdef       code only if the name is known
+;   .ifndef      code only if the name is not yet known
+;   .assert      check while building with a message of your own
+;   .include     include a source or media file (media are converted)
+;   .branchlong  branch that also reaches farther than 127 bytes
+;   #include     include a system library file or a file of your own
+; More: help page "Assembler: directives". System libraries are written in angle brackets.
+;
 .target mega65                          ; Target system: MEGA65 (chip and memory map of the MEGA65 for the assembler and the IDE)
 .cpu 45gs02 { illegals = deny }         ; CPU 45GS02 (6502 compatible; additionally map, eom, taz etc.); undocumented instructions are forbidden
 .branchlong auto                        ; the assembler itself lengthens conditional branches that are too far (warning W203)
 
 .const ZP   = $10                       ; zero-page variables of the game logic start at $10
+.const RND_PORT = $dc04                 ; hardware randomness for core.asm: CIA 1 timer A (runs all the time)
 .const LMAP = $9000              ; level map in RAM (240 bytes), coins are deleted from it
 
 .org $2001                              ; BASIC 65 start address (on the C64 it is $0801): a PRG is loaded here
@@ -68,7 +89,9 @@ main:   lda #0
         jsr show_title
         lda #0
         sta cur
-.next:  lda cur
+.next:  lda #0
+        sta ncatch                      ; not caught yet in this scene
+        lda cur
         jsr play_level
         inc cur
         lda cur
@@ -222,6 +245,15 @@ play_level:
         jsr hal_update_sprites
         lda lvl_done
         beq .f
+        cmp #2                          ; 2 = caught: Gumbo has caught Hugo
+        bne .won
+        lda #5
+        jsr hal_sfx
+        ldx #60                         ; leave the picture for a moment, then play the same scene again (new random numbers)
+        jsr wait_x
+        lda cur
+        jmp play_level
+.won:
         ; Door reached: wait briefly, jingle, next level
         lda cur
         cmp #3

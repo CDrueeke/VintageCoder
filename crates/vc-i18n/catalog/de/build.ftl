@@ -157,7 +157,7 @@ build-zwischendatei-labels-fuer-vice-monitor = Zwischendatei: Labels für VICE-M
 build-zwischendatei-debuginformation-zeile-adresse = Zwischendatei: Debuginformation (Zeile ↔ Adresse)
 
 # Kontext: build.rs, Err
-build-rel-das-plattformuebergreifende-strukturierte-basic-sbas = { $rel }: Das plattformübergreifende strukturierte BASIC (.sbas) ist vorerst abgeschaltet. Bitte natives BASIC des Systems verwenden (.bas: mit oder ohne Zeilennummern, Sprungmarken @name).
+build-rel-das-plattformuebergreifende-strukturierte-basic-sbas = { $rel }: Das plattformübergreifende strukturierte BASIC (.sbas) ist vorerst abgeschaltet. Bitte natives BASIC des Systems verwenden (.bas: mit oder ohne Zeilennummern, Labels @name).
 
 # Kontext: build.rs, Text
 build-basic-dialekt-did-p2 = BASIC-Dialekt: { $did } ({ $p2 })

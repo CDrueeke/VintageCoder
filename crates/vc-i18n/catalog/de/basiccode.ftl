@@ -9,7 +9,7 @@ basiccode-b151 = Zu einem `FOR` fehlt das `NEXT` oder umgekehrt. Schleifen müss
 # B152: Erklärung
 basiccode-b152 = Es gibt ein `GOSUB`, aber im ganzen Programm kein `RETURN` (oder umgekehrt). Unterprogramme brauchen beides.
 # B153: Erklärung
-basiccode-b153 = Ein Sprung geht zu einer Zeilennummer, die es nicht gibt. Der Fehler tritt erst beim Ablauf auf (`UNDEF'D STATEMENT`). Besser mit Marken (`@name`) springen.
+basiccode-b153 = Ein Sprung geht zu einer Zeilennummer, die es nicht gibt. Der Fehler tritt erst beim Ablauf auf (`UNDEF'D STATEMENT`). Besser mit Labels (`@name`) springen.
 # B154: Erklärung
 basiccode-b154 = Zwei Namen sind für den Interpreter dieselbe Variable, weil nur die ersten Zeichen zählen (bei Commodore zwei). Die Werte überschreiben sich gegenseitig.
 # B155: Erklärung
@@ -23,7 +23,7 @@ basiccode-b158 = Nach `THEN` steht ein Doppelpunkt. In Commodore-BASIC gehört a
 # B159: Erklärung
 basiccode-b159 = Eine Funktion braucht ihr Argument in Klammern, hier fehlen sie.
 # B160: Erklärung
-basiccode-b160 = Die Dateien des Programms mischen Zeilennummern und Marken. Beim Bauen ist das möglich, aber schwer lesbar; wandle mit „In Labels umwandeln“ oder „In Nummern umwandeln“ einheitlich um.
+basiccode-b160 = Die Dateien des Programms mischen Zeilennummern und Labels. Beim Bauen ist das möglich, aber schwer lesbar; wandle mit „In Labels umwandeln“ oder „In Nummern umwandeln“ einheitlich um.
 # B161: Erklärung
 basiccode-b161 = Die Umwandlung oder das Neu-Nummerieren ist so nicht möglich (zum Beispiel berechnete Sprungziele oder ein Bereich, der die Reihenfolge ändern würde). Es wurde nichts geändert.
 # B162: Erklärung
@@ -35,11 +35,13 @@ basiccode-b164 = Hinweis: Diese Zahl steht an einer Stelle, wo eine Zeilennummer
 # B165: Erklärung
 basiccode-b165 = Eine Markerzeile `;@name` steht ohne folgende Anweisung. Der Marker hat dann kein Ziel.
 # B166: Erklärung
-basiccode-b166 = Eine eingebundene Datei hat einen anderen Modus (Nummern oder Marken) als die übrigen Dateien. Das Umwandeln kann so nicht einheitlich arbeiten.
+basiccode-b166 = Eine eingebundene Datei hat einen anderen Modus (Nummern oder Labels) als die übrigen Dateien. Das Umwandeln kann so nicht einheitlich arbeiten.
 # B167: Erklärung
 basiccode-b167 = In diesem BASIC ist das Hochkomma kein Kommentarzeichen. Der Rest der Zeile wird als Programm gelesen. Kommentare schreibt man mit `REM`.
 # B168: Erklärung
-basiccode-b168 = Eine Markerzeile (`;@name`) ist ungültig oder doppelt vergeben. Marken müssen im Programm eindeutig sein.
+basiccode-b168 = Eine Markerzeile (`;@name`) ist ungültig oder doppelt vergeben. Labels müssen im Programm eindeutig sein.
+# B169: Erklärung
+basiccode-b169 = Das Programm hat lange Variablennamen, aber irgendwo klebt ein Befehl an einem Namen oder einer Zahl. Deshalb bleibt alles klassisch: nur die ersten zwei Zeichen eines Namens zählen.
 # B170: Erklärung
 basiccode-b170 = Der gewählte Dialekt ist für das Zielsystem des Projekts nicht vorgesehen. Der Bau läuft, das Ergebnis passt vielleicht nicht zur Maschine.
 # B171: Erklärung
@@ -55,7 +57,7 @@ basiccode-b175 = Der Aufbau von `#if`, `#else`, `#endif` stimmt nicht: Es fehlt 
 # B176: Erklärung
 basiccode-b176 = Ein `#define` verweist auf sich selbst oder in zu vielen Stufen auf andere. Das Ersetzen würde nie enden.
 # B177: Erklärung
-basiccode-b177 = Beim Einbinden von Maschinencode mit `#asm` ist etwas schiefgegangen (Syntax, fehlende Marke, zu groß, Adresse nicht stabil). Die Meldung nennt den Grund.
+basiccode-b177 = Beim Einbinden von Maschinencode mit `#asm` ist etwas schiefgegangen (Syntax, fehlende Label, zu groß, Adresse nicht stabil). Die Meldung nennt den Grund.
 # B178: Erklärung
 basiccode-b178 = Der Dialekt in `#dialect` oder in den Projekteinstellungen ist unbekannt. Die Meldung nennt die bekannten Kennungen.
 # B180: Erklärung
@@ -88,3 +90,4 @@ basiccode-b196 = Eingebundene Medien liegen als DATA-Zeilen vor, aber der Dialek
 basiccode-anzeigen = Erklärung zu { $code } anzeigen
 basiccode-abschaltbar = Lässt sich in den Projekteinstellungen abschalten (BASIC, „Abgeschaltete Meldungen“).
 basiccode-fest = Ein Fehler lässt sich nicht abschalten.
+basiccode-b179 = Bei von selbst erkannten langen Namen werden nur Wörter umgesetzt, die irgendwo einen Wert bekommen (=, FOR, DIM, INPUT, READ, GET). Dieses Wort bekommt keinen: prüfe die Schreibweise. #longnames setzt jeden Namen um.

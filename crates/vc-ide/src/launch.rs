@@ -2,12 +2,31 @@
 //! Startet ein gebautes Programm im passenden externen Emulator (VICE, atari800, Xemu).
 use std::path::Path;
 use std::process::Child;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::Mutex;
 
 /// Es läuft höchstens ein per F5 gestarteter Emulator; ein neuer Start beendet den alten.
 static RUNNING: Mutex<Option<Run>> = Mutex::new(None);
 static GENERATION: AtomicU64 = AtomicU64::new(0);
+/// Anzahl der Starts, die im Hintergrund noch anlaufen (Xemu meldet sich erst nach dem Hochfahren an)
+static STARTET: AtomicUsize = AtomicUsize::new(0);
+/// Der Emulator wurde noch während des Anlaufs ordentlich geschlossen; [`poll_exit`] meldet das einmal
+static IM_ANLAUF_BEENDET: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Läuft ein Emulatorstart noch an?
+pub fn startet() -> bool { STARTET.load(Ordering::SeqCst) > 0 }
+
+/// Ergebnis eines Xemu-Anlaufs verbuchen; `generation` ist die des Starts (inzwischen ersetzte oder beendete Starts bleiben still)
+fn anlauf_ende(r: Result<Option<Child>, vc_emu::XemuStart>, generation: u64) {
+    let aktuell = GENERATION.load(Ordering::SeqCst) == generation;
+    match r {
+        Ok(Some(c)) if !aktuell => kill(Run::new(c)),       // wurde inzwischen ersetzt oder beendet: dieser Xemu verfällt
+        Ok(Some(c)) => register(c),
+        Ok(None) => {}
+        Err(vc_emu::XemuStart::Geschlossen(_)) => if aktuell { IM_ANLAUF_BEENDET.store(true, Ordering::SeqCst) },
+        Err(vc_emu::XemuStart::Fehler(e)) => if aktuell { eprintln!("MEGA65-Start: {e}"); ASYNC_ERRORS.lock().unwrap_or_else(|x| x.into_inner()).push(vc_i18n::t!("launch-mega65-start-fehlgeschlagen-e", e = &e).to_string()); },
+    }
+}
 /// Fehler aus Starts, die im Hintergrund laufen (MEGA65/Xemu: Programm wird erst nach dem Hochfahren geladen); die Oberfläche holt sie ab
 static ASYNC_ERRORS: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
@@ -19,15 +38,19 @@ fn ohne_praefix(p: &Path) -> std::path::PathBuf { let t = p.to_string_lossy(); m
 
 /// Ein gestarteter Emulator samt seiner Prozessgruppe. Unter macOS/Linux ist `x64sc` oft eine Kette von Shell-Wrappern (`x64sc` → `VICE.sh` → das eigentliche VICE);
 /// beendet man nur den ersten Prozess, bleibt VICE offen. Darum gehört zum Emulator der ganze Nachkommenbaum.
-struct Run { child: Child, /** Prozessgruppe, wenn der Emulator ihr Anführer ist (siehe [`isolate`]) */ grp: Option<i32>, done: Option<std::process::ExitStatus> }
+struct Run { child: Child, /** Prozessgruppe, wenn der Emulator ihr Anführer ist (siehe [`isolate`]) */ grp: Option<i32>, done: Option<std::process::ExitStatus>, /** ASCII-Pfade für VICE unter Windows; fällt weg, sobald das Ende bemerkt ist */ _ablage: vc_emu::asciipfad::Ablage }
 
 impl Run {
-    fn new(child: Child) -> Run { let grp = own_group(child.id()); Run { child, grp, done: None } }
+    fn new(child: Child) -> Run { let grp = own_group(child.id()); Run { child, grp, done: None, _ablage: Default::default() } }
     fn id(&self) -> u32 { self.child.id() }
     /// Wie `Child::try_wait`, meldet das Ende aber erst, wenn auch alle Nachkommen weg sind (ein Wrapper darf nicht vor dem Emulator „enden“)
     fn try_wait(&mut self) -> std::io::Result<Option<std::process::ExitStatus>> {
         if self.done.is_none() { self.done = self.child.try_wait()?; }
-        match self.done { Some(st) if !self.group_alive() => Ok(Some(st)), _ => Ok(None) }
+        match self.done {
+            // mit dem Ende kommt Gespeichertes sofort an den echten Ort (Kopie unter Windows) und die Ablage verschwindet
+            Some(st) if !self.group_alive() => { self._ablage = Default::default(); Ok(Some(st)) }
+            _ => Ok(None),
+        }
     }
     fn group_alive(&self) -> bool { self.grp.map_or(false, group_alive) }
 }
@@ -92,6 +115,9 @@ fn kill(mut r: Run) {
     { let _ = std::process::Command::new("taskkill").args(["/T", "/F", "/PID", &r.child.id().to_string()]).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).status(); }
     let _ = r.child.kill(); let _ = r.child.wait();
 }
+/// Einen mit [`isolate`] gestarteten Prozess samt Nachkommen beenden, ohne den laufenden Emulator der IDE anzutasten
+pub(crate) fn beenden(child: Child) { kill(Run::new(child)) }
+
 #[cfg(unix)]
 fn zombie(p: i32) -> bool { ps_all().iter().any(|q| q.0 == p && q.3.starts_with('Z')) }
 
@@ -129,16 +155,26 @@ fn pump(mut r: impl std::io::Read + Send + 'static, tail: std::sync::Arc<Mutex<s
 
 /// Startet den Emulator, merkt sich seine Ausgabe und meldet ein Ende kurz nach dem Start (Rückgabewert ungleich 0, z. B. VICE ohne ROM-Dateien):
 /// die Meldung (letzte Ausgabezeilen und ein Hinweis) holt [`take_errors`] bzw. [`wait_early_exit`] ab. Ein später Abbruch oder ein vom Nutzer beendeter Emulator bleibt still.
-fn spawn_watched(cmd: &str, args: &[String]) -> Result<(), String> { spawn_watched_in(cmd, args, EARLY_EXIT) }
+fn spawn_watched(cmd: &str, args: &[String]) -> Result<(), String> { spawn_watched_in(cmd, args, EARLY_EXIT, Default::default()) }
 
-fn spawn_watched_in(cmd: &str, args: &[String], window: std::time::Duration) -> Result<(), String> {
-    let mut child = isolate(std::process::Command::new(cmd).args(args).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::piped()))
+/// Wie [`spawn_watched`] für VICE: unter Windows bekommt es nur ASCII-Pfade
+fn spawn_vice(cmd: &str, args: &[String]) -> Result<(), String> {
+    let (args, ablage) = vc_emu::asciipfad::fuer_vice(args);
+    spawn_watched_in(cmd, &args, EARLY_EXIT, ablage)
+}
+
+fn spawn_watched_in(cmd: &str, args: &[String], window: std::time::Duration, ablage: vc_emu::asciipfad::Ablage) -> Result<(), String> {
+    let mut command = std::process::Command::new(cmd);
+    vc_core::userdirs::kind_isolieren(&mut command);
+    let mut child = isolate(command.args(args).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::piped()))
         .spawn().map_err(|e| vc_i18n::t!("launch-cmd-e", cmd = &cmd, e = &e))?;
     let tail = std::sync::Arc::new(Mutex::new(std::collections::VecDeque::new()));
     if let Some(o) = child.stdout.take() { pump(o, tail.clone()); }
     if let Some(e) = child.stderr.take() { pump(e, tail.clone()); }
     let pid = child.id();
-    register(child);
+    let raeumen = !ablage.leer();
+    register_mit(child, ablage);
+    if raeumen { ende_abwarten(pid); }
     std::thread::spawn(move || {
         let t0 = std::time::Instant::now();
         while t0.elapsed() < window {
@@ -165,6 +201,18 @@ fn spawn_watched_in(cmd: &str, args: &[String], window: std::time::Duration) -> 
     Ok(())
 }
 
+/// Bemerkt das Ende des Emulators auch dann, wenn niemand [`poll_exit`] fragt (Diskette einlegen), damit seine Ablage sofort wegfällt.
+/// Der Lauf bleibt angemeldet.
+fn ende_abwarten(pid: u32) {
+    std::thread::spawn(move || loop {
+        {
+            let mut g = RUNNING.lock().unwrap_or_else(|e| e.into_inner());
+            match g.as_mut() { Some(c) if c.id() == pid => if !matches!(c.try_wait(), Ok(None)) { return }, _ => return }
+        }
+        std::thread::sleep(std::time::Duration::from_millis(300));
+    });
+}
+
 /// Wartet bis zu `timeout` auf Meldungen aus Hintergrundstarts (Emulator sofort beendet, Xemu-Start fehlgeschlagen); leer, wenn nichts schiefging
 pub fn wait_early_exit(timeout: std::time::Duration) -> Vec<String> {
     let t0 = std::time::Instant::now();
@@ -176,7 +224,8 @@ pub fn wait_early_exit(timeout: std::time::Duration) -> Vec<String> {
 }
 
 /// Merkt sich den gestarteten Emulator; ein noch laufender vorheriger wird beendet (sonst bliebe er ohne Handle zurück und ließe sich nicht mehr beenden)
-fn register(c: Child) { let r = Run::new(c); if let Ok(mut g) = RUNNING.lock() { if let Some(old) = g.take() { kill(old); } *g = Some(r); } else { kill(r); } }
+fn register(c: Child) { register_mit(c, Default::default()) }
+fn register_mit(c: Child, ablage: vc_emu::asciipfad::Ablage) { let mut r = Run::new(c); r._ablage = ablage; if let Ok(mut g) = RUNNING.lock() { if let Some(old) = g.take() { kill(old); } *g = Some(r); } else { kill(r); } }
 
 /// Für Tests und Prüfbrücke: einen fremden Prozess als „laufenden Emulator“ anmelden
 pub fn adopt(c: Child) { register(c); }
@@ -190,6 +239,7 @@ pub fn is_running() -> bool {
 /// Ist der zuletzt gestartete Emulator von selbst zu Ende gegangen (vom Nutzer beendet, abgestürzt)? Dann wird er abgemeldet und der Rückgabewert geliefert
 /// (`Some(Some(code))`, `Some(None)` bei Beendigung durch ein Signal); `None`: läuft noch oder es gibt keinen.
 pub fn poll_exit() -> Option<Option<i32>> {
+    if IM_ANLAUF_BEENDET.swap(false, Ordering::SeqCst) { return Some(Some(0)); }
     let mut g = RUNNING.lock().ok()?;
     let st = match g.as_mut()?.try_wait() { Ok(Some(st)) => st, _ => return None };
     *g = None;
@@ -207,7 +257,7 @@ pub fn altirra_choice() -> Option<String> {
 }
 
 /// Programm eines aufgelösten Emulators: Pfad aus den Einstellungen, sonst Suche (PATH und übliche Ordner)
-fn resolve(em: &crate::targets::ResolvedEmu, extra: &[&str]) -> Option<String> { em.path.clone().or_else(|| which(&em.kind, extra)) }
+pub(crate) fn resolve(em: &crate::targets::ResolvedEmu, extra: &[&str]) -> Option<String> { em.path.clone().or_else(|| which(&em.kind, extra)) }
 
 /// Pfad, den die automatische Suche für `kind` (`x64sc`, `x128`, `xplus4`, `xvic`, `atari800`, `xemu`) findet – ohne Einstellungen (für die Anzeige im Einstellungsdialog)
 pub fn detect(kind: &str) -> Option<String> {
@@ -257,11 +307,89 @@ pub fn project_root_of(path: &Path) -> std::path::PathBuf {
     path.parent().map(Path::to_path_buf).unwrap_or_default()
 }
 
+/// Art des Emulators, in dem [`spawn`] ein Programm für `target` startet: MEGA65 → Xemu, Atari → Altirra (wenn gewählt und gefunden) sonst
+/// atari800, alle anderen Systeme → der VICE des Systems. Der Start richtet sich nach dem Ziel des Baus (Issue #24: falsches Ziel = falscher Emulator).
+pub fn start_kind(settings: &crate::settings::Settings, target: &str, altirra: bool) -> String {
+    match target {
+        "atari8" => if altirra { "altirra" } else { "atari800" }.to_string(),
+        "mega65" => "xemu".to_string(),
+        _ => settings.vice_for(target).kind,
+    }
+}
+
+/// Was der letzte Bau über das zu startende Programm weiß (für den Start von der Startdiskette)
+#[derive(Clone, Copy, Debug)]
+pub struct Herkunft<'a> {
+    /// Quelldatei, relativ zum Projekt
+    pub rel: &'a str,
+    /// Der Bau hat die Disketten des Projekts neu geschrieben (sonst liegt höchstens ein altes Abbild da)
+    pub disk_neu: bool,
+}
+
+/// Startdiskette des Projekts zum Programm
+pub struct Startdiskette {
+    pub root: std::path::PathBuf,
+    pub pf: crate::projfile::ProjectFile,
+    /// Abbilddatei, relativ zum Projekt
+    pub rel: String,
+    /// Abbilddatei, absolut
+    pub image: std::path::PathBuf,
+    pub format: String,
+}
+
+/// Startdiskette zum Programm `programm`. `Ok(None)`: das Projekt hat keine (oder ist ein Turbo-BASIC-Projekt, das seinen eigenen
+/// Weg geht, oder das Programm ist ein Modul). `Err`: es hat eine, sie lässt sich aber nicht verwenden (Hinweis für die Ausgabe).
+pub fn startdiskette(programm: &Path, h: Herkunft) -> Result<Option<Startdiskette>, String> {
+    if !programm.extension().is_some_and(|e| ["prg", "xex", "bas"].iter().any(|x| e.eq_ignore_ascii_case(x))) { return Ok(None); }
+    let root = project_root_of(programm);
+    let Some(pf) = crate::projfile::find(&root).and_then(|f| crate::projfile::ProjectFile::load(&f).ok()) else { return Ok(None) };
+    if crate::turbo::is_turbo_project(&pf) { return Ok(None); }
+    let Some(d) = pf.all_disks().next() else { return Ok(None) };
+    let (rel, format) = (crate::projfile::disk_file(&root, d), d.format.clone());
+    let image = match crate::safepath::resolve(&root, &rel) { Ok(p) if h.disk_neu && p.is_file() => ohne_praefix(&p), _ => return Err(vc_i18n::t!("launch-startdiskette-nicht-geschrieben", f = &rel).to_string()) };
+    Ok(Some(Startdiskette { root, pf, rel, image, format }))
+}
+
+/// VICE: Argumente anstelle von `-autostart <programm>`, mit denen es das Programm von der Startdiskette lädt und startet. Steht es
+/// nicht an erster Stelle, wird es beim Namen genannt (`-autostart abbild:name`). Steht es gar nicht auf der Diskette, lädt VICE es
+/// direkt in den Speicher, die Diskette liegt zum Nachladen in Laufwerk 8, und ein Hinweis sagt das. `Err`: die Diskette passt nicht.
+pub fn vice_von_diskette(d: &Startdiskette, target: &str, programm: &Path, h: Herkunft) -> Result<(Vec<String>, Option<String>), String> {
+    if !matches!(target, "c64" | "c128" | "plus4" | "c16" | "vic20") { return Err(vc_i18n::t!("launch-startdiskette-nicht-hier", f = &d.rel, e = target.to_uppercase()).to_string()); }
+    if !matches!(d.format.as_str(), "d64" | "d71" | "d81") { return Err(vc_i18n::t!("launch-startdiskette-format", f = &d.rel).to_string()); }
+    let datei = programm.file_name().unwrap_or_default().to_string_lossy().into_owned();
+    let inhalt = crate::diskimage::Image::open(&d.image)?;
+    let eintrag = d.pf.name_auf_startdiskette(h.rel, &Path::new("build").join(&datei).to_string_lossy()).filter(|(_, prg)| *prg)
+        .and_then(|(name, _)| inhalt.entries.iter().position(|e| e.name == name))
+        .and_then(|nr| if nr == 0 { Some(String::new()) } else { vice_name(&inhalt, nr).map(|n| format!(":{n}")) });
+    let mut a: Vec<String> = match d.format.as_str() { "d71" => vec!["-drive8type".into(), "1571".into()], "d81" => vec!["-drive8type".into(), "1581".into()], _ => vec![] };
+    let img = d.image.to_string_lossy().into_owned();
+    Ok(match eintrag {
+        Some(zusatz) => { a.extend(["-autostart".into(), format!("{img}{zusatz}")]); (a, None) }
+        None => {
+            a.extend(["-8".into(), img, "-autostartprgmode".into(), "1".into(), "-autostart".into(), ohne_praefix(programm).to_string_lossy().into_owned()]);
+            (a, Some(vc_i18n::t!("launch-startdiskette-ohne-programm", f = &d.rel, p = h.rel).to_string()))
+        }
+    })
+}
+
+/// Name für `-autostart abbild:name`: VICE übersetzt ASCII nach PETSCII, daher klein geschrieben; Zeichen, bei denen das nicht
+/// sicher gelingt, werden zum Platzhalter `?`. `None`, wenn damit zuerst eine andere Datei gemeint wäre.
+fn vice_name(inhalt: &crate::diskimage::Image, nr: usize) -> Option<String> {
+    let muster: String = inhalt.entries[nr].name.chars().map(|c| if c.is_ascii_alphanumeric() || matches!(c, ' ' | '-' | '.') { c.to_ascii_lowercase() } else { '?' }).collect();
+    let passt = |n: &str| n.chars().count() == muster.chars().count() && n.chars().zip(muster.chars()).all(|(a, m)| m == '?' || a.to_ascii_lowercase() == m);
+    (inhalt.entries.iter().position(|e| passt(&e.name)) == Some(nr)).then_some(muster)
+}
+
 /// Startet `path` (absoluter Pfad des Artefakts) für `target`; `extra` = Argumente aus [`project_args`]; liefert die Kommandozeile
-pub fn spawn(path: &Path, target: &str, atari_variant: &str, extra: &[String]) -> Result<String, String> {
+pub fn spawn(path: &Path, target: &str, atari_variant: &str, extra: &[String]) -> Result<String, String> { spawn_von(path, target, atari_variant, extra, None) }
+
+/// Wie [`spawn`]; mit `herkunft` (F5) startet VICE ein Disketten-Projekt von der Startdiskette, atari800 bekommt sie in D1:
+pub fn spawn_von(path: &Path, target: &str, atari_variant: &str, extra: &[String], herkunft: Option<Herkunft>) -> Result<String, String> {
     let path = &ohne_praefix(path);
     stop_running();
     let generation = GENERATION.load(Ordering::SeqCst);
+    // Reste eines früheren Starts gehören nicht zu diesem
+    let _ = take_errors(); IM_ANLAUF_BEENDET.store(false, Ordering::SeqCst);
     // Windows: der Artefaktpfad kommt als `<Projekt>\build/x.xex`; Altirra liest ein "/" als Schalter ("Cannot open file …\build"), daher einheitlich mit "\"
     #[cfg(windows)]
     let path_native: std::path::PathBuf = path.components().collect();
@@ -274,7 +402,7 @@ pub fn spawn(path: &Path, target: &str, atari_variant: &str, extra: &[String]) -
         let altirra = if target == "atari8" { altirra_choice() } else { None };
         let vice = settings.vice_for(target);
         // abgewählte Anbindung: kein Start (Altirra ist hier schon ausgeschlossen, siehe `altirra_choice`)
-        if altirra.is_none() { crate::emulators::require(match target { "atari8" => "atari800", "mega65" => "xemu", _ => vice.kind.as_str() })?; }
+        if altirra.is_none() { crate::emulators::require(&start_kind(&settings, target, false))?; }
         let (cmd, args): (String, Vec<String>) = match target {
             "atari8" if altirra.is_some() => {
                 let pal = if atari_variant == "ntsc" { "/ntsc" } else { "/pal" };
@@ -292,39 +420,39 @@ pub fn spawn(path: &Path, target: &str, atari_variant: &str, extra: &[String]) -
             "mega65" => {
                 // Open-ROMs-BASIC versteht `RUN"*"` nicht (Autoload von Diskette scheitert): Xemu starten, das Programm über den Monitor laden
                 // und am SYS-Ziel losrennen lassen; der Monitor-Thread beendet sich danach, Xemu läuft weiter.
-                // unter Windows nur zur Prüfung gelesen (Xemu lädt das Programm selbst)
-                #[cfg_attr(windows, allow(unused_variables))]
                 let prg = std::fs::read(path).map_err(|e| vc_i18n::t!("launch-rel-e", rel = &rel, e = &e))?;
                 let xemu = settings.emulator_for("mega65");
                 let rplan = crate::roms::plan("xemu", &crate::roms::store(Some(&project_root_of(path)), Some(&xemu)), &[]);
                 if let Some(e) = rplan.error.clone() { return Err(e); }
                 let rom = rplan.xemu_rom.clone().map(|p| p.to_string_lossy().into_owned()).ok_or(vc_i18n::t!("launch-mega65-rom-nicht-gefunden"))?;
                 let rom_lines = rplan.lines();
-                // Windows: Das Laden über den Monitor startet mit dem Original-ROM nicht (bei $2000-$7FFF liegt das ROM-BASIC darüber); Xemu lädt das PRG selbst und startet es (`-prg`, C65-Modus)
-                #[cfg(windows)]
-                let xargs = { let mut a = xemu.launch_args(&ctx)?; a.extend(["-prg".to_string(), path.to_string_lossy().into_owned(), "-prgmode".to_string(), "65".to_string()]); a };
-                #[cfg(not(windows))]
-                let xargs = xemu.launch_args(&ctx)?;
-                let xexe = xemu.path.clone();
-                // Einstiegsadresse nur dort, wo das Programm über den Monitor geladen wird (unter Windows lädt Xemu selbst)
-                #[cfg(not(windows))]
                 let load = prg.get(0).copied().unwrap_or(1) as u16 | (prg.get(1).copied().unwrap_or(0x20) as u16) << 8;
-                #[cfg(not(windows))]
                 let entry = crate::debug::sys_target(&prg).unwrap_or(load);
+                let mit_run = vc_emu::xemu_startet_mit_run(&rom, load, entry);
+                let laedt_selbst = xemu_laedt_selbst(cfg!(windows), cfg!(target_os = "macos"), load, mit_run);
+                // `-prg` startet mit den Open-ROMs kein Programm mit SYS-Zeile: dann wie auf macOS laden und anspringen, ohne anzuhalten
+                let im_lauf = cfg!(target_os = "macos") || (load == 0x2001 && !mit_run);
+                let mut xargs = xemu.launch_args(&ctx)?;
+                if laedt_selbst { xargs.extend(["-prg".to_string(), path.to_string_lossy().into_owned(), "-prgmode".to_string(), "65".to_string()]); }
+                let xexe = xemu.path.clone();
+                STARTET.fetch_add(1, Ordering::SeqCst);
                 std::thread::spawn(move || {
-                    let r = vc_emu::Mega65::launch_xemu_rom(xexe.as_deref(), &rom, &xargs).and_then(|mut m| { #[cfg(not(windows))] { use vc_emu::Backend; m.load_prg(&prg, entry)?; m.cont()?; } let child = m.take_child(); std::mem::forget(m); Ok(child) });   // forget: Drop würde den Monitor-Dialog stören
-                    match r {
-                        // Wurde inzwischen ein anderer Emulator gestartet oder beendet, verfällt dieser Xemu
-                        Ok(Some(c)) if GENERATION.load(Ordering::SeqCst) != generation => kill(Run::new(c)),
-                        Ok(Some(c)) => register(c),
-                        Ok(None) => {}
-                        Err(e) => { eprintln!("MEGA65-Start: {e}"); ASYNC_ERRORS.lock().unwrap_or_else(|x| x.into_inner()).push(vc_i18n::t!("launch-mega65-start-fehlgeschlagen-e", e = &e)); }
-                    }
+                    let r = vc_emu::Mega65::launch_xemu_pruefend(xexe.as_deref(), &rom, &xargs).and_then(|mut m| {
+                        if !laedt_selbst {
+                            let geladen = if im_lauf { m.start_im_lauf(&prg, entry) } else { use vc_emu::Backend; m.load_prg(&prg, entry).and_then(|_| m.cont()) };
+                            if let Err(e) = geladen { return Err(if m.ordentlich_beendet() { vc_emu::XemuStart::Geschlossen(e) } else { vc_emu::XemuStart::Fehler(e) }); }
+                        }
+                        let child = m.take_child(); std::mem::forget(m); Ok(child)   // forget: Drop würde den Monitor-Dialog stören
+                    });
+                    anlauf_ende(r, generation);
+                    STARTET.fetch_sub(1, Ordering::SeqCst);
                 });
-                #[cfg(windows)]
-                return Ok(with_lines(vc_i18n::t!("launch-xemu-programm-wird-mit-prg-im").to_string(), &rom_lines));
-                #[cfg(not(windows))]
-                return Ok(with_lines(vc_i18n::t!("launch-xemu-programm-wird-ueber-den-monitor", entry = format!("{:04X}", entry)), &rom_lines));
+                let diskette = match herkunft.map(|h| startdiskette(path, h)) { Some(Ok(Some(d))) => Some(vc_i18n::t!("launch-startdiskette-nicht-hier", f = &d.rel, e = "Xemu").to_string()), Some(Err(h)) => Some(h), _ => None };
+                let rom_lines: Vec<String> = rom_lines.into_iter().chain(diskette).chain(laufwerke_fuer(path, target, "Xemu").hinweise).collect();
+                // ab $2001 startet BASIC das Programm selbst (`RUN`), sonst gilt die Einstiegsadresse
+                return Ok(with_lines(if laedt_selbst { vc_i18n::t!("launch-xemu-programm-wird-mit-prg-im").to_string() }
+                    else if mit_run { vc_i18n::t!("launch-xemu-programm-mit-run").to_string() }
+                    else { vc_i18n::t!("launch-xemu-programm-wird-ueber-den-monitor", entry = format!("{:04X}", entry)).to_string() }, &rom_lines));
             }
             _ => { let prog = vice.kind.as_str(); (resolve(&vice, &crate::emulators::search_dirs(&vice.kind).iter().map(String::as_str).collect::<Vec<_>>()).ok_or(vc_i18n::t!("launch-prog-vice-nicht-gefunden", prog = &prog))?,
                   if let Some(a) = vic20_cart_arg(path).filter(|_| target == "vic20") { a.to_vec() } else if path.extension().map_or(false, |e| e.eq_ignore_ascii_case("crt")) { vec!["-cartcrt".into(), path.to_string_lossy().into_owned()] } else { vec!["-autostart".into(), path.to_string_lossy().into_owned()] }) }
@@ -345,8 +473,83 @@ pub fn spawn(path: &Path, target: &str, atari_variant: &str, extra: &[String]) -
             rom_lines = rp.lines();
             args.extend(rp.args); args.extend(extra.iter().cloned()); args.extend(user);
         }
-        spawn_watched(&cmd, &args)?;
+        let lw = laufwerke_fuer(path, target, if altirra.is_some() { "Altirra" } else if target == "atari8" { "atari800" } else { "vice" });
+        args.splice(0..0, lw.vor);
+        let mut nach = lw.nach;
+        // Startdiskette (F5): VICE lädt von ihr, atari800 bekommt sie in D1: (die gebaute ATR ist nicht bootfähig, gestartet wird weiter das Programm)
+        if let Some(h) = herkunft {
+            match startdiskette(path, h) {
+                Ok(Some(d)) if target != "atari8" => match vice_von_diskette(&d, target, path, h) {
+                    Ok((neu, hinweis)) => {
+                        if let Some(i) = args.iter().position(|a| a == "-autostart") { args.splice(i..i + 2, neu); }
+                        rom_lines.extend(hinweis);
+                    }
+                    Err(hinweis) => rom_lines.push(hinweis),
+                },
+                Ok(Some(d)) if altirra.is_some() => rom_lines.push(vc_i18n::t!("launch-startdiskette-nicht-hier", f = &d.rel, e = "Altirra").to_string()),
+                Ok(Some(d)) if d.format != "atr" => rom_lines.push(vc_i18n::t!("launch-startdiskette-format", f = &d.rel).to_string()),
+                Ok(Some(d)) => {
+                    // mit weiteren Laufwerken steht sie schon vorn in `nach`
+                    if nach.is_empty() { nach.push(d.image.to_string_lossy().into_owned()); }
+                    rom_lines.push(vc_i18n::t!("launch-startdiskette-atari", f = &d.rel).to_string());
+                }
+                Ok(None) => {}
+                Err(hinweis) => rom_lines.push(hinweis),
+            }
+        }
+        args.extend(nach);
+        rom_lines.extend(lw.hinweise);
+        if matches!(target, "atari8" | "mega65") { spawn_watched(&cmd, &args)?; } else { spawn_vice(&cmd, &args)?; }
     Ok(with_lines(vc_i18n::t!("launch-cmd-p2", cmd = &cmd, p2 = args.join(" ")), &rom_lines))
+}
+
+/// Zusätze zum Start, wenn weitere Disketten ein Laufwerk haben
+#[derive(Debug, Default, PartialEq)]
+pub struct Laufwerke {
+    /// Argumente vor denen des Programms (VICE)
+    pub vor: Vec<String>,
+    /// Argumente ganz am Ende (atari800: Abbilder in Laufwerksreihenfolge)
+    pub nach: Vec<String>,
+    pub hinweise: Vec<String>,
+}
+
+/// Disketten, die beim Start eingelegt werden. Ohne eine weitere Diskette mit Laufwerk bleibt der Start unverändert; sonst kommt die
+/// Startdiskette in Laufwerk 8 bzw. D1: und jede weitere in ihr Laufwerk. `emulator`: `vice`, `atari800` oder die Anzeige eines
+/// Emulators/Geräts, das das nicht kann. Was nicht eingelegt wird, steht in `hinweise` (nie stillschweigend weglassen).
+pub fn laufwerke(root: &Path, pf: &crate::projfile::ProjectFile, target: &str, emulator: &str, programm: &Path) -> Laufwerke {
+    let mut out = Laufwerke::default();
+    if !pf.all_disks().skip(1).any(|d| d.drive != 0) { return out; }
+    let vice = emulator == "vice" && matches!(target, "c64" | "c128" | "plus4" | "c16" | "vic20");
+    let atari = emulator == "atari800" && target == "atari8";
+    if !vice && !atari { out.hinweise.push(vc_i18n::t!("launch-laufwerke-nicht-moeglich", e = if emulator == "vice" { target } else { emulator }).to_string()); return out; }
+    let name = |n: u8| if atari { format!("D{}:", n - 7) } else { n.to_string() };
+    // (Laufwerk, Abbild, Format) in Laufwerksreihenfolge
+    let mut liste: Vec<(u8, String, &str)> = pf.all_disks().enumerate().filter(|(i, d)| *i == 0 || crate::projfile::LAUFWERKE.contains(&d.drive))
+        .map(|(i, d)| (if i == 0 { 8 } else { d.drive }, crate::projfile::disk_file_nr(root, d, i), d.format.as_str())).collect();
+    liste.sort_by_key(|l| l.0);
+    let mut frei = 8;
+    for (n, rel, format) in liste {
+        let pfad = match crate::safepath::resolve(root, &rel) { Ok(p) if p.is_file() => ohne_praefix(&p), _ => { out.hinweise.push(vc_i18n::t!("launch-laufwerk-abbild-fehlt", f = &rel, n = name(n)).to_string()); continue; } };
+        if (format == "atr") != atari { out.hinweise.push(vc_i18n::t!("launch-laufwerk-format", f = &rel, n = name(n)).to_string()); continue; }
+        let img = pfad.to_string_lossy().into_owned();
+        if atari {
+            // atari800 vergibt D1:, D2: … in der Reihenfolge der Dateinamen: eine Lücke lässt sich nicht ausdrücken
+            if n != frei { out.hinweise.push(vc_i18n::t!("launch-laufwerk-luecke", f = &rel, n = name(n), frei = name(frei)).to_string()); continue; }
+            out.nach.push(img); frei += 1;
+        } else {
+            let typ = match format { "d71" => "1571", "d81" => "1581", _ => "1541" };
+            out.vor.extend([format!("-drive{n}type"), typ.to_string(), format!("-{n}"), img]);
+        }
+    }
+    // VICE legt beim Autostart eines PRG sonst ein eigenes Abbild in Laufwerk 8 (autostartprgmode 2): Programm direkt in den Speicher laden
+    if out.vor.iter().any(|a| a == "-8") && programm.extension().is_some_and(|e| e.eq_ignore_ascii_case("prg")) { out.vor.extend(["-autostartprgmode".to_string(), "1".to_string()]); }
+    out
+}
+
+/// [`laufwerke`] für das Projekt, zu dem `programm` gehört
+pub fn laufwerke_fuer(programm: &Path, target: &str, emulator: &str) -> Laufwerke {
+    let root = project_root_of(programm);
+    match crate::projfile::find(&root).and_then(|f| crate::projfile::ProjectFile::load(&f).ok()) { Some(pf) => laufwerke(&root, &pf, target, emulator, programm), None => Laufwerke::default() }
 }
 
 /// Meldung des Starts um die ROM-Zeilen (gewählte ROMs mit Herkunft, Warnungen) ergänzen
@@ -360,7 +563,7 @@ pub fn insert_disk(image: &Path, target: &str, atari_variant: &str) -> Result<St
     if target == "mega65" { return Err(vc_i18n::t!("launch-mega65-einlegen-im-emulator-ist-noch").into()); }
     let (cmd, args) = insert_disk_command(image, target, atari_variant)?;
     stop_running();
-    spawn_watched(&cmd, &args)?;
+    if target == "atari8" { spawn_watched(&cmd, &args)?; } else { spawn_vice(&cmd, &args)?; }
     Ok(vc_i18n::t!("launch-cmd-p2", cmd = &cmd, p2 = args.join(" ")))
 }
 
@@ -423,7 +626,7 @@ pub fn run_on_machine(m: &crate::settings::Machine, path: &Path, target: &str) -
             }
             if m.reset_before { u.reset()?; }
             if m.run_after { u.run_prg(&prg)?; } else { u.load_prg(&prg)?; }
-            Ok(vc_i18n::t!("launch-who-programm-gestartet-p2-bytes", who = &who, p2 = prg.len()))
+            Ok(if m.run_after { vc_i18n::t!("launch-who-programm-gestartet-p2-bytes", who = &who, p2 = prg.len()) } else { vc_i18n::t!("launch-who-programm-geladen-p2-bytes", who = &who, p2 = prg.len()) })
         }
         "mega65" => {
             if target != "mega65" { return Err(vc_i18n::t!("launch-die-mega65-hardware-spielt-nur-mega65").into()); }
@@ -432,32 +635,99 @@ pub fn run_on_machine(m: &crate::settings::Machine, path: &Path, target: &str) -
                 let ext = path.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
                 return if ext == "d81" { crate::mega65net::copy_and_mount(m, path) } else { crate::mega65net::start(m, path) };
             }
+            // über USB gibt es nur Programme; ein Abbild würde sonst wie ein Programm in den Speicher geladen
+            if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("d81") || e.eq_ignore_ascii_case("d64")) { return Err(vc_i18n::t!("launch-eine-diskette-laesst-sich-nur-ueber").to_string()); }
             let spec = crate::settings::mega65_spec(m)?;
             let mut mm = vc_emu::Mega65::connect(&spec)?;
             let load = prg.get(0).copied().unwrap_or(1) as u16 | (prg.get(1).copied().unwrap_or(0x20) as u16) << 8;
             let entry = crate::debug::sys_target(&prg).unwrap_or(load);
-            { use vc_emu::Backend; mm.load_prg(&prg, entry)?; if m.run_after { mm.cont()?; } }
-            std::mem::forget(mm);   // wie beim Xemu: Drop würde den Monitor-Dialog stören
-            Ok(vc_i18n::t!("launch-p1-programm-gestartet-start-bei-entry", p1 = if m.name.is_empty() { &m.device } else { &m.name }, entry = format!("{:04X}", entry)))
+            let start = { use vc_emu::Backend; mm.load_prg(&prg, entry)?; if m.run_after { mm.cont() } else { Ok(()) } };
+            mm.detach();   // nichts mehr senden und die Schnittstelle freigeben (unter Windows ist sie exklusiv)
+            start?;
+            let wer = if m.name.is_empty() { &m.device } else { &m.name };
+            Ok(if m.run_after { vc_i18n::t!("launch-p1-programm-gestartet-start-bei-entry", p1 = wer, entry = format!("{:04X}", entry)) } else { vc_i18n::t!("launch-p1-programm-geladen-start-bei-entry", p1 = wer, entry = format!("{:04X}", entry)) })
         }
         k => Err(vc_i18n::t!("launch-unbekannter-maschinentyp-k", k = &k)),
     }
 }
 
+/// Wie [`run_on_machine`], meldet aber bei einer MEGA65-Diskette als eigenen Fall, dass auf der SD-Karte eine abweichende Datei
+/// gleichen Namens liegt (nichts geschrieben); nach Bestätigung des Nutzers erneut mit deren Namen in `ersetzen` aufrufen.
+pub fn run_on_machine_confirmed(m: &crate::settings::Machine, path: &Path, target: &str, ersetzen: Option<&str>) -> Result<String, crate::mega65net::Fehler> {
+    let diskette = m.kind == "mega65" && target == "mega65" && m.link_for(crate::mega65net::Action::Start) == crate::mega65net::Link::Eth
+        && path.extension().is_some_and(|e| e.eq_ignore_ascii_case("d81"));
+    if !diskette { return Ok(run_on_machine(m, path, target)?); }
+    crate::emulators::require_device(&m.kind)?;
+    stop_running();
+    crate::mega65net::copy_and_mount_confirmed(m, &ohne_praefix(path), ersetzen)
+}
+
 /// Startet ein Programm von einer Diskette auf einer echten MEGA65 über Ethernet: Diskette auf die SD-Karte kopieren, einbinden, `prg` starten.
-/// UNGEPRÜFT (nur gegen Attrappen-Befehle getestet). Über USB gibt es das nicht.
-pub fn run_disk_on_machine(m: &crate::settings::Machine, disk: &Path, prg: &Path, target: &str) -> Result<String, String> {
+/// UNGEPRÜFT (nur gegen Attrappen getestet). Über USB gibt es das nicht. `ersetzen` wie bei [`run_on_machine_confirmed`].
+pub fn run_disk_on_machine(m: &crate::settings::Machine, disk: &Path, prg: &Path, target: &str, ersetzen: Option<&str>) -> Result<String, crate::mega65net::Fehler> {
     let (disk, prg) = (&ohne_praefix(disk), &ohne_praefix(prg));
     crate::emulators::require_device(&m.kind)?;
-    if m.kind != "mega65" || target != "mega65" { return Err(vc_i18n::t!("launch-diskette-auf-hardware-starten-gibt-es").into()); }
-    if m.link_for(crate::mega65net::Action::Start) != crate::mega65net::Link::Eth { return Err(vc_i18n::t!("launch-eine-diskette-laesst-sich-nur-ueber").into()); }
+    if m.kind != "mega65" || target != "mega65" { return Err(vc_i18n::t!("launch-diskette-auf-hardware-starten-gibt-es").to_string().into()); }
+    if !machine_runs_disks(m) { return Err(vc_i18n::t!("launch-eine-diskette-laesst-sich-nur-ueber").to_string().into()); }
     stop_running();
-    crate::mega65net::start_disk(m, disk, prg)
+    crate::mega65net::start_disk(m, disk, prg, ersetzen)
+}
+
+/// F5 auf einer echten Maschine: liefert Meldung und Warnungen. Auf einem MEGA65 mit Ethernet geht die Startdiskette des Projekts mit
+/// (kopieren, einhängen, Programm starten); sonst wird nur das Programm übertragen und gewarnt.
+pub fn start_auf_maschine(m: &crate::settings::Machine, path: &Path, target: &str, herkunft: Herkunft, ersetzen: Option<&str>) -> Result<(String, Vec<String>), crate::mega65net::Fehler> {
+    let hinweis = match startdiskette(&ohne_praefix(path), herkunft) {
+        Ok(None) => None,
+        Err(h) => Some(h),
+        Ok(Some(d)) if m.kind != "mega65" || target != "mega65" => Some(vc_i18n::t!("launch-startdiskette-nicht-hier", f = &d.rel, e = m.display_name()).to_string()),
+        Ok(Some(d)) if !machine_runs_disks(m) => Some(vc_i18n::t!("launch-startdiskette-nur-programm", f = &d.rel).to_string()),
+        Ok(Some(d)) => match crate::mega65net::diskette_moeglich(m, &d.image) {
+            Err(grund) => Some(vc_i18n::t!("launch-startdiskette-geht-nicht-mit", f = &d.rel, grund = &grund).to_string()),
+            Ok(()) => return Ok((run_disk_on_machine(m, &d.image, path, target, ersetzen)?, vec![])),
+        },
+    };
+    Ok((run_on_machine_confirmed(m, path, target, ersetzen)?, hinweis.into_iter().collect()))
 }
 
 /// Kann die Maschine das Programm von einer Diskette starten (MEGA65 mit Ethernet als Startverbindung)?
 pub fn machine_runs_disks(m: &crate::settings::Machine) -> bool {
     m.kind == "mega65" && m.link_for(crate::mega65net::Action::Start) == crate::mega65net::Link::Eth && m.link_for(crate::mega65net::Action::Copy) == crate::mega65net::Link::Eth
+}
+
+/// Lädt und startet Xemu das Programm selbst (`-prg`, C65-Modus), statt dass wir es über den Monitor hineinschreiben?
+///
+/// Windows: ja, denn das Laden über den Monitor startet dort mit dem Original-ROM nicht (bei `$2000`-`$7FFF` liegt das ROM-BASIC darüber).
+/// Ausnahme ist ein Programm ab `$2001`, das nicht mit `RUN` starten kann (Open-ROMs mit SYS-Zeile). macOS: nur wo `RUN` starten muss,
+/// denn Xemu stürzt dort beim Fortsetzen nach dem Anhalten ab.
+fn xemu_laedt_selbst(windows: bool, macos: bool, load: u16, mit_run: bool) -> bool {
+    if windows { mit_run || load != 0x2001 } else { macos && mit_run }
+}
+
+#[cfg(test)]
+mod xemu_start_tests {
+    use super::xemu_laedt_selbst as selbst;
+    #[test]
+    fn wer_laedt() {
+        // (load, mit_run): mit Original-ROM, mit Open-ROMs und SYS-Zeile, andere Ladeadresse
+        for (load, mit_run, win, mac) in [(0x2001, true, true, true), (0x2001, false, false, false), (0x4000, false, true, false)] {
+            assert_eq!((selbst(true, false, load, mit_run), selbst(false, true, load, mit_run), selbst(false, false, load, mit_run)), (win, mac, false), "${load:04X} {mit_run}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod start_kind_tests {
+    use super::*;
+
+    /// Regressionstest zu Issue #24: jedes Zielsystem startet im zugehoerigen Emulator, nie stillschweigend in VICE x64sc
+    #[test]
+    fn jedes_ziel_startet_im_passenden_emulator() {
+        let s = crate::settings::Settings::default();
+        for (ziel, soll) in [("c64", "x64sc"), ("c128", "x128"), ("plus4", "xplus4"), ("c16", "xplus4"), ("vic20", "xvic"), ("pet", "xpet"), ("mega65", "xemu"), ("atari8", "atari800")] {
+            assert_eq!(start_kind(&s, ziel, false), soll, "Ziel {ziel}");
+        }
+        assert_eq!(start_kind(&s, "atari8", true), "altirra");
+    }
 }
 
 #[cfg(test)]
@@ -473,20 +743,20 @@ mod early_exit_tests {
     fn immediate_exit_reports_last_output_and_hint_others_stay_silent() {
         let _l = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         take_errors();
-        spawn_watched_in("sh", &sh("echo \"Couldn't load kernal ROM\" >&2; echo zweite zeile; exit 1"), Duration::from_secs(3)).unwrap();
+        spawn_watched_in("sh", &sh("echo \"Couldn't load kernal ROM\" >&2; echo zweite zeile; exit 1"), Duration::from_secs(3), Default::default()).unwrap();
         let v = wait_early_exit(Duration::from_secs(6));
         assert_eq!(v.len(), 1, "{v:?}");
         assert!(v[0].contains("sofort beendet") && v[0].contains("Rückgabewert 1") && v[0].contains("Einstellungen ▸ ROMs"), "{}", v[0]);
         assert!(v[0].contains("Couldn't load kernal ROM") && v[0].contains("zweite zeile"), "{}", v[0]);
         // Rückgabewert 0: kein Fehler
-        spawn_watched_in("sh", &sh("echo fertig; exit 0"), Duration::from_secs(2)).unwrap();
+        spawn_watched_in("sh", &sh("echo fertig; exit 0"), Duration::from_secs(2), Default::default()).unwrap();
         assert!(wait_early_exit(Duration::from_millis(2500)).is_empty());
         // läuft weiter: nichts gemeldet; stop_running beendet ihn still
-        spawn_watched_in("sh", &sh("sleep 30"), Duration::from_secs(1)).unwrap();
+        spawn_watched_in("sh", &sh("sleep 30"), Duration::from_secs(1), Default::default()).unwrap();
         assert!(wait_early_exit(Duration::from_millis(1500)).is_empty());
         assert!(stop_running());
         // später Abbruch (nach dem Fenster): still
-        spawn_watched_in("sh", &sh("sleep 1.5; exit 3"), Duration::from_millis(500)).unwrap();
+        spawn_watched_in("sh", &sh("sleep 1.5; exit 3"), Duration::from_millis(500), Default::default()).unwrap();
         assert!(wait_early_exit(Duration::from_millis(2500)).is_empty());
     }
 }
@@ -556,6 +826,26 @@ mod ende_tests {
         assert!(stop_running());
         std::thread::sleep(std::time::Duration::from_millis(200));
         assert!(!lebt(innen));
+    }
+
+    #[test] fn ablage_faellt_mit_dem_ende_weg_ohne_dass_jemand_fragt() {
+        let _l = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        stop_running();
+        let d = std::env::temp_dir().join(format!("vc_ablage_ende_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(d.join("ablage")).unwrap();
+        let img = d.join("ä.d64"); std::fs::write(&img, b"alt").unwrap();
+        let ohne = |_: &Path| None;
+        let u = vc_emu::asciipfad::Umgebung { kurz: &ohne, orte: vec![d.join("ablage")], verknuepfen: false };
+        let (args, ablage) = vc_emu::asciipfad::umschreiben(&[img.to_str().unwrap().to_string()], &u);
+        // der Platzhalter „speichert“ in die Kopie und endet
+        spawn_watched_in("sh", &["-c".into(), "printf neu > \"$0\"".into(), args[0].clone()], std::time::Duration::ZERO, ablage).unwrap();
+        let t0 = std::time::Instant::now();
+        while std::fs::read(&img).unwrap() != b"neu" && t0.elapsed().as_secs() < 5 { std::thread::sleep(std::time::Duration::from_millis(50)); }
+        assert_eq!(std::fs::read(&img).unwrap(), b"neu");
+        assert_eq!(poll_exit(), Some(Some(0)), "das Ende bleibt abfragbar");
+        assert_eq!(std::fs::read_dir(d.join("ablage")).unwrap().count(), 0);
+        let _ = std::fs::remove_dir_all(d);
     }
 
     #[test] fn ende_wird_erst_gemeldet_wenn_auch_die_nachkommen_weg_sind() {

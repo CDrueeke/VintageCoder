@@ -6,17 +6,20 @@ stufe: Einsteiger
 zeit: 20 Minuten
 siehe_auch: [oberflaeche, editor, bauen-starten]
 referenz: [overview, editor, wizard, layout]
+teil: Teil I: Einstieg
 ---
 
 # Projekte und Dateien
 
-**Ziel:** Du verstehst, was ein VintageCoder-Projekt ist und wie der Dateibaum aufgebaut ist. Du legst ein neues Projekt an, öffnest Beispiele, legst Dateien und Ordner an, benennst sie um, ziehst fremde Dateien ins Projekt, stellst im Hauptbereich **Projekt** Startprogramm und Quellen ein und kopierst ein ganzes Projekt.
+**Ziel:** Du verstehst, was ein VintageCoder-Projekt ist und wie der Dateibaum aufgebaut ist. Du legst ein neues Projekt an, öffnest Beispiele, legst Dateien und Ordner an, benennst sie um, ziehst fremde Dateien ins Projekt, stellst im Hauptbereich **Projekt** Startprogramm und weitere Programme ein, benennst ein Projekt um und kopierst ein ganzes Projekt.
 
 ## Das brauchst du
 
 - Ein geöffnetes Projekt, zum Beispiel das aus [Dein erstes Projekt](kapitel:erstes-projekt). Für Übungen mit mehreren Dateien eignet sich auch ein Beispiel: Auf der Startseite öffnet **Beispiel öffnen** eine Liste aller Beispiele aus dem Ordner `examples/` der Installation.
 
-## Was ist ein Projekt?
+## Überblick
+
+### Was ist ein Projekt?
 
 Ein **Projekt** ist ein Ordner auf deiner Festplatte. Der wichtigste Inhalt ist die **Projektdatei** mit der Endung `.vcprj`. In ihr steht, für welches Zielsystem du programmierst, welche Quelltexte zum Projekt gehören, welcher davon das **Startprogramm** ist und ob eine Diskette erzeugt werden soll. Daneben liegen deine Quelltexte, Grafiken und Songs. Beim Bauen entsteht ein Unterordner `build/` mit den fertigen Programmen.
 
@@ -27,21 +30,21 @@ Typisch sieht ein frisches Projekt aus dem Assistenten so aus (hier für den C64
 ```
 hallo/
   hallo.vcprj          die Projektdatei
-  src/c64/main.asm     dein Quelltext
+  main.asm             dein Quelltext
   build/               entsteht beim Bauen (Programm, Listing, …)
 ```
 
-> **Info:** Hat ein Zielsystem mehrere Dateistrukturen zur Auswahl, bietet der Dialog **Neues Projekt** sie an. Auf der Kommandozeile geht das mit `vcc new … --structure <id>` (`vcc new --list` nennt die Strukturen).
+> **Info:** Der Dialog **Neues Projekt** legt Projekte immer flach an. Zusätzliche Ordner gibt es auf der Kommandozeile mit `vcc new … --structure <id>` (`vcc new --list` nennt die Strukturen).
 
 ## Die Startseite
 
-Ist kein Projekt offen, zeigt der Hauptbereich **Code** die **Startseite**. Du erreichst sie auch jederzeit über **Datei ▸ Startseite** (das schließt das aktuelle Projekt; bei Ungespeichertem fragt VintageCoder vorher).
+Ist kein Projekt offen, zeigt VintageCoder den Hauptbereich **Startseite**. Du erreichst sie auch jederzeit über **Datei ▸ Startseite** (das schließt das aktuelle Projekt; bei Ungespeichertem fragt VintageCoder vorher).
 
-![Die Startseite ohne offenes Projekt: der Titel VintageCoder, die Karten Neues Projekt, Projekt öffnen und Beispiel öffnen, der Link Projektdatei (.vcprj) wählen, der Abschnitt Zuletzt geöffnete Projekte (noch leer) und die Beispielprojekte mit Filtern je System und Karten mit Öffnen und Kopieren.](bild:willkommen-seite "Die Startseite erscheint, solange kein Projekt offen ist.")
+![Die Startseite ohne offenes Projekt: der Titel VintageCoder, die Karten Neues Projekt, Projekt öffnen, Beispiel öffnen und Paket öffnen, der Link Projektdatei (.vcprj) wählen, der Abschnitt Zuletzt geöffnete Projekte (noch leer) und die Beispielprojekte mit Filtern je System und Karten mit Öffnen und Kopieren.](bild:willkommen-seite "Die Startseite erscheint, solange kein Projekt offen ist.")
 
-Links stehen:
+Auf der Seite stehen:
 
-- die Knöpfe **Neues Projekt**, **Projekt öffnen**, **Projektdatei (.vcprj) wählen …** und **Beispiel öffnen**,
+- die Knöpfe **Neues Projekt**, **Projekt öffnen**, **Projektdatei (.vcprj) wählen …**, **Beispiel öffnen** und **Paket öffnen**,
 - die Liste **Zuletzt geöffnete Projekte**. Jede Zeile zeigt das System, den Namen, den gekürzten Pfad und wann du das Projekt zuletzt geöffnet hast. Der Stern heftet ein Projekt an (angeheftete stehen oben), das Menü **…** bietet **Öffnen**, **Kopieren …**, **Im Ordner zeigen** und **Aus der Liste entfernen**. Fehlt der Ordner eines Projekts, steht „Ordner fehlt“ dabei,
 - die **Beispielprojekte**: eine Auswahl empfohlener Beispiele, jeweils mit **Öffnen** und **Kopieren …**. **Alle Beispiele …** öffnet einen Dialog mit Suchfeld, in dem die Beispiele nach Zielsystem geordnet stehen.
 
@@ -51,23 +54,24 @@ Rechts stehen die erkannten Emulatoren („bereit“ oder „nicht gefunden“) 
 
 ## Schritt für Schritt: Ein neues Projekt anlegen
 
-1. Wähle **Datei ▸ Neues Projekt …** (**Cmd/Strg+Alt+N**) oder klicke auf der Startseite auf **Neues Projekt**. Es öffnet sich der Dialog **Neues Projekt erstellen** mit drei Spalten.
-2. Wähle links das **Zielsystem**. Darunter steht, ob das Hardware-Profil gültig ist.
-3. Wähle in der Mitte die **Sprache** (**Assembler** oder **BASIC**) und eine **Vorlage**. Unter jeder Vorlage stehen die Dateien, die entstehen.
-4. Gib rechts bei **Projektname** einen Namen ein (nur Buchstaben, Ziffern, `_` und `-`) und wähle mit **Wählen …** den **Speicherort**. Je nach System kommen **BASIC-Dialekt**, **Videonorm**, **Speicherausbau**, **Standard-Emulator**, **Startziel (F5)** und **Diskette** dazu. Weiter unten legst du fest, welchen **Zeichensatz des Projekts** du möchtest (**Automatisch**, **Nur Standard (eigen)** oder **Keinen**), ob eine **README.md** und ein **Git-Repository** angelegt werden und ob **weitere Zielsysteme** dazukommen. Die **Dateistruktur** zeigt, was entsteht.
-5. Klicke unten auf **Projekt erstellen und öffnen**. *Erwartet:* VintageCoder legt das Projekt an und öffnet es im Hauptbereich **Code**.
+1. Wähle **Datei ▸ Neues Projekt …** (**Cmd/Strg+Alt+N**) oder klicke auf der Startseite auf **Neues Projekt**. Es öffnet sich der Dialog **Neues Projekt erstellen**. Du brauchst nur vier Angaben.
+2. **Zielsystem:** Wähle den Rechner, für den du programmierst.
+3. **Sprache und Vorlage:** Wähle **Assembler** oder **BASIC** und eine Vorlage. Hat das System bei BASIC mehrere Dialekte, wählst du hier auch den **BASIC-Dialekt**.
+4. **Name** (Buchstaben, auch Umlaute und ß, Ziffern, `_` und `-`) und **Ort** (mit **Wählen …**). Darunter steht, welche Dateien entstehen.
+5. Wenn du willst, klappe **Weitere Einstellungen** auf: **Videonorm**, **Diskette**, beim VC-20 der **Speicherausbau**, **Emulator**, **README.md** und **Git-Repository**. Ohne diese Angaben gelten die Vorgaben, die in der Zeile genannt sind. Den Zeichensatz des Projekts legt VintageCoder selbst an (dein ROM als Verweis, sonst der eigene Satz, siehe [Zeichensätze](kapitel:zeichensatz)).
+6. Klicke unten auf **Projekt erstellen und öffnen**. *Erwartet:* VintageCoder legt das Projekt flach an (alle Dateien der Vorlage im Projektordner) und öffnet es im Hauptbereich **Code**.
 
-![Der Dialog „Neues Projekt erstellen“ über der Startseite. Links die Liste „ZIELSYSTEM“ mit Commodore 64 (gewählt) bis MEGA65 und dem Hardware-Profil „gültig“, in der Mitte die „VORLAGE“ mit „Assembler-Programm“ (gewählt), „Steckmodul“ und „Leeres Projekt“, rechts die „PROJEKT-DETAILS“ mit Projektname, Speicherort, Videonorm, Standard-Emulator, Startziel, Diskette und Zeichensatz. Unten die Knöpfe „Abbrechen“ und „Projekt erstellen und öffnen“.](bild:neues-projekt-dialog "Der Dialog „Neues Projekt erstellen“ mit Zielsystem, Vorlage und Projekt-Details.")
+![Der Dialog „Neues Projekt erstellen“ mit den vier Abschnitten Zielsystem, Sprache und Vorlage, Name und Ort, der eingeklappten Zeile Weitere Einstellungen und dem Dateibaum. Unten das Ziel und die Knöpfe „Abbrechen“ und „Projekt erstellen und öffnen“.](bild:neues-projekt-dialog "Der Dialog „Neues Projekt erstellen“.")
 
 ## Der Dateibaum
 
-Der **Dateibaum** steht in der Seitenleiste des Hauptbereichs **Code** (Überschrift „Projekt“). Er zeigt die Ordner und Dateien des Projekts so, wie sie auf der Platte liegen. Bei manchen Dateien steht hinter dem Namen eine Marke, die ihre Art nennt. Die Seitenleiste blendest du mit **Cmd/Strg+B** ein und aus.
+Der **Dateibaum** steht in der Seitenleiste (Überschrift „Projekt“) der Hauptbereiche **Code**, **Grafik**, **Musik** und **Daten**. Er zeigt die Ordner und Dateien des Projekts so, wie sie auf der Platte liegen. Bei manchen Dateien steht hinter dem Namen eine Marke, die ihre Art nennt. Die Seitenleiste blendest du mit **Cmd/Strg+B** ein und aus. Eine Datei aus dem Baum kannst du auch auf den Editorbereich ziehen: Sie öffnet sich im passenden Editor. Auf eine offene Diskette gezogen, wird sie dort abgelegt, in der Hex-Ansicht als Bytes gezeigt.
 
-<!-- Bild offen: projektbaum -->
+![Die Seitenleiste im Bereich Code mit dem Projektbaum: die Ordner graphics, lib (aufgeklappt) und music, darunter die Dateien, jumprun.asm ist hervorgehoben; oben die Knöpfe der Seitenleiste.](bild:projektbaum "Der Projektbaum in der Seitenleiste.")
 
 Ein Klick auf eine Datei öffnet sie als Reiter im Editor, ein Klick auf einen Ordner klappt ihn auf oder zu. Mit den Pfeiltasten, **→**, **←**, **Enter**, **F2** (umbenennen) und **Entf** (löschen) bedienst du den Baum auch ohne Maus. Ziehst du eine Datei oder einen Ordner auf einen anderen Ordner im Baum, wird sie dorthin verschoben; ziehst du sie auf die freie Fläche, kommt sie in den Projektordner.
 
-Oben in der Seitenleiste stehen vier Knöpfe: **Dateien filtern** (blendet ein Suchfeld ein, das den Baum nach Namen filtert), **Neue Datei**, **Neuer Ordner** und **Projekt schließen**.
+Oben in der Seitenleiste stehen fünf Knöpfe: **Dateien filtern** (blendet ein Suchfeld ein, das den Baum nach Namen filtert), **Neue Datei**, **Neuer Ordner**, **Projekt schließen** und **Bereich maximieren**.
 
 Welche Datei zum Projekt gehört und welche das Startprogramm ist, steht nicht im Baum, sondern im Hauptbereich **Projekt** (siehe unten).
 
@@ -124,8 +128,8 @@ Wie man eine abgelegte Binärdatei im Assembler benutzt, zeigt das Beispiel in d
 Eine Kopie brauchst du, wenn du eine Variante ausprobieren willst, ohne das Original anzufassen, oder wenn du ein Projekt oder Beispiel als Ausgangspunkt für ein neues nehmen möchtest.
 
 1. Öffne das Projekt, das du kopieren willst, oder wähle auf der Startseite bei einem Projekt oder Beispiel **Kopieren …**. VintageCoder speichert beim Kopieren eines offenen Projekts alle offenen Dateien, damit die Kopie den aktuellen Stand hat.
-2. Wähle **Datei ▸ Projekt kopieren …** (oder im Hauptbereich **Projekt** den Unterbereich **Weitergeben** ▸ **Projekt kopieren …**).
-3. Gib den **Namen der Kopie** ein. Vorgeschlagen wird „<Name> Kopie“. Der Name wird zugleich Ordnername und Name der Projektdatei, deshalb sind Zeichen wie `/ \ : * ? " < > |` nicht erlaubt.
+2. Wähle **Datei ▸ Projekt kopieren …** (oder im Hauptbereich **Projekt** den Unterbereich **Export** ▸ **Projekt kopieren …**).
+3. Gib den **Namen der Kopie** ein. Vorgeschlagen wird „`<Name>` Kopie“. Der Name wird zugleich Ordnername und Name der Projektdatei, deshalb sind Zeichen wie `/ \ : * ? " < > |` nicht erlaubt.
 4. Wähle mit **Wählen …** den **Speicherort**. Vorgeschlagen wird der Ordner, in dem auch das Original liegt.
 5. Entscheide, was mitkopiert wird. Standardmäßig bleiben der Bauordner `build/` (die Bauergebnisse lassen sich neu erzeugen) und der Ordner `.git/` (die Versionsgeschichte; die Kopie beginnt als neues Projekt) zurück. Mit **Bauordner (build/) mitkopieren** und **Versionsgeschichte (.git/) mitkopieren** nimmst du sie mit. Im Dialog steht, wie viele Dateien und wie viel Platz es sind.
 6. Klicke auf **Kopieren**. Mit dem Häkchen **Danach die Kopie öffnen** wechselt VintageCoder gleich in die Kopie.
@@ -134,64 +138,74 @@ Die Kopie ist ein eigenständiges Projekt mit eigenem Namen; alle übrigen Einst
 
 ## Textdateien: Zeichenkodierung und Zeilenenden
 
-Alle Textdateien im Projekt (Quelltexte, Notizen, Projektdateien) werden als **UTF-8 ohne BOM** mit **LF** als Zeilenende gespeichert, auf jedem System gleich. Öffnest du eine Datei, die anders aufgebaut ist, liest VintageCoder sie trotzdem und zeigt einen Hinweis:
+Textdateien im Projekt (Quelltexte, Notizen) speichert VintageCoder als **UTF-8 ohne BOM**; neue Dateien bekommen **LF** als Zeilenende. Öffnest du eine Datei, die anders aufgebaut ist, erkennt VintageCoder das selbst und zeigt einen kurzen Hinweis:
 
-- **BOM entfernt**: Eine UTF-8-Markierung am Dateianfang wird nicht mehr geschrieben.
-- **Zeilenenden CRLF → LF**: Windows-Zeilenenden werden umgewandelt.
-- **Als Windows-1252 gelesen**: Dateien, die kein gültiges UTF-8 sind (zum Beispiel ältere Texte mit Umlauten), werden als Windows-1252 gelesen und beim Speichern als UTF-8 abgelegt.
+- **UTF-8-Markierung (BOM)**: Die Markierung am Dateianfang wird beim Speichern nicht mehr geschrieben.
+- **Als Windows-1252 gelesen**: Dateien, die kein gültiges UTF-8 sind (zum Beispiel ältere Texte mit Umlauten, auch ISO-8859-1), werden so gelesen und beim Speichern als UTF-8 abgelegt.
 
-Die Datei auf der Platte ändert sich erst, wenn du speicherst. Dateien mit Nullbytes gelten als Binärdateien und werden nicht im Editor angezeigt. Assembler und BASIC-Übersetzer bauen Quelltexte mit BOM oder CRLF ebenfalls fehlerfrei.
+Die Datei auf der Platte ändert sich erst, wenn du speicherst. Windows-Zeilenenden (CRLF) bleiben erhalten; umschalten kannst du sie selbst (siehe [Der Code-Editor](kapitel:editor)). Binärdateien und UTF-16 öffnet der Editor nicht als Text. Assembler und BASIC-Übersetzer bauen Quelltexte mit BOM oder CRLF ebenfalls fehlerfrei.
 
 ## Der Hauptbereich Projekt
 
-Alles, was für **dieses** Projekt gilt, findest du im Hauptbereich **Projekt**. Du erreichst ihn mit dem Knopf **Projekt** in der Kopfzeile, mit **Cmd/Strg+Alt+0** oder über **Ansicht ▸ Bereiche ▸ Bereich Projekt**. In der zweiten Reihe darunter stehen sieben Unterbereiche. Ohne offenes Projekt bittet die Seite dich, zuerst eines zu öffnen.
+Alles, was für **dieses** Projekt gilt, findest du im Hauptbereich **Projekt**. Du erreichst ihn mit dem Knopf **Projekt** in der Kopfzeile, mit **Cmd/Strg+Alt+0** oder über **Ansicht ▸ Bereiche ▸ Bereich Projekt**. In der zweiten Reihe darunter stehen vier Unterbereiche: **Übersicht**, **Einstellungen**, **Ausgabe** und **Export**. Ohne offenes Projekt bittet die Seite dich, zuerst eines zu öffnen.
 
-![Der Bereich Projekt mit der Unterseite Übersicht. Vier Karten mit grünem oder grauem Punkt: Allgemein, Ziele (C64, PAL), Quellen (Programme: 1, Quellgruppen: 1) und Diskette (nicht eingeschaltet), jeweils mit dem Knopf Ändern.](bild:projekt-uebersicht "Die Übersicht des Projekts zeigt Allgemein, Ziele, Quellen und Diskette als Karten.")
+![Die Übersicht des Projekts: eine Karte mit Projektname, System, den Knöpfen „Bauen“ und „Starten“, Ort, Start-Programm und Emulator, darunter die Karte „Letzter Bau erfolgreich“ mit der Tabelle der erzeugten Dateien.](bild:projekt-uebersicht "Die Übersicht des Projekts mit dem letzten Bau.")
 
 Änderungen werden **sofort geprüft und gespeichert**; einen Speichern-Knopf gibt es dafür nicht. Wird ein Wert abgelehnt, meldet die Seite es.
 
 ### Übersicht
 
-Für jeden Unterbereich steht eine Karte da (**Allgemein**, **Ziele**, **Quellen**, **Diskette**) mit einem Zustand in Worten und Farbe (in Ordnung, Hinweis, Angabe fehlt, nicht eingeschaltet) und einer Kurzangabe: Name und Startprogramm, die Zielsysteme, die Zahl der Programme und Quellgruppen, ob eine Diskette eingerichtet ist. **Ändern ›** springt zum passenden Unterbereich. Probleme der Projektdatei stehen darunter.
+Die Übersicht zeigt das Projekt auf einen Blick und hat bis zu drei Karten:
 
-### Allgemein
+| Karte | Inhalt |
+|---|---|
+| Projektkarte | Name, System und Variante, die Knöpfe **Bauen** und **Starten**, Beschreibung, Ort, Start-Programm (mit ★) und Emulator |
+| **Letzter Bau** | das Ergebnis des letzten Baus und eine Tabelle der erzeugten Dateien mit Größe und Zeit |
+| **Hinweise** | erscheint nur, wenn etwas nicht stimmt, zum Beispiel eine fehlende Datei oder ein Problem der Projektdatei; die Knöpfe an jeder Zeile führen zur **Ausgabe** oder zu den **Einstellungen** |
 
-- **Name** und **Beschreibung** des Projekts. Der Name darf nicht leer sein.
-- **Start-Programm:** das Programm, das **F5** startet und beim Bauen zuerst gebaut wird. „Automatisch“ heißt: das erste Programm der Quellen.
-- **Beim Öffnen die zuletzt geöffneten Dateien wiederherstellen:** Schalter; **Übernehmen** speichert ihn.
+### Einstellungen
 
-### Ziele
+Die Karte **Projekt** hat **Name**, **Beschreibung** und **Start-Programm** (das Programm, das **F5** startet; „Automatisch“ heißt: das erste Programm). Die Karte **System und Start** zeigt das **Zielsystem**; es wird beim Anlegen festgelegt und ist hier nur Anzeige. Dort stehen außerdem **Videonorm**, **Emulator**, **Startziel (F5)** und bei BASIC-Projekten der **Dialekt**. Bei BASIC-Projekten kommt die Karte **BASIC** mit **Start** und **Schrittweite** der Zeilennummern, **Kompakt bauen** und **Syntaxprüfung beim Bauen** dazu.
 
-Die Zielsysteme des Projekts, je mit ihrer **Variante** (zum Beispiel PAL oder NTSC), die Takt und Zeilenzahl für Emulator, Vorschau und Zeitmessung bestimmt. Hat das System keine Varianten, steht das dabei. Zielsysteme hinzufügen oder entfernen geht an dieser Stelle noch nicht.
+Unter **Weitere Programme** stehen die übrigen Programme des Projekts in der **Baureihenfolge**. Mitgebaut werden sie, wenn das Projekt eine Diskette hat (oder mit `vcc build`). Mit **+ Programm hinzufügen …** wählst du eine Datei aus dem Projekt, mit den Pfeilen änderst du die Reihenfolge, und du kannst eine Datei wieder herausnehmen (die Datei selbst bleibt erhalten).
 
-### Quellen
+**Jede Datei der Liste ist ein eigenes Programm.** Sie werden nicht zu einem Programm zusammengefügt. Teile eines Programms bindest du mit `#include "datei"` ein (Pfad relativ zur einbindenden Datei); solche Teile gehören nicht in die Liste.
 
-Die Programme des Projekts **in der Baureihenfolge**, geordnet in **Quellgruppen** (je mit Art, Zielsystem und bei BASIC dem Dialekt). Ein Klick auf einen Dateinamen öffnet die Datei im Code-Editor. Das Startprogramm trägt einen Stern (★); **Als Start-Programm** macht eine andere Datei dazu. Mit den Pfeilen nach oben und unten änderst du die Reihenfolge innerhalb einer Gruppe. Fehlt eine Datei auf der Platte, steht sie rot mit dem Wort „fehlt“. Enthält das Projekt BASIC-Quellen, gibt es hier außerdem die Karte **BASIC** mit **Start** und **Schrittweite** der Zeilennummern, **Kompakt bauen** und **Syntaxprüfung beim Bauen**.
+Die Karte **ROMs im Projekt** zeigt ROM-Dateien unter `roms/<system>/` mit Rolle, Revision und Prüfsumme. **ROM-Dateien ins Projekt kopieren …** übernimmt nur Dateien, die als ROM des Zielsystems erkannt werden, und trägt `roms/` in die `.gitignore` ein; **Entfernen** löscht nach Rückfrage die Kopie im Projekt. Diese ROMs haben beim Start Vorrang vor dem ROM-Verzeichnis (siehe [ROM-Dateien](hilfe:roms)).
 
-### Bauen und Starten
+Die Karte **Editoren** hat für jeden Editor eine Checkbox: Sprite-Editor, Zeichensatz, Kachel- und Karten-Editor, Bildschirm, Palette, Tracker, Disk, Hex und Speicher. Wer nur programmiert, wählt alle ab und sieht dann nur den Code-Editor mit den Bereichen Projekt, Debug, Einstellungen und Hilfe, die immer sichtbar bleiben. Ein abgewählter Editor fehlt in der Navigation, in der Befehlspalette, bei den Tastenkürzeln und in den Themen der Hilfe. Öffnest du eine Datei seines Typs (zum Beispiel ein `.vcsprite`), erscheint sie als Text im Code-Editor, und eine Meldung nennt den Grund. Schaltest du den Bereich ab, in dem du gerade arbeitest, wechselt VintageCoder zu Code. Die Wahl gilt je Projekt und steht in der Projektdatei (Feld `editors_off`); die Dateien selbst bleiben unverändert, und Projekte ohne dieses Feld zeigen wie bisher alle Editoren.
 
-Die Karte **Letzter Bau** zeigt das Ergebnis des letzten Baus in dieser Sitzung (Uhrzeit, ohne Fehler oder Zahl der Fehler) mit den Knöpfen **Bauen** und **Starten**. Die Karte **Emulator je Ziel** nennt Emulator und Startziel je Zielsystem, soweit dieses Projekt sie festlegt. Die Karte **Pakete (Registry)** listet die geladenen Pakete mit ihrer Herkunft. Mehr zum Bauen steht im Kapitel [Bauen und Starten](kapitel:bauen-starten).
+**Erweitert** ist eingeklappt. Dort stehen die Behandlung illegaler Opcodes, **Sitzung wiederherstellen** (beim Öffnen die zuletzt offenen Reiter) und **Projektbild verwenden (projektbild.png)** für die Startseite. Hat ein älteres Projekt mehrere Zielsysteme, verwaltest du sie ebenfalls hier; neue Projekte haben ein Zielsystem, und weitere lassen sich nicht hinzufügen.
 
-### Diskette
+### Das Projekt umbenennen
 
-Gehört zum Projekt eine Turbo-BASIC-XL-Diskette (Atari, BASIC-Dialekt „Turbo BASIC XL“), erscheint hier die Karte **Turbo BASIC XL** mit dem Zustand der Diskette und den Knöpfen **Bereitstellen …**, **Prüfen**, **Verkleinern …** und **Im Disk-Editor öffnen**. Bei anderen Projekten steht hier ein Hinweis, dass es keine besonderen Einstellungen gibt. Eine Diskette beim Bauen mit erzeugen zu lassen, stellst du in dieser Fassung nicht in dieser Oberfläche ein; die **Übersicht** zeigt, ob eine eingerichtet ist. Mehr zu Disketten steht im Kapitel [Disk-Editor, Segmente, ROMs](kapitel:disk-studio).
+Ändere im Feld **Name** den Namen und bestätige. VintageCoder fragt nach und benennt dann **Ordner und Projektdatei** mit um. Erlaubt sind Buchstaben (auch Umlaute und ß), Ziffern, `-` und `_`, höchstens 48 Zeichen. Ein vorhandener Ordner oder eine vorhandene Datei wird nie überschrieben. Vorher speichert VintageCoder die offenen Dateien; während eines Baus oder einer Debug-Sitzung geht es nicht. Alte Bauergebnisse behalten ihre Namen.
 
-### Weitergeben
+### Ausgabe
 
-Hier kopierst du das Projekt (**Projekt kopieren …**, Ablauf siehe oben), zum Beispiel für die Weitergabe oder als Sicherung. Darunter steht ein Hinweis, dass der Export von Grafik, Zeichensätzen und Musik im jeweiligen Editor liegt (Knopf **Export …**; die erzeugten Dateien dürfen frei verwendet werden). Die Liste **Zuletzt geöffnet** zeigt die letzten Projekte mit einem Knopf **Öffnen**.
+Die Seite **Ausgabe** zeigt, was beim Bauen entsteht, und legt fest, was auf die Disketten kommt. Mehr zum Bauen selbst steht im Kapitel [Bauen und Starten](kapitel:bauen-starten).
+
+Die Karte **Erzeugte Dateien** listet Programme, Listing, Symbole und Diskettenabbilder mit **Art**, **Datei**, **Größe** und **Zeit**. Beim ersten Programm und bei jedem Diskettenabbild öffnet **Im Ordner zeigen** den Ordner im Dateimanager.
+
+Die Karte **Disketten** legt fest, welche Disk-Images beim Bauen entstehen und was darauf steht. Einrichten, Inhaltsliste, mehrere Disketten und der Disk-Editor stehen im Kapitel [Disketten](kapitel:disketten).
+
+Gehört zum Projekt eine Turbo-BASIC-XL-Diskette (Atari), steht auf der Seite außerdem die Karte **Turbo BASIC XL** mit den Knöpfen **Bereitstellen …**, **Prüfen**, **Verkleinern …** und **Im Disk-Editor öffnen**. Wie du Abbilder öffnest und bearbeitest, steht im Kapitel [Disketten](kapitel:disketten).
+
+### Export
+
+Hier sicherst du das Projekt als Paket (**Als Paket sichern …**), öffnest ein Paket (**Paket öffnen …**) oder kopierst das Projekt (**Projekt kopieren …**, Ablauf siehe oben). Was dabei mitgeht und wie du ein Paket prüfst, steht im Kapitel [Projekt weitergeben](kapitel:weitergeben). Der Export von Grafik, Zeichensätzen und Musik liegt im jeweiligen Editor (Knopf **Export …**).
 
 ### Schritt für Schritt: Das Startprogramm ändern
 
-1. Öffne den Hauptbereich **Projekt** und wähle **Quellen**.
-2. Klicke bei der Datei, die F5 starten soll, auf **Als Start-Programm**. *Erwartet:* Der Stern ★ wandert zu dieser Datei.
-3. Alternativ wählst du im Unterbereich **Allgemein** beim Feld **Start-Programm** die Datei aus der Liste.
+1. Öffne den Hauptbereich **Projekt** und wähle **Einstellungen**.
+2. Wähle beim Feld **Start-Programm** die Datei aus der Liste. *Erwartet:* F5 startet jetzt diese Datei.
 
-## Häufige Stolpersteine
+## Fehlerfälle
 
 - **Die Datei erscheint nicht im Dateibaum.** Hast du sie außerhalb von VintageCoder angelegt, wähle Rechtsklick auf die freie Fläche ▸ **Neu einlesen**.
-- **F5 startet die falsche Datei.** Das Startprogramm steht im Hauptbereich **Projekt**, Unterbereich **Quellen** (Stern ★) und im Unterbereich **Allgemein**.
+- **F5 startet die falsche Datei.** Das Startprogramm steht im Hauptbereich **Projekt**, Unterbereich **Einstellungen** (Feld **Start-Programm**).
 - **Nach dem Umbenennen findet der Assembler eine Datei nicht mehr.** Prüfe die `.include`- und `.incbin`-Zeilen; haben sich Dateien außerhalb von VintageCoder geändert, musst du sie von Hand korrigieren.
-- **Eine Datei steht in den Quellen rot mit „fehlt“.** Die Projektdatei verweist auf eine Datei, die nicht mehr auf der Platte liegt. Lege sie wieder an oder stelle das Startprogramm um.
+- **Die Übersicht meldet „Datei fehlt“.** Die Projektdatei verweist auf eine Datei, die nicht mehr auf der Platte liegt. Lege sie wieder an oder nimm sie in den Einstellungen oder von der Diskette heraus.
 - **Umbenennen oder Verschieben geht nicht.** Speichere zuerst alle geänderten Dateien (**Cmd/Strg+Alt+S**).
 
 ## Wie geht es weiter?

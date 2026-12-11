@@ -175,7 +175,7 @@ impl App {
             zeile_u(PeReiter::Diskette, if pf.disk.is_some() { pal.ok } else { pal.mute }, &vc_i18n::t!("projeinst-diskette"), pf.disk.as_ref().map_or(vc_i18n::t!("setui-aus-klein"), |d| format!("{} · {}", d.format, if d.files.is_empty() { vc_i18n::t!("projeinst-alle-programme").to_string() } else { vc_i18n::t!("projeinst-p1-programm-e", p1 = d.files.len()) })))].spacing(10).into());
         let inhalt: Element<Msg> = match z.reiter { PeReiter::Allgemein => sek_allgemein.into(), PeReiter::Targets => sek_targets.into(), PeReiter::Quellen => sek_quellen.into(), PeReiter::Diskette => sek_diskette.into() };
         let c = c.push(reiter);
-        let seite = row![scrollable(container(inhalt).padding(iced::Padding { right: 12.0, ..Default::default() })).height(Length::Fill).width(Length::Fill), container(uebersicht).width(300)].spacing(16);
+        let seite = row![scrollable(container(inhalt).padding(iced::Padding { right: 12.0, ..Default::default() })).height(Length::Fill).width(Length::Fill), container(scrollable(uebersicht).height(Length::Fill)).width(300)].spacing(16);   // niedrige Fenster (mit Menüleiste im Fenster): die letzte Zeile bleibt erreichbar
         container(column![container(c).padding(iced::Padding { top: 14.0, right: 20.0, bottom: 8.0, left: 20.0 }), container(seite).padding(iced::Padding { top: 0.0, right: 20.0, bottom: 14.0, left: 20.0 }).height(Length::Fill)]).max_width(1100).height(Length::Fill).into()
     }
 }

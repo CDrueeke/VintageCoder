@@ -1,7 +1,7 @@
 {
   "format": 1,
   "project": {
-    "name": "VIC-20: PRALLBALL (8 KB)",
+    "name": "prallball",
     "description": "Ball-and-paddle game for the VIC-20 with 8 KB expansion: character sprites, 22 levels, joystick/keyboard, high score list"
   },
   "targets": [

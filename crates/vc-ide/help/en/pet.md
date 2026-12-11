@@ -11,4 +11,4 @@ PET/CBM is **not included** in the packages of this version (deselected in the r
 - **Tested** (VICE 3.10, macOS): the assembler template runs on 2001, 4032 and 8032, and the BASIC example on 4032. **Not tested:** all register addresses of the chip files (written from memory), the cycle counts (the file only contains the clock rate), SuperPET, 8096/8296 with bank switching.
 
 ## C16/C116
-Belongs to the target `plus4` (see *C128 and Plus/4*): `xplus4 -model c16`.
+A target of its own, `c16` (see *C128 and Plus/4*); emulator `xplus4 -model c16`.

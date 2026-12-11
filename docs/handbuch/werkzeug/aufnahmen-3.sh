@@ -11,14 +11,14 @@ st zeichensatz-ueberblick c64/gfx_demo graphics/font.vcchar
 st zeichensatz-multicolor /tmp/demo/Retro/gfx graphics/bunt.vcchar
 st zeichensatz-mega65-farbe /tmp/demo/Retro/pal graphics/voll.vcchar
 st sprite-c64 c64/sprite_demo graphics/hero.vcsprite
-st sprite-atari-pmg atari/pmg_ship graphics/ship.vcpmg
+st sprite-atari-pmg atari/figur graphics/ship.vcpmg
 st bildschirm-editor c64/gfx_demo graphics/title.vcscreen
 st kachel-editor c64/gfx_demo graphics/level_tiles.vctiles
 st kachel-karte c64/gfx_demo graphics/level.vcscreen
 st palette-mega65 mega65/pal_demo graphics/pal65.vcpal
-st tracker-ueberblick c64/music_demo music/tune.vcsong 220
-VC_TRK_PLAY=1 st tracker-hoerprobe c64/music_demo music/tune.vcsong 400
-st tracker-pokey atari/music_demo music/atune.vcsong 220
+st tracker-ueberblick c64/musik music/tune.vcsong 220
+VC_TRK_PLAY=1 st tracker-hoerprobe c64/musik music/tune.vcsong 400
+st tracker-pokey atari/musik music/atune.vcsong 220
 st play-tracker mega65/play_demo music/tune_play.vcplay 220
 # Disk-Studio und Segmente
 (cd $R/examples/c64/prallball && HOME=/tmp/demo/home $V build >/dev/null 2>&1)

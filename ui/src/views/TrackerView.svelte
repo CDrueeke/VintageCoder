@@ -76,7 +76,7 @@
       <p>{t("tracker-leer-text")}</p>
       {#if dateien.length}<ul class="files" aria-label={t("tracker-dateien")}>{#each dateien as f (f)}<li><button type="button" class="btn" data-tk="open" onclick={() => void openSong(f)}>{f}</button></li>{/each}</ul>
       {:else}<p class="dim small">{t("tracker-keine-dateien")}</p>{/if}
-      <div class="row"><button type="button" class="btn pri" onclick={() => void pickSong()}>{t("sprite-oeffnen")}</button></div>
+      <div class="row"><button type="button" class="btn pri" onclick={() => void pickSong()}>{t("tracker-leer-oeffnen")}</button></div>
     {/if}
   </div>
 {:else}
@@ -145,7 +145,7 @@
       {#if v.channels > 1}<div class="muster stimmen" role="group" aria-label={t("tracker-stimmen-sichtbar")} data-tk="stimmen"><span class="lbl">{t("tracker-stimmen")}</span>{#each Array.from({ length: v.channels }, (_, c) => c) as c (c)}<button type="button" class="btn sm" class:on={!sicht.versteckt.includes(c)} aria-pressed={!sicht.versteckt.includes(c)} data-tk="stimme" data-c={c} onclick={() => stimmeUmschalten(c)}>{c + 1}</button>{/each}<button type="button" class="btn sm" data-tk="alle-stimmen" disabled={!sicht.versteckt.length} onclick={alleEinblenden}>{t("tracker-alle-einblenden")}</button></div>{/if}
       {#if v.kind === "song"}<div class="muster" role="group" aria-label={t("tracker-muster-wahl")}>{#each Array.from({ length: v.patternCount }, (_, i) => i) as p (p)}<button type="button" class="btn sm" class:on={p === v.pattern} aria-pressed={p === v.pattern} data-tk="muster" data-p={p} onclick={() => void op({ kind: "pattern", p })}>{t("tracker-muster-nr", { n: p + 1 })}</button>{/each}</div>{/if}
       <div class="rasterbox" data-tk="raster">
-        <div class="kopf" style={`grid-template-columns:${spalten}`}><span></span>{#each sichtbar as c (c)}<span class="kh"><i class="pkt" style={`background:${farben[c % farben.length]}`}></i>{t("tracker-stimme", { n: c + 1 })}
+        <div class="kopf" style={`grid-template-columns:${spalten}`}><span></span>{#each sichtbar as c (c)}<span class="kh"><span class="kn"><i class="pkt" style={`background:${farben[c % farben.length]}`}></i>{t("tracker-stimme", { n: c + 1 })}</span>
           <button type="button" class="ms" class:an={v.mute[c]} aria-pressed={!!v.mute[c]} aria-label={t("tracker-stumm", { n: c + 1 })} data-tk="mute" data-c={c} onclick={() => void op({ kind: "mute", c })}>M</button>
           <button type="button" class="ms" class:an={v.solo[c]} aria-pressed={!!v.solo[c]} aria-label={t("tracker-solo", { n: c + 1 })} data-tk="solo" data-c={c} onclick={() => void op({ kind: "solo", c })}>S</button>
           <i class="vu" aria-hidden="true" data-tk="pegel" data-c={c}><b style={`width:${pegel(c)}%`}></b></i></span>{/each}</div>
@@ -242,7 +242,7 @@
   .zf { display: flex; flex-direction: column; font-size: 10px; } .lbl { color: var(--dim); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; } .inp.num { width: 62px; }
   .muster { display: flex; gap: 4px; flex-wrap: wrap; } .muster .on { border-color: var(--accent); background: var(--accentbg); }
   .rasterbox { background: var(--code_bg, var(--raise)); border-radius: 10px; padding: 6px 8px; overflow: auto; flex: 1; min-height: 320px; max-height: 62vh; }
-  .kopf { display: grid; gap: 0; position: sticky; top: 0; background: var(--card); z-index: 1; padding-bottom: 4px; } .kh { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 2px 8px; }
+  .kopf { display: grid; gap: 0; position: sticky; top: 0; background: var(--card); z-index: 1; padding-bottom: 4px; } .kh { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; min-width: 0; font-size: 12px; font-weight: 600; padding: 2px 8px; } .kn { display: flex; align-items: center; gap: 6px; flex-basis: 100%; white-space: nowrap; }
   .rwx { display: grid; align-items: center; } .rwx.beat { background: rgba(255, 255, 255, 0.04); } .rn { color: var(--dim); font-size: 12px; text-align: right; padding-right: 8px; }
   .zl { display: flex; gap: 8px; padding: 2px 8px; font-size: 13px; cursor: cell; border-radius: 4px; } .zl.leer { color: var(--faint); } .nt { color: var(--text); font-weight: 600; width: 3ch; } .ii { color: var(--warn); } .zl.leer .nt, .zl.leer .ii { color: var(--faint); font-weight: 400; }
   .rwx.pl { background: rgba(125, 211, 252, 0.16); box-shadow: inset 3px 0 0 var(--accent2); } .ok { color: var(--accent2); }

@@ -9,8 +9,8 @@ Dieses Handbuch besteht aus mehreren Seiten:
 | Seite | Inhalt |
 |---|---|
 | BASIC (diese Seite) | Einstieg: dein erstes Programm Zeile für Zeile, Überblick, Grundregeln |
-| [Sprungmarken und Zeilennummern](help:basic-labels) | `@name:`, `GOTO @name`, wie die Zeilennummern entstehen, Umwandeln und Neu nummerieren |
-| [Lange Variablennamen](help:basic-names) | `#longnames`, Kurznamen, Zuordnungstabelle, Fallen |
+| [Labels und Zeilennummern](help:basic-labels) | `@name:`, `GOTO @name`, wie die Zeilennummern entstehen, Umwandeln und Neu nummerieren |
+| [Lange Variablennamen](help:basic-names) | automatische Erkennung, Kurznamen, Zuordnungstabelle, Fallen |
 | [Direktiven, Dateien und Assets](help:basic-directives) | `#include` (auch für Medien), `#define`, `#if`, `#numbering`, `#dialect`, `#asm` |
 | [Dialekte und Zielsysteme](help:basic-dialects) | C64, VC-20, C128, Plus/4, MEGA65, Atari, Turbo BASIC XL |
 | [Werkzeuge](help:basic-tools) | Hilfe zu Wörtern, Editor, Tokenisieren, Umwandeln, `basic2asm`, Fehlersuche |
@@ -51,10 +51,10 @@ Das ist ein vollständiges Programm für den C64. Zeile für Zeile:
 - `summe = 0` – Eine **Variable** (ein benannter Speicherplatz für eine Zahl) bekommt den Wert 0. Der Name `summe` ist hier **kein** Problem: Der C64 sieht nur die ersten zwei Zeichen, also `SU`. Das ist unproblematisch, solange kein zweiter Name mit `su` beginnt. Mehr dazu auf der Seite [Lange Variablennamen](help:basic-names).
 - `for i = 1 to 10` … `next i` – Eine Zählschleife: `i` läuft von 1 bis 10. Die Zeilen dazwischen darfst du einrücken, der Übersetzer entfernt die Einrückung. Auch Leerzeichen um das `=` bleiben, wie du sie schreibst.
 - `print "summe ="; summe` – Text und Zahl in einer Ausgabe. Das Semikolon hängt die Zahl direkt an.
-- `@ende:` – Eine **Sprungmarke** (englisch *label*): ein Name für die Stelle, an der sie steht. Sie beginnt mit `@` und endet mit einem Doppelpunkt. Die Zeile enthält sonst nichts; die Marke gilt für die nächste Anweisung.
-- `goto @ende` – Springt zu dieser Marke. Hier springt das Programm auf sich selbst und bleibt stehen, damit die Ausgabe auf dem Bildschirm bleibt. Beim Bauen ersetzt der Übersetzer `@ende` durch die Zeilennummer (70).
+- `@ende:` – Ein **Label**: ein Name für die Stelle, an der es steht. Es beginnt mit `@` und endet mit einem Doppelpunkt. Die Zeile enthält sonst nichts; das Label gilt für die nächste Anweisung.
+- `goto @ende` – Springt zu diesem Label. Hier springt das Programm auf sich selbst und bleibt stehen, damit die Ausgabe auf dem Bildschirm bleibt. Beim Bauen ersetzt der Übersetzer `@ende` durch die Zeilennummer (70).
 
-Die gezeigte Liste entsteht so: Jede Zeile **ohne Nummer** bekommt automatisch die nächste Nummer (10, 20, 30 …). Kommentarzeilen und leere Zeilen bekommen keine. Alles weitere dazu steht auf der Seite [Sprungmarken und Zeilennummern](help:basic-labels).
+Die gezeigte Liste entsteht so: Jede Zeile **ohne Nummer** bekommt automatisch die nächste Nummer (10, 20, 30 …). Kommentarzeilen und leere Zeilen bekommen keine. Alles weitere dazu steht auf der Seite [Labels und Zeilennummern](help:basic-labels).
 
 ### Bauen und starten
 
@@ -72,7 +72,7 @@ vcc basic hallo.bas --target c64 -o hallo.prg
 |---|---|---|
 | Zeilennummern | Pflicht, jede Zeile | Optional. Zeilen ohne Nummer werden beim Bauen nummeriert. Eigene Nummern darfst du jederzeit dazwischen schreiben. |
 | Sprünge | `GOTO 100` | `GOTO @name` oder weiterhin `GOTO 100` |
-| Variablennamen | Nur die ersten 2 Zeichen zählen (Commodore) | Mit `#longnames` beliebig lang, der Bau setzt auf Kurznamen um |
+| Variablennamen | Nur die ersten 2 Zeichen zählen (Commodore) | Beliebig lang, wenn die Befehle getrennt geschrieben sind; der Bau setzt auf Kurznamen um |
 | Kommentare | `REM` | `REM` und, am Zeilenanfang, `;` |
 | Befehle | Die des Dialekts | Genau die des Dialekts, nichts dazu |
 | Dateien einbinden | nicht möglich | `#include "datei.bas"`, auch Mediendateien (Sprites, Zeichensätze, Songs) |
@@ -82,7 +82,7 @@ vcc basic hallo.bas --target c64 -o hallo.prg
 
 ### Syntaxprüfung: Warnungen statt Fehler
 
-Der Übersetzer erkennt Schlüsselwörter, Zahlen, Zeichenketten und deine Marken, aber er versteht die Sätze nicht ganz. Ein Programm mit Tippfehler baut deshalb meist ohne Meldung, und das Gerät meldet den Fehler erst beim Ausführen:
+Der Übersetzer erkennt Schlüsselwörter, Zahlen, Zeichenketten und deine Labels, aber er versteht die Sätze nicht ganz. Ein Programm mit Tippfehler baut deshalb meist ohne Meldung, und das Gerät meldet den Fehler erst beim Ausführen:
 
 ```basic liste
 x = 5 +
@@ -109,11 +109,9 @@ Auf dem C64 ergibt Zeile 10 beim Start `?SYNTAX ERROR IN 10`. Dazu kommt eine **
 | B159 | einer Funktion ohne Klammer (`rnd`) |
 | B167 | einem `'`, das in diesem Dialekt kein Kommentar ist |
 
-Die Meldungen erscheinen im Reiter **Probleme** in der Ablage unter dem Editor und als Markierung an der Zeile. Du schaltest die Prüfung oder einzelne Warnungen im Bereich **Projekt**, Seite **Quellen**, auf der Karte „BASIC“ ab („Syntaxprüfung beim Bauen“, „Abgeschaltete Meldungen“, zum Beispiel `B152, B154`). Auf der Kommandozeile prüft `vcc basic datei.bas --check`, ohne etwas zu schreiben; `--no-check` und `--disable B152,B154` schalten ab. Fehler lassen sich nicht abschalten.
+Die Meldungen erscheinen im Reiter **Probleme** in der Ablage unter dem Editor und als Markierung an der Zeile. Du schaltest die Prüfung oder einzelne Warnungen im Bereich **Projekt**, Seite **Einstellungen**, auf der Karte „BASIC“ ab („Syntaxprüfung beim Bauen“, „Abgeschaltete Meldungen“, zum Beispiel `B152, B154`). Auf der Kommandozeile prüft `vcc basic datei.bas --check`, ohne etwas zu schreiben; `--no-check` und `--disable B152,B154` schalten ab. Fehler lassen sich nicht abschalten.
 
-<!-- Bild offen: basic-karte-pruefung -->
-
-Prüfe außerdem, ob die **Quellgruppe den richtigen Dialekt** hat (Seite [Dialekte](help:basic-dialects)), und probiere das Programm im Emulator aus. Nur dort, wo der Übersetzer eindeutig etwas nicht abbilden kann, meldet er einen Fehler: ein Zeichen ohne Entsprechung im Zeichensatz des Systems, eine unbekannte Marke, eine zu lange Zeile.
+Prüfe außerdem, ob der **richtige Dialekt** eingestellt ist (Seite [Dialekte](help:basic-dialects)), und probiere das Programm im Emulator aus. Nur dort, wo der Übersetzer eindeutig etwas nicht abbilden kann, meldet er einen Fehler: ein Zeichen ohne Entsprechung im Zeichensatz des Systems, eine unbekannte Label, eine zu lange Zeile.
 
 ```basic fehler
 print "größe"
@@ -125,7 +123,7 @@ main.bas:1: error B100: Zeichen 'ö' hat keine PETSCII-Entsprechung
 
 ## Grundregeln
 
-- **Dateiendungen:** `.bas` und `.lst` werden gleich behandelt (`.lst` für Listings, die du von woanders hast). Beide dürfen Zeilennummern, Marken und Direktiven enthalten.
+- **Dateiendungen:** `.bas` und `.lst` werden gleich behandelt (`.lst` für Listings, die du von woanders hast). Beide dürfen Zeilennummern, Labels und Direktiven enthalten.
 - **Groß-/Kleinschreibung:** Befehle und Namen darfst du klein, groß oder gemischt schreiben. In Anführungszeichen zählt sie: Auf dem C64 und den anderen Commodore-Geräten werden **Kleinbuchstaben zu Großschrift** auf dem Bildschirm, **Großbuchstaben zu Grafikzeichen**. Willst du Großschrift auf dem Bildschirm, schreibe den Text klein.
 - **Fragezeichen:** `?` ist die Abkürzung für `print` (auf allen Systemen).
 - **Steuerzeichen** schreibst du in geschweiften Klammern: `{clr}`, `{home}`, `{down*3}`, `{$41}`. Die Namen unterscheiden sich je System (Seite [Dialekte](help:basic-dialects)).
@@ -147,21 +145,18 @@ Beim Bauen macht VintageCoder daraus die Zahlen, die der Dialekt versteht: `poke
 - **Typkennzeichen:** `a$` und `a%` bleiben Variablennamen. Nach einem Schlüsselwort beginnt `$` eine Zahl (`print $ff` gibt 255 aus).
 - **Trenner:** `_` darf Ziffern gruppieren (`$d0_20`, `%0000_1110`); ein Schalter dafür fehlt in der Oberfläche noch.
 - **Größe:** bis 32 Bit (`$ffffffff`). Adressen über 65535 und `poke`-Werte über 255 meldet der Bau als Warnung (**B134**, **B135**), auf Wunsch als Fehler.
-- **Sprungziele:** `goto $0100` geht nicht (**B138**): Zeilennummern entstehen beim Bauen, nimm eine Marke (`goto @name`).
+- **Sprungziele:** `goto $0100` geht nicht (**B138**): Zeilennummern entstehen beim Bauen, nimm ein Label (`goto @name`).
 - **Dialekte:** Turbo BASIC XL behält `$` (das Gerät liest es selbst) und wandelt `%` um; BASIC 65 bekommt Dezimalzahlen oder, wenn so eingestellt, die Zahlen wie getippt (diese Einstellung gibt es in der Oberfläche noch nicht). Alle anderen Dialekte bekommen Dezimalzahlen.
 - **Fehler:** **B130** ungültige Hexziffer, **B131** ungültige Binärziffer, **B132** `$` oder `%` ohne Ziffern, **B133** über 32 Bit. **B136** warnt, wenn eine Hexzahl an ein Schlüsselwort stößt (`$ffand` – ein Leerzeichen davor), **B137**, wenn `a%=40000` nicht in eine Ganzzahlvariable passt, **B139**, wenn du `0xFF` geschrieben hast.
 - **Anzeigen:** Hex, Binär und Dezimal haben im Editor eigene Farben; über einer Zahl zeigt der Hover alle Schreibweisen, die erzeugte Zahl und bei Adressen in `poke`, `peek`, `sys`, `wait` das Chipregister (`vic2.border – Rahmenfarbe`). 
 
 ### Zahlenwerkzeuge und Hex-Vorschläge
 
-Die Befehle **Zahlenwerkzeuge …** (Umrechnung und Bit-Editor, siehe [Zahlenwerkzeuge](help:numbers)) und **BASIC: Hex-Vorschläge für Adressen …** stehen im Menü **Bearbeiten**; **Zahlenwerkzeuge …** gibt es in dieser Version, **BASIC: Hex-Vorschläge für Adressen …** noch nicht (der Befehl ist im Menü ausgeblendet). Die Hex-Vorschläge gibt es auf der Kommandozeile: `vcc basic --suggest-hex datei.bas` listet Dezimaladressen, die ein Chipregister des Zielsystems sind (nur vollständige Adressen in `poke`, `peek`, `sys`, `wait`, `usr`), und `--apply 1,3 -o neu.bas` schreibt die gewählten Vorschläge in eine neue Datei. Ohne `--apply` ändert sich nichts.
+Die Befehle **Zahlenwerkzeuge …** (Umrechnung und Bit-Editor, siehe [Zahlenwerkzeuge](help:numbers)) und **BASIC: Hex-Vorschläge für Adressen …** stehen im Menü **Bearbeiten**. Die Hex-Vorschläge listen in der offenen BASIC-Datei Dezimaladressen, die ein Chipregister des Zielsystems sind (nur vollständige Adressen in `poke`, `peek`, `sys`, `wait`, `usr`). Geändert wird nur, was du ankreuzt, und **Cmd/Strg+Z** nimmt es in einem Schritt zurück. Auf der Kommandozeile: `vcc basic --suggest-hex datei.bas` listet die Vorschläge, `--apply 1,3 -o neu.bas` schreibt die gewählten in eine neue Datei.
 
 ## Beispiele im Lieferumfang
 
-- `examples/c64/basic_native` – C64, Marken, ohne Zeilennummern.
-- `examples/c64/basic_langenamen` – C64 mit `#longnames`.
-- `examples/atari/basic_native` – Atari BASIC mit Marken.
-- `examples/atari/turbo_basic` – Turbo BASIC XL mit `PROC`, `WHILE`, `REPEAT`.
+- `examples/<system>/hello_basic` – eine Begrüßung in BASIC für jedes System, mit Labels statt Zeilennummern.
 - Weitere kleine Programme liegen in den Vorlagen (`vcc new … --template basic-hello`) für jedes System.
 
 Siehe auch: [Grafik laden](help:graphics), [Editor](help:editor), [Assembler](help:assembler).

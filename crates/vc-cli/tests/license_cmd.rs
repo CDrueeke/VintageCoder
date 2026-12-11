@@ -3,7 +3,8 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-fn vcc() -> Command { let mut c = Command::new(env!("CARGO_BIN_EXE_vcc")); c.env("VC_LANG", "de").env("VC_DATA", PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data")); c }
+fn vcc() -> Command { let mut c = Command::new(env!("CARGO_BIN_EXE_vcc"));
+    c.env("VC_TEST_ISOLATION", "1"); c.env("VC_LANG", "de").env("VC_DATA", PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data")); c }
 fn example(rel: &str) -> PathBuf { PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples").join(rel) }
 fn copy_dir(from: &Path, to: &Path) {
     std::fs::create_dir_all(to).unwrap();
@@ -15,7 +16,7 @@ fn copy_dir(from: &Path, to: &Path) {
 fn tmp(name: &str) -> PathBuf {
     let d = std::env::temp_dir().join(format!("vc-liccli-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
-    copy_dir(&example("atari/music_demo"), &d);
+    copy_dir(&example("atari/musik"), &d);
     d
 }
 
@@ -41,7 +42,7 @@ fn deny_license_option_fails_the_build() {
     let o = vcc().args(["build", d.to_str().unwrap(), "--deny-license", "GPL-3.0-only,GPL-3.0-or-later"]).output().unwrap();
     assert!(!o.status.success());
     assert!(String::from_utf8_lossy(&o.stderr).contains("L002"), "{}", String::from_utf8_lossy(&o.stderr));
-    assert!(!d.join("build/music_demo.xex").exists());
+    assert!(!d.join("build/musik.xex").exists());
     // ohne die Sperre geht es
     assert!(vcc().args(["build", d.to_str().unwrap()]).output().unwrap().status.success());
     std::fs::remove_dir_all(&d).ok();

@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "project": {
+    "name": "asm_block",
+    "description": "BASIC 65 with assembler directly in the text: blocks #asm name … #endasm, border and background colour cycle"
+  },
+  "targets": [
+    {
+      "id": "mega65",
+      "system": "mega65",
+      "variant": "pal",
+      "cpu": "45gs02",
+      "illegals": "warn",
+      "emulator": "xemu"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "mega65"
+      ],
+      "kind": "basic",
+      "files": [
+        "asm_block.bas"
+      ]
+    }
+  ],
+  "main": "asm_block.bas"
+}

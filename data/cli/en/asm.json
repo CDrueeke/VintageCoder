@@ -1,5 +1,5 @@
 {
-  "i18n": { "status": "geprüft", "source_hash": "7499b28e701e" },
+  "i18n": { "status": "geprüft", "source_hash": "6a93d16bbf38" },
   "command": "asm",
   "group": "bauen",
   "summary": "Assemble assembler source",
@@ -217,6 +217,42 @@
           "required": false
         },
         {
+          "flag": "--export-symbols",
+          "short": "",
+          "value": "file.inc",
+          "group": "zusatz",
+          "help": "Writes the symbols as an includable file (only .const lines), so separately built blocks know the entry points and table addresses of this program.",
+          "choices": [],
+          "default": "",
+          "default_text": "",
+          "repeat": false,
+          "required": false
+        },
+        {
+          "flag": "--no-warn",
+          "short": "",
+          "value": "W218[,W219…]",
+          "group": "quelle",
+          "help": "Turns off assembler warnings (codes separated by commas or repeated, e.g. W218,W219). Errors can never be turned off; an unknown code gives warning W220. In a project: \"assembler\": { \"no_warn\": [\"W218\"] } in the target of the .vcprj.",
+          "choices": [],
+          "default": "",
+          "default_text": "",
+          "repeat": true,
+          "required": false
+        },
+        {
+          "flag": "--warn-deprecated",
+          "short": "",
+          "value": "",
+          "group": "quelle",
+          "help": "Reports deprecated directive names (for example .rta, .pseudopc) with warning W222; without this switch nothing is reported. The names stay valid. In a project: \"assembler\": { \"warn_deprecated\": true } in the target of the .vcprj. List: vcc help directives.",
+          "choices": [],
+          "default": "",
+          "default_text": "",
+          "repeat": false,
+          "required": false
+        },
+        {
           "flag": "--debug",
           "short": "",
           "value": "datei.vcdbg",
@@ -256,7 +292,7 @@
       "examples": [
         {
           "title": "assemble (target C64)",
-          "cmd": "vcc asm examples/c64/border/border.asm -o border.prg"
+          "cmd": "vcc asm examples/c64/hello/hello.asm -o hello.prg"
         },
         {
           "title": "MEGA65 program with a test constant",
@@ -264,11 +300,11 @@
         },
         {
           "title": "Atari program as XEX",
-          "cmd": "vcc asm examples/atari/colorbars/colorbars.asm -o colorbars.xex --target atari8 --format xex"
+          "cmd": "vcc asm examples/atari/hello/hello.asm -o hello.xex --target atari8 --format xex"
         },
         {
           "title": "C64 cartridge with several banks",
-          "cmd": "vcc asm examples/c64/cart_demo/cart_demo.asm -o cart_oc.crt --format crt --cart ocean -D OCEAN=1 --labels cart_oc.vs"
+          "cmd": "vcc asm my_cart.asm -o cart.crt --format crt --cart ocean --labels cart.vs"
         }
       ],
       "notes": [

@@ -42,7 +42,7 @@
       <p>{t("palette-leer-text")}</p>
       {#if dateien.length}<ul class="files" aria-label={t("palette-pal-dateien")}>{#each dateien as f (f)}<li><button type="button" class="btn" data-pal="open" onclick={() => void openPalette(f)}>{f}</button></li>{/each}</ul>
       {:else}<p class="dim small">{t("palette-keine-dateien")}</p>{/if}
-      <div class="row"><button type="button" class="btn pri" onclick={() => void pickPalette()}>{t("sprite-oeffnen")}</button></div>
+      <div class="row"><button type="button" class="btn pri" onclick={() => void pickPalette()}>{t("palette-leer-oeffnen")}</button></div>
     {/if}
   </div>
 {:else}
@@ -113,7 +113,7 @@
   .col { background: var(--card); border: 1px solid var(--line2); border-radius: 12px; padding: 12px; min-width: 0; display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: auto; }
   h3 { margin: 6px 0 0; font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--dim); }
   .bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .grow { flex: 1; } .sep { width: 1px; height: 20px; background: var(--line2); margin: 0 6px; } .nm { font-size: 14px; }
-  .flaeche { background: var(--canvas, #0a0b0e); border-radius: 10px; padding: 14px; display: flex; justify-content: center; }
+  .flaeche { background: var(--canvas); border-radius: 10px; padding: 14px; display: flex; justify-content: center; }
   .raster { display: grid; gap: 4px; width: min(100%, 640px, max(280px, calc(100vh - 380px))); } .fz { aspect-ratio: 1; border-radius: 6px; border: 1px solid var(--swborder); cursor: pointer; min-width: 0; }
   .fz.on { outline: 2px solid var(--accent); outline-offset: 2px; } .fz:focus-visible { outline: 3px solid var(--accent2); outline-offset: 2px; }
   .fbtn { display: flex; align-items: center; gap: 7px; width: 100%; padding: 6px 8px; border-radius: 8px; color: var(--text); text-align: left; } .fbtn:hover { background: var(--hover); } .fbtn.on { background: var(--accentbg); color: var(--accent2); }

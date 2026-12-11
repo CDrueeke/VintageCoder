@@ -73,7 +73,7 @@ Felder:
 
 ## Erzeugte Dateien und Prüfungen
 
-- `installer/linux/man/*.1`: erzeugt mit `vcc man --all installer/linux/man` (20 Seiten: `vcc`, je ein Befehl, `vintagecoder`, `vc-lsp`).
+- `installer/linux/man/*.1`: erzeugt mit `vcc man --all installer/linux/man` (26 Seiten: `vcc`, je ein Befehl, `vintagecoder`, `vc-lsp`).
 - `docs/cli.md`: erzeugt mit `vcc help --markdown > docs/cli.md`.
 - Nach jeder Änderung an `data/cli/*.json` beide neu erzeugen; die Tests in `crates/vc-cli/src/help.rs` schlagen sonst fehl (sie nennen den Befehl).
 - Die Tests vergleichen außerdem alle Optionen im Quelltext von `main.rs` und `roms.rs` mit der Beschreibung (beide Richtungen) und prüfen die Beispiele auf bekannte Befehle und Optionen.

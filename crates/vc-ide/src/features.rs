@@ -59,11 +59,11 @@ impl Features {
     }
 
     /// Die Auswahl in lesbarer Form (Bezeichnung, Werte) für Hinweise und Rückmeldungen; leer, wenn alles an ist.
-    pub fn describe(&self) -> Vec<(&'static str, String)> {
-        let list = |s: &Option<BTreeSet<String>>| s.as_ref().map(|s| if s.is_empty() { "keine".to_string() } else { s.iter().cloned().collect::<Vec<_>>().join(", ") });
+    pub fn describe(&self) -> Vec<(String, String)> {
+        let list = |s: &Option<BTreeSet<String>>| s.as_ref().map(|s| if s.is_empty() { vc_i18n::t!("feedback-mail-keine") } else { s.iter().cloned().collect::<Vec<_>>().join(", ") });
         let mut v = vec![];
-        if let Some(i) = self.ide { v.push(("IDE", (if i { "ja" } else { "nein" }).to_string())); }
-        for (k, s) in [("Studios", &self.studios), ("Anbindungen", &self.links), ("Zielsysteme", &self.targets), ("Beispiele", &self.examples)] { if let Some(t) = list(s) { v.push((k, t)); } }
+        if let Some(i) = self.ide { v.push(("IDE".to_string(), if i { vc_i18n::t!("feedback-mail-ja") } else { vc_i18n::t!("feedback-mail-nein") })); }
+        for (k, s) in [("Studios".to_string(), &self.studios), (vc_i18n::t!("feedback-mail-anbindungen"), &self.links), (vc_i18n::t!("feedback-mail-zielsysteme"), &self.targets), (vc_i18n::t!("feedback-mail-beispiele"), &self.examples)] { if let Some(t) = list(s) { v.push((k, t)); } }
         v
     }
 

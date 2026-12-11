@@ -9,6 +9,16 @@ use vc_asm::{assemble, line_parts, listing, to_bin, to_car, to_crt, to_prg, to_x
 use vc_core::Diagnostic;
 use crate::buildlog::{BuildLog, Status};
 
+/// `vcc build --no-warn W218,W219`: zusätzlich zu `"assembler": { "no_warn" }` der Projektdatei abgeschaltete Assembler-Warnungen (gilt für den ganzen Prozess)
+static EXTRA_NO_WARN: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+pub fn set_extra_no_warn(codes: Vec<String>) { *EXTRA_NO_WARN.lock().unwrap_or_else(|e| e.into_inner()) = codes; }
+fn extra_no_warn() -> Vec<String> { EXTRA_NO_WARN.lock().unwrap_or_else(|e| e.into_inner()).clone() }
+/// `vcc build --warn-deprecated`: Warnung W222 zusätzlich zum Eintrag der Projektdatei (gilt für den ganzen Prozess)
+static EXTRA_WARN_DEPRECATED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+pub fn set_extra_warn_deprecated(on: bool) { EXTRA_WARN_DEPRECATED.store(on, std::sync::atomic::Ordering::Relaxed); }
+/// W222 gewünscht: Eintrag der Projektdatei oder `--warn-deprecated`
+fn warn_deprecated(root: &Path, tid: &str) -> bool { vc_target::project_warn_deprecated(root, tid) || EXTRA_WARN_DEPRECATED.load(std::sync::atomic::Ordering::Relaxed) }
+
 pub struct Ctx<'a> { pub root: &'a Path, pub data: &'a Path }
 
 fn diag_json(root: &Path, d: &Diagnostic) -> Value {
@@ -36,6 +46,16 @@ pub fn build(c: &Ctx, rel: &str, target: Option<&str>) -> Result<Value, String> 
 /// Schreibt eine Zwischendatei nach `build/` und trägt sie im Protokoll ein; Schreibfehler werden als Hinweis vermerkt
 fn side_file(log: &mut BuildLog, dir: &Path, name: &str, content: &str, role: &str) -> bool {
     match std::fs::write(dir.join(name), content) { Ok(_) => { log.file(&dir.join(name), role); true } Err(e) => { log.line(vc_i18n::t!("build-name-e", name = &name, e = &e)); false } }
+}
+
+/// Zeilennummern und Labels gemischt (B160): Warnung auch beim Bauen, nicht nur im Editor und beim Umwandeln
+fn with_mode_warning(c: &Ctx, did: &str, o: &vc_basic::PlainOptions, text: &str, warnings: &[Diagnostic]) -> Vec<Diagnostic> {
+    let mut out = warnings.to_vec();
+    let (Ok(d), Ok(info)) = (vc_basic::dialects::AnyDialect::load(c.data, did), vc_basic::dialects::info(c.data, did)) else { return out };
+    let cx = vc_basic::labels::Cx::new(&d, &info).numbering(o.start, o.step);
+    let unit = vc_basic::labels::Unit { file: o.file.clone(), text: text.to_string() };
+    out.extend(vc_basic::labels::check_modes(&[unit], &cx).into_iter().filter(|w| w.code == "B160" && !o.check.disabled.iter().any(|x| *x == w.code)));
+    out
 }
 
 /// Lange Variablennamen (`#longnames`): Zuordnung ins Bauprotokoll und in `<name>.vars.txt`; liefert die Zeilen für `vars` und die Warnungen (auf die Quelldatei zurückgeführt)
@@ -152,6 +172,8 @@ pub fn build_with(c: &Ctx, rel: &str, target: Option<&str>, dialect: Option<&str
             o.predefined.extend(tgt.test_symbols());
             // Konstanten des Projekts (`"defines"` im Target der .vcprj), z. B. DEBUG für `.if DEBUG`
             o.defines = vc_target::project_defines(c.root, &tid);
+            o.no_warn = vc_target::project_no_warn(c.root, &tid); o.no_warn.extend(extra_no_warn());
+            o.warn_deprecated = warn_deprecated(c.root, &tid);
             if !o.defines.is_empty() { log.line(vc_i18n::t!("build-konstanten-aus-der-projektdatei-p1", p1 = o.defines.iter().map(|(n, v)| format!("{n}={v}")).collect::<Vec<_>>().join(", "))); }
             // Assembler-Optionen aus den Einstellungen (Toolchain): Illegale Opcodes, Include-Ordner, Konstanten
             {
@@ -185,7 +207,7 @@ pub fn build_with(c: &Ctx, rel: &str, target: Option<&str>, dialect: Option<&str
                     for b in &out.cycles { log.line(vc_i18n::t!("build-zyklen-p1-p2-p3-p4", p1 = &b.name, p2 = &b.min, p3 = &b.max, p4 = b.budget.map(|x| format!(" {}", vc_i18n::t!("build-budget-x", x = &x))).unwrap_or_default())); }
                     // PRG und BIN füllen Lücken zwischen Segmenten mit Nullbytes: bei großen Lücken Warnung W218 (Format wie unten bestimmt)
                     let fmt_vorab = if out.cart.is_some() { if tgt.default_format == "xex" { "car" } else if tid == "vic20" { "vic20cart" } else { "crt" } } else { tgt.default_format.as_str() };
-                    let luecken: Vec<Diagnostic> = if matches!(fmt_vorab, "prg" | "bin") { vc_asm::gap_warnings(&out, &abs) } else { vec![] };
+                    let luecken: Vec<Diagnostic> = if matches!(fmt_vorab, "prg" | "bin") { vc_asm::filter_warnings(vc_asm::gap_warnings(&out, &abs), &o.no_warn) } else { vec![] };
                     let warns: Vec<Diagnostic> = out.warnings.iter().cloned().chain(luecken).collect();
                     for w in &warns { log.line(diag_line(c.root, w)); }
                     // Lizenzen der eingebundenen Quelltexte: Hinweis bei Copyleft (kein Fehler), Sperre aus der Projektdatei oder von `--deny-license`
@@ -360,11 +382,21 @@ pub fn build_with(c: &Ctx, rel: &str, target: Option<&str>, dialect: Option<&str
             // Maschinencode (`#asm "datei.asm"`): `#include` ist schon aufgelöst; der Assembler läuft als Rückruf des Kerns
             let has_blob = text.lines().any(vc_basic::blob::is_blob_directive);
             let infos: std::cell::RefCell<Vec<crate::blob::BlobInfo>> = std::cell::RefCell::new(vec![]);
-            let mut asm = |reqs: &[vc_basic::BlobReq], addr: usize, strict: bool| crate::blob::assemble_blobs(reqs, addr, &tid, c.root, c.data, &tgt, strict)
-                .map(|(bytes, symbols, i, chunks)| { *infos.borrow_mut() = i; vc_basic::blob::Assembled { bytes, symbols, chunks } });
+            // W222 in den eingebundenen Quellen: wie beim Assembler-Bau (Projektdatei oder Schalter, Filter `no_warn`)
+            let veraltet = warn_deprecated(c.root, &tid);
+            let mut aus = vc_target::project_no_warn(c.root, &tid); aus.extend(extra_no_warn());
+            let mut asm = |reqs: &[vc_basic::BlobReq], addr: usize, strict: bool| crate::blob::assemble_blobs(reqs, addr, &tid, c.root, c.data, &tgt, strict, veraltet)
+                .map_err(|d| vc_asm::filter_warnings(d, &aus))
+                .map(|(bytes, symbols, i, chunks)| { let chunk_counts = i.iter().map(|b| b.nchunks).collect(); *infos.borrow_mut() = i; vc_basic::blob::Assembled { bytes, symbols, chunks, chunk_counts } });
             let blob_lines = |log: &mut BuildLog, atari: bool| for b in infos.borrow().iter() {
                 if atari { log.line(vc_i18n::t!("build-maschinencode-als-data-zeilen-p1-bei", p1 = &b.file, p2 = format!("{:04X}", b.addr), p3 = &b.size)); }
                 else { log.line(vc_i18n::t!("build-maschinencode-hinter-dem-basic-text-p1", p1 = &b.file, p2 = format!("{:04X}", b.addr), p3 = &b.size, p4 = &b.symbols)); }
+            };
+            // ihre Warnungen zeigen auf die Assemblerdatei (keine Rückführung auf die BASIC-Zeilen)
+            let blob_warns = |log: &mut BuildLog| -> Vec<Diagnostic> {
+                let w = vc_asm::filter_warnings(infos.borrow().iter().flat_map(|b| b.warnings.iter().cloned()).collect(), &aus);
+                for x in &w { log.line(diag_line(c.root, x)); }
+                w
             };
             if fam == "atari" {
                 let d = vc_basic::atari::AtariDialect::load(c.data, &did)?;
@@ -374,17 +406,18 @@ pub fn build_with(c: &Ctx, rel: &str, target: Option<&str>, dialect: Option<&str
                     Err(ds) => Ok(fail(c.root, rel, &tid, &ds, log)),
                     Ok(r) => {
                         blob_lines(&mut log, true);
+                        let veraltete = blob_warns(&mut log);
                         log.line(vc_i18n::t!("build-zeilen-p1", p1 = r.listing.lines().count())); log.line(vc_i18n::t!("build-labels-p1", p1 = r.labels.len()));
                         if r.numbers_converted > 0 { log.line(vc_i18n::t!("build-zahlen-umgewandelt-p1-hex-binaer", p1 = &r.numbers_converted)); }
                         side_file(&mut log, &out_dir, &format!("{stem}.classic.txt"), &r.listing, &vc_i18n::t!("build-zwischendatei-basic-mit-zeilennummern"));
                         if !r.labels.is_empty() { side_file(&mut log, &out_dir, &format!("{stem}.labels.txt"), &labels_txt(&r.labels), &vc_i18n::t!("build-zwischendatei-labels-zeilennummern")); }
-                        let (vars, warns) = long_names_report(&mut log, &out_dir, &stem, &r.names, &r.warnings, &abs, &line_map);
+                        let (vars, warns) = long_names_report(&mut log, &out_dir, &stem, &r.names, &with_mode_warning(c, &did, &o, &text, &r.warnings), &abs, &line_map);
                         log.stage(&vc_i18n::t!("build-ausgabe-schreiben"));
                         let art = out_dir.join(format!("{stem}.bas"));
                         std::fs::write(&art, &r.file).map_err(|e| e.to_string())?;
                         log.line(vc_i18n::t!("build-p1-bytes", p1 = r.file.len())); log.file(&art, &vc_i18n::t!("build-ergebnis"));
                         Ok(json!({ "ok": true, "file": rel, "target": tid, "kind": "basic", "dialect": did, "artifact": format!("build/{stem}.bas"), "size": r.file.len(),
-                                   "diagnostics": warns.iter().chain(inc_warns.iter()).map(|d| diag_json(c.root, d)).collect::<Vec<_>>(), "listing": r.listing, "labels": labels_json(&r.labels), "vars": vars, "log": log.finish() }))
+                                   "diagnostics": warns.iter().chain(inc_warns.iter()).chain(veraltete.iter()).map(|d| diag_json(c.root, d)).collect::<Vec<_>>(), "listing": r.listing, "labels": labels_json(&r.labels), "vars": vars, "log": log.finish() }))
                     }
                 }
             } else {
@@ -392,24 +425,25 @@ pub fn build_with(c: &Ctx, rel: &str, target: Option<&str>, dialect: Option<&str
                 let load = tgt.basic_load_addr.unwrap_or(d.load_addr);
                 let o = plain_options(c, &abs, 63999, &tid, media.len(), &mut log);
                 let res = if has_blob {
-                    let place = if tid == "mega65" { vc_basic::blob::Placement::Data(Some(crate::blob::MEGA65_BLOB_BASE)) } else { vc_basic::blob::Placement::Behind };
+                    let place = if tid == "mega65" { vc_basic::blob::Placement::Data(Some(crate::blob::MEGA65_BLOB_BASE)) } else if tid == "c64" { vc_basic::blob::Placement::BehindOrTop { ceiling: 0xA000 } } else { vc_basic::blob::Placement::Behind };
                     vc_basic::blob::compile_plain_cbm_blobs(&text, &d, &o, load, place, &mut asm).map(|r| r.built)
                 } else { vc_basic::compile_plain_cbm(&text, &d, &o, load) };
                 match res {
                     Err(ds) => Ok(fail(c.root, rel, &tid, &ds, log)),
                     Ok(r) => {
                         blob_lines(&mut log, false);
+                        let veraltete = blob_warns(&mut log);
                         log.line(vc_i18n::t!("build-zeilen-p1", p1 = r.listing.lines().count())); log.line(vc_i18n::t!("build-labels-p1", p1 = r.labels.len()));
                         if r.numbers_converted > 0 { log.line(vc_i18n::t!("build-zahlen-umgewandelt-p1-hex-binaer", p1 = &r.numbers_converted)); }
                         side_file(&mut log, &out_dir, &format!("{stem}.classic.txt"), &r.listing, &vc_i18n::t!("build-zwischendatei-basic-mit-zeilennummern"));
                         if !r.labels.is_empty() { side_file(&mut log, &out_dir, &format!("{stem}.labels.txt"), &labels_txt(&r.labels), &vc_i18n::t!("build-zwischendatei-labels-zeilennummern")); }
-                        let (vars, warns) = long_names_report(&mut log, &out_dir, &stem, &r.names, &r.warnings, &abs, &line_map);
+                        let (vars, warns) = long_names_report(&mut log, &out_dir, &stem, &r.names, &with_mode_warning(c, &did, &o, &text, &r.warnings), &abs, &line_map);
                         log.stage(&vc_i18n::t!("build-tokenisieren-und-ausgabe-schreiben"));
                         let art = out_dir.join(format!("{stem}.prg"));
                         std::fs::write(&art, &r.prg).map_err(|e| e.to_string())?;
                         log.line(vc_i18n::t!("build-p1-bytes-prg-ladeadresse-load", p1 = r.prg.len(), load = format!("{:04X}", load))); log.file(&art, &vc_i18n::t!("build-ergebnis"));
                         Ok(json!({ "ok": true, "file": rel, "target": tid, "kind": "basic", "dialect": did, "artifact": format!("build/{stem}.prg"), "size": r.prg.len(),
-                                   "diagnostics": warns.iter().chain(inc_warns.iter()).map(|d| diag_json(c.root, d)).collect::<Vec<_>>(), "listing": r.listing, "labels": labels_json(&r.labels), "vars": vars, "log": log.finish() }))
+                                   "diagnostics": warns.iter().chain(inc_warns.iter()).chain(veraltete.iter()).map(|d| diag_json(c.root, d)).collect::<Vec<_>>(), "listing": r.listing, "labels": labels_json(&r.labels), "vars": vars, "log": log.finish() }))
                     }
                 }
             }

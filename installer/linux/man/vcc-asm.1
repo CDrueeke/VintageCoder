@@ -1,6 +1,6 @@
 .\" Erzeugt von "vcc man"; nicht von Hand ändern (Quelle: data/cli/*.json).
 .\" -*- coding: UTF-8 -*-
-.TH VCC\-ASM 1 "" "VintageCoder 0.3.1" "VintageCoder Handbuch"
+.TH VCC\-ASM 1 "" "VintageCoder 0.4.0" "VintageCoder Handbuch"
 .SH NAME
 vcc\-asm \- Assembler\-Quelltext übersetzen
 .SH ÜBERSICHT
@@ -55,6 +55,15 @@ Definiert eine Konstante für .if und .ifdef. Ohne =zahl gilt 1; Zahlen als 42, 
 \fB\-\-labels\fR \fIdatei.vs\fR
 Schreibt die Labels als VICE\-Labeldatei.
 .TP
+\fB\-\-export\-symbols\fR \fIdatei.inc\fR
+Schreibt die Symbole als einbindbare Datei (nur .const\-Zeilen), damit getrennt gebaute Blöcke Einsprünge und Tabellenadressen dieses Programms kennen.
+.TP
+\fB\-\-no\-warn\fR \fIW218[,W219…]\fR
+Schaltet Assembler\-Warnungen ab (Codes mit Komma oder mehrfach, z. B. W218,W219). Fehler lassen sich nie abschalten; ein unbekannter Code ergibt die Warnung W220. Im Projekt: "assembler": { "no_warn": ["W218"] } im Target der .vcprj. Mehrfach möglich.
+.TP
+\fB\-\-warn\-deprecated\fR
+Meldet veraltete Direktiven\-Namen (zum Beispiel .rta, .pseudopc) mit der Warnung W222; ohne diesen Schalter kommt dazu nichts. Die Namen bleiben gültig. Im Projekt: "assembler": { "warn_deprecated": true } im Target der .vcprj. Liste: vcc help directives.
+.TP
 \fB\-\-debug\fR \fIdatei.vcdbg\fR
 Schreibt die Debug\-Information (für Debugger und Tests).
 .TP
@@ -70,7 +79,7 @@ Ordner der Hardware\-Datenbank (data); ersetzt VC_DATA und die automatische Such
 .PP
 .RS 8
 .nf
-vcc asm examples/c64/border/border.asm \-o border.prg
+vcc asm examples/c64/hello/hello.asm \-o hello.prg
 .fi
 .RE
 MEGA65\-Programm mit Testkonstante:
@@ -84,14 +93,14 @@ Atari\-Programm als XEX:
 .PP
 .RS 8
 .nf
-vcc asm examples/atari/colorbars/colorbars.asm \-o colorbars.xex \-\-target atari8 \-\-format xex
+vcc asm examples/atari/hello/hello.asm \-o hello.xex \-\-target atari8 \-\-format xex
 .fi
 .RE
 C64\-Modul mit mehreren Bänken:
 .PP
 .RS 8
 .nf
-vcc asm examples/c64/cart_demo/cart_demo.asm \-o cart_oc.crt \-\-format crt \-\-cart ocean \-D OCEAN=1 \-\-labels cart_oc.vs
+vcc asm mein_modul.asm \-o modul.crt \-\-format crt \-\-cart ocean \-\-labels modul.vs
 .fi
 .RE
 .SH HINWEISE

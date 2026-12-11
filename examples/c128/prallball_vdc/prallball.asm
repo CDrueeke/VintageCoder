@@ -213,6 +213,45 @@
 ;   and the speed can be finer than 1 px in 1/64 px per frame.  The upper half (high byte) = pixels / 4.
 ;   Character sprites are placed to the accuracy of 1 logical pixel (= 2 pixels of the VDC).
 ; =====================================================================================================================
+;
+; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Bauen):
+;   .target      für welches System übersetzt wird
+;   .cpu         Prozessor; illegals = deny/warn/allow regelt undokumentierte Befehle
+;   .org         ab dieser Adresse liegt der folgende Code im Speicher
+;   .basicstub   erzeugt die BASIC-Zeile mit SYS, damit RUN das Programm startet
+;   .const       benannte Konstante; sie belegt keinen Speicher
+;   .set         einer Variablen beim Übersetzen einen neuen Wert geben
+;   .byte        Bytes ablegen
+;   .text        Text in der aktuellen Kodierung ablegen
+;   .screencode  Text als Bildschirmcodes ablegen
+;   .fill        mehrere Bytes füllen oder eine berechnete Tabelle erzeugen
+;   .repeat      Block mehrmals einsetzen
+;   .ifdef       Code nur, wenn der Name bekannt ist
+;   .ifndef      Code nur, wenn der Name noch unbekannt ist
+;   .include     Quell- oder Mediendatei einbinden (Medien werden dabei umgewandelt)
+;   .branchlong  Sprung, der auch weiter als 127 Byte reicht
+;   #include     Datei der Systembibliothek oder eigene Datei einbinden
+; Mehr dazu: Hilfe, Seite "Assembler: Direktiven". Systembibliotheken stehen in spitzen Klammern.
+;
+; VCASM DIRECTIVES IN THIS PROJECT (the assembler's own instructions; they act while building):
+;   .target      which system the code is assembled for
+;   .cpu         processor; illegals = deny/warn/allow controls undocumented instructions
+;   .org         the following code is placed from this address
+;   .basicstub   creates the BASIC line with SYS so that RUN starts the program
+;   .const       named constant; it takes no memory
+;   .set         give a variable a new value while assembling
+;   .byte        store bytes
+;   .text        store text in the current encoding
+;   .screencode  store text as screen codes
+;   .fill        fill several bytes or create a computed table
+;   .repeat      insert a block several times
+;   .ifdef       code only if the name is known
+;   .ifndef      code only if the name is not yet known
+;   .include     include a source or media file (media are converted)
+;   .branchlong  branch that also reaches farther than 127 bytes
+;   #include     include a system library file or a file of your own
+; More: help page "Assembler: directives". System libraries are written in angle brackets.
+;
 .target c128
 .cpu 8502 { illegals = deny }
 .branchlong auto                        ; zu weite bedingte Spruenge verlaengert der Assembler selbst (Warnung W203)
@@ -1943,7 +1982,7 @@ t_ctrl: .screencode "joystick: links / rechts, feuer"
         .byte 0
 t_keys: .screencode "tasten: z x, leertaste"
         .byte 0
-t_start: .screencode "feuer = start"
+t_start: .screencode "los mit feuer"
         .byte 0
 
 ; draw_logo: "PRALLBALL" in einer 3 x 5 Pixel grossen Blockschrift; jeder Pixel ist ein Bildschirmzeichen (CH_BLOCK). Veraendert A, X, Y, t0, t2,
@@ -4260,7 +4299,7 @@ uc_end: rts
 ; ---------------------------------------------------------------------------------------------------------------------
 ; Spielende
 ; ---------------------------------------------------------------------------------------------------------------------
-; game_over: "SPIEL ZU ENDE"; bei einem Platz in der Bestenliste Namenseingabe, Eintragen und Speichern auf Diskette (nicht im Demo-Modus); danach 3
+; game_over: "SPIEL VORBEI!"; bei einem Platz in der Bestenliste Namenseingabe, Eintragen und Speichern auf Diskette (nicht im Demo-Modus); danach 3
 ;   s warten.
 ;   Veraendert A, X, Y und alles, was die gerufenen Routinen veraendern.
 game_over:
@@ -4339,7 +4378,7 @@ game_over:
 .nohs:  ldx #150                        ; drei Sekunden anzeigen
         jmp wait_frames
 
-g_over:  .screencode "spiel zu ende"
+g_over:  .screencode "spiel vorbei!"
          .byte 0
 g_new:   .screencode "neuer rekord!"
          .byte 0
@@ -4349,7 +4388,7 @@ g_nosave: .screencode "nicht gespeichert!"
          .byte 0
 g_name:  .screencode "name:"
          .byte 0
-g_help:  .screencode "tippen + return  oder  joystick"
+g_help:  .screencode "tippen, return  oder  joystick!"
          .byte 0
 
 ; ---------------------------------------------------------------------------------------------------------------------
@@ -5265,7 +5304,7 @@ tk_msgs:
 ; ---------------------------------------------------------------------------------------------------------------------
 ; Bibliotheken und Daten
 ; ---------------------------------------------------------------------------------------------------------------------
-.include "lib/input.asm"
+#include <c128/input.asm>
 .include "lib/rand.asm"
 .include "lib/sound.asm"
 .include "lib/dirtable.inc"             ; dir_xl, dir_xh, dir_yl, dir_yh (erzeugt von tools/gen.py)

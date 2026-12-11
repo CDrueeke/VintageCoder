@@ -19,7 +19,7 @@ launch-die-ultimate-hardware-spielt-nur-c64 = The Ultimate hardware only plays C
 
 launch-diskette-auf-hardware-starten-gibt-es = Starting a disk on hardware is only available for the MEGA65
 
-launch-eine-diskette-laesst-sich-nur-ueber = A disk can only be brought to the MEGA65 over Ethernet (Settings → Hardware, connection “Start”)
+launch-eine-diskette-laesst-sich-nur-ueber = A disk can only be brought to the MEGA65 over Ethernet (Settings > Targets and hardware > MEGA65, connection “Ethernet”)
 
 launch-mega65-einlegen-im-emulator-ist-noch = MEGA65: inserting in the emulator is not implemented yet
 
@@ -28,6 +28,7 @@ launch-mega65-rom-nicht-gefunden = MEGA65 ROM not found
 launch-mega65-start-fehlgeschlagen-e = MEGA65 start failed: { $e }
 
 launch-p1-programm-gestartet-start-bei-entry = { $p1 }: program started, start at ${ $entry }
+launch-p1-programm-geladen-start-bei-entry = { $p1 }: program loaded (not started), start at ${ $entry }
 
 launch-p1-vice-nicht-gefunden = { $p1 } (VICE) not found
 
@@ -42,7 +43,23 @@ launch-unbekannter-maschinentyp-k = unknown machine type '{ $k }'
 launch-who-modul-gestartet-p2-bytes = { $who }: module started ({ $p2 } bytes)
 
 launch-who-programm-gestartet-p2-bytes = { $who }: program started ({ $p2 } bytes)
+launch-who-programm-geladen-p2-bytes = { $who }: program loaded, not started ({ $p2 } bytes)
 
 launch-xemu-programm-wird-mit-prg-im = Xemu (the program is loaded and started with -prg in C65 mode)
 
+launch-xemu-programm-mit-run = Xemu (the program is loaded through the monitor and started with RUN; takes about 15 s)
 launch-xemu-programm-wird-ueber-den-monitor = Xemu (the program is loaded through the monitor, start at ${ $entry }; takes about 15 s)
+launch-laufwerke-nicht-moeglich = Further disks are not inserted: starting with { $e } cannot do that.
+launch-startdiskette-nicht-geschrieben = The disk { $f } was not written by this build; only the program is started.
+launch-startdiskette-nicht-hier = The disk { $f } is not inserted (starting with { $e } cannot do that); only the program is started.
+launch-startdiskette-format = The disk { $f } does not fit the target system; only the program is started.
+launch-startdiskette-ohne-programm = The disk { $f } holds no loadable program for { $p }: it is loaded straight into memory, with the disk in drive 8.
+launch-startdiskette-atari = The disk { $f } is in D1:. It is not bootable (no DOS), so the program is started directly.
+launch-startdiskette-nur-programm = The disk { $f } is NOT transferred: over this connection only the program is sent. For the disk the machine has to be set to Ethernet.
+
+# Kontext: dbgsitzung.rs, Meldung beim Debugstart
+launch-debug-ohne-diskette = The disk { $f } does NOT go along when debugging: F6 transfers the program only.
+launch-startdiskette-geht-nicht-mit = The disk { $f } is NOT transferred, only the program is sent: { $grund }
+launch-laufwerk-abbild-fehlt = Drive { $n }: { $f } has not been built yet and is not inserted.
+launch-laufwerk-format = Drive { $n }: the format of { $f } does not match the target system; not inserted.
+launch-laufwerk-luecke = { $f } is not inserted into { $n }: atari800 fills the drives without gaps, { $frei } is missing first.

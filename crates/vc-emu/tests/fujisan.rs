@@ -59,7 +59,7 @@ fn fujisan_register_setzen_und_laufen_lassen() {
     assert_eq!(m[0], 0x43, "A + 1 + Carry");
     assert_eq!((m[1], m[2]), (0x12, 0x34));
     assert_eq!(m[3] & 0x21, 0x20, "Carry nach ADC gelöscht, Flag 5 gesetzt");
-    assert_eq!(m[4], 0xF0, "Stapelzeiger");
+    assert_eq!(m[4], 0xF0, "Stackpointer");
     // zweiter Durchlauf an derselben Stelle (PC steht auf der Falle selbst)
     f.clear_breakpoint(0x0714).unwrap();
     f.set_regs(&vc_emu::Regs { pc: 0x0700, a: 0x00, x: 0x01, y: 0x02, sp: 0xFF, flags: 0x24, extra: vec![] }).unwrap();

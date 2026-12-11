@@ -25,11 +25,32 @@
 ;   Zero page:  $10-$43 game logic (core.asm), $50-$56 HAL, $58-$5F tile library, $F7-$FA music
 ;   Screen memory (screen $0400, sprite pointers $07F8, colour RAM $D800) and VIC bank 0: see hal_c64.asm.
 ; =====================================================================================================================
+;
+; VCASM DIRECTIVES IN THIS PROJECT (the assembler's own instructions; they act while building):
+;   .target      which system the code is assembled for
+;   .cpu         processor; illegals = deny/warn/allow controls undocumented instructions
+;   .org         the following code is placed from this address
+;   .basicstub   creates the BASIC line with SYS so that RUN starts the program
+;   .const       named constant; it takes no memory
+;   .byte        store bytes
+;   .word        store 16-bit values (low byte first)
+;   .fill        fill several bytes or create a computed table
+;   .macro       macro: a named instruction sequence inserted at every call
+;   .repeat      insert a block several times
+;   .ifdef       code only if the name is known
+;   .ifndef      code only if the name is not yet known
+;   .assert      check while building with a message of your own
+;   .include     include a source or media file (media are converted)
+;   .branchlong  branch that also reaches farther than 127 bytes
+;   #include     include a system library file or a file of your own
+; More: help page "Assembler: directives". System libraries are written in angle brackets.
+;
 .target c64                             ; target system: Commodore 64
 .cpu 6510 { illegals = deny }           ; CPU 6510; undocumented instructions are forbidden
 .branchlong auto                        ; branches that are too far are extended by the assembler itself (warning W203)
 
 .const ZP   = $10                       ; zero page variables of the game logic start at $10
+.const RND_PORT = $dc04                 ; hardware randomness for core.asm: CIA 1 timer A (runs all the time)
 .const LMAP = $c000              ; scene map in RAM (240 bytes), coins are deleted from it
 
 ; Tile library: draws the tiles (tile_put) and the scenes (screen_select_a, screen_draw_all); the data come from the export
@@ -63,7 +84,9 @@ main:   lda #0
         jsr show_title
         lda #0
         sta cur
-.next:  lda cur
+.next:  lda #0
+        sta ncatch                      ; not caught yet in this scene
+        lda cur
         jsr play_level
         inc cur
         lda cur
@@ -216,6 +239,15 @@ play_level:
         jsr hal_update_sprites
         lda lvl_done
         beq .f
+        cmp #2                          ; 2 = caught: Gumbo has caught Hugo
+        bne .won
+        lda #5
+        jsr hal_sfx
+        ldx #60                         ; leave the picture for a moment, then play the same scene again (new random numbers)
+        jsr wait_x
+        lda cur
+        jmp play_level
+.won:
         ; Door reached: wait briefly, jingle, next scene
         lda cur
         cmp #3

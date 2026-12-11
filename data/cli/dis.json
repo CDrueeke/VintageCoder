@@ -74,7 +74,7 @@
       "examples": [
         {
           "title": "C64-Programm disassemblieren",
-          "cmd": "vcc dis border.prg"
+          "cmd": "vcc dis hello.prg"
         },
         {
           "title": "MEGA65-Programm mit 45GS02",

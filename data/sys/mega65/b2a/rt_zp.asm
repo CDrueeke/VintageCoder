@@ -23,9 +23,9 @@
 .const rt_fv   = RT_VARS+2    // Schleifenvariable (2 Byte)
 .const rt_bp   = RT_VARS+4    // Sprungziel für FOR/GOSUB (2 Byte)
 .const rt_v    = RT_VARS+6    // Zwischenspeicher (2 Byte)
-.const rt_esp  = RT_VARS+8    // Ausdrucksstapel-Zeiger
-.const rt_ssp  = RT_VARS+9    // Stapelzeiger für GOSUB/FOR
-.const rt_sp0  = RT_VARS+10   // CPU-Stapelzeiger beim Start (für END)
+.const rt_esp  = RT_VARS+8    // Ausdrucks-Stackpointer
+.const rt_ssp  = RT_VARS+9    // Stackpointer für GOSUB/FOR
+.const rt_sp0  = RT_VARS+10   // CPU-Stackpointer beim Start (für END)
 .const rt_tmp  = RT_VARS+11   // Zwischenspeicher (1 Byte)
 .const rt_line = RT_VARS+12   // aktuelle BASIC-Zeile (2 Byte, für Fehlermeldungen)
 .const rt_txt  = RT_VARS+14   // gesicherter BASIC-Textzeiger (2 Byte, INPUT/VAL)

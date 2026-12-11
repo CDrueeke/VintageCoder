@@ -3,7 +3,7 @@
 //! und Dateien ins Projekt übernehmen. Verzeichnis und Belegung sind für alle vier Formate derselbe Kern; die Besonderheiten (Spur/Sektor
 //! bzw. Sektornummer, PETSCII bzw. ATASCII, Kettenzeiger) kommen aus `vc_disk::AnyDisk`. Die Oberfläche zeigt nur an.
 use std::path::{Path, PathBuf};
-use vc_disk::{Addr, AnyDisk, Analysis, Cell, FileInfo, Format};
+use vc_disk::{Addr, AnyDisk, Analysis, AtrArt, Cell, FileInfo, Format, SectorRole};
 use vc_ide::diskimage::{detect_basic, import_data, BasicInfo, Image, ImportOpts};
 
 /// Ein geöffnetes Diskettenabbild mit allem, was das Studio anzeigt
@@ -56,7 +56,7 @@ pub fn atascii_text(b: &[u8]) -> String { b.iter().map(|&c| if (0x20..0x7F).cont
 pub fn name_text(atari: bool, b: &[u8]) -> String { if atari { atascii_text(b) } else { petscii_text(b) } }
 
 /// „3,5 KB“ wie im Mockup
-pub fn size_text(n: usize) -> String { if n < 1024 { vc_i18n::t!("diskdoc-n-b", n = &n) } else { vc_i18n::t!("diskdoc-p1-kb", p1 = vc_i18n::num((n as f64 / 1024.0) as f64, 1)).replace('.', ",") } }
+pub fn size_text(n: usize) -> String { if n < 1024 { vc_i18n::t!("diskdoc-n-b", n = &n) } else { vc_i18n::t!("diskdoc-p1-kb", p1 = vc_i18n::num((n as f64 / 1024.0) as f64, 1)) } }
 
 pub fn addr_text(f: Format, a: Addr) -> String { if f.is_atari() { format!("{}", AnyDisk::atr_number(a)) } else { format!("{}/{:02}", a.track, a.sector) } }
 
@@ -81,6 +81,19 @@ pub fn target_for(f: Format) -> &'static str { if f.is_atari() { "atari8" } else
 pub fn format_aus_kennung(k: &str) -> Format { match k { "d71" => Format::D71, "d81" => Format::D81, "atr" => Format::Atr, _ => Format::D64 } }
 
 pub fn ist_programm(img: &Image, kind: &str) -> bool { kind == "PRG" || (img.atari && kind == "DOS") }
+
+/// Name eines Sektors, der zum Atari-Dateisystem gehört
+fn rolle_text(r: SectorRole) -> String {
+    match r {
+        SectorRole::Boot => vc_i18n::t!("diskdoc-bootsektor"),
+        SectorRole::Vtoc => vc_i18n::t!("diskdoc-vtoc"),
+        SectorRole::VtocExtra => vc_i18n::t!("diskdoc-vtoc-weitere"),
+        SectorRole::Vtoc2 => vc_i18n::t!("diskdoc-vtoc-zweite"),
+        SectorRole::Dir => vc_i18n::t!("diskdoc-verzeichnis"),
+        SectorRole::SubDir => vc_i18n::t!("diskdoc-unterverzeichnis"),
+        SectorRole::Reserved => vc_i18n::t!("diskdoc-reserviert"),
+    }.into()
+}
 
 /// Wer ein Sektor ist, in Worten (Inspektor, Hinweis über der Belegungskarte)
 pub fn zelle_text(atari: bool, c: Cell, files: &[FileInfo]) -> String {
@@ -112,8 +125,14 @@ impl DiskDoc {
 
     /// Neue, leere Diskette (noch nicht gespeichert)
     pub fn neu(format: Format, name: &str, id: &str, data: Option<PathBuf>) -> Result<DiskDoc, String> {
-        let d = AnyDisk::blank(format, name, id)?;
-        let mut s = Self::leer(data); s.dirty = true; s.gespeichert = None; s.set_disk(Ok(d)); Ok(s)
+        Ok(Self::ungespeichert(AnyDisk::blank(format, name, id)?, data))
+    }
+
+    /// Neue, leere Atari-Diskette in der gewählten Art (DOS 2.0S, DOS 2.5, MyDOS), noch nicht gespeichert
+    pub fn neu_atari(art: AtrArt, data: Option<PathBuf>) -> Result<DiskDoc, String> { Ok(Self::ungespeichert(AnyDisk::Atr(art.create()?), data)) }
+
+    fn ungespeichert(d: AnyDisk, data: Option<PathBuf>) -> DiskDoc {
+        let mut s = Self::leer(data); s.dirty = true; s.gespeichert = None; s.set_disk(Ok(d)); s
     }
 
     fn set_disk(&mut self, d: Result<AnyDisk, String>) {
@@ -193,9 +212,18 @@ impl DiskDoc {
     // -- Inspektor ----------------------------------------------------------------------------------------------------
 
     pub fn sektor_titel(&self) -> String { if self.atari() { vc_i18n::t!("diskdoc-sektor-p1", p1 = AnyDisk::atr_number(self.cur)) } else { vc_i18n::t!("diskdoc-sektor-p1-p2", p1 = &self.cur.track, p2 = &self.cur.sector) } }
+    /// Aufgabe des aktuellen Sektors im Atari-Dateisystem
+    fn rolle(&self) -> Option<SectorRole> { self.disk.as_ref().ok().and_then(|d| d.atari_role(self.cur)) }
+    /// Trägt der aktuelle Sektor keine Verkettung? (Atari: Boot, VTOC, Verzeichnis; Boot-Diskette ohne Dateisystem: alle)
+    fn ohne_zeiger(&self) -> bool { self.atari() && (self.rolle().is_some() || self.disk.as_ref().is_ok_and(|d| !d.has_filesystem())) }
     /// Zugehörigkeit des aktuellen Sektors in Worten
     pub fn besitzer(&self) -> Option<String> {
         let atari = self.atari();
+        if let Some(r) = self.rolle() {
+            // eine Kette, die ins Dateisystem führt, bleibt als Konflikt erkennbar
+            let name = rolle_text(r);
+            return Some(if self.an.cell(self.cur) == Some(Cell::Conflict) { format!("{name} · {}", vc_i18n::t!("diskdoc-konflikt-mehrfach-belegt")) } else { name });
+        }
         Some(match self.an.cell(self.cur)? {
             Cell::File(i) => self.files.get(i).map(|f| vc_i18n::t!("diskdoc-gehoert-zu-p1", p1 = name_text(atari, &f.name)))?,
             Cell::Dir => vc_i18n::t!("diskdoc-verzeichnis").into(), Cell::System => if atari { vc_i18n::t!("diskdoc-boot-bzw-vtoc").into() } else { vc_i18n::t!("diskdoc-kopf-bam").into() },
@@ -204,8 +232,13 @@ impl DiskDoc {
     }
     /// Hinweis zum Kettenzeiger des aktuellen Sektors
     pub fn zeiger_hinweis(&self) -> Option<String> {
+        if self.ohne_zeiger() { return None; }
         let data = self.disk.as_ref().ok()?.sector(self.cur)?;
-        Some(if self.atari() {
+        let breit = matches!(self.an.cell(self.cur), Some(Cell::File(i)) if self.files.get(i).is_some_and(|f| f.wide));
+        Some(if self.atari() && breit {
+            let l = data.len(); let n = (data[l - 3] as usize) << 8 | data[l - 2] as usize;
+            vc_i18n::t!("diskdoc-folgesektor-p1-p2", p1 = if n == 0 { "–".into() } else { n.to_string() }, p2 = data[l - 1])
+        } else if self.atari() {
             let l = data.len(); let n = ((data[l - 3] & 3) as usize) << 8 | data[l - 2] as usize;
             vc_i18n::t!("diskdoc-datei-nr-p1-folgesektor-p2-p3", p1 = data[l - 3] >> 2, p2 = if n == 0 { "–".into() } else { n.to_string() }, p3 = data[l - 1])
         } else if data[0] == 0 { vc_i18n::t!("diskdoc-kettenende-letztes-byte-p1", p1 = data[1]) } else { vc_i18n::t!("diskdoc-zeiger-p1-p2", p1 = data[0], p2 = data[1]) })
@@ -213,7 +246,7 @@ impl DiskDoc {
     /// Hexdarstellung des aktuellen Sektors (`breite` Bytes je Zeile); `None` = außerhalb der Diskette
     pub fn sektor_zeilen(&self, breite: usize) -> Option<Vec<HexZeile>> {
         let data = self.disk.as_ref().ok()?.sector(self.cur)?;
-        let zeiger: std::ops::Range<usize> = if self.atari() { data.len() - 3..data.len() } else { 0..2 };
+        let zeiger: std::ops::Range<usize> = if self.ohne_zeiger() { 0..0 } else if self.atari() { data.len() - 3..data.len() } else { 0..2 };
         let breite = breite.max(1);
         Some(data.chunks(breite).enumerate().map(|(r, c)| HexZeile { versatz: r * breite, bytes: c.iter().enumerate().map(|(i, b)| (*b, zeiger.contains(&(r * breite + i)))).collect(), text: c.iter().map(|&b| if (0x20..0x7F).contains(&b) { b as char } else { '·' }).collect() }).collect())
     }
@@ -253,10 +286,27 @@ impl DiskDoc {
         let Ok(d) = &mut self.disk else { return Err(vc_i18n::t!("disk-eintrag-nummer-ungueltig").into()) };
         let vorher = d.to_bytes(); d.move_entry(von, nach)?;
         self.verlauf_merken(vorher); self.dirty = true;
-        let (sel, mut marken) = (self.sel_file, self.checked.clone());
+        let (sel, marken, alt) = (self.sel_file, self.checked.clone(), self.files.clone());
         self.refresh();
-        let m = marken.remove(von); marken.insert(nach, m); if marken.len() == self.checked.len() { self.checked = marken; }
-        self.sel_file = sel.map(|s| if s == von { nach } else if von < nach && s > von && s <= nach { s - 1 } else if nach < von && s >= nach && s < von { s + 1 } else { s });
+        // Einträge an Name und Startsektor wiederfinden (bei MyDOS wandert mit einem Ordner sein ganzer Inhalt)
+        let mut frei: Vec<bool> = vec![true; self.files.len()];
+        let neu: Vec<Option<usize>> = alt.iter().map(|a| { let j = (0..self.files.len()).find(|&j| frei[j] && self.files[j].name == a.name && self.files[j].start == a.start); if let Some(j) = j { frei[j] = false; } j }).collect();
+        self.checked = vec![false; self.files.len()];
+        for (i, j) in neu.iter().enumerate() { if let Some(j) = j { self.checked[*j] = marken.get(i).copied().unwrap_or(false); } }
+        self.sel_file = sel.and_then(|s| neu.get(s).copied().flatten());
+        Ok(())
+    }
+
+    /// Datei von der Diskette löschen (ein Rückgängig-Schritt, wirksam in der Datei erst beim Speichern); die Nachbarzeile wird gewählt
+    pub fn datei_loeschen(&mut self, i: usize) -> Result<(), String> {
+        let Some(name) = self.files.get(i).map(|f| name_text(self.atari(), &f.name)) else { return Err(vc_i18n::t!("disk-eintrag-nummer-ungueltig").into()) };
+        let Ok(d) = &mut self.disk else { return Err(vc_i18n::t!("disk-eintrag-nummer-ungueltig").into()) };
+        let vorher = d.to_bytes(); d.delete_entry(i)?;
+        self.verlauf_merken(vorher); self.dirty = true;
+        if i < self.checked.len() { self.checked.remove(i); }
+        self.sel_file = None; self.report = None; self.refresh();
+        if !self.files.is_empty() { self.datei_waehlen(i.min(self.files.len() - 1)); }
+        self.note = Some((true, vc_i18n::t!("diskdoc-geloescht", name = &name).into()));
         Ok(())
     }
 
@@ -382,6 +432,37 @@ mod tests {
         let mut hops = 0; while n.folge().is_some() { n.folgen(); hops += 1 }
         assert_eq!(hops, 3); n.zurueck(); assert_eq!(n.history.len(), 2);
         let _ = std::fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn atari_systemsektoren_werden_benannt_und_nicht_als_dateisektor_gelesen() {
+        fn pruefe(d: &mut DiskDoc, n: usize, name: &str) {
+            d.gehe_zu(AnyDisk::atr_addr(n));
+            assert_eq!(d.besitzer().as_deref(), Some(name), "Sektor {n}");
+            assert_eq!(d.zeiger_hinweis(), None, "Sektor {n}");
+            assert_eq!(d.folge(), None, "Sektor {n}");
+            assert!(d.sektor_zeilen(8).unwrap().iter().all(|z| z.bytes.iter().all(|b| !b.1)), "Sektor {n}: keine Zeigerbytes");
+        }
+        for art in [AtrArt::Dos2, AtrArt::Dos25, AtrArt::MyDos(720), AtrArt::MyDos(4096)] {
+            let mut d = DiskDoc::neu_atari(art, None).unwrap();
+            assert!(d.zeiger_hinweis().is_none() && d.besitzer().as_deref() == Some("VTOC (Belegungstabelle)"), "frisch angelegt: {:?}", d.besitzer());
+            for n in 1..=3 { pruefe(&mut d, n, "Bootsektor") }
+            pruefe(&mut d, 360, "VTOC (Belegungstabelle)");
+            for n in 361..=368 { pruefe(&mut d, n, "Verzeichnis") }
+            match art {
+                AtrArt::Dos2 => pruefe(&mut d, 720, "reserviert (vom DOS nicht genutzt)"),
+                AtrArt::Dos25 => pruefe(&mut d, 1024, "zweite VTOC (DOS 2.5, mit Spiegel)"),
+                AtrArt::MyDos(4096) => for n in [359, 358] { pruefe(&mut d, n, "weiterer VTOC-Sektor") },
+                _ => { d.gehe_zu(AnyDisk::atr_addr(359)); assert!(d.zeiger_hinweis().is_some(), "ohne Zusatz-VTOC ist 359 ein Datensektor") }
+            }
+        }
+        let mut a = vc_disk::Atr::new_mydos(720).unwrap();
+        a.mkdir("ORDNER").unwrap(); a.dos2_add("ORDNER/A.DAT", &[1u8; 300]).unwrap();
+        let ordner = a.subdir_sectors();
+        let mut d = DiskDoc::ungespeichert(AnyDisk::Atr(a), None);
+        for n in ordner { pruefe(&mut d, n, "Unterverzeichnis") }
+        let i = d.files.iter().position(|f| f.kind != "DIR").unwrap(); d.datei_waehlen(i);
+        assert!(d.zeiger_hinweis().is_some() && d.folge().is_some(), "Dateisektoren behalten ihre Verkettung");
     }
 
     #[test]

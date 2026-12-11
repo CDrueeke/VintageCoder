@@ -26,6 +26,7 @@ pub fn plan(root: Option<&Path>, paths: &[String]) -> Value {
         let ext = endung(&p);
         if p.is_dir() { return if vc_ide::projfile::find(&p).is_some() { item("project", json!({})) } else { item("none", json!({ "reason": "folder" })) }; }
         if ext == "vcprj" { return item("project", json!({})); }
+        if ext == vc_ide::pack::ENDUNG { return item("pack", json!({})); }
         if DISKS.contains(&ext.as_str()) { return item("disk", json!({})); }
         // liegt die Datei schon im Projekt?
         if let (Some(rc), Ok(pc)) = (&root_c, p.canonicalize()) {

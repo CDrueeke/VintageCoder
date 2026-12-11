@@ -116,6 +116,16 @@ impl Dialect {
     pub fn is_reserved_var(&self, name: &str) -> bool { self.reserved_vars.iter().any(|r| r.eq_ignore_ascii_case(name)) }
 }
 
+impl Dialect {
+    /// Wort, das das ROM aus zwei Token bildet (`up` in Großbuchstaben): `GETKEY` = `GET` `KEY` (BASIC 7/65), `DIRECTORY` = `DIR` `ECTORY` (BASIC 65),
+    /// `SETBIT` = `SET` `BIT` und `CLRBIT` = `CLR` `BIT` (BASIC 65: die Befehle heißen im ROM `SET BIT` und `CLR BIT`, ohne Leerzeichen geschrieben ist es dasselbe).
+    pub(crate) fn compound_word(&self, up: &str) -> bool {
+        [("GETKEY", "GET", "KEY"), ("DIRECTORY", "DIR", "ECTORY"), ("SETBIT", "SET", "BIT"), ("CLRBIT", "CLR", "BIT"), ("CHARDEF", "CHAR", "DEF")].iter().any(|(w, a, b)| *w == up && self.token_bytes(a).is_some() && self.token_bytes(b).is_some())
+            // `GO64` = `GO` und die Zahl 64: BASIC 65 schreibt `GO 64` oft zusammen
+            || (up == "GO64" && self.token_bytes("GO").is_some())
+    }
+}
+
 /// Wörter anderer Commodore-Dialekte (Dateien in `data/basic`), die `d` nicht kennt; Fehler beim Lesen einzelner Dateien werden übergangen
 fn foreign_words(data_dir: &Path, d: &Dialect) -> std::collections::HashSet<String> {
     let mut out = std::collections::HashSet::new();
@@ -125,7 +135,7 @@ fn foreign_words(data_dir: &Path, d: &Dialect) -> std::collections::HashSet<Stri
         for r in v["tokens"].as_array().into_iter().flatten() {
             let Some(w) = r[0].as_str() else { continue };
             let w = w.trim_end_matches(|c| matches!(c, '(' | '#' | '$')).to_ascii_uppercase();
-            if w.len() >= 3 && w.chars().all(|c| c.is_ascii_alphabetic()) && !d.by_name.keys().any(|k| k.trim_end_matches(|c| matches!(c, '(' | '#' | '$')).eq_ignore_ascii_case(&w)) { out.insert(w); }
+            if w.len() >= 3 && w.chars().all(|c| c.is_ascii_alphabetic()) && !d.compound_word(&w) && !d.by_name.keys().any(|k| k.trim_end_matches(|c| matches!(c, '(' | '#' | '$')).eq_ignore_ascii_case(&w)) { out.insert(w); }
         }
     }
     out

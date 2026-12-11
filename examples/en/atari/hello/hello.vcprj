@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "project": {
+    "name": "hello",
+    "description": "Hello world in assembler: big letters in front of all colors (display list)"
+  },
+  "targets": [
+    {
+      "id": "atari8",
+      "system": "atari8",
+      "model": "800xl",
+      "variant": "pal",
+      "cpu": "sally",
+      "illegals": "deny",
+      "emulator": "atari800"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "atari8"
+      ],
+      "kind": "asm",
+      "files": [
+        "hello.asm"
+      ]
+    }
+  ],
+  "main": "hello.asm"
+}

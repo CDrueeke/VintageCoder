@@ -26,7 +26,7 @@ const dlg = page.getByRole("dialog");
 // 1 Zustand ohne Diskette, Karte, Debuggen
 ok(await page.evaluate(() => window.__vc.ui.project.turbo === true), "Projekt als Turbo-BASIC-XL-Projekt erkannt");
 ok(/Turbo-Diskette fehlt/.test(await status()), "Statuszeile: Turbo-Diskette fehlt");
-await page.evaluate(() => { void window.__vc.runCommand("nav:projekt:diskette"); }); await page.waitForSelector("[data-testid=turbo-card]");
+await page.evaluate(() => { void window.__vc.runCommand("nav:projekt:ausgabe"); }); await page.waitForSelector("[data-testid=turbo-card]");
 ok(/diskette fehlt/i.test(await page.getByTestId("turbo-zustand").innerText()), "Karte: Zustand „Diskette fehlt“");
 ok(await page.getByTestId("turbo-card").getByText(/gehört nicht zum Lieferumfang von VintageCoder/).count() >= 1, "Karte: Hinweis „nicht im Lieferumfang“ (Rechtstext)");
 ok(await page.getByTestId("turbo-pruefen").isDisabled() && await page.getByTestId("turbo-diskeditor").isDisabled(), "Prüfen und Disk-Editor sind ohne Diskette aus");
@@ -77,7 +77,7 @@ ok(/Nicht einchecken/.test(await marke.getAttribute("title")), "… mit Hinweis 
 await snap("turbo-5-baum");
 
 // 5 Karte mit Diskette
-await page.evaluate(() => { void window.__vc.runCommand("nav:projekt:diskette"); }); await page.waitForSelector("[data-testid=turbo-card]");
+await page.evaluate(() => { void window.__vc.runCommand("nav:projekt:ausgabe"); }); await page.waitForSelector("[data-testid=turbo-card]");
 ok(/diskette bereit/i.test(await page.getByTestId("turbo-zustand").innerText()), "Karte: Zustand „Diskette bereit“");
 const karte = await page.getByTestId("turbo-card").innerText();
 ok(/Turbo BASIC XL/.test(karte) && /1\.5/.test(karte) && /Sektoren frei/.test(karte) && /Verkleinert auf die Systemdateien/.test(karte), "Karte: Name, Version, freie Sektoren, verkleinert ja: " + karte.replace(/\s+/g, " ").slice(80, 260));
@@ -100,8 +100,10 @@ ok(!/"program"/.test(readFileSync(join(proj, "turbo_basic.vcprj"), "utf8")), "St
 await page.evaluate(() => { window.__vc.ui.extra = null; });
 
 // 6 Starten mit Diskette
+// auf den neuen Bau warten, nicht auf die noch stehende Meldung des vorigen
+const vorBau = await page.evaluate(() => window.__vc.bau.last?.at ?? 0);
 await page.evaluate(() => { void window.__vc.runCommand("bauen"); });
-await page.waitForFunction(() => /gebaut/.test(document.querySelector("footer.status")?.innerText ?? ""), null, { timeout: 60000 }).catch(() => {});
+await page.waitForFunction((v) => !window.__vc.bau.running && !!window.__vc.bau.last && window.__vc.bau.last.at !== v, vorBau, { timeout: 60000 }).catch(() => {});
 await page.evaluate(() => { window.__vc.ui.mode = "code"; }); await page.locator("footer.status button", { hasText: /gebaut|Bau/ }).first().click(); await page.waitForSelector(".out .l");
 const log = (await page.locator(".out .l").allInnerTexts()).join("\n");
 ok(/Diskette: build\/.*\.atr \(Turbo BASIC XL 1\.5\)/.test(log), "Bauen: Protokoll nennt die Diskette: " + log.split("\n").filter((l) => /Diskette/.test(l)).join(" | ").slice(0, 120));
@@ -148,7 +150,7 @@ ok(!existsSync(join(proj, "turbo", "x.atr")), "Es wurde nichts kopiert");
 
 // 10 Englisch
 await page.evaluate(async () => { await window.__vc.setLanguage("en"); }); await page.waitForTimeout(500);
-await page.evaluate(() => { void window.__vc.runCommand("nav:projekt:diskette"); }); await page.waitForSelector("[data-testid=turbo-card]");
+await page.evaluate(() => { void window.__vc.runCommand("nav:projekt:ausgabe"); }); await page.waitForSelector("[data-testid=turbo-card]");
 const en = await page.getByTestId("turbo-card").innerText();
 console.log(en.replace(/\s+/g, " ").slice(0, 900));
 ok(/Turbo BASIC XL is not part of VintageCoder/.test(en) && /sectors free/.test(en) && !/Sektoren|gehört/.test(en), "Englisch: Karte vollständig englisch");
@@ -156,7 +158,7 @@ await snap("turbo-10-englisch");
 await page.evaluate(async () => { await window.__vc.setLanguage("de"); });
 // 11 Schmales Fenster und Hoher Kontrast: nichts läuft über, Dialog passt
 await page.setViewportSize({ width: 520, height: 800 });
-await page.evaluate(() => { void window.__vc.runCommand("nav:projekt:diskette"); }); await page.waitForSelector("[data-testid=turbo-card]"); await page.waitForTimeout(300);
+await page.evaluate(() => { void window.__vc.runCommand("nav:projekt:ausgabe"); }); await page.waitForSelector("[data-testid=turbo-card]"); await page.waitForTimeout(300);
 ok(await page.evaluate(() => { const c = document.querySelector("[data-testid=projekt-einstellungen]"); return c.scrollWidth <= c.clientWidth + 1; }), "Schmal (520 px): Projekt-Einstellungen ohne waagerechtes Scrollen");
 ok(await page.evaluate(() => { const c = document.querySelector("[data-testid=turbo-card]").getBoundingClientRect(); return c.right <= window.innerWidth + 1; }), "Schmal: Karte passt in die Breite");
 await snap("turbo-11-schmal");

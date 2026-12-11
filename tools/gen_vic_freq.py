@@ -3,7 +3,7 @@
 """Frequenztabellen für den VIC-I-Player (VC-20): Note 1..96 (C-0 = 1) -> Registerwert ($80 | N) für $900A (Bass), $900B (Alt), $900C (Sopran), $900D (Rauschen).
 VIC-I (in VICE gemessen, 2026-11-06): f = Takt * m / (256 * (127 - N)), m = 1 (Bass), 2 (Alt), 4 (Sopran); N = 0..126. PAL-Takt 1108405 Hz, NTSC 1022727 Hz.
 Töne unter dem tiefsten Ton der Stimme werden oktaviert nach oben, Töne über N = 126 (k = 1) nach unten. Das Rauschen bekommt N = 24 + Note (nur Klangfarbe, keine Tonhöhe).
-Aufruf: python3 tools/gen_vic_freq.py > examples/vic20/music_demo/lib/vic_freq.inc"""
+Aufruf: python3 tools/gen_vic_freq.py > examples/vic20/musik/lib/vic_freq.inc"""
 import argparse
 _ap = argparse.ArgumentParser(
     description=__doc__ + """
@@ -11,7 +11,7 @@ _ap = argparse.ArgumentParser(
 Das Werkzeug liest nichts und schreibt den Assembler-Text (PAL- und NTSC-Tabelle, mit .ifdef NTSC wählbar) auf die Standardausgabe, selbst keine Datei;
 die Ausgabe wird mit `>` in eine Datei umgeleitet. Der Arbeitsordner ist egal.""",
     epilog="""Beispiele:
-  python3 tools/gen_vic_freq.py > examples/vic20/music_demo/lib/vic_freq.inc
+  python3 tools/gen_vic_freq.py > examples/vic20/musik/lib/vic_freq.inc
   python3 tools/gen_vic_freq.py | head -20
 
 Das Werkzeug hat keine weiteren Optionen; -h/--help zeigt nur diesen Text und gibt keine Tabelle aus.""",

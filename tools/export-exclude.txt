@@ -10,6 +10,8 @@ docs/test-vorversuch.md
 docs/test-trap-modus.md
 docs/test-debug-strom.md
 docs/linux-vm-checkliste.md
+# Entwuerfe und Notizen zu noch nicht Veroeffentlichtem
+docs/entwuerfe/*
 
 # Bereinigte Quellarchive frueherer Paketstaende: setzt die private Entwicklungshistorie voraus (git archive alter Staende) und nennt
 # die internen Muster, die es entfernt (alter Ordnername der Editor-Erweiterung, interne Beispieladresse, Entwicklerpfade).

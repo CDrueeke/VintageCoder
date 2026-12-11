@@ -887,7 +887,7 @@ media-p1-screens-zeichensatz-fuellstand-p2-von = { $p1 } Screens, Zeichensatz-F�
 media-systems-fehlt = systems fehlt
 
 # Kontext: wizard.rs, Err
-media-projektname-nur-buchstaben-ziffern-und = Projektname: nur Buchstaben, Ziffern, _ und -
+media-projektname-nur-buchstaben-ziffern-und = Projektname: nur Buchstaben (auch ä ö ü ß), Ziffern, _ und -, höchstens 48 Zeichen
 
 # Kontext: wizard.rs, Err
 media-mindestens-ein-zielsystem-waehlen = mindestens ein Zielsystem wählen
@@ -1097,3 +1097,5 @@ media-png-daten-zu-gross = PNG: Entpackte Daten sind zu groß (Dekompressionsbom
 media-png-abgeschnitten = PNG-Datei ist abgeschnitten.
 media-png-pruefsumme = PNG: Prüfsummenfehler im Block { $block }.
 media-png-ihdr-zu-kurz = PNG: Der Block IHDR ist zu kurz.
+media-adresse-zu-hoch = Ab Adresse ${ $a } passen die Daten nicht in den Speicher.
+media-teil-unbekannt = Den Teil „{ $t }“ gibt es in dieser Datei nicht (mehr).

@@ -5,11 +5,12 @@ use std::sync::mpsc;
 use std::time::Duration;
 use vc_disk::{AnyDisk, Disk, Format, Kind, D64};
 
-/// Führt `f` in einem Thread aus und scheitert, wenn es länger als 20 s braucht (Endlosschleife) oder abstürzt
+/// Führt `f` in einem Thread aus und scheitert, wenn es länger als die Zeitgrenze braucht (Endlosschleife) oder abstürzt. Die Grenze ist im Release-Bau 20 s (der Test läuft dort in etwa 1 s),
+/// im Debug-Bau 120 s: in einem Linux-Container mit Emulation (Windows-Sitzung) braucht der Debug-Bau um die 36 s, eine echte Endlosschleife scheitert auch dann noch.
 fn begrenzt<T: Send + 'static>(name: &str, f: impl FnOnce() -> T + Send + 'static) -> T {
     let (tx, rx) = mpsc::channel();
     let h = std::thread::spawn(move || { let _ = tx.send(f()); });
-    match rx.recv_timeout(Duration::from_secs(20)) {
+    match rx.recv_timeout(Duration::from_secs(if cfg!(debug_assertions) { 120 } else { 20 })) {
         Ok(v) => { h.join().unwrap(); v }
         Err(mpsc::RecvTimeoutError::Timeout) => panic!("{name}: Endlosschleife (Zeitgrenze überschritten)"),
         Err(_) => { let _ = h.join(); panic!("{name}: Absturz (Panic)") }

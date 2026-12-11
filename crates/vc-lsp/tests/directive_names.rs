@@ -87,8 +87,21 @@ fn hover_on_an_old_name_shows_the_page_of_the_canonical_name() {
     let old = hover(&mut s, 1);
     let new = hover(&mut s, 4);
     assert!(old.starts_with("**.relocate**") && old.contains("Auch:") && old.contains("`.pseudopc`"), "{old}");
-    assert_eq!(old, new);
+    // der veraltete Name bekommt unter derselben Seite den Hinweis auf den Ersatz, der kanonische nicht
+    assert_eq!(old, format!("{new}\n\n**Veraltet**, nimm `.relocate`."));
     assert!(hover(&mut s, 3).contains("`.realpc`"), "Ende: alte Namen des Endes");
+}
+
+#[test]
+fn deprecated_names_are_marked_in_editor_and_completion() {
+    let src = ".org $1000\nl: .RTA l ; .null\n.page 64\n.db 1\n.struct s\n f .long 2\n g .db\n.endstruct\n";
+    let got: Vec<(usize, usize, usize, String)> = vc_lsp::quickfix::deprecated_spans(src).into_iter().map(|f| (f.line, f.start, f.end, f.new_text)).collect();
+    assert_eq!(got, vec![(1, 3, 7, ".retaddr".to_string()), (2, 0, 5, ".align n, skip".to_string()), (5, 3, 8, ".dword".to_string())]);
+    let (mut s, uri) = server_with(".org $1000\n");
+    let r = req(&mut s, 2, "textDocument/completion", json!({ "textDocument": { "uri": uri }, "position": { "line": 0, "character": 0 } }));
+    let detail = |label: &str| r["items"].as_array().unwrap().iter().find(|i| i["label"] == label).unwrap()["detail"].as_str().unwrap().to_string();
+    assert_eq!(detail(".rta"), "Veraltet, nimm .retaddr");
+    assert!(detail(".db").contains("Alter Name"), "{}", detail(".db"));
 }
 
 #[test]

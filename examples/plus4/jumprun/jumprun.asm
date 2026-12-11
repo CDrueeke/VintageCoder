@@ -26,11 +26,28 @@
 ; FARBEN: TED-Farbwert = Helligkeit * 16 + Farbton.  Im Farb-RAM kommt Bit 3 (+8) fuer "Mehrfarbe" dazu (Farbton dann nur 0..7).
 ;   Alle Farbwerte der Tabellen in lib/levels.inc entstehen im Generator tools/gen_jumprun_plus4.py nach dieser Formel.
 ; =====================================================================================================================
+;
+; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Bauen):
+;   .target      für welches System übersetzt wird
+;   .cpu         Prozessor; illegals = deny/warn/allow regelt undokumentierte Befehle
+;   .org         ab dieser Adresse liegt der folgende Code im Speicher
+;   .basicstub   erzeugt die BASIC-Zeile mit SYS, damit RUN das Programm startet
+;   .const       benannte Konstante; sie belegt keinen Speicher
+;   .byte        Bytes ablegen
+;   .word        16-Bit-Werte ablegen (niedriges Byte zuerst)
+;   .repeat      Block mehrmals einsetzen
+;   .ifndef      Code nur, wenn der Name noch unbekannt ist
+;   .assert      Prüfung beim Bauen mit eigener Meldung
+;   .include     Quell- oder Mediendatei einbinden (Medien werden dabei umgewandelt)
+;   .branchlong  Sprung, der auch weiter als 127 Byte reicht
+; Mehr dazu: Hilfe, Seite "Assembler: Direktiven". Systembibliotheken stehen in spitzen Klammern.
+;
 .target plus4                           ; Zielsystem: Commodore Plus/4 (BASIC-Start bei $1001)
 .cpu 7501                               ; CPU 7501 (wie 6502, im TED-Rechner; hier ohne Besonderheiten)
 .branchlong auto                        ; zu weite bedingte Spruenge verlaengert der Assembler selbst (Warnung W203)
 
 .const ZP   = $80                       ; Zeropage-Variablen der Spiellogik beginnen bei $80 (core.asm legt sie ab hier an, bis $B3)
+.const RND_PORT = $ff1e                 ; Hardware-Zufall fuer core.asm: TED: Rasterspalte (aendert sich rasend schnell)
 .const LMAP = $9000                     ; Bildkarte im RAM (240 Byte = 20 x 12 Kacheln); Muenzen werden daraus geloescht
 
 .org $1001                              ; BASIC-Startadresse des Plus/4
@@ -55,7 +72,9 @@ main:   lda #0
         jsr show_title
         lda #0
         sta cur
-.next:  lda cur
+.next:  lda #0
+        sta ncatch                      ; noch nie erwischt in diesem Bild
+        lda cur
         jsr play_level
         inc cur
         lda cur
@@ -204,6 +223,15 @@ play_level:
         jsr hal_update_sprites          ; Zeichen-Sprites neu zusammensetzen, falls sich etwas bewegt hat
         lda lvl_done
         beq .f
+        cmp #2                          ; 2 = erwischt: Gumbo hat Hugo gefangen
+        bne .won
+        lda #5
+        jsr hal_sfx
+        ldx #60                         ; kurz stehen lassen, dann dasselbe Bild nochmal (neuer Zufall)
+        jsr wait_x
+        lda cur
+        jmp play_level
+.won:
         lda cur                         ; Tuer erreicht: Jingle (nicht nach dem letzten Bild), kurz warten
         cmp #3
         beq +

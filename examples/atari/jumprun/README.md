@@ -8,3 +8,5 @@ Gleiche Spiellogik wie die C64-Version (`lib/core.asm`), eigene Hardware-Schicht
 - Musik im RMT-Format (POKEY, Kanal 1-3), Klangeffekte auf Kanal 4
 
 Bauen: `vcc build .` (Ziel atari8, Start in atari800 oder Altirra). Die Daten erzeugt `tools/gen_jumprun_atari.py`.
+
+Zufall: Gumbo startet in jedem Bild an einem von vier Punkten vor Hugo und jagt ihn; Hugo sucht den Weg an ihm vorbei und springt über ihn hinweg, zu einem zufälligen Zeitpunkt. Kommt er zu spät, erwischt ihn Gumbo und das Bild beginnt von vorn. Jeder Durchlauf ist deshalb etwas anders (`lib/core.asm`: `hero_dodge`, `catch_check`, `rnd`).

@@ -7,7 +7,7 @@ Eintrag der VIC-IV-Palette (Eintraege 32 + 8 * Typ + Stufe).  Bildpunkt 0 ist du
 Form des Steins (15 x 7 Bildpunkte): helle Oberkante, helle linke Kante, dunkle untere und rechte Kante, senkrechter Farbverlauf und ein
 diagonaler Glanzstreifen.
 Ausgabe: brick_pat (EIN Stein = 2 Zeichen * 64 Byte, Werte 32 + Stufe; fcm_init erzeugt daraus die 24 Typen, indem es 8 * (Typ - 1) addiert),
-         bpal_r/bpal_g/bpal_b (192 Eintraege, Halbbytes vertauscht wie die Register).
+         bpal_r/bpal_g/bpal_b (192 Eintraege, Nibbles vertauscht wie die Register).
 Aufruf im Ordner examples/mega65/prallball:  python3 tools/gen_bricks.py"""
 import os
 import argparse

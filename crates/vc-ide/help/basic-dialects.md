@@ -1,6 +1,6 @@
 # BASIC: Dialekte und Zielsysteme
 
-Jedes System hat sein eigenes BASIC, und VintageCoder baut jedes im Originaldialekt. Das Zielsystem des Projekts bestimmt den **Dialekt**. Pro Quellgruppe lässt er sich in der Projektdatei ändern (`"dialect"` in der `.vcprj`); der Bereich **Projekt**, Seite **Quellen**, zeigt ihn je Quellgruppe an. Für eine einzelne Datei gilt die Zeile `#dialect id` (siehe [Direktiven](help:basic-directives)). Die Seite zeigt, was jeder Dialekt kann, wie Text und Steuerzeichen geschrieben werden und welche Besonderheiten es gibt. Sie gehört zum [BASIC-Handbuch](help:basic).
+Jedes System hat sein eigenes BASIC, und VintageCoder baut jedes im Originaldialekt. Das Zielsystem des Projekts bestimmt den **Dialekt**. Du änderst ihn im Bereich **Projekt**, Seite **Einstellungen**, Karte **System und Start**, Feld **Dialekt** (in der `.vcprj` der Eintrag `"dialect"`). Für eine einzelne Datei gilt die Zeile `#dialect id` (siehe [Direktiven](help:basic-directives)). Die Seite zeigt, was jeder Dialekt kann, wie Text und Steuerzeichen geschrieben werden und welche Besonderheiten es gibt. Sie gehört zum [BASIC-Handbuch](help:basic).
 
 ## Überblick
 
@@ -16,7 +16,7 @@ Jedes System hat sein eigenes BASIC, und VintageCoder baut jedes im Originaldial
 
 - Die **Programmstart-Adresse** ist die Ladeadresse der `.prg`-Datei; sie steht in den ersten zwei Bytes.
 - Beim VC-20 hängt sie vom **Speicherausbau** ab (Projekt-Einstellung, auf der Kommandozeile `--memory 8k`).
-- Der Dialekt gilt für die **Quellgruppe**. Soll eine Datei ausnahmsweise einen anderen Dialekt haben (z. B. Turbo BASIC XL statt Atari BASIC), schreibst du `#dialect turbo_basic_xl` an den Anfang der Datei. Diese Zeile geht der Einstellung des Projekts vor. Eine unbekannte Kennung meldet **B178**, eine Kennung, die nicht zum Zielsystem passt, **B170** (als Warnung).
+- Der eingestellte Dialekt gilt für das Projekt. Soll eine Datei ausnahmsweise einen anderen Dialekt haben (z. B. Turbo BASIC XL statt Atari BASIC), schreibst du `#dialect turbo_basic_xl` an den Anfang der Datei. Diese Zeile geht der Einstellung des Projekts vor. Eine unbekannte Kennung meldet **B178**, eine Kennung, die nicht zum Zielsystem passt, **B170** (als Warnung).
 
 Wählst du den falschen Dialekt, bleibt der Bau ohne Meldung: Ein Befehl, den der Dialekt nicht kennt, wird als Folge von Buchstaben, also wie Variablennamen, übersetzt. Das merkst du erst auf dem Gerät.
 
@@ -180,7 +180,7 @@ print n
 60 print n
 ```
 
-- Bei **Fehlerbehandlung** zählt die erzeugte Zeilennummer: `trap @fehler` setzt die Nummer der Marke ein, `resume next` und `err$(er)` arbeiten damit. Die Variablen `ER` und `EL` (Fehlernummer, Fehlerzeile) sind reserviert.
+- Bei **Fehlerbehandlung** zählt die erzeugte Zeilennummer: `trap @fehler` setzt die Nummer des Labels ein, `resume next` und `err$(er)` arbeiten damit. Die Variablen `ER` und `EL` (Fehlernummer, Fehlerzeile) sind reserviert.
 
 ## Plus/4: BASIC 3.5
 
@@ -228,7 +228,7 @@ vsync 100
 50 vsync 100
 ```
 
-Besonderheit für den Übersetzer: Bei BASIC 65 gewinnt beim Schlüsselwort der **längste Treffer** (`FOREGROUND` vor `FOR`). Bei Namen mit `#longnames` spielt das keine Rolle (siehe [Lange Namen](help:basic-names)), ohne `#longnames` darfst du Variablen wie `foreground` nicht benutzen. Fremde BASIC-65-Programme, die du importierst, laufen unverändert.
+Besonderheit für den Übersetzer: Bei BASIC 65 gewinnt beim Schlüsselwort der **längste Treffer** (`FOREGROUND` vor `FOR`). Bei langen Namen spielt das keine Rolle (siehe [Lange Namen](help:basic-names)), in klassisch geschriebenen Programmen darfst du Variablen wie `foreground` nicht benutzen. Fremde BASIC-65-Programme, die du importierst, laufen unverändert.
 
 ## Atari BASIC
 
@@ -260,7 +260,7 @@ Unterschiede zum Commodore-Weg:
 - **Der Übersetzer prüft die Syntax der Anweisungen** (anders als bei Commodore): Er liest jede Anweisung nach der Grammatik des Atari-BASIC und meldet Fehler wie `'=' nach 'X' erwartet` (**B180**), `Ausdruck unvollständig` (**B181**) oder `unerwartetes Zeichen '_'` (**B100**). Die Codes **B180** bis **B185** gehören dem Atari: B180 Anweisung, B181 Ausdruck, B182 Name, B183 Zahl, B184 Text, B185 Grenzen (zu viele Variablen, Zeile zu lang, Zeilennummer zu groß). Auch das `'` als Kommentar gibt es dort nicht.
 - Die **Zeilennummern** reichen bis 32767; eine Zeile darf höchstens 255 Byte lang werden.
 - Namen können beliebig lang sein, aber höchstens 128 verschiedene Variablen. `_` ist in Namen nicht erlaubt (siehe [Lange Namen](help:basic-names)).
-- **Marken** funktionieren wie überall: `goto @neu`, `gosub @x`, `trap @fehler`, `on a goto @a, @b`.
+- **Labels** funktionieren wie überall: `goto @neu`, `gosub @x`, `trap @fehler`, `on a goto @a, @b`.
 - Die ausführliche Tokenisierung wurde gegen das echte Atari-BASIC (im Emulator atari800) abgeglichen.
 
 ```basic fehler system=atari8
@@ -283,10 +283,10 @@ main.bas:1: error B184: Zeichen 'ü' nicht im ATASCII-Bereich (nutze {$xx})
 
 ## Turbo BASIC XL (Atari)
 
-Turbo BASIC XL ist ein schnelleres, erweitertes Atari-BASIC. Du wählst es beim Anlegen des Projekts (Dialog „Neues Projekt“, BASIC-Dialekt), als Dialekt der Quellgruppe (in der `.vcprj` `"dialect": "turbo_basic_xl"`), für eine einzelne Datei mit `#dialect turbo_basic_xl` oder auf der Kommandozeile mit `--dialect turbo_basic_xl`. Zusätzlich zum Atari BASIC kennt der Übersetzer:
+Turbo BASIC XL ist ein schnelleres, erweitertes Atari-BASIC. Du wählst es beim Anlegen des Projekts (Dialog „Neues Projekt“, BASIC-Dialekt), im Feld **Dialekt** der Projekteinstellungen (in der `.vcprj` `"dialect": "turbo_basic_xl"`), für eine einzelne Datei mit `#dialect turbo_basic_xl` oder auf der Kommandozeile mit `--dialect turbo_basic_xl`. Zusätzlich zum Atari BASIC kennt der Übersetzer:
 
 - **Strukturen:** `PROC name … ENDPROC`, `EXEC name`, `WHILE … WEND`, `REPEAT … UNTIL`, `DO … LOOP`, `EXIT`, mehrzeiliges `IF … ELSE … ENDIF`.
-- **Sprungmarken:** `GO# name` und `# name` (eigene Marke in Turbo BASIC XL); `ON x EXEC a, b` und `ON x GO# a, b`. Daneben funktioniert `@name` wie immer.
+- **Labels:** `GO# name` und `# name` (eigenes Label in Turbo BASIC XL); `ON x EXEC a, b` und `ON x GO# a, b`. Daneben funktioniert `@name` wie immer.
 - **Befehle:** `DPOKE MOVE -MOVE BPUT BGET FILLTO CIRCLE PAINT FCOLOR PAUSE TEXT CLS DSOUND TRACE DUMP DEL RENUM BLOAD BRUN DIR LOCK UNLOCK RENAME DELETE TIME$= *F *B *L %PUT %GET`.
 - **Funktionen und Operatoren:** `DIV MOD EXOR & !`, Hexzahlen `$FF` (bleiben stehen), Binärzahlen ab zwei Ziffern (`%1010`, werden beim Bauen dezimal), `%0`–`%3` einzeln als Konstanten, `DPEEK INSTR UINSTR INKEY$ HEX$ DEC FRAC TRUNC RAND TIME TIME$ ERR ERL` und `RND` ohne Klammern.
 - **Kommentare:** `'` und `.` am Zeilenanfang (beide ergeben eine `REM`-Zeile), außerdem `--`.
@@ -347,7 +347,7 @@ endproc
 220 ENDPROC
 ```
 
-Eigene Marken von Turbo BASIC XL (`#name`) und `@name` gehen nebeneinander:
+Eigene Labels von Turbo BASIC XL (`#name`) und `@name` gehen nebeneinander:
 
 ```basic liste system=atari8 dialect=turbo_basic_xl
 exec rahmen
@@ -369,7 +369,7 @@ endproc
 70 ? "fertig"
 ```
 
-**Zum Starten** braucht man Turbo BASIC XL selbst; es gehört nicht zum Lieferumfang. Du stellst eine eigene Diskette bereit (Bereich **Projekt**, Seite **Diskette**, Karte „Turbo BASIC XL“), VintageCoder schreibt dein Programm als `AUTORUN.BAS` in eine Kopie davon und startet sie im Emulator; siehe [Turbo BASIC XL: Diskette](hilfe:turbo-disk). Die gebaute `.bas`-Datei kann man auch von Hand laden. Geprüft ist die Ausgabe Byte für Byte gegen einen unabhängigen Tokenizer, nicht gegen das Originalprogramm in einem Emulator. Zu lange Zeilen (über 255 Byte) lehnt der Bau ab.
+**Zum Starten** braucht man Turbo BASIC XL selbst; es gehört nicht zum Lieferumfang. Du stellst eine eigene Diskette bereit (Bereich **Projekt**, Seite **Ausgabe**, Karte „Turbo BASIC XL“), VintageCoder schreibt dein Programm als `AUTORUN.BAS` in eine Kopie davon und startet sie im Emulator; siehe [Turbo BASIC XL: Diskette](hilfe:turbo-disk). Die gebaute `.bas`-Datei kann man auch von Hand laden. Geprüft ist die Ausgabe Byte für Byte gegen einen unabhängigen Tokenizer, nicht gegen das Originalprogramm in einem Emulator. Zu lange Zeilen (über 255 Byte) lehnt der Bau ab.
 
 ## Gleiche Aufgabe auf jedem System
 

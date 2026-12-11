@@ -24,9 +24,10 @@ sys.path.insert(0, HERE)
 import release  # noqa: E402  (ide_words, technical_ide_token, load_json)
 
 MAX_SIZE = 2 * 1024 * 1024
-BINARY_EXT = {".png", ".icns", ".ico", ".otf", ".ttf"}
+BINARY_EXT = {".png", ".webp", ".icns", ".ico", ".otf", ".ttf"}
 # Bekannte Testdaten (Binaerdateien): Ordnerpraefixe (relativ zum Wurzelordner)
-BINARY_DIRS = ("crates/vc-emu/tests/data/", "crates/vc-basic/tests/fixtures/")
+# crates/vc-emu/ethlets/: eigene MEGA65-Hilfsprogramme, uebersetzt aus data/mega65/ethlets/*.asm (ein Test in vc-cli prueft die Uebereinstimmung)
+BINARY_DIRS = ("crates/vc-emu/tests/data/", "crates/vc-basic/tests/fixtures/", "crates/vc-emu/ethlets/")
 
 # Dateien, die die gesuchten Muster selbst beschreiben (Regeln, Testdaten, Ausschlussbegruendungen): dort keine Funde fuer die Musterregeln.
 SELF_FILES = {"tools/export_check.py", "tools/test_export_check.py", "tools/export-public.sh", "tools/export-update.sh", "tools/export-exclude.txt", "tools/export-replace.txt"}

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import { flaecheAnmelden } from "../lib/ansicht";
   import { openExport } from "../lib/export.svelte";
   import { frameMove, markAll, markFrame, markNone, setPmgPrior, setPmgSize, animAddStep, animDelay, animDelayAll, animMoveTo, animDelete, animDelStep, animMove, animNew, animRename, animSelect, animMode, loadPng, answerAsk, clearImage, flip, frameDelete, frameDup, frameNew, openSprite, selectFrame, setFlag, setFrameMode as setSpriteMode, shift, pickSprite, saveSprite, setColor, setNorm, setTool, setValue, spriteDateien, spriteRedo, spriteUndo, sp, zoomFit, zoomStep } from "../lib/sprite.svelte";
   import AnimTimeline from "../lib/components/AnimTimeline.svelte";
@@ -22,6 +23,8 @@
   const v = $derived(sp.view);
   const dateien = $derived(spriteDateien(ui.project?.tree));
   let fit = $state(8);
+  // Menübefehle zu dieser Fläche (dieselben Handlungen wie die Knöpfe der Werkzeugleiste)
+  $effect(() => { if (!v) return; return flaecheAnmelden("sprites", { zoom: (d) => zoomStep(d, fit), einpassen: zoomFit, raster: () => (sp.grid = !sp.grid), onion: () => { if (v && v.fi > 0) sp.onion = !sp.onion; } }); });
   let neu = $state(false);
   const zoomPct = $derived((sp.zoom ?? fit) * 100);
   let askOpen = $state(false);

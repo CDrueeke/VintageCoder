@@ -42,3 +42,17 @@ diag-ide-e330-output-extension = Ausgabedatei '{ $file }' muss auf .asm enden
 # Fehler E330: Ausgabedatei existiert und ist nicht erzeugt
 # $file: Name der Ausgabedatei | Beispiel: spiel.asm
 diag-ide-e330-not-generated = '{ $file }' existiert und wurde nicht von basic2asm erzeugt – wird nicht überschrieben (anderen Namen wählen)
+
+# Fehler B114: Maschinencode liegt außerhalb des erlaubten Speichers
+# $name: Name des Programms | Beispiel: rahmen
+# $start: erste Adresse des Codes (hex, ohne $) | Beispiel: C800
+# $end: letzte Adresse (hex, ohne $) | Beispiel: C8FF
+# $ranges: erlaubte Bereiche | Beispiel: $C000-$CFFF
+diag-ide-b114-forbidden-area = #asm '{ $name }': Der Code ({ "$" }{ $start }-{ "$" }{ $end }) liegt nicht im erlaubten RAM des Systems (erlaubt: { $ranges })
+
+# Fehler B114: Maschinencode zweier Programme überlappt sich
+# $name: Name des Programms | Beispiel: rahmen
+# $start: erste Adresse des Codes (hex, ohne $) | Beispiel: C800
+# $end: letzte Adresse (hex, ohne $) | Beispiel: C8FF
+# $other: Name des anderen Programms | Beispiel: grund
+diag-ide-b114-overlap-programs = #asm '{ $name }': Der Code ({ "$" }{ $start }-{ "$" }{ $end }) überlappt das Programm '{ $other }'

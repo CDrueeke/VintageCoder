@@ -2,14 +2,14 @@
 ; Der Installer packt nur noch das Staging ein, das "python tools\release.py stage --os windows --out <Ordner> --build" erzeugt
 ; (Programme, data\, Beispiele, Lizenzen, installer.inc). Was drin ist, bestimmt FEATURES.md.
 ; Bauen: installer\build-installer.ps1 (ruft das Skript auf und dann ISCC).
-; Direkt: ISCC.exe /DAppVersion=0.3.1 /DStage=<Staging-Ordner> [/DWebView2Setup=<MicrosoftEdgeWebview2Setup.exe>] vintagecoder.iss
+; Direkt: ISCC.exe /DAppVersion=0.4.0 /DStage=<Staging-Ordner> [/DWebView2Setup=<MicrosoftEdgeWebview2Setup.exe>] vintagecoder.iss
 ; Die Oberflaeche (vintagecoder.exe) ist eine Tauri-Anwendung und braucht die Microsoft-WebView2-Laufzeit. Mit /DWebView2Setup=<Pfad zu MicrosoftEdgeWebview2Setup.exe>
 ; (Evergreen-Bootstrapper, laedt build-installer.ps1 und prueft die Signatur; nicht im Repository) wird sie bei Bedarf leise nachinstalliert (Internet noetig);
 ; ohne diese Angabe prueft der Installer nur und weist auf die Installation hin.
 ; installer.inc im Staging setzt HasIde (mit Entwicklungsumgebung) und HasExamples (mit Beispielen).
 
 #ifndef AppVersion
-  #define AppVersion "0.3.1"
+  #define AppVersion "0.4.0"
 #endif
 #ifndef Stage
   #define Stage "..\build\stage-windows"
@@ -63,6 +63,8 @@ german.FileTypeProject=VintageCoder-Projekt
 english.FileTypeProject=VintageCoder project
 german.FileTypeMedia=VintageCoder-Mediendatei
 english.FileTypeMedia=VintageCoder media file
+german.FileTypePack=VintageCoder-Paket
+english.FileTypePack=VintageCoder package
 german.WebView2Need=Die Oberfläche von VintageCoder braucht die Microsoft-WebView2-Laufzeit.
 english.WebView2Need=The VintageCoder interface needs the Microsoft WebView2 runtime.
 german.WebView2Installing=WebView2-Laufzeit wird installiert (Internetverbindung nötig) ...
@@ -132,6 +134,11 @@ Root: HKA; Subkey: "Software\Classes\.vcpal"; ValueType: string; ValueData: "Vin
 Root: HKA; Subkey: "Software\Classes\VintageCoder.Media"; ValueType: string; ValueData: "{cm:FileTypeMedia}"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\VintageCoder.Media\DefaultIcon"; ValueType: string; ValueData: "{app}\VintageCoder.ico"
 Root: HKA; Subkey: "Software\Classes\VintageCoder.Media\shell\open\command"; ValueType: string; ValueData: """{app}\{#Exe}"" ""%1"""
+; Projektpaket .vcpack: Doppelklick oeffnet den Importdialog (nichts wird ohne Bestaetigung entpackt)
+Root: HKA; Subkey: "Software\Classes\.vcpack"; ValueType: string; ValueData: "VintageCoder.Pack"; Flags: uninsdeletevalue uninsdeletekeyifempty
+Root: HKA; Subkey: "Software\Classes\VintageCoder.Pack"; ValueType: string; ValueData: "{cm:FileTypePack}"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\VintageCoder.Pack\DefaultIcon"; ValueType: string; ValueData: "{app}\VintageCoder.ico"
+Root: HKA; Subkey: "Software\Classes\VintageCoder.Pack\shell\open\command"; ValueType: string; ValueData: """{app}\{#Exe}"" ""%1"""
 #endif
 ; PATH (nur wenn gewählt und noch nicht enthalten)
 Root: HKCU; Subkey: "Environment"; ValueType: expandsz; ValueName: "Path"; ValueData: "{olddata};{app}"; Tasks: addtopath; Check: (not IsAdminInstallMode) and NeedsPath(ExpandConstant('{app}'))

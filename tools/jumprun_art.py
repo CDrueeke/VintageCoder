@@ -244,7 +244,7 @@ def level4():
     for c, k, ch in ((18, 2, 'E'), (18, 3, 'E'), (9, 7, 'o'), (13, 5, 'o'), (17, 3, 'o')): _put(m, c, k, ch)
     return m
 LEVELS = [level1, level2, level3, level4]
-LEVEL_NAMES = ['WIESE - SONNIGER ANFANG', 'HOEHLE - GUMBO KLETTERT', 'BURG - LEITERN AUF UND AB', 'WOLKEN - DAS ZIEL IN SICHT']
+LEVEL_NAMES = ['WIESE - SONNIGER ANFANG', 'HOEHLE - GUMBO KLETTERT', 'BURG - LEITERN AUF UND AB', 'WOLKEN - ZIEL IN SICHT']   # hoechstens 25 Zeichen, die Generatoren schneiden danach ab
 def tile_attr(sym): return TILES[TILE_INDEX[sym]][3]
 
 # ---------------------------------------------------------------- Figuren
@@ -318,6 +318,9 @@ def sprite_frames(who):
 # ---------------------------------------------------------------- Autopilot-Wege (logische Koordinaten 320x200, Fuß-Y = Oberkante der Kachelzeile)
 # Befehle: WALK dir n | JUMP dir dx dy | CLIMB up(0)/down(1) n | WAIT n | SFX k | COIN col k | END
 SPEED_NUM = 3    # Held geht 1,5 Punkte je Bild
+# Gumbo startet in jedem Bild an einem von vier Punkten (x der linken Kante, Fuß-y 160, blickt nach links zu Hugo); das Programm wählt beim Start zufällig.
+# Alle Punkte liegen auf der Bodenebene VOR Hugos erstem Gehabschnitt, damit Hugo ihm dort ausweichen muss (Hopser, core.asm: hero_dodge).
+GUMBO_START = [[110, 150, 190, 230], [70, 90, 110, 130], [60, 80, 100, 120], [56, 66, 76, 90]]
 class Hero:
     def __init__(self, x, y, d): self.x, self.y, self.d, self.cmds = x, y, d, []
 class Path:
@@ -338,18 +341,18 @@ class Path:
         assert self.standable(), f'Landung nicht auf tragender Kachel: x={self.h.x} y={self.h.y} Kachel={self.tile((self.h.x + 12) // 16, self.h.y // 16)!r}'
     def end(self): self.h.cmds.append(('END',))
 def path1():
-    p = Path(level1, 16, 160, 0, 0, 160, 0); p.wait(40); p.walk_to(89); p.climb_to(112)
-    p.walk_to(100); p.sfx(0); p.jump(70, -32); p.sfx(1); p.walk_to(185); p.coin(11, 4); p.walk_to(200); p.coin(12, 4); p.walk_to(204)
+    p = Path(level1, 16, 160, 0, GUMBO_START[0], 160, 1); p.wait(40); p.walk_to(220); p.climb_to(112)
+    p.walk_to(236); p.sfx(0); p.jump(-36, -32); p.sfx(1); p.walk_to(185); p.coin(11, 4); p.walk_to(200); p.coin(12, 4); p.walk_to(204)
     p.sfx(0); p.jump(46, 32); p.sfx(1); p.walk_to(262); p.sfx(0); p.jump(18, 48); p.sfx(1); p.walk_to(282); p.wait(50); p.end(); return p
 def path2():
-    p = Path(level2, 16, 160, 0, 0, 160, 0); p.wait(40); p.walk_to(58); p.climb_to(128); p.walk_to(118); p.coin(8, 7)
-    p.sfx(0); p.jump(72, -32); p.sfx(1); p.walk_to(206); p.coin(13, 5); p.walk_to(236)
+    p = Path(level2, 16, 160, 0, GUMBO_START[1], 160, 1); p.wait(40); p.walk_to(156); p.climb_to(96); p.walk_to(172)
+    p.walk_to(206); p.coin(13, 5); p.walk_to(236)
     p.sfx(0); p.jump(48, 32); p.sfx(1); p.wait(50); p.end(); return p
 def path3():
-    p = Path(level3, 16, 160, 0, 0, 160, 0); p.wait(40); p.walk_to(122); p.climb_to(96); p.walk_to(158)
+    p = Path(level3, 16, 160, 0, GUMBO_START[2], 160, 1); p.wait(40); p.walk_to(122); p.climb_to(96); p.walk_to(158)
     p.sfx(0); p.jump(56, 0); p.sfx(1); p.walk_to(236); p.coin(15, 5); p.walk_to(282); p.wait(50); p.end(); return p
 def path4():
-    p = Path(level4, 16, 160, 0, 0, 160, 0); p.wait(40); p.walk_to(90); p.climb_to(128); p.walk_to(150); p.coin(9, 7)
+    p = Path(level4, 16, 160, 0, GUMBO_START[3], 160, 1); p.wait(40); p.walk_to(90); p.climb_to(128); p.walk_to(150); p.coin(9, 7)
     p.sfx(0); p.jump(56, -32); p.sfx(1); p.coin(13, 5); p.walk_to(236); p.sfx(0); p.jump(26, -32); p.sfx(1); p.coin(17, 3); p.walk_to(284); p.wait(60); p.end(); return p
 PATHS = [path1, path2, path3, path4]
 def script_bytes(p):

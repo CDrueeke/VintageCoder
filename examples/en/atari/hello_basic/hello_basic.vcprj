@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "project": {
+    "name": "hello_basic",
+    "description": "Hello world in Atari BASIC: jump labels instead of line numbers, the background cycles through the hues"
+  },
+  "targets": [
+    {
+      "id": "atari8",
+      "system": "atari8",
+      "model": "800xl",
+      "variant": "pal",
+      "cpu": "sally",
+      "illegals": "deny",
+      "emulator": "atari800"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "atari8"
+      ],
+      "kind": "basic",
+      "files": [
+        "hello_basic.bas"
+      ]
+    }
+  ],
+  "main": "hello_basic.bas"
+}

@@ -5,6 +5,7 @@ mod emulator;
 mod help;
 mod manpage;
 mod markdown;
+mod paket;
 mod roms;
 mod turbo;
 use std::path::{Path, PathBuf};
@@ -68,14 +69,14 @@ fn main() -> ExitCode {
     let (args, lang) = match lang_option(std::env::args().skip(1).collect()) { Ok(x) => x, Err(e) => { eprintln!("{e}"); return ExitCode::from(2) } };
     match lang { Some(l) => vc_i18n::set_language(l), None => { vc_i18n::apply(vc_i18n::Choice::from_code(&vc_ide::settings::effective().language)); } }
     // `--json` gibt es nur bei einigen Befehlen; nur dort erscheinen Meldungen als JSON-Zeilen (sonst bleibt „unbekannte Option“ ein Text)
-    let json_cmd = matches!(args.first().map(String::as_str), Some("basic" | "basic2asm" | "build" | "debuglog" | "feedback" | "update" | "roms" | "turbo"));
+    let json_cmd = matches!(args.first().map(String::as_str), Some("basic" | "basic2asm" | "build" | "debuglog" | "feedback" | "update" | "roms" | "turbo" | "pack" | "unpack"));
     JSON_MODE.store(json_cmd && args.iter().any(|a| a == "--json"), std::sync::atomic::Ordering::Relaxed);
     // Auswahl des Releases (`data/release.json` neben dem Programm, `VC_RELEASE` hat Vorrang); ohne Datei ist alles an
     if let Some(w) = vc_ide::features::init(find_data_dir(None).as_deref()) { note(vc_core::msg!("cli-warning", text = &w)); }
     if let Some(code) = help::dispatch(&args) { return code; }
     if vc_ide::debuglog::init(false) { vc_ide::debuglog::install_panic_hook(); vc_ide::debuglog::log("aufruf", &format!("vcc {}", args.join(" "))); }
     match args.first().map(String::as_str) {
-        Some("--version") | Some("-V") | Some("version") => { println!("vcc {}", env!("CARGO_PKG_VERSION")); ExitCode::SUCCESS }
+        Some("--version") | Some("-V") | Some("version") => { println!("vcc {}\nVCASM {}", env!("CARGO_PKG_VERSION"), vc_asm::VCASM_VERSION); ExitCode::SUCCESS }
         Some("--license") => { println!("{}", vc_ide::license::notice_short()); ExitCode::SUCCESS }
         Some("asm") => asm(&args[1..]),
         Some("dis") => dis(&args[1..]),
@@ -99,6 +100,8 @@ fn main() -> ExitCode {
         Some("new") => new_project(&args[1..]),
         Some("organize") => organize_cmd(&args[1..]),
         Some("add") => add_cmd(&args[1..]),
+        Some("pack") => paket::pack_cmd(&args[1..]),
+        Some("unpack") => paket::unpack_cmd(&args[1..]),
         Some(other) => help::unknown_command(other),
         None => ExitCode::from(2),
     }
@@ -108,14 +111,16 @@ fn asm(args: &[String]) -> ExitCode {
     let (mut input, mut output, mut target, mut cpu_id, mut illegals) = (None, None, String::new(), None, Policy::Warn);
     let (mut format, mut labels, mut debug, mut lst, mut data_dir, mut cart) = (None::<String>, None, None, None, None, None::<String>);
     let (mut dirs, mut defines) = (vec![], vec![]);
-    let mut memory = None::<String>;
+    let (mut memory, mut export_syms) = (None::<String>, None::<String>);
+    let mut no_warn: Vec<String> = vec![];
+    let mut warn_deprecated = false;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = || it.next().cloned();
         match a.as_str() {
             "-o" => output = val(), "--target" => target = val().unwrap_or(target.clone()), "--cpu" => cpu_id = val(),
             "--format" => format = val(), "--cart" => cart = val(), "--labels" => labels = val(), "--debug" => debug = val(),
-            "--listing" => lst = val(), "--data-dir" => data_dir = val(), "--memory" => memory = val(), "-I" => dirs.extend(val().map(PathBuf::from)),
+            "--listing" => lst = val(), "--data-dir" => data_dir = val(), "--memory" => memory = val(), "--export-symbols" => export_syms = val(), "--no-warn" => match val() { Some(v) => no_warn.extend(v.split(',').map(|c| c.trim().to_string()).filter(|c| !c.is_empty())), None => return fail_msg(vc_core::msg!("cli-no-warn-invalid")) }, "--warn-deprecated" => warn_deprecated = true, "-I" =>dirs.extend(val().map(PathBuf::from)),
             "-D" => match val().and_then(|d| {
                 let (n, v) = d.split_once('=').map(|(n, v)| (n.to_string(), v.to_string())).unwrap_or((d.clone(), "1".into()));
                 vc_target::parse_num(&v).map(|v| (n, v))
@@ -156,7 +161,10 @@ fn asm(args: &[String]) -> ExitCode {
             vorab.push(vc_core::Diagnostic::warning("W216", &input, line, vc_core::msg!("diag-asm-w216", declared = c.as_str(), actual = cpu_name.as_str())));
         }
     }
+    vorab = vc_asm::filter_warnings(std::mem::take(&mut vorab), &no_warn);
     let mut opts = Options::new(input.clone(), illegals);
+    opts.no_warn = no_warn.clone();
+    opts.warn_deprecated = warn_deprecated;
     opts.include_dirs = dirs;
     opts.include_dirs.push(data.join("sys"));
     // Medien als Include: `.include "graphics/hero.vcsprite"` wird beim Einbinden umgewandelt (Projektordner = nächster Ordner mit Projektdatei)
@@ -176,7 +184,7 @@ fn asm(args: &[String]) -> ExitCode {
             // ohne --format: Modul (`.cartridge` im Quelltext) → crt/car, sonst das Standardformat des Targets
             let format = format.unwrap_or_else(|| if out.cart.is_some() { if tgt.default_format == "xex" { "car".into() } else if tgt.id == "vic20" { "vic20cart".into() } else { "crt".into() } } else { tgt.default_format.clone() });
             // PRG, BIN und Diskettenabbilder füllen Lücken zwischen Segmenten mit Nullbytes: bei großen Lücken Warnung W218
-            let luecken = if matches!(format.as_str(), "prg" | "bin" | "d64" | "d71" | "d81") { vc_asm::gap_warnings(&out, &input) } else { vec![] };
+            let luecken = if matches!(format.as_str(), "prg" | "bin" | "d64" | "d71" | "d81") { vc_asm::filter_warnings(vc_asm::gap_warnings(&out, &input), &no_warn) } else { vec![] };
             for w in vorab.iter().chain(out.warnings.iter()).chain(&luecken) { print_diag(w); }
             // VC-20-Steckmodul: rohes Abbild, Dateiendung = Speicherblock (a0, 20, 40, 60)
             let mut ext_override: Option<&'static str> = None;
@@ -194,6 +202,7 @@ fn asm(args: &[String]) -> ExitCode {
             let out_path = output.unwrap_or_else(|| Path::new(&input).with_extension(ext_override.unwrap_or(&format)).to_string_lossy().into_owned());
             if let Err(e) = std::fs::write(&out_path, &bytes) { return fail(format!("{out_path}: {e}")); }
             if let Some(l) = labels { let _ = std::fs::write(l, vice_labels(&out)); }
+            if let Some(x) = export_syms { let q = Path::new(&input).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(); if let Err(e) = std::fs::write(&x, vc_asm::export_symbols(&out, &q)) { return fail(format!("{x}: {e}")); } }
             if let Some(d) = debug { let _ = std::fs::write(d, vcdbg(&out)); }
             if let Some(l) = lst { let _ = std::fs::write(l, listing(&out)); }
             println!("{}", vc_i18n::t!("cli-asm-done", out_path = &out_path, bytes = bytes.len(), symbols = out.symbols.len(), warnings = out.warnings.len() + vorab.len() + luecken.len()));            ExitCode::SUCCESS
@@ -329,12 +338,14 @@ fn basic(args: &[String]) -> ExitCode {
     let (mut suggest, mut apply) = (false, None::<String>);
     let (mut convert, mut write_back, mut preview, mut range) = (None::<&str>, false, false, None::<(u32, u32)>);
     let (mut check_only, mut no_check, mut disabled, mut compact) = (false, false, Vec::<String>::new(), false);
+    let mut warn_deprecated = false;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = || it.next().cloned();
         match a.as_str() {
             "--to-labels" => convert = Some("labels"), "--to-numbers" => convert = Some("numbers"), "--renumber" => convert = Some("renumber"),
             "--write" => write_back = true, "--preview" => preview = true,
+            "--warn-deprecated" => warn_deprecated = true,
             "--compact" => compact = true, "--check" => check_only = true, "--no-check" => no_check = true, "--disable" => disabled.extend(val().unwrap_or_default().split(',').map(|c| c.trim().to_ascii_uppercase()).filter(|c| !c.is_empty())),
             "--range" => match val().and_then(|r| r.split_once('-').and_then(|(a, b)| Some((a.trim().parse().ok()?, b.trim().parse().ok()?)))) { Some(r) => range = Some(r), None => return fail_msg(vc_core::msg!("cli-convert-range-expected")) },
             "--suggest-hex" => suggest = true, "--apply" => apply = val(),
@@ -367,7 +378,7 @@ fn basic(args: &[String]) -> ExitCode {
     if let Some(kind) = convert { return basic_convert(kind, &input, output, write_back, preview, &data, &did, &tgt.id, (start, step), range); }
     // Natives BASIC (Endung .bas/.lst oder --plain): Zeilennummern und/oder @label, keine strukturierten Erweiterungen
     let plain = plain || (mode == "compile" && (input.ends_with(".bas") || input.ends_with(".lst") || input.ends_with(".tur")));
-    if plain && mode == "compile" { return basic_plain(&input, output, &data, &did, &tgt, (start, step), vc_basic::check::CheckOptions { disabled, off: no_check }, check_only, &defs, compact); }
+    if plain && mode == "compile" { return basic_plain(&input, output, &data, &did, &tgt, (start, step), vc_basic::check::CheckOptions { disabled, off: no_check }, check_only, &defs, compact, warn_deprecated); }
     if vc_basic::dialect_family(&data, &did).as_deref() == Ok("atari") {
         return basic_atari(mode, &input, output, &data, &did, (start, step), dirs, defs);
     }
@@ -473,12 +484,14 @@ fn disk(args: &[String]) -> ExitCode {
     let (mut positional, mut output, mut boot, mut adds, mut data_dir) = (vec![], None, None, vec![], None);
     let (mut base, mut puts, mut deletes, mut force) = (None::<String>, Vec::<String>::new(), Vec::<String>::new(), false);
     let (mut dname, mut did) = ("VINTAGECODER".to_string(), "VC".to_string());
+    let (mut format, mut mkdirs) = (None::<String>, Vec::<String>::new());
     let mut it = args[1..].iter();
     while let Some(a) = it.next() {
         match a.as_str() {
             "-o" => output = it.next().cloned(), "--boot" => boot = it.next().cloned(), "--add" => adds.extend(it.next().cloned()), "--data-dir" => data_dir = it.next().cloned(),
             "--name" => dname = it.next().cloned().unwrap_or(dname), "--id" => did = it.next().cloned().unwrap_or(did),
             "--keep" => {}
+            "--format" => format = it.next().cloned(), "--mkdir" => mkdirs.extend(it.next().cloned()),
             "--base" => base = it.next().cloned(), "--put" => puts.extend(it.next().cloned()), "--delete" => deletes.extend(it.next().cloned()), "--force" => force = true,
             s if !s.starts_with('-') => positional.push(s.to_string()),
             s => { return help::unknown_option("disk", s); }
@@ -490,9 +503,15 @@ fn disk(args: &[String]) -> ExitCode {
             // bestehendes ATR bearbeiten (Quelle bleibt unverändert): Dateien löschen, ersetzen oder anlegen
             let (Some(out), Some(base)) = (output, base) else { return help::usage_error("disk") };
             if boot.is_some() { return fail_msg(vc_core::msg!("turbo-cli-base-boot-konflikt")); }
+            if format.is_some() { return fail_msg(vc_core::msg!("cli-disk-format-conflict")); }
             if let (Ok(a), Ok(b)) = (std::fs::canonicalize(&base), std::fs::canonicalize(&out)) { if a == b { return fail_msg(vc_core::msg!("turbo-cli-base-quelle-ist-ziel")); } }
             let mut a = match read_atr(&base) { Ok(a) => a, Err(e) => return fail(e) };
-            for n in &deletes { if let Err(e) = a.dos2_remove(&n.to_ascii_uppercase(), force) { return fail(e); } }
+            for n in &deletes {
+                let n = n.to_ascii_uppercase();
+                let ordner = a.dos2_entries().iter().any(|e| e.dir && e.name == n);
+                if let Err(e) = if ordner { a.rmdir(&n, force) } else { a.dos2_remove(&n, force).map(|_| ()) } { return fail(e); }
+            }
+            for n in &mkdirs { if let Err(e) = a.mkdir(&n.to_ascii_uppercase()) { return fail(e); } }
             let split = |spec: &String| -> (String, String) { match spec.split_once(':') { Some((p, n)) => (p.to_string(), n.to_string()), None => (spec.clone(), Path::new(spec).file_name().map(|n| n.to_string_lossy().to_ascii_uppercase()).unwrap_or_default()) } };
             for spec in &puts {
                 let (path, name) = split(spec);
@@ -515,11 +534,15 @@ fn disk(args: &[String]) -> ExitCode {
             let Some(out) = output else { return help::usage_error("disk") };
             let atr = if let Some(x) = boot {
                 if !adds.is_empty() { return fail_msg(vc_core::msg!("cli-disk-boot-add-conflict")); }
+                if format.is_some() || !mkdirs.is_empty() { return fail_msg(vc_core::msg!("cli-disk-format-conflict")); }
                 let Some(data) = find_data_dir(data_dir) else { return fail_msg(vc_core::msg!("cli-no-data-dir")) };
                 let xex = match std::fs::read(&x) { Ok(b) => b, Err(e) => return fail(format!("{x}: {e}")) };
                 match vc_disk::boot_disk(&xex, &data) { Ok(a) => a, Err(e) => return fail(e) }
             } else {
-                let mut a = vc_disk::Atr::new_dos2();
+                let art = format.as_deref().unwrap_or("sd");
+                let Some(art) = vc_disk::AtrArt::parse(art) else { return fail_msg(vc_core::msg!("cli-disk-format-unknown", f = art)) };
+                let mut a = match art.create() { Ok(a) => a, Err(e) => return fail(e) };
+                for n in &mkdirs { if let Err(e) = a.mkdir(&n.to_ascii_uppercase()) { return fail(e); } }
                 for spec in &adds {
                     let (path, name) = match spec.split_once(':') { Some((p, n)) => (p.to_string(), n.to_string()), None => (spec.clone(), Path::new(spec).file_name().map(|n| n.to_string_lossy().to_ascii_uppercase()).unwrap_or_default()) };
                     let bytes = match std::fs::read(&path) { Ok(b) => b, Err(e) => return fail(format!("{path}: {e}")) };
@@ -616,7 +639,7 @@ fn disk(args: &[String]) -> ExitCode {
         "extract" => {
             let (Some(p), Some(name)) = (positional.first(), positional.get(1)) else { return help::usage_error("disk") };
             match read_atr(p).and_then(|a| a.dos2_read(name)) {
-                Ok(bytes) => { let o = output.unwrap_or_else(|| name.to_ascii_lowercase()); match std::fs::write(&o, &bytes) { Ok(()) => { println!("{o}: {} Bytes", bytes.len()); ExitCode::SUCCESS } Err(e) => fail(format!("{o}: {e}")) } }
+                Ok(bytes) => { let o = output.unwrap_or_else(|| name.rsplit('/').next().unwrap_or(name).to_ascii_lowercase()); match std::fs::write(&o, &bytes) { Ok(()) => { println!("{o}: {} Bytes", bytes.len()); ExitCode::SUCCESS } Err(e) => fail(format!("{o}: {e}")) } }
                 Err(e) => fail(e),
             }
         }
@@ -990,7 +1013,8 @@ fn test_cmd(args: &[String]) -> ExitCode {
                     let dynamic = if tf.mode == vc_ide::tests::TestMode::Mailbox {
                         let ro = runner::RunOptions { poll, ..ro.clone() };
                         let (target, which) = (tf.target.clone(), which.to_string());
-                        vc_ide::tests::mailbox::run_mailbox(&tf, &pre, &ro, &mut |p: &Path| vc_ide::tests::suite::launch_program(&which, &target, p))
+                        let variant = vice_test_args(&data, f, &target, vec![]);
+                        vc_ide::tests::mailbox::run_mailbox(&tf, &pre, &ro, &mut |p: &Path| vc_ide::tests::suite::launch_program_with(&which, &target, p, &variant))
                     } else { runner::run_tests(&tf, &pre, &ro, &mut launch) };
                     rep.outcomes.extend(dynamic);
                 }
@@ -1045,20 +1069,28 @@ fn confirm_hardware(label: &str, yes: bool) -> Result<(), String> {
 fn build_cmd(args: &[String]) -> ExitCode {
     let (mut path, mut only_main, mut data_dir) = (None, false, None);
     let (mut report, mut json, mut deny, mut strict) = (false, false, vec![], false);
+    let mut no_warn: Vec<String> = vec![];
+    let mut warn_deprecated = false;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
-            "--main" => only_main = true, "--data-dir" => data_dir = it.next().cloned(),
+            "--warn-deprecated" => warn_deprecated = true,
+            "--main" => only_main = true,"--data-dir" => data_dir = it.next().cloned(),
             "--license-report" => report = true, "--json" => json = true, "--strict" => strict = true,
+            "--no-warn" => match it.next() { Some(v) => no_warn.extend(v.split(',').map(|c| c.trim().to_string()).filter(|c| !c.is_empty())), None => return fail_msg(vc_core::msg!("cli-no-warn-invalid")) },
             "--deny-license" => match it.next() { Some(l) => deny.extend(l.split(',').map(|x| x.trim().to_string()).filter(|x| !x.is_empty())), None => return fail_msg(vc_core::msg!("cli-deny-license-invalid")) },
             s if !s.starts_with('-') => path = Some(s.to_string()),
             s => { return help::unknown_option("build", s); }
         }
     }
     if json && !report { return fail_msg(vc_core::msg!("cli-json-needs-license-report")); }
+    vc_ide::build::set_extra_no_warn(no_warn);
+    vc_ide::build::set_extra_warn_deprecated(warn_deprecated);
     if !deny.is_empty() { vc_ide::license::set_cli_policy(vc_ide::license::Policy { deny, allow: vec![] }); }
     let p = PathBuf::from(path.unwrap_or_else(|| ".".into()));
     let (root, file) = if p.is_dir() { match vc_ide::projfile::find(&p) { Some(f) => (p.clone(), f), None => return fail_msg(vc_core::msg!("cli-no-project-file", path = p.display().to_string())) } } else { (p.parent().filter(|d| !d.as_os_str().is_empty()).map(Path::to_path_buf).unwrap_or_else(|| PathBuf::from(".")), p.clone()) };
+    // Wurzel absolut machen: mit relativem Pfad fanden die Medien-Einbindungen (`.include "graphics/x.vcpmg"`) ihre Dateien nicht
+    let root = std::path::absolute(&root).unwrap_or(root);
     let pf = match vc_ide::projfile::ProjectFile::load(&file) { Ok(x) => x, Err(e) => return fail(e) };
     let Some(data) = find_data_dir(data_dir) else { return fail_msg(vc_core::msg!("cli-no-data-dir")) };
     for w in pf.validate(&root) { note(vc_core::msg!("cli-warning", text = &w)); }
@@ -1080,7 +1112,7 @@ fn build_cmd(args: &[String]) -> ExitCode {
         let line = if x["ok"] == true { vc_i18n::t!("cli-license-ok", f = &f, artifact = x["artifact"].as_str().unwrap_or("?"), size = x["size"].to_string(), mark = if main.as_deref() == Some(f) { format!("   {}", vc_i18n::t!("cli-license-main-mark")) } else { String::new() }) } else { vc_i18n::t!("cli-license-error", f = &f) };
         if json { eprintln!("{line}") } else { println!("{line}") }
     }
-    if let Some(d) = r["disk"].as_object() { let l = format!("Disk    {} ({} Bytes): {}", d["file"].as_str().unwrap_or(""), d["size"], d["programs"].as_array().map(|a| a.iter().filter_map(|v| v.as_str()).collect::<Vec<_>>().join(", ")).unwrap_or_default()); if json { eprintln!("{l}") } else { println!("{l}") } }
+    for d in std::iter::once(&r["disk"]).chain(r["disks"].as_array().into_iter().flatten()).filter_map(|d| d.as_object()) { let l = format!("Disk    {} ({} Bytes): {}", d["file"].as_str().unwrap_or(""), d["size"], d["programs"].as_array().map(|a| a.iter().filter_map(|v| v.as_str()).collect::<Vec<_>>().join(", ")).unwrap_or_default()); if json { eprintln!("{l}") } else { println!("{l}") } }
     if let Some(e) = r["disk_error"].as_str() { err_msg(vc_core::msg!("cli-build-disk-error", e = &e)); }
     // Turbo BASIC XL: Diskette (Kopie des Anwenders + AUTORUN.BAS); fehlt sie, ist das ein Hinweis (Exit-Code 0), mit --strict ein Fehler
     if let Some(l) = r["turbo"]["line"].as_str() { if json { eprintln!("{l}") } else { println!("{l}") } }
@@ -1188,7 +1220,7 @@ fn basic_convert(kind: &str, input: &str, output: Option<String>, write_back: bo
 }
 
 /// Natives BASIC (nummeriert und/oder mit `@label`) → `.prg` (CBM) bzw. `.bas` (Atari, SAVE-Format)
-fn basic_plain(input: &str, output: Option<String>, data: &Path, did: &str, tgt: &vc_target::Target, (start, step): (u32, u32), check: vc_basic::check::CheckOptions, check_only: bool, defs: &[(String, i64)], compact: bool) -> ExitCode {
+fn basic_plain(input: &str, output: Option<String>, data: &Path, did: &str, tgt: &vc_target::Target, (start, step): (u32, u32), check: vc_basic::check::CheckOptions, check_only: bool, defs: &[(String, i64)], compact: bool, warn_deprecated: bool) -> ExitCode {
     let src = match vc_core::textfile::read_source(input) { Ok(s) => s, Err(e) => return fail(format!("{input}: {e}")) };
     // `#include` (Dateien und Medien) einbinden; Meldungen des Übersetzers zeigen danach auf Datei und Zeile der Quelle
     let exp = match vc_basic::expand_includes_with(&src, input, &basic_include_hooks(input, data, &tgt.id)) { Ok(e) => e, Err(ds) => { ds.iter().for_each(print_diag); return ExitCode::FAILURE; } };
@@ -1204,8 +1236,8 @@ fn basic_plain(input: &str, output: Option<String>, data: &Path, did: &str, tgt:
     let has_blob = src.lines().any(vc_basic::blob::is_blob_directive);
     let infos: std::cell::RefCell<Vec<vc_ide::blob::BlobInfo>> = std::cell::RefCell::new(vec![]);
     let root = Path::new(input).parent().map(Path::to_path_buf).unwrap_or_default();
-    let mut asm = |reqs: &[vc_basic::BlobReq], addr: usize, strict: bool| vc_ide::blob::assemble_blobs(reqs, addr, &tgt.id, &root, data, tgt, strict)
-        .map(|(bytes, symbols, i, chunks)| { *infos.borrow_mut() = i; vc_basic::blob::Assembled { bytes, symbols, chunks } });
+    let mut asm = |reqs: &[vc_basic::BlobReq], addr: usize, strict: bool| vc_ide::blob::assemble_blobs(reqs, addr, &tgt.id, &root, data, tgt, strict, warn_deprecated)
+        .map(|(bytes, symbols, i, chunks)| { let chunk_counts = i.iter().map(|b| b.nchunks).collect(); *infos.borrow_mut() = i; vc_basic::blob::Assembled { bytes, symbols, chunks, chunk_counts } });
     let result = if has_blob && family == "atari" {
         let d = match vc_basic::atari::AtariDialect::load(data, did) { Ok(d) => d, Err(e) => return fail(e) };
         let mut o = vc_basic::PlainOptions::new(input, 32767); (o.start, o.step) = (start, step); o.check = check; o.compact = compact; o.system = Some(tgt.id.clone()); o.media = media_count; o.defines = defs.iter().map(|(n, v)| (n.clone(), v.to_string())).collect();
@@ -1213,7 +1245,7 @@ fn basic_plain(input: &str, output: Option<String>, data: &Path, did: &str, tgt:
     } else if has_blob {
         let d = match vc_basic::Dialect::load(data, did) { Ok(d) => d, Err(e) => return fail(e) };
         let mut o = vc_basic::PlainOptions::new(input, 63999); (o.start, o.step) = (start, step); o.check = check; o.compact = compact; o.system = Some(tgt.id.clone()); o.media = media_count; o.defines = defs.iter().map(|(n, v)| (n.clone(), v.to_string())).collect();
-        let place = if tgt.id == "mega65" { vc_basic::blob::Placement::Data(Some(vc_ide::blob::MEGA65_BLOB_BASE)) } else { vc_basic::blob::Placement::Behind };
+        let place = if tgt.id == "mega65" { vc_basic::blob::Placement::Data(Some(vc_ide::blob::MEGA65_BLOB_BASE)) } else if tgt.id == "c64" { vc_basic::blob::Placement::BehindOrTop { ceiling: 0xA000 } } else { vc_basic::blob::Placement::Behind };
         vc_basic::blob::compile_plain_cbm_blobs(&src, &d, &o, tgt.basic_load_addr.unwrap_or(d.load_addr), place, &mut asm).map(|r| (r.built.prg, "prg", r.built.labels, r.built.names, r.built.warnings))
     } else if family == "atari" {
         let d = match vc_basic::atari::AtariDialect::load(data, did) { Ok(d) => d, Err(e) => return fail(e) };
@@ -1227,6 +1259,7 @@ fn basic_plain(input: &str, output: Option<String>, data: &Path, did: &str, tgt:
     match result {
         Ok((bytes, ext, labels, names, warnings)) => {
             for w in &vc_basic::remap_diagnostics(&warnings, input, &map) { print_diag(w); }
+            for w in infos.borrow().iter().flat_map(|b| &b.warnings) { print_diag(w); }
             if check_only { return ExitCode::SUCCESS; }
             for b in infos.borrow().iter() { println!("{}", vc_i18n::t!("cli-basic-machine-code", file = &b.file, addr = format!("{:04X}", b.addr), size = &b.size)); }
             for (n, l) in &labels { println!("{}", vc_i18n::t!("cli-label-line", n = &n, l = &l)); }
@@ -1425,7 +1458,7 @@ fn import_cmd(args: &[String]) -> ExitCode {
 /// (VC-20: `-memory <Ausbau>` aus der Einstellung `memory`, genau wie beim Start in der IDE; ohne Einstellung gilt der Standardausbau des Ziels)
 fn vice_test_args(data: &Path, test_file: &Path, target: &str, mut base: Vec<String>) -> Vec<String> {
     let abs = std::fs::canonicalize(test_file).unwrap_or_else(|_| test_file.to_path_buf());
-    base.extend(vc_ide::launch::project_args(data, &vc_ide::launch::project_root_of(&abs), target));
+    base.extend(vc_ide::tests::suite::variant_args(data, &abs, target));
     base
 }
 
@@ -1657,7 +1690,7 @@ mod tests {
 
     #[test]
     fn paths_are_shown_with_forward_slashes() {
-        assert_eq!(show_path(Path::new(r"examples/c64/tests_demo\tests_demo.vctest")), "examples/c64/tests_demo/tests_demo.vctest");
+        assert_eq!(show_path(Path::new(r"examples/c64/programmtest\programmtest.vctest")), "examples/c64/programmtest/programmtest.vctest");
         assert_eq!(show_path(Path::new(r"C:\proj\a.vctest")), "C:/proj/a.vctest");
         assert_eq!(show_path(Path::new("a/b")), "a/b");
     }

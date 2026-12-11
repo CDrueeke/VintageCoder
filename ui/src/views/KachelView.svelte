@@ -78,7 +78,7 @@
       <p>{t("kacheln-leer-text")}</p>
       {#if dateien.length}<ul class="files" aria-label={t("kacheln-dateien")}>{#each dateien as f (f)}<li><button type="button" class="btn" data-kc="open" onclick={() => void openKacheln(f)}>{f}</button></li>{/each}</ul>
       {:else}<p class="dim small">{t("kacheln-keine-dateien")}</p>{/if}
-      <div class="row"><button type="button" class="btn pri" onclick={() => void pickKacheln()}>{t("sprite-oeffnen")}</button></div>
+      <div class="row"><button type="button" class="btn pri" onclick={() => void pickKacheln()}>{t("kacheln-leer-oeffnen")}</button></div>
     {/if}
   </div>
 {:else}

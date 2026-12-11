@@ -25,6 +25,7 @@ pub fn starten(sh: &crate::cmds::Shell, root: PathBuf, data: PathBuf, a: &Value)
     beenden(sh);
     let bps = adressen(&info, &bps_aus(a)); let watches: Vec<String> = a["watches"].as_array().map(|w| w.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default();
     let cpu = vc_target::load_target(&data, &info.target).and_then(|t| vc_target::load_cpu(&data, &t.cpu)).map_err(|e| Fehler::mit("debug-fehler", json!({ "detail": e })))?;
+    let mut hinweise: Vec<(bool, String)> = vec![];
     let dbg = if crate::bau::gesperrt() {
         #[cfg(feature = "testbridge")]
         { if std::env::var_os("VC_TEST_FAKE_DEBUG").is_some() { Debugger::start_backend(Box::new(attrappe::Attrappe::neu(&info, cpu.clone())), cpu, info.target.clone(), info.symbols.clone(), bps.iter().copied().collect(), false) } else { return Err(Fehler::neu("debug-testlauf")) } }
@@ -34,10 +35,17 @@ pub fn starten(sh: &crate::cmds::Shell, root: PathBuf, data: PathBuf, a: &Value)
         vc_ide::launch::stop_running();
         let run_on = sh.bau.ziel.lock().unwrap_or_else(|e| e.into_inner()).clone();
         let machine = vc_ide::settings::effective().start_machine(&run_on, &info.target).cloned();
-        if let Some(m) = machine.as_ref().filter(|m| m.kind == "mega65" && m.link_for(vc_ide::mega65net::Action::Debug) == vc_ide::mega65net::Link::Eth) { return Err(Fehler::mit("debug-nur-usb", json!({ "name": m.display_name() }))) }
         let (adapter, host, password): (String, Option<String>, Option<String>) = match machine {
             Some(m) if m.kind == "ultimate64" => ("ultimate64".into(), Some(m.host.clone()), Some(m.password.clone())),
-            Some(m) if m.kind == "mega65" => ("mega65".into(), vc_ide::settings::mega65_spec(&m).ok(), None),
+            Some(m) if m.kind == "mega65" => {
+                let geraet = vc_ide::mega65net::debug_schnittstelle(&m).map_err(|e| match e {
+                    vc_ide::mega65net::DebugSperre::NurUsb => Fehler::mit("debug-nur-usb", json!({ "name": m.display_name() })),
+                    vc_ide::mega65net::DebugSperre::Angaben(t) => Fehler::mit("debug-fehler", json!({ "detail": t })),
+                })?;
+                // F6 überträgt nur das Programm: das sagen, wenn das Projekt eine Startdiskette hat
+                if let Ok(Some(d)) = vc_ide::launch::startdiskette(&info.artifact, vc_ide::launch::Herkunft { rel: &info.rel, disk_neu: info.disk_neu }) { hinweise.push((false, vc_i18n::t!("launch-debug-ohne-diskette", f = &d.rel).to_string())) }
+                ("mega65".into(), Some(geraet), None)
+            }
             _ => (if info.target == "mega65" { "mega65".into() } else { "emulator".into() }, if info.target == "mega65" { Some("xemu".into()) } else { None }, None),
         };
         let spec = vc_ide::debug::LaunchSpec { artifact: info.artifact.to_string_lossy().into_owned(), target: info.target.clone(), adapter, host, password, entry: if info.target == "mega65" { info.run } else { None }, extra_args: vc_ide::launch::project_args(&data, &root, &info.target) };
@@ -45,7 +53,7 @@ pub fn starten(sh: &crate::cmds::Shell, root: PathBuf, data: PathBuf, a: &Value)
     };
     if !watches.is_empty() { dbg.send(Cmd::Watches(watches)) }
     let system = info.target.clone();
-    let s = Sitzung { dbg, info, bps_an: bps, run_to: None, fehler_seq: 0, notizen: 0, reg_alt: None, reg_neu: None, meldungen: vec![], root, data, system, test: false, frame_seq_gesendet: 0 };
+    let s = Sitzung { dbg, info, bps_an: bps, run_to: None, fehler_seq: 0, notizen: 0, reg_alt: None, reg_neu: None, meldungen: hinweise, root, data, system, test: false, frame_seq_gesendet: 0 };
     *sh.debug.lock().unwrap_or_else(|e| e.into_inner()) = Some(s);
     Ok(json!({ "ok": true }))
 }
@@ -85,7 +93,10 @@ pub fn befehl(sh: &crate::cmds::Shell, a: &Value) -> Result<Value, Fehler> {
         }
         "mem_addr" => s.dbg.send(Cmd::Mem(zahl16(a, "addr")?)),
         "point" => {
-            let kind = a["pkind"].as_str().unwrap_or("exec").to_string(); let start = zahl16(a, "start")?; let end = a["end"].as_u64().map(|x| x as u16).unwrap_or(start);
+            // Anfang und Ende wie im Speicher-Reiter: Hex oder Symbol; leeres Ende = ein Byte
+            let adresse = |t: &str| crate::debug::speicher_adresse(t, &s.info.symbols).map_err(|e| Fehler::mit("debug-fehler", json!({ "detail": e })));
+            let kind = a["pkind"].as_str().unwrap_or("exec").to_string(); let start = adresse(a["start"].as_str().unwrap_or(""))?;
+            let end = match a["end"].as_str().map(str::trim).filter(|t| !t.is_empty()) { Some(t) => adresse(t)?, None => start };
             let cond = a["cond"].as_str().map(str::trim).filter(|c| !c.is_empty()).map(String::from); let ignore = a["ignore"].as_u64().unwrap_or(0) as u32;
             s.dbg.send(Cmd::AddPoint { kind, start, end, cond, ignore });
         }
@@ -101,7 +112,7 @@ pub fn befehl(sh: &crate::cmds::Shell, a: &Value) -> Result<Value, Fehler> {
             let sn = s.dbg.snapshot();
             let Some(Ok(det)) = sn.detected else { return Err(Fehler::neu("debug-keine-erkennung")) };
             let name: String = a["name"].as_str().unwrap_or("").trim().chars().map(|c| if c.is_alphanumeric() || c == '_' || c == '-' { c } else { '_' }).collect();
-            let name = if name.is_empty() { "momentaufnahme".to_string() } else { name };
+            let name = if name.is_empty() { vc_i18n::t!("debug-snapshot-name") } else { name };
             let opts = vc_ide::snapshot::Opts { screen: det.supported.then_some(det.screen), charset: det.charset, rom: a["rom"].as_bool().unwrap_or(false) && det.rom_off.is_some(), sprites: a["sprites"].as_bool().unwrap_or(false) && !det.sprites.is_empty(), tiles: a["tiles"].as_bool().unwrap_or(false), name };
             s.dbg.send(Cmd::SnapSave { det, opts, root: s.root.clone(), data: s.data.clone() });
         }
@@ -144,7 +155,7 @@ pub fn zustand(sh: &crate::cmds::Shell) -> Value {
     let meld = std::mem::take(&mut s.meldungen);
     let ended = sn.ended;
     let out = json!({
-        "active": true, "starting": sn.starting, "ended": ended, "running": sn.running, "haveRegs": sn.have_regs, "backend": sn.backend, "canPause": sn.can_pause, "stepBlock": sn.step_block, "error": sn.error, "condError": sn.cond_error,
+        "active": true, "starting": sn.starting, "ended": ended, "running": sn.running, "haveRegs": sn.have_regs, "backend": sn.backend, "canPause": sn.can_pause, "live": sn.live, "stepBlock": sn.step_block, "error": sn.error, "condError": sn.cond_error,
         "caps": { "registers": sn.caps.registers, "step": sn.caps.step, "breakpoints": sn.caps.breakpoints, "watch": sn.caps.watch },
         "regs": { "pc": sn.pc, "a": sn.a, "x": sn.x, "y": sn.y, "sp": sn.sp, "flags": sn.flags, "extra": sn.extra.iter().map(|(n, v)| json!({ "name": n, "value": v })).collect::<Vec<_>>(), "prev": s.reg_alt },
         "ort": ort, "disasm": disasm, "stack": sn.stack, "points": sn.points.iter().map(|p| json!({ "id": p.id, "kind": p.kind, "start": p.start, "end": p.end, "cond": p.cond, "ignore": p.ignore, "hits": p.hits })).collect::<Vec<_>>(),

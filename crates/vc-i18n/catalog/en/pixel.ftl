@@ -57,6 +57,7 @@ pixel-sprite-farbe = Sprite color
 pixel-standard = (default)
 
 pixel-standard-eigen-p1 = Default (own): { $p1 }
+pixel-frei-p1 = Free: { $p1 } (LGPL)
 
 pixel-urheber-p1 = Author: { $p1 }
 

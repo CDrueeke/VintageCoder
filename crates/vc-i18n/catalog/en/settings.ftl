@@ -25,7 +25,7 @@ settings-p1-nicht-ausfuehrbar = { $p1 }: not executable
 
 settings-p1-nicht-gefunden = { $p1 }: not found
 
-settings-serielle-schnittstelle-fehlt-z-b-dev = Serial port missing (e.g. /dev/cu.usbserial-...)
+settings-serielle-schnittstelle-fehlt-z-b-dev = Serial port missing (e.g. { $beispiel })
 
 settings-unbekannter-typ-k = unknown type '{ $k }'
 
@@ -33,4 +33,5 @@ settings-usb-monitor-antwortet = USB: monitor answers
 
 settings-verbunden-firmware-antwort-p1 = connected, firmware answer: { $p1 }
 
+settings-usb-braucht-jtag = Note: USB needs a JTAG adapter installed inside the MEGA65 (as for the official mega65-tools).
 settings-verbunden-p1 = connected: { $p1 }

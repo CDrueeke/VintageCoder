@@ -56,6 +56,8 @@ pub struct Machine {
     /// MEGA65: Standardverbindung `usb` (leer = USB) oder `eth` (Ethernet); gilt für alle Aktionen ohne eigene Wahl.
     /// UNGEPRÜFT: der Ethernet-Weg ist nur gegen Attrappen-Befehle getestet (siehe `mega65net`).
     #[serde(default, skip_serializing_if = "String::is_empty")] pub link: String,
+    /// MEGA65, Verbindung `auto`: Ethernet ist eingerichtet und darf benutzt werden (USB gilt, wenn eine serielle Schnittstelle eingetragen ist)
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")] pub eth_on: bool,
     /// MEGA65: eigene Verbindung für „Starten“ / „Kopieren“ / „Debuggen“ (`usb`, `eth`, leer = Standardverbindung)
     #[serde(default, skip_serializing_if = "String::is_empty")] pub link_start: String,
     #[serde(default, skip_serializing_if = "String::is_empty")] pub link_copy: String,
@@ -72,7 +74,7 @@ pub struct Machine {
 fn yes() -> bool { true }
 
 impl Default for Machine {
-    fn default() -> Machine { Machine { id: String::new(), name: String::new(), kind: String::new(), host: String::new(), password: String::new(), device: String::new(), baud: String::new(), target: String::new(), run_after: true, reset_before: false, link: String::new(), link_start: String::new(), link_copy: String::new(), link_debug: String::new(), eth_iface: String::new(), etherload: String::new(), ftp_tool: String::new(), sd_dir: String::new() } }
+    fn default() -> Machine { Machine { id: String::new(), name: String::new(), kind: String::new(), host: String::new(), password: String::new(), device: String::new(), baud: String::new(), target: String::new(), run_after: true, reset_before: false, link: String::new(), eth_on: false, link_start: String::new(), link_copy: String::new(), link_debug: String::new(), eth_iface: String::new(), etherload: String::new(), ftp_tool: String::new(), sd_dir: String::new() } }
 }
 
 impl Machine {
@@ -321,7 +323,7 @@ pub fn test_machine(m: &Machine) -> Result<String, String> {
 /// Verbindungstest einer MEGA65 über eine bestimmte Verbindung: USB (Monitor antwortet) oder Ethernet (Werkzeuge gefunden, `mega65_ftp dir`; UNGEPRÜFT)
 pub fn test_machine_link(m: &Machine, link: crate::mega65net::Link) -> Result<String, String> {
     match link {
-        crate::mega65net::Link::Usb => { let spec = mega65_spec(m)?; vc_emu::Mega65::connect(&spec).map(|_| vc_i18n::t!("settings-usb-monitor-antwortet").to_string()) }
+        crate::mega65net::Link::Usb => { let spec = mega65_spec(m)?; vc_emu::Mega65::connect(&spec).map(|_| vc_i18n::t!("settings-usb-monitor-antwortet").to_string()).map_err(|e| format!("{e} {}", vc_i18n::t!("settings-usb-braucht-jtag"))) }
         crate::mega65net::Link::Eth => crate::mega65net::test(m),
     }
 }
@@ -336,7 +338,7 @@ pub fn describe_info(i: &vc_emu::UltimateInfo) -> String {
 
 /// Verbindungsangabe für `vc_emu::Mega65::connect`
 pub fn mega65_spec(m: &Machine) -> Result<String, String> {
-    if m.device.trim().is_empty() { return Err(vc_i18n::t!("settings-serielle-schnittstelle-fehlt-z-b-dev").into()); }
+    if m.device.trim().is_empty() { return Err(vc_i18n::t!("settings-serielle-schnittstelle-fehlt-z-b-dev", beispiel = if cfg!(windows) { "COM3" } else if cfg!(target_os = "linux") { "/dev/ttyUSB0" } else { "/dev/cu.usbserial-…" }).into()); }
     let baud = m.baud.trim();
     Ok(if baud.is_empty() { format!("serial:{}", m.device.trim()) } else { format!("serial:{}@{baud}", m.device.trim()) })
 }

@@ -4,7 +4,7 @@ Die Liste folgt der Befehlstabelle der Oberfläche: Was hier steht, steht auch i
 
 **Cmd** ist die Befehlstaste des Mac. Unter Windows und Linux nimmst du **Strg**. **Umschalt** ist die Hochstelltaste, **Alt** auf dem Mac die Wahltaste.
 
-Einige Befehle gibt es in dieser Version noch nicht; Menü und Befehlspalette zeigen sie nicht: Zoom, Raster und Onion Skin der Editoren per Menü (die Knöpfe und Tasten im Editor gibt es), BASIC in Assembler umwandeln, Kodierung umschalten, BASIC: Hex-Vorschläge und die Importe von Zeichensätzen (Standardsatz, ROM, PNG-Raster). Sie sind hier nicht aufgeführt.
+Den Befehl BASIC in Assembler umwandeln gibt es in dieser Version noch nicht; Menü und Befehlspalette zeigen ihn nicht. Er ist hier nicht aufgeführt.
 
 ## Bauen, Starten, Tests
 | Taste | Wirkung |
@@ -20,7 +20,7 @@ Einige Befehle gibt es in dieser Version noch nicht; Menü und Befehlspalette ze
 | F8 / Umschalt+F8 | nächstes / voriges Problem |
 | Cmd/Strg+Umschalt+E | Exportieren … |
 
-Das Startprogramm legst du im Bereich **Projekt** auf der Seite **Quellen** fest.
+Das Startprogramm legst du im Bereich **Projekt** auf der Seite **Einstellungen** (Feld **Start-Programm**) fest.
 
 ## Debuggen
 Die Befehle stehen im Menü **Projekt ▸ Debuggen**. Die Schritte wirken, wenn eine Debug-Sitzung läuft und das Programm angehalten ist (siehe [Debugger](help:debugger)).

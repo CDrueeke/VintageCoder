@@ -1,18 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Emulator-Anbindung: einheitliche Schnittstelle (`Backend`) und Adapter für VICE (Binary Monitor) und atari800 (Text-Monitor).
+pub mod asciipfad;
 mod atari800;
 pub mod fake;
 pub mod framestream;
 pub mod fujisan;
 pub mod install;
 mod mega65;
+mod serial;
 pub mod streams;
 mod ultimate;
 mod vice;
 
 pub use atari800::Atari800;
 pub use fujisan::Fujisan;
-pub use mega65::Mega65;
+pub use mega65::{xemu_startet_mit_run, Mega65, XemuStart};
+pub mod fat32;
+pub mod m65eth;
+pub mod m65sd;
+pub mod m65pruef;
 pub use ultimate::{Info as UltimateInfo, Ultimate64, UltimateCaps};
 pub use vice::Vice;
 
@@ -113,6 +119,10 @@ pub enum Hit { Exec(u16), Watch(u32) }
 
 pub trait Backend: Send {
     fn caps(&self) -> Caps { Caps { registers: true, step: true, breakpoints: true, watch: false } }
+    /// Kann der Adapter Speicher lesen, während das Programm läuft, ohne es anzuhalten (Ultimate: DMA)?
+    fn reads_while_running(&self) -> bool { false }
+    /// Adressen, deren Lesen den Zustand der Maschine ändert (echte Hardware quittiert dabei Meldeflags); die Oberfläche liest sie nicht von selbst
+    fn destructive_reads(&self) -> &'static [u16] { &[] }
     /// Grund, warum der Einzelschritt mit diesem Emulator nicht geht (bekannte Einschränkung); `None`: erlaubt
     fn step_blocked(&self) -> Option<String> { None }
     /// Datenhaltepunkt auf `start..=end`; liefert eine Kennung zum Entfernen.
@@ -218,8 +228,8 @@ pub fn find_program_system(name: &str, extra: &[&str]) -> Option<String> {
 #[cfg(target_os = "linux")]
 fn linux_dirs() -> Vec<std::path::PathBuf> {
     let mut v: Vec<std::path::PathBuf> = ["/usr/games", "/usr/local/games", "/usr/local/bin", "/usr/bin", "/snap/bin", "/opt/vice/bin", "/opt/xemu", "/opt/xemu/bin"].iter().map(std::path::PathBuf::from).collect();
-    if let Some(h) = std::env::var_os("HOME").filter(|h| !h.is_empty()).map(std::path::PathBuf::from) { v.push(h.join(".local/bin")); v.push(h.join("bin")); v.push(h.join("xemu")); v.push(h.join("Applications")); }
-    v.extend(login_shell_path());
+    if let Some(h) = vc_core::userdirs::env_ordner("HOME") { v.push(h.join(".local/bin")); v.push(h.join("bin")); v.push(h.join("xemu")); v.push(h.join("Applications")); }
+    if !vc_core::userdirs::im_testlauf() { v.extend(login_shell_path()); }   // die Login-Shell liest die Profildateien des Benutzers
     v
 }
 
@@ -255,7 +265,7 @@ fn windows_dirs(name: &str) -> Vec<std::path::PathBuf> {
     let key = match name { "xmega65" => "xemu", "x64sc" | "x128" | "xplus4" | "xvic" => "vice", "atari800" => "atari800", "Fujisan" | "fujisan" => "fujisan", "Altirra64" | "Altirra" => "altirra", _ => return vec![] };
     let mut v = vec![];
     for var in ["ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"] {
-        let Some(base) = std::env::var_os(var).map(std::path::PathBuf::from) else { continue };
+        let Some(base) = (if var == "LOCALAPPDATA" { vc_core::userdirs::env_ordner(var) } else { std::env::var_os(var).map(std::path::PathBuf::from) }) else { continue };
         let Ok(rd) = std::fs::read_dir(&base) else { continue };
         // absteigend nach Ordnername: bei mehreren Versionen (z. B. „… 4.01“ vor „… 3.90“) gewinnt die neuere
         let mut found: Vec<std::path::PathBuf> = rd.flatten().filter(|e| e.path().is_dir() && e.file_name().to_string_lossy().to_ascii_lowercase().contains(key)).map(|e| e.path()).collect();

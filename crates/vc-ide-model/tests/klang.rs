@@ -25,7 +25,7 @@ fn frequenz(p: &[f32]) -> f32 { let mut z = vec![]; for i in 1..p.len() { if p[i
 #[test]
 fn beispiel_songs_klingen_nicht_still_und_nicht_uebersteuert_und_entsprechen_der_referenz() {
     let data = repo().join("data"); let (mut ist, ref_pfad) = (serde_json::Map::new(), PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/klang_ref.json"));
-    for (name, bsp) in [("c64_tune", "c64/music_demo/music/tune.vcsong"), ("atari_pokey", "atari/music_demo/music/tune_pokey.vcsong"), ("mega65_tune4", "mega65/music_demo/music/tune4.vcsong")] {
+    for (name, bsp) in [("c64_tune", "c64/musik/music/tune.vcsong"), ("atari_pokey", "atari/musik/music/tune_pokey.vcsong"), ("mega65_tune4", "mega65/musik/music/tune4.vcsong")] {
         let dir = std::env::temp_dir().join(format!("vc-klang-{name}-{}", std::process::id())); let _ = std::fs::remove_dir_all(&dir); std::fs::create_dir_all(dir.join("m")).unwrap(); std::fs::copy(repo().join("examples").join(bsp), dir.join("m/s.vcsong")).unwrap();
         let s = SongDoc::oeffnen(&dir, "m/s.vcsong", &data).unwrap(); let p = rendern(s.song_daten(false), 4.0); let k = kennwerte(&p); let _ = std::fs::remove_dir_all(&dir);
         let spitze = k["spitze"].as_f64().unwrap(); assert!(spitze > 0.02, "{name}: Song ist still (Spitze {spitze})"); assert!(spitze <= 1.0, "{name}: übersteuert (Spitze {spitze})");

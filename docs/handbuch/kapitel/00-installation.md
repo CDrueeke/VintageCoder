@@ -6,32 +6,41 @@ stufe: Einsteiger
 zeit: 30 Minuten
 siehe_auch: [willkommen, erstes-projekt, oberflaeche]
 referenz: [start, settings, roms, mega65-hardware]
+teil: Teil I: Einstieg
 ---
 
 # Installation und Ersteinrichtung
 
 **Ziel:** Du installierst VintageCoder auf macOS, Windows oder Linux (Debian, Ubuntu, Fedora, openSUSE), startest es zum ersten Mal, richtest es mit dem **Konfigurationsassistenten** ein (Emulator, Systeme, Projektordner) und prüfst mit einem Hello-World-Programm und **F5**, dass alles läuft.
 
-
-## Voraussetzungen
+## Das brauchst du
 
 - einen Rechner mit **macOS auf Apple-Chip (arm64)**, **Windows (64 Bit, x86_64)** oder **Linux (x86_64)**; Intel-Macs sowie ARM-Rechner unter Windows und Linux werden **nicht** unterstützt, dafür gibt es keine Pakete,
 - das Installationspaket für dein System,
 - einen **Emulator** für das System, das dich interessiert (siehe unten); den installierst du selbst, der Assistent zeigt dir nur, ob er gefunden wurde,
 - optional die **ROM-Dateien** deiner Zielsysteme.
 
-> **Info:** Die **Ersteinrichtung** übernimmt der Konfigurationsassistent. Er öffnet sich beim allerersten Start von selbst, prüft, was auf deinem Rechner schon da ist, und schreibt erst nach deiner Bestätigung etwas in deine Einstellungen. Dieses Kapitel führt dich der Reihe nach durch: Download, Installation, erster Start, Assistent, erstes Programm. Alles, was der Assistent einstellt, kannst du auch von Hand in den **Einstellungen** ändern (Abschnitt „Von Hand einstellen“).
+> **Info:** Die **Ersteinrichtung** übernimmt der Konfigurationsassistent. Beim Start fragt das Fenster **Willkommen bei VintageCoder**, ob du ihn starten willst. Er prüft, was auf deinem Rechner schon da ist, und schreibt erst nach deiner Bestätigung etwas in deine Einstellungen. Dieses Kapitel führt dich der Reihe nach durch: Download, Installation, erster Start, Assistent, erstes Programm. Alles, was der Assistent einstellt, kannst du auch von Hand in den **Einstellungen** ändern (Abschnitt „Von Hand einstellen“).
+
+## Überblick
+
+| Schritt | Abschnitt |
+|---|---|
+| 1. Paket laden und installieren | „Download“, dann der Abschnitt deines Systems |
+| 2. VintageCoder starten | „Der erste Start“ |
+| 3. Einrichten | „Der Konfigurationsassistent“ oder „Von Hand einstellen“ |
+| 4. Prüfen, ob alles läuft | „Der Test: Hello World mit F5“ |
 
 ## Download
 
-Die Installationspakete gibt es unter [github.com/CDrueeke/VintageCoder/releases](https://github.com/CDrueeke/VintageCoder/releases) (Version 0.1.0: Tag `v0.1.0`, als Vorabversion gekennzeichnet) und auf der Webseite des Projekts, [vintagecoder.drueeke.de](https://vintagecoder.drueeke.de/). Du brauchst nur die Datei(en) für dein System:
+Die Installationspakete gibt es unter [github.com/CDrueeke/VintageCoder/releases](https://github.com/CDrueeke/VintageCoder/releases) und auf der Webseite des Projekts, [vintagecoder.drueeke.de](https://vintagecoder.drueeke.de/). Du brauchst nur die Datei(en) für dein System:
 
 | System | Datei(en) | Voraussetzung |
 |---|---|---|
 | **Windows** | `VintageCoder-<Version>-Setup.exe` | Windows 11 getestet, 64 Bit (x86_64) |
 | **macOS** | `VintageCoder-<Version>-macos-arm64.dmg` | Mac mit Apple-Chip (arm64); Intel-Macs nicht unterstützt |
 | **Debian, Ubuntu** | `vintagecoder-cli_<Version>_amd64.deb` und `vintagecoder_<Version>_amd64.deb` | Debian 13 oder neuer, Ubuntu 24.04 oder neuer |
-| **Fedora, openSUSE** | `vintagecoder-cli-<Version>-1.x86_64.rpm` und `vintagecoder-<Version>-1.x86_64.rpm` | Fedora 45 oder neuer, openSUSE Tumbleweed (jeweils glibc 2.44 oder neuer) |
+| **Fedora, openSUSE** | `vintagecoder-cli-<Version>-1.x86_64.rpm` und `vintagecoder-<Version>-1.x86_64.rpm` | Fedora 45 oder neuer, openSUSE Tumbleweed; das openSUSE-Paket auch openSUSE Leap 16.0 |
 | **andere Linux-Systeme** | `vintagecoder-<Version>-linux-x86_64.tar.gz` | x86_64, glibc 2.39 oder neuer |
 
 Auf den GitHub-Release-Seiten tragen die Dateien je nach Distribution einen Zusatz im Namen (zum Beispiel `…debian13.deb`, `…fedora45….rpm`), damit gleiche Namen nicht kollidieren; der Inhalt ist derselbe. Zu jedem Release gehört eine Datei `SHA256SUMS`. Prüfe damit den Download (Linux: `sha256sum -c SHA256SUMS`, macOS: `shasum -a 256 -c SHA256SUMS`, Windows: `Get-FileHash` in PowerShell und Vergleich der Summe).
@@ -58,7 +67,6 @@ Wie du die Datei öffnest, steht in den folgenden Abschnitten.
 3. Starte die App. Ist sie nicht von Apple beglaubigt, verweigert macOS (Gatekeeper) das Öffnen. Klicke dann im Ordner „Programme“ mit der **rechten Maustaste** auf VintageCoder und wähle **Öffnen**, danach im Dialog noch einmal **Öffnen**. Das musst du nur beim ersten Start tun. Auf neueren macOS-Versionen erscheint der Eintrag **Öffnen** im Dialog unter Umständen nicht; dann öffnest du **Systemeinstellungen ▸ Datenschutz & Sicherheit**, scrollst zum Hinweis zu VintageCoder und klickst auf **Trotzdem öffnen**.
 4. Möchtest du das Kommandozeilenwerkzeug `vcc` im Terminal benutzen, starte (mit der App bereits in „Programme“) per Doppelklick **Kommandozeile installieren.command**. Es verlinkt `vcc` und `vc-lsp` nach `/usr/local/bin`; falls nötig, fragt es nach deinem Passwort. Öffne danach ein neues Terminalfenster.
 
-
 ## Linux (Debian, Ubuntu)
 
 Die `.deb`-Pakete gibt es für **Debian 13** und **Ubuntu 24.04** (jeweils oder neuer), nur für x86_64. Ältere Versionen (Debian 12, Ubuntu 22.04) haben eine zu alte Systembibliothek (glibc) und werden nicht unterstützt. Lade beide Pakete in denselben Ordner. Wer nur die Kommandozeile braucht, installiert nur `vintagecoder-cli`; die Oberfläche (`vintagecoder`) braucht immer das Kommandozeilen-Paket in derselben Version.
@@ -75,6 +83,8 @@ Die `.deb`-Pakete gibt es für **Debian 13** und **Ubuntu 24.04** (jeweils oder 
    vcc --version
    ```
 
+   Die erste Zeile nennt die Programmversion, die zweite die Version der Assemblersprache („VCASM 1.0“).
+
 3. Starte die Oberfläche aus dem Anwendungsmenü (Eintrag „VintageCoder“, Kategorie Entwicklung) oder im Terminal mit `vintagecoder`. Die Beispielprojekte liegen unter `/usr/share/vintagecoder/examples`; kopiere sie an einen Ort, an dem du schreiben darfst, denn Bauen legt Dateien im Projektordner an.
 
 > **Info:** Am Ende der Installation kann `apt` die Zeile „N: Der Download wird als root und nicht Sandbox-geschützt durchgeführt, da auf die Datei … durch den Benutzer »_apt« nicht zugegriffen werden kann“ ausgeben. Das ist nur ein Hinweis, kein Fehler; die Installation ist vollständig. `apt` lädt Pakete sonst mit dem eingeschränkten Systembenutzer `_apt` und darf in deinen persönlichen Ordner nicht schauen. Möchtest du die Zeile vermeiden, kopiere die Pakete vorher nach `/tmp` und installiere von dort (`sudo apt install /tmp/vintagecoder-cli_<Version>_amd64.deb /tmp/vintagecoder_<Version>_amd64.deb`).
@@ -83,7 +93,7 @@ Zum Entfernen genügt `sudo apt remove vintagecoder vintagecoder-cli`.
 
 ## Linux (Fedora, openSUSE)
 
-Die `.rpm`-Pakete gibt es für **Fedora 45** und **openSUSE Tumbleweed** (jeweils oder neuer), nur für x86_64. Sie verlangen glibc 2.44 und sind auf älteren Fedora-Versionen und auf openSUSE Leap nicht installierbar. Lade beide Pakete in denselben Ordner, öffne dort ein Terminal und installiere sie; die Paketverwaltung holt benötigte Bibliotheken selbst.
+Die `.rpm`-Pakete gibt es für **Fedora 45** und **openSUSE Tumbleweed** (jeweils oder neuer), nur für x86_64. Das openSUSE-Paket ließ sich außerdem auf openSUSE Leap 16.0 installieren und starten (geprüft in einem Container, nicht auf einem Leap-Desktop). Ältere Versionen sind nicht geprüft; nimm das Paket deiner Distribution, das Fedora-Paket lässt sich auf Leap nicht installieren. Lade beide Pakete in denselben Ordner, öffne dort ein Terminal und installiere sie; die Paketverwaltung holt benötigte Bibliotheken selbst.
 
 Fedora:
 
@@ -101,20 +111,20 @@ Prüfe danach mit `vcc --version` und starte die Oberfläche wie oben beschriebe
 
 ## Linux (andere Systeme, Archiv)
 
-Das Archiv `vintagecoder-<Version>-linux-x86_64.tar.gz` braucht keine Installation: Entpacke es (`tar xzf vintagecoder-<Version>-linux-x86_64.tar.gz`) und starte `usr/bin/vcc --version`; die Daten findet das Programm von selbst. Mit `sudo cp -a usr/. /usr/local/` installierst du es nach `/usr/local`. Für die Oberfläche (`usr/bin/vintagecoder`) müssen die üblichen Bibliotheken vorhanden sein (ALSA, xkbcommon-x11, GL/EGL, Wayland, Xcursor, Xrandr, Xi); die Liste steht in der Hilfeseite „Linux“. Voraussetzung ist glibc 2.39 oder neuer. Für das Archiv ist nur die Kommandozeile geprüft, nicht die Oberfläche.
+Das Archiv `vintagecoder-<Version>-linux-x86_64.tar.gz` braucht keine Installation: Entpacke es (`tar xzf vintagecoder-<Version>-linux-x86_64.tar.gz`) und starte `usr/bin/vcc --version`; die Daten findet das Programm von selbst. Mit `sudo cp -a usr/. /usr/local/` installierst du es nach `/usr/local`. Für die Oberfläche (`usr/bin/vintagecoder`) müssen WebKitGTK 4.1, GTK 3, libsoup 3 und ALSA vorhanden sein; Näheres steht in der Hilfeseite „Linux“. Voraussetzung ist glibc 2.39 oder neuer. Für das Archiv ist nur die Kommandozeile geprüft, nicht die Oberfläche.
 
-> **Info:** Die Linux-Pakete wurden in frischen Containern der jeweiligen Distribution (Installation, `vcc`, Start der Oberfläche mit Software-Darstellung) und zusätzlich auf einer Ubuntu-24.04-Testmaschine mit Desktop (virtuelle Maschine) geprüft; dort liefen die Menüleiste, die Alt-Kürzel, der Dateidialog und der Papierkorb. **Ton** und eine **Wayland-Sitzung** sind noch nicht geprüft.
+> **Info:** Die Linux-Pakete wurden in frischen Containern der jeweiligen Distribution (Installation, `vcc`, Start der Oberfläche mit Software-Darstellung) und zusätzlich auf einer Ubuntu-24.04-Testmaschine mit Desktop (virtuelle Maschine) geprüft; dort liefen die Menüleiste, die Alt-Kürzel, der Dateidialog und der Papierkorb. Auf Linux Mint (Cinnamon, X11 und Wayland) wurden außerdem automatisierte Tests durchgeführt. **Ton** ist noch nicht geprüft.
 
 ## Der erste Start
 
 1. Starte VintageCoder. Als Erstes erscheint kurz das **Startbild**: das Logo mit dem Namen und dem Satz „Assembler-Entwicklung für 8-Bit-Computer“. Ein Klick oder eine beliebige Taste schließt es; sonst verschwindet es nach etwa einer Sekunde von selbst.
 2. **Hinweis:** VintageCoder enthält wahrscheinlich noch viele Fehler. Es gibt keine Gewährleistung (siehe Lizenz). Sichere deine Projekte regelmäßig, zum Beispiel mit Git oder einer Datensicherung, besonders bevor du etwas auf echte Geräte überträgst.
 3. Das Startbild lässt sich abschalten: **Einstellungen ▸ Allgemein ▸ Startbild**, Schalter **Startbild beim Programmstart zeigen**. Die Wahl gilt ab dem nächsten Start.
-4. Beim **allerersten Start** (es gibt weder `settings.json` noch `wizard.json` im Konfigurationsordner) öffnet sich der **Konfigurationsassistent** über der Oberfläche. Im nächsten Abschnitt gehst du ihn durch. Danach siehst du die **Startseite**, den Startpunkt, solange kein Projekt offen ist.
+4. Solange die Einrichtung noch nicht durchgelaufen ist, erscheint das Fenster **Willkommen bei VintageCoder**. Wähle **Einrichtung starten**: Der **Konfigurationsassistent** öffnet sich über der Oberfläche; im nächsten Abschnitt gehst du ihn durch. Von selbst öffnet er sich nie. Danach siehst du die **Startseite**, den Startpunkt, solange kein Projekt offen ist.
 
-![Die Startseite ohne offenes Projekt: der Titel VintageCoder, die Karten Neues Projekt, Projekt öffnen und Beispiel öffnen, der Link Projektdatei (.vcprj) wählen, der Abschnitt Zuletzt geöffnete Projekte (noch leer) und die Beispielprojekte mit Filtern je System und Karten mit Öffnen und Kopieren.](bild:willkommen-seite "Die Startseite erscheint, solange kein Projekt offen ist.")
+![Die Startseite ohne offenes Projekt: der Titel VintageCoder, die Karten Neues Projekt, Projekt öffnen, Beispiel öffnen und Paket öffnen, der Link Projektdatei (.vcprj) wählen, der Abschnitt Zuletzt geöffnete Projekte (noch leer) und die Beispielprojekte mit Filtern je System und Karten mit Öffnen und Kopieren.](bild:willkommen-seite "Die Startseite erscheint, solange kein Projekt offen ist.")
 
-5. Oben stehen die Karten **Neues Projekt**, **Projekt öffnen** (Cmd/Strg+Umschalt+O) und **Beispiel öffnen** (öffnet einen Dialog mit den mitgelieferten Beispielen und einem Suchfeld). Darunter folgen der Link **Projektdatei (.vcprj) wählen …**, die Liste der **zuletzt geöffneten Projekte** (beim ersten Start leer) und die **Beispielprojekte** mit Filter je System.
+5. Oben stehen die Karten **Neues Projekt**, **Projekt öffnen** (Cmd/Strg+Umschalt+O), **Beispiel öffnen** (öffnet einen Dialog mit den mitgelieferten Beispielen und einem Suchfeld) und **Paket öffnen** (prüft und entpackt eine `.vcpack`-Datei). Darunter folgen der Link **Projektdatei (.vcprj) wählen …**, die Liste der **zuletzt geöffneten Projekte** (beim ersten Start leer) und die **Beispielprojekte** mit Filter je System.
 6. Unten zeigt der Kasten **Toolchain und Hardware** je Emulator einen grünen Punkt mit „bereit“ (gefunden) oder einen grauen mit „nicht gefunden“. Daneben steht die **Schnellreferenz** mit den wichtigsten Tastenkürzeln. Solange die Einrichtung noch nicht durchgelaufen ist, erscheint bei jedem Start das Fenster **Willkommen bei VintageCoder** mit **Einrichtung starten**, **Später** (auch Esc) und **Nicht mehr fragen**. Beim Start findet kein Netzwerkzugriff statt.
 
 > **Info:** Cmd bedeutet auf dem Mac, was unter Windows Strg ist. Im Handbuch steht deshalb **Cmd/Strg**. Die Startseite erreichst du später mit dem Befehl **Startseite** (Menü **Datei**, auch in der Befehlspalette).
@@ -135,7 +145,7 @@ Links stehen die **Schritte** mit ihren Gruppen. Unten stehen **Abbrechen**, **S
 
 ### Den Weg wählen
 
-Der erste Schritt, **Willkommen**, hat oben die **Sprache** (*Automatisch*, *Deutsch*, *English*; Englisch ist maschinell übersetzt und noch nicht geprüft) und bietet zwei Wege:
+Der erste Schritt, **Willkommen**, hat oben die **Sprache** (*Automatisch*, *Deutsch*, *English*) und bietet zwei Wege:
 
 | Weg | Schritte | Wofür |
 |---|---|---|
@@ -153,7 +163,7 @@ Mit **Weiter** gehst du einen Schritt vor, mit **Zurück** einen zurück. Bereit
 
 **Schritt 3: Zielsysteme.** Hake die Systeme an, mit denen du arbeiten willst: C64, C128, C16/Plus/4, VC-20, Atari 800 XL/XE, MEGA65. Nur gewählte Systeme erscheinen später in der Oberfläche; abgewählte werden nur ausgeblendet, nichts geht verloren.
 
-> **Info:** Der Umfang dieser Version sind C64, C128, C16/Plus/4, VC-20, Atari 8 Bit und MEGA65. Der Commodore PET/CBM gehört nicht dazu.
+> **Info:** Der Umfang dieser Version sind C64, C128, C16/Plus/4, VC-20, Atari 8 Bit und MEGA65.
 
 **Schritt 4: Toolchain.** Die Seite nennt den eingebauten **Assembler** („Eingebaut (vc-asm). Kein weiteres Programm nötig.“; kein Java, keine Zusatzinstallation) und zeigt darunter dieselbe Seite wie **Einstellungen ▸ Ziele und Hardware**: für jeden Emulator, ob er gefunden wurde („Gefunden: …“) oder fehlt („Nicht gefunden. Pfad von Hand eintragen.“). Gesucht wird im `PATH` und in den üblichen Ordnern. Fehlende Emulatoren trägst du hier, im Schritt **Emulatoren** (langer Weg) oder später in den Einstellungen ein. Ohne Emulator lassen sich die betroffenen Systeme bauen, aber nicht starten.
 
@@ -163,7 +173,7 @@ Mit **Weiter** gehst du einen Schritt vor, mit **Zurück** einen zurück. Bereit
 
 **Schritt 6: Zusammenfassung.** Die Liste zeigt jede Änderung mit Haken, dem Bereich und der Art (+ neu, ~ geändert, − entfernt) sowie dem alten und dem neuen Wert. Jeden Eintrag kannst du abwählen; was nicht angehakt ist, wird nicht geschrieben. Vor dem Schreiben entsteht eine Sicherung der Einstellungen. Gibt es nichts zu ändern, steht dort „Es gibt nichts zu ändern. Alles steht schon so.“ **Übernehmen** schreibt.
 
-![Einrichtungsassistent, Schritt „6. Zusammenfassung“. Eine Karte nennt, was geändert wird: unter „SYSTEM“ das Zielsystem Commodore 64 mit VICE x64sc und unter „PROJEKTE“ das Kopieren von 15 Beispielen, jeweils mit gesetztem Haken. Unten rechts stehen „Zurück“ und „Übernehmen“.](bild:assistent-zusammenfassung "Die Zusammenfassung listet jede Änderung mit Haken, geschrieben wird erst nach „Übernehmen“.")
+![Einrichtungsassistent, Schritt „6. Zusammenfassung“. Eine Karte nennt, was geändert wird: unter „SYSTEM“ das Zielsystem Commodore 64 mit VICE x64sc und unter „PROJEKTE“ das Kopieren von 10 Beispielen, jeweils mit gesetztem Haken. Unten rechts stehen „Zurück“ und „Übernehmen“.](bild:assistent-zusammenfassung "Die Zusammenfassung listet jede Änderung mit Haken, geschrieben wird erst nach „Übernehmen“.")
 
 **Schritt 7: Fertig.** Der Assistent meldet „Übernommen.“ und zeigt den Ort der Sicherung, die Zahl der kopierten Beispiele und Hinweise. Mit **Rückgängig** stellst du Einstellungen und kopierte Beispiele wieder her. Unter **Erstes Projekt** legst du mit **Neues Projekt anlegen …** gleich ein Projekt an (der Dialog **Neues Projekt erstellen** öffnet sich) oder öffnest mit **Beispiel öffnen: …** ein kopiertes Beispiel. **Schließen** beendet den Assistenten.
 
@@ -200,7 +210,6 @@ Die **Teil-Assistenten** richten nur einen Teil ein: **Konfigurationsassistent: 
 
 - Er **installiert keine Programme** und lädt nichts herunter (auch keine ROMs).
 - Er stellt **keine Tastenbelegung** ein; die Kürzel sind fest.
-- Die englische Oberfläche ist maschinell übersetzt und noch nicht geprüft.
 - Die Passwortablage im **Schlüsselbund** des Betriebssystems fehlt noch.
 - Die automatische Emulator-Suche ist auf dem Mac am gründlichsten; unter Windows und Linux hilft das Feld **Programm** in den Einstellungen.
 
@@ -212,7 +221,7 @@ Alles, was der Assistent einstellt, findest du auch in den **Einstellungen**. Di
 
 ### Schritt für Schritt: Einen Emulator finden und einstellen
 
-VintageCoder startet dein Programm in einem **Emulator**, einem eigenen Programm, das du selbst installierst. VintageCoder bringt keinen Emulator mit und lädt nie ungefragt etwas: Wo es für dein System ein festes Paket gibt, bietet die Karte des Emulators in den Einstellungen den Knopf **Portabel installieren (Version) …** an; geladen wird erst nach deiner Bestätigung mit **Jetzt laden** (mit Prüfung der SHA-256-Summe). Unter Linux siehe auch [Emulatoren unter Linux](kapitel:systeme).
+VintageCoder startet dein Programm in einem **Emulator**, einem eigenen Programm, das du selbst installierst. VintageCoder bringt keinen Emulator mit und lädt nie ungefragt etwas: Wo es für dein System ein festes Paket gibt, bietet die Karte des Emulators in den Einstellungen den Knopf **Portabel installieren (Version) …** an; geladen wird erst nach deiner Bestätigung mit **Jetzt laden** (mit Prüfung der SHA-256-Summe). Unter Linux siehe auch [Emulatoren unter Linux](kapitel:emulatoren-roms).
 
 | Zielsystem | Emulator | Hinweis |
 |---|---|---|
@@ -242,9 +251,9 @@ Einige Besonderheiten:
 - **atari800** kann ein eigenes **OS-ROM** bekommen, **Xemu** den **Ordner mit `MEGA65.ROM`** (Feld **ROM**). Im Normalfall legst du die ROMs aber im ROM-Ordner ab (nächster Abschnitt).
 - Die Karte **Startziel** bestimmt, wohin F5 und F6 starten: **Emulator (Standard des Systems)** oder eine eingetragene Maschine.
 
-#### Ultimate 64 (echte Hardware)
+#### Echte Hardware
 
-Unter **Echte Hardware** trägst du mit dem Knopf **Ultimate 64 / II+ anbinden** eine Maschine ein: **Adresse** (wie `192.168.1.50`) und, falls in der Firmware eingestellt, das **Netzwerkpasswort**. **Verbindung testen** prüft, ob sie antwortet; das geschieht nur auf Klick. Die Anbindung an einen echten MEGA65 (USB oder Ethernet) ist in den Paketen dieser Version ausgeblendet. Einzelheiten und der Ablauf stehen im Kapitel [Bauen und Starten](kapitel:bauen-starten).
+Statt im Emulator startet dein Programm auch auf einem **Ultimate 64 / Ultimate II+** oder einem echten **MEGA65** (beim MEGA65 über USB nur mit eingebautem JTAG-Adapter, z. B. Trenz TE0790-03). Einrichten, Voraussetzungen und Grenzen stehen im Kapitel [Echte Hardware](kapitel:hardware).
 
 ### ROM-Dateien: brauchst du sie?
 
@@ -264,9 +273,9 @@ Für das Hello-World-Programm mit VICE brauchst du **keine** ROMs.
 2. Der Teil-Assistent hat drei Schritte: **Zielsysteme**, **ROMs** und **Zusammenfassung**. Im Schritt **ROMs** wählst du deine ROM-Dateien oder ZIP-Archive mit **ROM-Datei oder Zip wählen …** oder ziehst sie auf das Fenster; eine Liste zeigt, was erkannt wurde, und erst **n übernehmen** kopiert die angehakten Dateien in den ROM-Ordner. **ROM-Ordner öffnen** zeigt den Ordner.
 3. Dieselbe Seite findest du unter **Einstellungen ▸ ROMs**. Sie zeigt je System (Reiter mit Ampel) und Rolle (zum Beispiel KERNAL, BASIC, Zeichensatz beim C64), ob eine passende Datei gefunden wurde, und bietet **ROM-Ordner öffnen**, **Neu prüfen**, **ROM-Datei oder Zip wählen …** und **ROMs anderer Programme suchen**. Der Schalter **ROMs anderer Programme mitbenutzen (VICE, Xemu, atari800)** (Vorgabe aus) lässt VintageCoder auch die ROM-Ordner dieser Programme lesen. Unten stehen die **Durchsuchten Orte**.
 
-![Einstellungen, Seite ROMs. Links die Liste der Seiten, rechts oben die Knöpfe ROM-Ordner öffnen und Neu prüfen, darunter ROM-Datei oder Zip wählen, ROMs anderer Programme suchen und Fundliste kopieren. Reiter je System (C64 gewählt) und je Rolle der Status Fehlt mit erwarteter Größe, unten die durchsuchten Orte.](bild:einstellungen-roms "Die Seite ROMs zeigt je System und Rolle, ob eine Datei gefunden wurde; hier fehlt noch alles.")
+![Einstellungen, Seite ROMs. Links die Liste der Seiten, rechts die Knöpfe ROM-Ordner öffnen und Neu prüfen, der Schalter zum Mitbenutzen der ROMs anderer Programme, darunter ROM-Datei oder Zip wählen, ROMs anderer Programme suchen und Fundliste kopieren. Reiter je System (C64 gewählt) und je Rolle der Status Fehlt mit erwarteter Größe.](bild:einstellungen-roms "Die Seite ROMs zeigt je System und Rolle, ob eine Datei gefunden wurde; hier fehlen noch alle ROMs des C64.")
 
-**Wo die ROMs liegen:** im Benutzerordner `roms` (macOS `~/.config/vintagecoder/roms`, Windows `%APPDATA%\vintagecoder\roms`), je System in einem Unterordner (`c64`, `c128`, `vic20`, `plus4`, `atari8`, `mega65`). Auf Wunsch gilt auch ein Ordner `roms/` im Projekt oder neben dem Programm (portabler Modus). Die vollständige Reihenfolge steht in der Hilfeseite [ROM-Dateien](hilfe:roms). Auf der Kommandozeile zeigt `vcc roms list`, welche Rollen fehlen.
+**Wo die ROMs liegen:** im Benutzerordner `roms`, je System in einem Unterordner. Die Suchreihenfolge und die erwarteten Dateien stehen in [ROM-Dateien und Emulatoren unter Linux](kapitel:emulatoren-roms). Auf der Kommandozeile zeigt `vcc roms list`, welche Rollen fehlen.
 
 ## Das Kommandozeilenwerkzeug vcc
 
@@ -291,7 +300,7 @@ Gibt es eine neuere Version, steht in der Statusleiste **Update X verfügbar**. 
 
 ## Beispielprojekte
 
-VintageCoder bringt fertige Beispiele mit. Auf der Startseite öffnet **Beispiel öffnen** einen Dialog mit den Beispielen aus dem Ordner `examples/` neben der Hardware-Datenbank (zum Beispiel „c64 / border“); **Öffnen** öffnet das Projekt, **Kopieren …** legt eine Kopie an einem Ort deiner Wahl an. Dieselben Beispiele stehen auch auf der Startseite unter **Beispielprojekte**. Unter Windows kopiert das Setup die Beispiele nach „Dokumente\VintageCoder\Beispiele“, auf dem Mac liegt der Ordner **Beispiele** im .dmg. Es gibt Beispiele für alle Systeme, zum Beispiel `c64/border`, `atari/colorbars` und `mega65/hello`.
+VintageCoder bringt fertige Beispiele mit. Auf der Startseite öffnet **Beispiel öffnen** einen Dialog mit den Beispielen aus dem Ordner `examples/` neben der Hardware-Datenbank (zum Beispiel „c64 / hello“); **Öffnen** öffnet das Projekt, **Kopieren …** legt eine Kopie an einem Ort deiner Wahl an. Dieselben Beispiele stehen auch auf der Startseite unter **Beispielprojekte**. Unter Windows kopiert das Setup die Beispiele nach „Dokumente\VintageCoder\Beispiele“, auf dem Mac liegt der Ordner **Beispiele** im .dmg. Es gibt Beispiele für alle Systeme, zum Beispiel `c64/hello`, `atari/hello` und `mega65/hello`.
 
 ## Der Test: Hello World mit F5
 
@@ -300,16 +309,16 @@ Zum Schluss prüfst du, dass die ganze Kette läuft.
 1. Klicke auf der Startseite auf **Neues Projekt** (oder drücke Cmd/Strg+Alt+N). Hast du im Konfigurationsassistenten unter „Erstes Projekt“ **Neues Projekt anlegen …** gewählt, öffnet sich der Dialog nach dem Schritt **Fertig** schon.
 2. Wähle das Zielsystem **Commodore 64** und die Vorlage **Assembler (vcasm)** ▸ **Assembler-Programm**. Gib dem Projekt einen Namen wie `hallo` und wähle einen Speicherort. Klicke auf **Projekt erstellen und öffnen**.
 
-![Der Dialog „Neues Projekt erstellen“ über der Startseite. Links die Liste „ZIELSYSTEM“ mit Commodore 64 (gewählt) bis MEGA65 und dem Hardware-Profil „gültig“, in der Mitte die „VORLAGE“ mit „Assembler-Programm“ (gewählt), „Steckmodul“ und „Leeres Projekt“, rechts die „PROJEKT-DETAILS“ mit Projektname, Speicherort, Videonorm, Standard-Emulator, Startziel, Diskette und Zeichensatz. Unten die Knöpfe „Abbrechen“ und „Projekt erstellen und öffnen“.](bild:neues-projekt-dialog "Der Dialog „Neues Projekt erstellen“ mit Zielsystem, Vorlage und Projekt-Details.")
+![Der Dialog „Neues Projekt erstellen“ mit den vier Abschnitten Zielsystem, Sprache und Vorlage, Name und Ort, der eingeklappten Zeile Weitere Einstellungen und dem Dateibaum. Unten das Ziel und die Knöpfe „Abbrechen“ und „Projekt erstellen und öffnen“.](bild:neues-projekt-dialog "Der Dialog „Neues Projekt erstellen“.")
 
 3. Drücke **F5**. VintageCoder baut das Programm und startet VICE. Im Emulator läuft der Rahmen in bunten Streifen durch die Farben.
 4. Schließe den Emulator.
 
 Klappt das, ist die Einrichtung fertig. Hast du im Assistenten die Beispiele kopieren lassen, geht es auch mit einem Beispiel: **Beispiel öffnen**, ein Beispiel im Dialog mit **Öffnen** öffnen, **F5**. Eine ausführliche Anleitung mit Bildern steht in [Dein erstes Projekt](kapitel:erstes-projekt).
 
-## Häufige Stolpersteine
+## Fehlerfälle
 
-- **Der Assistent ist verschwunden oder hat sich nicht geöffnet.** Er öffnet sich nur beim allerersten Start von selbst. Ruf ihn über **Hilfe ▸ Konfigurationsassistent …**, die Befehlspalette oder **Einstellungen ▸ Allgemein ▸ Einrichtung** auf.
+- **Der Assistent ist verschwunden oder hat sich nicht geöffnet.** Er öffnet sich nie von selbst; beim Start fragt nur das Fenster **Willkommen bei VintageCoder**. Ruf ihn über **Hilfe ▸ Konfigurationsassistent …**, die Befehlspalette oder **Einstellungen ▸ Allgemein ▸ Einrichtung** auf.
 - **Das Startbild stört.** Schalte es unter **Einstellungen ▸ Allgemein ▸ Startbild** aus.
 - **Emulator „Nicht gefunden“ in den Einstellungen.** Er ist nicht installiert oder liegt an einem ungewöhnlichen Ort. Installiere ihn und klicke **Suchen**, oder trage den Pfad ein.
 - **macOS verweigert das Öffnen.** Rechtsklick auf die App und **Öffnen** (Gatekeeper-Hinweis oben).

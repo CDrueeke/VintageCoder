@@ -8,8 +8,8 @@ Click in the margin next to the line number in the source, or put the cursor in 
 ## Condition, ignore and data breakpoints
 Below the list, a form creates points:
 
-- **Kind of point:** **Execute**, **Read**, **Write** or **Access**. The last three are data breakpoints (only with VICE) and cannot be chosen otherwise.
-- **Address:** `$D020`, `0x0400` or `2049` (no symbol name).
+- **Kind of point:** **Execute**, **Read**, **Write** or **Access**. The last three are data breakpoints (VICE; on the MEGA65 only **Write**, emulated by single-stepping and very slow) and cannot be chosen otherwise. You set up a write watch here (kind **Write**), not under **Watch**; on the MEGA65 it stops at the instruction that **changes** the value.
+- **Address:** hexadecimal (`$D020`, `0x0400`, `D020`) or a symbol of your program such as `start`.
 - **End (for a range):** only for data breakpoints; empty means a single address.
 - **Condition:** an expression, for example `a == 5`; the point stops only if it is true.
 - **Ignore:** skips the first N hits.

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Texte der Oberfläche zum Umwandeln von BASIC im Editor (In Labels umwandeln, In Nummern umwandeln, Neu nummerieren).
-# Fachbegriffe: Modus = Zeilennummern oder Labels; Label = Sprungmarke @name. Meldungen B160 ff. kommen fertig aus dem Kern.
+# Fachbegriffe: Modus = Zeilennummern oder Labels; Label = Sprungziel @name. Meldungen B160 ff. kommen fertig aus dem Kern.
 
 basicconv-nur-basic = Das geht nur in einer BASIC-Datei des Projekts.
 basicconv-titel-labels = In Labels umwandeln

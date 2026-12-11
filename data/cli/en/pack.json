@@ -1,0 +1,127 @@
+{
+  "i18n": { "status": "maschinell", "source_hash": "34c0c339c7a9" },
+  "command": "pack",
+  "group": "projekte",
+  "summary": "Save a project as a package (.vcpack), list and check a package",
+  "description": [
+    "Writes a project into one .vcpack file (ZIP with manifest and checksums). The same rules and checks as in the user interface apply. Nothing is sent and nothing is overwritten.",
+    "The file list and the checklist are shown before writing. Errors prevent saving, warnings have to be confirmed.",
+    "Files included by the project from outside the project folder are stored under extern/ and appear in the file list and the checklist. ROMs, copies of standard character sets, hidden and executable files are never taken from outside. ROMs under roms/ in the project are included unless --no-roms is given."
+  ],
+  "aliases": [],
+  "forms": [
+    {
+      "id": "",
+      "usage": "vcc pack [project] [options]",
+      "summary": "Create a package",
+      "args": [
+        { "name": "project", "required": false, "repeat": false, "help": "Project folder or .vcprj file. The default is the working folder." }
+      ],
+      "option_groups": [
+        { "id": "umfang", "label": "Scope" },
+        { "id": "angaben", "label": "Details" },
+        { "id": "ablauf", "label": "Process" }
+      ],
+      "options": [
+        { "flag": "-o", "short": "", "value": "file", "group": "ablauf",
+          "help": "Package file. The extension .vcpack is added. An existing file is not overwritten.",
+          "default": "", "default_text": "<project folder>.vcpack in the working folder, next to the project when called from inside it", "repeat": false, "required": false },
+        { "flag": "--preset", "short": "", "value": "name", "group": "umfang",
+          "help": "Preset: share (sharing), report (bug report, with build/), archive (with build/ and disks, reproducible).",
+          "choices": ["share", "report", "archive"], "default": "share", "default_text": "", "repeat": false, "required": false },
+        { "flag": "--build-results", "short": "", "value": "", "group": "umfang",
+          "help": "Include build results from build/.",
+          "default": "", "default_text": "", "repeat": false, "required": false },
+        { "flag": "--include-disks", "short": "", "value": "", "group": "umfang",
+          "help": "Include disk images outside build/.",
+          "default": "", "default_text": "", "repeat": false, "required": false },
+        { "flag": "--no-disks", "short": "", "value": "", "group": "umfang",
+          "help": "Leave out disk images, even with --preset archive.",
+          "default": "", "default_text": "", "repeat": false, "required": false },
+        { "flag": "--no-roms", "short": "", "value": "", "group": "umfang",
+          "help": "Leave out the ROMs under roms/.",
+          "default": "", "default_text": "ROMs in the project are included", "repeat": false, "required": false },
+        { "flag": "--description", "short": "", "value": "text", "group": "angaben",
+          "help": "Description in the manifest.",
+          "default": "", "default_text": "", "repeat": false, "required": false },
+        { "flag": "--license", "short": "", "value": "text", "group": "angaben",
+          "help": "License statement in the manifest.",
+          "default": "", "default_text": "", "repeat": false, "required": false },
+        { "flag": "--report", "short": "", "value": "text", "group": "angaben",
+          "help": "Description of the problem, added as BERICHT.md. Only with --preset report.",
+          "default": "", "default_text": "", "repeat": false, "required": false },
+        { "flag": "--reproducible", "short": "", "value": "", "group": "ablauf",
+          "help": "The same content gives the same file. The date is taken from SOURCE_DATE_EPOCH, otherwise 1980-01-01.",
+          "default": "", "default_text": "", "repeat": false, "required": false },
+        { "flag": "--check-only", "short": "", "value": "", "group": "ablauf",
+          "help": "Only show the file list and the checklist, write nothing.",
+          "default": "", "default_text": "", "repeat": false, "required": false },
+        { "flag": "--yes", "short": "-y", "value": "", "group": "ablauf",
+          "help": "Confirm the warnings of the checklist. Without a terminal, --yes is required if there are warnings.",
+          "default": "", "default_text": "asks in the terminal", "repeat": false, "required": false },
+        { "flag": "--json", "short": "", "value": "", "group": "ablauf",
+          "help": "Result as JSON on standard output, messages as JSON lines on standard error.",
+          "default": "", "default_text": "", "repeat": false, "required": false }
+      ],
+      "examples": [
+        { "title": "first see what would go in", "cmd": "vcc pack game --check-only" },
+        { "title": "package for sharing", "cmd": "vcc pack game -o game.vcpack" },
+        { "title": "bug report with a description", "cmd": "vcc pack game --preset report --report \"Screen stays black\"" }
+      ],
+      "notes": [
+        "The search of the checklist is a safety net, not a proof. It does not replace your own review."
+      ],
+      "exit": { "0": "no errors or cancelled", "1": "error or missing confirmation without a terminal", "2": "wrong usage" },
+      "see_also": ["unpack", "organize", "build"]
+    },
+    {
+      "id": "list",
+      "usage": "vcc pack --list <file> [--json]",
+      "summary": "Show the content of a package",
+      "args": [
+        { "name": "file", "required": true, "repeat": false, "help": "Package file (.vcpack)." }
+      ],
+      "option_groups": [],
+      "options": [
+        { "flag": "--list", "short": "", "value": "", "group": "",
+          "help": "Show the details and all files, unpack nothing. The package is fully checked while doing so.",
+          "default": "", "default_text": "", "repeat": false, "required": true },
+        { "flag": "--json", "short": "", "value": "", "group": "",
+          "help": "Manifest and file list as JSON.",
+          "default": "", "default_text": "", "repeat": false, "required": false }
+      ],
+      "examples": [
+        { "title": "look at the content", "cmd": "vcc pack --list game.vcpack" }
+      ],
+      "notes": [],
+      "exit": { "0": "package is fine", "1": "package invalid or not readable", "2": "wrong usage" },
+      "see_also": ["unpack"]
+    },
+    {
+      "id": "verify",
+      "usage": "vcc pack --verify <file> [--sha256 <hex>] [--json]",
+      "summary": "Check a package",
+      "args": [
+        { "name": "file", "required": true, "repeat": false, "help": "Package file (.vcpack)." }
+      ],
+      "option_groups": [],
+      "options": [
+        { "flag": "--verify", "short": "", "value": "", "group": "",
+          "help": "Check format, paths, limits, checksums and identifier. Unpack nothing.",
+          "default": "", "default_text": "", "repeat": false, "required": true },
+        { "flag": "--sha256", "short": "", "value": "hex", "group": "",
+          "help": "Checksum of the package file, compared before it is opened.",
+          "default": "", "default_text": "", "repeat": false, "required": false },
+        { "flag": "--json", "short": "", "value": "", "group": "",
+          "help": "Result as JSON.",
+          "default": "", "default_text": "", "repeat": false, "required": false }
+      ],
+      "examples": [
+        { "title": "check a package", "cmd": "vcc pack --verify game.vcpack" }
+      ],
+      "notes": [],
+      "exit": { "0": "package is fine", "1": "package invalid, not readable or wrong checksum", "2": "wrong usage" },
+      "see_also": ["unpack"]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ablauftest Sprachdienste für natives BASIC: Dialekt in der Statuszeile, ausgeschlossene Zeilen (#if) grau, Gliederung (Marken, #define), Hover für #define-Namen und Direktiven.
-// Aufruf: node tools/e2e-basicinfo.mjs <Projektkopie examples/c64/basic_native> [Bilderordner]
+// Aufruf: node tools/e2e-basicinfo.mjs <Projektkopie examples/c64/hello_basic> [Bilderordner]
 import { webkit } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

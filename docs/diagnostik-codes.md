@@ -15,7 +15,7 @@ Erzeugt von `tools/diag_codes_doc.py` aus `crates/vc-i18n/catalog/de|en/diag-*.f
 
 Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlagen, `args` als Fluent-Variablen übergeben; verschachtelte Parameter zuerst formatieren und als Text einsetzen. Fehlt `key`, den `message`-Text anzeigen.
 
-454 Meldungen.
+470 Meldungen.
 
 ## B100
 
@@ -429,9 +429,9 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 - de: Label @ende steht am Ende ohne Anweisung dahinter
 - en: label @ende is at the end with no statement after it
 
-### `diag-basic-b112-restore-label` (Fehler): RESTORE mit Marke im BASIC V2
+### `diag-basic-b112-restore-label` (Fehler): RESTORE mit Label im BASIC V2
 
-- de: restore mit Marke gibt es im BASIC V2 nicht (erst ab BASIC 3.5): ohne Marke zurücksetzen und der Reihe nach lesen
+- de: restore mit Label gibt es im BASIC V2 nicht (erst ab BASIC 3.5): ohne Label zurücksetzen und der Reihe nach lesen
 - en: restore with a label does not exist in BASIC V2 (only from BASIC 3.5): reset without a label and read in order
 
 ## B113
@@ -466,6 +466,18 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 - de: #asm: Datei 'player.asm' nicht gefunden
 - en: #asm: file 'player.asm' not found
 
+### `diag-ide-b114-forbidden-area` (Fehler): Maschinencode liegt außerhalb des erlaubten Speichers
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `name` | Name des Programms | rahmen |
+| `start` | erste Adresse des Codes (hex, ohne $) | C800 |
+| `end` | letzte Adresse (hex, ohne $) | C8FF |
+| `ranges` | erlaubte Bereiche | $C000-$CFFF |
+
+- de: #asm 'rahmen': Der Code ({ "$" }C800-{ "$" }C8FF) liegt nicht im erlaubten RAM des Systems (erlaubt: $C000-$CFFF)
+- en: #asm 'rahmen': the code ({ "$" }C800-{ "$" }C8FF) is not within the allowed RAM of the system (allowed: $C000-$CFFF)
+
 ### `diag-ide-b114-no-code` (Fehler): Blob erzeugt keinen Code
 
 | Parameter | Bedeutung | Beispiel |
@@ -494,6 +506,18 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 
 - de: #asm 'player.asm': überlappende Segmente
 - en: #asm 'player.asm': overlapping segments
+
+### `diag-ide-b114-overlap-programs` (Fehler): Maschinencode zweier Programme überlappt sich
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `name` | Name des Programms | rahmen |
+| `start` | erste Adresse des Codes (hex, ohne $) | C800 |
+| `end` | letzte Adresse (hex, ohne $) | C8FF |
+| `other` | Name des anderen Programms | grund |
+
+- de: #asm 'rahmen': Der Code ({ "$" }C800-{ "$" }C8FF) überlappt das Programm 'grund'
+- en: #asm 'rahmen': the code ({ "$" }C800-{ "$" }C8FF) overlaps the program 'grund'
 
 ### `diag-ide-b114-program-too-large` (Fehler): BASIC-Programm samt Maschinencode zu groß
 
@@ -677,7 +701,7 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 
 ### `diag-basic-b138-jump-target` (Fehler): Hex- oder Binärzahl als Sprungziel
 
-- de: Hex/Binär als Sprungziel: Zeilennummern entstehen beim Bauen, Marke verwenden (@name)
+- de: Hex/Binär als Sprungziel: Zeilennummern entstehen beim Bauen, Label verwenden (@name)
 - en: hex/binary as a jump target: line numbers are created when building, use a label (@name)
 
 ## B139
@@ -923,6 +947,17 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 - de: ungültige oder doppelte Markerzeile: ;@1x
 - en: invalid or duplicate marker line: ;@1x
 
+## B169
+
+### `diag-basic-b169-long-names-off` (Warnung): Lange Namen bleiben aus, weil ein Befehl an einem Namen oder einer Zahl klebt
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `word` | die Stelle | fori |
+
+- de: Lange Variablennamen bleiben aus: in 'fori' klebt ein Befehl (nur die ersten 2 Zeichen eines Namens zählen). Mit Leerzeichen um die Befehle gelten sie von selbst
+- en: long variable names stay off: in 'fori' a command sticks to a name or number (only the first 2 characters of a name count). With spaces around the commands they apply by themselves
+
 ## B170
 
 ### `diag-basic-b170-dialect-system` (Warnung): Der gewählte BASIC-Dialekt passt nicht zum Zielsystem
@@ -1033,6 +1068,15 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 - de: #asm braucht den Bau mit Maschinencode (vcc basic bzw. Bauen in der IDE mit Assembler-Anbindung)
 - en: #asm needs the build with machine code (vcc basic, or building in the IDE with the assembler attached)
 
+### `diag-basic-b177-blob-name-twice` (Fehler): Zwei Programme aus #asm haben denselben Namen
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `name` | Name des Programms | rahmen |
+
+- de: #asm: Der Name „rahmen“ ist schon vergeben. Jedes Programm braucht einen eigenen Namen.
+- en: #asm: The name "rahmen" is already taken. Each program needs its own name.
+
 ### `diag-basic-b177-blob-renamed` (Fehler): die frühere Schreibweise #blob gibt es nicht mehr
 
 - de: #blob heißt jetzt #asm: #asm "datei.asm" [with "song.asm"]
@@ -1040,8 +1084,18 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 
 ### `diag-basic-b177-blob-syntax` (Fehler): #asm hat keine gültige Form
 
-- de: #asm erwartet: #asm "datei.asm" [with "song.asm"]
-- en: #asm expects: #asm "file.asm" [with "song.asm"]
+- de: #asm erwartet: #asm "datei.asm" [with "song.asm"] [as name] [data]  oder  #asm name [data] ... #endasm
+- en: #asm expects: #asm "file.asm" [with "song.asm"] [as name] [data]  or  #asm name [data] ... #endasm
+
+### `diag-basic-b177-block-syntax` (Fehler): Ein #asm-Block hat keine gültige Kopfzeile
+
+- de: Block `#asm name [data]`: Der Name fehlt oder ist ungültig (Buchstaben, Ziffern und Unterstrich, am Anfang kein Ziffer), oder es steht mehr als `data` dahinter
+- en: block `#asm name [data]`: the name is missing or invalid (letters, digits and underscore, not starting with a digit), or something other than `data` follows it
+
+### `diag-basic-b177-block-unclosed` (Fehler): Ein #asm-Block ist nicht mit #endasm geschlossen
+
+- de: Block `#asm name` ohne `#endasm`
+- en: block `#asm name` without `#endasm`
 
 ### `diag-basic-b177-code-too-large` (Fehler): Der Maschinencode ist zu groß für den Speicher unter dem BASIC-ROM
 
@@ -1052,13 +1106,28 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 - de: Maschinencode (30000 Bytes) passt nicht unter { "$" }A000
 - en: machine code (30000 bytes) does not fit below { "$" }A000
 
-### `diag-basic-b177-symbol-missing` (Fehler): Der Programmtext braucht eine Marke, die der Maschinencode nicht festlegt
+### `diag-basic-b177-data-unsupported` (Fehler): `data` ist für dieses System nicht möglich
+
+- de: `data` hinter `#asm` wird für dieses Zielsystem noch nicht unterstützt (derzeit C64; MEGA65 und Atari legen den Code ohnehin als DATA-Zeilen ab)
+- en: `data` after `#asm` is not supported for this target yet (currently C64; MEGA65 and Atari store the code as DATA lines anyway)
+
+### `diag-basic-b177-overlap` (Fehler): Zwei Programme aus #asm belegen denselben Speicher
 
 | Parameter | Bedeutung | Beispiel |
 |---|---|---|
-| `name` | die Marke (klein) | start |
+| `text_end` | Ende des BASIC-Texts (hexadezimal) | C100 |
+| `code` | Startadresse des Maschinencodes (hexadezimal) | C000 |
 
-- de: asm.start: der Maschinencode legt keine Marke 'start' fest
+- de: Der BASIC-Text reicht bis $C100 und überlappt den Maschinencode ab $C000
+- en: the BASIC text reaches $C100 and overlaps the machine code at $C000
+
+### `diag-basic-b177-symbol-missing` (Fehler): Der Programmtext braucht ein Label, das der Maschinencode nicht festlegt
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `name` | das Label (klein) | start |
+
+- de: asm.start: der Maschinencode legt kein Label 'start' fest
 - en: asm.start: the machine code does not define a symbol 'start'
 
 ### `diag-basic-b177-too-large` (Fehler): Code und BASIC-Text passen nicht in den Speicher
@@ -1081,6 +1150,27 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 
 - de: unbekannter BASIC-Dialekt 'basic99' (bekannt: atari_basic, basic35, basic65)
 - en: unknown BASIC dialect 'basic99' (known: atari_basic, basic35, basic65)
+
+## B179
+
+### `diag-basic-unset-kept` (Warnung): Ein Wort bekommt nirgends einen Wert und bleibt unverändert
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `word` | das Wort | pirnt |
+
+- de: 'pirnt' bekommt nirgends einen Wert und bleibt unverändert (Tippfehler oder Befehl eines anderen Dialekts?)
+- en: 'pirnt' is never given a value and stays unchanged (typo or a command of another dialect?)
+
+### `diag-basic-unset-same` (Warnung): Ein nie belegter Kurzname ist dieselbe Variable wie ein langer Name
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `word` | Kurzname | co |
+| `long` | langer Name | count |
+
+- de: 'co' bekommt nirgends einen Wert; im gebauten Programm ist es dieselbe Variable wie 'count'
+- en: 'co' is never given a value; in the built program it is the same variable as 'count'
 
 ## B180
 
@@ -1993,8 +2083,8 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 |---|---|---|
 | `off` | Sprungweite in Bytes | 200 |
 
-- de: Sprung zu weit (200 Bytes)
-- en: branch too far (200 bytes)
+- de: Sprung zu weit (200 Bytes): `.branchlong auto` verlängert zu weite Sprünge selbst, auf der 45GS02 gibt es auch lange Sprünge von Hand (`lbra`, `lbne` …)
+- en: branch too far (200 bytes): `.branchlong auto` lengthens branches that are too far by itself, and the 45GS02 also has long branches by hand (`lbra`, `lbne` …)
 
 ### `diag-asm-e203-fill-length` (Fehler): .fill: ungültige Länge
 
@@ -2159,6 +2249,16 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 
 - de: LDA unterstützt die Adressierungsart Abs nicht
 - en: LDA does not support addressing mode Abs
+
+### `diag-asm-e206-name-register` (Fehler): Name A steht für den Akkumulator, der Befehl hat keine Akkumulator-Form (Label oder Konstante namens A)
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `name` | der Operand wie geschrieben | a |
+| `mn` | Befehl (Mnemonic) | LDA |
+
+- de: „a“ ist hier das Register A (Akkumulator), kein Label und keine Konstante, und LDA hat keine Akkumulator-Form: heißt dein Label oder deine Konstante A, gib ihr einen anderen Namen
+- en: "a" is the register A (accumulator) here, not a label or a constant, and LDA has no accumulator form: if your label or constant is called A, give it another name
 
 ### `diag-asm-e206-operand` (Fehler): ungültiger Operand
 
@@ -3641,6 +3741,53 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 
 - de: Lücke von 40000 Byte zwischen $2010 und $C000: PRG/BIN füllt sie mit Nullbytes (Schwelle 4096 Byte)
 - en: Gap of 40000 bytes between $2010 and $C000: PRG/BIN fills it with zero bytes (limit 4096 bytes)
+
+## W219
+
+### `diag-asm-w219` (Warnung): Q-Lint: nach LDQ wird X, Y oder Z als Index oder Zähler benutzt, bevor es neu gesetzt wurde
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `reg` | Register | X |
+| `line` | Zeile des LDQ | 12 |
+
+- de: X hat nach dem LDQ in Zeile 12 nicht mehr den alten Wert: LDQ überschreibt A, X, Y und Z, und X wird hier als Index oder Zähler benutzt, bevor es neu gesetzt wurde
+- en: X no longer has its old value after the LDQ in line 12: LDQ overwrites A, X, Y and Z, and X is used here as an index or counter before it was set again
+
+## W220
+
+### `diag-asm-w220` (Warnung): unbekannter Warnungscode im Warnungsfilter (--no-warn, no_warn)
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `code` | der unbekannte Code | W999 |
+
+- de: Unbekannter Warnungscode „W999“ im Warnungsfilter (no_warn): bekannte Codes stehen in der Hilfe „Assembler: Spickzettel und Fehlercodes“ (zum Beispiel W218, W219)
+- en: Unknown warning code "W999" in the warning filter (no_warn): known codes are listed in the help page "Assembler: cheat sheet and error codes" (for example W218, W219)
+
+## W221
+
+### `diag-asm-w221-else` (Warnung): zweites .else im selben .if
+
+- de: Zweites `.else` im selben `.if`: es wird ignoriert, sein Zweig bleibt aus (der erste `.else` gilt)
+- en: Second `.else` in the same `.if`: it is ignored and its branch stays off (the first `.else` counts)
+
+### `diag-asm-w221-elseif` (Warnung): .elseif nach .else
+
+- de: `.elseif` nach `.else`: es wird ignoriert, sein Zweig bleibt aus (nach `.else` kommt nur noch `.endif`)
+- en: `.elseif` after `.else`: it is ignored and its branch stays off (only `.endif` may follow `.else`)
+
+## W222
+
+### `diag-asm-w222` (Warnung): veralteter Name einer Direktive (nur mit --warn-deprecated oder warn_deprecated)
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `name` | veralteter Name | .rta |
+| `instead` | Ersatz | .retaddr |
+
+- de: `.rta` ist veraltet, nimm `.retaddr`
+- en: `.rta` is deprecated, use `.retaddr`
 
 ## W312
 

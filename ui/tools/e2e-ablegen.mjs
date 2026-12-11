@@ -12,7 +12,7 @@ mkdirSync(ext, { recursive: true });
 const fails = []; let n = 0;
 const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log("FEHLER:", m); } else console.log("ok:", m); };
 writeFileSync(join(ext, "extern.asm"), ".target c64\n.org $0801\nrts\n"); writeFileSync(join(ext, "seltsam.xyz"), "x");
-writeFileSync(join(ext, "held.vcsprite"), readFileSync("../examples/c64/sprite_demo/graphics/hero.vcsprite"));
+writeFileSync(join(ext, "held.vcsprite"), readFileSync("../testdata/beispiele/c64/sprite_demo/graphics/hero.vcsprite"));
 const browser = await webkit.launch();
 const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message); });

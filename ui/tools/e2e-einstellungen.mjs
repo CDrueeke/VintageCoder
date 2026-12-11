@@ -75,6 +75,21 @@ await page.locator("[data-zl=start-maschine]").check(); await page.locator("[dat
 const tz = c.targets.find((x) => x.system === "c64"); ok(tz && tz.emulators.length === n0 + 1 && tz.start_on === "m1" && c.machines?.[0]?.host === "192.168.1.50" && c.machines[0].password === "geheim", "Speichern: Ziel, Emulator, Startziel Maschine, Host und Passwort stehen in der Datei");
 await snap("einst-6-ziele");
 await page.locator("[data-zl=maschine-weg]").click(); await warte(400); ok((await page.locator("[data-zl=maschine]").count()) === 0, "Maschine entfernen");
+// 5b) MEGA65: die Karte sagt je Verbindung, was geht; abweichende Verbindungen je Aktion bleiben nicht unsichtbar
+{ if (!(await page.locator("[data-zl=system][data-s=mega65]").count())) { await page.locator("[data-zl=neues-system]").selectOption("mega65"); await page.locator("[data-zl=system-hinzu]").click(); await warte(500); }
+  await page.locator("[data-zl=system][data-s=mega65]").click(); await warte(300); await page.locator("[data-zl=hw-hinzu][data-h=mega65]").click(); await warte(500);
+  const zahl = (x) => page.locator("[data-zl=" + x + "]").count();
+  ok((await page.locator("[data-zl=verbindung]").inputValue()) === "auto" && (await zahl("auto-info")) === 1 && (await zahl("usb-kann")) === 0, "Neue MEGA65-Maschine: Verbindung Automatisch mit Erklärung (ein Eintrag, die IDE wählt den Weg)");
+  await snap("einst-6-mega65-auto");
+  await page.locator("[data-zl=verbindung]").selectOption(""); await warte(300);
+  ok((await zahl("usb-kann")) === 1 && (await zahl("eth-debug-usb")) === 0, "MEGA65 mit USB: Hinweis, was über USB geht");
+  await page.locator("[data-zl=verbindung]").selectOption("eth"); await warte(300);
+  ok((await zahl("usb-kann")) === 0 && (await zahl("eth-debug-usb")) === 1 && (await zahl("link-eigen")) === 0, "MEGA65 mit Ethernet: Hinweise zu Ethernet");
+  await page.evaluate(() => { window.__vc.cfg.draft.machines.find((m) => m.kind === "mega65").link_debug = "eth"; }); await warte(300);
+  ok((await zahl("link-eigen")) === 1, "Abweichende Verbindung je Aktion wird angezeigt");
+  await page.locator("[data-zl=link-eigen-weg]").click(); await warte(300);
+  ok((await zahl("link-eigen")) === 0 && (await page.evaluate(() => !window.__vc.cfg.draft.machines.some((m) => m.link_debug))), "Abweichung lässt sich entfernen");
+  await snap("einst-6-mega65"); await page.locator("[data-zl=maschine-weg]").click(); await warte(400); }
 // 5c) ROMs
 await page.locator("[data-es=pagebtn][data-s=roms]").click(); await warte(900); ok((await page.locator("[data-rm=system]").count()) >= 3 && (await page.locator("[data-rm=rolle]").count()) >= 1, "ROMs: Systeme und Rollen mit Status (" + (await page.locator("[data-rm=system]").count()) + " Systeme)");
 ok((await page.locator("[data-rm=orte] li").count()) >= 1, "ROMs: durchsuchte Orte sind aufgelistet");

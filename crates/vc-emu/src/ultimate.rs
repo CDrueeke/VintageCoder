@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Adapter für Ultimate 64 / Ultimate II+ über die REST-API (Firmware ≥ 3.15, Port 80, `X-Password`).
+//! Adapter für Ultimate 64 / Ultimate II+ über die REST-API (am Gerät geprüft mit Firmware 3.14d; Port 80, `X-Password`).
 //! Die Hardware bietet Speicherzugriff (DMA, auch bei laufendem Rechner), Anhalten/Fortsetzen, Reset und das Starten von PRG-Dateien –
 //! aber keine CPU-Register, keinen Einzelschritt und keine Haltepunkte.
 use crate::streams::StreamKind;
@@ -193,6 +193,9 @@ impl Backend for Ultimate64 {
     fn debug_reg(&mut self) -> Option<Result<u8, String>> { if self.ultimate_caps().debugreg { Some(self.debugreg()) } else { None } }
     fn name(&self) -> &str { "Ultimate 64" }
     fn caps(&self) -> Caps { Caps { registers: false, step: false, breakpoints: false, watch: false } }
+    fn reads_while_running(&self) -> bool { true }
+    // VIC-II Kollisionsregister und CIA-Interruptregister: ein Lesezugriff löscht sie
+    fn destructive_reads(&self) -> &'static [u16] { &[0xD01E, 0xD01F, 0xDC0D, 0xDD0D] }
     fn state(&mut self) -> RunState { if self.paused { RunState::Stopped } else { RunState::Running } }
     fn registers(&mut self) -> Result<Regs, String> { Err(vc_i18n::t!("emu-die-ultimate-hardware-liefert-keine-cpu").into()) }
     fn read_mem(&mut self, addr: u16, len: usize) -> Result<Vec<u8>, String> {

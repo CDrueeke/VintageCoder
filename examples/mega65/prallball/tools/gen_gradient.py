@@ -32,7 +32,7 @@ themes = [
     ramp([(80, 36, 18), (205, 30, 20), (255, 150, 30)], n),               # 2 Glut
     [((40, 44, 64) if (i // 2) % 2 == 0 else (6, 6, 14)) for i in range(n)],  # 3 Nacht (Streifen zu je 8 Zeilen)
 ]
-out = ['; ERZEUGT von tools/gen_gradient.py: Palette (VIC-IV, Halbbytes vertauscht) und Hintergrundverlaeufe.  NB = %d Baender zu 4 Zeilen.' % NB,
+out = ['; ERZEUGT von tools/gen_gradient.py: Palette (VIC-IV, Nibbles vertauscht) und Hintergrundverlaeufe.  NB = %d Baender zu 4 Zeilen.' % NB,
        '.const NB = %d' % NB, 'pal_r:  .byte ' + ', '.join('$%02x' % sw(c[0]) for c in PAL),
        'pal_g:  .byte ' + ', '.join('$%02x' % sw(c[1]) for c in PAL), 'pal_b:  .byte ' + ', '.join('$%02x' % sw(c[2]) for c in PAL),
        'bar_line: .byte ' + ', '.join(str(51 + 4 * k) for k in range(NB)) + ', 251',

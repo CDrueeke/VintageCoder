@@ -38,7 +38,7 @@ cli-basic2asm-check-ok = { $input }: in Ordnung (Stufe { $stage }, { $lines } Ze
 cli-basic2asm-done = { $out_path }: Stufe { $stage }, { $lines } Zeilen, Module: { $modules }
 
 # Kontext: main.rs, Text
-cli-basic-sbas-disabled = Das plattformübergreifende strukturierte BASIC (.sbas) ist vorerst abgeschaltet. Bitte natives BASIC verwenden (.bas/.lst: Zeilennummern optional, Sprungmarken @name).
+cli-basic-sbas-disabled = Das plattformübergreifende strukturierte BASIC (.sbas) ist vorerst abgeschaltet. Bitte natives BASIC verwenden (.bas/.lst: Zeilennummern optional, Labels @name).
 
 # Kontext: main.rs, Text
 cli-basic-looks-like-atari = { $input }: { $e } (sieht nach Atari BASIC aus: --target atari8 angeben)
@@ -229,6 +229,9 @@ cli-test-hw-needs-yes = Hardware-Test abgebrochen: ohne Terminal bitte ausdrück
 
 # Kontext: main.rs, eprint
 cli-test-hw-ask = Auf dieser Hardware testen? [j/N]
+
+# Kontext: main.rs, Text
+cli-no-warn-invalid = --no-warn erwartet Warnungscodes (z. B. W218,W219)
 
 # Kontext: main.rs, Text
 cli-deny-license-invalid = --deny-license erwartet eine Liste von SPDX-Kennungen (z. B. GPL-3.0-only,GPL-3.0-or-later)
@@ -506,7 +509,13 @@ cli-help-row-lang = Sprache de oder en (Umgebungsvariable VC_LANG überstimmt)
 
 cli-help-examples = Beispiele
 
-cli-help-more = Ausführlicher: vcc help --all   ·   Umgebungsvariablen: vcc help env   ·   Rückgabewerte: vcc help exit-codes
+cli-help-more = Ausführlicher: vcc help --all   ·   Umgebungsvariablen: vcc help env   ·   Rückgabewerte: vcc help exit-codes   ·   Direktiven: vcc help directives
+
+cli-help-directives = VCASM-Direktiven
+# $instead: Ersatz | Beispiel: .retaddr
+cli-help-directives-deprecated = veraltet, nimm { $instead }
+# $name: kanonischer Name | Beispiel: .byte
+cli-help-directives-same = wie { $name }
 
 cli-help-values = Werte: { $values }.
 
@@ -649,7 +658,7 @@ cli-man-opt-version-short = Version anzeigen
 
 cli-man-ide-summary = grafische Entwicklungsumgebung für Retro-Systeme
 
-cli-man-ide-synopsis = vintagecoder [projekt-ordner | datei.vcprj | datei.asm | datei.bas]
+cli-man-ide-synopsis = vintagecoder [projekt-ordner | datei.vcprj | datei.vcpack | datei.asm | datei.bas]
 
 cli-man-ide-description = Öffnet die IDE. Ohne Argument erscheint der Startbildschirm, mit einem Pfad das Projekt oder die Datei.
 
@@ -987,3 +996,6 @@ cli-migrate-includes-done = { $count } Zeile(n) umgestellt, { $skipped } unverä
 # $count: Zahl der Zeilen, die sich ändern würden | Beispiel: 3
 # $skipped: Zahl der Zeilen, die bleiben | Beispiel: 0
 cli-migrate-includes-dry = { $count } Zeile(n) würden umgestellt, { $skipped } blieben unverändert. Mit --apply umstellen.
+
+cli-disk-format-conflict = --format und --mkdir vertragen sich nicht mit --boot, --format nicht mit --base
+cli-disk-format-unknown = Unbekanntes ATR-Format »{ $f }« (sd, ed, mydos, mydos:SEKTOREN)

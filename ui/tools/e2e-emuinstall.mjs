@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ablauftest „Emulator portabel installieren“ (Einstellungen ▸ Ziele und Hardware) gegen eine lokale Attrappe (file://, nie echtes Netz).
 // Aufruf: node tools/e2e-emuinstall.mjs <Emulator-Ordner (VC_EMU_DIR des Kerns)> <Ordner der Attrappe>
-// Kern mit HOME=<temp> VC_EMU_DIR=<Emulator-Ordner> VC_TEST_EMU_PKG="atari800|9.9.9|file://<Attrappe>/fake.zip|<sha256>|zip|atari800" (Vorbereitung: siehe e2e-alle.sh)
+// Kern mit HOME=<temp> VC_EMU_DIR=<Emulator-Ordner> VC_TEST_EMU_PKG="atari800|9.9.9|file://<Attrappe>/fake.tar.gz|<sha256>|tar.gz|atari800" (Vorbereitung: siehe e2e-alle.sh)
 import { webkit } from "playwright";
 import { existsSync } from "node:fs";
 import { join } from "node:path";

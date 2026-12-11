@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ablauftest „feste dunkle Zeichenfläche im Sprite-Editor“: in allen Farbschemata hat die Zeichenfläche (und die Bilderliste) einen dunklen Hintergrund, Weiß (Standardfarbe neuer Hires-Sprites) bleibt gut sichtbar; im hellen Schema ist er nicht hell.
-// Aufruf: node tools/e2e-spritefarbe.mjs <Kopie von examples/c64/sprite_demo> [Bilderordner]   (Vite :1420, vintagecoder mit VC_TESTBRIDGE=17420 VC_TEST_NO_SPAWN=1 VC_NO_SAVE=1)
+// Aufruf: node tools/e2e-spritefarbe.mjs <Kopie von testdata/beispiele/c64/sprite_demo> [Bilderordner]   (Vite :1420, vintagecoder mit VC_TESTBRIDGE=17420 VC_TEST_NO_SPAWN=1 VC_NO_SAVE=1)
 import { webkit } from "playwright";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";

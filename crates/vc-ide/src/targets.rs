@@ -52,8 +52,9 @@ impl SystemInfo {
 impl SystemInfo {
     /// Emulator-Sorten, die für dieses System in Frage kommen: aus dem Emulator-Katalog (`systems`, `systems_of`, `rank`, `labels`)
     pub fn kinds(&self) -> &'static [EmuKind] {
-        static K: OnceLock<BTreeMap<&'static str, Vec<EmuKind>>> = OnceLock::new();
-        let m = K.get_or_init(|| SYSTEMS.iter().map(|s| (s.id, crate::emulators::kinds_of(s.id).into_iter().map(|(id, label)| EmuKind { id, label }).collect())).collect());
+        // je Sprache ein Speicher (Englisch / alle anderen): die Namen der Sorten sind übersetzt
+        static K: [OnceLock<BTreeMap<&'static str, Vec<EmuKind>>>; 2] = [OnceLock::new(), OnceLock::new()];
+        let m = K[usize::from(vc_i18n::language() == vc_i18n::Lang::En)].get_or_init(|| SYSTEMS.iter().map(|s| (s.id, crate::emulators::kinds_of(s.id).into_iter().map(|(id, label)| EmuKind { id, label }).collect())).collect());
         m.get(self.id).map_or(&[], Vec::as_slice)
     }
     /// Sorten echter Maschinen, die sich für dieses System anbinden lassen (`ultimate64`, `mega65`): aus dem Katalog
@@ -164,7 +165,8 @@ impl EmulatorCfg {
         let id = std::iter::once(base.clone()).chain((2..).map(|n| format!("{base}-{n}"))).find(|id| !existing.iter().any(|e| &e.id == id)).unwrap_or(base);
         EmulatorCfg { id, name: kind_label(kind).into(), kind: kind.into(), standard: existing.is_empty(), ..Default::default() }
     }
-    pub fn display_name(&self) -> &str { if self.name.trim().is_empty() { kind_label(&self.kind) } else { self.name.trim() } }
+    /// Eigener Name, sonst die Bezeichnung der Sorte; ein gespeicherter Vorgabename (egal in welcher Sprache angelegt) folgt der aktuellen Sprache
+    pub fn display_name(&self) -> &str { let n = self.name.trim(); if n.is_empty() || crate::emulators::is_default_label(&self.kind, n) { kind_label(&self.kind) } else { n } }
     pub fn resolved(&self) -> ResolvedEmu {
         ResolvedEmu { kind: self.kind.clone(), path: non_empty(&self.path), args: split_args(&self.args), rom: non_empty(&self.rom), opts: self.opts.clone(), free: self.args.clone() }
     }
@@ -207,7 +209,7 @@ impl Settings {
     pub fn add_machine(&mut self, system: &str, kind: &str) -> String {
         let id = self.next_machine_id();
         let name = match kind { "mega65" => "MEGA65", _ => "Ultimate 64" };
-        self.machines.push(Machine { id: id.clone(), name: name.into(), kind: kind.into(), target: system.into(), ..Default::default() });
+        self.machines.push(Machine { id: id.clone(), name: name.into(), kind: kind.into(), target: system.into(), link: if kind == "mega65" { "auto".into() } else { String::new() }, ..Default::default() });
         id
     }
     /// Entfernt eine Maschine; war sie Startziel, gilt wieder der Emulator
@@ -236,7 +238,8 @@ impl Settings {
                 if let Some(e) = t.emulators.iter().find(|e| e.kind == want).map(|e| e.id.clone()) { t.set_standard(&e); }
                 self.targets.push(t);
             }
-            self.emulators = Default::default();
+            // Fujisan ist kein Emulator eines Zielsystems (nur Debugger): seine Einstellung bleibt hier stehen
+            self.emulators = crate::settings::Emulators { fujisan: std::mem::take(&mut self.emulators.fujisan), ..Default::default() };
             changed = true;
         }
         for m in &mut self.machines { if m.target.is_empty() { m.target = m.system().into(); changed = true; } }
@@ -265,7 +268,7 @@ impl Settings {
     }
     /// Sorte, die ohne Zielsystem-Einstellungen für `system` gilt
     fn legacy_kind(&self, system: &str) -> &'static str {
-        match system { "c128" => "x128", "plus4" | "c16" => "xplus4", "vic20" => "xvic", "mega65" => "xemu",
+        match system { "c128" => "x128", "plus4" | "c16" => "xplus4", "vic20" => "xvic", "pet" => "xpet", "mega65" => "xemu",
             "atari8" => if self.emulators.altirra.default_for_atari.trim() == "atari800" { "atari800" } else { "altirra" },
             _ => "x64sc" }
     }
@@ -318,8 +321,8 @@ impl Settings {
     /// VICE-Emulator für `system`: der Standard-Emulator, wenn er zu VICE gehört, sonst der VICE des Systems
     pub fn vice_for(&self, system: &str) -> ResolvedEmu {
         let e = self.emulator_for(system);
-        if matches!(e.kind.as_str(), "x64sc" | "x64" | "x128" | "xplus4" | "xvic") { return e; }
-        self.emulator_of_kind(system, match system { "c128" => "x128", "plus4" | "c16" => "xplus4", "vic20" => "xvic", _ => "x64sc" })
+        if matches!(e.kind.as_str(), "x64sc" | "x64" | "x128" | "xplus4" | "xvic" | "xpet") { return e; }
+        self.emulator_of_kind(system, match system { "c128" => "x128", "plus4" | "c16" => "xplus4", "vic20" => "xvic", "pet" => "xpet", _ => "x64sc" })
     }
 
     /// Echte Maschine für den Start: `run_on` ist die Wahl in der Werkzeugleiste (leer = Standard des Systems, `@emulator` = Emulator,
@@ -338,6 +341,12 @@ fn system_info(id: &str) -> Option<&'static SystemInfo> { system(id) }
 #[cfg(test)]
 mod override_tests {
     use super::*;
+
+    #[test] fn pet_startet_in_xpet() {
+        let s = Settings::default();
+        assert_eq!(s.vice_for("pet").kind, "xpet");
+        assert_eq!(s.vice_for("c64").kind, "x64sc");
+    }
 
     fn settings() -> Settings {
         let mut s = Settings::default();

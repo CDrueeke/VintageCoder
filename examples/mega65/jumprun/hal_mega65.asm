@@ -99,7 +99,7 @@ hal_init:
         tay
         taz
         map                             ; Speicherabbildung des Betriebssystems aufheben: alle 64 KB sind RAM (Bank 0)
-        eom                             ; beendet die Interruptsperre des map (sie verhindert Interrupts mit halber Abbildung)
+        eom                             ; beendet die Interrupt-Sperre des map (sie verhindert Interrupts mit halber Abbildung)
         lda #$35
         sta $01                         ; CPU-Port: RAM ueberall, Ein-/Ausgabe bei $D000 (keine ROMs): LORAM = 1, HIRAM = 0, CHAREN = 1
         ; ---- VIC-IV freischalten: Die erweiterten Register (und die Freiheit, sie zu setzen) gibt es erst nach dem Schluessel
@@ -189,7 +189,7 @@ rti_only: rti                          ; Ziel des NMI-Vektors (siehe hal_init)
 ; Quittieren: Schreiben von 1 nach $D019 loescht das Raster-Interrupt-Flag.
 ; band = Nummer des Balkens, dessen Farbe jetzt gesetzt wird (0..5); irq_ci gibt den Eintrag in skyc: 1,2,3,4,5 und zuletzt 0.
 ; Unterschied zum C64: Hier gibt es keinen KERNAL-Einsprung, der die Register sichert, und kein "jmp $EA81".  Die Routine
-; legt A, X und Y selbst auf den Stapel (der Prozessor hat nur Statusregister und Ruecksprungadresse gesichert), holt sie am
+; legt A, X und Y selbst auf den Stack (der Prozessor hat nur Statusregister und Ruecksprungadresse gesichert), holt sie am
 ; Ende zurueck und kehrt mit rti zurueck.  (Das Z-Register der 45GS02 benutzen wir nicht, es muss nicht gesichert werden.)
 irq:    pha                             ; Register sichern (ohne KERNAL muss die Routine das selbst tun)
         txa

@@ -63,7 +63,7 @@ fn precedence_survives_the_roundtrip() {
 fn examples_roundtrip() {
     // Beispiele des Repositories, soweit der Parser sie ganz kennt (BASIC V2 des C64)
     let mut n = 0;
-    for f in ["examples/c64/basic_native/sterne.bas", "examples/c64/basic_langenamen/punkte.bas", "data/templates/basic-hello/c64.bas"] {
+    for f in ["examples/c64/hello_basic/hello_basic.bas", "testdata/beispiele/c64/basic_langenamen/punkte.bas", "data/templates/basic-hello/c64.bas"] {
         let p = root().join(f);
         let Ok(src) = std::fs::read_to_string(&p) else { continue };
         let d = dialect("cbm_v2");
@@ -123,7 +123,7 @@ fn turbo_roundtrip_and_example() {
     let t = roundtrip(src, &d, &o).unwrap_or_else(|e| panic!("{}", diag(e)));
     assert!(t.contains("IF I MOD") || t.contains("IF I-") || t.contains("DIV"), "{t}");
     // das Beispiel des Repositories (Turbo BASIC XL ohne Zeilennummern)
-    let f = root().join("examples/atari/turbo_basic/balken.tur");
+    let f = root().join("testdata/beispiele/atari/turbo_basic/balken.tur");
     if let Ok(src) = std::fs::read_to_string(&f) {
         roundtrip(&src, &d, &o).unwrap_or_else(|e| panic!("balken.tur: {}", diag(e)));
         vc_basic::b2a::convert(&src, &d, &o).unwrap_or_else(|e| panic!("balken.tur: {}", diag(e)));

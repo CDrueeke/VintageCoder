@@ -1,0 +1,50 @@
+{
+  "_comment": "Freie Zeichensätze Dritter (Vorlagen im Zeichensatz-Editor), Lizenz siehe LICENSE.txt in diesem Ordner.",
+  "format": 1,
+  "saetze": [
+    {
+      "id": "openroms-c64-upper",
+      "system": "c64",
+      "profil": "c64.char.hires",
+      "satz": "upper",
+      "name": "Open ROMs C64 upper",
+      "revision": 1,
+      "lizenz": "LGPL-3.0-or-later",
+      "datei": "c64/openroms_c64_gross.vcchar",
+      "zeichen": 256
+    },
+    {
+      "id": "openroms-c64-lower",
+      "system": "c64",
+      "profil": "c64.char.hires",
+      "satz": "lower",
+      "name": "Open ROMs C64 lower",
+      "revision": 1,
+      "lizenz": "LGPL-3.0-or-later",
+      "datei": "c64/openroms_c64_klein.vcchar",
+      "zeichen": 256
+    },
+    {
+      "id": "openroms-mega65-upper",
+      "system": "mega65",
+      "profil": "mega65.char.fcm",
+      "satz": "upper",
+      "name": "Open ROMs MEGA65 upper",
+      "revision": 1,
+      "lizenz": "LGPL-3.0-or-later",
+      "datei": "mega65/openroms_mega65_gross.vcchar",
+      "zeichen": 256
+    },
+    {
+      "id": "openroms-mega65-lower",
+      "system": "mega65",
+      "profil": "mega65.char.fcm",
+      "satz": "lower",
+      "name": "Open ROMs MEGA65 lower",
+      "revision": 1,
+      "lizenz": "LGPL-3.0-or-later",
+      "datei": "mega65/openroms_mega65_klein.vcchar",
+      "zeichen": 256
+    }
+  ]
+}

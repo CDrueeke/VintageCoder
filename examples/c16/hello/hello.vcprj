@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "project": {
+    "name": "hello",
+    "description": "Hello World in Assembler für C16 und Plus/4: die 121 Farben des TED"
+  },
+  "targets": [
+    {
+      "id": "c16",
+      "system": "c16",
+      "variant": "pal",
+      "cpu": "7501",
+      "illegals": "deny",
+      "emulator": "vice"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "c16"
+      ],
+      "kind": "asm",
+      "files": [
+        "hello.asm"
+      ]
+    }
+  ],
+  "main": "hello.asm"
+}

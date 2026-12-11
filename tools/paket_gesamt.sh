@@ -10,7 +10,8 @@ mkdir -p $P; rm -rf $P/VintageCoder.app $P/beispiele; cp -R target/release/bundl
 # Beispielbilder der Startseitenkarten (release/beispielbilder) als projektbild.png in die Beispiele der App (Contents/Resources/examples), wie es `release.py stage` im Release-Paket tut
 for f in release/beispielbilder/*.png(N); do b=${f:t:r}; d=$P/VintageCoder.app/Contents/Resources/examples/${b%%-*}/${b#*-}; [ -d "$d" ] && cp "$f" "$d/projektbild.png"; done
 mkdir -p $P/beispiele
-for d in c64/jumprun c64/music_demo c64/sprite_demo c64/gfx_demo c64/tiles_demo atari/music_demo atari/pmg_ship mega65/pal_demo c64/standard_charsets; do mkdir -p $P/beispiele/$(dirname $d); cp -R examples/$d $P/beispiele/$d; done
+for d in c64/jumprun c64/musik atari/musik atari/figur; do mkdir -p $P/beispiele/$(dirname $d); cp -R examples/$d $P/beispiele/$d; done
+for d in c64/sprite_demo c64/gfx_demo c64/tiles_demo mega65/pal_demo; do mkdir -p $P/beispiele/$(dirname $d); cp -R testdata/beispiele/$d $P/beispiele/$d; done   # Prüfprojekte, nicht Teil der Auslieferung
 cp -R examples/common $P/beispiele/ 2>/dev/null || true
 cp -R tools/paket-vorlagen/c64/basic_test $P/beispiele/c64/basic_test   # Testprojekt für Rundgang 47 bis 49 (nur im Paket, nicht in examples/)
 cp docs/rundgang-0.3.0.md $P/RUNDGANG.md; mkdir -p $P/zusatz; cp docs/rundgang-zusatz-0.3.0.md $P/ZUSATZLISTE.md; cp docs/handpruefung-startseite.md docs/handpruefung-e12.md docs/handpruefung-projekt.md docs/handpruefung-e6.md docs/handpruefung-e13.md docs/handpruefung-basic.md $P/zusatz/ 2>/dev/null; for b in e12-reste projekt-p4 e6-reste e13-markdown; do [ -d "$HOME/Development/abnahme-ui/$b/bilder" ] && { rm -rf "$P/bilder-$b"; cp -R "$HOME/Development/abnahme-ui/$b/bilder" "$P/bilder-$b"; }; done
@@ -50,8 +51,8 @@ mk rundgang "Startseite, eigene Einstellungen (Kopie der echten)" "rundgang kopi
 mk assistent "Leere Konfiguration: der Einrichtungsassistent muss von selbst kommen" "assistent leer -"
 mk assistent-mit-projekt "Leere Konfiguration und Projekt: erst Projekt, dann Assistent" "assistent-proj leer c64/jumprun"
 mk editor "Editor, Bauen, Starten" "editor kopie c64/jumprun --open jumprun.asm"
-mk tracker-c64 "Tracker (SID)" "tracker kopie c64/music_demo --open music/tune.vcsong"
-mk tracker-atari "Tracker (POKEY)" "tracker kopie atari/music_demo --open music/tune_pokey.vcsong"
+mk tracker-c64 "Tracker (SID)" "tracker kopie c64/musik --open music/tune.vcsong"
+mk tracker-atari "Tracker (POKEY)" "tracker kopie atari/musik --open music/tune_pokey.vcsong"
 mk include "Include-Absprung im Code-Editor" "include kopie c64/sprite_demo --open sprite_demo.asm"
 mk markdown "Markdown: Vorschau und Schreibhilfen" "markdown kopie c64/jumprun --open README.md"
 mk karten "Karten-Editor (Bank mit Levels)" "grafik kopie c64/gfx_demo --open graphics/level.vcscreen"

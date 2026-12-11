@@ -6,6 +6,7 @@ stufe: Einsteiger
 zeit: 15 Minuten
 siehe_auch: [oberflaeche, assembler, bauen-starten]
 referenz: [wizard, start, build]
+teil: Teil I: Einstieg
 ---
 
 # Dein erstes Projekt
@@ -20,29 +21,26 @@ referenz: [wizard, start, build]
 
 Vorwissen über den C64 oder über Assembler brauchst du **nicht**.
 
+## Überblick
+
+Du legst ein C64-Projekt in Assembler an, liest das Programm, baust und startest es und änderst eine Zahl. Zum Schluss schreibst du dasselbe in BASIC.
+
 ## Schritt für Schritt: Projekt anlegen
 
 1. Klicke auf der Startseite auf **Neues Projekt**. Du erreichst den Dialog auch über das Menü **Datei ▸ Neues Projekt …**, die Befehlspalette (**Cmd/Strg+K**) oder mit **Cmd/Strg+Alt+N**. Der Dialog heißt **Neues Projekt erstellen**.
-2. Der Dialog hat drei Spalten. In der ersten Spalte wählst du das **Zielsystem**. Klicke auf **Commodore 64**. Darunter siehst du das **Hardware-Profil** mit der Anzeige „gültig“, den Prozessor 6510 und die Chips des C64.
+2. Der Dialog fragt vier Angaben ab. Wähle zuerst das **Zielsystem**: Klicke auf **Commodore 64**.
 
-![Der Dialog „Neues Projekt erstellen“ über der Startseite. Links die Liste „ZIELSYSTEM“ mit Commodore 64 (gewählt) bis MEGA65 und dem Hardware-Profil „gültig“, in der Mitte die „VORLAGE“ mit „Assembler-Programm“ (gewählt), „Steckmodul“ und „Leeres Projekt“, rechts die „PROJEKT-DETAILS“ mit Projektname, Speicherort, Videonorm, Standard-Emulator, Startziel, Diskette und Zeichensatz. Unten die Knöpfe „Abbrechen“ und „Projekt erstellen und öffnen“.](bild:neues-projekt-dialog "Der Dialog „Neues Projekt erstellen“ mit Zielsystem, Vorlage und Projekt-Details.")
+![Der Dialog „Neues Projekt erstellen“ mit den vier Abschnitten Zielsystem, Sprache und Vorlage, Name und Ort, der eingeklappten Zeile Weitere Einstellungen und dem Dateibaum. Unten das Ziel und die Knöpfe „Abbrechen“ und „Projekt erstellen und öffnen“.](bild:neues-projekt-dialog "Der Dialog „Neues Projekt erstellen“.")
 
-3. In der zweiten Spalte wählst du die **Vorlage**. Oben rechts in der Spalte wählst du die Sprache: **Assembler** oder **BASIC**. Nimm für dieses Kapitel **Assembler** und dann die Vorlage **Assembler-Programm** („Kleines Assemblerprogramm (Farbwechsel), startbar mit F5“). Auf der Karte steht, welche Datei die Vorlage anlegt: `src/c64/main.asm`. Die weiteren Vorlagen heißen **Steckmodul** und **Leeres Projekt**.
+3. Bei **Sprache und Vorlage** wählst du die Sprache **Assembler** oder **BASIC** und die Vorlage. Nimm für dieses Kapitel **Assembler** und dann **Assembler-Programm** („Kleines Assemblerprogramm (Farbwechsel), startbar mit F5“). Die weiteren Vorlagen heißen **Steckmodul** und **Leeres Projekt**.
 
-4. In der dritten Spalte stehen die **Projekt-Details**:
-   - **Projektname:** zum Beispiel `hallo`. Erlaubt sind Buchstaben, Ziffern, `_` und `-`. Bei anderen Zeichen färbt sich der Hinweis rot.
-   - **Speicherort:** der Ordner, in dem VintageCoder einen Unterordner mit dem Projektnamen anlegt. Mit **Wählen …** suchst du ihn aus.
-   - **Videonorm:** **PAL** (Europa) oder **NTSC**. Lass die Vorgabe stehen.
-   - **Standard-Emulator** und **Startziel (F5)**: Hier ist ein Emulator vorgewählt. Lass es stehen.
-   - **Diskette:** für dein erstes Projekt **keine**.
-   - Die beiden Schalter für **README.md** und **Git-Repository** kannst du ausgeschaltet lassen.
-   - Der Block **Dateistruktur** zeigt vorab, was angelegt wird.
+4. Gib den **Namen** ein, zum Beispiel `hallo` (Buchstaben, Ziffern, `_` und `-`; bei anderen Zeichen färbt sich der Hinweis rot), und wähle den **Ort**, an dem VintageCoder einen Unterordner mit diesem Namen anlegt (**Wählen …**). Darunter steht, welche Dateien entstehen. **Weitere Einstellungen** (Videonorm, Diskette, Emulator, README, Git) kannst du für dein erstes Projekt zugeklappt lassen.
 
 5. Klicke unten auf **Projekt erstellen und öffnen**. Der Knopf ist erst aktiv, wenn Name und Vorlage gültig sind. Erscheint stattdessen eine rote Meldung, nennt sie den Grund; lies sie und korrigiere die Angabe.
 
-Das Projekt ist angelegt und öffnet sich im Bereich **Code**. Das Ergebnis siehst du im Editor: die Datei `main.asm` ist offen, in der **Seitenleiste** (Überschrift **Projekt**) steht der Ordner `src/c64/`.
+Das Projekt ist angelegt und öffnet sich im Bereich **Code**. Das Ergebnis siehst du im Editor: die Datei `main.asm` ist offen, in der **Seitenleiste** (Überschrift **Projekt**) steht sie direkt im Projektordner.
 
-<!-- Bild offen: projekt-neu-ergebnis -->
+![Das frisch angelegte Projekt hallo im Bereich Code: in der Seitenleiste der Ordner graphics, die Projektdatei hallo.vcprj und main.asm, in der Mitte der geöffnete Quelltext, unten der Tray unter dem Editor.](bild:projekt-neu-ergebnis "Das neue Projekt direkt nach dem Anlegen.")
 
 > **Tipp:** Auf der Kommandozeile erreichst du dasselbe mit `vcc new hallo --target c64 --template asm-hello`. Mehr zum Dialog steht in der Hilfeseite [Startseite, Konfigurationsassistent und neues Projekt](hilfe:wizard).
 
@@ -70,7 +68,7 @@ Du musst das noch nicht verstehen; das Assembler-Kapitel erklärt alles. Hier nu
 - Zeilen mit `;` sind **Kommentare** für Menschen. Der Assembler überliest sie.
 - `.target c64` sagt: Dieses Programm ist für den C64.
 - `.basicstub start` sorgt dafür, dass du das Programm auf dem C64 wie jedes andere mit `RUN` starten kannst.
-- `start:` und `.frame:` sind **Marken** (*Labels*): Namen für eine Stelle im Programm.
+- `start:` und `.frame:` sind **Labels**: Namen für eine Stelle im Programm.
 - `inc $d020` zählt die Rahmenfarbe hoch. Das Programm wartet dabei immer auf eine bestimmte Bildschirmzeile und schaltet dann die Farbe weiter, deshalb flackert der Rahmen in Streifen.
 
 ## Schritt für Schritt: Bauen und starten
@@ -78,11 +76,11 @@ Du musst das noch nicht verstehen; das Assembler-Kapitel erklärt alles. Hier nu
 1. Klicke in der Kopfzeile auf das Symbol **Bauen** oder drücke **F7**. VintageCoder speichert die Datei und übersetzt sie. In der Statusleiste unten steht danach „gebaut: 28 Bytes“. Ein Klick darauf öffnet die **Ablage** unter dem Editor mit dem Reiter **Ausgabe**. Dort zeigt eine Zeile „Fertig: 28 Bytes in …“, dass das Programm gebaut wurde.
 2. Klicke auf das Symbol **Starten** oder drücke **F5**. VintageCoder baut bei Bedarf noch einmal und startet VICE mit deinem Programm. Nach einem kurzen Moment siehst du das Emulator-Fenster: Der Rahmen des C64-Bildschirms läuft in bunten Streifen durch die Farben.
 
-<!-- Bild offen: bauen-knopf -->
+![Ausschnitt der Kopfzeile: das Symbol Bauen (Schraubenschlüssel), das Symbol Starten (Dreieck) und rechts daneben das Zielfeld C64.](bild:bauen-knopf "Bauen und Starten in der Kopfzeile.")
 
 3. Schließe das Emulator-Fenster, wenn du fertig bist, oder klicke in der Kopfzeile auf **Beenden** (das Symbol erscheint, solange der Emulator läuft). Beende den Emulator, bevor du erneut startest.
 
-> **Info:** **F7** baut nur, **F5** baut und startet. Das Startziel (zum Beispiel „C64 · VICE x64sc“) steht links neben den Symbolen in der Kopfzeile und zeigt, wohin F5 startet: hier der Emulator VICE x64sc für den C64. Das Panel **Maschine** zeigt rechts dazu den Zustand und das Ergebnis des letzten Baus (Cmd/Strg+Alt+B blendet es ein und aus).
+> **Info:** **F7** baut nur, **F5** baut und startet. Das Startziel (zum Beispiel „C64 · VICE x64sc“) steht rechts neben den Symbolen in der Kopfzeile und zeigt, wohin F5 startet: hier der Emulator VICE x64sc für den C64. Das Panel **Maschine** zeigt rechts dazu den Zustand und das Ergebnis des letzten Baus (Cmd/Strg+Alt+B blendet es ein und aus).
 
 ## Schritt für Schritt: Eine Zahl ändern
 
@@ -109,7 +107,7 @@ Wie die einzelnen Zeilen arbeiten, erfährst du in [Assembler (VCASM) für Einst
 
 ## Schritt für Schritt: Dasselbe in BASIC
 
-Du kannst das gleiche Projekt auch in BASIC beginnen. Wähle im Dialog in Spalte 2 statt „Assembler“ die Sprache **BASIC** und die Vorlage **BASIC**. Im Projekt liegt dann `src/c64/main.bas`:
+Du kannst das gleiche Projekt auch in BASIC beginnen. Wähle im Dialog bei **Sprache und Vorlage** statt „Assembler“ die Sprache **BASIC** und die Vorlage **BASIC**. Im Projekt liegt dann `main.bas`:
 
 ```basic
 REM hallo - natives BASIC V2 (C64), ohne Zeilennummern
@@ -125,7 +123,7 @@ GOTO @ende
 
 F5 baut und startet auch dieses Programm. Mehr dazu im Kapitel [BASIC in der IDE](kapitel:basic).
 
-## Häufige Stolpersteine
+## Fehlerfälle
 
 - **„Projekt erstellen und öffnen“ ist grau.** Der Projektname enthält ein unerlaubtes Zeichen (erlaubt: Buchstaben, Ziffern, `_`, `-`), oder zur Kombination aus Zielsystem und Sprache gibt es keine Vorlage.
 - **F5 startet nichts.** Die Kopfzeile zeigt das Startziel. Steht der Emulator auf der Startseite im Kasten **Toolchain und Hardware** als „nicht gefunden“, installiere ihn (siehe [Installation und Ersteinrichtung](kapitel:installation)) oder trage seinen Pfad unter **Einstellungen ▸ Ziele und Hardware** ein. Den Grund eines fehlgeschlagenen Starts nennt der Reiter **Ausgabe** in der Ablage.

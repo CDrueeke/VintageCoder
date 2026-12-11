@@ -6,14 +6,18 @@
 pub enum NameDialect { Cbm(vc_basic::Dialect), Atari(vc_basic::atari::AtariDialect) }
 static NAME_DIALECT: std::sync::Mutex<Option<(String, std::sync::Arc<NameDialect>)>> = std::sync::Mutex::new(None);
 
+fn load_name_dialect(data: &std::path::Path, id: &str) -> Option<NameDialect> {
+    match vc_basic::dialect_family(data, id).as_deref() {
+        Ok("atari") => vc_basic::atari::AtariDialect::load(data, id).ok().map(NameDialect::Atari),
+        _ => vc_basic::Dialect::load(data, id).ok().map(NameDialect::Cbm),
+    }
+}
+
 /// Dialekt (`cbm_v2`, `atari_basic` …) für den Hover über langen Namen wählen; lädt nur bei Wechsel neu
 pub fn select_name_dialect(data: &std::path::Path, id: &str) {
     let Ok(mut g) = NAME_DIALECT.lock() else { return };
     if g.as_ref().map_or(false, |(i, _)| i == id) { return; }
-    let d = match vc_basic::dialect_family(data, id).as_deref() {
-        Ok("atari") => vc_basic::atari::AtariDialect::load(data, id).ok().map(NameDialect::Atari),
-        _ => vc_basic::Dialect::load(data, id).ok().map(NameDialect::Cbm),
-    };
+    let d = load_name_dialect(data, id);
     *g = d.map(|d| (id.to_string(), std::sync::Arc::new(d)));
 }
 
@@ -27,9 +31,25 @@ pub fn select_chips(data: &std::path::Path, target: &str) {
     *g = Some((target.to_string(), std::sync::Arc::new(vc_ide::chipmap::ChipMap::load(data, target))));
 }
 pub fn chips() -> Option<std::sync::Arc<vc_ide::chipmap::ChipMap>> { CHIPS.lock().ok()?.as_ref().map(|c| c.1.clone()) }
+/// Wie [`select_chips`] + [`chips`], aber ohne dass ein anderer Aufrufer dazwischen umschalten kann
+pub fn chips_for(data: &std::path::Path, target: &str) -> Option<std::sync::Arc<vc_ide::chipmap::ChipMap>> {
+    let mut g = CHIPS.lock().ok()?;
+    if g.as_ref().map_or(true, |(t, _)| t != target) { *g = Some((target.to_string(), std::sync::Arc::new(vc_ide::chipmap::ChipMap::load(data, target)))); }
+    g.as_ref().map(|c| c.1.clone())
+}
 
 /// Aktueller Dialekt für Zahlenerkennung und Hover (`None`, solange keiner geladen ist)
 pub fn name_dialect() -> Option<std::sync::Arc<NameDialect>> { NAME_DIALECT.lock().ok()?.as_ref().map(|x| x.1.clone()) }
+
+/// Dialekt `id` laden (zwischengespeichert), **ohne** den gewählten Dialekt des Editors umzuschalten
+pub fn name_dialect_for(data: &std::path::Path, id: &str) -> Option<std::sync::Arc<NameDialect>> {
+    static CACHE: std::sync::Mutex<Vec<(String, std::sync::Arc<NameDialect>)>> = std::sync::Mutex::new(Vec::new());
+    let mut g = CACHE.lock().ok()?;
+    if let Some((_, d)) = g.iter().find(|(i, _)| i == id) { return Some(d.clone()); }
+    let d = std::sync::Arc::new(load_name_dialect(data, id)?);
+    g.push((id.to_string(), d.clone()));
+    Some(d)
+}
 
 /// Zahlenpass-Einstellungen des Editors (Zahlenerkennung, Hover); die Seite ›BASIC · Zahlen‹ setzt sie
 pub fn number_options() -> vc_basic::numbers::NumberOptions { vc_basic::numbers::defaults() }

@@ -1,4 +1,4 @@
-// BASIC→Assembler, Laufzeit C64, Stufe 2: GOSUB/RETURN und FOR/NEXT mit Fließkomma-Schleifenvariable auf einem gemeinsamen Stapel
+// BASIC→Assembler, Laufzeit C64, Stufe 2: GOSUB/RETURN und FOR/NEXT mit Fließkomma-Schleifenvariable auf einem gemeinsamen Stack
 // Rahmen (Index wächst nach oben, der Typ liegt oben):
 //   GOSUB: Rücksprung lo, hi, Typ 2                                                    (3 Byte)
 //   FOR:   Variable lo, hi, Grenze (RT_FS), Schritt (RT_FS), Rumpf lo, hi, Typ 1        (RT_FRAME = 2*RT_FS+5 Byte; 15 bei 5-Byte-Zahlen)
@@ -54,7 +54,7 @@ rt_return: ldx rt_ssp
           sta rt_ssp
           jmp (rt_bp)
 
-// FOR: rt_fv = Variable, rt_bp = Rumpfanfang, Grenze und Schritt (Schritt oben) auf dem Fließkomma-Stapel
+// FOR: rt_fv = Variable, rt_bp = Rumpfanfang, Grenze und Schritt (Schritt oben) auf dem Fließkomma-Stack
 rt_for:   ldx rt_ssp
 .s:       cpx #0
           beq .push

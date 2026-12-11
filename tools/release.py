@@ -350,7 +350,27 @@ def sys_include_closure(files, root=None):
     return errs
 
 
+def example_rom_issues(root=None):
+    """Beispiele werden ausgeliefert: nie ROM-Dateien (Ordner roms/, Endung .rom, bekannte Pruefsumme) und nie Projektpakete."""
+    root = root or ROOT
+    known = os.path.join(ROOT, "data", "roms", "known.json")
+    hashes = {(r.get("size"), str(r.get("sha1", "")).lower()) for r in load_json(known).get("roms", [])} if os.path.exists(known) else set()
+    sizes = {s for s, _ in hashes}
+    out = []
+    for p in walk("examples", root=root):
+        low, full = p.lower(), os.path.join(root, p)
+        size = os.path.getsize(full)
+        if low.endswith(".vcpack"):
+            out.append("%s: Projektpaket in den Beispielen" % p)
+        elif "roms" in low.split("/")[:-1] and not low.endswith((".md", ".txt")) or low.endswith(".rom"):
+            out.append("%s: ROM-Datei in den Beispielen (Beispiele enthalten nie ROMs)" % p)
+        elif size in sizes and (size, sha1_of(full)) in hashes:
+            out.append("%s: bekanntes ROM in den Beispielen" % p)
+    return out
+
+
 def check_filesystem(reg, res):
+    res.errors.extend(example_rom_issues())
     claims, core, never = data_claims(reg)
     all_data = walk("data")
     sysws = mentioned_target_ids(reg)
@@ -819,7 +839,7 @@ def path_leaks(files, home=None, user=None, extra=(), root=None):
 def build_pakete(ide, oberflaeche="tauri"):
     """Cargo-Pakete fuer `stage --build`: vcc (vc-cli) und vc-lsp immer, die Oberflaeche nur bei IDE-APP: `egui` = vc-gui, `tauri` = vc-shell
     (beide heissen als Programm `vintagecoder`; darum wird immer nur eines gebaut). vc-shell braucht aber einen eigenen Aufruf, siehe `bau_tauri`."""
-    return ["-p", "vc-cli", "-p", "vc-lsp"] + (["-p", "vc-gui"] if ide and oberflaeche == "egui" else [])
+    return ["-p", "vc-cli", "-p", "vc-lsp"] + (["-p", "vc-gui", "--features", "vc-gui/portal-dialoge"] if ide and oberflaeche == "egui" else [])
 
 
 def bau_tauri():
@@ -1222,7 +1242,7 @@ def cmd_bootstrap(args):
     for proj in example_projects({"examples_ignore": []}):
         name = proj.split("/")[1]
         key = "EX-JUMPRUN" if name == "jumprun" else "EX-PRALLBALL" if name.startswith("prallball") else "EX-TROXX" if name == "troxx" else \
-              "EX-HELLO" if re.search(r"hello|basic_native|border", name) else "EX-DEMOS"
+              "EX-HELLO" if name.startswith("hello") else "EX-DEMOS"
         pk[key].append(proj)
     for k, v in pk.items():
         feats[k] = {"kind": "examples", "projects": v}

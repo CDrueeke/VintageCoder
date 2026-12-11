@@ -71,7 +71,7 @@
 ;     $14800-$183FF  Steine 640 x 400 (3 Fassungen x 10 Farbgruppen x 512 Byte)     $18400 Wand, Logo, Block     $18800-$1C7FF  Schrift (Viertelzeichen)
 ;     $1CE00-$1CFFF  Zeichen der Splitter (8)     $1D000-$1EFFF  Bildschirm (SCRQ, 8192 Byte, 2 Byte je Zelle; Farb-RAM bei $FF80000)
 ;     Streifen der wandernden Steine: 320 x 200 ab $14800 (hier liegen sonst die 640 x 400-Steine, die beim Umschalten neu erzeugt werden), 640 x 400 ab $12000
-;   Palette (VIC-IV, Werte mit vertauschten Halbbytes in $D100/$D200/$D300): Bank 0 = Text/Bitmap: 0 Hintergrundverlauf/Rand (vom irq je Band gesetzt),
+;   Palette (VIC-IV, Werte mit vertauschten Nibbles in $D100/$D200/$D300): Bank 0 = Text/Bitmap: 0 Hintergrundverlauf/Rand (vom irq je Band gesetzt),
 ;            1-15 Grundfarben, 32-223 Steine (24 Typen x 8 Stufen), 224-231 Wand, 232-233 Logo-Rand, 234 schwarz (Rand 640 x 400), 251 Randblitz/pulsierender Rand;
 ;            Bank 1 = Sprites ($D070 Bits 2-3): 0-15 Grundfarben, 16-47 Schlaeger (Sprites 1 und 2), 48-95 Kugeln (Sprites 3-5), 96-127 Schuesse (Sprites 6, 7)
 ;
@@ -191,6 +191,45 @@
 ;   In 640 x 400 the sprite coordinates count real pixels (SPRH640/SPRENV400, update_sprites_h): X' = 2 * px + 79, Y' = 2 * py + 107
 ;   (the 12 pixel wide ball sits 2 pixels indented in its 16 x 16 pixel area, hence 77 and 105 there).
 ; =====================================================================================================================
+;
+; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Bauen):
+;   .target      für welches System übersetzt wird
+;   .cpu         Prozessor; illegals = deny/warn/allow regelt undokumentierte Befehle
+;   .org         ab dieser Adresse liegt der folgende Code im Speicher
+;   .basicstub   erzeugt die BASIC-Zeile mit SYS, damit RUN das Programm startet
+;   .const       benannte Konstante; sie belegt keinen Speicher
+;   .set         einer Variablen beim Übersetzen einen neuen Wert geben
+;   .byte        Bytes ablegen
+;   .word        16-Bit-Werte ablegen (niedriges Byte zuerst)
+;   .text        Text in der aktuellen Kodierung ablegen
+;   .screencode  Text als Bildschirmcodes ablegen
+;   .fill        mehrere Bytes füllen oder eine berechnete Tabelle erzeugen
+;   .ifdef       Code nur, wenn der Name bekannt ist
+;   .ifndef      Code nur, wenn der Name noch unbekannt ist
+;   .include     Quell- oder Mediendatei einbinden (Medien werden dabei umgewandelt)
+;   .branchlong  Sprung, der auch weiter als 127 Byte reicht
+;   #include     Datei der Systembibliothek oder eigene Datei einbinden
+; Mehr dazu: Hilfe, Seite "Assembler: Direktiven". Systembibliotheken stehen in spitzen Klammern.
+;
+; VCASM DIRECTIVES IN THIS PROJECT (the assembler's own instructions; they act while building):
+;   .target      which system the code is assembled for
+;   .cpu         processor; illegals = deny/warn/allow controls undocumented instructions
+;   .org         the following code is placed from this address
+;   .basicstub   creates the BASIC line with SYS so that RUN starts the program
+;   .const       named constant; it takes no memory
+;   .set         give a variable a new value while assembling
+;   .byte        store bytes
+;   .word        store 16-bit values (low byte first)
+;   .text        store text in the current encoding
+;   .screencode  store text as screen codes
+;   .fill        fill several bytes or create a computed table
+;   .ifdef       code only if the name is known
+;   .ifndef      code only if the name is not yet known
+;   .include     include a source or media file (media are converted)
+;   .branchlong  branch that also reaches farther than 127 bytes
+;   #include     include a system library file or a file of your own
+; More: help page "Assembler: directives". System libraries are written in angle brackets.
+;
 .target mega65
 .cpu 45gs02 { illegals = deny }
 .branchlong auto                        ; zu weite bedingte Spruenge verlaengert der Assembler selbst (Warnung W203)
@@ -535,7 +574,7 @@ main:   jsr title                       ; Titelbild; kehrt zurueck, sobald Feuer
 ; ---------------------------------------------------------------------------------------------------------------------
 ; mega_init: aus der BASIC-65-Umgebung in ein schlichtes 64-KB-RAM mit Ein-/Ausgabe bei $D000 wechseln und den VIC-IV so
 ;   einstellen, dass er sich wie ein VIC-II verhaelt (wie hal_init im Beispiel jumprun).
-;   map mit A = X = Y = Z = 0 hebt alle Umblendungen auf; eom beendet die Interruptsperre des map.  $01 = $35: kein ROM, RAM bis
+;   map mit A = X = Y = Z = 0 hebt alle Umblendungen auf; eom beendet die Interrupt-Sperre des map.  $01 = $35: kein ROM, RAM bis
 ;   $FFFF, Ein-/Ausgabe bei $D000.  Der VIC-IV wird mit $47, $53 nach $D02F freigeschaltet; danach: keine C65-ROM-Fenster ($D030),
 ;   40 Spalten ($D031, $D058, $D05E), normale Sprites ($D054).
 ; ---------------------------------------------------------------------------------------------------------------------
@@ -560,7 +599,7 @@ mega_init:
         sta $d058
         sta $d05e
         ; ---- VIC-IV-Palette: Bit 2 von $D030 (PAL) schaltet auf die Registerpalette um; $D070 = 0: alle Palettenbaenke 0.  Eintraege 0-15 (im
-        ; VIC-II-Modus sichtbar) aus lib/gradient.inc; die Register $D100/$D200/$D300 (Rot/Gruen/Blau) nehmen die Werte mit vertauschten Halbbytes.
+        ; VIC-II-Modus sichtbar) aus lib/gradient.inc; die Register $D100/$D200/$D300 (Rot/Gruen/Blau) nehmen die Werte mit vertauschten Nibbles.
         lda #0
         sta $d070
         lda $d030
@@ -864,7 +903,7 @@ irq:    pha                             ; Register sichern (ohne KERNAL muss die
                                         ; eine saubere Waagerechte.  Die Schreibzeilen T+1 sind 0 oder 4 (mod 8), nie eine "Bad Line" (3 mod 8).
         ldy band3                       ; MEGA65: Palettenfarbe 0 (Hintergrund und Rahmen) auf den RGB-Wert dieses Bandes setzen (je 3 Byte)
         lda (bp),y
-        sta $d100                       ; Rot (Halbbytes vertauscht, siehe tools/gen_gradient.py)
+        sta $d100                       ; Rot (Nibbles vertauscht, siehe tools/gen_gradient.py)
         iny
         lda (bp),y
         sta $d200                       ; Gruen
@@ -1034,7 +1073,7 @@ border_black:
         rts
 
 ; Weiches Ausblenden: Palettenfarbe A wird in Eintrag FLASHPAL kopiert (Rand = dieser Eintrag), fx_frame blendet sie je Bild um ein Viertel ab.
-;   Die Palettenregister haben vertauschte Halbbytes (nswap); fu[0..2] = aktueller Farbwert (Rot, Gruen, Blau) mit richtiger Reihenfolge.
+;   Die Palettenregister haben vertauschte Nibbles (nswap); fu[0..2] = aktueller Farbwert (Rot, Gruen, Blau) mit richtiger Reihenfolge.
 .const FLASHPAL = 251
 flash:  stx bflash
         tay
@@ -1052,7 +1091,7 @@ flash:  stx bflash
         sta VIC_BORDERCOLOR
         rts
 
-; nswap: Halbbytes von A vertauschen.  Veraendert A.
+; nswap: Nibbles von A vertauschen.  Veraendert A.
 nswap:  sta fnt
         asl a
         asl a
@@ -1749,9 +1788,9 @@ t_best: .screencode "bestenliste"
         .byte 0
 t_ctrl: .screencode "joystick port 2: links / rechts"
         .byte 0
-t_keys: .screencode "tasten z x q a, leertaste"
+t_keys: .screencode "tasten: z x und leertaste"
         .byte 0
-t_start: .screencode "feuer = start"
+t_start: .screencode "los mit feuer"
         .byte 0
 
 ; draw_logo: "PRALLBALL" in einer 3 x 5 Pixel grossen Blockschrift; jeder Pixel ist ein Bildschirmzeichen (CH_BLOCK).
@@ -6529,7 +6568,7 @@ cap_compose_h:
         tay                             ; Y = Byteversatz der Zeile + X / 2; das Zielbyte ist Y + 2
         txa
         and #1
-        bne .ch5                        ; ungerade X: unteres Halbbyte
+        bne .ch5                        ; ungerade X: unteres Nibble
         lda hs_cap + 2,y
         and #$0f
         ora #$b0
@@ -6779,15 +6818,15 @@ spawn_cap:
         tay                             ; Y + 1 = Byteversatz
         txa
         and #1
-        bne .lo                         ; X ungerade: 2 + X ungerade = unteres Halbbyte (zweites Pixel des Bytes)
+        bne .lo                         ; X ungerade: 2 + X ungerade = unteres Nibble (zweites Pixel des Bytes)
         lda gfx_cap16 + 1,y
         and #$0f
-        ora #$b0                        ; Pixel links (hohes Halbbyte) = 11
+        ora #$b0                        ; Pixel links (hohes Nibble) = 11
         sta gfx_cap16 + 1,y
         jmp .cn
 .lo:    lda gfx_cap16 + 1,y
         and #$f0
-        ora #$0b                        ; Pixel rechts (unteres Halbbyte) = 11
+        ora #$0b                        ; Pixel rechts (unteres Nibble) = 11
         sta gfx_cap16 + 1,y
 .cn:    inx
         cpx #8
@@ -7149,7 +7188,7 @@ game_over:
 .nohs:  ldx #150                        ; drei Sekunden anzeigen
         jmp wait_frames
 
-g_over:  .screencode "spiel zu ende"
+g_over:  .screencode "spiel vorbei!"
          .byte 0
 g_new:   .screencode "neuer rekord!"
          .byte 0
@@ -7159,7 +7198,7 @@ g_nosave: .screencode "nicht gespeichert!"
          .byte 0
 g_name:  .screencode "name:"
          .byte 0
-g_help:  .screencode "tippen + return  oder  joystick"
+g_help:  .screencode "tippen, return  oder  joystick!"
          .byte 0
 
 ; ---------------------------------------------------------------------------------------------------------------------
@@ -7961,7 +8000,7 @@ tk_msgs:
 ; ---------------------------------------------------------------------------------------------------------------------
 ; Bibliotheken und Daten
 ; ---------------------------------------------------------------------------------------------------------------------
-.include "lib/input.asm"
+#include <mega65/input.asm>
 .include "lib/rand.asm"
 .include "lib/sound.asm"
 .include "lib/hiscore.asm"

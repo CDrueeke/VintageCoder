@@ -186,7 +186,7 @@ diag-asm-e203-basicstub-too-long = .basicstub: BASIC-Zeile zu lang ({ $len } Byt
 
 # Fehler E203: Sprung zu weit
 # $off: Sprungweite in Bytes | Beispiel: 200
-diag-asm-e203-branch-range = Sprung zu weit ({ $off } Bytes)
+diag-asm-e203-branch-range = Sprung zu weit ({ $off } Bytes): `.branchlong auto` verlängert zu weite Sprünge selbst, auf der 45GS02 gibt es auch lange Sprünge von Hand (`lbra`, `lbne` …)
 
 # Fehler E203: Adresse außerhalb 0..65535
 # $value: Adresse | Beispiel: 70000
@@ -238,6 +238,11 @@ diag-asm-e206-operand-needed = { $mn } braucht einen Operanden
 # $mn: Befehl (Mnemonic) | Beispiel: LDA
 # $mode: Adressierungsart | Beispiel: Abs
 diag-asm-e206-mode-unsupported = { $mn } unterstützt die Adressierungsart { $mode } nicht
+
+# Fehler E206: Name A steht für den Akkumulator, der Befehl hat keine Akkumulator-Form (Label oder Konstante namens A)
+# $name: der Operand wie geschrieben | Beispiel: a
+# $mn: Befehl (Mnemonic) | Beispiel: LDA
+diag-asm-e206-name-register = „{ $name }“ ist hier das Register A (Akkumulator), kein Label und keine Konstante, und { $mn } hat keine Akkumulator-Form: heißt dein Label oder deine Konstante A, gib ihr einen anderen Namen
 
 # Fehler E206: Adressierungsart beim Q-Befehl nicht unterstützt
 # $mn: Befehl (Mnemonic) mit Q | Beispiel: LDAQ
@@ -638,7 +643,19 @@ diag-asm-w217 = .target „{ $declared }“ ist kein bekanntes Zielsystem; über
 # $limit: Schwelle in Byte | Beispiel: 4096
 diag-asm-w218 = Lücke von { $gap } Byte zwischen ${ $from } und ${ $to }: PRG/BIN füllt sie mit Nullbytes (Schwelle { $limit } Byte)
 
+# Warnung W219: Q-Lint: nach LDQ wird X, Y oder Z als Index oder Zähler benutzt, bevor es neu gesetzt wurde
+# $reg: Register | Beispiel: X
+# $line: Zeile des LDQ | Beispiel: 12
+diag-asm-w219 = { $reg } hat nach dem LDQ in Zeile { $line } nicht mehr den alten Wert: LDQ überschreibt A, X, Y und Z, und { $reg } wird hier als Index oder Zähler benutzt, bevor es neu gesetzt wurde
+
+# Warnung W220: unbekannter Warnungscode im Warnungsfilter (--no-warn, no_warn)
+# $code: der unbekannte Code | Beispiel: W999
+diag-asm-w220 = Unbekannter Warnungscode „{ $code }“ im Warnungsfilter (no_warn): bekannte Codes stehen in der Hilfe „Assembler: Spickzettel und Fehlercodes“ (zum Beispiel W218, W219)
+
 # --- Meldungen ohne Code: Bau der Modulformate und Ausgabe (to_prg, to_crt, to_car, …); sie sind keine Diagnostic
+
+# Kopfzeile der Datei von vcc asm --export-symbols ($source: Dateiname des Quelltexts)
+asm-export-symbols-header = Symbole von { $source } (vcc asm --export-symbols): nur .const-Zeilen zum Einbinden in getrennt gebaute Blöcke
 
 # Ausgabe leer
 asm-out-empty = keine Ausgabe
@@ -723,3 +740,14 @@ diag-asm-e219-media = { $error }
 # $path: Pfad im Include | Beispiel: build/export/hero.asm
 # $media: Mediendatei im Projekt | Beispiel: graphics/hero.vcsprite
 diag-asm-w208-legacy-export = Veralteter Pfad '{ $path }': das Medium direkt einbinden, z. B. .include "{ $media }"
+
+# Warnung W221: zweites .else im selben .if
+diag-asm-w221-else = Zweites `.else` im selben `.if`: es wird ignoriert, sein Zweig bleibt aus (der erste `.else` gilt)
+
+# Warnung W221: .elseif nach .else
+diag-asm-w221-elseif = `.elseif` nach `.else`: es wird ignoriert, sein Zweig bleibt aus (nach `.else` kommt nur noch `.endif`)
+
+# Warnung W222: veralteter Name einer Direktive (nur mit --warn-deprecated oder warn_deprecated)
+# $name: veralteter Name | Beispiel: .rta
+# $instead: Ersatz | Beispiel: .retaddr
+diag-asm-w222 = `{ $name }` ist veraltet, nimm `{ $instead }`

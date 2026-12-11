@@ -20,6 +20,16 @@
    "de": "VIC-II/III/IV, SID, CIA, DMAgic, Hypervisor; Umschalten per $D02F (KEY)",
    "en": "VIC-II/III/IV, SID, CIA, DMAgic, hypervisor; switch via $D02F (KEY)",
    "status": "maschinell"
+  },
+  "/target/asmRam/0/note": {
+   "de": "Bank 0, von BASIC und KERNAL unbenutzt; Standardplatz",
+   "en": "Bank 0, unused by BASIC and KERNAL; default place",
+   "status": "maschinell"
+  },
+  "/target/asmRam/1/note": {
+   "de": "Bank 0, für größere Programme mit festem .org; nur frei, solange der BASIC-Text nicht so weit reicht",
+   "en": "Bank 0, for larger programs with a fixed .org; free only while the BASIC text does not reach that far",
+   "status": "maschinell"
   }
  }
 }

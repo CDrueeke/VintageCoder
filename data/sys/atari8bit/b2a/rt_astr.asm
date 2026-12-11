@@ -3,7 +3,7 @@
 // ohne DIM ist die Kapazität 0 und jede Zuweisung ein Fehler 9. Zuweisungen schneiden still auf die Kapazität ab. Teilzeichenketten A$(n) und A$(n,m)
 // zählen ab 1; Lesen verlangt 1 <= n <= m <= LEN, Schreiben A$(n,m)=X ersetzt höchstens m-n+1 Zeichen (die Länge wächst nur bis n-1+Anzahl), A$(n)=X setzt
 // die Länge auf n-1+Anzahl. Es gibt kein +; Vergleiche sind lexikographisch nach Bytewert, das Ergebnis (wahr) ist -1 wie bei den Zahlen.
-// Der Akkumulator (rt_sal = Länge, rt_sap = Zeiger) zeigt immer in einen Puffer, ein Literal oder rt_tbuf; Zwischenwerte liegen auf dem Wortestapel (rt_push).
+// Der Akkumulator (rt_sal = Länge, rt_sap = Zeiger) zeigt immer in einen Puffer, ein Literal oder rt_tbuf; Zwischenwerte liegen auf dem Wortestack (rt_push).
 // Verlangt: rt_core.asm, rt_fp.asm (Fließkomma ist bei Zeichenketten immer an), rt_iof.asm (rt_buf)
 
 // Kopf der Variablen (A/Y) -> Akkumulator
@@ -24,7 +24,7 @@ rt_sload: sta rt_s1
           sta rt_sap+1
           rts
 
-// Akkumulator auf den Wortestapel (Länge, Zeiger)
+// Akkumulator auf den Wortestack (Länge, Zeiger)
 rt_spush: lda rt_sal
           ldy rt_sal+1
           jsr rt_push
@@ -32,7 +32,7 @@ rt_spush: lda rt_sal
           ldy rt_sap+1
           jmp rt_push
 
-// Zeiger und Länge vom Stapel -> rt_pp, rt_pl
+// Zeiger und Länge vom Stack -> rt_pp, rt_pl
 rt_spop2: jsr rt_pop0
           lda rt_t0
           sta rt_pp
@@ -171,7 +171,7 @@ rt_sstor: sta rt_s2
           sta rt_s1+1
           jmp rt_copyn
 
-// Teilzeichenkette lesen A$(n) / A$(n,m): n auf dem Stapel, m in A/Y ($FFFF = nicht angegeben), rt_ap = Kopf
+// Teilzeichenkette lesen A$(n) / A$(n,m): n auf dem Stack, m in A/Y ($FFFF = nicht angegeben), rt_ap = Kopf
 rt_ssub:  sta rt_am
           sty rt_am+1
           jsr rt_pop0
@@ -231,7 +231,7 @@ rt_ssub:  sta rt_am
           inc rt_sap+1
 .b:       rts
 
-// A$(n) = X / A$(n,m) = X: X liegt auf dem Wortestapel (unter n), n danach, m in A/Y ($FFFF = nicht angegeben), rt_ap = Kopf
+// A$(n) = X / A$(n,m) = X: X liegt auf dem Wortestack (unter n), n danach, m in A/Y ($FFFF = nicht angegeben), rt_ap = Kopf
 rt_sstsub: sta rt_am
           sty rt_am+1
           jsr rt_pop0
@@ -349,7 +349,7 @@ rt_sstsub: sta rt_am
           sta (rt_ap),y
 .keep:    rts
 
-// ---- Vergleiche: a (Stapel) gegen b (Akkumulator): A = 0 gleich, 1 a > b, $FF a < b
+// ---- Vergleiche: a (Stack) gegen b (Akkumulator): A = 0 gleich, 1 a > b, $FF a < b
 rt_scmp:  jsr rt_spop2
           lda rt_pp
           sta rt_s1

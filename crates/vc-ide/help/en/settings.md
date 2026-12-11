@@ -2,7 +2,7 @@
 
 The gear ⚙ in the header, **Cmd/Ctrl+Comma** or the menu **View > Settings** opens the settings. They apply to **all projects** and are stored in `settings.json` in the configuration folder (`~/.config/vintagecoder`, on Windows `%APPDATA%\vintagecoder`). The file is readable only by you (permissions 0600) because it contains the passwords of the hardware. With the environment variable `VC_SETTINGS` you can choose another file. The appearance of the user interface (color scheme, size, font, arrangement of the areas) is stored in a separate file, `oberflaeche.json`.
 
-![The settings on the Allgemein (General) page: on the left the page list, on the right the cards for language (German selected), updates, splash screen, help, project folder and setup. The buttons Save and Discard are at the bottom.](bild:einstellungen "The settings, General page.")
+![The settings on the General page: on the left the page list, on the right the cards for language (English selected), updates, splash screen, help, projects folder and setup. The buttons Save and Discard are at the bottom.](bild:einstellungen "The settings, General page.")
 
 On the left are the pages, on the right the content as cards. The pages are called **General**, **Targets and hardware**, **ROMs**, **Appearance**, **Editor**, **Toolchain**, **Shortcuts**, **Backup** and **Info and update**.
 
@@ -14,7 +14,7 @@ There are two kinds of values:
 ## General
 The page consists of cards:
 
-- **Language:** *Automatic*, *Deutsch* or *English*. The choice takes effect at once. English is machine-translated and not reviewed yet.
+- **Language:** *Automatic*, *Deutsch* or *English*. The choice takes effect at once.
 - **Updates:** whether VintageCoder looks for a new version (*Not asked yet*, *On request*, *Daily*, *Weekly*) and the **Address of the version list** (empty = default). Nothing is sent without your consent. See [Check for updates](help:updates).
 - **Splash screen:** **Show the splash screen at startup** (On or Off).
 - **Help:** **Load manual pictures online** (*Ask*, *Always load*, *Never load*) and the **Location of the manual pictures** (empty = default address). The pictures of the manual are on the internet, not in the program file. When loading, only the address of the picture is requested; the pictures stay in the cache. A folder instead of a web address is read instead of downloaded. The environment variable `VC_HELP_IMAGES` takes priority.
@@ -55,7 +55,7 @@ Without an emulator, a system can only be built, and it runs only on a machine.
 Under **Real hardware** are the machines of the system. With **Connect …** you enter one. Which ones exist depends on the system and on the package:
 
 - **Ultimate 64 / II+** (C64): **Address** (`192.168.1.50` or `host:port`) and, if set in the firmware, the **Network password** (hidden, **Show** reveals it). The switch **Reset the machine before the transfer** resets the machine before the program arrives. `.prg` files are started through the REST interface (reset, load, RUN). When debugging, memory access, pause and continue are possible, but no registers, no single step and no breakpoints.
-- **MEGA65** (hardware; hidden in the packages of this version, present in the source): the **Connection** is **USB** (**Serial port**, list of the ports found, **Baud rate**; empty: 2000000; the program is loaded and started through the monitor) or **Ethernet** (`etherload`, `mega65_ftp`, **Network interface of the computer**, **Folder on the SD card**; unchecked: not tested on a device yet). See the help page "MEGA65 on the device".
+- **MEGA65** (hardware; **USB** needs a JTAG adapter inside the machine, as for the official mega65-tools): the **Connection** is **Automatic (recommended)**, **USB** or **Ethernet**. With **Automatic** you add the network with **Use Ethernet (starting and disks)**; the IDE then starts over Ethernet and debugs over USB. **Serial port** (list of the ports found) and **Baud rate** (empty: 2000000) apply to USB; **Network interface of the computer**, `etherload`, `mega65_ftp` and **Folder on the SD card** appear with Ethernet, the last three stay empty for the own transfer. Disks over Ethernet have been checked on the device with a second card; back up the SD card before the first try. See the help page [MEGA65 on the device](help:mega65-hardware).
 
 The switch **Run RUN after the transfer** applies to every machine. **Test connection** checks whether the machine answers; the message shows the result. No network access happens when the application starts, the connection is checked only on a click. For the other systems there is no hardware you can connect.
 
@@ -78,9 +78,9 @@ Markdown has no settings of its own; the Markdown commands are in the menu **Edi
 The page shows what is built in:
 - **Assembler:** the built-in `vcasm` ("Built in (vc-asm). No other program needed."). The card **Assembler options when building** takes additional options, for example `-I` for search folders.
 - **Include search:** first the folder of the project, then additional folders (`-I`), last the system files of VintageCoder.
-- **BASIC dialect per target system:** the BASIC of a project follows the dialect of its target system. Line numbers are optional (area Project, page Sources).
+- **BASIC dialect per target system:** the BASIC of a project follows the dialect of its target system. Line numbers are optional (area Project, page Settings).
 
-Whether a project restores the tabs of the last session when it opens is set in the settings of the project (area Project > General), not here.
+Whether a project restores the tabs of the last session when it opens is set in the settings of the project (area Project > Settings > Advanced), not here.
 
 ## Shortcuts
 - **Single keys in the editors:** letters and digits choose tools and enter notes. Off: only shortcuts with Cmd/Ctrl or Alt work.

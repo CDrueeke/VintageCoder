@@ -273,7 +273,7 @@ for n, (o, d, m, h, g) in enumerate(HUES):
 
 
 def sw(v):
-    """Halbbytes vertauscht (so erwarten es die Palettenregister des MEGA65)."""
+    """Nibbles vertauscht (so erwarten es die Palettenregister des MEGA65)."""
     v = int(v) & 255
     return ((v & 15) << 4) | (v >> 4)
 

@@ -13,7 +13,7 @@ mega65net-exe-nicht-gefunden-pfad-unter-einstellungen = { $exe } not found – e
 
 mega65net-keine-antwort-innerhalb-von-p1-s = no answer within { $p1 } s; output: { $p2 }
 
-mega65net-kopieren-auf-die-sd-karte-geht = Copying to the SD card only works over Ethernet (a separate USB transfer is postponed). Under Settings → Hardware, set the connection “Copy” to Ethernet.
+mega65net-kopieren-auf-die-sd-karte-geht = Copying to the SD card only works over Ethernet. Under Settings > Targets and hardware > MEGA65 set the connection to “Ethernet”.
 
 mega65net-n-dateiname-mit-leerzeichen-oder-anfuehrungszeichen = { $n }: a file name with spaces or quotation marks cannot be passed to mega65_ftp – please rename it
 
@@ -46,3 +46,21 @@ mega65net-ungeprueft-noch-nicht-an-einem-mega65-getestet = unchecked: not tested
 mega65net-gestartet = started
 
 mega65net-geladen = loaded
+
+# Kontext: mega65net.rs, Text
+mega65net-eigen-programm-uebertragen = { $name }: program { $aktion } over Ethernet (load address { $adresse }, { $bytes } bytes)
+mega65net-eigen-geraet-gefunden = { $name }: MEGA65 found on the network ({ $adresse }).
+
+# Kontext: mega65net.rs, Err
+mega65net-eigen-keine-schnittstelle-gefunden = Network interface "{ $name }" not found; enter the PC's interface in the MEGA65 settings (e.g. en0) or leave it empty.
+
+# Kontext: mega65net.rs, Err
+mega65net-eigen-kein-lebenszeichen = ETHLOAD.M65 on the MEGA65 is not answering: is the file in the root directory of the SD card? Turn remote control on again with Shift + £ after every power off/on. ({ $e })
+
+mega65net-eigen-sd-nur-stamm = Without third-party tools VintageCoder puts disks only into the top level of the SD card. Clear the field for the folder on the SD card in the machine settings (entered: { $dir }).
+mega65net-eigen-sd-neu = newly created, { $n } sectors written and read back
+mega65net-eigen-sd-ersetzt = replaced, { $n } sectors written and read back
+mega65net-eigen-sd-gleich = was already identical, nothing written
+mega65net-nur-d81 = Only D81 images can be put on the MEGA65.
+mega65net-eigen-sd-eingehaengt = { $name }: { $sd } on the SD card ({ $kopie }) and mounted in drive 8. { $ungeprueft }
+mega65net-eigen-sd-gestartet = { $name }: { $sd } on the SD card ({ $kopie }), mounted, program { $aktion }. { $ungeprueft }

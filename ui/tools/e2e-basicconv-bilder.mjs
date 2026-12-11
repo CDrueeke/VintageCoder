@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Bilder zum Dialog „BASIC umwandeln“ (Beleg statt Handtest): gemischtes Programm (Modus + B160), Einbindung (Dateiname in eigener Zeile), Nummernprogramm, Englisch; je hell und dunkel.
-// Aufruf: node tools/e2e-basicconv-bilder.mjs <Projektkopie examples/c64/basic_native> <Bilderordner>
+// Aufruf: node tools/e2e-basicconv-bilder.mjs <Projektkopie examples/c64/hello_basic> <Bilderordner>
 import { webkit } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

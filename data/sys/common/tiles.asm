@@ -61,7 +61,7 @@
 //                  screen_draw zeichnet dann aus dem Puffer). Ohne den Schalter liest alles direkt aus dem Kartenfeld.
 //
 // tile_erase und tile_restore lesen die Karte (bei TILE_MAPRAM den Puffer, den die Spiellogik ändern darf) und zeichnen mit tile_put;
-// sie brauchen den zuletzt gewählten Screen (screen_select) und benutzen den Stapel (bis zu 8 Byte) zusätzlich.
+// sie brauchen den zuletzt gewählten Screen (screen_select) und benutzen den Stack (bis zu 8 Byte) zusätzlich.
 //
 // Grenzen: höchstens 256 Kacheln (Index 1 Byte), Kartenbreite höchstens 128 Kacheln; Kartenfeld bis 64 KB.
 // Zeigerversion von screen_draw: Kachelhöhe höchstens 6 (Offset in einem Byte). tile_put und der Rest haben kein Limit.
@@ -424,7 +424,7 @@ tile_erase:                                ; X = Spalte, Y = Zeile
 .endcycles
 
 tile_restore_a:                            ; A = Breite, X = Spalte, Y = Zeile, tz_t = Höhe
-        pha                                ; Stapel (von unten): Breite
+        pha                                ; Stack (von unten): Breite
         txa
         pha                                ; erste Spalte
         lda tz_t
@@ -482,9 +482,9 @@ screen_draw_all:
 screen_draw_rows:                          ; A = erste Kachelzeile, X = Anzahl
         tay
         txa
-        pha                                ; Stapel: Anzahl
+        pha                                ; Stack: Anzahl
         tya
-        pha                                ; Stapel: Zeile (oben)
+        pha                                ; Stack: Zeile (oben)
         jsr tz_setmp                       ; Y = Zeile
 .row:   tsx
         ldy $0101,x                        ; Y = aktuelle Kachelzeile

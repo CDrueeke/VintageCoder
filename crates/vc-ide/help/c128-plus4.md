@@ -14,7 +14,7 @@ Zwei weitere Commodore-Targets, beide mit eigenem BASIC-Dialekt und Emulator (VI
 - BASIC 3.5 (Dialekt `basic35`), Programme ab `$1001`; `.basicstub` erzeugt `SYS 4109` bei `.org $1001`.
 - Der TED hat keine Sprites und keinen SID: es gibt noch keine Profile für Sprites, Zeichensätze oder Songs dieses Systems .
 - F5 startet `xplus4 -autostart`.
-- **C16/C116:** eigenes Target `c16` (Beispiel `examples/c16/border`): gleiche Hardware und Chips wie der Plus/4, aber nur **16 KB RAM** (12277 Byte frei für BASIC; Anwenderspeicher nur bis `$3FFF`) und kein Benutzeranschluss. BASIC-Anfang (`$1001`), Bildschirm (`$0C00`) und Farb-RAM (`$0800`) sind wie beim Plus/4. Die Systemdateien (`plus4/hardware.asm`, `plus4/kernal.asm`) und Bibliotheken des Plus/4 gelten unverändert. F5 startet `xplus4 -model c16 -autostart`. Ein Programm, das in die 16 KB passt, läuft auch auf dem Plus/4.
+- **C16/C116:** eigenes Target `c16` (Beispiel `examples/c16/hello`): gleiche Hardware und Chips wie der Plus/4, aber nur **16 KB RAM** (12277 Byte frei für BASIC; Anwenderspeicher nur bis `$3FFF`) und kein Benutzeranschluss. BASIC-Anfang (`$1001`), Bildschirm (`$0C00`) und Farb-RAM (`$0800`) sind wie beim Plus/4. Die Systemdateien (`plus4/hardware.asm`, `plus4/kernal.asm`) und Bibliotheken des Plus/4 gelten unverändert. F5 startet `xplus4 -model c16 -autostart`. Ein Programm, das in die 16 KB passt, läuft auch auf dem Plus/4.
 
 ## Hinweise
 - Registerlisten stammen aus den Handbüchern, nicht aus einem Emulator-Dump; Programme der Vorlagen laufen im VICE (Haltepunkt-Test mit `x128` und `xplus4`).

@@ -6,6 +6,10 @@
     "cpu": "45gs02",
     "compatible": ["c64"],
     "chips": ["vic2", "vic4", "dmagic", "mega65", "sid", "sid2", "sid3", "sid4", "cia1", "cia2"],
+    "asmRam": [
+      { "start": "$1800", "end": "$1EFF", "note": "Bank 0, von BASIC und KERNAL unbenutzt; Standardplatz" },
+      { "start": "$8000", "end": "$BFFF", "note": "Bank 0, für größere Programme mit festem .org; nur frei, solange der BASIC-Text nicht so weit reicht" }
+    ],
     "verified": "tables-from-xemu",
     "_comment": "Registerlisten von VIC-IV, DMAgic und System aus der I/O-Karte des MEGA65-Kerns (tools/gen_chips_mega65.py); vier SIDs bei $D400/$D420/$D440/$D460 (sid … sid4)."
   },

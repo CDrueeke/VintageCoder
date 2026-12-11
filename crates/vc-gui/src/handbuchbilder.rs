@@ -46,15 +46,15 @@ fn hb_szenen() -> Vec<(&'static str, &'static str, Box<dyn Fn(&mut App)>)> {
     v.push(("zeichensatz-standard", J, Box::new(|a| { a.oeffne("graphics/chars.vcchar"); let _ = a.befehl(Cmd::StdZeichensatz); })));
     v.push(("zeichensatz-png-import", J, Box::new(|a| { a.oeffne("graphics/chars.vcchar"); let _ = a.befehl(Cmd::ZeichensatzAusPng); })));
     v.push(("sprite-animation", J, Box::new(|a| { a.oeffne("graphics/hero_over.vcsprite"); let rel = a.name().unwrap(); use vc_ide_model::pixel::AnimOp; for op in [AnimOp::New, AnimOp::AddStep(1), AnimOp::AddStep(2), AnimOp::AddStep(3), AnimOp::Rename("laufen".into()), AnimOp::Delay(0, 4), AnimOp::Delay(1, 4), AnimOp::Delay(2, 6)] { let _ = a.update(Msg::StudioAkt(rel.clone(), studio::Aktion::Anim(op))); } })));
-    v.push(("sprite-atari-pmg", "examples/atari/pmg_ship", Box::new(|a| { a.oeffne("graphics/ship.vcpmg"); })));
-    v.push(("palette-mega65", "examples/mega65/pal_demo", Box::new(|a| { a.oeffne("graphics/pal65.vcpal"); })));
-    v.push(("tracker-huellkurve", "examples/c64/music_demo", Box::new(|a| { a.oeffne("music/tune.vcsong"); let rel = a.name().unwrap(); let _ = a.update(Msg::SongAkt(rel, songstudio::GAkt::Modus(songstudio::SongModus::Instrumente))); })));
-    v.push(("tracker-pokey", "examples/atari/music_demo", Box::new(|a| { a.oeffne("music/tune_pokey.vcsong"); let rel = a.name().unwrap(); let _ = a.update(Msg::SongAkt(rel, songstudio::GAkt::Modus(songstudio::SongModus::Instrumente))); })));
+    v.push(("sprite-atari-pmg", "examples/atari/figur", Box::new(|a| { a.oeffne("graphics/bit1.vcpmg"); })));
+    v.push(("palette-mega65", "testdata/beispiele/mega65/pal_demo", Box::new(|a| { a.oeffne("graphics/pal65.vcpal"); })));
+    v.push(("tracker-huellkurve", "examples/c64/musik", Box::new(|a| { a.oeffne("music/tune.vcsong"); let rel = a.name().unwrap(); let _ = a.update(Msg::SongAkt(rel, songstudio::GAkt::Modus(songstudio::SongModus::Instrumente))); })));
+    v.push(("tracker-pokey", "examples/atari/musik", Box::new(|a| { a.oeffne("music/tune_pokey.vcsong"); let rel = a.name().unwrap(); let _ = a.update(Msg::SongAkt(rel, songstudio::GAkt::Modus(songstudio::SongModus::Instrumente))); })));
     v.push(("tracker-hoerprobe", J, Box::new(|a| { a.oeffne("music/tune.vcsong"); let rel = a.name().unwrap(); a.songs.get_mut(&rel).unwrap().klingt = vec![49, 53, 56, 70]; a.einst.tastaturlayout = einstellungen::Tastaturlayout::Qwertz; })));
-    v.push(("play-tracker", "examples/mega65/play_demo", Box::new(|a| { a.oeffne("music/tune_play.vcplay"); })));
+    v.push(("play-tracker", "testdata/beispiele/mega65/play_demo", Box::new(|a| { a.oeffne("music/tune_play.vcplay"); })));
     v.push(("disk-neu", J, Box::new(|a| { a.oeffne("jumprun.asm"); let _ = a.update(Msg::BaumNeu(String::new(), NeuArt::Diskette("d64"))); })));
-    v.push(("system-vergleich-c64", "examples/c64/border", Box::new(|a| { a.oeffne("border.asm"); })));
-    v.push(("system-vergleich-atari", "examples/atari/colorbars", Box::new(|a| { a.oeffne("colorbars.asm"); })));
+    v.push(("system-vergleich-c64", "examples/c64/hello", Box::new(|a| { a.oeffne("hello.asm"); })));
+    v.push(("system-vergleich-atari", "testdata/beispiele/atari/colorbars", Box::new(|a| { a.oeffne("colorbars.asm"); })));
     v.push(("system-vergleich-mega65", "examples/mega65/hello", Box::new(|a| { a.oeffne("hello.asm"); })));
     v.push(("einstellungen-emulator", J, Box::new(|a| { let _ = a.befehl(Cmd::Einstellungen); a.satz.seite = setui::Seite::Ziele; })));
     v.push(("einstellungen-roms", J, Box::new(|a| { let roms = a.root.join("roms"); std::fs::create_dir_all(roms.join("c64")).unwrap(); a.satz.roms.test_ordner = Some(roms); let _ = a.befehl(Cmd::Einstellungen); a.satz.seite = setui::Seite::Roms; let st = vc_roms::RomStore::new(a.rom_env()); a.satz.roms.stand = Some(std::sync::Arc::new(st)); })));
@@ -65,8 +65,8 @@ fn hb_szenen() -> Vec<(&'static str, &'static str, Box<dyn Fn(&mut App)>)> {
     v.push(("editor-hilfe-f1", J, Box::new(move |a| { a.oeffne("jumprun.asm"); kurz(a, 75); if let Some(e) = a.ed() { e.cursor = vc_gui_editor::core::Pos { line: 59, col: 10 } } let _ = a.befehl(Cmd::Hilfe); })));
     v.push(("include-ziehen", J, Box::new(move |a| { a.oeffne("jumprun.asm"); kurz(a, 75); if let Some(e) = a.ed() { e.einfuegemarke = Some(52) } })));
     v.push(("asm-makro", J, Box::new(move |a| { a.oeffne("lib/music.inc"); if let Some(e) = a.ed() { e.lines.truncate(52); e.version += 1; e.scroll_row = 17.0 } })));
-    v.push(("basic-marken", "examples/c64/basic_native", Box::new(|a| { a.oeffne("sterne.bas"); if let Some(e) = a.ed() { e.lines.truncate(50); e.version += 1; e.scroll_row = 15.0 } })));
-    v.push(("basic-langenamen", "examples/c64/basic_langenamen", Box::new(|a| { a.oeffne("punkte.bas"); if let Some(e) = a.ed() { e.lines.truncate(50); e.version += 1; e.scroll_row = 13.0 } })));
+    v.push(("basic-marken", "examples/c64/hello_basic", Box::new(|a| { a.oeffne("hello_basic.bas"); if let Some(e) = a.ed() { e.lines.truncate(50); e.version += 1; e.scroll_row = 15.0 } })));
+    v.push(("basic-langenamen", "testdata/beispiele/c64/basic_langenamen", Box::new(|a| { a.oeffne("punkte.bas"); if let Some(e) = a.ed() { e.lines.truncate(50); e.version += 1; e.scroll_row = 13.0 } })));
     v.push(("projekt-neu-ergebnis", J, Box::new(|a| { let ort = std::path::PathBuf::from("/tmp/vc-handbuch/neu"); let _ = std::fs::remove_dir_all(&ort); std::fs::create_dir_all(&ort).unwrap(); let _ = a.befehl(Cmd::ProjektNeu); if let Some(n) = a.neu_projekt.as_mut() { n.ort = ort; n.name = "hallo".into() } let _ = a.update(Msg::NeuProj(neuprojekt::NpAkt::Ok)); a.log = vec!["Projekt geöffnet: hallo".into()]; })));
     v.push(("emulator-reiter", J, Box::new(|a| { hb_attrappe(a); let _ = a.update(Msg::PanelWahl(PanelSeite::Emulator)); a.layout.aufklappen(Bereich::Panel); })));
     v.push(("tracker-sid-pokey", J, Box::new(|a| { a.oeffne("music/tune.vcsong"); let fremd = a.root.join("atari-lied.vcsong"); let p = vc_ide_model::songimport::konvertieren(&a.root, &a.data, &a.root.join("music/tune.vcsong"), "atari.pokey.song", "f", "music", 0, 30).unwrap(); std::fs::rename(a.root.join(p.0), &fremd).unwrap(); a.song_import_oeffnen("music/tune.vcsong", false, fremd); })));
@@ -80,10 +80,10 @@ fn hb_szenen() -> Vec<(&'static str, &'static str, Box<dyn Fn(&mut App)>)> {
     // Nur für die Website (Ausgabe `website_bilder_nachtrag`)
     v.push(("web-zeichen-c64", J, Box::new(move |a| { a.oeffne("jumprun.asm"); kurz(a, 75); let _ = a.update(Msg::PanelWahl(PanelSeite::Zeichen)); a.layout.aufklappen(Bereich::Panel); })));
     v.push(("web-zeichen-atari", "examples/atari/jumprun", Box::new(|a| { a.oeffne("jumprun.asm"); let _ = a.update(Msg::PanelWahl(PanelSeite::Zeichen)); a.layout.aufklappen(Bereich::Panel); })));
-    v.push(("web-editor-atari", "examples/atari/colorbars", Box::new(|a| { a.oeffne("colorbars.asm"); })));
+    v.push(("web-editor-atari", "testdata/beispiele/atari/colorbars", Box::new(|a| { a.oeffne("colorbars.asm"); })));
     v.push(("web-editor-mega65", "examples/mega65/hello", Box::new(|a| { a.oeffne("hello.asm"); })));
-    v.push(("web-tracker-mega65", "examples/mega65/music_demo", Box::new(|a| { a.oeffne("music/tune4.vcsong"); for c in 6..12 { let _ = a.update(Msg::SongAkt("music/tune4.vcsong".into(), songstudio::GAkt::Sichtbar(c))); } })));
-    v.push(("web-turbobasic-atari", "examples/atari/turbo_basic", Box::new(|a| { let n = a.namen.iter().find(|n| n.ends_with(".tur") || n.ends_with(".bas") || n.ends_with(".sbas")).cloned().expect("Turbo-BASIC-Quelltext"); a.oeffne(&n); })));
+    v.push(("web-tracker-mega65", "examples/mega65/musik", Box::new(|a| { a.oeffne("music/tune4.vcsong"); for c in 6..12 { let _ = a.update(Msg::SongAkt("music/tune4.vcsong".into(), songstudio::GAkt::Sichtbar(c))); } })));
+    v.push(("web-turbobasic-atari", "testdata/beispiele/atari/turbo_basic", Box::new(|a| { let n = a.namen.iter().find(|n| n.ends_with(".tur") || n.ends_with(".bas") || n.ends_with(".sbas")).cloned().expect("Turbo-BASIC-Quelltext"); a.oeffne(&n); })));
     v.push(("debug-ueberblick", J, Box::new(|a| hb_attrappe(a))));
     v
 }

@@ -3,3 +3,5 @@ Drüeke
 Štěrba
 Gábor Lénárt
 Lasse Öörni
+ä ö ü ß
+ä, ö, ü, ß

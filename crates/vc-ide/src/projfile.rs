@@ -6,7 +6,8 @@
 //!   "targets": [{"id": "c64", "system": "c64", …}],
 //!   "sources": [{"targets": ["c64"], "kind": "asm", "files": ["a.asm", "b.asm"]}],
 //!   "main": "a.asm",                                   // Startprogramm für „Starten“ (F5)
-//!   "disk": {"format": "d64", "name": "MEINEDISK", "file": "build/demo.d64", "files": ["a.asm"]},   // optional
+//!   "disk": {"format": "d64", "name": "MEINEDISK", "file": "build/demo.d64", "files": ["a.asm"]},   // optional: erste Diskette (Startdiskette)
+//!   "disks": [{"format": "d64", "name": "DATEN", "entries": [{"file": "level.bin"}]}],   // optional: weitere Disketten, gleiche Struktur
 //!   "layout": {"binary": "res/bin", "source": "src/lib"},   // optional: Zielordner je Kategorie
 //!   "assets": [{"file": "data/font.bin", "category": "charset", "description": "Zeichensatz-Rohdaten"}] }   // optional: weitere Dateien
 //! ```
@@ -85,6 +86,85 @@ pub struct DiskSpec {
     #[serde(default, skip_serializing_if = "String::is_empty")] pub file: String,
     /// Quelldateien, deren Programme auf die Diskette kommen (leer: alle)
     #[serde(default, skip_serializing_if = "Vec::is_empty")] pub files: Vec<String>,
+    /// Diskettenliste in Schreibreihenfolge (gebaute Programme und Projektdateien). Leer: es gilt `files`.
+    /// Ist sie gefüllt, geht sie vor; `files` nennt dann nur noch die Programme daraus (für ältere Fassungen, die `entries` nicht kennen).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")] pub entries: Vec<DiskEntry>,
+    /// Nur weitere Disketten: beim Start im Emulator einlegen, Laufwerk 9, 10 oder 11 (Atari: D2:, D3:, D4:); 0 = nicht.
+    /// Die erste Diskette ist immer Laufwerk 8 bzw. D1:
+    #[serde(default, skip_serializing_if = "is_zero")] pub drive: u8,
+}
+fn is_zero(d: &u8) -> bool { *d == 0 }
+/// Wählbare Laufwerke weiterer Disketten
+pub const LAUFWERKE: [u8; 3] = [9, 10, 11];
+
+/// Eintrag der Diskettenliste: genau eines von `source` (gebautes Programm dieser Quelle) oder `file` (Datei des Projekts, unverändert übernommen)
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct DiskEntry {
+    #[serde(default, skip_serializing_if = "String::is_empty")] pub source: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")] pub file: String,
+    /// Name auf der Diskette (leer: aus dem Dateinamen)
+    #[serde(default, skip_serializing_if = "String::is_empty")] pub name: String,
+    /// `prg`, `seq` oder `usr` (leer: Programme und `.prg` als PRG, sonst SEQ); Atari-Disketten kennen keine Dateitypen
+    #[serde(default, rename = "type", skip_serializing_if = "String::is_empty")] pub ftype: String,
+    /// Nur Editor-Dateien (`.vcchar`, `.vcsprite` …): Ladeadresse (`$3000`). Gesetzt: beim Bauen entsteht daraus eine Binärdatei; leer: die Datei kommt unverändert auf die Diskette
+    #[serde(default, skip_serializing_if = "String::is_empty")] pub address: String,
+    /// Teil der Editor-Datei (`chars`, `attrs` …); leer: alle Teile hintereinander
+    #[serde(default, skip_serializing_if = "String::is_empty")] pub part: String,
+}
+
+impl DiskSpec {
+    /// Programmquellen der Liste in Reihenfolge nach `files` spiegeln (nur wenn es eine Liste gibt)
+    pub fn spiegeln(&mut self) {
+        if !self.entries.is_empty() { self.files = self.entries.iter().filter(|e| !e.source.is_empty()).map(|e| e.source.clone()).collect(); }
+    }
+    /// Verweise auf `old` ändern (`new`) oder entfernen (`None`)
+    pub fn pfad_aendern(&mut self, old: &str, new: Option<&str>) {
+        match new {
+            Some(n) => {
+                for f in &mut self.files { if f == old { *f = n.to_string(); } }
+                for e in &mut self.entries { if e.source == old { e.source = n.to_string(); } if e.file == old { e.file = n.to_string(); } }
+            }
+            None => { self.files.retain(|f| f != old); self.entries.retain(|e| e.source != old && e.file != old); }
+        }
+    }
+    pub fn verweist_auf(&self, rel: &str) -> bool { self.files.iter().any(|f| f == rel) || self.entries.iter().any(|e| e.source == rel || e.file == rel) }
+}
+
+/// Name, unter dem eine Datei ohne eigene Angabe auf die Diskette kommt (`ext` nur für Atari von Belang)
+pub fn disk_default_name(format: &str, stem: &str, ext: &str) -> String { disk_name(format, stem, ext) }
+
+/// Ladeadresse eines Eintrags: `$3000`, `0x3000` oder dezimal
+pub fn disk_adresse(s: &str) -> Option<u16> {
+    let s = s.trim();
+    match s.strip_prefix('$').or_else(|| s.strip_prefix("0x")) { Some(h) if !h.starts_with('+') => u16::from_str_radix(h, 16).ok(), Some(_) => None, None => s.parse().ok() }
+}
+
+/// Vorschlag für den Namen von Editor-Daten: Commodore `NAME` bzw. `NAME.TEIL` (16 Zeichen), Atari `NAME.BIN` bzw. `NAME.TEI`
+pub fn disk_daten_name(format: &str, stem: &str, teil: &str) -> String {
+    if format == "atr" {
+        let ext = match teil { "" => "bin", "chars" => "chr", "attrs" => "att", t => t };
+        return disk_name(format, stem, ext);
+    }
+    if teil.is_empty() { return disk_name(format, stem, ""); }
+    let frei = 15usize.saturating_sub(teil.len());
+    disk_name(format, &format!("{}.{teil}", stem.chars().take(frei).collect::<String>()), "")
+}
+
+/// Name auf der Diskette, wenn der Eintrag keinen eigenen hat; `pfad` ist die Datei, die kopiert wird, bzw. die Quelle
+fn eintrag_name(format: &str, e: &DiskEntry, pfad: &str, ext: Option<&str>) -> String {
+    let p = Path::new(pfad);
+    let stem = p.file_stem().unwrap_or_default().to_string_lossy();
+    if !e.address.is_empty() { return disk_daten_name(format, &stem, &e.part); }
+    disk_name(format, &stem, &ext.map(str::to_string).unwrap_or_else(|| p.extension().unwrap_or_default().to_string_lossy().into_owned()))
+}
+
+/// Dateityp eines Eintrags ohne eigene Angabe
+pub fn disk_default_type(e: &DiskEntry) -> &'static str { if !e.source.is_empty() || !e.address.is_empty() || e.file.to_ascii_lowercase().ends_with(".prg") { "prg" } else { "seq" } }
+
+/// Ist `name` als Dateiname auf einer Diskette dieses Formats zulässig?
+pub fn disk_name_ok(format: &str, name: &str) -> bool {
+    if format == "atr" { vc_disk::Atr::valid_dos2_name(&name.to_ascii_uppercase()) }
+    else { !name.is_empty() && name.len() <= 16 && name.chars().all(|c| (' '..='~').contains(&c) && !"\"*?,:".contains(c)) }
 }
 
 /// Turbo BASIC XL (Atari): Diskette des Anwenders im Projekt (Kopie unter `turbo/`), auf die beim Bauen das Programm als `AUTORUN.BAS` kommt.
@@ -155,13 +235,18 @@ pub struct ProjectFile {
     #[serde(default)] pub targets: Vec<TargetDef>,
     #[serde(default)] pub sources: Vec<Source>,
     #[serde(default, skip_serializing_if = "Option::is_none")] pub main: Option<String>,
+    /// Erste Diskette: Startdiskette für Emulator und `{disk}`
     #[serde(default, skip_serializing_if = "Option::is_none")] pub disk: Option<DiskSpec>,
+    /// Weitere Disketten (gleiche Struktur). Ältere Fassungen bauen nur `disk` und behalten dieses Feld beim Speichern über `extra`
+    #[serde(default, skip_serializing_if = "Vec::is_empty")] pub disks: Vec<DiskSpec>,
     /// Turbo BASIC XL: Diskette des Anwenders (Abschnitt `turbo`, siehe [`TurboSpec`])
     #[serde(default, skip_serializing_if = "Option::is_none")] pub turbo: Option<TurboSpec>,
     /// Beim Öffnen die zuletzt geöffneten Dateien wiederherstellen (Standard: nein)
     #[serde(default, skip_serializing_if = "is_false")] pub restore_tabs: bool,
-    /// Kein Projektbild (`projektbild.png`) anlegen und anzeigen (Standard: es gibt eines)
+    /// Kein Projektbild (`projektbild.png`) beim Bauen erzeugen und auf der Startseite anzeigen (Standard: es gibt eines)
     #[serde(default, skip_serializing_if = "is_false")] pub no_preview: bool,
+    /// Abgeschaltete Editoren dieses Projekts (Kennungen aus [`EDITOREN`]); leer = alle an. Die Oberfläche blendet sie aus (Navigation, Befehle, Kacheln der Startseite, Hilfe-Verweise)
+    #[serde(default, skip_serializing_if = "Vec::is_empty")] pub editors_off: Vec<String>,
     /// Weitere Dateien mit Kategorie und Beschreibung (Abschnitt `assets`)
     #[serde(default, skip_serializing_if = "Vec::is_empty")] pub assets: Vec<Asset>,
     /// Projektstruktur: Zielordner je Kategorie (`source`, `text`, `binary`, `graphics`, `charset`) für abgelegte Dateien; fehlt eine, gilt der Vorschlag der IDE
@@ -175,6 +260,10 @@ pub struct ProjectFile {
     #[serde(flatten)] pub extra: Map<String, Value>,
 }
 fn one() -> u32 { 1 }
+
+/// Editoren, die ein Projekt abschalten kann (Kennungen der Release-Auswahl, dazu `hex`). Code, Projekt, Debug, Einstellungen und Hilfe lassen sich nicht abschalten.
+/// `tiles` gilt für Kachel- und Karten-Editor, `char` ist der Zeichensatz-Editor, `memmap` der Speicher.
+pub const EDITOREN: &[&str] = &["sprite", "char", "tiles", "screen", "palette", "tracker", "disk", "hex", "memmap"];
 
 /// Die `.vcprj` im Ordner (die erste in alphabetischer Reihenfolge)
 pub fn find(root: &Path) -> Option<PathBuf> {
@@ -227,8 +316,16 @@ impl ProjectFile {
     pub fn rename_path(&mut self, old: &str, new: &str) {
         for s in &mut self.sources { for f in &mut s.files { if f == old { *f = new.to_string(); } } }
         if self.main.as_deref() == Some(old) { self.main = Some(new.to_string()); }
-        if let Some(d) = &mut self.disk { for f in &mut d.files { if f == old { *f = new.to_string(); } } }
+        for d in self.all_disks_mut() { d.pfad_aendern(old, Some(new)); }
         self.rename_asset(old, Some(new));
+    }
+    /// Ist der Editor in diesem Projekt an? (unbekannte Kennungen gelten als an)
+    pub fn editor_an(&self, id: &str) -> bool { !self.editors_off.iter().any(|e| e == id) }
+    /// Schaltet die Editoren ab, die in `aus` stehen (Rest an). Unbekannte Kennungen werden abgelehnt; die Reihenfolge ist die von [`EDITOREN`], doppelte entfallen.
+    pub fn set_editors_off(&mut self, aus: &[String]) -> Result<(), String> {
+        if let Some(x) = aus.iter().find(|x| !EDITOREN.contains(&x.as_str())) { return Err(vc_i18n::t!("projfile-editor-unbekannt", id = x.as_str()).to_string()) }
+        self.editors_off = EDITOREN.iter().filter(|e| aus.iter().any(|x| x == *e)).map(|e| e.to_string()).collect();
+        Ok(())
     }
     /// Rolle des Ordners (Pfad relativ, ohne abschließendes `/`)
     pub fn role_of(&self, dir: &str) -> Option<&str> { self.folders.iter().find(|f| f.dir == dir).map(|f| f.role.as_str()).filter(|r| !r.is_empty()) }
@@ -290,21 +387,103 @@ impl ProjectFile {
     pub fn target_of(&self, file: &str) -> Option<String> {
         self.source_files().into_iter().find(|s| s.0 == file).and_then(|s| s.2).or_else(|| self.targets.first().map(|t| t.id.clone()))
     }
-    /// Diskettenabbild, das beim Starten statt des einzelnen Programms in den Emulator gelegt wird: nur bei VICE-Systemen,
-    /// wenn das Startprogramm das erste Programm der Diskette ist (der Autostart lädt immer den ersten Eintrag) – damit kann
-    /// ein Programm weitere Dateien der Diskette nachladen (`LOAD "NAME",8,1`).
-    pub fn run_disk(&self, root: &Path) -> Option<PathBuf> { self.run_disk_for(root, false) }
-
-    /// Wie [`ProjectFile::run_disk`]; mit `mega65` zählt statt der Commodore-Systeme der MEGA65 mit einer `.d81`-Diskette
-    /// (für den Start auf echter Hardware über Ethernet, siehe `mega65net`; Emulator und USB starten das Programm selbst)
-    pub fn run_disk_for(&self, root: &Path, mega65: bool) -> Option<PathBuf> {
-        let d = self.disk.as_ref()?;
+    /// Alle Disketten in Reihenfolge: `disk`, dann `disks`
+    pub fn all_disks(&self) -> impl Iterator<Item = &DiskSpec> { self.disk.iter().chain(&self.disks) }
+    pub fn all_disks_mut(&mut self) -> impl Iterator<Item = &mut DiskSpec> { self.disk.iter_mut().chain(self.disks.iter_mut()) }
+    /// Fehlt `disk`, rückt die erste weitere Diskette nach
+    pub fn disks_nachruecken(&mut self) { if self.disk.is_none() && !self.disks.is_empty() { let mut d = self.disks.remove(0); d.drive = 0; self.disk = Some(d); } }
+    /// Weitere Diskette anhängen (ohne eine vorhandene: sie wird die erste)
+    pub fn disk_add(&mut self, root: &Path, spec: DiskSpec) {
+        self.disks_nachruecken();
+        if self.disk.is_none() { self.disk = Some(spec); } else { self.disks.push(spec); }
+        self.disk_vorgaben_entzerren(root);
+    }
+    /// Diskette `nr` (ab 0) entfernen; nach der ersten rückt die nächste nach. `false`: es gibt sie nicht
+    pub fn disk_remove(&mut self, root: &Path, nr: usize) -> bool {
+        self.disks_nachruecken();
+        if nr >= self.all_disks().count() { return false; }
+        if nr == 0 { self.disk = None; self.disks_nachruecken(); } else { self.disks.remove(nr - 1); }
+        self.disk_vorgaben_entzerren(root);
+        true
+    }
+    /// Diskette `nr` (ab 0) zur Startdiskette machen: sie tauscht mit der ersten. Jede behält ihre Abbilddatei
+    /// (eine Vorgabe wird dafür fest eingetragen). `false`: es gibt sie nicht
+    pub fn disk_start(&mut self, root: &Path, nr: usize) -> bool {
+        self.disks_nachruecken();
+        if nr >= self.all_disks().count() { return false; }
+        if nr == 0 { return true; }
+        let (a, b) = (self.disk.as_mut(), self.disks.get_mut(nr - 1));
+        let (Some(a), Some(b)) = (a, b) else { return false };
+        let (fa, fb) = (disk_file_nr(root, a, 0), disk_file_nr(root, b, nr));
+        a.file = fa; b.file = fb;
+        std::mem::swap(a, b);
+        std::mem::swap(&mut a.drive, &mut b.drive);   // das Laufwerk gehört zum Platz: die bisherige Startdiskette übernimmt es
+        // wo die Datei der Vorgabe des neuen Platzes entspricht, braucht es keinen Eintrag
+        for (i, d) in self.all_disks_mut().enumerate() { if (i == 0 || i == nr) && d.file == disk_file_nr(root, &DiskSpec { file: String::new(), ..d.clone() }, i) { d.file.clear(); } }
+        true
+    }
+    /// Trifft die Vorgabe einer Diskette ohne eigene Ausgabedatei eine andere, bekommt sie die nächste freie Nummer fest eingetragen
+    fn disk_vorgaben_entzerren(&mut self, root: &Path) {
+        let mut belegt: std::collections::HashSet<String> = self.all_disks().filter(|d| !d.file.is_empty()).map(|d| pfad_schluessel(&d.file)).collect();
+        for (i, d) in self.all_disks_mut().enumerate() {
+            if !d.file.is_empty() { continue; }
+            let mut nr = i;
+            while !belegt.insert(pfad_schluessel(&disk_file_nr(root, d, nr))) { nr += 1; }
+            if nr != i { d.file = disk_file_nr(root, d, nr); }
+        }
+    }
+    /// Unbekannte oder doppelt vergebene Laufwerke der weiteren Disketten
+    pub fn laufwerk_konflikte(&self, root: &Path) -> Vec<String> {
+        let (mut v, mut belegt) = (vec![], std::collections::HashSet::new());
+        for (i, d) in self.all_disks().enumerate().skip(1).filter(|(_, d)| d.drive != 0) {
+            let f = disk_file_nr(root, d, i);
+            if !LAUFWERKE.contains(&d.drive) { v.push(vc_i18n::t!("projfile-disk-laufwerk-unbekannt", f = &f, n = d.drive).to_string()); }
+            else if !belegt.insert(d.drive) { v.push(vc_i18n::t!("projfile-disk-laufwerk-doppelt", f = &f, n = d.drive, d = d.drive - 7).to_string()); }
+        }
+        v
+    }
+    /// Ausgabedateien, die beim Bauen etwas zerstören würden: zwei Disketten mit derselben Datei (auch bei anderer Groß-/Kleinschreibung)
+    /// oder eine Diskette auf einer Datei, die das Projekt als Eingabe braucht
+    pub fn disk_konflikte(&self, root: &Path) -> Vec<String> {
+        let mut eingaben: std::collections::HashSet<String> = self.source_files().iter().map(|s| pfad_schluessel(&s.0)).collect();
+        eingaben.extend(self.all_disks().flat_map(|d| d.entries.iter().filter(|e| !e.file.is_empty()).map(|e| pfad_schluessel(&e.file))));
+        if let Some(t) = self.turbo.as_ref().filter(|t| !t.disk.is_empty()) { eingaben.insert(pfad_schluessel(&t.disk)); }
+        // die Turbo-Diskette entsteht neben den Disketten; die erste Diskette bleibt hier wie bisher unbeanstandet
+        let turbo_aus = self.main_file().filter(|_| crate::turbo::is_turbo_project(self)).and_then(|m| Path::new(&m).file_stem().map(|s| pfad_schluessel(&format!("build/{}.atr", s.to_string_lossy()))));
+        let (mut v, mut aus) = (vec![], std::collections::HashSet::new());
+        for (i, d) in self.all_disks().enumerate() {
+            let f = disk_file_nr(root, d, i);
+            let k = pfad_schluessel(&f);
+            if eingaben.contains(&k) { v.push(vc_i18n::t!("projfile-disk-datei-eingabe", f = &f).to_string()); }
+            if !aus.insert(k.clone()) || (i > 0 && turbo_aus.as_ref() == Some(&k)) { v.push(vc_i18n::t!("projfile-disk-datei-doppelt", f = &f).to_string()); }
+        }
+        v
+    }
+    /// Startdiskette für den Platzhalter `{disk}`: nur bei VICE-Systemen, wenn das Startprogramm ihr erstes Programm ist.
+    /// (Was F5 startet, entscheidet [`crate::launch::startdiskette`].)
+    pub fn run_disk(&self, root: &Path) -> Option<PathBuf> {
+        let d = self.all_disks().next()?;
         let main = self.main_file()?;
-        let ok = if mega65 { self.target_of(&main)? == "mega65" && d.format == "d81" } else { matches!(self.target_of(&main)?.as_str(), "c64" | "c128" | "plus4" | "c16" | "vic20") && matches!(d.format.as_str(), "d64" | "d71" | "d81") };
-        if !ok { return None; }
-        let first = self.source_files().into_iter().map(|s| s.0).find(|f| d.files.is_empty() || d.files.contains(f))?;
+        if !matches!(self.target_of(&main)?.as_str(), "c64" | "c128" | "plus4" | "c16" | "vic20") || !matches!(d.format.as_str(), "d64" | "d71" | "d81") { return None; }
+        // erster Eintrag der Diskette: aus der Liste, sonst das erste ausgewählte Programm
+        let first = match d.entries.first() { Some(e) => e.source.clone(), None => self.source_files().into_iter().map(|s| s.0).find(|f| d.files.is_empty() || d.files.contains(f))? };
         if first != main { return None; }
         crate::safepath::resolve(root, &disk_file(root, d)).ok()
+    }
+
+    /// Name, unter dem das Programm der Quelle `rel` (Artefakt `artifact`, relativ zum Projekt) auf der Startdiskette liegt, samt
+    /// Angabe, ob es dort eine PRG- bzw. Binärdatei ist; `None`: es steht nicht auf der Diskette
+    pub fn name_auf_startdiskette(&self, rel: &str, artifact: &str) -> Option<(String, bool)> {
+        let d = self.all_disks().next()?;
+        let aus_datei = || { let p = Path::new(artifact); disk_name(&d.format, &p.file_stem().unwrap_or_default().to_string_lossy(), &p.extension().unwrap_or_default().to_string_lossy()) };
+        if d.entries.is_empty() {
+            let dabei = self.source_files().iter().any(|s| s.0 == rel) && (d.files.is_empty() || d.files.iter().any(|f| f == rel));
+            return dabei.then(|| (aus_datei(), true));
+        }
+        let e = d.entries.iter().find(|e| e.source == rel).or_else(|| d.entries.iter().find(|e| !e.file.is_empty() && pfad_schluessel(&e.file) == pfad_schluessel(artifact)))?;
+        let name = if e.name.is_empty() { aus_datei() } else { e.name.to_ascii_uppercase() };
+        let ftype = if e.ftype.is_empty() { disk_default_type(e) } else { &e.ftype };
+        Some((name, d.format == "atr" || ftype == "prg"))
     }
 
     /// Meldungen zu allen Pfaden der Projektdatei, die nicht im Projektordner bleiben (siehe [`crate::safepath`]); leer = alles in Ordnung.
@@ -316,7 +495,7 @@ impl ProjectFile {
         for s in &self.sources { if let Some(c) = &s.convert { chk(&c.out); } }
         if let Some(m) = &self.main { chk(m); }
         for a in &self.assets { chk(&a.file); }
-        if let Some(d) = &self.disk { chk(&d.file); for f in &d.files { chk(f); } }
+        for d in self.all_disks() { chk(&d.file); for f in &d.files { chk(f); } for e in &d.entries { chk(&e.source); chk(&e.file); } }
         if let Some(t) = &self.turbo { chk(&t.disk); for f in &t.files { chk(crate::turbo::spec_path(f)); } }
         v
     }
@@ -357,18 +536,130 @@ impl ProjectFile {
         if let Some(m) = &self.main { if !m.is_empty() && !srcs.contains(m) { v.push(vc_i18n::t!("projfile-main-m-ist-keine-quelldatei-des", m = &m)); } }
         let mut stems = std::collections::HashMap::new();
         for f in &srcs { if let Some(s) = Path::new(f).file_stem() { if let Some(o) = stems.insert(s.to_string_lossy().into_owned(), f.clone()) { v.push(vc_i18n::t!("projfile-o-und-f-erzeugen-dieselbe-ausgabedatei", o = &o, f = &f)); } } }
-        if let Some(d) = &self.disk {
-            if !matches!(d.format.as_str(), "d64" | "d71" | "d81" | "atr") { v.push(vc_i18n::t!("projfile-disk-unbekanntes-format-p1-d64-d71", p1 = &d.format)); }
-            for f in &d.files { if !srcs.contains(f) { v.push(vc_i18n::t!("projfile-disk-f-ist-keine-quelldatei-des", f = &f)); } }
+        let mehrere = self.all_disks().count() > 1;
+        for (i, d) in self.all_disks().enumerate() {
+            // bei mehreren Disketten nennt jede Meldung die Ausgabedatei
+            let marke = if mehrere { format!("[{}] ", disk_file_nr(root, d, i)) } else { String::new() };
+            let (dv, dw) = disk_probleme(d, root, &srcs);
+            v.extend(dv.into_iter().map(|m| format!("{marke}{m}"))); w.extend(dw.into_iter().map(|m| format!("{marke}{m}")));
         }
+        v.extend(self.disk_konflikte(root));
+        v.extend(self.laufwerk_konflikte(root));
         if let Some(t) = &self.turbo { let (e, ww) = crate::turbo::spec_problems(t, root); v.extend(e); w.extend(ww); }
         (v, w)
     }
 }
 
-/// Ausgabedatei der Diskette relativ zum Projekt (Standard: `build/<Ordnername>.<format>`)
-pub fn disk_file(root: &Path, spec: &DiskSpec) -> String {
-    if spec.file.is_empty() { format!("build/{}.{}", root.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "disk".into()), spec.format) } else { spec.file.clone() }
+/// Prüfung einer Diskette: (Fehler, Warnungen)
+fn disk_probleme(d: &DiskSpec, root: &Path, srcs: &[String]) -> (Vec<String>, Vec<String>) {
+    let (mut v, mut w): (Vec<String>, Vec<String>) = (vec![], vec![]);
+    if !matches!(d.format.as_str(), "d64" | "d71" | "d81" | "atr") { v.push(vc_i18n::t!("projfile-disk-unbekanntes-format-p1-d64-d71", p1 = &d.format).into()); }
+    if d.entries.is_empty() { for f in &d.files { if !srcs.contains(f) { v.push(vc_i18n::t!("projfile-disk-f-ist-keine-quelldatei-des", f = &f).into()); } } }
+    let mut namen = std::collections::HashSet::new();
+    for e in &d.entries {
+        if e.source.is_empty() == e.file.is_empty() { v.push(vc_i18n::t!("projfile-disk-eintrag-unklar").to_string()); continue; }
+        let quelle = if e.source.is_empty() { &e.file } else { &e.source };
+        if !e.source.is_empty() && !srcs.contains(&e.source) { v.push(vc_i18n::t!("projfile-disk-f-ist-keine-quelldatei-des", f = &e.source).into()); }
+        if !e.file.is_empty() && !root.join(&e.file).is_file() { w.push(vc_i18n::t!("projfile-disk-datei-fehlt", f = &e.file).to_string()); }
+        if !matches!(e.ftype.as_str(), "" | "prg" | "seq" | "usr") { v.push(vc_i18n::t!("projfile-disk-typ", f = quelle, t = &e.ftype).to_string()); }
+        if !e.name.is_empty() && !disk_name_ok(&d.format, &e.name) { v.push(vc_i18n::t!("projfile-disk-name-ungueltig", f = quelle, n = &e.name).to_string()); }
+        if !e.address.is_empty() && !(e.source.is_empty() && vc_media::diskdaten::ist_editordatei(&e.file)) { v.push(vc_i18n::t!("projfile-disk-keine-editordatei", f = quelle).to_string()); }
+        else if !e.address.is_empty() && disk_adresse(&e.address).is_none() { v.push(vc_i18n::t!("projfile-disk-adresse", f = quelle, a = &e.address).to_string()); }
+        let n = if e.name.is_empty() { eintrag_name(&d.format, e, quelle, if e.source.is_empty() { None } else { Some("xex") }) } else { e.name.to_ascii_uppercase() };
+        if !namen.insert(n.clone()) { w.push(vc_i18n::t!("projfile-disk-name-doppelt", n = &n).to_string()); }
+    }
+    (v, w)
+}
+
+/// Ausgabedatei der ersten Diskette relativ zum Projekt (Standard: `build/<Ordnername>.<format>`)
+pub fn disk_file(root: &Path, spec: &DiskSpec) -> String { disk_file_nr(root, spec, 0) }
+
+/// Ausgabedatei der Diskette `nr` (ab 0); Vorgabe der weiteren: `build/<Ordnername>-2.<format>`, `-3` …
+pub fn disk_file_nr(root: &Path, spec: &DiskSpec, nr: usize) -> String {
+    if !spec.file.is_empty() { return spec.file.clone(); }
+    let dir = root.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "disk".into());
+    if nr == 0 { format!("build/{dir}.{}", spec.format) } else { format!("build/{dir}-{}.{}", nr + 1, spec.format) }
+}
+
+/// Vergleichsform eines Projektpfads: Trenner vereinheitlicht, `.` entfernt, ohne Groß-/Kleinschreibung (macOS, Windows)
+fn pfad_schluessel(p: &str) -> String { vc_core::projname::nfc(&p.split(['/', '\\']).filter(|c| !c.is_empty() && *c != ".").collect::<Vec<_>>().join("/")).to_lowercase() }
+
+/// Stand einer Diskette für die Anzeige
+#[derive(Debug, Default)]
+pub struct DiskStand {
+    /// Nutzbare Blöcke (Commodore) bzw. Sektoren (Atari) eines leeren Abbilds dieses Formats
+    pub total: usize,
+    /// Belegt im vorhandenen Abbild (letzter Bau)
+    pub used: Option<usize>,
+    /// Was dem nächsten Bau dieser Diskette im Weg steht
+    pub problem: Option<String>,
+}
+
+/// Leeres Abbild eines Formats: (freie Blöcke, Nutzbytes je Block)
+fn disk_leer(format: &str) -> Option<(usize, usize)> {
+    Some(match format {
+        "d64" => (vc_disk::D64::blank("X", "VC").ok()?.free_blocks(), 254),
+        "d71" => (vc_disk::Disk::blank(vc_disk::Kind::D71, "X", "VC").ok()?.free_blocks(), 254),
+        "d81" => (vc_disk::Disk::blank(vc_disk::Kind::D81, "X", "VC").ok()?.free_blocks(), 254),
+        "atr" => { let a = vc_disk::Atr::new_dos2(); (a.free_sectors(), 125) }
+        _ => return None,
+    })
+}
+
+/// Zuletzt gebaute Programme der Quellen, soweit unter `build/` vorhanden: (Quelldatei, Artefakt)
+pub fn gebaute_programme(root: &Path, pf: &ProjectFile) -> Vec<(String, String)> {
+    pf.source_files().into_iter().filter_map(|(f, _, _)| {
+        let quelle = match pf.convert_of(&f) { Some(c) if !c.out.is_empty() => c.out, Some(_) => format!("{}_asm", Path::new(&f).file_stem()?.to_string_lossy()), None => f.clone() };
+        let stem = Path::new(&quelle).file_stem()?.to_string_lossy().into_owned();
+        ["prg", "xex", "bas", "bin", "crt", "car", "rom", "nes", "a26"].iter().map(|e| format!("build/{stem}.{e}"))
+            .filter_map(|a| std::fs::metadata(root.join(&a)).ok().filter(|m| m.is_file()).and_then(|m| m.modified().ok()).map(|t| (t, a)))
+            .max().map(|(_, a)| (f, a))
+    }).collect()
+}
+
+/// Blöcke bzw. Sektoren, die eine Datei dieser Länge auf der Diskette belegt
+pub fn disk_blocks(root: &Path, format: &str, rel: &str) -> Option<usize> {
+    let (_, nutz) = disk_leer(format)?;
+    let len = std::fs::metadata(crate::safepath::resolve(root, rel).ok()?).ok().filter(|m| m.is_file())?.len() as usize;
+    Some(len.div_ceil(nutz).max(1))
+}
+
+/// Wie [`disk_blocks`], für einen Eintrag: Editor-Daten mit Ladeadresse zählen so, wie sie erzeugt werden
+pub fn disk_blocks_eintrag(root: &Path, data: &Path, format: &str, e: &DiskEntry, pfad: &str) -> Option<usize> {
+    if e.address.is_empty() { return disk_blocks(root, format, pfad); }
+    let (_, nutz) = disk_leer(format)?;
+    let len = editordaten(root, data, format, pfad, &e.part, &e.address).ok()?.len();
+    Some(len.div_ceil(nutz).max(1))
+}
+
+/// Binärdatei aus einer Editor-Datei des Projekts
+fn editordaten(root: &Path, data: &Path, format: &str, pfad: &str, teil: &str, adresse: &str) -> Result<Vec<u8>, String> {
+    crate::safepath::resolve(root, pfad)?;
+    let a = disk_adresse(adresse).ok_or_else(|| vc_i18n::t!("projfile-disk-adresse", f = pfad, a = adresse).to_string())?;
+    vc_media::diskdaten::laden(root, data, pfad)?.datei(teil, a, format == "atr").map_err(|e| format!("{pfad}: {e}"))
+}
+
+/// Stand der Diskette `nr`; `artifacts` aus [`gebaute_programme`]. Schreibt nichts
+pub fn disk_stand(root: &Path, data: &Path, pf: &ProjectFile, nr: usize, artifacts: &[(String, String)]) -> DiskStand {
+    let Some(spec) = pf.all_disks().nth(nr) else { return DiskStand::default() };
+    let total = disk_leer(&spec.format).map_or(0, |l| l.0);
+    let out = disk_file_nr(root, spec, nr);
+    let used = crate::safepath::resolve(root, &out).ok().and_then(|p| std::fs::read(p).ok())
+        .and_then(|b| vc_disk::AnyDisk::from_file_bytes(&out, &b).ok()).map(|d| total.saturating_sub(d.free_blocks()));
+    let mut st = DiskStand { total, used, problem: None };
+    if let Some(m) = pf.disk_konflikte(root).into_iter().find(|m| m.contains(&out)) { st.problem = Some(m); return st; }
+    if let Some(e) = spec.entries.iter().find(|e| !e.file.is_empty() && !root.join(&e.file).is_file()) { st.problem = Some(vc_i18n::t!("projfile-disk-datei-fehlt", f = &e.file).to_string()); return st; }
+    // vor dem ersten Bau fehlen Programme: das ist kein Fehler
+    let pfade: Option<Vec<&str>> = if spec.entries.is_empty() {
+        pf.source_files().iter().filter(|s| spec.files.is_empty() || spec.files.contains(&s.0)).map(|s| artifacts.iter().find(|a| a.0 == s.0).map(|a| a.1.as_str())).collect()
+    } else {
+        spec.entries.iter().map(|e| if e.source.is_empty() { Some(e.file.as_str()) } else { artifacts.iter().find(|a| a.0 == e.source).map(|a| a.1.as_str()) }).collect()
+    };
+    let Some(pfade) = pfade.filter(|p| !p.is_empty()) else { return st };
+    let need: usize = pfade.iter().enumerate().filter_map(|(i, p)| match spec.entries.get(i) { Some(e) => disk_blocks_eintrag(root, data, &spec.format, e, p), None => disk_blocks(root, &spec.format, p) }).sum();
+    if total > 0 && need > total { st.problem = Some(vc_i18n::t!("projfile-disk-voll", need = need, total = total).to_string()); return st; }
+    st.problem = packe_disk(root, data, pf, spec, &out, artifacts).err();
+    st
 }
 
 /// Dateiname eines Programms auf der Diskette
@@ -376,55 +667,109 @@ fn disk_name(format: &str, stem: &str, ext: &str) -> String {
     if format == "atr" {
         let b: String = stem.to_ascii_uppercase().chars().map(|c| if c.is_ascii_alphanumeric() || c == '_' { c } else { '_' }).take(8).collect();
         let b = if b.chars().next().map_or(true, |c| !c.is_ascii_alphabetic()) { vc_i18n::t!("projfile-p-b", b = &b).chars().take(8).collect() } else { b };
-        format!("{b}.{}", ext.to_ascii_uppercase().chars().take(3).collect::<String>())
+        let ext: String = ext.to_ascii_uppercase().chars().filter(|c| c.is_ascii_alphanumeric()).take(3).collect();
+        if ext.is_empty() { b } else { format!("{b}.{ext}") }
     } else { stem.to_ascii_uppercase().chars().take(16).collect() }
 }
 
-/// Packt die gebauten Programme auf einen Datenträger. `artifacts`: (Quelldatei, Artefakt relativ zum Projekt)
-pub fn make_disk(root: &Path, pf: &ProjectFile, spec: &DiskSpec, artifacts: &[(String, String)]) -> Result<Value, String> {
-    let chosen: Vec<&(String, String)> = artifacts.iter().filter(|(f, _)| spec.files.is_empty() || spec.files.contains(f)).collect();
-    for (_, art) in &chosen { crate::safepath::resolve(root, art)?; }
-    if chosen.is_empty() { return Err(vc_i18n::t!("projfile-diskette-keine-programme-ausgewaehlt").into()); }
-    let out_rel = disk_file(root, spec);
-    let out = crate::safepath::resolve(root, &out_rel)?;
-    let title = if spec.name.is_empty() { pf.project.name.to_ascii_uppercase().chars().filter(|c| c.is_ascii_alphanumeric() || *c == ' ').take(16).collect::<String>() } else { spec.name.clone() };
+/// Eine Datei, die auf die Diskette kommt
+struct Auflage { pfad: String, name: String, typ: vc_disk::FileType, /** Editor-Daten: (Teil, Ladeadresse) */ daten: Option<(String, String)> }
+
+/// Was in welcher Reihenfolge auf die Diskette kommt: die Diskettenliste, sonst die (ausgewählten) gebauten Programme
+fn auflagen(spec: &DiskSpec, artifacts: &[(String, String)]) -> Result<Vec<Auflage>, String> {
+    let auf = |pfad: &str, name: &str, typ: &str| {
+        let p = Path::new(pfad);
+        let n = if name.is_empty() { disk_name(&spec.format, &p.file_stem().unwrap_or_default().to_string_lossy(), &p.extension().unwrap_or_default().to_string_lossy()) } else { name.to_ascii_uppercase() };
+        Auflage { pfad: pfad.to_string(), name: n, typ: match typ { "seq" => vc_disk::FileType::Seq, "usr" => vc_disk::FileType::Usr, _ => vc_disk::FileType::Prg }, daten: None }
+    };
+    if spec.entries.is_empty() { return Ok(artifacts.iter().filter(|(f, _)| spec.files.is_empty() || spec.files.contains(f)).map(|(_, a)| auf(a, "", "prg")).collect()) }
+    let mut v: Vec<Auflage> = vec![];
+    for e in &spec.entries {
+        let pfad = if e.source.is_empty() { &e.file } else { &artifacts.iter().find(|(f, _)| *f == e.source).ok_or_else(|| vc_i18n::t!("projfile-disk-kein-programm", f = &e.source).to_string())?.1 };
+        let mut a = auf(pfad, &e.name, if e.ftype.is_empty() { disk_default_type(e) } else { &e.ftype });
+        if !e.address.is_empty() {
+            if e.name.is_empty() { a.name = eintrag_name(&spec.format, e, pfad, None); }
+            a.daten = Some((e.part.clone(), e.address.clone()));
+        }
+        if !e.name.is_empty() && !disk_name_ok(&spec.format, &e.name) { return Err(vc_i18n::t!("projfile-disk-name-ungueltig", f = pfad, n = &e.name).to_string()) }
+        if v.iter().any(|x| x.name == a.name) { return Err(vc_i18n::t!("projfile-disk-name-doppelt", n = &a.name).to_string()) }
+        v.push(a);
+    }
+    Ok(v)
+}
+
+/// Fertiges, noch nicht geschriebenes Abbild
+struct Abbild { datei: String, ziel: PathBuf, bytes: Vec<u8>, programme: Vec<String> }
+
+/// Schreibt alle Disketten des Projekts. `artifacts`: (Quelldatei, Artefakt relativ zum Projekt). Erst werden alle Abbilder im Speicher
+/// erzeugt: bei doppelter Ausgabedatei, fehlender Datei oder vollem Abbild bleibt jedes vorhandene Abbild unangetastet.
+pub fn make_disks(root: &Path, data: &Path, pf: &ProjectFile, artifacts: &[(String, String)]) -> Result<Vec<Value>, String> {
+    make_disks_auswahl(root, data, pf, &(0..pf.all_disks().count()).collect::<Vec<_>>(), artifacts)
+}
+
+/// Wie [`make_disks`], aber nur die Disketten mit den Nummern `nummern` (0 = erste)
+fn make_disks_auswahl(root: &Path, data: &Path, pf: &ProjectFile, nummern: &[usize], artifacts: &[(String, String)]) -> Result<Vec<Value>, String> {
+    if let Some(m) = pf.disk_konflikte(root).into_iter().next() { return Err(m); }
+    let mehrere = pf.all_disks().count() > 1;
+    let mut fertig = vec![];
+    for (i, spec) in pf.all_disks().enumerate().filter(|(i, _)| nummern.contains(i)) {
+        let out = disk_file_nr(root, spec, i);
+        fertig.push(packe_disk(root, data, pf, spec, &out, artifacts).map_err(|e| if mehrere { format!("[{out}] {e}") } else { e })?);
+    }
+    fertig.into_iter().map(schreibe_abbild).collect()
+}
+
+fn schreibe_abbild(a: Abbild) -> Result<Value, String> {
+    if let Some(p) = a.ziel.parent() { std::fs::create_dir_all(p).map_err(|e| e.to_string())?; }
+    vc_core::atomar::schreiben(&a.ziel, &a.bytes).map_err(|e| vc_i18n::t!("projfile-out-rel-e", out_rel = &a.datei, e = &e))?;
+    Ok(json!({ "file": a.datei, "size": a.bytes.len(), "programs": a.programme }))
+}
+
+/// Eine einzelne Diskette `spec` erzeugen und schreiben (Ausgabedatei wie bei der ersten Diskette)
+pub fn make_disk(root: &Path, data: &Path, pf: &ProjectFile, spec: &DiskSpec, artifacts: &[(String, String)]) -> Result<Value, String> {
+    schreibe_abbild(packe_disk(root, data, pf, spec, &disk_file(root, spec), artifacts)?)
+}
+
+/// Packt die gebauten Programme (und die Projektdateien der Diskettenliste, Byte für Byte) auf einen Datenträger
+fn packe_disk(root: &Path, data: &Path, pf: &ProjectFile, spec: &DiskSpec, out_rel: &str, artifacts: &[(String, String)]) -> Result<Abbild, String> {
+    let liste = auflagen(spec, artifacts)?;
+    if liste.is_empty() { return Err(vc_i18n::t!("projfile-diskette-keine-programme-ausgewaehlt").into()); }
+    let mut inhalt = vec![];
+    for a in &liste {
+        inhalt.push(match &a.daten {
+            Some((teil, adresse)) => editordaten(root, data, &spec.format, &a.pfad, teil, adresse)?,
+            None => std::fs::read(crate::safepath::resolve(root, &a.pfad)?).map_err(|e| vc_i18n::t!("projfile-art-e", art = &a.pfad, e = &e))?,
+        });
+    }
+    let out = crate::safepath::resolve(root, out_rel)?;
+    let title = if spec.name.is_empty() { vc_core::projname::ascii(&pf.project.name).to_ascii_uppercase().chars().filter(|c| c.is_ascii_alphanumeric() || *c == ' ').take(16).collect::<String>() } else { spec.name.clone() };
     let title = if title.is_empty() { "VINTAGECODER".to_string() } else { title };
-    let mut names = vec![];
+    let paare = liste.iter().zip(&inhalt);
     let bytes = match spec.format.as_str() {
-        "atr" => {
-            let mut a = vc_disk::Atr::new_dos2();
-            for (_, art) in &chosen {
-                let p = Path::new(art); let n = disk_name("atr", &p.file_stem().unwrap_or_default().to_string_lossy(), &p.extension().unwrap_or_default().to_string_lossy());
-                a.dos2_add(&n, &std::fs::read(root.join(art)).map_err(|e| vc_i18n::t!("projfile-art-e", art = &art, e = &e))?)?; names.push(n);
-            }
-            a.to_bytes()
-        }
-        "d64" => {
-            let mut d = vc_disk::D64::blank(&title, "VC")?;
-            for (_, art) in &chosen { let n = disk_name("d64", &Path::new(art).file_stem().unwrap_or_default().to_string_lossy(), ""); d.add_prg(&n, &std::fs::read(root.join(art)).map_err(|e| vc_i18n::t!("projfile-art-e", art = &art, e = &e))?)?; names.push(n); }
-            d.to_bytes()
-        }
-        "d71" | "d81" => {
-            let mut d = vc_disk::Disk::blank(if spec.format == "d71" { vc_disk::Kind::D71 } else { vc_disk::Kind::D81 }, &title, "VC")?;
-            for (_, art) in &chosen { let n = disk_name(&spec.format, &Path::new(art).file_stem().unwrap_or_default().to_string_lossy(), ""); d.add_prg(&n, &std::fs::read(root.join(art)).map_err(|e| vc_i18n::t!("projfile-art-e", art = &art, e = &e))?)?; names.push(n); }
-            d.to_bytes()
-        }
+        "atr" => { let mut d = vc_disk::Atr::new_dos2(); for (a, b) in paare { d.dos2_add(&a.name, b)?; } d.to_bytes() }
+        "d64" => { let mut d = vc_disk::D64::blank(&title, "VC")?; for (a, b) in paare { d.add_typed(&a.name, b, a.typ)?; } d.to_bytes() }
+        "d71" | "d81" => { let mut d = vc_disk::Disk::blank(if spec.format == "d71" { vc_disk::Kind::D71 } else { vc_disk::Kind::D81 }, &title, "VC")?; for (a, b) in paare { d.add_typed(&a.name, b, a.typ)?; } d.to_bytes() }
         f => return Err(vc_i18n::t!("projfile-diskettenformat-f-unbekannt-d64-d71-d81", f = &f)),
     };
-    if let Some(p) = out.parent() { std::fs::create_dir_all(p).map_err(|e| e.to_string())?; }
-    vc_core::atomar::schreiben(&out, &bytes).map_err(|e| vc_i18n::t!("projfile-out-rel-e", out_rel = &out_rel, e = &e))?;
-    Ok(json!({ "file": out_rel, "size": bytes.len(), "programs": names }))
+    Ok(Abbild { datei: out_rel.to_string(), ziel: out, bytes, programme: liste.into_iter().map(|a| a.name).collect() })
 }
 
 /// Baut alle Quellen des Projekts (ein fehlerhaftes Programm hält die übrigen nicht auf) und danach die Diskette.
-/// Ergebnis: `ok`, `results` (je Quelle das Ergebnis von [`build`] samt `file`/`target`), `main`, `main_artifact`, `main_target`, `disk`.
+/// Ergebnis: `ok`, `results` (je Quelle das Ergebnis von [`build`] samt `file`/`target`), `main`, `main_artifact`, `main_target`, `disk` (erste Diskette), `disks` (weitere, nur wenn es sie gibt).
 /// `only`: nur diese Quelle bauen (zum Starten des Hauptprogramms).
 pub fn build_project(c: &Ctx, pf: &ProjectFile, only: Option<&str>) -> Value {
+    let nur: Option<Vec<String>> = only.map(|o| vec![o.to_string()]);
+    let disketten: Vec<usize> = if only.is_none() { (0..pf.all_disks().count()).collect() } else { vec![] };
+    bauen(c, pf, nur.as_deref(), &disketten)
+}
+
+/// Baut die Quellen `nur` (`None`: alle) und schreibt danach die Disketten mit den Nummern `disketten`
+fn bauen(c: &Ctx, pf: &ProjectFile, nur: Option<&[String]>, disketten: &[usize]) -> Value {
     let bad = pf.unsafe_paths(c.root);
     if !bad.is_empty() { let ds: Vec<Value> = bad.iter().map(|m| json!({ "file": "", "line": 0, "severity": "error", "code": "PATH", "message": m })).collect(); return json!({ "ok": false, "results": [{ "ok": false, "file": "", "diagnostics": ds }], "main": pf.main_file() }); }
     let mut results = vec![]; let mut arts: Vec<(String, String)> = vec![]; let mut all_ok = true;
     for (f, _kind, _) in pf.source_files() {
-        if only.map_or(false, |o| o != f) { continue; }
+        if nur.is_some_and(|n| !n.contains(&f)) { continue; }
         let tgt = pf.target_of(&f);
         let built = if let Some(cv) = pf.convert_of(&f) {
             // BASIC → Assembler → Programm: erst konvertieren, dann das Ergebnis bauen
@@ -448,13 +793,15 @@ pub fn build_project(c: &Ctx, pf: &ProjectFile, only: Option<&str>) -> Value {
         if r["ok"] == true { if let Some(a) = r["artifact"].as_str() { arts.push((f.clone(), a.to_string())); } } else { all_ok = false; }
         results.push(r);
     }
-    if only.is_some() && results.is_empty() { all_ok = false; }
+    if nur.is_some() && results.is_empty() { all_ok = false; }
     let main = pf.main_file();
     let main_art = main.as_ref().and_then(|m| arts.iter().find(|(f, _)| f == m).map(|(_, a)| a.clone()));
     let mut out = json!({ "ok": all_ok, "results": results, "main": main, "main_artifact": main_art, "main_target": main.as_ref().and_then(|m| pf.target_of(m)) });
-    if only.is_none() && all_ok {
-        if let Some(d) = &pf.disk {
-            match make_disk(c.root, pf, d, &arts) { Ok(v) => out["disk"] = v, Err(e) => { out["ok"] = json!(false); out["disk_error"] = json!(e); } }
+    if !disketten.is_empty() && all_ok {
+        match make_disks_auswahl(c.root, c.data, pf, disketten, &arts) {
+            // `disk` ist immer die erste Diskette des Projekts
+            Ok(mut v) => { if disketten.contains(&0) && !v.is_empty() { out["disk"] = v.remove(0); } if !v.is_empty() { out["disks"] = json!(v); } }
+            Err(e) => { out["ok"] = json!(false); out["disk_error"] = json!(e); }
         }
     }
     // Turbo BASIC XL: Diskette des Anwenders + übersetztes Hauptprogramm als AUTORUN.BAS → build/<name>.atr (auch beim Bau nur des Hauptprogramms, das der Start braucht)
@@ -470,16 +817,52 @@ pub fn build_project(c: &Ctx, pf: &ProjectFile, only: Option<&str>) -> Value {
     out
 }
 
-/// Bauen aus der Oberfläche: das Programm `rel` wie bisher; hat das Projekt eine Diskette (`disk`), wird wie bei `vcc build` das ganze
-/// Projekt gebaut und die Diskette erzeugt. Ergebnis = Bauergebnis von `rel` plus `disk` (Datei, Größe, Programme) oder `disk_error` / `disk_skipped`
+/// Bauen aus der Oberfläche: das Programm `rel` wie bisher; hat das Projekt eine Diskette (`disk`, `disks`), wird wie bei `vcc build` das ganze
+/// Projekt gebaut und die Diskette erzeugt. Ergebnis = Bauergebnis von `rel` plus `disk`/`disks` (Datei, Größe, Programme) oder `disk_error` / `disk_skipped`
 pub fn build_gui(c: &Ctx, pf: Option<&ProjectFile>, rel: &str) -> Result<Value, String> {
-    let Some(pf) = pf.filter(|p| p.disk.is_some()) else { return crate::build::build(c, rel, None) };
+    // Ohne Diskette: das Programm mit dem Ziel und Dialekt seiner Quellgruppe bauen (wie `vcc build`), nicht stillschweigend für den C64
+    let Some(pf) = pf.filter(|p| p.all_disks().next().is_some()) else {
+        return match pf.filter(|p| p.source_files().iter().any(|s| s.0 == rel)) {
+            Some(pf) => { let all = build_project(c, pf, Some(rel)); match all["results"].as_array().and_then(|a| a.first()) { Some(x) => Ok(x.clone()), None => crate::build::build(c, rel, None) } }
+            None => crate::build::build(c, rel, None),
+        };
+    };
     let all = build_project(c, pf, None);
     let mut v = match all["results"].as_array().and_then(|a| a.iter().find(|x| x["file"] == rel)) { Some(x) => x.clone(), None => crate::build::build(c, rel, None)? };
     if let Some(d) = all.get("disk") { v["disk"] = d.clone(); }
+    if let Some(d) = all.get("disks") { v["disks"] = d.clone(); }
     if let Some(e) = all.get("disk_error") { v["disk_error"] = e.clone(); }
     else if all["disk"].is_null() { v["disk_skipped"] = json!(vc_i18n::t!("projfile-diskette-nicht-erstellt-nicht-alle-programme")); }
     Ok(v)
+}
+
+/// „Aktive Datei bauen“: nur das Programm `rel`; steht es auf Disketten, auch deren übrige Programme, und genau diese Disketten werden neu
+/// geschrieben. `start`: danach wird gestartet, dann auch die Disketten, die dabei eingelegt werden.
+pub fn build_einzeln(c: &Ctx, pf: Option<&ProjectFile>, rel: &str, start: bool) -> Result<Value, String> {
+    let Some(pf) = pf.filter(|p| p.source_files().iter().any(|s| s.0 == rel)) else { return crate::build::build(c, rel, None) };
+    let (disketten, programme) = einzelauswahl(pf, rel, start);
+    let all = bauen(c, pf, Some(&programme), &disketten);
+    let mut v = match all["results"].as_array().and_then(|a| a.iter().find(|x| x["file"] == rel)) { Some(x) => x.clone(), None => crate::build::build(c, rel, None)? };
+    for k in ["disk", "disks", "disk_error"] { if let Some(d) = all.get(k) { v[k] = d.clone(); } }
+    if !disketten.is_empty() && all.get("disk_error").is_none() && all.get("disk").is_none() && all.get("disks").is_none() {
+        v["disk_skipped"] = json!(vc_i18n::t!("projfile-diskette-nicht-erstellt-nicht-alle-programme"));
+    }
+    Ok(v)
+}
+
+/// Disketten (Nummern) und Programme, die der Einzelbau von `rel` braucht
+fn einzelauswahl(pf: &ProjectFile, rel: &str, start: bool) -> (Vec<usize>, Vec<String>) {
+    let alle: Vec<String> = pf.source_files().into_iter().map(|s| s.0).collect();
+    let stamm = |p: &str| Path::new(p).file_stem().map(|s| pfad_schluessel(&s.to_string_lossy()));
+    let gebaut = |p: &str| pfad_schluessel(p).starts_with("build/");
+    let ohne_liste = |d: &DiskSpec| d.entries.is_empty() && d.files.is_empty();
+    let enthaelt = |d: &DiskSpec| ohne_liste(d) || d.verweist_auf(rel) || d.entries.iter().any(|e| gebaut(&e.file) && stamm(&e.file) == stamm(rel));
+    let beim_start = start && pf.all_disks().any(|d| d.drive != 0);
+    let disketten: Vec<(usize, &DiskSpec)> = pf.all_disks().enumerate().filter(|(i, d)| enthaelt(d) || (beim_start && (*i == 0 || d.drive != 0))).collect();
+    // Eine Liste mit fertigen Dateien aus `build/` kann jedes Programm meinen: dann alle bauen
+    let jedes = disketten.iter().any(|(_, d)| ohne_liste(d) || d.entries.iter().any(|e| gebaut(&e.file)));
+    let programme = alle.into_iter().filter(|f| jedes || f == rel || disketten.iter().any(|(_, d)| d.files.contains(f) || d.entries.iter().any(|e| &e.source == f))).collect();
+    (disketten.into_iter().map(|(i, _)| i).collect(), programme)
 }
 
 /// Einstellung `key` (Text) des Projekt-Targets `tid` (nach `id` oder `system`) aus der `.vcprj` im Ordner `root`, z. B. `memory` beim VC-20
@@ -616,6 +999,28 @@ mod wizard_override_tests {
 }
 
 #[cfg(test)]
+mod editors_off_tests {
+    use super::*;
+    #[test]
+    fn standard_alle_an_und_alte_projekte_unveraendert() {
+        let p: ProjectFile = serde_json::from_str(r#"{"project":{"name":"x"},"targets":[{"id":"c64"}]}"#).unwrap();
+        assert!(p.editors_off.is_empty() && EDITOREN.iter().all(|e| p.editor_an(e)));
+        assert!(!serde_json::to_string(&p).unwrap().contains("editors_off"), "leer wird nicht geschrieben");
+    }
+    #[test]
+    fn abschalten_speichern_laden() {
+        let mut p = ProjectFile::default();
+        p.set_editors_off(&["tracker".into(), "sprite".into(), "tracker".into()]).unwrap();
+        assert_eq!(p.editors_off, ["sprite", "tracker"]);
+        assert!(!p.editor_an("sprite") && p.editor_an("disk"));
+        let back: ProjectFile = serde_json::from_str(&serde_json::to_string(&p).unwrap()).unwrap();
+        assert_eq!(back.editors_off, ["sprite", "tracker"]);
+        assert!(p.set_editors_off(&["code".into()]).is_err() && p.set_editors_off(&["debug".into()]).is_err());
+        assert_eq!(p.editors_off, ["sprite", "tracker"], "Fehler ändert nichts");
+        p.set_editors_off(&[]).unwrap(); assert!(p.editors_off.is_empty());
+    }
+}
+#[cfg(test)]
 mod restore_tabs_tests {
     use super::*;
 
@@ -641,5 +1046,71 @@ mod basic_settings_tests {
         assert_eq!((s.numbering.start, s.numbering.step, s.compact, s.check_off), (100, 5, true, true));
         assert_eq!(s.disabled, vec!["B152".to_string()]);
         assert_eq!(BasicSettings::from_json(&s.to_json()), s);
+    }
+}
+
+#[cfg(test)]
+mod build_gui_tests {
+    use super::*;
+
+    /// Ohne Diskette baut die Oberfläche mit dem Ziel der Quellgruppe (früher immer C64: C128-BASIC lief als C64-Programm)
+    #[test]
+    fn basic_ohne_diskette_nimmt_das_projektziel() {
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
+        let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/c128/hello_basic");
+        let tmp = std::env::temp_dir().join(format!("vc-buildgui-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&tmp); std::fs::create_dir_all(&tmp).unwrap();
+        for f in ["hello_basic.bas", "hello_basic.vcprj"] { std::fs::copy(src.join(f), tmp.join(f)).unwrap(); }
+        let pf = ProjectFile::load(&tmp.join("hello_basic.vcprj")).unwrap();
+        let r = build_gui(&crate::build::Ctx { root: &tmp, data: &data }, Some(&pf), "hello_basic.bas").unwrap();
+        let _ = std::fs::remove_dir_all(&tmp);
+        assert_eq!(r["ok"], true, "{r}");
+        assert_eq!(r["target"], "c128", "{r}");
+    }
+    fn kopiere(von: &Path, nach: &Path) {
+        std::fs::create_dir_all(nach).unwrap();
+        for e in std::fs::read_dir(von).unwrap().flatten() {
+            let (a, b) = (e.path(), nach.join(e.file_name()));
+            if a.is_dir() { if e.file_name() != "build" { kopiere(&a, &b); } } else { std::fs::copy(&a, &b).unwrap(); }
+        }
+    }
+    fn projekte(dir: &Path, out: &mut Vec<PathBuf>) {
+        for e in std::fs::read_dir(dir).unwrap().flatten() {
+            let p = e.path();
+            if p.is_dir() { projekte(&p, out); } else if p.extension().map_or(false, |x| x == "vcprj") { out.push(p); }
+        }
+    }
+
+    /// Regressionstest zu Issue #24: Die Oberflaeche baut jede Quelle jedes mitgelieferten Beispiels (de und en) **ohne Diskette** mit dem Ziel,
+    /// das die Projektdatei fuer diese Quelle vorgibt. Der Start richtet sich nach diesem Ziel (mega65 -> Xemu, sonst VICE/Atari-Emulator);
+    /// baut `build_gui` mit dem falschen Ziel (frueher immer C64), startet der falsche Emulator.
+    #[test]
+    fn jedes_beispiel_wird_ohne_diskette_mit_dem_projektziel_gebaut() {
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
+        let ex = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
+        let mut alle = vec![]; projekte(&ex, &mut alle); alle.sort();
+        assert!(alle.len() >= 20, "zu wenige Beispielprojekte gefunden: {}", alle.len());
+        let mut geprueft = 0; let mut basic = 0; let mut fehler = vec![];
+        for (n, vcprj) in alle.iter().enumerate() {
+            let tmp = std::env::temp_dir().join(format!("vc-buildgui-alle-{}-{n}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&tmp);
+            kopiere(vcprj.parent().unwrap(), &tmp);
+            let mut pf = ProjectFile::load(&tmp.join(vcprj.file_name().unwrap())).unwrap();
+            pf.disk = None; pf.disks.clear(); pf.turbo = None;   // gerade der Weg ohne Diskette war fehlerhaft
+            for (file, kind, soll) in pf.source_files().into_iter().map(|s| (s.0.clone(), s.1.clone(), s.2.clone())) {
+                let Some(soll) = soll else { continue };
+                // BASIC: jede Quelle; Assembler: nur das Startprogramm (die Bauzeit der uebrigen Quellen bringt hier nichts)
+                if !(kind == "basic" || (kind == "asm" && pf.main_file().as_deref() == Some(file.as_str()))) { continue; }
+                let r = match build_gui(&crate::build::Ctx { root: &tmp, data: &data }, Some(&pf), &file) { Ok(r) => r, Err(_) => continue };
+                let ist = r["target"].as_str().unwrap_or("").to_string();
+                if kind == "basic" { basic += 1; }
+                geprueft += 1;
+                if ist != soll { fehler.push(format!("{}: {file} gebaut fuer \"{ist}\", Projekt sagt \"{soll}\"", vcprj.strip_prefix(&ex).unwrap().display())); }
+            }
+            let _ = std::fs::remove_dir_all(&tmp);
+        }
+        assert!(basic >= 10, "zu wenige BASIC-Quellen geprueft: {basic}");
+        assert!(geprueft >= 20, "zu wenige Quellen geprueft: {geprueft}");
+        assert!(fehler.is_empty(), "Ziel beim Bauen aus der Oberflaeche weicht vom Projekt ab (Issue #24):\n{}", fehler.join("\n"));
     }
 }

@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "project": {
+    "name": "programmtest",
+    "description": "Programme prüfen mit vcc test: Größe, Zeropage, Überlappung und Zyklen, Tests im Emulator, Selbsttest über ein Postfach und Zyklenmessung auf der Ultimate 64"
+  },
+  "targets": [ { "id": "c64", "system": "c64", "variant": "pal", "cpu": "6510", "illegals": "deny", "emulator": "vice" } ],
+  "sources": [ { "targets": [ "c64" ], "kind": "asm", "files": [ "programmtest.asm", "programmtest_postfach.asm", "programmtest_zyklen.asm" ] } ],
+  "main": "programmtest.asm"
+}

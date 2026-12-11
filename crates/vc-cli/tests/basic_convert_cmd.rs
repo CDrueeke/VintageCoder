@@ -3,7 +3,8 @@
 use std::path::PathBuf;
 use std::process::Command;
 
-fn vcc() -> Command { let mut c = Command::new(env!("CARGO_BIN_EXE_vcc")); c.env("VC_LANG", "de").env("VC_DATA", PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data")); c }
+fn vcc() -> Command { let mut c = Command::new(env!("CARGO_BIN_EXE_vcc"));
+    c.env("VC_TEST_ISOLATION", "1"); c.env("VC_LANG", "de").env("VC_DATA", PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data")); c }
 fn tmp(name: &str) -> PathBuf { let d = std::env::temp_dir().join(format!("vc-conv-{name}-{}", std::process::id())); let _ = std::fs::remove_dir_all(&d); std::fs::create_dir_all(&d).unwrap(); d }
 const LOOP: &str = "10 REM HAUPTSCHLEIFE\n20 FOR I=1 TO 10\n30 PRINT I\n40 NEXT I\n50 GOTO 20\n";
 

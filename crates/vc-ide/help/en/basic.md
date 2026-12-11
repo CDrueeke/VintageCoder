@@ -10,7 +10,7 @@ This manual consists of several pages:
 |---|---|
 | BASIC (this page) | Introduction: your first program line by line, overview, basic rules |
 | [Labels and line numbers](help:basic-labels) | `@name:`, `GOTO @name`, how the line numbers are created, converting and renumbering |
-| [Long variable names](help:basic-names) | `#longnames`, short names, mapping table, pitfalls |
+| [Long variable names](help:basic-names) | automatic detection, short names, mapping table, pitfalls |
 | [Directives, files and assets](help:basic-directives) | `#include` (also for media), `#define`, `#if`, `#numbering`, `#dialect`, `#asm` |
 | [Dialects and target systems](help:basic-dialects) | C64, VIC-20, C128, Plus/4, MEGA65, Atari, Turbo BASIC XL |
 | [Tools](help:basic-tools) | help for words, editor, tokenizing, converting, `basic2asm`, troubleshooting |
@@ -72,7 +72,7 @@ vcc basic hallo.bas --target c64 -o hallo.prg
 |---|---|---|
 | Line numbers | Required, every line | Optional. Lines without a number are numbered when building. You may write your own numbers in between at any time. |
 | Jumps | `GOTO 100` | `GOTO @name` or still `GOTO 100` |
-| Variable names | Only the first 2 characters count (Commodore) | With `#longnames` any length, the build maps to short names |
+| Variable names | Only the first 2 characters count (Commodore) | Any length when commands are written separately; the build maps to short names |
 | Comments | `REM` | `REM` and, at the start of a line, `;` |
 | Commands | Those of the dialect | Exactly those of the dialect, nothing added |
 | Including files | not possible | `#include "datei.bas"`, also media files (sprites, character sets, songs) |
@@ -109,11 +109,9 @@ On the C64, line 10 gives `?SYNTAX ERROR IN 10` at start. In addition there is a
 | B159 | a function without parentheses (`rnd`) |
 | B167 | a `'` that is not a comment in this dialect |
 
-The messages appear in the tab **Problems** in the tray below the editor and as a mark on the line. You turn off the check or single warnings in the area **Project**, page **Sources**, on the card "BASIC" ("Syntax check when building", "Disabled messages", for example `B152, B154`). On the command line, `vcc basic file.bas --check` checks without writing anything; `--no-check` and `--disable B152,B154` turn checks off. Errors cannot be turned off.
+The messages appear in the tab **Problems** in the tray below the editor and as a mark on the line. You turn off the check or single warnings in the area **Project**, page **Settings**, on the card "BASIC" ("Syntax check when building", "Disabled messages", for example `B152, B154`). On the command line, `vcc basic file.bas --check` checks without writing anything; `--no-check` and `--disable B152,B154` turn checks off. Errors cannot be turned off.
 
-<!-- Bild offen: basic-karte-pruefung -->
-
-Also check that the **source group has the right dialect** (page [Dialects](help:basic-dialects)), and try the program in the emulator. Only where the translator clearly cannot map something does it report an error: a character with no equivalent in the character set of the system, an unknown label, a line that is too long.
+Also check that the **right dialect** is set (page [Dialects](help:basic-dialects)), and try the program in the emulator. Only where the translator clearly cannot map something does it report an error: a character with no equivalent in the character set of the system, an unknown label, a line that is too long.
 
 ```basic fehler
 print "a\b"
@@ -154,14 +152,11 @@ When building, VintageCoder turns them into the numbers the dialect understands:
 
 ### Number tools and hex suggestions
 
-The commands **Number tools ...** (conversion and bit editor, see [Number tools](help:numbers)) and **BASIC: Hex suggestions for addresses ...** are in the menu **Edit**; **Number tools ...** exists in this version, **BASIC: Hex suggestions for addresses ...** does not yet (the command is hidden in the menu). The hex suggestions exist on the command line: `vcc basic --suggest-hex file.bas` lists decimal addresses that are a chip register of the target system (only complete addresses in `poke`, `peek`, `sys`, `wait`, `usr`), and `--apply 1,3 -o new.bas` writes the chosen suggestions into a new file. Without `--apply` nothing changes.
+The commands **Number tools ...** (conversion and bit editor, see [Number tools](help:numbers)) and **BASIC: Hex suggestions for addresses ...** are in the menu **Edit**. The hex suggestions list, in the open BASIC file, decimal addresses that are a chip register of the target system (only complete addresses in `poke`, `peek`, `sys`, `wait`, `usr`). Only what you tick is changed, and **Cmd/Ctrl+Z** undoes it in one step. On the command line: `vcc basic --suggest-hex file.bas` lists the suggestions, `--apply 1,3 -o new.bas` writes the chosen ones into a new file.
 
 ## Examples that come with VintageCoder
 
-- `examples/c64/basic_native` - C64, labels, without line numbers.
-- `examples/c64/basic_langenamen` - C64 with `#longnames`.
-- `examples/atari/basic_native` - Atari BASIC with labels.
-- `examples/atari/turbo_basic` - Turbo BASIC XL with `PROC`, `WHILE`, `REPEAT`.
+- `examples/<system>/hello_basic` - one greeting in BASIC for every system, with jump labels instead of line numbers.
 - More small programs are in the templates (`vcc new ... --template basic-hello`) for every system.
 
 See also: [Load graphics](help:graphics), [Editor](help:editor), [Assembler](help:assembler).

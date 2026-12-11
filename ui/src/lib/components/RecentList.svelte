@@ -64,7 +64,7 @@
   .main:disabled { cursor: default; }
   .name { font-weight: 600; font-size: 13.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .path { font-size: 11px; color: var(--dim); max-width: 100%; white-space: nowrap; }
-  .ago, .gone { font-size: 11.5px; color: var(--dim); white-space: nowrap; } .gone { color: var(--err, #c33); }
+  .ago, .gone { font-size: 11.5px; color: var(--dim); white-space: nowrap; } .gone { color: var(--err); }
   .missing .name, .missing .path, .missing .sys { opacity: 0.55; }
   .proj .main { padding-top: 6px; } .star { color: var(--dim); opacity: 0; } .star.on { opacity: 1; color: var(--accent); }
   .mn { opacity: 0; }

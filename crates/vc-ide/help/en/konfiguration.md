@@ -2,7 +2,7 @@
 
 Under **Settings > Backup** (card **Backup**) you back up the configuration and bring it back. The configuration includes target systems, emulators, machines, the help choice and the update choice. **Passwords of the machines are never included.** With the configuration you can quickly set up a second computer like the first.
 
-![The settings with the list on the left (from 'Allgemein' to 'Info und Update'), with 'Sicherung' selected. On the right is the card 'SICHERUNG' with a short explanatory text and the buttons 'Konfiguration exportieren ...', 'Konfiguration importieren ...' and 'Auf Vorgabe zuruecksetzen ...'.](bild:einstellungen-sicherung "The 'Sicherung' card in the settings with export, import and reset.")
+![The settings with the list on the left (from 'General' to 'Info and update'), with 'Backup' selected. On the right is the card 'BACKUP' with a short explanatory text and the buttons 'Export configuration ...', 'Import configuration ...' and 'Reset to default ...'.](bild:einstellungen-sicherung "The 'Backup' card in the settings with export, import and reset.")
 
 The card has three buttons:
 

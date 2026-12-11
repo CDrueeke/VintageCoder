@@ -18,13 +18,15 @@ const snap = async (name) => { if (shots) await page.screenshot({ path: join(sho
 await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await page.evaluate(async (p) => { await window.__vc.setLanguage("de"); await window.__vc.openProject(p); }, proj); await page.waitForTimeout(900);
 const st = () => page.evaluate(() => window.__vc.dbg.s); const warte = (ms = 450) => page.waitForTimeout(ms);
+// Auf das Registerfeld warten; bei Zeitüberschreitung den Zustand der Sitzung (dbg.s) und die Statuszeile ausgeben (einmalige Timeouts unter Linux lassen sich sonst nicht deuten)
+const registerWarten = async () => { try { await page.waitForSelector("[data-dbg=register]", { timeout: 120000 }); } catch (e) { console.log("Zeitüberschreitung beim Warten auf data-dbg=register: dbg.s =", JSON.stringify(await st().catch(() => null)), "| Status:", await page.locator("[data-dbg=status]").innerText().catch(() => "?")); throw e; } };
 const pcText = async () => (await page.locator("[data-dbg=reg-pc]").innerText()).trim();
 
 // 1) Leerer Zustand und Start
 await page.evaluate(() => window.__vc.runCommand("nav:debug")); await warte();
 ok(await page.locator("[data-dbg=empty]").isVisible(), "Debug ohne Sitzung zeigt den Hinweis und den Startknopf");
 await snap("debug-1-leer");
-await page.locator("[data-dbg=start]").click(); await page.waitForSelector("[data-dbg=register]", { timeout: 60000 }); await warte(); let s = await st();
+await page.locator("[data-dbg=start]").click(); await registerWarten(); await warte(); let s = await st();
 ok(s.active && !s.running && s.haveRegs && s.backend === "Attrappe", "Debuggen baut und startet die Sitzung, das Programm ist am Anfang angehalten");
 ok(/Angehalten bei \$[0-9A-F]{4}/.test(await page.locator("[data-dbg=status]").innerText()), "Status nennt den Haltepunkt: " + (await page.locator("[data-dbg=status]").innerText()));
 ok((await page.locator("[data-dbg=ueber]").innerText()).trim().length > 0 && (await page.locator("[data-dbg=weiter]").innerText()).trim().length > 0 && (await page.locator("[data-dbg=hinein]").innerText()).trim().length > 0 && (await page.locator("[data-dbg=ende]").innerText()).trim().length > 0, "Schaltflächen Weiter, Schritt über/hinein und Stopp tragen Text");
@@ -51,6 +53,8 @@ await snap("debug-3-haltepunkt");
 await page.locator("[data-dbg=adr]").fill("$0900"); await page.locator("[data-dbg=bed]").fill("a == 5"); await page.locator("[data-dbg=punkt-neu]").click(); await warte(); s = await st();
 ok(s.points.some((p) => p.start === 0x900 && p.cond === "a == 5"), "Haltepunkt mit Bedingung");
 await page.locator("[data-dbg=adr]").fill("xyz"); await page.locator("[data-dbg=punkt-neu]").click(); await warte(150); ok((await page.locator(".form [role=alert]").count()) === 1, "Ungültige Adresse: Hinweis mit Beispielen");
+const vorSym = (await st()).points.length; await page.locator("[data-dbg=adr]").fill("start"); await page.locator("[data-dbg=bed]").fill("x == 1"); await page.locator("[data-dbg=punkt-neu]").click(); await warte(); s = await st();
+ok(s.points.length === vorSym + 1 && s.points.some((p) => p.cond === "x == 1" && p.start > 0), "Haltepunkt über ein Symbol (start)");
 const np = s.points.length; await page.locator("[data-dbg=punkt-weg]").first().click(); await warte(); ok((await st()).points.length === np - 1, "Punkt löschen");
 
 // 5) Beobachten
@@ -78,7 +82,7 @@ await page.locator("[data-dbg=raus]").click(); await warte(300);
 await page.locator("[data-dbg=ende]").click(); await warte(600); ok(!(await st())?.active && await page.locator("[data-dbg=empty]").isVisible() && (await page.locator(".cm-debugline").count()) === 0, "Beenden: Hinweis wieder da, Ausführungszeile im Editor entfernt");
 // 11) Chip-Fenster, PC in der Statusleiste, Maschine-Panel, Test-Sitzung
 await page.evaluate(() => window.__vc.runCommand("nav:debug")); await warte();
-await page.locator("[data-dbg=start]").click(); await page.waitForSelector("[data-dbg=register]", { timeout: 60000 }); await warte(700);
+await page.locator("[data-dbg=start]").click(); await registerWarten(); await warte(700);
 ok(await page.locator("[data-dbg=chip-an]").count() >= 2, "Chip-Fenster: Chips des Zielsystems stehen zur Wahl (" + await page.locator("[data-dbg=chip-an]").count() + ")");
 await page.locator("[data-dbg=chip-an]").first().check(); await warte(1200);
 ok(await page.locator("[data-dbg=chip]").count() === 1 && (await page.locator("[data-dbg=chip-wert]").allInnerTexts()).some((x) => /^\$[0-9A-F]{2}$/.test(x)), "Gewählter Chip zeigt seine Register mit gelesenen Werten");

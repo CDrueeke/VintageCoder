@@ -5,6 +5,17 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+vc-core = { path = "../vc-core" }
 vc-i18n = { path = "../vc-i18n" }
 socket2 = { version = "0.6", features = ["all"] }
 serde_json.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Devices_Communication", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_IO"] }
+
+# Nur für Tests: unabhängige FAT32-Umsetzung (MIT) zum Formatieren und Gegenlesen der Abbilder aus `fat32.rs`
+[dev-dependencies]
+fatfs = { version = "0.3.6", default-features = false, features = ["std", "alloc"] }

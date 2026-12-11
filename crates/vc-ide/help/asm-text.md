@@ -16,7 +16,7 @@ Die Seite gehört zum [Assembler-Handbuch](help:assembler). Zeilen der Form `;= 
 | Text mit **Nullbyte** am Ende, **Längenbyte** davor oder **gesetztem Bit 7** im letzten Zeichen | `.textnull`, `.textlen`, `.textshift` | siehe unten |
 | eine ganz eigene Kodierung | `.encoding "tabelle.tbl"` | siehe unten |
 
-Frühere Namen gelten weiter und liefern dieselben Bytes: `.screen` = `.screencode`, `.null` = `.textnull`, `.ptext` = `.textlen`, `.shift` = `.textshift` (Tabelle aller alten Namen unter [Direktiven](help:asm-directives)). Sie bleiben gleichwertig; wer viel Text setzt, darf bei den kurzen bleiben.
+Frühere Namen gelten weiter und liefern dieselben Bytes: `.screen` = `.screencode`, `.null` = `.textnull`, `.ptext` = `.textlen`, `.shift` = `.textshift` (Tabelle aller alten Namen unter [Direktiven](help:asm-directives)). Diese vier kurzen Namen sind **veraltet**: sie bleiben gültig, sollten aber nicht mehr benutzt werden (Warnung **W222** nur auf Wunsch).
 
 Alle Textdirektiven nehmen eine oder mehrere Zeichenketten in Anführungszeichen. Ein Anführungszeichen **in** der Kette gibt es nicht (keine Fluchtfolgen wie `\"`); schreibe es als Zahl: `.byte "sag ", 34, "hallo", 34`. Kommas und Zahlen mischen kannst du nur mit `.byte` (zum Beispiel `.byte "ABC", 13`), nicht mit `.text` & Co. Zeichen außerhalb von ASCII (`ä`, `ß`, `€`) liegen als UTF-8 in der Quelldatei und werden als **mehrere** Bytes abgelegt (`ä` ergibt `$C3 $A4`); setze sie bei Bedarf über Zahlen (`{$..}`, siehe unten) oder eine eigene Tabelle.
 

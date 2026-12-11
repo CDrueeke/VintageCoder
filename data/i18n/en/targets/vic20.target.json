@@ -37,7 +37,7 @@
    "status": "maschinell"
   },
   "/regions/1/note": {
-   "de": "Stapel, KERNAL-Variablen, Kassettenpuffer",
+   "de": "Stack, KERNAL-Variablen, Kassettenpuffer",
    "en": "Stack, KERNAL variables, cassette buffer",
    "status": "maschinell"
   },

@@ -65,7 +65,7 @@ pub fn json(w: &Wiz, abgewaehlt: &BTreeSet<String>) -> Value {
             "items": items.iter().map(|i| json!({ "id": i.id(), "system": i.system, "name": i.name })).collect::<Vec<_>>(),
             "destEffective": setup::examples_dest_in(&w.draft.examples.dest, &if w.draft.settings.projects_dir.trim().is_empty() { setup::effective_projects_dir(&w.draft.settings) } else { w.draft.settings.projects_dir.clone() }).to_string_lossy() },
         "projects": setup::effective_projects_dir(&w.draft.settings),
-        "changes": changes.iter().map(|c| json!({ "key": c.key, "area": c.area, "kind": kind_text(c.kind), "label": c.label, "old": c.old, "new": c.new, "selected": c.selected && !abgewaehlt.contains(&c.key), "sensitive": c.sensitive, "note": c.note, "topic": c.topic.id() })).collect::<Vec<_>>(),
+        "changes": changes.iter().map(|c| json!({ "key": c.key, "area": if c.area == "PROJEKTE" { vc_i18n::t!("setup-bereich-projekte") } else { c.area.to_string() }, "kind": kind_text(c.kind), "label": c.label, "old": c.old, "new": c.new, "selected": c.selected && !abgewaehlt.contains(&c.key), "sensitive": c.sensitive, "note": c.note, "topic": c.topic.id() })).collect::<Vec<_>>(),
         "problems": setup::problems(&w.draft.settings).into_iter().map(|p| json!({ "topic": p.topic.id(), "text": p.text })).collect::<Vec<_>>(),
         "later": w.zustand.later, "disabled": w.zustand.disabled,
     })

@@ -40,15 +40,13 @@ impl Package {
     pub fn file_name(&self) -> String { self.url.rsplit('/').next().unwrap_or("paket").split('?').next().unwrap_or("paket").to_string() }
 }
 
-fn unter_cargo_test() -> bool { std::env::var_os("CARGO_MANIFEST_DIR").is_some() && std::env::current_exe().ok().is_some_and(|e| e.parent().and_then(|p| p.file_name()).is_some_and(|n| n == "deps")) }
-
 /// Wurzel aller eigenen Emulator-Installationen; `VC_EMU_DIR` überschreibt sie
 pub fn root() -> Option<PathBuf> {
     if let Some(d) = std::env::var_os("VC_EMU_DIR").filter(|d| !d.is_empty()) { return Some(d.into()); }
-    if unter_cargo_test() { return Some(std::env::temp_dir().join(format!("vc-test-emus-{}", std::process::id()))); }   // Tests nie in den echten Benutzerordner
-    let base = if cfg!(windows) { std::env::var_os("APPDATA").map(PathBuf::from)? }
-        else if cfg!(target_os = "macos") { PathBuf::from(std::env::var_os("HOME")?).join("Library/Application Support") }
-        else { std::env::var_os("XDG_CONFIG_HOME").filter(|d| !d.is_empty()).map(PathBuf::from).or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))? };
+    if vc_core::userdirs::im_testlauf() { return Some(std::env::temp_dir().join(format!("vc-test-emus-{}", std::process::id()))); }   // Tests nie in den echten Benutzerordner
+    let base = if cfg!(windows) { vc_core::userdirs::env_ordner("APPDATA")? }
+        else if cfg!(target_os = "macos") { vc_core::userdirs::env_ordner("HOME")?.join("Library/Application Support") }
+        else { vc_core::userdirs::env_ordner("XDG_CONFIG_HOME").or_else(|| vc_core::userdirs::env_ordner("HOME").map(|h| h.join(".config")))? };
     Some(base.join("VintageCoder").join("emulators"))
 }
 

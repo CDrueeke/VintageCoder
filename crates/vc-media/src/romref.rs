@@ -271,7 +271,7 @@ pub fn choices(store: &RomStore, profile_id: &str) -> Vec<Choice> {
             let is_best = best.path.as_ref() == Some(&f.path);
             let rev = k.map(|k| revision_of(&k.id).to_string());
             let reference = RomRef { system: system.clone(), role: role.clone(), rev: if is_best { None } else { rev.clone().or_else(|| Some(f.file_name())) }, set: set.name.clone() }.to_text();
-            let label = format!("{}: {}", k.map(|k| k.label.clone()).unwrap_or_else(|| vc_i18n::t!("media-rom-unbekannte-revision", system = systems::system(&system).map(|s| s.label).unwrap_or(""), role = systems::role(&system, &role).map(|r| r.label).unwrap_or(""))), set.label);
+            let label = format!("{}: {}", k.map(|k| k.label.clone()).unwrap_or_else(|| vc_i18n::t!("media-rom-unbekannte-revision", system = systems::system(&system).map(|s| s.label_l()).unwrap_or_default(), role = systems::role(&system, &role).map(|r| r.label_l()).unwrap_or_default())), set.label);
             push(Choice { reference, label, system: system.clone(), status, source: f.file_name() });
         }
     }
@@ -284,7 +284,7 @@ pub fn choices(store: &RomStore, profile_id: &str) -> Vec<Choice> {
                 if seen_missing.contains(&reference) { continue; }
                 seen_missing.push(reference.clone());
                 let builtin = vc_roms::fallback::bytes_for(set).is_some();
-                push(Choice { reference, label: format!("{} {}: {}{}", sd.label, rd.label, set.label, if builtin { format!(" {}", vc_i18n::t!("media-ersatzschrift")) } else { String::new() }), system: sd.id.into(), status: if builtin { Status::Replacement } else { Status::Missing }, source: if builtin { vc_i18n::t!("media-ersatz-eingebaut").into() } else { vc_i18n::t!("media-fehlt") } });
+                push(Choice { reference, label: format!("{} {}: {}{}", sd.label_l(), rd.label_l(), set.label, if builtin { format!(" {}", vc_i18n::t!("media-ersatzschrift")) } else { String::new() }), system: sd.id.into(), status: if builtin { Status::Replacement } else { Status::Missing }, source: if builtin { vc_i18n::t!("media-ersatz-eingebaut").into() } else { vc_i18n::t!("media-fehlt") } });
             }
         }
     }

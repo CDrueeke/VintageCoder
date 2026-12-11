@@ -137,3 +137,63 @@ diag-emu-stream-thread = Frame stream could not be started: { $detail }
 # I3b
 emu-fujisan-short-read = Fujisan returned { $got } instead of { $n } bytes at ${ $addr }
 emu-ultimate-short-read = readmem returned { $got } instead of { $n } bytes
+emu-m65-port-fehlt = { $dev }: serial port not found. Is the MEGA65 on, the USB cable plugged in and the port name correct?
+emu-m65-port-belegt = { $dev }: the serial port is busy. Another program has it open (for example M65Connect, m65 or a terminal).
+emu-m65-port-rechte = { $dev }: no permission for the serial port (Linux: add your user to the "dialout" or "uucp" group).
+emu-m65-baud-ungueltig = Baud rate "{ $baud }" is not a number
+emu-m65-keine-antwort = { $dev }: the MEGA65 monitor does not answer. Correct port, MEGA65 switched on? Otherwise switch it off and on again.
+emu-m65-antwort-unlesbar = { $dev }: unreadable reply ({ $n } bytes). Check the baud rate (the MEGA65 needs 2000000) and that a MEGA65 is on this port.
+emu-m65-laden-abweichung = Binary load: the data read back differs (turn off VC_M65_FASTLOAD)
+emu-m65-prg-zu-lang = The program extends beyond $FFFF and cannot be loaded
+emu-m65-start-verdeckt = Program loaded but not started: the CPU currently sees ROM at ${ $addr }. Build it from $2001 with a BASIC stub, or start it on the MEGA65 itself.
+
+# Kontext: mega65.rs, Err
+emu-m65-run-nicht-gelesen = Program loaded but not started: the MEGA65 did not read RUN. Is a program still running there? Reset the MEGA65 (back to READY.) and start again.
+
+# Kontext: m65eth.rs, Err
+emu-m65eth-port-belegt = UDP port { $port } is not available ({ $e }); is another program already looking for the MEGA65?
+
+# Kontext: m65eth.rs, Err
+emu-m65eth-nicht-gefunden = No MEGA65 found on the network: turn on remote control with Shift + £ (power light blinks; needs DIP switch 2)
+
+# Kontext: m65eth.rs, Sitzung, Err
+emu-m65eth-keine-antwort = The MEGA65 is not answering (after { $n } tries, operation { $op }): is remote control still on (Shift + £ after every power off/on) and the network cable connected?
+
+# Kontext: m65eth.rs, Sitzung, Err
+emu-m65eth-sendefehler = Sending to the MEGA65 failed: { $e }
+
+# Kontext: m65eth.rs, Lader, Err
+emu-m65eth-echo-abweichend = The MEGA65's acknowledgement does not match what was sent (transmission error or a different program on the device).
+
+# Kontext: m65eth.rs, Lader, Err
+emu-m65eth-prg-zu-kurz = The program is too short (the load address or the contents are missing).
+
+emu-m65sd-keine-partitionstabelle = MEGA65 SD card: sector 0 holds no valid partition table. Aborted.
+emu-m65sd-partition-anzahl = MEGA65 SD card: expected exactly one FAT32 partition, found: { $n }. Aborted.
+emu-m65sd-dateisystem = MEGA65 SD card: this file system is not supported ({ $grund }). Aborted.
+emu-m65sd-fat-kaputt = MEGA65 SD card: the file system is not in order ({ $grund }). Check the card on the PC. Aborted.
+emu-m65sd-verschieden = “{ $name }” is already on the SD card and has different content. It is not replaced without confirmation; nothing was written.
+emu-m65sd-ungeprueft-ersetzen = With the third-party tools entered there is no way to check whether “{ $name }” is already on the SD card. Nothing is copied without confirmation; nothing was written.
+emu-m65sd-fat-ungleich = MEGA65 SD card: FAT 1 and FAT 2 differ, for example after an interrupted copy. Nothing was written. Put the card into your computer and have it repaired (Windows: chkdsk /f; macOS: Disk Utility, First Aid; Linux: fsck.vfat).
+emu-m65sd-name-ungueltig = “{ $name }” is not a valid name for the SD card.
+emu-m65sd-name-belegt = The SD card already has “{ $name }” as something else (folder, read-only or hidden file, different long name). Nothing was written.
+emu-m65sd-datei-anders = “{ $name }” is already on the SD card but has a different size or is not contiguous. Please delete or rename it there. Nothing was written.
+emu-m65sd-geschuetzt = “{ $name }” belongs to the MEGA65 system and is not replaced. Give the disk a different name.
+emu-m65sd-keine-d81 = “{ $name }” is not a D81 image of 819200 bytes.
+emu-m65sd-kein-platz = The SD card has no contiguous free space for “{ $name }”. Nothing was written.
+emu-m65sd-verzeichnis-voll = The root directory of the SD card has no free entry. Please remove a file on the PC. Nothing was written.
+emu-m65sd-bereich = Access to sector { $sektor } of the SD card refused (outside the FAT32 data areas).
+emu-m65sd-rueckgelesen-anders = Sector { $sektor } of the SD card reads back differently from what was written. Aborted; check the card on the PC.
+emu-m65sd-geraet = MEGA65 SD card: { $grund } (sector { $sektor }). Aborted.
+emu-m65sd-grund-beschaeftigt = The card stays busy
+emu-m65sd-grund-kartenfehler = The card reports an error
+emu-m65sd-grund-paket = The packet arrived damaged
+emu-m65sd-grund-bereich = The sector is outside the permitted range
+emu-m65sd-grund-sdhc = The card is not in SDHC mode
+emu-m65sd-grund-unbekannt = Unexpected reply { $code }
+emu-m65sd-einhaengen = The MEGA65 could not mount “{ $name }” (hypervisor error { $code }: { $grund }).
+emu-m65sd-hyppo-nicht-gefunden = file not found
+emu-m65sd-hyppo-laenge = wrong image length
+emu-m65sd-hyppo-zerstueckelt = the image is not contiguous
+emu-m65sd-hyppo-doppelt = already mounted in the other drive
+emu-m65sd-hyppo-sonst = unknown reason

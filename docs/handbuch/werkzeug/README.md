@@ -1,5 +1,7 @@
 # Werkzeug für die Handbuch-Bilder
 
+> **Veraltet.** Diese Skripte nahmen die frühere Oberfläche auf. Die heutigen Bilder entstehen mit `ui/tools/handbuchbilder.sh`; siehe `../BILDER-OFFEN.md`.
+
 **Rohbilder liegen nicht im Repository.** `bilder/roh/` (unbeschriftete Aufnahmen, rund 58 MB) steht in `.gitignore`; im Repository liegen nur die fertigen, beschrifteten Bilder (`bilder/<id>.png`, verlustfrei optimiert), das Manifest und diese Werkzeuge. Eine Sicherung der Rohbilder liegt lokal unter `~/Development/handbuch-roh/`.
 
 ## Rohbilder neu erzeugen

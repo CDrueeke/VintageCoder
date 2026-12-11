@@ -6,5 +6,4 @@
 
 ## Bekannte offene Punkte / Known open points
 * Die Bildschirmtexte der `jumprun`-Beispiele (Statuszeile, Titelhinweis, Levelnamen) sind als Zeichencodes im erzeugten `lib/levels.inc` kodiert (Generatoren `tools/gen_jumprun_*.py`) und bleiben vorerst deutsch. / The on-screen texts of the `jumprun` examples (status line, title notice, level names) are encoded as character codes in the generated `lib/levels.inc` (generators `tools/gen_jumprun_*.py`) and stay German for now.
-* `standard_charsets` hat keine Quellen (`"sources": []`) und lässt sich in keiner Sprache bauen; das ist eine Eigenschaft des Originals. / `standard_charsets` has no sources (`"sources": []`) and cannot be built in either language; this is a property of the original.
 * Erzeugte Dateien (`music.inc`, `demo.inc`, `data_*.inc`) sind im Spiegel als Kopie übersetzt; nach dem Neuerzeugen aus dem Generator müssen sie angepasst werden. / Generated files (`music.inc`, `demo.inc`, `data_*.inc`) are translated copies in the mirror; they must be adapted after regenerating from the generator.

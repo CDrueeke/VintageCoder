@@ -120,7 +120,7 @@ pub fn check_file(path: &Path) -> Result<Report, String> {
 /// Dateien, die [`reduce`] entfernen würde
 pub fn reducible(atr: &Atr) -> Vec<String> {
     let mut v: Vec<String> = vec![];
-    for e in atr.dos2_entries() { if !SYSTEM_FILES.contains(&e.name.as_str()) && !v.contains(&e.name) { v.push(e.name); } }
+    for e in atr.dos2_entries() { if !e.dir && !SYSTEM_FILES.contains(&e.name.as_str()) && !v.contains(&e.name) { v.push(e.name); } }
     v
 }
 
@@ -323,7 +323,7 @@ pub fn make_turbo_disk(root: &Path, pf: &ProjectFile, source: &str, artifact: &s
         items.push((name, std::fs::read(&src).map_err(|e| TurboErr::Fail(format!("{}: {e}", src.display())))?));
     }
     // Platz: neue Sektoren gegen freie plus die der Dateien, die ersetzt werden
-    let need: usize = items.iter().map(|(_, d)| Atr::sectors_for(d.len())).sum();
+    let need: usize = items.iter().map(|(_, d)| atr.sectors_needed(d.len())).sum();
     let reclaim: usize = items.iter().map(|(n, _)| atr.dos2_entries().iter().filter(|e| &e.name == n).map(|e| e.sectors as usize).sum::<usize>()).sum();
     for (n, _) in &items { if atr.dos2_is_locked(n) == Some(true) { return Err(TurboErr::Fail(vc_i18n::t!("turbo-datei-name-ist-schreibgeschuetzt", name = n.as_str()))); } }
     if need > atr.free_sectors() + reclaim {

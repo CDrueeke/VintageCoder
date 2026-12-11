@@ -1,0 +1,49 @@
+.\" Erzeugt von "vcc man"; nicht von Hand ändern (Quelle: data/cli/*.json).
+.\" -*- coding: UTF-8 -*-
+.TH VCC\-UNPACK 1 "" "VintageCoder 0.4.0" "VintageCoder Handbuch"
+.SH NAME
+vcc\-unpack \- Paket (.vcpack) prüfen und in einen neuen Ordner entpacken
+.SH ÜBERSICHT
+.B vcc unpack <datei> [zielordner] [optionen]
+.br
+.SH BESCHREIBUNG
+Paket (.vcpack) prüfen und in einen neuen Ordner entpacken
+.PP
+Prüft das Paket vollständig, zeigt Angaben und alle Dateien und entpackt nach Bestätigung in einen neuen Ordner. Vorhandenes wird nie überschrieben; es werden keine Dateien ausgeführt.
+.PP
+Bekommt der Ordner einen anderen Namen als im Paket, erhalten auch Projektname und Projektdatei diesen Namen. Enthält das Paket Dateien von außerhalb des Projektordners, bleibt die Ordnerstruktur erhalten; das Projekt liegt dann in einem Unterordner und behält seinen Namen.
+.SH OPTIONEN
+.TP
+\fIdatei\fR
+Paketdatei (.vcpack).
+.TP
+\fIzielordner\fR
+Neuer Ordner, der angelegt wird. Standard: der Ordnername aus dem Paket im Arbeitsordner, bei Belegung mit \-2, \-3, … (optional)
+.TP
+\fB\-y\fR, \fB\-\-yes\fR
+Ohne Rückfrage entpacken; die Prüfungen bleiben. Ohne Terminal ist \-\-yes nötig. Standard: Rückfrage im Terminal.
+.TP
+\fB\-\-json\fR
+Ergebnis als JSON auf der Standardausgabe, Meldungen als JSON\-Zeilen auf der Fehlerausgabe.
+.SH BEISPIELE
+ansehen und nach Rückfrage entpacken:
+.PP
+.RS 8
+.nf
+vcc unpack spiel.vcpack
+.fi
+.RE
+in einen bestimmten neuen Ordner, ohne Rückfrage:
+.PP
+.RS 8
+.nf
+vcc unpack spiel.vcpack spiel\-test \-\-yes
+.fi
+.RE
+.SH HINWEISE
+Pakete mit ausführbaren Dateien, Verknüpfungen oder unzulässigen Pfaden werden abgelehnt.
+.PP
+.SH RÜCKGABEWERT
+0 = fehlerfrei oder abgebrochen, 1 = Paket ungültig, Zielordner belegt oder fehlende Bestätigung ohne Terminal, 2 = falscher Aufruf
+.SH SIEHE AUCH
+vcc(1), vcc\-pack(1)

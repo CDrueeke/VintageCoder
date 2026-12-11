@@ -20,14 +20,16 @@ fn zustand_json(ev: Option<&Evaluation>) -> Value {
 }
 
 pub fn ueber() -> Value {
-    json!({ "name": "VintageCoder", "version": env!("CARGO_PKG_VERSION"), "license": LIZENZ, "website": WEBSITE, "repository": REPOSITORY, "notices": HINWEISE, "credits": danksagungen_anzeige(), "update": zustand_json(update::cached(Version::installed()).as_ref()) })
+    json!({ "name": "VintageCoder", "version": env!("CARGO_PKG_VERSION"), "vcasm": vc_asm::VCASM_VERSION, "license": LIZENZ, "website": WEBSITE, "repository": REPOSITORY, "notices": HINWEISE, "credits": danksagungen_anzeige(), "update": zustand_json(update::cached(Version::installed()).as_ref()) })
 }
 
 /// Danksagungen (`data/danksagungen.json`): Eintrag mit Kennung, Name, Lizenz und Links (nur https; die Texte je Kennung stehen im Katalog)
 fn danksagungen_lesen() -> Vec<Value> {
     let Some(d) = crate::lsp::daten_ordner() else { return vec![] };
     let Ok(t) = std::fs::read_to_string(d.join("danksagungen.json")) else { return vec![] };
-    serde_json::from_str::<Vec<Value>>(&t).unwrap_or_default()
+    let Ok(mut v) = serde_json::from_str::<Value>(&t) else { return vec![] };
+    vc_i18n::localize_json(&mut v, "danksagungen.json");
+    v.as_array().cloned().unwrap_or_default()
 }
 fn nur_https(u: &str) -> bool { u.starts_with("https://") && !u.contains(char::is_whitespace) }
 fn danksagungen_anzeige() -> Vec<Value> {

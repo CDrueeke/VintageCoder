@@ -6,6 +6,7 @@ stufe: Einsteiger
 zeit: 35 Minuten
 siehe_auch: [zeichensatz, sprites, paletten]
 referenz: [screen, tiles, export]
+teil: Teil IV: Grafik und Klang
 ---
 
 # Bildschirm- und Kachel-Editor
@@ -14,10 +15,12 @@ referenz: [screen, tiles, export]
 
 ## Das brauchst du
 
-- einen Zeichensatz aus [Kapitel 12](kapitel:zeichensatz) (oder die Schrift deines Systems),
+- einen Zeichensatz aus [Zeichensatz-Editor](kapitel:zeichensatz) (oder die Schrift deines Systems),
 - ein C64-, VC-20-, Plus/4-, Atari- oder MEGA65-Projekt. Die Beispiele laufen auf dem C64.
 
-## Wofür sind die Editoren gedacht?
+## Überblick
+
+### Wofür sind die Editoren gedacht?
 
 Zwei Editoren arbeiten hier zusammen, ein dritter kommt später:
 
@@ -34,7 +37,7 @@ Typische Einsätze aus echten Retro-Projekten:
 
 Im fertigen Programm sind das Datentabellen (Zeichencodes, Farben, Kartenzeilen) plus ein Zeichensatz, den dein Programm in den Speicher kopiert und dem Grafikchip meldet.
 
-## Grundbegriffe ohne Vorwissen
+### Grundbegriffe ohne Vorwissen
 
 - **Zelle:** ein Platz auf dem Textbildschirm (ein Zeichen groß).
 - **Zeichen:** das Bildmuster einer Zelle, aus dem [Zeichensatz](kapitel:zeichensatz).
@@ -46,7 +49,7 @@ Im fertigen Programm sind das Datentabellen (Zeichencodes, Farben, Kartenzeilen)
 - **Zielzeichensatz:** der Zeichensatz, den der Export aus allen benutzten Zeichen der Kacheln baut.
 - **Videonorm:** PAL (Europa, 50 Hz) oder NTSC (USA, 60 Hz); beeinflusst Farben und Takt.
 
-## Weitere Begriffe
+### Weitere Begriffe
 
 - Ein **Textbildschirm** ist ein Raster aus **Zellen**. Beim C64 sind es 40×25, beim VC-20 22×23 und beim Atari (ANTIC 2) 40×24; die Größe steht im Profil des Zielsystems. Jede Zelle enthält ein Zeichen aus dem Zeichensatz. Beim C64 bekommt jede Zelle außerdem eine Farbe aus dem **Farb-RAM**.
 - Eine **Kachel** (englisch *Tile*) ist ein Baustein aus mehreren Zellen, zum Beispiel 2×2 Zeichen, die zusammen eine Mauer ergeben. Ein **Kachelsatz** (`.vctiles`) enthält viele gleich große Kacheln.
@@ -54,13 +57,13 @@ Im fertigen Programm sind das Datentabellen (Zeichencodes, Farben, Kartenzeilen)
 
 Warum Kacheln? Ein ganzer Bildschirm sind 1000 Bytes. Eine Karte aus 2×2-Kacheln (20×12 = 240 Bytes) ist viel kleiner. Du zeichnest wenige Bausteine einmal und setzt sie beliebig oft ein. Das ist die klassische Art, Spielfelder zu bauen.
 
-## Mein erster Bildschirm (am Beispiel `gfx_demo`)
+## Mein erster Bildschirm (am Beispiel `jumprun`)
 
-1. **Beispiel öffnen:** Öffne auf der Startseite aus den Beispielprojekten `examples/c64/gfx_demo` (zum Ändern nimmst du **Kopieren**). *Erwartet:* Im Projektbaum liegen `graphics/title.vcscreen`, `level_tiles.vctiles`, `level.vcscreen` und `font.vcchar`.
+1. **Beispiel öffnen:** Öffne auf der Startseite aus den Beispielprojekten `examples/c64/jumprun` (zum Ändern nimmst du **Kopieren**). *Erwartet:* Im Projektbaum liegen `graphics/title.vcscreen`, `hg.vctiles`, `levels.vcscreen` und `chars.vcchar`.
 2. **Bildschirm öffnen:** Wähle oben den Hauptbereich **Grafik** und in der zweiten Reihe **Bildschirm**. Ist noch nichts offen, zeigt der Editor die **Bildschirm-Dateien** als Knöpfe; klicke auf `graphics/title.vcscreen`. Ein Doppelklick im Projektbaum geht genauso. *Erwartet:* Links die Zeichentafel (und beim C64 die Zeichenfarbe), in der Mitte das Titelbild als 40×25-Raster, rechts der Abschnitt **Bildschirm**.
 3. **Zeichen ändern:** Werkzeug **Zeichen setzen** (Taste **D**), in der Zeichentafel ein Zeichen wählen, in die Fläche klicken. *Erwartet:* Das Zeichen steht in der Zelle, **●** erscheint in der Fußzeile.
 4. **Text tippen:** Werkzeug **Text tippen** (**T**), eine Zelle anklicken und schreiben. *Erwartet:* Deine Buchstaben erscheinen Zelle für Zelle.
-5. **Speichern, bauen, starten:** **Cmd/Strg+S**, **F7**, **F5** (mit dem Programm aus Kapitel 12). *Erwartet:* Das geänderte Titelbild im Emulator.
+5. **Speichern, bauen, starten:** **Cmd/Strg+S**, **F7**, **F5** *Erwartet:* Das geänderte Titelbild im Emulator.
 
 ## Aufbau der Oberfläche
 
@@ -77,25 +80,25 @@ Beide Editoren haben drei Bereiche nebeneinander. In schmalen Fenstern rutscht d
 ## Schritt für Schritt: einen Textbildschirm gestalten
 
 1. Öffne einen Bildschirm (siehe oben). Einen neuen Bildschirm legt der Dialog **Neue Datei** in dieser Version noch nicht an; bearbeite einen vorhandenen oder lege dir eine Kopie des Beispiels an.
-2. In der **Mitte** liegt der Bildschirm. **Links** wählst du das Zeichen aus der **Zeichentafel** (Pfeiltasten gehen von Zeichen zu Zeichen) und beim C64 die **Zeichenfarbe**. **Rechts** stellst du in **Farben des Systems** **Rahmen**, **Hintergrund** und **Zeichen** ein (bei Atari wählst du zusätzlich die Videonorm).
+2. In der **Mitte** liegt der Bildschirm. **Links** wählst du das Zeichen aus der **Zeichentafel** (Pfeiltasten gehen von Zeichen zu Zeichen) und beim C64 die **Zeichenfarbe**. **Rechts** stellst du in **Farben des Systems** **Rahmen**, **Hintergrund** und **Zeichen** ein (unter dem Zeichensatz wählst du außerdem die Videonorm: Projekt, PAL oder NTSC).
 3. Die Werkzeuge: **Zeichen setzen** (Klick setzt das gewählte Zeichen, die rechte Maustaste löscht, **Enter** setzt es an der Cursorzelle), **Rahmen** (ziehen, oder mit **Enter** Ecke und Gegenecke setzen, **Esc** bricht ab), **Füllen**, **Text tippen** (Zelle anklicken, dann schreiben; Pfeiltasten bewegen den Cursor, **Esc** beendet), **Pipette** und **Löschen**.
 4. Soll der Bildschirm **deinen** Zeichensatz benutzen, wählst du ihn rechts unter **Zeichensatz**. Mit **Ohne Zeichensatz** erscheint der Systemzeichensatz (oder, ohne ROM, der eigene Satz von VintageCoder).
 5. **Cmd/Strg+S** speichert.
 
-![Der Bildschirm-Editor im Bereich Grafik mit der Datei title.vcscreen: links die Zeichenauswahl und die Liste der Bildschirm-Dateien, in der Mitte die 40 mal 25 große Textbildschirm-Fläche mit einem türkisen Rahmen aus Zeichen und weißen und gelben Zeichen, rechts die Karten für Größe, Farben des Systems, Zeichensatz und Ausgabe.](bild:bildschirm-editor "Der Bildschirm-Editor mit Zeichenauswahl, Bildschirm-Fläche und Einstellungen.")
+![Der Bildschirm-Editor im Bereich Grafik mit der Datei title.vcscreen: links die Zeichenauswahl und die Liste der Bildschirm-Dateien, in der Mitte die 40 mal 25 große Textbildschirm-Fläche mit dem Titelbild „Hugo & Gumbo“ auf türkisem Grund, rechts die Karten für Größe, Farben des Systems, Zeichensatz und Ausgabe.](bild:bildschirm-editor "Der Bildschirm-Editor mit Zeichenauswahl, Bildschirm-Fläche und Einstellungen.")
 
-Das Beispielprojekt `examples/c64/gfx_demo` hat so einen Bildschirm (`graphics/title.vcscreen`, mit dem Zeichensatz `graphics/font.vcchar`). Wie du ihn anzeigst, steht schon in [Kapitel 12](kapitel:zeichensatz).
+Das Beispielprojekt `examples/c64/jumprun` hat so einen Bildschirm (`graphics/title.vcscreen`, mit dem Zeichensatz `graphics/chars.vcchar`). Wie du ihn anzeigst, steht schon in [Zeichensatz-Editor](kapitel:zeichensatz).
 
 ## Schritt für Schritt: Kacheln zeichnen
 
-1. Wähle **Grafik** ▸ **Kacheln**. Ist noch nichts offen, zeigt der Editor die **Kachelsätze** des Projekts als Knöpfe; im Beispiel `gfx_demo` ist es `graphics/level_tiles.vctiles`. Einen neuen Kachelsatz legt der Dialog **Neue Datei** in dieser Version noch nicht an.
+1. Wähle **Grafik** ▸ **Kacheln**. Ist noch nichts offen, zeigt der Editor die **Kachelsätze** des Projekts als Knöpfe; im Beispiel `jumprun` ist es `graphics/hg.vctiles`. Einen neuen Kachelsatz legt der Dialog **Neue Datei** in dieser Version noch nicht an.
 2. Der Satz braucht mindestens einen **Zeichensatz**. Rechts unter **Zielzeichensatz** wählst du einen aus der Liste und klickst auf **Hinzufügen**. Ohne Zeichensatz gibt es nichts, womit du Kacheln bauen könntest. Hat der Satz mehrere Zeichensätze, wählst du über der Zeichentafel den Reiter.
 3. Links steht der **Kachelsatz**: Miniatur, Name und wie oft die Kachel in Screen-Bänken vorkommt („0×“, wenn nie). Ein **=** meldet, dass eine Kachel gleich einer früheren ist. **Neue Kachel** (Plus über der Liste) legt eine an. Rechts in der Karte **Kachel** stehen **Duplizieren**, **Zusammenführen** (bei gleichen Kacheln) und **Löschen**. Wird die Kachel in Screen-Bänken benutzt, fragt der Editor vor dem Löschen.
 4. In der **Mitte** ist die große Kachel. **Linke Maustaste** (auch ziehen) setzt das gewählte Zeichen in die Zelle, die **rechte Maustaste** (oder **Alt**+Klick) nimmt das Zeichen einer Zelle als Pinsel auf. Mit den Pfeiltasten wanderst du von Zelle zu Zelle, **Enter** setzt das Zeichen, **I** nimmt es auf. Das Zeichen wählst du in der **Zeichentafel** neben der Kachel.
 5. In der Werkzeugleiste stehen **Spiegeln** (waagerecht, senkrecht), **Kachel drehen** (**90°**, nur bei quadratischen Kacheln), **Zellen rollen** (vier Pfeile), **Leeren**, **Kopieren** und **Einfügen**. Die **Größe** des ganzen Satzes stellst du rechts unter **Größe der Kacheln** ein (**Breite** und **Höhe**, 1 bis 16 Zeichen je Seite, dann **Übernehmen**; beim Verkleinern gehen Zellen verloren, der Editor fragt vorher).
 6. Die **Farbe** stellst du für den ganzen Satz rechts unter **Farbe** ein: **Je Kachel** (ein Farbwert für die ganze Kachel, am kompaktesten), **Je Zelle** (jede Zelle eine eigene Farbe; dann wählst du über der Kachel, ob ein Klick **Zeichen und Farbe**, **Nur Zeichen** oder **Nur Farbe** setzt) oder **Ohne**. Dazu kommt die **Hintergrundfarbe**.
 
-![Der Kachel-Editor im Bereich Grafik mit der Datei level_tiles.vctiles: links der Kachelsatz mit den Kacheln leer, stein, gras und kiste, in der Mitte die große 2 mal 2 Kachel und der Zeichenwähler mit einem Raster, rechts die Karten Kachel, Farbe, Eigenschaften, Größe der Kacheln, Zielzeichensatz und Kachel.](bild:kachel-editor "Der Kachel-Editor mit Kachelsatz, Kachelfläche und Zeichenwähler.")
+![Der Kachel-Editor im Bereich Grafik mit der Datei hg.vctiles: links der Kachelsatz mit den Kacheln leer, gras, erde, ziegel und weiteren, in der Mitte die große 2 mal 2 Kachel und der Zeichenwähler mit einem Raster, rechts die Karten Kachel, Farbe, Eigenschaften, Größe der Kacheln, Zielzeichensatz und Kachel.](bild:kachel-editor "Der Kachel-Editor mit Kachelsatz, Kachelfläche und Zeichenwähler.")
 
 ### Eigenschaften und Füllstand
 
@@ -105,7 +108,7 @@ Alle benutzten Zeichen aller Kacheln ergeben beim Export **einen** gemeinsamen *
 
 ## Die Karte: Screen-Bank und Karten-Editor
 
-Öffnest du eine Screen-Bank (zum Beispiel `graphics/level.vcscreen` aus `gfx_demo`), erscheint der Karten-Editor automatisch.
+Öffnest du eine Screen-Bank (zum Beispiel `graphics/levels.vcscreen` aus `jumprun`), erscheint der Karten-Editor automatisch.
 
 - **Screens unten:** Unter der Karte liegt die Leiste mit allen Karten (Screens) der Bank, jede mit Vorschaubild und Name. Ein Klick wählt sie; **Neuer Screen** hängt eine leere Karte an, **Screen kopieren**, **Screen löschen** (Rückgängig stellt ihn wieder her) und **Nach vorn/Nach hinten** ordnen die Reihenfolge; die Reihenfolge ändern kannst du auch, indem du einen Screen in der Leiste an eine andere Stelle ziehst (ein Rückgängig-Schritt). Die Nummer („Screen 2 von 4“) ist die Auswahlnummer, mit der dein Programm die Karte wählt.
 - **Kachelmodus:** Links liegt das **Kachelraster** des Kachelsatzes. Ein Klick wählt den Pinsel. Werkzeuge (Tasten in Klammern): Stift (**D**), Linie (**L**), Rechteck (**R**, gefüllt oder als Rahmen), Füllen (**F**), Pipette (**I**, auch rechte Maustaste), Auswahl (**A**), Stempel (**S**), Löschen (**E**, setzt Kachel 0). Beim Ziehen leuchten die berührten Zellen sofort auf; ein ganzer Zug ist **ein** Rückgängig-Schritt.
@@ -115,7 +118,7 @@ Alle benutzten Zeichen aller Kacheln ergeben beim Export **einen** gemeinsamen *
 - Rechts stellst du **Name**, **Kachelsatz**, **Größe** und **Ursprung** des Kachelrasters ein und wählst die Farben der Karte. Was nicht aufgeht, zum Beispiel die 25. Zeile beim C64 mit 2×2-Kacheln, bleibt Restzelle (nur der Zellebene vorbehalten). Die Ansicht lässt sich auf **PAL** oder **NTSC** stellen.
 - **Ansicht:** In der Werkzeugleiste zoomst du (**−**, **+**, „Auf die Breite einpassen“) und zeigst **Zellgitter** und **Kachelgrenzen**. Mit den Pfeiltasten bewegst du den Cursor über die Karte; die Statuszeile nennt Spalte, Zeile und Kachel.
 
-![Der Bereich „Grafik“ mit dem Reiter „Karten“ im Projekt gfx_demo. Links die vier Kacheln des Kachelsatzes und die Schalter für Ebenen, in der Mitte die Karte „level“ mit Boden aus Kacheln und Grasstreifen, rechts die Felder zu Name, Größe, Farben und Ausgabe. Unter der Karte stehen die Level.](bild:kachel-karte "Der Karten-Editor mit Kachelsatz, Karte und den Einstellungen zur Karte.")
+![Der Bereich „Grafik“ mit dem Reiter „Karten“ im Projekt jumprun. Links die Kacheln des Kachelsatzes und die Schalter für Ebenen, in der Mitte die Karte „lv1“ mit Boden, Plattformen, Leitern und Münzen, rechts die Felder zu Name, Größe, Farben und Ausgabe. Unter der Karte stehen die vier Screens.](bild:kachel-karte "Der Karten-Editor mit Kachelsatz, Karte und den Einstellungen zur Karte.")
 
 ### Aus einem Textbildschirm wird eine Karte
 
@@ -131,7 +134,7 @@ Wie überall: Werkzeugleiste ▸ **Exportieren …** (oder **Cmd/Strg+Umschalt+E
 
 ## Beispiel: Spielfeld aus Kacheln
 
-Im Projekt `examples/c64/gfx_demo` gehören zusammen: `graphics/level_tiles.vctiles` (Kacheln 2×2, darunter leer, Stein, Gras und Kiste), `graphics/level.vcscreen` (die Karte, 20×12 Kacheln) und `graphics/font.vcchar`. Dieses Programm zeichnet die Karte:
+Im Projekt `examples/c64/jumprun` gehören zusammen: `graphics/hg.vctiles` (Kacheln 2×2), `graphics/levels.vcscreen` (die Screen-Bank mit den Karten `lv1` bis `lv4`) und `graphics/chars.vcchar`. Dieses Programm zeichnet die erste Karte:
 
 ```asm
 .target c64
@@ -140,34 +143,47 @@ Im Projekt `examples/c64/gfx_demo` gehören zusammen: `graphics/level_tiles.vcti
 .org $0801
 .basicstub start
 
-.include "lib/gfx.inc"
+#include <c64/tiles.asm>
 
 start:  sei
-        gfx_load_charset level_tiles_chars, $2800   ; Zielzeichensatz des Kachelsatzes
-        gfx_charset_at $2800
-        gfx_screen_at gfx_screen
-        tiles_use level_tiles_c0, level_tiles_col, level_tiles_props, level_tiles_tw, level_tiles_th, level_tiles_count, level_screens_lo, level_screens_hi, level_level_tiles_w, level_level_tiles_h
-        gfx_clear 32, level_level_bg
-        gfx_colors level_level_border, level_level_bg
-        gfx_draw_map level_level_id
+        ldx #0
+copy:   .for p = 0, p <= 7, p += 1
+        lda hg_chars+p*256,x        ; Zielzeichensatz des Kachelsatzes nach $2800
+        sta $2800+p*256,x
+        .endfor
+        inx
+        bne copy
+        lda #$1a                    ; Bildschirm bei $0400, Zeichensatz bei $2800
+        sta $d018
+        lda #$d8                    ; Multicolor-Zeichen einschalten
+        sta $d016
+        lda #9
+        sta $d022
+        lda #8
+        sta $d023
+        lda #levels_lv1_bg
+        sta $d020
+        sta $d021
+        tiles_use hg_c0, hg_col, hg_props, hg_tw, hg_th, hg_count, levels_screens_lo, levels_screens_hi, levels_lv1_tiles_w, levels_lv1_tiles_h
+        screen_draw levels_lv1_id   ; Screen "lv1" der Bank zeichnen
 done:   jmp done
 
-gfx_runtime
-tiles_runtime
-.include "graphics/level_tiles.vctiles"
-.include "graphics/level.vcscreen"
+        tiles_runtime
+.include "graphics/hg.vctiles"
+.include "graphics/levels.vcscreen"
 ```
 
-- Zuerst kommt der **Zielzeichensatz** des Kachelsatzes (`level_tiles_chars`) in den Speicher, denn die Kacheln bestehen aus **seinen** Zeichen.
-- `tiles_use` verbindet den Kachelsatz mit der Bank. Die langen Namen sind Marken aus den beiden Exportdateien. Es ist die Zeile, die man am häufigsten abschreibt.
-- `gfx_draw_map` zeichnet den gewählten Screen (hier `level_level_id`, die Nummer 0) in den Bildschirmspeicher und das Farb-RAM.
-- `tiles_runtime` und `gfx_runtime` legen die Unterprogramme ab. Beide stehen **hinter** dem Hauptprogramm.
+- `#include <c64/tiles.asm>` bindet die Kachel-Bibliothek ein, die mit VintageCoder geliefert wird.
+- Zuerst kommt der **Zielzeichensatz** des Kachelsatzes (`hg_chars`) in den Speicher, denn die Kacheln bestehen aus **seinen** Zeichen.
+- `tiles_use` verbindet den Kachelsatz mit der Bank. Die langen Namen sind Labels aus den beiden Exportdateien. Es ist die Zeile, die man am häufigsten abschreibt.
+- `screen_draw` zeichnet den gewählten Screen (hier `levels_lv1_id`, die Nummer 0) in den Bildschirmspeicher und das Farb-RAM.
+- `tiles_runtime` legt die Unterprogramme ab. Es steht **hinter** dem Hauptprogramm.
 
-1. Öffne `examples/c64/gfx_demo`, ersetze `gfx_demo.asm` durch das Programm oben (oder arbeite in einer Kopie).
-2. Bauen mit **F7**, starten mit **F5**. Du siehst ein Spielfeld mit Steinboden, einer Grasreihe, einer Steinsäule und einer schwebenden Kiste.
-3. Öffne `graphics/level_tiles.vctiles`, ändere im Kachel-Editor eine Kachel (zum Beispiel die Kiste), speichere, baue und starte neu. Die Karte zeigt die geänderte Kachel überall dort, wo sie steht.
+1. Kopiere `examples/c64/jumprun` und ersetze in der Kopie `jumprun.asm` durch das Programm oben.
+2. Bauen mit **F7**, starten mit **F5**. Du siehst das erste Spielfeld mit Boden, Plattformen, Leitern und Münzen.
+3. Öffne `graphics/hg.vctiles`, ändere im Kachel-Editor eine Kachel, speichere, baue und starte neu. Die Karte zeigt die geänderte Kachel überall dort, wo sie steht.
 
-Das Original `gfx_demo.asm` zeigt per Schalter `-D DEMO_MAP=1` die Karte statt des Titelbildes. Ein größeres Beispiel mit Eigenschaften und vier Karten ist `examples/c64/jumprun`.
+Wie ein ganzes Spiel die Kacheln, ihre Eigenschaften und vier Karten nutzt, zeigt das unveränderte `examples/c64/jumprun`.
 
 ## Hardware-Besonderheiten und Grenzen
 
@@ -183,23 +199,21 @@ Grenzen der Kacheln: höchstens **16** Zeichen je Kachelseite, höchstens **255*
 
 ## Vom Editor ins Programm
 
-- **Assembler:** `.include "graphics/<name>.vctiles"` bzw. `.vcscreen` hinter dem Hauptprogramm, dazu `lib/gfx.inc` (`gfx_load_screen`, `gfx_draw_map` …), siehe die Programme in diesem Kapitel.
+- **Assembler:** `.include "graphics/<name>.vctiles"` bzw. `.vcscreen` hinter dem Hauptprogramm, für Kachelkarten `#include <c64/tiles.asm>` (`tiles_use`, `screen_draw`), siehe die Programme in diesem Kapitel.
 - **BASIC:** Export im Format **BASIC DATA**, mit `#include` einbinden und mit `READ`/`POKE` in den Bildschirmspeicher kopieren.
 - **Rohdaten:** Format **Binär** für `.incbin` oder zum Laden von Diskette.
-- **Atari und MEGA65:** gleiche Dateien, andere Zieladressen; für den Atari zeigt `examples/atari/gfx_demo` den Weg.
+- **Atari und MEGA65:** gleiche Dateien, andere Zieladressen; für den Atari zeigt `examples/atari/jumprun` den Weg.
 
-## Häufige Stolpersteine
+## Fehlerfälle
 
-- **Karte zeigt Unsinn:** Der Zielzeichensatz wurde nicht geladen oder liegt nicht auf einer 2-KB-Grenze. Er muss mit `gfx_charset_at` angemeldet sein.
-- **Die Karte wird nicht gezeichnet:** `tiles_use` fehlt oder nennt falsche Marken, oder `tiles_runtime` fehlt hinter dem Programm.
+- **Karte zeigt Unsinn:** Der Zielzeichensatz wurde nicht geladen oder liegt nicht auf einer 2-KB-Grenze. Er muss in `$d018` eingestellt sein.
+- **Die Karte wird nicht gezeichnet:** `tiles_use` fehlt oder nennt falsche Labels, oder `tiles_runtime` fehlt hinter dem Programm.
 - **„Überlauf“ im Zielzeichensatz:** Du benutzt mehr als 256 verschiedene Zeichenbilder. Lösche Kacheln oder gleiche Zeichen zusammen (**Zusammenführen** bei gleichen Kacheln).
 - **Im Kachel-Editor lässt sich nichts zeichnen:** Dem Satz fehlt ein Zeichensatz. Rechts unter **Zielzeichensatz** erst einen hinzufügen.
 
-## Nachbar-Editoren und Glossar
+## Wie geht es weiter?
 
 - Zeichen malst du im [Zeichensatz-Editor](kapitel:zeichensatz), Farben wählst du aus der [Palette](kapitel:paletten), bewegliche Figuren sind [Sprites](kapitel:sprites).
-- Begriffe: Glossar (Datei `GLOSSAR.md`): Kachel, Karte, Bank, Zelle, Farb-RAM.
-
-## Wie geht es weiter?
+- Begriffe: Glossar am Ende des Anwenderhandbuchs: Kachel, Karte, Bank, Zelle, Farb-RAM.
 
 Wenn du eigene Farben bestimmen willst (MEGA65), geht es im nächsten Kapitel um [Paletten](kapitel:paletten). Nachschlagen: [Bildschirm-Editor](hilfe:screen), [Kachel-Editor](hilfe:tiles), [Export](hilfe:export).

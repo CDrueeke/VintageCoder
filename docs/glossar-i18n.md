@@ -9,6 +9,15 @@ Stand: 2026-11-24 (Begriffe der neuen Oberfläche nachgeführt). Maßgeblich fü
 | Deutsch | Englisch | Hinweis |
 |---|---|---|
 | Zeropage | zero page | Deutsch nie „Nullseite“; Englisch „zero page“, in Zusammensetzungen „zero-page addressing“ (E4) |
+| Stack, Stackpointer | stack, stack pointer | Deutsch nicht übersetzen: nie „Stapel“ oder „Stackzeiger“ |
+| Carry | carry | Deutsch nicht übersetzen: nie „Übertrag“ |
+| Overflow (Flag V) | overflow | Deutsch nicht übersetzen: nie „Überlauf“ |
+| Program Counter | program counter | Deutsch nicht übersetzen: nie „Programmzähler“ |
+| Nibble | nibble | Deutsch nicht übersetzen: nie „Halbbyte“ |
+| Display List | display list | Deutsch nicht übersetzen: nie „Anzeigeliste“ |
+| Interrupt | interrupt | Deutsch nicht übersetzen: nie „Unterbrechung“ |
+| Label | label | Deutsch nicht übersetzen: nie „Sprungmarke“ |
+| Snapshot | snapshot | Deutsch nicht übersetzen: nie „Momentaufnahme“ |
 | Onion Skin | Onion Skin | **nie übersetzen**, in beiden Sprachen so geschrieben |
 | Zusatzfunktion | additional feature | das Wort mit „Kil…ler“ nie verwenden |
 | VC-20 | VIC-20 | Entscheidung des Inhabers 2026-11-21: Deutsch „VC-20“, Englisch „VIC-20“ (Chip „VIC“ und „VIC-II“ sind etwas anderes); `tools/check_schreibweise.py` meldet die falsche Schreibweise je Sprache |

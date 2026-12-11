@@ -90,7 +90,7 @@ fn blob_wird_hinter_den_basic_text_gelegt_und_marke_ersetzt() {
 #[test]
 fn b150_je_name_nur_eine_meldung() {
     let d = proj("b150");
-    std::fs::write(d.join("a.bas"), "10 SCORE=SCORE+1\n20 PRINT SCORE\n30 SCORE=0\n").unwrap();
+    std::fs::write(d.join("a.bas"), "10 SCORE=SCORE+1\n20 PRINT SCORE\n30 SCORE=0\n40 FORI=1TO2:NEXT\n").unwrap();
     let out = run(&d, "a.bas", "c64");
     let b150: Vec<&serde_json::Value> = out["diagnostics"].as_array().unwrap().iter().filter(|x| x["code"] == "B150").collect();
     assert_eq!(b150.len(), 1, "{out}");
@@ -103,7 +103,7 @@ fn b150_je_name_nur_eine_meldung() {
 fn medium_im_include_wird_zu_data_zeilen_und_altpfad_meldet_b194() {
     let d = proj("medium");
     std::fs::create_dir_all(d.join("graphics")).unwrap();
-    std::fs::copy(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/c64/sprite_demo/graphics/hero.vcsprite"), d.join("graphics/hero.vcsprite")).unwrap();
+    std::fs::copy(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../testdata/beispiele/c64/sprite_demo/graphics/hero.vcsprite"), d.join("graphics/hero.vcsprite")).unwrap();
     std::fs::write(d.join("a.bas"), "10 RESTORE\n20 READ A\n30 END\n#include \"graphics/hero.vcsprite\"\n").unwrap();
     let out = run(&d, "a.bas", "c64");
     assert_eq!(out["ok"], true, "{out}");
@@ -122,12 +122,25 @@ fn medium_im_include_wird_zu_data_zeilen_und_altpfad_meldet_b194() {
 fn export_stufe_laeuft_nur_bei_altpfad_der_gebauten_datei() {
     let d = proj("export");
     std::fs::create_dir_all(d.join("graphics")).unwrap();
-    std::fs::copy(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/c64/sprite_demo/graphics/hero.vcsprite"), d.join("graphics/hero.vcsprite")).unwrap();
+    std::fs::copy(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../testdata/beispiele/c64/sprite_demo/graphics/hero.vcsprite"), d.join("graphics/hero.vcsprite")).unwrap();
     // eine andere Datei im Projekt nennt den Altpfad; die gebaute nicht
     std::fs::write(d.join("alt.bas"), "10 END\n#include \"build/export/hero.data.bas\"\n").unwrap();
     std::fs::write(d.join("neu.bas"), "10 RESTORE\n20 END\n#include \"graphics/hero.vcsprite\"\n").unwrap();
     let out = run(&d, "neu.bas", "c64");
     assert_eq!(out["ok"], true, "{out}");
     assert!(!d.join("build/export/hero.data.bas").exists() && !d.join("build/export/hero.asm").exists(), "keine Exportdateien für ein Programm ohne Altpfad");
+    std::fs::remove_dir_all(&d).ok();
+}
+
+#[test]
+fn gemischte_zeilennummern_und_labels_warnen_beim_bauen() {
+    let d = proj("b160");
+    std::fs::write(d.join("a.bas"), "10 PRINT \"A\"\n@x: PRINT \"B\"\nGOTO @x\n").unwrap();
+    let out = run(&d, "a.bas", "c64");
+    let codes: Vec<&str> = out["diagnostics"].as_array().unwrap().iter().filter_map(|x| x["code"].as_str()).collect();
+    assert!(codes.contains(&"B160"), "{out}");
+    std::fs::write(d.join("b.bas"), "10 PRINT \"A\"\n20 GOTO 10\n").unwrap();
+    let ok = run(&d, "b.bas", "c64");
+    assert!(!ok["diagnostics"].as_array().unwrap().iter().any(|x| x["code"] == "B160"), "{ok}");
     std::fs::remove_dir_all(&d).ok();
 }

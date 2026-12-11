@@ -90,36 +90,36 @@ impl Report {
 
 /// Zahl oder Text aus der Testdatei als Ausdruckstext (`63` und `"$3f"` sind erlaubt)
 fn expr_text(v: &Value, what: &str) -> Result<String, String> {
-    match v { Value::Number(n) => Ok(n.to_string()), Value::String(s) if !s.trim().is_empty() => Ok(s.clone()), _ => Err(format!("{what}: Zahl oder Ausdruck als Text erwartet")) }
+    match v { Value::Number(n) => Ok(n.to_string()), Value::String(s) if !s.trim().is_empty() => Ok(s.clone()), _ => Err(vc_i18n::t!("testfile-expr-text", what = what)) }
 }
 fn opt_expr(o: &Value, key: &str) -> Result<Option<String>, String> { o.get(key).map(|v| expr_text(v, key)).transpose() }
 fn opt_str(o: &Value, key: &str) -> Result<Option<String>, String> {
-    match o.get(key) { None | Some(Value::Null) => Ok(None), Some(Value::String(s)) => Ok(Some(s.clone())), _ => Err(format!("{key}: Text erwartet")) }
+    match o.get(key) { None | Some(Value::Null) => Ok(None), Some(Value::String(s)) => Ok(Some(s.clone())), _ => Err(vc_i18n::t!("testfile-text", what = key)) }
 }
 
 fn parse_check(i: usize, o: &Value) -> Result<StaticCheck, String> {
     let ctx = |e: String| format!("static[{i}]: {e}");
-    let kind = o.get("check").and_then(Value::as_str).ok_or_else(|| ctx("\"check\" fehlt (size, zeropage, overlap, cycles, expr)".into()))?;
+    let kind = o.get("check").and_then(Value::as_str).ok_or_else(|| ctx(vc_i18n::t!("testfile-check-missing")))?;
     Ok(match kind {
         "size" => StaticCheck::Size { segment: opt_str(o, "segment").map_err(ctx)?, min: opt_expr(o, "min").map_err(ctx)?, max: opt_expr(o, "max").map_err(ctx)?, max_end: opt_expr(o, "maxEnd").map_err(ctx)? },
         "zeropage" => {
             let forbid = match o.get("forbid") {
                 Some(Value::String(s)) => s.split(',').map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect(),
-                Some(Value::Array(a)) => a.iter().map(|v| v.as_str().map(str::to_string).ok_or_else(|| ctx("forbid: Texte erwartet".into()))).collect::<Result<Vec<_>, _>>()?,
-                _ => return Err(ctx("zeropage braucht \"forbid\": \"$02-$1f\" (Bereich oder Liste)".into())),
+                Some(Value::Array(a)) => a.iter().map(|v| v.as_str().map(str::to_string).ok_or_else(|| ctx(vc_i18n::t!("testfile-texts", what = "forbid")))).collect::<Result<Vec<_>, _>>()?,
+                _ => return Err(ctx(vc_i18n::t!("testfile-forbid-needed"))),
             };
-            if forbid.is_empty() { return Err(ctx("forbid ist leer".into())); }
+            if forbid.is_empty() { return Err(ctx(vc_i18n::t!("testfile-forbid-empty"))); }
             StaticCheck::Zeropage { forbid }
         }
         "overlap" => StaticCheck::Overlap,
         "cycles" => {
             let (label, block) = (opt_str(o, "label").map_err(ctx)?, opt_str(o, "block").map_err(ctx)?);
-            if label.is_none() == block.is_none() { return Err(ctx("cycles braucht genau eines von \"label\" und \"block\"".into())); }
-            let level = match opt_str(o, "level").map_err(ctx)?.as_deref() { None => None, Some("hint") => Some(Level::Hint), Some("error") => Some(Level::Error), Some(x) => return Err(ctx(format!("level: \"hint\" oder \"error\", nicht \"{x}\""))) };
+            if label.is_none() == block.is_none() { return Err(ctx(vc_i18n::t!("testfile-cycles-one"))); }
+            let level = match opt_str(o, "level").map_err(ctx)?.as_deref() { None => None, Some("hint") => Some(Level::Hint), Some("error") => Some(Level::Error), Some(x) => return Err(ctx(vc_i18n::t!("testfile-either", what = "level", a = "hint", b = "error", x = x))) };
             StaticCheck::Cycles { label, block, max: opt_expr(o, "max").map_err(ctx)?, level }
         }
-        "expr" => StaticCheck::Expr { expr: o.get("expr").and_then(Value::as_str).ok_or_else(|| ctx("expr: Ausdruck als Text fehlt".into()))?.to_string(), name: opt_str(o, "name").map_err(ctx)? },
-        x => return Err(ctx(format!("unbekannte Prüfung \"{x}\" (size, zeropage, overlap, cycles, expr)"))),
+        "expr" => StaticCheck::Expr { expr: o.get("expr").and_then(Value::as_str).ok_or_else(|| ctx(vc_i18n::t!("testfile-expr-missing")))?.to_string(), name: opt_str(o, "name").map_err(ctx)? },
+        x => return Err(ctx(vc_i18n::t!("testfile-unknown-check", x = x))),
     })
 }
 
@@ -129,19 +129,19 @@ impl TestFile {
         Self::parse(path, &text).map_err(|e| format!("{}: {e}", path.display()))
     }
     pub fn parse(path: &Path, text: &str) -> Result<TestFile, String> {
-        let v: Value = serde_json::from_str(text).map_err(|e| format!("kein gültiges JSON ({e})"))?;
-        if let Some(k) = v.get("kind").and_then(Value::as_str) { if k != "test" { return Err(format!("\"kind\" ist \"{k}\", erwartet \"test\"")); } }
+        let v: Value = serde_json::from_str(text).map_err(|e| vc_i18n::t!("testfile-json", e = e.to_string()))?;
+        if let Some(k) = v.get("kind").and_then(Value::as_str) { if k != "test" { return Err(vc_i18n::t!("testfile-kind", k = k)); } }
         let target = v.get("target").and_then(Value::as_str).ok_or("\"target\" fehlt (z. B. \"c64\")")?.to_string();
         let program = v.get("program").and_then(Value::as_str).ok_or("\"program\" fehlt (z. B. \"build/math.prg\")")?.to_string();
         let tests = match v.get("tests") { None | Some(Value::Null) => vec![], Some(Value::Array(a)) => a.clone(), _ => return Err("\"tests\" muss eine Liste sein".into()) };
         let statics = match v.get("static") {
             None | Some(Value::Null) => vec![],
             Some(Value::Array(a)) => a.iter().enumerate().map(|(i, o)| parse_check(i, o)).collect::<Result<Vec<_>, _>>()?,
-            _ => return Err("\"static\" muss eine Liste sein".into()),
+            _ => return Err(vc_i18n::t!("testfile-list", field = "static")),
         };
         let isolate = v.get("isolate").and_then(Value::as_bool).unwrap_or(false);
         let trap = opt_expr(&v, "trap")?;
-        let mode = match v.get("mode").and_then(Value::as_str) { None | Some("trap") => TestMode::Trap, Some("mailbox") => TestMode::Mailbox, Some("measure") => TestMode::Measure, Some(x) => return Err(format!("\"mode\": \"trap\", \"mailbox\" oder \"measure\", nicht \"{x}\"")) };
+        let mode = match v.get("mode").and_then(Value::as_str) { None | Some("trap") => TestMode::Trap, Some("mailbox") => TestMode::Mailbox, Some("measure") => TestMode::Measure, Some(x) => return Err(vc_i18n::t!("testfile-mode", x = x)) };
         Ok(TestFile { path: path.to_path_buf(), target, program, tests, isolate, mode, trap, statics })
     }
 }
@@ -175,7 +175,7 @@ pub struct TestCase {
     pub flags: Vec<(String, bool)>,
     /// Marke oder Adresse des Unterprogramms
     pub call: String,
-    /// Das Unterprogramm endet mit `rti` statt `rts` (Interruptroutinen): die Falle legt einen Rücksprungrahmen auf den Stapel
+    /// Das Unterprogramm endet mit `rti` statt `rts` (Interruptroutinen): die Falle legt einen Rücksprungrahmen auf den Stack
     pub rti: bool,
     pub expect: Vec<String>,
     /// Höchstzahl Zyklen des Unterprogramms (`"cycles": { "max": 220 }`)
@@ -188,31 +188,31 @@ impl TestCase {
     pub fn parse(i: usize, t: &Value) -> Result<TestCase, String> {
         let name = t.get("name").and_then(Value::as_str).map(str::to_string).unwrap_or_else(|| format!("Test {}", i + 1));
         let err = |e: String| format!("{name}: {e}");
-        let call = t.get("call").and_then(Value::as_str).ok_or_else(|| err("\"call\" fehlt (Marke oder Adresse)".into()))?.to_string();
+        let call = t.get("call").and_then(Value::as_str).ok_or_else(|| err(vc_i18n::t!("testfile-label-missing", field = "call")))?.to_string();
         let (mut mem, mut regs, mut flags) = (vec![], vec![], vec![]);
         if let Some(setup) = t.get("setup") {
-            let o = setup.as_object().ok_or_else(|| err("\"setup\" muss ein Objekt sein".into()))?;
+            let o = setup.as_object().ok_or_else(|| err(vc_i18n::t!("testfile-object", what = "\"setup\"")))?;
             for (k, v) in o {
                 match k.as_str() {
-                    "mem" => for (addr, val) in v.as_object().ok_or_else(|| err("setup.mem muss ein Objekt sein".into()))? {
+                    "mem" => for (addr, val) in v.as_object().ok_or_else(|| err(vc_i18n::t!("testfile-object", what = "setup.mem")))? {
                         let bytes = match val { Value::Array(a) => a.iter().map(|x| expr_text(x, "setup.mem")).collect::<Result<Vec<_>, _>>(), x => expr_text(x, "setup.mem").map(|s| vec![s]) }.map_err(err)?;
                         mem.push((addr.clone(), bytes));
                     },
                     "a" | "x" | "y" | "sp" | "p" => regs.push((k.clone(), expr_text(v, k).map_err(err)?)),
-                    "fn" | "fv" | "fd" | "fi" | "fz" | "fc" => flags.push((k.clone(), match v { Value::Bool(b) => *b, Value::Number(n) => n.as_i64() != Some(0), _ => return Err(err(format!("{k}: 0/1 oder true/false erwartet"))) })),
-                    other => return Err(err(format!("setup.{other} unbekannt (mem, a, x, y, sp, p, fn fv fd fi fz fc)"))),
+                    "fn" | "fv" | "fd" | "fi" | "fz" | "fc" => flags.push((k.clone(), match v { Value::Bool(b) => *b, Value::Number(n) => n.as_i64() != Some(0), _ => return Err(err(vc_i18n::t!("testfile-flag", k = k))) })),
+                    other => return Err(err(vc_i18n::t!("testfile-setup-unknown", other = other))),
                 }
             }
         }
-        let rti = match t.get("return").and_then(Value::as_str) { None | Some("rts") => false, Some("rti") => true, Some(x) => return Err(err(format!("return: \"rts\" oder \"rti\", nicht \"{x}\""))) };
-        let expect = match t.get("expect") { None | Some(Value::Null) => vec![], Some(Value::Array(a)) => a.iter().map(|x| x.as_str().map(str::to_string).ok_or_else(|| err("expect: Texte erwartet".into()))).collect::<Result<Vec<_>, _>>()?, _ => return Err(err("expect muss eine Liste von Ausdrücken sein".into())) };
+        let rti = match t.get("return").and_then(Value::as_str) { None | Some("rts") => false, Some("rti") => true, Some(x) => return Err(err(vc_i18n::t!("testfile-either", what = "return", a = "rts", b = "rti", x = x))) };
+        let expect = match t.get("expect") { None | Some(Value::Null) => vec![], Some(Value::Array(a)) => a.iter().map(|x| x.as_str().map(str::to_string).ok_or_else(|| err(vc_i18n::t!("testfile-texts", what = "expect")))).collect::<Result<Vec<_>, _>>()?, _ => return Err(err(vc_i18n::t!("testfile-expect-list"))) };
         let (mut cycles_max, mut level) = (None, None);
         if let Some(c) = t.get("cycles") {
             cycles_max = opt_expr(c, "max").map_err(err)?;
-            level = match opt_str(c, "level").map_err(err)?.as_deref() { None => None, Some("hint") => Some(Level::Hint), Some("error") => Some(Level::Error), Some(x) => return Err(err(format!("cycles.level: \"hint\" oder \"error\", nicht \"{x}\""))) };
+            level = match opt_str(c, "level").map_err(err)?.as_deref() { None => None, Some("hint") => Some(Level::Hint), Some("error") => Some(Level::Error), Some(x) => return Err(err(vc_i18n::t!("testfile-either", what = "cycles.level", a = "hint", b = "error", x = x))) };
         }
-        if expect.is_empty() && cycles_max.is_none() { return Err(err("weder \"expect\" noch \"cycles\": der Test prüft nichts".into())); }
-        let timeout_ms = match t.get("timeoutMs") { None => 2000, Some(v) => v.as_u64().filter(|x| *x > 0).ok_or_else(|| err("timeoutMs: positive Zahl erwartet".into()))? };
+        if expect.is_empty() && cycles_max.is_none() { return Err(err(vc_i18n::t!("testfile-nothing"))); }
+        let timeout_ms = match t.get("timeoutMs") { None => 2000, Some(v) => v.as_u64().filter(|x| *x > 0).ok_or_else(|| err(vc_i18n::t!("testfile-positive")))? };
         Ok(TestCase { name, mem, regs, flags, call, rti, expect, cycles_max, level, timeout_ms })
     }
 }
@@ -229,10 +229,10 @@ pub struct MailboxCase {
 
 impl MailboxCase {
     pub fn parse(i: usize, t: &Value) -> Result<MailboxCase, String> {
-        let name = t.get("name").and_then(Value::as_str).map(str::to_string).unwrap_or_else(|| format!("Postfach-Test {}", i + 1));
+        let name = t.get("name").and_then(Value::as_str).map(str::to_string).unwrap_or_else(|| vc_i18n::t!("testfile-mailbox-name", n = (i + 1).to_string()));
         let err = |e: String| format!("{name}: {e}");
-        let expect = match t.get("expect") { None | Some(Value::Null) => vec![], Some(Value::Array(a)) => a.iter().map(|x| x.as_str().map(str::to_string).ok_or_else(|| err("expect: Texte erwartet".into()))).collect::<Result<Vec<_>, _>>()?, _ => return Err(err("expect muss eine Liste von Ausdrücken sein".into())) };
-        let timeout_ms = match t.get("timeoutMs") { None => 15000, Some(v) => v.as_u64().filter(|x| *x > 0).ok_or_else(|| err("timeoutMs: positive Zahl erwartet".into()))? };
+        let expect = match t.get("expect") { None | Some(Value::Null) => vec![], Some(Value::Array(a)) => a.iter().map(|x| x.as_str().map(str::to_string).ok_or_else(|| err(vc_i18n::t!("testfile-texts", what = "expect")))).collect::<Result<Vec<_>, _>>()?, _ => return Err(err(vc_i18n::t!("testfile-expect-list"))) };
+        let timeout_ms = match t.get("timeoutMs") { None => 15000, Some(v) => v.as_u64().filter(|x| *x > 0).ok_or_else(|| err(vc_i18n::t!("testfile-positive")))? };
         Ok(MailboxCase { name, expect, timeout_ms })
     }
 }
@@ -255,14 +255,14 @@ pub struct MeasureCase {
 
 impl MeasureCase {
     pub fn parse(i: usize, t: &Value) -> Result<MeasureCase, String> {
-        let name = t.get("name").and_then(Value::as_str).map(str::to_string).unwrap_or_else(|| format!("Messung {}", i + 1));
+        let name = t.get("name").and_then(Value::as_str).map(str::to_string).unwrap_or_else(|| vc_i18n::t!("testfile-measure-name", n = (i + 1).to_string()));
         let err = |e: String| format!("{name}: {e}");
-        let from = t.get("from").ok_or_else(|| err("\"from\" fehlt (Marke oder Adresse)".into())).and_then(|v| expr_text(v, "from").map_err(err))?;
-        let to = t.get("to").ok_or_else(|| err("\"to\" fehlt (Marke oder Adresse)".into())).and_then(|v| expr_text(v, "to").map_err(err))?;
+        let from = t.get("from").ok_or_else(|| err(vc_i18n::t!("testfile-label-missing", field = "from"))).and_then(|v| expr_text(v, "from").map_err(err))?;
+        let to = t.get("to").ok_or_else(|| err(vc_i18n::t!("testfile-label-missing", field = "to"))).and_then(|v| expr_text(v, "to").map_err(err))?;
         let (max, min) = (opt_expr(t, "max").map_err(err)?, opt_expr(t, "min").map_err(err)?);
-        if max.is_none() && min.is_none() { return Err(err("weder \"max\" noch \"min\": die Messung prüft nichts".into())); }
-        let level = match opt_str(t, "level").map_err(err)?.as_deref() { None | Some("error") => Level::Error, Some("hint") => Level::Hint, Some(x) => return Err(err(format!("level: \"error\" oder \"hint\", nicht \"{x}\""))) };
-        let timeout_ms = match t.get("timeoutMs") { None => 20000, Some(v) => v.as_u64().filter(|x| *x > 0).ok_or_else(|| err("timeoutMs: positive Zahl erwartet".into()))? };
+        if max.is_none() && min.is_none() { return Err(err(vc_i18n::t!("testfile-measure-nothing"))); }
+        let level = match opt_str(t, "level").map_err(err)?.as_deref() { None | Some("error") => Level::Error, Some("hint") => Level::Hint, Some(x) => return Err(err(vc_i18n::t!("testfile-either", what = "level", a = "error", b = "hint", x = x))) };
+        let timeout_ms = match t.get("timeoutMs") { None => 20000, Some(v) => v.as_u64().filter(|x| *x > 0).ok_or_else(|| err(vc_i18n::t!("testfile-positive")))? };
         Ok(MeasureCase { name, from, to, max, min, level, timeout_ms })
     }
 }

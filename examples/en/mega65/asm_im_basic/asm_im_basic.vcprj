@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "project": {
+    "name": "asm_im_basic",
+    "description": "BASIC 65 with two machine code routines: named #asm, loader from DATA lines, border and background colour cycle"
+  },
+  "targets": [
+    {
+      "id": "mega65",
+      "system": "mega65",
+      "variant": "pal",
+      "cpu": "45gs02",
+      "illegals": "warn",
+      "emulator": "xemu"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "mega65"
+      ],
+      "kind": "basic",
+      "files": [
+        "asm_im_basic.bas"
+      ]
+    }
+  ],
+  "main": "asm_im_basic.bas"
+}

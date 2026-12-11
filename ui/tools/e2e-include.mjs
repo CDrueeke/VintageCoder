@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ablauftest „Absprung aus dem Code-Editor auf Include-Pfade“ (Include-von-Medien Teil E): Doppelklick, Kontextmenü, Altpfad, fehlende Datei.
-// Aufruf: node tools/e2e-include.mjs <Kopie von examples/c64/sprite_demo (wird verändert!)>   (Vite :1420, vintagecoder mit VC_TESTBRIDGE=17420 VC_TEST_NO_SPAWN=1 VC_NO_SAVE=1)
+// Aufruf: node tools/e2e-include.mjs <Kopie von testdata/beispiele/c64/sprite_demo (wird verändert!)>   (Vite :1420, vintagecoder mit VC_TESTBRIDGE=17420 VC_TEST_NO_SPAWN=1 VC_NO_SAVE=1)
 import { webkit } from "playwright";
 import { mkdirSync, writeFileSync, appendFileSync } from "node:fs";
 import { join } from "node:path";

@@ -20,7 +20,7 @@ let seq = 0;
 export async function openExport(docId: number): Promise<void> {
   try {
     const i = await call("export_info", { docId });
-    Object.assign(ex, { open: true, docId, rel: i.rel, kind: i.kind, name: i.name, addr: i.addr, format: "asm", routine: false, tab: "text", message: "", error: null, files: [], text: "", hex: "" });
+    Object.assign(ex, { open: true, docId, rel: i.rel, kind: i.kind, name: i.name, addr: i.addr, format: i.kind === "play" ? "data" : "asm", routine: false, tab: "text", message: "", error: null, files: [], text: "", hex: "" });
     ex.target = ziele()[0] ?? ""; await preview();
   } catch (e) { fail(e); }
 }

@@ -1,8 +1,8 @@
 {
   "format": 1,
   "project": {
-    "name": "C128: PRALLBALL (VIC-II)",
-    "description": "Ball-und-Schlaeger-Spiel fuer den C128 im 40-Spalten-Modus (VIC-II), 24 Levels, Joystick/Tastatur, Bestenliste"
+    "name": "prallball",
+    "description": "Ball-und-Schläger-Spiel für den C128 im 40-Spalten-Modus (VIC-II), 24 Levels, Joystick/Tastatur, Bestenliste"
   },
   "targets": [
     {

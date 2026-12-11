@@ -54,3 +54,6 @@ memmap-facts-frei-ram = frei (RAM)
 
 # Kontext: memmap_facts.rs, Text
 memmap-facts-nur-p1 = – nur { $p1 }
+
+# Kontext: memmap_facts.rs, Art und Kategorie einer Speicherseite
+memmap-facts-ea = E/A

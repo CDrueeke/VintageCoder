@@ -23,6 +23,8 @@ pub struct Info {
     pub segmente: Vec<(u32, usize)>,
     /// (Datei, Zeile ab 1, kleinste, größte Zyklenzahl der Anweisung)
     pub zyklen: Vec<(String, usize, u8, u8)>,
+    /// Der Bau hat die Disketten des Projekts geschrieben
+    pub disk_neu: bool,
 }
 
 impl Info {
@@ -36,6 +38,7 @@ impl Info {
             symbols: v["symbols"].as_array().map(|a| a.iter().filter_map(|s| Some((s["name"].as_str()?.to_string(), s["value"].as_i64()?))).collect()).unwrap_or_default(),
             zeilen: v["lines"].as_array().map(|a| a.iter().filter_map(|l| Some((l["file"].as_str()?.to_string(), l["line"].as_u64()? as usize, l["addr"].as_u64()? as u16, l["len"].as_u64()? as usize))).collect()).unwrap_or_default(),
             zyklen: v["lines"].as_array().map(|a| a.iter().filter_map(|l| Some((l["file"].as_str()?.to_string(), l["line"].as_u64()? as usize, l["cyc"][0].as_u64()? as u8, l["cyc"][1].as_u64()? as u8))).collect()).unwrap_or_default(),
+            disk_neu: !v["disk"].is_null() && v["disk_error"].is_null(),
             segmente: v["segments"].as_array().map(|a| a.iter().filter_map(|s| Some((s["start"].as_u64()? as u32, s["length"].as_u64()? as usize))).collect()).unwrap_or_default(),
         })
     }
@@ -64,6 +67,11 @@ impl Bau {
     /// Beginnt einen Bau; `false`, wenn schon einer läuft
     pub fn beginnen(&self) -> bool { !self.laeuft.swap(true, Ordering::SeqCst) }
     pub fn ende(&self) { self.laeuft.store(false, Ordering::SeqCst); }
+    /// Anderes oder kein Projekt: letzter Bau und gewähltes Startziel gehören zum bisherigen und gelten nicht weiter
+    pub fn vergessen(&self) {
+        *self.info.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = None;
+        self.ziel.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clear();
+    }
     /// Führt den Bau-Thread-Rumpf mit Panikschutz aus: bei einer Panik endet der Bau (sonst bliebe er für immer „läuft“); `Some(Meldung)` für `build:done`
     pub fn geschuetzt(&self, f: impl FnOnce()) -> Option<String> {
         match std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)) {
@@ -77,16 +85,15 @@ impl Bau {
     }
 }
 
-/// Quelldatei zum Bauen: die gewünschte (aktive), sonst die Hauptquelle des Projekts; `None`, wenn keine in Frage kommt
+/// Quelldatei zum Bauen: mit `nur_aktiv` die aktive, sonst das Start-Programm des Projekts; `None`, wenn keine in Frage kommt
 pub fn quelle(pf: Option<&vc_ide::projfile::ProjectFile>, dateien: &[String], aktiv: Option<&str>, nur_aktiv: bool) -> Option<String> {
     // baubar: Assembler und natives BASIC (`.bas`, `.lst`, `.tur`); `.sbas` ist abgeschaltet
     let baubar = |s: &String| { let l = s.to_ascii_lowercase(); [".asm", ".bas", ".lst", ".tur"].iter().any(|e| l.ends_with(e)) };
     let asm = |s: &String| s.to_ascii_lowercase().ends_with(".asm");
     let aktiv = aktiv.map(String::from).filter(baubar);
     if nur_aktiv { return aktiv; }
-    // natives BASIC: jede Datei ist ein eigenes Programm, gebaut wird die aktive (Assembler: Hauptquelle, die aktive Datei kann ein Include sein)
-    if let Some(a) = aktiv.as_ref().filter(|a| !asm(a)) { return Some(a.clone()); }
-    pf.and_then(|p| p.main.clone()).filter(|m| baubar(m) && dateien.contains(m)).or(aktiv)
+    // F5/F7: immer das Start-Programm, egal was offen ist (für die offene Datei gibt es „Aktive Datei bauen“); ohne Projekt die aktive Datei
+    pf.and_then(|p| p.main_file()).filter(|m| baubar(m) && dateien.contains(m)).or(aktiv)
         .or_else(|| dateien.iter().find(|d| asm(d) && !d.contains('/')).cloned())
         .or_else(|| dateien.iter().find(|d| baubar(d) && !d.contains('/')).cloned())
 }
@@ -94,8 +101,10 @@ pub fn quelle(pf: Option<&vc_ide::projfile::ProjectFile>, dateien: &[String], ak
 /// Kein Prozess starten (Tests, Prüfbrücke): `VC_TEST_NO_SPAWN`
 pub fn gesperrt() -> bool { cfg!(test) || std::env::var_os("VC_TEST_NO_SPAWN").is_some() }
 
-/// Artefakt im Ziel starten (Emulator des Systems oder eingerichtete Maschine `ziel`); liefert die Kommandozeile bzw. einen Hinweis
-pub fn starten(root: &Path, data: &Path, info: &Info, ziel: &str) -> Result<String, String> {
+/// Artefakt im Ziel starten (Emulator des Systems oder eingerichtete Maschine `ziel`); liefert die Kommandozeile bzw. eine Meldung und
+/// Warnungen (z. B. dass die Diskette nicht mitgeht). Disketten-Projekte starten von der Startdiskette ([`vc_ide::launch::startdiskette`]).
+/// `ersetzen`: Name auf der SD-Karte eines MEGA65, dessen Ersetzen der Nutzer bestätigt hat.
+pub fn starten(root: &Path, data: &Path, info: &Info, ziel: &str, ersetzen: Option<&str>) -> Result<(String, Vec<String>), vc_ide::mega65net::Fehler> {
     if gesperrt() {
         // Prüfbrücke: kein Emulator; mit `VC_TEST_FAKE_EMU=<Sekunden>` läuft stattdessen ein Platzhalterprozess, damit Ende und Beenden prüfbar sind
         #[cfg(windows)]
@@ -109,28 +118,44 @@ pub fn starten(root: &Path, data: &Path, info: &Info, ziel: &str) -> Result<Stri
             vc_ide::launch::stop_running();
             let c = vc_ide::launch::isolate(std::process::Command::new("sleep").arg(n)).spawn().map_err(|e| e.to_string())?; vc_ide::launch::adopt(c);
         }
-        return Ok(vc_i18n::t!("gui-testlauf-kein-emulator-gestartet").to_string());
+        return Ok((vc_i18n::t!("gui-testlauf-kein-emulator-gestartet").to_string(), vec![]));
     }
     let maschine = vc_ide::settings::effective().start_machine(ziel, &info.target).cloned();
+    let herkunft = vc_ide::launch::Herkunft { rel: &info.rel, disk_neu: info.disk_neu };
     match maschine {
-        Some(m) => vc_ide::launch::run_on_machine(&m, &info.artifact, &info.target),
-        None => vc_ide::launch::spawn(&info.artifact, &info.target, &vc_ide::launch::atari_variant(root), &vc_ide::launch::project_args(data, root, &info.target)),
+        Some(m) => vc_ide::launch::start_auf_maschine(&m, &info.artifact, &info.target, herkunft, ersetzen)
+            .map(|(s, mut w)| { w.extend(vc_ide::launch::laufwerke_fuer(&info.artifact, &info.target, m.display_name()).hinweise); (s, w) }),
+        None => Ok((vc_ide::launch::spawn_von(&info.artifact, &info.target, &vc_ide::launch::atari_variant(root), &vc_ide::launch::project_args(data, root, &info.target), Some(herkunft))?, vec![])),
     }
 }
 
 /// Startziele des Systems: Emulator des Systems und eingerichtete Maschinen: `[ { id, name } ]`; `current` ist die Wahl
+/// Name eines Geräts in der Zielauswahl; beim MEGA65 mit dem Weg, den F5 nimmt
+fn zielname(m: &vc_ide::settings::Machine) -> String {
+    let n = m.display_name().to_string();
+    if m.kind != "mega65" { return n; }
+    let wege = m.wege().iter().map(|l| if *l == vc_ide::mega65net::Link::Eth { "Ethernet" } else { "USB" }).collect::<Vec<_>>().join(" + ");
+    format!("{n} ({wege})")
+}
+
 pub fn ziele(system: &str, wahl: &str) -> Value {
     let einst = vc_ide::settings::effective();
     let emu = { let k = einst.emulator_for(system).kind; if k.is_empty() { vc_i18n::t!("gui-emulator").to_string() } else { vc_ide::targets::kind_label(&k).to_string() } };
     let mut v = vec![json!({ "id": "@emulator", "name": emu })];
-    for m in einst.machines_for(system) { v.push(json!({ "id": m.id, "name": m.display_name() })); }
-    let name = einst.start_machine(wahl, system).map(|m| m.display_name().to_string()).unwrap_or_else(|| emu.clone());
+    for m in einst.machines_for(system) { v.push(json!({ "id": m.id, "name": zielname(m) })); }
+    let name = einst.start_machine(wahl, system).map(zielname).unwrap_or_else(|| emu.clone());
     json!({ "system": vc_ide::targets::system(system).map(|s| s.name()).unwrap_or_else(|| system.to_uppercase()), "current": if wahl.is_empty() { "@emulator" } else { wahl }, "name": name, "targets": v })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test] fn projektwechsel_vergisst_bau_und_startziel() {
+        let b = Bau::default(); *b.ziel.lock().unwrap() = "u64".into(); *b.info.lock().unwrap() = Info::aus(Path::new("/p"), &json!({ "ok": true, "file": "a.asm", "target": "c64", "artifact": "build/a.prg" }));
+        assert!(b.info.lock().unwrap().is_some());
+        b.vergessen();
+        assert!(b.info.lock().unwrap().is_none() && b.ziel.lock().unwrap().is_empty());
+    }
     #[test] fn quelle_nimmt_aktive_oder_haupt_oder_erste_asm() {
         let d: Vec<String> = ["lib/x.inc", "a.asm", "b.asm", "n.txt"].iter().map(|s| s.to_string()).collect();
         assert_eq!(quelle(None, &d, Some("b.asm"), false).as_deref(), Some("b.asm"));
@@ -138,15 +163,19 @@ mod tests {
         assert_eq!(quelle(None, &d, Some("n.txt"), true), None, "aktive Datei verlangt, aber keine Quelle");
         assert_eq!(quelle(None, &[], None, false), None);
         // natives BASIC ist baubar; Assembler hat bei der Vorgabe ohne Hauptquelle Vorrang
-        let b: Vec<String> = ["x.txt", "sterne.bas", "a.asm"].iter().map(|s| s.to_string()).collect();
-        assert_eq!(quelle(None, &b, Some("sterne.bas"), true).as_deref(), Some("sterne.bas"));
+        let b: Vec<String> = ["x.txt", "hello_basic.bas", "a.asm"].iter().map(|s| s.to_string()).collect();
+        assert_eq!(quelle(None, &b, Some("hello_basic.bas"), true).as_deref(), Some("hello_basic.bas"));
         assert_eq!(quelle(None, &b, None, false).as_deref(), Some("a.asm"));
-        assert_eq!(quelle(None, &["sterne.bas".to_string()], None, false).as_deref(), Some("sterne.bas"));
-        // BASIC: auch ohne „nur aktive“ gewinnt die aktive Datei vor der Hauptquelle (F5/F7 bauen, was offen ist)
-        let mut pf = vc_ide::projfile::ProjectFile::default(); pf.main = Some("sterne.bas".into());
-        let d2: Vec<String> = ["sterne.bas", "pruefung.bas", "a.asm"].iter().map(|s| s.to_string()).collect();
-        assert_eq!(quelle(Some(&pf), &d2, Some("pruefung.bas"), false).as_deref(), Some("pruefung.bas"));
-        assert_eq!(quelle(Some(&pf), &d2, Some("a.asm"), false).as_deref(), Some("sterne.bas"));
+        assert_eq!(quelle(None, &["hello_basic.bas".to_string()], None, false).as_deref(), Some("hello_basic.bas"));
+        // das Start-Programm gewinnt auch, wenn eine andere BASIC-Datei offen ist
+        let mut pf = vc_ide::projfile::ProjectFile::default(); pf.main = Some("hello_basic.bas".into());
+        let d2: Vec<String> = ["hello_basic.bas", "pruefung.bas", "a.asm"].iter().map(|s| s.to_string()).collect();
+        assert_eq!(quelle(Some(&pf), &d2, Some("pruefung.bas"), false).as_deref(), Some("hello_basic.bas"));
+        assert_eq!(quelle(Some(&pf), &d2, Some("a.asm"), false).as_deref(), Some("hello_basic.bas"));
+        assert_eq!(quelle(Some(&pf), &d2, Some("pruefung.bas"), true).as_deref(), Some("pruefung.bas"), "Aktive Datei bauen");
+        // „Automatisch“: das erste Programm der Projektdatei
+        pf.main = None; pf.sources = vec![vc_ide::projfile::Source { kind: "basic".into(), files: vec!["pruefung.bas".into()], ..Default::default() }];
+        assert_eq!(quelle(Some(&pf), &d2, Some("a.asm"), false).as_deref(), Some("pruefung.bas"));
     }
     #[test] fn info_aus_dem_bauergebnis() {
         let v = json!({ "ok": true, "file": "a.asm", "target": "c64", "artifact": "build/a.prg", "size": 12, "run": 2064, "symbols": [{ "name": "start", "value": 2064 }],

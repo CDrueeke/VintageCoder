@@ -1,5 +1,5 @@
 {
-  "i18n": { "status": "maschinell", "source_hash": "672406407bef" },
+  "i18n": { "status": "maschinell", "source_hash": "6ab517ff7298" },
   "command": "build",
   "group": "bauen",
   "summary": "Build a project from its .vcprj",
@@ -99,6 +99,30 @@
           "default_text": "",
           "repeat": false,
           "required": false
+        },
+        {
+          "flag": "--no-warn",
+          "short": "",
+          "value": "W218[,W219…]",
+          "group": "bau",
+          "help": "Turns off assembler warnings (in addition to \"assembler\": { \"no_warn\" } in the target of the project file); codes separated by commas or repeated. Errors can never be turned off.",
+          "choices": [],
+          "default": "",
+          "default_text": "",
+          "repeat": true,
+          "required": false
+        },
+        {
+          "flag": "--warn-deprecated",
+          "short": "",
+          "value": "",
+          "group": "bau",
+          "help": "Reports deprecated directive names with warning W222 (in addition to \"assembler\": { \"warn_deprecated\": true } in the target of the project file).",
+          "choices": [],
+          "default": "",
+          "default_text": "",
+          "repeat": false,
+          "required": false
         }
       ],
       "examples": [
@@ -108,11 +132,11 @@
         },
         {
           "title": "Build a project folder",
-          "cmd": "vcc build examples/c64/cart_demo"
+          "cmd": "vcc build examples/c64/hello"
         },
         {
           "title": "List the licenses of the sources",
-          "cmd": "vcc build examples/atari/music_demo --license-report"
+          "cmd": "vcc build examples/atari/musik --license-report"
         },
         {
           "title": "start program only",

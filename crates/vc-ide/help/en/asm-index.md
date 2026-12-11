@@ -45,7 +45,7 @@ NAME =  expression          ; constant (or variable, if created with .var)
 | `.atascii "..."` | text as ATASCII | [Text](help:asm-text) |
 | `.bank n` | choose ROM bank (0-1023) | [Cartridges](help:cartridges) |
 | `.basicstub target[, line][, "text"]` | put a BASIC `SYS` line in front | [Directives](help:asm-directives) |
-| `.be16` `.dbyt` | 16 bits, high byte first | [Directives](help:asm-directives) |
+| `.be16` `.dbyt` | 16 bits, high byte first (`.dbyt` is deprecated) | [Directives](help:asm-directives) |
 | `.be32` | 32 bits, high byte first | [Directives](help:asm-directives) |
 | `.branchlong auto/off` | extend branches that are too far automatically | [Directives](help:asm-directives) |
 | `.break` | leave a loop | [Directives](help:asm-directives) |
@@ -55,38 +55,38 @@ NAME =  expression          ; constant (or variable, if created with .var)
 | `.continue` | next loop pass | [Directives](help:asm-directives) |
 | `.cpu 6510 { illegals = ... }` | how to handle undocumented instructions | [Directives](help:asm-directives) |
 | `.cycles [name] [max=n]` ... `.endcycles` | count the cycles of a block | [Directives](help:asm-directives) |
-| `.dword` `.long` | 32 bits, low byte first (`.long` stores **four** bytes) | [Directives](help:asm-directives) |
+| `.dword` `.long` | 32 bits, low byte first (`.long` is deprecated and stores **four** bytes) | [Directives](help:asm-directives) |
 | `.encoding "name"` | choose the text encoding (also as a block `{ ... }`) | [Text](help:asm-text) |
 | `.enum` ... `.endenum` | enumeration | [Macros](help:asm-macros) |
 | `.error "text"` | create error E207 | [Directives](help:asm-directives) |
 | `.exitmacro` | end the running macro early | [Macros](help:asm-macros) |
 | `.fill n[, expr[, var]]` | fill n bytes / table | [Directives](help:asm-directives) |
-| `.for` ... `.endfor` (old: `.next`) | loop | [Directives](help:asm-directives) |
+| `.for` ... `.endfor` (also: `.next`) | loop | [Directives](help:asm-directives) |
 | `.function name(p) = expr` | your own function for expressions | [Expressions](help:asm-expr) |
 | `.hex "aa bb"` | bytes from hex digits | [Directives](help:asm-directives) |
 | `.if` `.elseif` `.else` `.endif` | conditional translation | [Directives](help:asm-directives) |
 | `.ifdef` `.ifndef name` | name defined / not defined | [Directives](help:asm-directives) |
 | `.incbin "file"[, off[, len]]` | include a binary file | [Directives](help:asm-directives) |
 | `.include "file"` `#include <path>` | include a file or media file (`.vcsprite` ...) (`as name`: own namespace) | [Directives](help:asm-directives) |
-| `.lohitable n, expr[, var]` (old: `.lohifill`) | word table: first the low bytes, then the high bytes | [Directives](help:asm-directives) |
+| `.lohitable n, expr[, var]` (deprecated: `.lohifill`) | word table: first the low bytes, then the high bytes | [Directives](help:asm-directives) |
 | `.macro` ... `.endmacro` | define a macro | [Macros](help:asm-macros) |
 | `.namespace name {` ... `}` | named namespace | [Macros](help:asm-macros) |
 | `.org addr` / `*= addr` | set the address, new segment | [Directives](help:asm-directives) |
-| `.page [n]` | old name of `.align n, skip` (to the next page boundary, without fill bytes) | [Directives](help:asm-directives) |
+| `.page [n]` | deprecated, use `.align n, skip` (to the next page boundary, without fill bytes) | [Directives](help:asm-directives) |
 | `.petscii "..."` | text as PETSCII | [Text](help:asm-text) |
-| `.relocate addr` ... `.endrelocate` (old: `.pseudopc`, `.endpseudopc`, `.realpc`) | code for a different run-time address | [Directives](help:asm-directives) |
+| `.relocate addr` ... `.endrelocate` (deprecated: `.pseudopc`, `.endpseudopc`, `.realpc`) | code for a different run-time address | [Directives](help:asm-directives) |
 | `.repeat n[, var]` ... `.endrepeat` | block n times | [Directives](help:asm-directives) |
-| `.retaddr target` (old: `.rta`) | address minus 1 (for `rts` jump tables) | [Directives](help:asm-directives) |
+| `.retaddr target` (deprecated: `.rta`) | address minus 1 (for `rts` jump tables) | [Directives](help:asm-directives) |
 | `.run addr` | start address (Atari) | [Directives](help:asm-directives) |
-| `.screencode "..."` (old: `.screen`) | text as screen code | [Text](help:asm-text) |
+| `.screencode "..."` (deprecated: `.screen`) | text as screen code | [Text](help:asm-text) |
 | `.segment "NAME"[, from, to]` | name a segment and check the range | [Cartridges](help:cartridges) |
 | `.set name = expr` | change a variable | [Directives](help:asm-directives) |
 | `.struct` ... `.endstruct` | structure with field names | [Macros](help:asm-macros) |
 | `.target name` | note the target system in the source | [Directives](help:asm-directives) |
 | `.text "..."` | text in the encoding of `.encoding` | [Text](help:asm-text) |
-| `.textlen "..."` (old: `.ptext`) | text with a length byte in front | [Text](help:asm-text) |
-| `.textnull "..."` (old: `.null`) | text with a zero byte at the end | [Text](help:asm-text) |
-| `.textshift "..."` (old: `.shift`) | text, last character with bit 7 | [Text](help:asm-text) |
+| `.textlen "..."` (deprecated: `.ptext`) | text with a length byte in front | [Text](help:asm-text) |
+| `.textnull "..."` (deprecated: `.null`) | text with a zero byte at the end | [Text](help:asm-text) |
+| `.textshift "..."` (deprecated: `.shift`) | text, last character with bit 7 | [Text](help:asm-text) |
 | `.var name = expr` | create a variable | [Directives](help:asm-directives) |
 | `.warning "text"` | create warning W200 | [Directives](help:asm-directives) |
 | `.word` `.dw` | 16-bit values, low byte first | [Directives](help:asm-directives) |
@@ -106,7 +106,8 @@ Errors stop the build, warnings do not. The message gives the file, line and cod
 
 | Code | Meaning | Typical cause |
 |---|---|---|
-| **E201** | undocumented opcode not allowed, or the instruction does not exist on this CPU | `lax` with `illegals = deny`; instruction of another CPU |
+| **E101** | the line cannot be read | invalid operand, for example a wrongly bracketed indirect form or `($nn,sp)` without `,y` |
+| **E201** | undocumented opcode not allowed | `lax` with `illegals = deny` |
 | **E202** | error in an expression | unknown symbol, missing parenthesis, division by 0, wrong number of arguments for a function, list instead of number |
 | **E203** | value out of range | `lda #256`, `.org` outside 0-65535, branch too far, `.incbin` beyond the end of the file |
 | **E204** | name defined twice | two identical labels, constant with a new value, label in `.repeat` without a scope |
@@ -118,13 +119,13 @@ Errors stop the build, warnings do not. The message gives the file, line and cod
 | **E210** | faulty block structure | `.if` without `.endif`, `.macro` without `.endmacro`, `.endcycles` without `.cycles`, `.break` outside a loop |
 | **E211** | nested too deeply | macro calls itself, include cycle |
 | **E212** | file not found | wrong path for `.include`, `.incbin`, `.encoding` |
-| **E219** | medium cannot be included | media file belongs to another target system or is not readable (`.include "graphics/hero.vcsprite"`) |
 | **E213** | scope error | `}` without `{`, scope not closed, period in the scope name |
 | **E214** | anonymous label missing | `bne -` without a `-` before it, `beq +` without a `+` after it |
 | **E215** | addressing mode suffix does not fit | `jmp.z`, `lda.z #1` |
 | **E216** | `.set` on something that is not a variable | `.set` on a constant |
 | **E217** | loop runs too long | `.for` with more than 65536 passes |
 | **E218** | `.basicstub` not at the start of the program | bytes before `.basicstub` |
+| **E219** | medium cannot be included | media file belongs to another target system or is not readable (`.include "graphics/hero.vcsprite"`) |
 | **E300** | code or label before `.org`; symbols do not converge | `nop` in the first line; a condition depends on its own address |
 | **E301** | segment overlaps or leaves its range | two `.org` with overlapping content, `.segment` with a range that is too small |
 | **W104** | undocumented opcode (illegals = warn) | `lax $d020` |
@@ -134,10 +135,17 @@ Errors stop the build, warnings do not. The message gives the file, line and cod
 | **W202** | floating-point number was truncated | `.byte 7 / 2.0` |
 | **W203** | branch that was too far was extended automatically | `.branchlong auto` |
 | **W204** | `.basicstub` not at the BASIC start address of the target system | `.org $0801` on the C128 |
-| **W218** | gap of more than 4096 bytes between segments in PRG, BIN and disk image (filled with zero bytes; fixed, not configurable; XEX and modules do not warn) | `.org $2001` and `.org $c000` |
+| **W205** | `.basicstub` has no effect on this target (Atari): use `.run` | `.basicstub start` on the Atari |
+| **W206** | `.run` has no effect on this target (a PRG has no start vector): use `.basicstub` | `.run start` on the C64 |
+| **W207** | no start vector set (Atari) | program without `.run` |
 | **W208** | old include path `build/export/...` | instead `.include "graphics/hero.vcsprite"` |
 | **W215** | `.target` in the source contradicts `--target` (`vcc asm`) | `.target mega65`, but `--target c64` |
 | **W216** | `.cpu` in the source does not match the CPU of the target or `--cpu` (`vcc asm`) | `.cpu 45gs02` on the C64 |
 | **W217** | `.target` names an unknown target system (`vcc asm`) | `.target c65x` |
+| **W218** | gap of more than 4096 bytes between segments in PRG, BIN and disk image (filled with zero bytes; fixed, not configurable; XEX and modules do not warn) | `.org $2001` and `.org $c000` |
+| **W219** | Q lint (45GS02): after `ldq`, X, Y or Z is used as an index or counter before it was set again (`ldq` overwrites A, X, Y and Z); only in the block after the `ldq` (up to a label, jump or call) | `ldq $10` followed by `inx` |
+| **W220** | unknown code in the warning filter (`--no-warn`, `no_warn`): usually a typo | `--no-warn W21` |
+| **W221** | second `.else` in the same `.if` or `.elseif` after `.else`: ignored, the branch stays off (an error later) | `.else` … `.else` |
+| **W222** | deprecated directive name, only on request (`--warn-deprecated`, `warn_deprecated`) | `.rta start` |
 
 The BASIC translation ([BASIC](help:basic)) also assigns numbers from E301 on for its own errors (for example `E320 TYPE MISMATCH`). The texts on the BASIC page apply there. Errors when creating a cartridge (`crt`, `car`, `rom`, `a0`) appear without a code as plain text, for example "standard cartridge: code must be in $8000-$BFFF"; see [Cartridges](help:cartridges).

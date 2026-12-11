@@ -67,8 +67,8 @@ pub struct Trap {
     pub call_cost: u32,
 }
 
-/// Bytes der Falle. Mit `prologue` setzt ein Vorspann Stapelzeiger, Flags und Register (für Adapter ohne Flag-Zugriff); bei `rti`
-/// ist der Vorspann Pflicht, er legt zusätzlich den Rücksprungrahmen (Rückkehradresse = `jmp *`, Statusbyte) auf den Stapel.
+/// Bytes der Falle. Mit `prologue` setzt ein Vorspann Stackpointer, Flags und Register (für Adapter ohne Flag-Zugriff); bei `rti`
+/// ist der Vorspann Pflicht, er legt zusätzlich den Rücksprungrahmen (Rückkehradresse = `jmp *`, Statusbyte) auf den Stack.
 pub fn trap_code(call: u16, base: u16, rti: bool, prologue: Option<&Regs>) -> Trap {
     let mut c: Vec<u8> = vec![];
     if rti {

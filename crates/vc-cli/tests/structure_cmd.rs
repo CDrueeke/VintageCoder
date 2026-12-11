@@ -7,7 +7,7 @@ fn data() -> PathBuf { PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../dat
 /// Persönlicher Ordner für den Prozess: Tests schreiben nie in den echten Konfigurationsordner (z. B. Liste der Umordnungs-Sicherungen)
 fn vcc(dir: &Path, args: &[&str]) -> Output {
     let home = dir.join("home");
-    Command::new(env!("CARGO_BIN_EXE_vcc")).args(args).env("VC_LANG", "de").env("VC_DATA", data())
+    Command::new(env!("CARGO_BIN_EXE_vcc")).env("VC_TEST_ISOLATION", "1").args(args).env("VC_LANG", "de").env("VC_DATA", data())
         .env("HOME", &home).env("USERPROFILE", &home).env("APPDATA", &home).env("XDG_CONFIG_HOME", home.join("xdg")).current_dir(dir).output().unwrap()
 }
 fn text(o: &Output) -> String { String::from_utf8_lossy(&o.stdout).into_owned() + &String::from_utf8_lossy(&o.stderr) }

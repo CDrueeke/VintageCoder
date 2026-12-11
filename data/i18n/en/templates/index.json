@@ -27,7 +27,7 @@
    "status": "unverändert"
   },
   "/templates/1/description": {
-   "de": "Natives BASIC des Systems mit Sprungmarken (@name)",
+   "de": "Natives BASIC des Systems mit Labels (@name)",
    "en": "Native BASIC of the system with labels (@name)",
    "status": "geprüft"
   },
@@ -37,8 +37,8 @@
    "status": "geprüft"
   },
   "/templates/2/description": {
-   "de": "Nur die Projektdatei und ein Ordner src/",
-   "en": "Only the project file and a src/ folder",
+   "de": "Nur die Projektdatei",
+   "en": "Only the project file",
    "status": "geprüft"
   }
  }

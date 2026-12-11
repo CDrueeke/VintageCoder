@@ -4,8 +4,8 @@ use crate::project::{Entry, Group};
 use std::time::Instant;
 use vc_ide::projfile::ProjectFile;
 
-/// Deutsche Zahl mit einer Nachkommastelle: `14,8`
-fn dec1(v: f64) -> String { format!("{v:.1}").replace('.', ",") }
+/// Zahl mit einer Nachkommastelle in der Schreibweise der Sprache: `14,8` (Englisch `14.8`)
+fn dec1(v: f64) -> String { vc_i18n::num(v, 1) }
 
 /// Größe in Bytes als „812 B“ oder „14,8 KB“
 pub fn fmt_size(bytes: usize) -> String {

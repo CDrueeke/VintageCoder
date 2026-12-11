@@ -174,7 +174,7 @@ basic-b2a-asm-degflg = DEGFLG: Bogenmaß (DEG/RAD setzen ihn über POKE 251)
 basic-b2a-asm-end-program = Programmende
 
 # Kontext: Kommentar im erzeugten Assembler
-basic-b2a-asm-clr = CLR: alle Variablen auf 0, Stapel leeren
+basic-b2a-asm-clr = CLR: alle Variablen auf 0, Stack leeren
 
 # Kontext: Kommentar im erzeugten Assembler
 # $shown: Name der Variablen | Beispiel: A$

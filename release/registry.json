@@ -6,7 +6,7 @@
       "kind": "ide",
       "id": "ide",
       "needs": [],
-      "files": []
+      "files": ["data/hilfebilder/**"]
     },
     "IDE-UPDATE": {
       "kind": "ide",
@@ -26,7 +26,7 @@
                      "needs_any": ["SYS-C64", "SYS-C128", "SYS-MEGA65", "SYS-ATARI"] },
     "STU-PLAY":    { "kind": "studio", "id": "play", "help": ["play", "play-tracker"],    "needs": ["IDE-APP"],
                      "needs_any": ["SYS-C64", "SYS-C128", "SYS-MEGA65", "SYS-ATARI"] },
-    "STU-DISK":    { "kind": "studio", "id": "disk", "help": ["disks", "disk-studio"],    "needs": ["IDE-APP"] },
+    "STU-DISK":    { "kind": "studio", "id": "disk", "help": ["disks", "disketten"],    "needs": ["IDE-APP"] },
     "STU-MEMMAP":  { "kind": "studio", "id": "memmap", "help": ["memmap"],  "needs": ["IDE-APP"] },
     "STU-EXTRACT": { "kind": "studio", "id": "extract", "help": [], "needs": ["IDE-APP"] },
 
@@ -142,8 +142,7 @@
 
     "EX-HELLO": {
       "kind": "examples",
-      "projects": ["pet/hello", "pet/basic_hello", "mega65/hello", "mega65/cputest",
-                   "*/basic_native", "c64/basic_langenamen", "atari/turbo_basic", "*/border"]
+      "projects": ["pet/hello", "pet/basic_hello", "*/hello", "*/hello_basic"]
     },
     "EX-JUMPRUN": {
       "kind": "examples",
@@ -159,10 +158,7 @@
     },
     "EX-DEMOS": {
       "kind": "examples",
-      "projects": ["*/cart_demo", "atari/colorbars", "*/gfx_demo", "*/music_demo", "atari/palette0", "atari/palette1",
-                   "atari/pmg_ship", "atari/regs_test", "*/standard_charsets", "atari/text_demo", "*/tiles_demo",
-                   "c128/vdc_hires_proto", "c64/rasterbars", "c64/sprite_demo", "c64/tests_cycles", "c64/tests_demo", "mega65/pal_demo", "mega65/play_demo"],
-      "nobuild": ["atari/pmg_ship", "*/standard_charsets", "mega65/play_demo"]
+      "projects": ["*/figur", "*/musik", "c64/programmtest", "*/asm_block", "*/asm_im_basic"]
     }
   },
 
@@ -185,11 +181,12 @@
   ],
   "never": ["data/sys/vcs2600/**", "data/i18n/**"],
 
-  "root_files": ["LICENSE", "LICENSING.md", "THIRD-PARTY-NOTICES.md", "README.md"],
-  "root_dirs": ["docs", "editors", "LICENSES"],
+  "root_files": ["LICENSE", "LICENSING.md", "THIRD-PARTY-NOTICES.md", "README.md",
+    "docs/cli.md", "docs/cli.en.md", "docs/diagnostik-codes.md", "docs/sprachserver.md", "docs/vcasm-aenderungen.md", "docs/vcasm-aenderungen.en.md"],
+  "root_dirs": ["editors", "LICENSES"],
   "ide_files": ["crates/vc-gui-ui/assets/fonts/Inter-OFL.txt", "crates/vc-gui-ui/assets/fonts/JetBrainsMono-OFL.txt"],
 
-  "examples_ignore": ["examples/c64/lib/**"],
+  "examples_ignore": [],
   "examples_exclude_dirs": ["rom", "snapshot", "dump", "build"],
 
   "notes": ["BAS-B2A", "ASM-CART", "ASM-45GS02"],

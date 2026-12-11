@@ -15,7 +15,7 @@ PLATTFORMEN = ["aarch64-apple-darwin", "x86_64-pc-windows-msvc", "x86_64-unknown
 BEGIN, END = "<!-- GUI-PAKETE:BEGIN -->", "<!-- GUI-PAKETE:END -->"
 
 def metadata():
-    out = subprocess.run(["cargo", "metadata", "--format-version", "1", "--locked"] + [a for t in PLATTFORMEN for a in ("--filter-platform", t)], cwd=ROOT, check=True, capture_output=True, text=True).stdout
+    out = subprocess.run(["cargo", "metadata", "--format-version", "1", "--locked", "--features", "vc-gui/portal-dialoge"] + [a for t in PLATTFORMEN for a in ("--filter-platform", t)], cwd=ROOT, check=True, capture_output=True, text=True).stdout
     return json.loads(out)
 
 def pakete(md):

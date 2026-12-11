@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "project": {
+    "name": "Systembibliothek vic20: Prüfprogramm",
+    "description": "Prüft input.asm, timing.asm und random.asm der Systembibliothek (vcc test)"
+  },
+  "targets": [
+    {
+      "id": "vic20",
+      "system": "vic20",
+      "variant": "pal",
+      "memory": "8k",
+      "cpu": "nmos6502",
+      "illegals": "deny",
+      "emulator": "vice"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "vic20"
+      ],
+      "kind": "asm",
+      "files": [
+        "syslib.asm"
+      ]
+    }
+  ],
+  "main": "syslib.asm"
+}

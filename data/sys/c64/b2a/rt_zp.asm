@@ -13,9 +13,9 @@
 .const rt_fv   = $0336   // Zeiger auf Schleifenvariable (2 Byte)
 .const rt_bp   = $0338   // Sprungziel für FOR/GOSUB (2 Byte)
 .const rt_v    = $033A   // Zwischenspeicher (2 Byte)
-.const rt_esp  = $033C   // Ausdrucksstapel-Zeiger (Bytes)
-.const rt_ssp  = $033D   // Stapelzeiger für GOSUB/FOR
-.const rt_sp0  = $033E   // CPU-Stapelzeiger beim Start (für END)
+.const rt_esp  = $033C   // Ausdrucks-Stackpointer (Bytes)
+.const rt_ssp  = $033D   // Stackpointer für GOSUB/FOR
+.const rt_sp0  = $033E   // CPU-Stackpointer beim Start (für END)
 .const rt_tmp  = $033F   // Zwischenspeicher (1 Byte)
 .const rt_txt  = $0340   // gesicherter BASIC-Textzeiger (2 Byte, INPUT)
 .else
@@ -24,9 +24,9 @@
 .const rt_ap   = $26     // Zeiger auf Feld-Kopf (2 Byte)
 .const rt_fv   = $28     // Zeiger auf Schleifenvariable (2 Byte)
 .const MATH_ZP = $57     // 6 Byte für mul16/div16 (common/math.asm): $57-$5C
-.const rt_esp  = $5D     // Ausdrucksstapel-Zeiger
-.const rt_ssp  = $5E     // Stapelzeiger für GOSUB/FOR
-.const rt_sp0  = $5F     // CPU-Stapelzeiger beim Start (für END)
+.const rt_esp  = $5D     // Ausdrucks-Stackpointer
+.const rt_ssp  = $5E     // Stackpointer für GOSUB/FOR
+.const rt_sp0  = $5F     // CPU-Stackpointer beim Start (für END)
 .const rt_tmp  = $60     // Zwischenspeicher (1 Byte)
 .const rt_line = $F7     // aktuelle BASIC-Zeile (2 Byte, für Fehlermeldungen)
 .const rt_v    = $F9     // Zwischenspeicher (2 Byte)

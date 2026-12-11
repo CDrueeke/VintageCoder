@@ -181,17 +181,17 @@ fn model_parses_and_rejects() {
 }
 
 /// Echtes Gerät (Ultimate 64 II, „6510 Only“ am Gerät eingestellt): setzt zurück, lädt und startet das Programm, liest nur den Strom.
-/// Das Beispiel `examples/c64/tests_cycles` misst die Warteschleife `messen` bis `ende`: genau 1284 Zyklen (Bildschirm aus, I-Flag gesetzt).
+/// Das Beispiel `examples/c64/programmtest` misst die Warteschleife `messen` bis `ende`: genau 1284 Zyklen (Bildschirm aus, I-Flag gesetzt).
 #[test]
 #[ignore]
 fn hardware_measures_the_wait_loop() {
     let Ok(host) = std::env::var("U64_HOST") else { eprintln!("U64_HOST nicht gesetzt"); return };
     let dir = std::env::temp_dir().join(format!("vc-mc-hw-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir); std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("tests_cycles.asm"), include_str!("../../../examples/c64/tests_cycles/tests_cycles.asm")).unwrap();
-    std::fs::write(dir.join("tests_cycles.vctest"), include_str!("../../../examples/c64/tests_cycles/tests_cycles.vctest")).unwrap();
-    assert_eq!(build(&Ctx { root: &dir, data: &data() }, "tests_cycles.asm", Some("c64")).unwrap()["ok"], true);
-    let tf = TestFile::load(&dir.join("tests_cycles.vctest")).unwrap();
+    std::fs::write(dir.join("programmtest_zyklen.asm"), include_str!("../../../examples/c64/programmtest/programmtest_zyklen.asm")).unwrap();
+    std::fs::write(dir.join("programmtest_zyklen.vctest"), include_str!("../../../examples/c64/programmtest/programmtest_zyklen.vctest")).unwrap();
+    assert_eq!(build(&Ctx { root: &dir, data: &data() }, "programmtest_zyklen.asm", Some("c64")).unwrap()["ok"], true);
+    let tf = TestFile::load(&dir.join("programmtest_zyklen.vctest")).unwrap();
     let pre = Prepared::load(&tf, &data()).unwrap();
     let hw = vc_ide::tests::suite::Hardware::Ultimate { host, password: std::env::var("U64_PASSWORD").ok(), name: String::new() };
     let mut m = vc_ide::tests::cycles::hardware_measurer(hw, "c64".into(), pre.program.clone(), vc_ide::streams::StreamOptions::from_settings(&vc_ide::settings::effective()));

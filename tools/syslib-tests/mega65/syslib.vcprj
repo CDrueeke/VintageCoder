@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "project": {
+    "name": "Systembibliothek mega65: Prüfprogramm",
+    "description": "Prüft input.asm, timing.asm und random.asm der Systembibliothek (vcc test)"
+  },
+  "targets": [
+    {
+      "id": "mega65",
+      "system": "mega65",
+      "cpu": "45gs02",
+      "emulator": "xemu"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "mega65"
+      ],
+      "kind": "asm",
+      "files": [
+        "syslib.asm"
+      ]
+    }
+  ],
+  "main": "syslib.asm"
+}

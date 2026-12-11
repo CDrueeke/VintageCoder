@@ -43,7 +43,9 @@ impl Atari800 {
             else if ext("car") || ext("rom") { args.push("-cart".into()); args.push(file.into()); }
             else { if file.to_ascii_lowercase().ends_with(".bas") { args.retain(|a| a != "-nobasic"); args.push("-basic".into()); } args.push("-run".into()); args.push(file.into()); }
         }
-        let mut child = Command::new(&exe).args(&args).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().map_err(|e| format!("{exe}: {e}"))?;
+        let mut cmd = Command::new(&exe);
+        vc_core::userdirs::kind_isolieren(&mut cmd);
+        let mut child = cmd.args(&args).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().map_err(|e| format!("{exe}: {e}"))?;
         let stdin = child.stdin.take().unwrap();
         let out = child.stdout.take().unwrap();
         let sh = Arc::new(Shared { lines: Mutex::new(vec![]), cv: Condvar::new(), running: AtomicBool::new(false) });

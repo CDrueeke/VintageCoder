@@ -18,4 +18,10 @@
     <glob pattern="*.vcscreen"/>
     <glob pattern="*.vcpal"/>
   </mime-type>
+  <mime-type type="application/x-vintagecoder-pack">
+    <comment>VintageCoder package</comment>
+    <comment xml:lang="de">VintageCoder-Paket</comment>
+    <icon name="vintagecoder"/>
+    <glob pattern="*.vcpack"/>
+  </mime-type>
 </mime-info>

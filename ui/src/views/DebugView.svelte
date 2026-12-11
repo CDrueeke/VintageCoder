@@ -1,22 +1,26 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
-  import { aktiv, beobachtenSetzen, chipsWaehlen, bildHolen, bildModus, bildQuelle, dbg, debugEnde, debugStarten, hex, hinein, momentErkennen, momentSichern, pause, punktHinzu, punktWeg, raus, speicherAnzeigen, textSenden, ueber, weiter, zumQuelltext } from "../lib/debug.svelte";
+  import { aktiv, beobachtenSetzen, chipsWaehlen, bildHolen, bildModus, bildQuelle, dbg, debugEnde, debugStarten, hex, hinein, momentErkennen, momentSichern, neuLesen, pause, punktHinzu, punktWeg, raus, speicherAnzeigen, textSenden, ueber, weiter, zumQuelltext } from "../lib/debug.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import Switch from "../lib/components/Switch.svelte";
   import Tooltip from "../lib/components/Tooltip.svelte";
   import { alleHaltepunkte } from "../lib/editor.svelte";
   import { bau } from "../lib/bau.svelte";
-  import { t } from "../lib/i18n.svelte";
+  import { errorText, t } from "../lib/i18n.svelte";
+  import { CoreError } from "../lib/api";
   import { ui } from "../lib/state.svelte";
-  // Debug (E6, nach Mockup neu-14): links Haltepunkte, Beobachten und Momentaufnahme, in der Mitte Symbolleiste, Disassembler und Speicher, rechts Register, Flags, Stapel und das Bild des Emulators.
+  // Debug (E6, nach Mockup neu-14): links Haltepunkte, Beobachten und Momentaufnahme, in der Mitte Symbolleiste, Disassembler und Speicher, rechts Register, Flags, Stack und das Bild des Emulators.
   const s = $derived(dbg.s);
   /** Tooltip mit Name und Taste des Befehls (am Mac gelten andere Tasten als unter Windows und Linux) */
   const tip = (id: string): string => { const k = ui.commands.find((c) => c.id === id)?.keysDisplay; const n = t(`cmd-${id}`); return k ? t("dbgui-tooltip", { name: n, taste: k }) : n; };
   const halt = $derived(!!s && !s.running && !!s.haveRegs);
-  const status = $derived(!s ? "" : s.starting ? t("dbgui-status-startet") : s.running ? t("dbgui-status-laeuft") : s.haveRegs ? t("dbgui-status-halt", { pc: hex(s.regs!.pc, 4), ort: s.ort ? `${s.ort.file}:${s.ort.line}` : (s.disasm?.[0]?.label ?? "") }) : t("dbgui-status-wartet"));
+  /** Gerät ohne Register (Ultimate): Was dessen Schnittstelle nicht kann, wird als nicht verfügbar gezeigt statt leer */
+  const ohne = $derived(!!s && !s.starting && !!s.caps && !s.caps.registers);
+  const memSichtbar = $derived(halt || (!!s && !s.starting && !!s.live));
+  const status = $derived(!s ? "" : s.starting ? t("dbgui-status-startet") : s.running ? t("dbgui-status-laeuft") : ohne ? t("dbgui-status-angehalten") : s.haveRegs ? t("dbgui-status-halt", { pc: hex(s.regs!.pc, 4), ort: s.ort ? `${s.ort.file}:${s.ort.line}` : (s.disasm?.[0]?.label ?? "") }) : t("dbgui-status-wartet"));
   let memText = $state(""); let beobText = $state(""); let sendText = $state("");
   let pkind = $state("exec"); let pAdr = $state(""); let pEnde = $state(""); let pBed = $state(""); let pIgn = $state(0); let pFehler = $state("");
-  let snapName = $state("momentaufnahme"); let snapSprites = $state(true); let snapTiles = $state(false); let snapRom = $state(false);
+  let snapName = $state(t("debug-snapshot-name")); let snapSprites = $state(true); let snapTiles = $state(false); let snapRom = $state(false);
   const bytes = (b: number[]) => b.map((x) => hex(x, 2)).join(" ");
   const asc = (b: number) => (b >= 0x20 && b < 0x7f ? String.fromCharCode(b) : "·");
   const reg = $derived(s?.regs ? [["PC", s.regs.pc, 4], ["A", s.regs.a, 2], ["X", s.regs.x, 2], ["Y", s.regs.y, 2], ["SP", s.regs.sp, 2]] as [string, number, number][] : []);
@@ -24,11 +28,11 @@
   const flags = "NV-BDIZC".split("");
   const memZeilen = $derived.by(() => { const m = s?.mem; if (!m) return []; return Array.from({ length: Math.ceil(m.bytes.length / 16) }, (_, r) => ({ addr: m.addr + r * 16, b: m.bytes.slice(r * 16, r * 16 + 16), prev: m.prev.length === m.bytes.length ? m.prev.slice(r * 16, r * 16 + 16) : [] })); });
   const editorBps = $derived(Object.entries(alleHaltepunkte()).flatMap(([f, ls]) => ls.map((l) => ({ f, l }))));
-  const adr = (x: string): number | null => { const v = x.trim().replace(/^\$|^0x/i, ""); return /^[0-9a-f]{1,4}$/i.test(v) ? parseInt(v, 16) : null; };
   async function hinzu() {
-    pFehler = ""; const a = adr(pAdr); const b = pEnde.trim() ? adr(pEnde) : a;
-    if (a === null || b === null) { pFehler = t("dbgui-punkt-adresse"); return; }
-    if (await punktHinzu({ pkind, start: a, end: b, cond: pBed, ignore: pIgn })) { pAdr = ""; pEnde = ""; pBed = ""; pIgn = 0; }
+    pFehler = "";
+    if (!pAdr.trim()) { pFehler = t("dbgui-punkt-adresse"); return; }   // alles Weitere (Hex oder Symbol) prüft der Kern und meldet sich selbst
+    const imFormular = (e: unknown) => { pFehler = e instanceof CoreError ? errorText(e.code, e.args) : String(e); };
+    if (await punktHinzu({ pkind, start: pAdr, end: pEnde, cond: pBed, ignore: pIgn }, imFormular)) { pAdr = ""; pEnde = ""; pBed = ""; pIgn = 0; }
   }
   const kindText = (k: string) => ({ exec: t("dbgui-art-exec"), read: t("dbgui-art-read"), write: t("dbgui-art-write"), access: t("dbgui-art-access") })[k] ?? k;
   async function beobHinzu() { const x = beobText.trim(); if (!x) return; await beobachtenSetzen([...dbg.watches, x]); beobText = ""; }
@@ -60,6 +64,7 @@
         {#if !(s.points?.length) && !editorBps.length}<li class="dim small">{t("dbgui-keine-punkte")}</li>{/if}
       </ul>
       {#if s.condError}<p class="warn small" role="alert" data-dbg="bed-fehler">{s.condError}</p>{/if}
+      {#if ohne && !s.caps?.breakpoints}<p class="dim small" data-dbg="punkte-nicht">{t("dbgui-nicht-verfuegbar")}</p>{:else}
       <div class="form">
         <select class="inp" data-dbg="art" aria-label={t("dbgui-art")} bind:value={pkind}><option value="exec">{t("dbgui-art-exec")}</option><option value="read" disabled={!s.caps?.watch}>{t("dbgui-art-read")}</option><option value="write" disabled={!s.caps?.watch}>{t("dbgui-art-write")}</option><option value="access" disabled={!s.caps?.watch}>{t("dbgui-art-access")}</option></select>
         <input class="inp" data-dbg="adr" placeholder={t("dbgui-adresse")} aria-label={t("dbgui-adresse")} bind:value={pAdr} />
@@ -69,6 +74,7 @@
         <button type="button" class="btn sm" data-dbg="punkt-neu" onclick={() => void hinzu()}>{t("dbgui-hinzufuegen")}</button>
         {#if pFehler}<p class="warn small" role="alert">{pFehler}</p>{/if}
       </div>
+      {/if}
 
       <h3>{t("dbgui-beobachten")}</h3>
       <ul class="liste" data-dbg="beobachten">
@@ -81,7 +87,7 @@
       <div class="row"><input class="inp" data-dbg="beob" placeholder={t("dbgui-beob-eingabe")} aria-label={t("dbgui-beob-eingabe")} bind:value={beobText} onkeydown={(e) => { if (e.key === "Enter") void beobHinzu(); }} /><button type="button" class="btn sm" data-dbg="beob-neu" onclick={() => void beobHinzu()}>{t("dbgui-hinzufuegen")}</button></div>
 
       <h3>{t("dbgui-moment")}</h3>
-      {#if !halt}<p class="dim small">{t("dbgui-moment-halt")}</p>{:else}
+      {#if ohne}<p class="dim small" data-dbg="moment-nicht">{t("dbgui-nicht-verfuegbar")}</p>{:else if !halt}<p class="dim small">{t("dbgui-moment-halt")}</p>{:else}
         <button type="button" class="btn sm" data-dbg="erkennen" onclick={() => void momentErkennen()}>{t("dbgui-erkennen")}</button>
         {#if s.detected?.error}<p class="warn small" role="alert">{s.detected.error}</p>
         {:else if s.detected}
@@ -124,12 +130,13 @@
         <span class="dim small">{s.backend}</span>
       </div>
       {#if s.stepBlock}<p class="warn small" data-dbg="schritt-block">{s.stepBlock}</p>{/if}
-      <div class="dis" data-dbg="disasm" role="list" aria-label={t("dbgui-disasm")}>
-        {#if !halt}<p class="dim small pad">{s.running ? t("dbgui-laeuft-hinweis") : t("dbgui-status-wartet")}</p>{/if}
+      {#if ohne}<p class="warn small" data-dbg="nur-speicher">{t("dbgui-nur-speicher")}</p>{/if}
+      <div class="dis" class:aus={ohne} data-dbg="disasm" role="list" aria-label={t("dbgui-disasm")}>
+        {#if ohne}<p class="dim small pad">{t("dbgui-disasm")}: {t("dbgui-nicht-verfuegbar")}</p>{:else if !halt}<p class="dim small pad">{s.running ? t("dbgui-laeuft-hinweis") : t("dbgui-status-wartet")}</p>{/if}
         {#each halt ? (s.disasm ?? []) : [] as l (l.addr)}
           {#if l.label}<div class="lab mono" role="listitem">{l.label}:</div>{/if}
           <div class="dz mono" class:cur={l.addr === s.regs?.pc} class:ill={l.illegal} role="listitem" data-dbg="row" data-a={l.addr}>
-            <button type="button" class="bp" class:an={l.bp} aria-pressed={l.bp} aria-label={t("dbgui-haltepunkt-bei", { a: hex(l.addr, 4) })} data-dbg="bp" onclick={() => void (l.bp ? punktWeg(s.points?.find((p) => p.kind === "exec" && p.start === l.addr)?.id ?? 0) : punktHinzu({ pkind: "exec", start: l.addr }))}></button>
+            <button type="button" class="bp" class:an={l.bp} aria-pressed={l.bp} aria-label={t("dbgui-haltepunkt-bei", { a: hex(l.addr, 4) })} data-dbg="bp" onclick={() => void (l.bp ? punktWeg(s.points?.find((p) => p.kind === "exec" && p.start === l.addr)?.id ?? 0) : punktHinzu({ pkind: "exec", start: `$${l.addr.toString(16)}` }))}></button>
             <span class="ad">{hex(l.addr, 4)}</span><span class="by dim">{bytes(l.bytes)}</span><span class="tx">{l.text}</span>
             <span class="cy dim">{l.cycles ? `${l.cycles}${l.extra ? "+" : ""}` : ""}</span>
             {#if l.line && l.addr === s.regs?.pc}<button type="button" class="lnk" data-dbg="quelle" onclick={() => void zumQuelltext(l.line!.file, l.line!.line)}>{l.line.file}:{l.line.line}</button>{/if}
@@ -137,20 +144,22 @@
         {/each}
       </div>
       <div class="bar"><h3>{t("dbgui-speicher")} ${hex(s.mem?.addr ?? 0, 4)}</h3><span class="grow"></span>
+        {#if s.live}<button type="button" class="btn sm" data-dbg="mem-neu" onclick={() => void neuLesen(s.mem?.addr ?? 0x400)}>{t("dbgui-mem-neu")}</button>{/if}
         <input class="inp adrf" data-dbg="mem" placeholder={t("dbgui-mem-eingabe")} aria-label={t("dbgui-mem-eingabe")} bind:value={memText} onkeydown={(e) => { if (e.key === "Enter") void speicherAnzeigen(memText); }} /><button type="button" class="btn sm" data-dbg="mem-los" onclick={() => void speicherAnzeigen(memText)}>{t("dbgui-mem-los")}</button></div>
       <div class="mem mono" data-dbg="speicher" role="table" aria-label={t("dbgui-speicher")}>
-        {#if !halt}<p class="dim small">{t("dbgui-laeuft-hinweis")}</p>{/if}
-        {#each halt ? memZeilen : [] as z (z.addr)}
+        {#if !memSichtbar}<p class="dim small">{t("dbgui-laeuft-hinweis")}</p>{/if}
+        {#each memSichtbar ? memZeilen : [] as z (z.addr)}
           <div class="mz" role="row"><span class="ad dim" role="rowheader">{hex(z.addr, 4)}</span>
             <span class="hx">{#each z.b as b, i (i)}<i class:chg={z.prev.length && z.prev[i] !== b}>{hex(b, 2)}</i>{/each}</span>
             <span class="as dim">{z.b.map(asc).join("")}</span></div>
         {/each}
       </div>
+      {#if s.live}<p class="dim small" data-dbg="mem-hinweis">{t("dbgui-mem-live")}</p>{/if}
     </section>
 
     <section class="col r" aria-label={t("dbgui-rechts")}>
       <h3>{t("dbgui-register")}<span class="pill" class:run={s.running}>{s.running ? t("dbgui-status-laeuft") : t("dbgui-angehalten")}</span></h3>
-      {#if !halt}<p class="dim small">{t("dbgui-laeuft-hinweis")}</p>{:else}
+      {#if ohne}<p class="dim small" data-dbg="register-nicht">{t("dbgui-nicht-verfuegbar")}</p><h3>{t("dbgui-stapel")}</h3><p class="dim small">{t("dbgui-nicht-verfuegbar")}</p>{:else if !halt}<p class="dim small">{t("dbgui-laeuft-hinweis")}</p>{:else}
         <div class="regs" data-dbg="register">{#each reg as r, i (r[0])}<div class="rg" class:chg={geaendert(i)}><span class="dim">{r[0]}</span><b class="mono" data-dbg={`reg-${r[0].toLowerCase()}`}>${hex(r[1], r[2])}</b></div>{/each}</div>
         {@const rg = s.regs!}
         <div class="flags" role="group" aria-label={t("dbgui-flags")} data-dbg="flags">{#each flags as f, i (i)}<span class="fl" class:on={f !== "-" && !!((rg.flags >> (7 - i)) & 1)} class:chg={!!rg.prev && !!(((rg.prev[5] ?? 0) ^ rg.flags) >> (7 - i) & 1)} aria-label={`${f} ${((rg.flags >> (7 - i)) & 1)}`}>{f}</span>{/each}</div>
@@ -183,8 +192,9 @@
   .liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; } .pt { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 8px; background: var(--raise); } .pt .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .art { font-size: 10px; text-transform: uppercase; color: var(--accent2); min-width: 54px; } .form { display: flex; flex-direction: column; gap: 6px; } .inp { width: 100%; } .inp.num { width: 70px; } .inp.adrf { width: 150px; }
   .bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .grow { flex: 1; } .sep { width: 1px; height: 20px; background: var(--line2); margin: 0 4px; } .small { font-size: 12px; margin: 0; } .dim { color: var(--dim); } .warn { color: var(--warn); } .pad { padding: 8px; }
-  .go { color: var(--ok, #4ade80); } .stop { color: var(--err, #f87171); } .chip, .pill { font-size: 12px; padding: 3px 10px; border-radius: 12px; border: 1px solid var(--line2); } .chip.run, .pill.run { border-color: var(--ok, #4ade80); color: var(--ok, #4ade80); } .pill { text-transform: none; letter-spacing: 0; background: var(--warn); color: #000; border: 0; font-weight: 700; } .pill.run { background: var(--ok, #4ade80); color: #000; }
+  .go { color: var(--ok); } .stop { color: var(--err); } .chip, .pill { font-size: 12px; padding: 3px 10px; border-radius: 12px; border: 1px solid var(--line2); } .chip.run, .pill.run { border-color: var(--ok); color: var(--ok); } .pill { text-transform: none; letter-spacing: 0; background: var(--warn); color: #000; border: 0; font-weight: 700; } .pill.run { background: var(--ok); color: #000; }
   .dis { background: var(--code_bg, var(--raise)); border-radius: 10px; padding: 6px; overflow: auto; flex: 1; min-height: 240px; max-height: 52vh; }
+  .dis.aus { flex: 0; min-height: 0; }
   .dz { display: grid; grid-template-columns: 22px 46px 92px minmax(0, 1fr) 40px auto; align-items: center; gap: 6px; padding: 1px 4px; font-size: 13px; border-radius: 4px; } .dz.cur { background: var(--accentbg); outline: 1px solid var(--accent); } .dz.ill .tx { color: var(--warn); } .ad { color: var(--dim); } .tx { font-weight: 600; } .cy { font-size: 11px; text-align: right; }
   .lab { color: var(--accent2); font-weight: 700; margin: 6px 0 0 28px; font-size: 12px; } .bp { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--line2); background: transparent; padding: 0; margin: 0 auto; } .bp.an { background: #f87171; border-color: #f87171; } .bp:hover { border-color: #f87171; }
   .lnk { font-size: 11px; color: var(--accent2); text-decoration: underline; }

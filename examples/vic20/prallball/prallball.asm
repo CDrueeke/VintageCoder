@@ -193,6 +193,45 @@
 ;   boss level, multiball, laser, pierce, paddle and joystick name entry; there are only NPOOL = 20 pool characters per frame (at most 13 are
 ;   needed).
 ; =====================================================================================================================
+;
+; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Bauen):
+;   .target      für welches System übersetzt wird
+;   .cpu         Prozessor; illegals = deny/warn/allow regelt undokumentierte Befehle
+;   .org         ab dieser Adresse liegt der folgende Code im Speicher
+;   .basicstub   erzeugt die BASIC-Zeile mit SYS, damit RUN das Programm startet
+;   .const       benannte Konstante; sie belegt keinen Speicher
+;   .set         einer Variablen beim Übersetzen einen neuen Wert geben
+;   .byte        Bytes ablegen
+;   .text        Text in der aktuellen Kodierung ablegen
+;   .screencode  Text als Bildschirmcodes ablegen
+;   .fill        mehrere Bytes füllen oder eine berechnete Tabelle erzeugen
+;   .repeat      Block mehrmals einsetzen
+;   .ifdef       Code nur, wenn der Name bekannt ist
+;   .ifndef      Code nur, wenn der Name noch unbekannt ist
+;   .include     Quell- oder Mediendatei einbinden (Medien werden dabei umgewandelt)
+;   .branchlong  Sprung, der auch weiter als 127 Byte reicht
+;   #include     Datei der Systembibliothek oder eigene Datei einbinden
+; Mehr dazu: Hilfe, Seite "Assembler: Direktiven". Systembibliotheken stehen in spitzen Klammern.
+;
+; VCASM DIRECTIVES IN THIS PROJECT (the assembler's own instructions; they act while building):
+;   .target      which system the code is assembled for
+;   .cpu         processor; illegals = deny/warn/allow controls undocumented instructions
+;   .org         the following code is placed from this address
+;   .basicstub   creates the BASIC line with SYS so that RUN starts the program
+;   .const       named constant; it takes no memory
+;   .set         give a variable a new value while assembling
+;   .byte        store bytes
+;   .text        store text in the current encoding
+;   .screencode  store text as screen codes
+;   .fill        fill several bytes or create a computed table
+;   .repeat      insert a block several times
+;   .ifdef       code only if the name is known
+;   .ifndef      code only if the name is not yet known
+;   .include     include a source or media file (media are converted)
+;   .branchlong  branch that also reaches farther than 127 bytes
+;   #include     include a system library file or a file of your own
+; More: help page "Assembler: directives". System libraries are written in angle brackets.
+;
 .target vic20
 .cpu 6502
 .branchlong auto
@@ -2333,7 +2372,7 @@ t_sub:   .screencode "action fuer den vc-20"     ; Zeile 14
          .byte 0
 t_best:  .screencode "bestenliste"               ; Zeile 16
          .byte 0
-t_start: .screencode "feuer = start"             ; Zeile 22
+t_start: .screencode "los mit feuer"             ; Zeile 22
          .byte 0
 
 ; draw_logo: "PRALL" (Zeilen 2..6) und "BALL" (Zeilen 8..12) aus 10 Bitmustern zu je 24 Bit (Spalte 0 = hoechstes Bit), erzeugt von tools/gen.py (lib/logo.inc).
@@ -2499,7 +2538,7 @@ draw_top5:
 ; ---------------------------------------------------------------------------------------------------------------------
 ; Spielende und Namenseingabe
 ; ---------------------------------------------------------------------------------------------------------------------
-; game_over: "SPIEL ZU ENDE" zeigen; reichen die Punkte fuer die Bestenliste (hs_check), "NEUER REKORD!", Namenseingabe, Eintrag (hs_insert) und Speichern
+; game_over: "SPIEL VORBEI!" zeigen; reichen die Punkte fuer die Bestenliste (hs_check), "NEUER REKORD!", Namenseingabe, Eintrag (hs_insert) und Speichern
 ;   (hs_save; bei Fehler "NICHT GESPEICHERT!").  Dann 3 s (150 Bilder) stehen lassen.  hs_level = erreichtes Level (1-basiert).  Veraendert alle Register.
 game_over:
         jsr tsp_restore                 ; Ball und Schlaeger vom Bildschirm
@@ -2561,7 +2600,7 @@ game_over:
         jmp wait_frames
 
 ; Texte des Spielende-Bildes (Bildschirmcodes, mit 0 abgeschlossen)
-g_over:  .screencode "spiel zu ende"
+g_over:  .screencode "spiel vorbei!"
          .byte 0
 g_new:   .screencode "neuer rekord!"
          .byte 0
@@ -2710,7 +2749,7 @@ draw_name:
 ; ---------------------------------------------------------------------------------------------------------------------
 ; Bibliotheken und Daten
 ; ---------------------------------------------------------------------------------------------------------------------
-.include "lib/input.asm"              ; Joystick/Tastatur (VIA 1/2), Zeropage $8C-$8F
+#include <vic20/input.asm>              ; Joystick/Tastatur (VIA 1/2), Zeropage $8C-$8F
 .include "lib/rand.asm"               ; Zufallszahlen (LFSR), Zeropage $02-$03
 .include "lib/sound.asm"              ; Effekte und Titellied (VIC-I), Zeropage $04-$07; bindet <vic20/notes.inc> ein
 .include "lib/hiscore.asm"            ; Bestenliste PRALL.HS (KERNAL), Zeropage $08-$0D, Puffer hs_buf

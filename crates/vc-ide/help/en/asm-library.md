@@ -1,4 +1,4 @@
-# Assembler: System Library
+# Assembler: System library
 
 This page belongs to the [assembler manual](help:assembler).
 
@@ -27,11 +27,11 @@ A **system library** saves you from typing addresses and routines. With `#includ
 | `mega65/rom_open.asm` | OpenROMs: only the jump table is guaranteed |
 | `atari8bit/antic.asm` `gtia.asm` `pokey.asm` | chip registers with the standard Atari names (`DMACTL`, `COLPF0`, `AUDF1` ...) |
 | `atari8bit/os.asm` | PIA, zero page, shadow registers (`SDMCTL`, `COLOR0` ...), IOCB, `CIOV`, `SETVBV` |
-| `vcs2600/tia.asm` | TIA, RIOT, memory areas, macros `CLEAN_START`, `VERTICAL_SYNC`, `WAIT_LINES` |
 | `common/types.asm` | bit masks `BIT0`-`BIT7`, status bits `P_*`, macros `set_bits`, `ld16`, `ptr_set`, `mov16`, `mov8`/`movx8`/`movy8` (copy a byte), `add8`/`sub8` ... |
 | `common/math.asm` | 16-bit macros (`add16`, `sub16`, `cmp16`, `inc16` ...) and the subroutines `mul16`/`div16` (insert them with `math_routines`; zero page selectable with `MATH_ZP`) |
-| `c64/tiles.asm` (with `common/tiles.asm`) | tile library: `tiles_use`, `tile_draw`, `tile_draw_color`, `tile_fill`, `screen_select`, `screen_draw` (macros) and, with `tiles_runtime`, the subroutines `tile_put`, `screen_draw_all`, `screen_draw_rows`, `screen_map_get`, `tile_prop`; also restoring the background and filling rows: `tile_erase` (X, Y), `tile_restore` (macro, rectangle from the map) with `tile_restore_a`, `tile_row` (macro) with `tile_row_a`; with the switch `TILE_RLE` the maps are run-length encoded (export option `"rle": true` of the screen bank) and `screen_select` unpacks them to `TILE_MAPRAM` (`screen_load_rle`); any tile size W x H, switches `TILE_SMC`, `TILE_ZP`, `TILE_SCREEN`, `TILE_MAPRAM`, `TILE_RLE`. Example `examples/c64/tiles_demo`, commands at the top of the file |
-| `atari8bit/tiles.asm`, `plus4/tiles.asm`, `vic20/tiles.asm`, `c128/tiles.asm`, `mega65/tiles.asm` | the same tile library (`common/tiles.asm`) for the other systems, same commands and switches; only the system parts differ (see below). Examples `examples/<system>/tiles_demo` |
+| `c64/tiles.asm` (with `common/tiles.asm`) | tile library: `tiles_use`, `tile_draw`, `tile_draw_color`, `tile_fill`, `screen_select`, `screen_draw` (macros) and, with `tiles_runtime`, the subroutines `tile_put`, `screen_draw_all`, `screen_draw_rows`, `screen_map_get`, `tile_prop`; also restoring the background and filling rows: `tile_erase` (X, Y), `tile_restore` (macro, rectangle from the map) with `tile_restore_a`, `tile_row` (macro) with `tile_row_a`; with the switch `TILE_RLE` the maps are run-length encoded (export option `"rle": true` of the screen bank) and `screen_select` unpacks them to `TILE_MAPRAM` (`screen_load_rle`); any tile size W x H, switches `TILE_SMC`, `TILE_ZP`, `TILE_SCREEN`, `TILE_MAPRAM`, `TILE_RLE`. |
+| `atari8bit/tiles.asm`, `plus4/tiles.asm`, `vic20/tiles.asm`, `c128/tiles.asm`, `mega65/tiles.asm` | the same tile library (`common/tiles.asm`) for the other systems, same commands and switches; only the system parts differ (see below). |
+| `c64/input.asm` `timing.asm` `random.asm` (likewise `c128/`, `mega65/`, `plus4/`, `vic20/`, `atari8bit/`) | input (`input_poll`, `joy_read`, `fire_pressed`, `wait_fire` …), timing (`wait_frame`, `wait_raster`, `delay_frames`) and random numbers (`rnd8`, `rnd16`, `rnd_seed_frame`); example and contract in the manual, assembler chapter |
 | `c64/notes.inc`, `c128/notes.inc`, `mega65/notes.inc`, `plus4/notes.inc`, `vic20/notes.inc`, `atari8bit/notes.inc` | note constants `NOTE_C0` ... `NOTE_B7` and the frequency table of the sound chip (PAL/NTSC), see the section "Notes and frequency tables" below |
 
 **Tile library per system.** Everything shared is in `common/tiles.asm`; the system file only sets `TILE_COLS`, `TILE_ROWS`, `TILE_SCREEN` and `TILE_COLORRAM` (all can be overridden before including, e.g. with `vcc asm -D TILE_SCREEN=$0800`).

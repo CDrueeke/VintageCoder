@@ -35,7 +35,7 @@ fn fremde_diskettenpfade_schreiben_nichts() {
         assert!(!root.join("build").exists(), "{pfad}: Bau muss vor dem Schreiben abbrechen");
         assert!(!pf.validate(&root).is_empty(), "{pfad}: validate meldet es");
         let spec = pf.disk.clone().unwrap();
-        assert!(make_disk(&root, &pf, &spec, &[("a.asm".into(), "build/a.prg".into())]).is_err(), "{pfad}: make_disk");
+        assert!(make_disk(&root, &self::data(), &pf, &spec, &[("a.asm".into(), "build/a.prg".into())]).is_err(), "{pfad}: make_disk");
         assert!(!ziel.exists());
     }
 }

@@ -1,6 +1,6 @@
 # BASIC: directives, files and assets
 
-A **directive** is an instruction to the translator, not to the machine. It stands on a line of its own and begins with `#`. In native BASIC there are seven: `#include`, `#longnames`, `#define`, `#if` with `#else` and `#endif`, `#numbering`, `#dialect` and `#asm`. This page explains them, plus including sprites, character sets and songs from the editors, machine code in a BASIC program, and what does **not** exist. It belongs to the [BASIC manual](help:basic).
+A **directive** is an instruction to the translator, not to the machine. It stands on a line of its own and begins with `#`. In native BASIC there are seven: `#include`, `#define`, `#if` with `#else` and `#endif`, `#numbering`, `#dialect`, `#longnames` and `#asm`. This page explains them, plus including sprites, character sets and songs from the editors, machine code in a BASIC program, and what does **not** exist. It belongs to the [BASIC manual](help:basic).
 
 ## Overview
 
@@ -8,12 +8,12 @@ A **directive** is an instruction to the translator, not to the machine. It stan
 |---|---|
 | `#include "datei.bas"` | Inserts the content of the file at this place |
 | `#include "graphics/hero.vcsprite"` | Includes a media file (sprite, character set, screen, song) as DATA lines |
-| `#longnames` | Allows long variable names (see [Long names](help:basic-names)) |
 | `#define NAME wert` | Constant: replaces `NAME` in the program with `wert` |
 | `#if SYSTEM_C64` ... `#else` ... `#endif` | Translates lines only for certain systems or conditions |
 | `#numbering start=N step=N` | Start and step of the line numbers of this file |
 | `#dialect id` | BASIC dialect of this file (see [Dialects](help:basic-dialects)) |
-| `#asm "datei.asm"` | Translates an assembler file and adds the code to the program |
+| `#longnames` | Forces the conversion of long variable names (see [Long variable names](help:basic-names)) |
+| `#asm "datei.asm"` or `#asm name` ... `#endasm` | Translates assembler and adds the code to the program |
 | `; text` | Comment for you, does not go into the program |
 
 You write directives in lowercase or uppercase (`#INCLUDE` works too), they stand alone on the line and have **no line number**. They cost neither memory nor run time. A line that begins with `#` but is not one of these directives is not recognized by the translator; it treats it as an ordinary BASIC line.
@@ -48,7 +48,7 @@ print "only for the C64"
 - Excluded lines do not go into the program. Messages still point to the correct line of the source.
 - Errors in the structure (`#else` or `#endif` without `#if`, a second `#else`, `#if` without `#endif`, an unreadable condition) report **B175**.
 
-The commands of the dialects differ. So an `#if` helps mainly where only single lines differ per system. For larger differences, create one main file per system (`main_c64.bas`, `main_plus4.bas`), each in its own source group in the project, and include shared parts with `#include`.
+The commands of the dialects differ. So an `#if` helps mainly where only single lines differ per system. For larger differences, create one main file per system (`main_c64.bas`, `main_plus4.bas`), each as a program of its own in the project, and include shared parts with `#include`.
 
 ### Numbering and dialect per file
 
@@ -61,7 +61,7 @@ The commands of the dialects differ. So an `#if` helps mainly where only single 
 #include "path/datei.bas"
 ```
 
-- When building, the line is **replaced by the content of the file**, as if you had typed it there. Labels, line numbers and `#longnames` of the file apply to the whole program.
+- When building, the line is **replaced by the content of the file**, as if you had typed it there. Labels, line numbers and long names of the file apply to the whole program.
 - The **path** is in quotation marks and is **relative to the file that contains the line**. Included files may include further files in turn, up to 8 levels deep.
 - The line must not carry a line number and must stand alone.
 - Lines of the included file without a number are **numbered along**, as if they stood at the place of the `#include` line. With a number they stay as they are.
@@ -125,9 +125,9 @@ You do not have to export anything: when building, VintageCoder converts the med
 - In pure number mode, the line that follows the medium must carry a larger number than the last line of the medium; otherwise the build reports **B100**.
 - If the program together with the media is larger than the free memory, **B195** warns (checked for C64: 38911 bytes, VIC-20 without expansion: 3583 bytes, Plus/4: 60671 bytes; other systems are not checked). Then machine code with `#asm` or fewer DATA lines helps.
 
-You do not have to type the `#include` entry. In the export dialog (Cmd/Ctrl+Shift+E), **Insert as include** inserts the line into the open source. If the format there is **BASIC DATA**, **Copy into source** copies the data, together with a read-in routine, into the source.
+You do not have to type the `#include` entry. In the export dialog (Cmd/Ctrl+Shift+E), **Insert as include** inserts the line into the open source. If the format there is **BASIC DATA**, **Copy into source** copies the data into the source, with **Include a read routine** checked together with a read routine.
 
-<!-- Bild offen: basic-medium-include -->
+![The export dialog over the sprite editor with the file graphics/bit.vcsprite in the format BASIC DATA, the target hello_basic.bas and the buttons 'Insert as include' and 'Copy into source'.](bild:basic-medium-include "The export dialog inserts the include line into the source.")
 
 ### The old way through `build/export`
 
@@ -160,7 +160,7 @@ hero                     Zeile 20
 ende                     Zeile 180
 ```
 
-Here the media file `hero.vcsprite` comes from the example `examples/c64/sprite_demo`.
+`hero.vcsprite` is a sprite file of your project (create it in the sprite editor).
 
 ### The order of the DATA lines: C64 and VIC-20
 
@@ -208,7 +208,7 @@ Where you write the values (sprite block, character set) depends on the system a
 
 ## Machine code in the BASIC program: `#asm`
 
-With `#asm` you add machine code to the BASIC program. The line names an assembler file of the project (formerly the directive was called `#blob`; the old name no longer works and reports **B177** with a pointer to `#asm`):
+With `#asm` you add machine code to the BASIC program. The line names an assembler file of the project or opens a block of assembler (formerly the directive was called `#blob`; the old name no longer works and reports **B177** with a pointer to `#asm`). This page is the reference; the introduction with a step-by-step example, an overview per system and a table of errors is in the manual chapter [BASIC in the IDE](kapitel:basic).
 
 ```
 #asm "player.asm"
@@ -217,10 +217,14 @@ With `#asm` you add machine code to the BASIC program. The line names an assembl
 
 When building, VintageCoder translates the file with the assembler and puts the code like this:
 
-- **Commodore (C64, VIC-20, C128, Plus/4):** behind the BASIC text in the program. Its address depends on the length of the program; the build calculates it and repeats this until it is stable (at most eight passes, otherwise **B177**).
-- **MEGA65 and Atari:** as **DATA lines** from the label `@asm_data`. The program loads them itself to the fixed address (`RESTORE @asm_data`, then read). On the Atari, the code sits below `$A000` at a page boundary.
+The assembler file needs a start address, usually `.org asm_base`: the build sets this address to suit the system. Without `.org` the assembler reports **E300**.
 
-In the program text you name the labels of the assembler code with the prefix `asm.`, for example `SYS asm.start`. The build inserts the decimal address (not in strings, after `REM` and in `DATA`). There are also `asm.base_addr` (start of the code) and `asm.base_page` (the page, for example for `POKE 106` on the Atari).
+- **Commodore (C64, VIC-20, C128, Plus/4, C16):** behind the BASIC text in the program. Its address depends on the length of the program; the build calculates it and repeats this until it is stable (at most eight passes, otherwise **B177**).
+- **MEGA65 and Atari:** as **DATA lines** from the label `@asm_data`. The program loads them itself to the fixed address (`RESTORE @asm_data`, then read). On the Atari, the code sits below `$A000` at a page boundary. On the MEGA65 it sits from `$1800` (1792 bytes); a larger program sets a fixed `.org` in `$8000`–`$BFFF`.
+
+In the program text you name the labels of the assembler code with the prefix `asm.`, for example `SYS asm.start`. The build inserts the decimal address (not in strings, after `REM` and in `DATA`). There are also `asm.base_addr` (start of the code) and `asm.base_page` (the page, for example for `POKE 106` on the Atari). If your code sets a fixed `.org`, both name that address.
+
+**Atari:** a routine that BASIC calls with `USR` must first `pla` the argument count from the stack (even without arguments), otherwise the machine crashes at the `rts`.
 
 ```
 #asm "player.asm"
@@ -229,7 +233,77 @@ sys asm.start
 
 With `with` you pass further files, for example a song; the names go unchanged to the assembler, which resolves a medium itself (see [Assembler directives](help:asm-directives)).
 
-Errors: **B177** reports a wrong spelling (expected is `#asm "datei.asm" [with "song.asm"]`), a label `asm.name` that the code does not define, a program together with code that is too large (it ends above the memory) and code that does not fit below `$A000` on the Atari. **B173** reports that the line numbers in number mode are not enough for the DATA lines of the code. **B195** warns if the program does not fit into the free memory.
+Several `#asm` lines are allowed. The build places the files one after the other in the order of the lines. All their labels are available as `asm.label`; if a label has the same name in two files, the first one wins. An `#asm` line in a file brought in with `#include` applies to the whole program.
+
+### Programs with names: `as name`
+
+With `as` you give a program a name. It then has its own namespace and its own loader:
+
+```
+#asm "movesprite.asm" as movesprite
+#asm "player.asm" with "music/tune.vcsong" as player
+GOSUB @asm_movesprite
+GOSUB @asm_player
+SYS asm.movesprite.links
+SYS asm.player.play
+```
+
+- **Labels:** `asm.name.label`. The same label in different programs does not clash. There are also `asm.name.base_addr` and `asm.name.base_page`. Programs without a name keep `asm.label`; you can mix both.
+- **Loader:** `GOSUB @asm_name` calls the loader, once is enough. On **Commodore** the code is already in memory after loading, so the call does nothing (so the same program runs everywhere). On **MEGA65** and **Atari** the loader reads the program's DATA lines (`@asm_name_data`) into memory. On the MEGA65 it starts with `BANK 0`, which stays set afterwards.
+- **What the build adds for this:** an `END` after the program text (so the program does not run into a loader), then one loader per program. It uses the variables `ZA`, `ZN`, `ZI` and `ZB` (on the C64 with `data` also `ZS$`) and resets the DATA pointers with `RESTORE`; read your own DATA lines afterwards with a `RESTORE @label` of your own.
+- **Names:** letters, digits and `_`, not starting with a digit, case does not matter. Each name only once; otherwise the build reports **B177**.
+
+### Code as DATA lines on the C64: `data`
+
+On the C64 the code otherwise sits invisibly behind the BASIC text. With `data` after the line it goes into the program as **DATA lines**, and a loader writes it into memory at startup. This way you see it in the listing and can change it later on the real computer:
+
+```
+#asm "rahmen.asm" as rahmen data
+GOSUB @asm_rahmen
+SYS asm.rahmen.setzen
+```
+
+- **Place:** at the very top of BASIC memory, below `$A000` on a page boundary. The build calculates the address from the size of the code.
+- **Loader:** `GOSUB @asm_name` first lowers the top of BASIC memory (`$37/$38`) and the string pointer (`$33/$34`) so that variables and strings do not overwrite the code. Then it reads the DATA lines. Call it **at the start of the program**, before the program creates strings. It does not use `CLR`, so `GOSUB` and `RETURN` stay intact. Because BASIC V2 has no `RESTORE line`, it finds its data by a string used as a marker in the first DATA element; at the end it runs `RESTORE`, so your program reads its own DATA lines from the start again.
+- **Several programs:** as soon as one `#asm` line carries `data`, all programs of the file go into the program as DATA lines; they lie next to each other below `$A000`.
+- **Programs without a name** (`#asm "file.asm" data`) get no loader, only the DATA lines from `@asm_data`; you load them yourself and lower the top of memory with `asm.base_page`.
+- **Systems:** in this version C64, MEGA65 and Atari know `data`. On MEGA65 and Atari it changes nothing (DATA lines are the normal case there). C128, Plus/4, C16 and VIC-20 report **B177** (not supported yet).
+
+### Assembler directly in the text: `#asm name` … `#endasm`
+
+Instead of pointing to a file you write the assembler code in a block. The name is mandatory and works as with `as name`:
+
+```
+#asm rahmen
+setzen: lda farbe
+        sta $d020
+        rts
+farbe:  .byte 0
+#endasm
+GOSUB @asm_rahmen
+POKE asm.rahmen.farbe, 5
+SYS asm.rahmen.setzen
+```
+
+- The VintageCoder assembler applies inside the block. The build puts a `.org asm_base` in front itself; you do not need it.
+- The block understands `data` as well: `#asm rahmen data`.
+- The build is the same as with the file form. Errors in the block report the line in the BASIC text.
+- **In the editor** the block is assembler: colours, formatter (columns for label, instruction and comment), cards (instructions with the addressing modes of the processor, directives, numbers, labels of the block) and folding apply there; renumbering and the conversion between line numbers and labels leave the block untouched.
+- Errors: **B177** reports a missing or invalid name and a missing `#endasm`.
+
+### Checking for conflicts
+
+On C64 (with `data`), MEGA65 and Atari the build checks where the code lies. The standard method places it correctly itself. A fixed `.org` in the code is allowed if it lies in the free memory of the system:
+
+| System | allowed for code as DATA lines |
+|---|---|
+| C64 | `$0334`–`$03FF` (cassette buffer), `$0801`–`$9FFF`, `$C000`–`$CFFF` |
+| MEGA65 | `$1800`–`$1EFF` (default place, 1792 bytes), `$8000`–`$BFFF` (bank 0) |
+| Atari | `$0600`–`$06FF`, `$4000`–`$9FFF` |
+
+If the code lies elsewhere (screen, I/O, ROM, zero page, stack) or overlaps another program, the build reports **B114** with the address and the allowed areas. If the BASIC text reaches the code, it reports **B177** on C64 (with `data`) and MEGA65; this check does not take place on the Atari. With a fixed `.org` below the calculated address (C64 with `data`) the loader lowers the top of memory down to it.
+
+Errors: **B177** reports a wrong spelling (expected is `#asm "datei.asm" [with "song.asm"] [as name] [data]`), a label `asm.name` that the code does not define, a program together with code that is too large (it ends above the memory) and code that does not fit below `$A000` on the Atari. **B173** reports that the line numbers in number mode are not enough for the DATA lines of the code. **B195** warns if the program does not fit into the free memory.
 
 ![The code editor with the BASIC file test.bas, which contains lines with #define, #if, #else and #asm with the file code.asm. Above the text is a help card for the '#asm' directive that explains that machine code is included and that asm.name gives the address of a label.](bild:basic-asm-direktive "The help card for the #asm directive in the BASIC editor.")
 

@@ -9,7 +9,7 @@
 ;           bilden eine Tabelle aufsteigender Zeilen.  PAL hat unten Platz bis Zeile 288, NTSC (262 Zeilen) nur bis 260: RB_COUNT je Norm.
 ; HARDWARE  $D01A Bit 0 = Rasterinterrupt, $D012 / $D011 Bit 7 = Vergleichszeile, $D019 Bit 0 = Quittung (Schreiben von 1); der IRQ-Vektor des
 ;           KERNAL ($0314/$0315, bei eingeblendetem KERNAL) zeigt auf den Handler; die Timer-Interrupts der CIAs sind aus ($DC0D, $DD0D = $7F).
-;           Der Handler zieht die vom KERNAL gesicherten Register selbst vom Stapel und endet mit RTI.  Diskettenzugriffe laufen mit gesperrtem
+;           Der Handler zieht die vom KERNAL gesicherten Register selbst vom Stack und endet mit RTI.  Diskettenzugriffe laufen mit gesperrtem
 ;           Rasterinterrupt (raster.pause / raster.resume), sonst stoert er das Zeitverhalten des seriellen Busses.
 ; =====================================================================================================================
 

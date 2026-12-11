@@ -23,7 +23,7 @@ Die Zielsysteme beschreiben [VC-20](help:vic20), [C128 und Plus/4](help:c128-plu
 
 Das kleinste sinnvolle Programm färbt den Bildschirmrahmen rot und schreibt ein Wort auf den Bildschirm. So gehst du vor:
 
-1. **Projekt anlegen:** *Datei ▸ Neues Projekt …* (Cmd/Strg+Alt+N), Zielsystem **C64**, Vorlage **Assembler**. Oder auf der Kommandozeile: `vcc new hallo --target c64 --template asm-hello` (siehe [Startseite, Konfigurationsassistent und neues Projekt](help:wizard)). Die Vorlage legt die Datei `src/c64/main.asm` an.
+1. **Projekt anlegen:** *Datei ▸ Neues Projekt …* (Cmd/Strg+Alt+N), Zielsystem **C64**, Vorlage **Assembler**. Oder auf der Kommandozeile: `vcc new hallo --target c64 --template asm-hello` (siehe [Startseite, Konfigurationsassistent und neues Projekt](help:wizard)). Die Vorlage legt die Datei `main.asm` im Projektordner an.
 2. **Quelltext ersetzen:** Öffne `main.asm` und schreibe das Programm unten hinein.
 3. **Bauen und starten:** **F7** baut das Projekt, **F5** baut und startet das Startprogramm im Emulator (siehe [Bauen und Starten](help:build)). Auf der Kommandozeile: `vcc build` im Projektordner.
 
@@ -148,7 +148,7 @@ Die 6502-Familie hat Befehle, die nie offiziell beschrieben wurden, aber funktio
 - **Mehrere Durchläufe:** Der Assembler übersetzt den Quelltext mehrmals, bis alle Adressen feststehen. Deshalb darfst du Labels vor ihrer Definition benutzen. Die Anzahl der Durchläufe steht im [Bauprotokoll](help:build).
 - **Ausgabe:** Die Bytes liegen in **Segmenten** (je `.org` eines). Je nach Zielsystem entsteht ein PRG (Ladeadresse + Daten), ein Atari-XEX, ein Modul (`.crt`, `.car`) oder eine Diskette.
 - **Ausgabedateien:** Listing (`.lst`), Symboltabelle (`.sym.txt`), VICE-Labels (`.vs`), Debug-Info (`.vcdbg`).
-- **Kommandozeile:** `vcc asm datei.asm -o ausgabe --target c64 --format prg` übersetzt eine einzelne Datei; `-I ordner` ergänzt die Include-Suche (Mediendateien des Projekts bindet `vcc asm` ebenfalls ein), `-D NAME=wert` definiert eine Konstante (für `.ifdef`/`.if`), `--illegals deny|warn|allow` setzt die Voreinstellung. `vcc build` baut ein ganzes Projekt.
+- **Kommandozeile:** `vcc asm datei.asm -o ausgabe --target c64 --format prg` übersetzt eine einzelne Datei; `-I ordner` ergänzt die Include-Suche (Mediendateien des Projekts bindet `vcc asm` ebenfalls ein), `-D NAME=wert` definiert eine Konstante (für `.ifdef`/`.if`), `--illegals deny|warn|allow` setzt die Voreinstellung. `--no-warn W218,W219` schaltet Warnungen ab (Fehler nie; im Projekt `"assembler": { "no_warn": [...] }` im Target). `--warn-deprecated` meldet veraltete Direktiven-Namen mit **W222** (im Projekt `"assembler": { "warn_deprecated": true }`; das gilt auch für `#asm`-Blöcke in BASIC, `vcc basic` hat denselben Schalter); `vcc help directives` listet alle Namen und kennzeichnet die veralteten. `--export-symbols block.inc` schreibt die Symbole des Programms als einbindbare Datei (nur `.const`-Zeilen; lokale Labels mit Punkt fehlen): ein getrennt gebauter Block bindet sie mit `#include "block.inc"` ein und kennt so die Einsprünge und Tabellenadressen des Hauptprogramms. `vcc build` baut ein ganzes Projekt.
 - **Fehlermeldungen:** `error[E…]` und `warning[W…]` mit Datei und Zeile; die Codes erklärt der [Spickzettel](help:asm-index).
 
 Zeigst du mit der Maus auf eine Direktive, einen Befehl oder ein Chip-Register, erscheint eine Karte mit der passenden Beschreibung.

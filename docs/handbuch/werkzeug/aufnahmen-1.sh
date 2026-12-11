@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Gruppe 1 (Kapitel 01-05): Rohaufnahmen nach bilder/roh/. Nur eine IDE-Instanz gleichzeitig (shot.sh läuft nacheinander).
 D=${0:A:h}; O=${HANDBUCH_ROH:-$D/../bilder/roh}; S=$D/shot.sh
-$S $O/ui-gesamt.png c64/music_demo music_demo.asm "" 60
+$S $O/ui-gesamt.png c64/musik musik.asm "" 60
 $S $O/willkommen-seite.png - "" "" 60
 $S $O/editor-syntax.png c64/rasterbars rasterbars.asm "" 60
 $S $O/editor-vervollstaendigung.png c64/rasterbars rasterbars.asm complete 60

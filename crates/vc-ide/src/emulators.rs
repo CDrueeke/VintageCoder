@@ -178,7 +178,16 @@ fn kinds_for_system<'a>(e: &'a Entry, system: &str) -> Vec<&'a str> {
     e.kinds.iter().map(String::as_str).filter(|k| e.systems_of.get(*k).map_or(e.systems.iter().any(|s| s == system), |v| v.iter().any(|s| s == system))).collect()
 }
 
-/// Anzeigename einer Sorte (aus dem Katalog), sonst der Name des Eintrags
+/// Ist `name` die mitgelieferte Bezeichnung der Sorte `kind` (in einer der Sprachen)?
+pub fn is_default_label(kind: &str, name: &str) -> bool {
+    static NAMEN: OnceLock<Vec<(String, String)>> = OnceLock::new();
+    NAMEN.get_or_init(|| [vc_i18n::Lang::De, vc_i18n::Lang::En].into_iter().flat_map(|l| {
+        let mut v: serde_json::Value = serde_json::from_str(CATALOG).expect("data/emulators/catalog.json");
+        vc_i18n::localize_json_in(l, &mut v, "emulators/catalog.json");
+        v["emulators"].as_array().cloned().unwrap_or_default().into_iter().flat_map(|e| e["labels"].as_object().cloned().unwrap_or_default().into_iter().filter_map(|(k, n)| n.as_str().map(|n| (k, n.to_string())))).collect::<Vec<_>>()
+    }).collect()).iter().any(|(k, n)| k == kind && n == name)
+}
+/// Bezeichnung der Emulator-Sorte in der aktuellen Sprache
 pub fn kind_label(kind: &str) -> Option<&'static str> { let e = for_kind(kind)?; Some(e.labels.get(kind).map_or(e.name.as_str(), String::as_str)) }
 
 /// Die Emulator-Sorten, die für `system` in Frage kommen, in Reihenfolge der Auswahl: nach `rank`, dann Katalogreihenfolge (aus dem Katalog,

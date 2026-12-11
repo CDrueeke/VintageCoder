@@ -76,14 +76,14 @@ class BuildPfadeTests(unittest.TestCase):
 
 class BuildPaketeTests(unittest.TestCase):
     def test_stage_build_baut_die_oberflaeche_nur_mit_ide_app(self):
-        self.assertEqual(release.build_pakete(True, "egui"), ["-p", "vc-cli", "-p", "vc-lsp", "-p", "vc-gui"])
+        self.assertEqual(release.build_pakete(True, "egui"), ["-p", "vc-cli", "-p", "vc-lsp", "-p", "vc-gui", "--features", "vc-gui/portal-dialoge"])
         self.assertEqual(release.build_pakete(True), ["-p", "vc-cli", "-p", "vc-lsp"])   # Standard: tauri (vc-shell folgt in bau_tauri)
         self.assertEqual(release.build_pakete(False), ["-p", "vc-cli", "-p", "vc-lsp"])
 
     def test_tauri_oberflaeche_wird_nicht_ueber_vc_gui_gebaut(self):
         """Beide Oberflaechen heissen `vintagecoder`: bei tauri baut der erste Aufruf nur vc-cli und vc-lsp, vc-shell folgt in `bau_tauri`."""
         self.assertEqual(release.build_pakete(True, "tauri"), ["-p", "vc-cli", "-p", "vc-lsp"])
-        self.assertEqual(release.build_pakete(True, "egui"), ["-p", "vc-cli", "-p", "vc-lsp", "-p", "vc-gui"])
+        self.assertEqual(release.build_pakete(True, "egui"), ["-p", "vc-cli", "-p", "vc-lsp", "-p", "vc-gui", "--features", "vc-gui/portal-dialoge"])
 
     def test_tauri_binaer_braucht_eingebettetes_frontend(self):
         with tempfile.TemporaryDirectory() as t:
@@ -115,6 +115,23 @@ class RepoDateienTests(unittest.TestCase):
 
     def test_repository_ist_in_ordnung(self):
         self.assertEqual(release.check_repo_files_fehler(), [])
+
+
+class BeispielRomTests(unittest.TestCase):
+    def test_roms_und_pakete_in_beispielen_werden_gemeldet(self):
+        with tempfile.TemporaryDirectory() as t:
+            for rel in ("examples/c64/a/main.asm", "examples/c64/a/roms/c64/kernal.bin", "examples/c64/a/roms/README.md",
+                        "examples/c64/a/chargen.ROM", "examples/c64/a/a.vcpack"):
+                p = os.path.join(t, rel)
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+                with open(p, "wb") as f:
+                    f.write(b"x")
+            m = release.example_rom_issues(t)
+            self.assertEqual(len(m), 3, m)
+            self.assertFalse(any("main.asm" in x or "README" in x for x in m), m)
+
+    def test_repository_beispiele_ohne_roms(self):
+        self.assertEqual(release.example_rom_issues(), [])
 
 
 class ParserTests(unittest.TestCase):
@@ -344,7 +361,7 @@ class StageTests(unittest.TestCase):
         spiegel = {"/".join(f.split("/")[2:4]) for f in files if f.startswith("examples/en/")}
         self.assertTrue(spiegel, "kein englischer Spiegel im Staging")
         self.assertLessEqual(spiegel, projekte, "Spiegel ohne ausgeliefertes Projekt")
-        self.assertIn("examples/en/c64/border/border.asm", files)
+        self.assertIn("examples/en/c64/hello/hello.asm", files)
 
     def test_beispielbilder_kommen_als_projektbild_ins_paket(self):
         """release/beispielbilder/<system>-<name>.png wird zu examples/<system>/<name>/projektbild.png im Staging (nie im Quelltext unter examples/)."""

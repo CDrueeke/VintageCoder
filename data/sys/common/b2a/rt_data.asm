@@ -61,7 +61,7 @@ rt_ldelem: jsr rt_elem
           ldy rt_tmp
           rts
 
-// Element schreiben: Wert auf dem Ausdrucksstapel, A/Y = Index
+// Element schreiben: Wert auf dem Ausdrucksstack, A/Y = Index
 rt_stelem: sta rt_v
           sty rt_v+1
           jsr rt_pop0

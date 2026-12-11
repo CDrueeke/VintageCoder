@@ -9,7 +9,8 @@
   let open = $state(false);
   $effect(() => { open = ex.open; });
   $effect(() => { if (!open && ex.open) close(); });
-  const formats = $derived(["asm", "inc", "bin", "prg", "data"].map((f) => ({ id: f, label: t(`export-format-${f}`) })));
+  // PLAY-Songs gibt es nur als BASIC-Programm (Format „data“ im Kern, eigene Beschriftung); alle anderen Medien bieten die fünf Formate
+  const formats = $derived(ex.kind === "play" ? [{ id: "data", label: t("export-format-play") }] : ["asm", "inc", "bin", "prg", "data"].map((f) => ({ id: f, label: t(`export-format-${f}`) })));
   const tabs = $derived([{ id: "text", label: t("export-tab-text") }, ...(ex.format === "data" ? [] : [{ id: "hex", label: t("export-tab-hex") }])]);
   const gesamt = $derived(ex.files.reduce((a, f) => a + f[1], 0));
   const ok = $derived(ex.error === null && ex.name.trim() !== "");

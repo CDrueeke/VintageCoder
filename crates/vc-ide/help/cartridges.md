@@ -46,7 +46,7 @@ Module sind oft größer als der Adressraum, den der Rechner dafür bereithält 
 .bank n            ; n = 0 bis 1023
 ```
 
-- Jede Bank hat ihren **eigenen Adressraum und Programmzähler**. Nach `.bank 1` setzt du mit `.org` die Adresse innerhalb dieser Bank. Schaltest du später zurück, geht es dort weiter, wo Bank 0 aufgehört hat.
+- Jede Bank hat ihren **eigenen Adressraum und Program Counter**. Nach `.bank 1` setzt du mit `.org` die Adresse innerhalb dieser Bank. Schaltest du später zurück, geht es dort weiter, wo Bank 0 aufgehört hat.
 - Bank 0 ist die Vorgabe.
 - Bänke gibt es nur in den Modulformaten (`crt`, `car`, `rom`). Für ein normales Programm (`prg`, `xex`) meldet der Bau „mehrere Bänke (.bank) gibt es nur in den Modulformaten crt/car/rom“.
 
@@ -79,8 +79,6 @@ kalt:   inc $d020
         jmp kalt
 ```
 
-(Die Bibliothek `lib/cart.inc` der Beispiele enthält das Makro `cbm80_header kalt, warm`, das diese neun Bytes anlegt; siehe `examples/c64/cart_demo`.)
-
 | Typ | Aufbau |
 |---|---|
 | `normal` / `8k` | nur Bank 0, Code in `$8000`–`$BFFF`. Liegt ein Byte bei `$A000` oder höher (oder steht `16k`), entsteht ein 16-KB-Modul, sonst ein 8-KB-Modul |
@@ -90,7 +88,7 @@ kalt:   inc $d020
 | `actionreplay` | genau vier Bänke zu 8 KB bei `$8000`–`$9FFF` |
 | `ultimax` | nur Bank 0: ROML `$8000`–`$9FFF` (freiwillig) und ROMH `$E000`–`$FFFF` mit Reset-Vektor bei `$FFFC` |
 
-Bankumschaltung zur Laufzeit (aus `lib/cart.inc`): bei Ocean `lda #$80 | n` / `sta $de00`, bei Magic Desk `lda #n` / `sta $de00`. Der umschaltende Code muss in jeder Bank gleich liegen oder im RAM laufen; dazu dient oft [`.relocate`](help:asm-directives):
+Bankumschaltung zur Laufzeit : bei Ocean `lda #$80 | n` / `sta $de00`, bei Magic Desk `lda #n` / `sta $de00`. Der umschaltende Code muss in jeder Bank gleich liegen oder im RAM laufen; dazu dient oft [`.relocate`](help:asm-directives):
 
 ```asm fmt=crt
 .cartridge "magicdesk", "BANKEN"
@@ -153,4 +151,4 @@ Rohe 8-KB-Abbilder für einen Speicherblock: `a0` (`$A000`–`$BFFF`), `20`, `40
 | „ultimax: ROMH-Code im Fenster $E000-$FFFF mit Reset-Vektor bei $FFFC fehlt“ | Reset-Vektor vergessen |
 | „mehrere Bänke (.bank) gibt es nur in den Modulformaten crt/car/rom“ | `.bank` in einem normalen Programm |
 
-Siehe auch: [Direktiven](help:asm-directives) (`.org`, `.relocate`), [Bauen und Starten](help:build). Beispiele: `examples/c64/cart_demo/cart_demo.asm`, `examples/atari/cart_demo/cart_demo.asm`.
+Siehe auch: [Direktiven](help:asm-directives) (`.org`, `.relocate`), [Bauen und Starten](help:build).

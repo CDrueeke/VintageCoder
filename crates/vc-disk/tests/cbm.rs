@@ -52,7 +52,7 @@ fn matches_c1541() {
     let Some(c) = c1541() else { eprintln!("c1541 nicht gefunden – übersprungen"); return };
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("c1541_cbm");
     std::fs::create_dir_all(&dir).unwrap();
-    let run = |args: &[&str]| { let o = Command::new(&c).args(args).output().unwrap(); (String::from_utf8_lossy(&o.stdout).into_owned() + &String::from_utf8_lossy(&o.stderr)).lines().filter(|l| !l.contains("OPENCBM")).collect::<Vec<_>>().join("\n") };
+    let run = |args: &[&str]| { let o = werkzeug(&c).args(args).output().unwrap(); (String::from_utf8_lossy(&o.stdout).into_owned() + &String::from_utf8_lossy(&o.stderr)).lines().filter(|l| !l.contains("OPENCBM")).collect::<Vec<_>>().join("\n") };
     for (kind, ext, free) in [(Kind::D71, "d71", 1328), (Kind::D81, "d81", 3160)] {
         let (p1, p2) = (prg(3000, 7), prg(60, 9));
         // leere Diskette: unser Image == frisch von c1541 formatiert
@@ -86,3 +86,6 @@ fn matches_c1541() {
         assert!(t.check().is_empty(), "{ext}: {:?}", t.check());
     }
 }
+
+/// VICE-Werkzeuge schreiben in Benutzerordner (`~/.config/vice`): im Testlauf bekommen sie eigene
+fn werkzeug(p: impl AsRef<std::ffi::OsStr>) -> std::process::Command { let mut c = std::process::Command::new(p); vc_core::userdirs::kind_isolieren(&mut c); c }

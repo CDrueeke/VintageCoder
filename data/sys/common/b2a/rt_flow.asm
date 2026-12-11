@@ -1,4 +1,4 @@
-// BASIC→Assembler, Laufzeit C64: GOSUB/RETURN und FOR/NEXT auf einem gemeinsamen Software-Stapel (wie im Original)
+// BASIC→Assembler, Laufzeit C64: GOSUB/RETURN und FOR/NEXT auf einem gemeinsamen Software-Stack (wie im Original)
 // Rahmen (Index wächst nach oben, der Typ liegt oben):
 //   GOSUB: Rücksprung lo, hi, Typ 2                          (3 Byte)
 //   FOR:   Variable lo, hi, Grenze lo, hi, Schritt lo, hi, Rumpf lo, hi, Typ 1   (9 Byte)
@@ -42,7 +42,7 @@ rt_return: ldx rt_ssp
           sta rt_ssp
           jmp (rt_bp)
 
-// FOR: rt_fv = Variable, rt_bp = Rumpfanfang, Grenze und Schritt auf dem Ausdrucksstapel (Schritt oben)
+// FOR: rt_fv = Variable, rt_bp = Rumpfanfang, Grenze und Schritt auf dem Ausdrucksstack (Schritt oben)
 rt_for:   ldx rt_ssp
 .s:       cpx #0
           beq .push

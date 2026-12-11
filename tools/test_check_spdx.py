@@ -13,7 +13,7 @@ class SpdxTests(unittest.TestCase):
         self.assertEqual(check_spdx.pruefe(), [])
 
     def test_rmt_player_ist_gpl_nur(self):
-        for p in ("examples/atari/music_demo/lib/rmtplayr.asm", "examples/atari/jumprun/lib/rmt.inc"):
+        for p in ("examples/atari/musik/lib/rmtplayr.asm", "examples/atari/jumprun/lib/rmt.inc"):
             self.assertEqual(check_spdx.kennung(p), "GPL-3.0-only", p)
 
     def test_ordnervermerk_gefunden(self):

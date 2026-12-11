@@ -321,7 +321,7 @@
         },
         {
           "title": "BASIC-Programm übernehmen",
-          "cmd": "vcc import sterne.prg --into meinprojekt"
+          "cmd": "vcc import hello.prg --into meinprojekt"
         }
       ],
       "notes": [

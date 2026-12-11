@@ -1,8 +1,8 @@
 {
   "format": 1,
   "project": {
-    "name": "VC-20: PRALLBALL (8 KB)",
-    "description": "Ball-und-Schlaeger-Spiel fuer den VC-20 mit 8-KB-Erweiterung: Zeichen-Sprites, 22 Levels, Joystick/Tastatur, Bestenliste"
+    "name": "prallball",
+    "description": "Ball-und-Schläger-Spiel für den VC-20 mit 8-KB-Erweiterung: Zeichen-Sprites, 22 Levels, Joystick/Tastatur, Bestenliste"
   },
   "targets": [
     {

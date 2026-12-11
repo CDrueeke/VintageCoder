@@ -2,8 +2,9 @@
 // Sprachdienste im Editor (E1.2): Abgleich der offenen Texte mit dem Kern (`doc_open`/`doc_change`/`doc_close`, Festlegung in docs/text-dokumente.md),
 // Diagnosen (Ereignis `lsp:diagnostics`) als Wellenlinie und als Probleme-Liste. Der Kern arbeitet auf dem Stand der Oberfläche, nie auf der Datei.
 import { setDiagnostics, type Diagnostic } from "@codemirror/lint";
-import { ChangeSet, type EditorState, type Transaction, type TransactionSpec } from "@codemirror/state";
-import { call, CoreError, on, type LspDiag } from "./api";
+import { ChangeSet, type EditorState, type StateEffect, type Transaction, type TransactionSpec } from "@codemirror/state";
+import { call, CoreError, on, type LspDiag, type LspDiagEvent } from "./api";
+import { setDeprecated, type DeprecatedSpan } from "./cm-deprecated";
 import { msgText } from "./i18n.svelte";
 import { fail } from "./state.svelte";
 
@@ -20,6 +21,8 @@ export const lsp = $state({ diags: {} as Record<string, LspDiag[]>, on: true });
 
 interface Sync { version: number; pending: ChangeSet | null; timer: ReturnType<typeof setTimeout> | undefined; chain: Promise<void> }
 const syncs = new Map<string, Sync>();
+/** Stellen mit veralteten Direktiven-Namen je Datei (Durchstreichung, keine Meldung) */
+const deprecated = new Map<string, DeprecatedSpan[]>();
 /** Ende der Anfragen eines geschlossenen Reiters: ein neues `doc_open` unter demselben Namen wartet darauf (sonst könnte das späte `doc_close` es wieder löschen) */
 const tails = new Map<string, Promise<void>>();
 const DELAY = 220;
@@ -36,7 +39,7 @@ export function lspOpen(rel: string, text: string): void {
 }
 export function lspClose(rel: string): void {
   const s = syncs.get(rel); if (!s) return;
-  clearTimeout(s.timer); syncs.delete(rel); delete lsp.diags[rel];
+  clearTimeout(s.timer); syncs.delete(rel); delete lsp.diags[rel]; deprecated.delete(rel);
   s.chain = s.chain.then(() => call("doc_close", { rel }).then(() => undefined, () => undefined));
   tails.set(rel, s.chain);
 }
@@ -87,7 +90,18 @@ export function toCm(state: EditorState, d: LspDiag): Diagnostic | null {
 
 /** Diagnosen eines Reiters in dessen Editorzustand einsetzen */
 export function applyDiags(rel: string): void {
-  host?.apply(rel, (st) => setDiagnostics(st, (lsp.diags[rel] ?? []).map((d) => toCm(st, d)).filter((x): x is Diagnostic => x !== null)));
+  host?.apply(rel, (st) => {
+    const spec = setDiagnostics(st, (lsp.diags[rel] ?? []).map((d) => toCm(st, d)).filter((x): x is Diagnostic => x !== null));
+    const effects: StateEffect<unknown>[] = ([] as StateEffect<unknown>[]).concat(spec.effects ?? []);
+    return { ...spec, effects: [...effects, setDeprecated.of(deprecated.get(rel) ?? [])] };
+  });
+}
+
+/** Meldungen der `#asm`-Blöcke eines BASIC-Reiters (aus `basic_info`; BASIC-Reiter laufen nicht über den Sprachdienst). Leer entfernt die früheren. */
+export function setBlockDiags(rel: string, items: LspDiag[]): void {
+  if (!items.length && !lsp.diags[rel]) return;
+  if (items.length) lsp.diags[rel] = items; else delete lsp.diags[rel];
+  applyDiags(rel);
 }
 
 /** Zähler für die Statuszeile: Fehler, Warnungen, Hinweise */
@@ -106,10 +120,11 @@ let listening = false;
 export async function startLsp(): Promise<void> {
   if (listening) return; listening = true;
   await on("lsp:diagnostics", (p) => {
-    const ev = p as { rel: string; version: number | null; items: LspDiag[] };
+    const ev = p as LspDiagEvent;
     lsp.diags[ev.rel] = ev.items;
+    deprecated.set(ev.rel, ev.deprecated ?? []);
     // Meldungen zu einem älteren Stand würden falsch liegen: nur anwenden, wenn der Text seither unverändert ist (die nächste Antwort folgt)
     if (syncs.has(ev.rel) ? lspFresh(ev.rel, ev.version) : true) applyDiags(ev.rel);
   });
 }
-export function lspReset(): void { for (const s of syncs.values()) clearTimeout(s.timer); syncs.clear(); tails.clear(); lsp.diags = {}; }
+export function lspReset(): void { for (const s of syncs.values()) clearTimeout(s.timer); syncs.clear(); tails.clear(); deprecated.clear(); lsp.diags = {}; }

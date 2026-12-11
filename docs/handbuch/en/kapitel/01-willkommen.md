@@ -6,15 +6,22 @@ stufe: Beginner
 zeit: 10 minutes
 siehe_auch: [installation, erstes-projekt, oberflaeche]
 referenz: [start, settings, roms, linux]
+teil: Part I: Getting started
 i18n_status: maschinell
-i18n_quelle: 8639816a03cc
+i18n_quelle: 4bdc83f63085
 ---
 
 # Welcome to VintageCoder
 
 **Goal:** You know what VintageCoder is and for which computers you can write programs with it. After that you know how to continue: first install and set up, then build the first program.
 
-## What is VintageCoder?
+## What you need
+
+Nothing but curiosity. Nothing has to be installed yet; the chapter [Installation and first-time setup](kapitel:installation) takes care of that.
+
+## Overview
+
+### What is VintageCoder?
 
 VintageCoder is a **development environment** (*IDE*) for computers from the 1980s whose heart is a processor of the **6502 family**: the Commodore 64, the Atari 800 XL and their relatives. In a single program you get:
 
@@ -26,9 +33,9 @@ VintageCoder is a **development environment** (*IDE*) for computers from the 198
 
 > **Info:** You find the editors in the main sections **Graphics**, **Music** and **Data**, the debugger in the section **Debug**.
 
-> **Info:** A *source code* is the text file that you write. *Building* means creating from it the program that the old computer understands. *Running* means letting this program run in an emulator (or on real hardware). More terms are in the glossary (file `GLOSSAR.md`).
+> **Info:** A *source code* is the text file that you write. *Building* means creating from it the program that the old computer understands. *Running* means letting this program run in an emulator (or on real hardware). More terms are in the glossary at the end of the user manual.
 
-## For which computers can you program?
+### For which computers can you program?
 
 The user interface knows six target systems. You choose them in the dialog **Create new project**:
 
@@ -43,20 +50,16 @@ The user interface knows six target systems. You choose them in the dialog **Cre
 
 How you build a program and run it in the emulator is described in [Build and run](kapitel:bauen-starten). You enter real hardware (Ultimate 64 / II+, MEGA65) in the settings under **Targets and hardware**; depending on the package, the MEGA65 hardware is hidden there.
 
-## PET
-
-The Commodore PET/CBM is **not included** in this version: no entry in the dialog "Create new project", no run with F5, no examples in the packages. The manual therefore describes the systems in the table.
-
 ## Install and set up
 
-How you install VintageCoder, set it up with the **setup assistant**, check the emulator detection and test it with F5 is described in the chapter [Installation and first-run setup](kapitel:installation). Two things in advance:
+How you install VintageCoder, set it up with the **setup assistant**, check the emulator detection and test it with F5 is described in the chapter [Installation and first-time setup](kapitel:installation). Two things in advance:
 
 - VintageCoder runs your program in an **emulator** that you install yourself (to get started, VICE for the C64 is enough).
 - VintageCoder does not include **ROM files** (operating system, BASIC, character set of the old computers). For your first program with VICE you do not need any.
 
-The **start page** appears in the section **Code** as long as no project is open. It has the cards **New project**, **Open project** and **Open example**, the link **Choose project file (.vcprj) …**, the list **Recently opened projects**, the **Example projects** and, at the bottom, the box **Toolchain and hardware** with the **detected emulators** (ready or not found) and the **quick reference** of the most important keyboard shortcuts. As long as the setup has not been completed, the window **Welcome to VintageCoder** with **Start setup**, **Later** and **Do not ask again** appears at start-up; the **setup assistant** never opens uninvited.
+The **start page** (the main section **Home**) appears as long as no project is open. It has the cards **New project**, **Open project**, **Open example** and **Open package**, the link **Choose project file (.vcprj) …**, the list **Recently opened projects**, the **Example projects** and, at the bottom, the box **Toolchain and hardware** with the **detected emulators** (ready or not found) and the **quick reference** of the most important keyboard shortcuts. As long as the setup has not been completed, the window **Welcome to VintageCoder** with **Start setup**, **Later** and **Do not ask again** appears at start-up; the **setup assistant** never opens uninvited.
 
-![The start page with no project open: the title VintageCoder, the cards Neues Projekt, Projekt oeffnen, and Beispiel oeffnen, the link Projektdatei (.vcprj) waehlen, the section Zuletzt geoeffnete Projekte (still empty), and the sample projects with filters per system and cards with Oeffnen and Kopieren.](bild:willkommen-seite "The start page appears as long as no project is open.")
+![The start page with no project open: the title VintageCoder, the cards 'New project', 'Open project', 'Open example' and 'Open package', the link 'Choose project file (.vcprj) ...', the section 'Recently opened projects' (still empty), and the 'Example projects' with filters per system and cards with 'Open' and 'Copy ...'.](bild:willkommen-seite "The start page appears as long as no project is open.")
 
 ## The most important terms
 
@@ -70,16 +73,16 @@ The **start page** appears in the section **Code** as long as no project is open
 | Emulator | a program that imitates an old computer |
 | ROM | operating system, BASIC or character set of the old computer as a file |
 
-The glossary explains more terms (file `GLOSSAR.md`).
+The glossary at the end of the user manual explains more terms.
 
 ## Keyboard shortcuts in this manual
 
 Most shortcuts are the same on all systems, only one key has a different name: **Cmd** on the Mac corresponds to **Ctrl** on Windows. In the manual, for example, **Cmd/Ctrl+Shift+O** stands for "Open project". The function keys F5 and F7 are the same everywhere.
 
-## Common pitfalls
+## Common problems
 
-- **You are looking for the setup of the emulator, ROMs or hardware.** It is in the chapter [Installation and first-run setup](kapitel:installation). You set up emulator, ROMs and hardware in the **Settings** (gear icon in the header bar or **Cmd/Ctrl+Comma**) or with the **setup assistant** (menu **Help**). Whether VintageCoder found your emulator, you see on the start page in the box **Toolchain and hardware**.
+- **You are looking for the setup of the emulator, ROMs or hardware.** It is in the chapter [Installation and first-time setup](kapitel:installation). You set up emulator, ROMs and hardware in the **Settings** (gear icon in the header bar or **Cmd/Ctrl+Comma**) or with the **setup assistant** (menu **Help**). Whether VintageCoder found your emulator, you see on the start page in the box **Toolchain and hardware**.
 
 ## What next?
 
-In the next chapter you create your [first project](kapitel:erstes-projekt), build it and run it in the emulator. If you want to look around the user interface first, read [The interface at a glance](kapitel:oberflaeche).
+In the next chapter you create your [first project](kapitel:erstes-projekt), build it and run it in the emulator. If you want to look around the user interface first, read [The user interface at a glance](kapitel:oberflaeche).

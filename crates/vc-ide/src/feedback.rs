@@ -74,7 +74,7 @@ impl Info {
             install_dir: install.map(|p| p.to_string_lossy().into_owned()),
             data_dir: data.map(|p| p.to_string_lossy().into_owned()),
             config_dir: vc_core::userdirs::config_dir().map(|p| p.to_string_lossy().into_owned()),
-            release: f.describe().into_iter().map(|(k, v)| (k.to_string(), v)).collect(),
+            release: f.describe(),
             release_all: f.is_all(),
             target: target.map(str::to_string).filter(|t| !t.is_empty() && t != "auto"),
         }
@@ -174,7 +174,7 @@ pub struct Mail {
     /// Vollständiger Text (Zwischenablage)
     pub body_full: String,
     pub url: String,
-    /// Angaben, die wegen der Längengrenze fehlen (Bezeichnungen)
+    /// Angaben, die wegen der Längengrenze fehlen (sprachunabhängige Kennungen)
     pub dropped: Vec<&'static str>,
     /// Auch ohne die entbehrlichen Angaben länger als die Grenze
     pub too_long: bool,
@@ -182,33 +182,43 @@ pub struct Mail {
 
 /// Betreff: „VintageCoder 0.1.0 (Commit abc1234) · macOS 27.2 arm64 · Paket: Quellbau (cargo)“
 pub fn subject(i: &Info) -> String {
-    let commit = i.commit.as_deref().map(|c| format!(" (Commit {c})")).unwrap_or_default();
-    format!("VintageCoder {}{commit} · {} {} · Paket: {}", i.version, i.os, i.arch, i.package.label())
+    let commit = i.commit.as_deref().map(|c| format!(" ({})", vc_i18n::t!("feedback-mail-betreff-commit", c = c))).unwrap_or_default();
+    format!("VintageCoder {}{commit} · {} {} · {}", i.version, i.os, i.arch, vc_i18n::t!("feedback-mail-betreff-paket", p = i.package.label()))
 }
 
-/// Entbehrliche Angaben, in der Reihenfolge, in der sie bei Platzmangel entfallen (zuerst die erste)
+/// Entbehrliche Angaben (Kennungen), in der Reihenfolge, in der sie bei Platzmangel entfallen (zuerst die erste)
 const DROP_ORDER: [&str; 4] = ["Release-Auswahl", "Konfigurationsordner", "Datenordner", "Installationsordner"];
 
 fn lines(i: &Info, home: Option<&str>) -> Vec<(&'static str, Option<String>)> {
     let p = |s: &Option<String>| s.as_deref().map(|x| shorten_home(x, home));
-    let release = if i.release_all { "vollständig (keine Auswahl)".to_string() } else if i.release.is_empty() { "unbekannt".into() } else { i.release.iter().map(|(k, v)| format!("{k}: {v}")).collect::<Vec<_>>().join("; ") };
+    let release = if i.release_all { vc_i18n::t!("feedback-mail-vollstaendig") } else if i.release.is_empty() { vc_i18n::t!("feedback-unbekannt") } else { i.release.iter().map(|(k, v)| format!("{k}: {v}")).collect::<Vec<_>>().join("; ") };
     vec![
         ("Version", Some(i.version.clone())),
-        ("Commit", Some(i.commit.clone().unwrap_or_else(|| "unbekannt".into()))),
+        ("Commit", Some(i.commit.clone().unwrap_or_else(|| vc_i18n::t!("feedback-unbekannt")))),
         ("System", Some(format!("{} {}", i.os, i.arch))),
         ("Installationsart", Some(i.package.label().to_string())),
         ("Installationsordner", p(&i.install_dir)),
         ("Datenordner", p(&i.data_dir)),
         ("Konfigurationsordner", p(&i.config_dir)),
-        ("Zielsystem", Some(i.target.clone().unwrap_or_else(|| "kein Projekt offen".into()))),
+        ("Zielsystem", Some(i.target.clone().unwrap_or_else(|| vc_i18n::t!("feedback-mail-kein-projekt")))),
         ("Release-Auswahl", Some(release)),
     ]
 }
 
+/// Anzeigename einer Angabe (die Kennung selbst bleibt sprachunabhängig: Reihenfolge beim Kürzen, `shortened` in `--json`)
+fn bezeichnung(k: &str) -> String {
+    match k {
+        "Version" => vc_i18n::t!("feedback-mail-version"), "Commit" => vc_i18n::t!("feedback-mail-commit"), "System" => vc_i18n::t!("feedback-mail-system"),
+        "Installationsart" => vc_i18n::t!("feedback-mail-installationsart"), "Installationsordner" => vc_i18n::t!("feedback-mail-installationsordner"),
+        "Datenordner" => vc_i18n::t!("feedback-mail-datenordner"), "Konfigurationsordner" => vc_i18n::t!("feedback-mail-konfigurationsordner"),
+        "Zielsystem" => vc_i18n::t!("feedback-mail-zielsystem"), "Release-Auswahl" => vc_i18n::t!("feedback-mail-release"), x => x.to_string(),
+    }
+}
+
 fn body_text(ls: &[(&'static str, Option<String>)], dropped: &[&'static str]) -> String {
-    let mut b = String::from("\n\nAngaben zur Installation (automatisch eingetragen, bitte stehen lassen)\n----------------------------------------------------------------\n");
-    for (k, v) in ls { if let (false, Some(v)) = (dropped.contains(k), v) { b.push_str(&format!("{k}: {v}\n")); } }
-    if !dropped.is_empty() { b.push_str(&format!("Hinweis: wegen der Längengrenze von Mail-Links fehlen: {}.\n", dropped.join(", "))); }
+    let mut b = format!("\n\n{}\n----------------------------------------------------------------\n", vc_i18n::t!("feedback-mail-kopf"));
+    for (k, v) in ls { if let (false, Some(v)) = (dropped.contains(k), v) { b.push_str(&format!("{}: {v}\n", bezeichnung(k))); } }
+    if !dropped.is_empty() { b.push_str(&format!("{}\n", vc_i18n::t!("feedback-mail-gekuerzt", liste = dropped.iter().map(|d| bezeichnung(d)).collect::<Vec<_>>().join(", ")))); }
     b
 }
 
@@ -244,7 +254,7 @@ impl Mail {
         })
     }
     /// Text für die Zwischenablage: Empfänger, Betreff, vollständiger Text
-    pub fn clipboard(&self) -> String { format!("An: {ADDRESS}\nBetreff: {}\n{}", self.subject, self.body_full) }
+    pub fn clipboard(&self) -> String { format!("{}\n{}\n{}", vc_i18n::t!("feedback-mail-an", a = ADDRESS), vc_i18n::t!("feedback-mail-betreff", s = &self.subject), self.body_full) }
 }
 
 /// Programm und Argumente, mit denen das Betriebssystem den Link im Standard-Mailprogramm öffnet.
@@ -390,5 +400,15 @@ mod tests {
         let j = m.to_json(&i);
         assert_eq!(j["to"], ADDRESS);
         assert!(m.clipboard().starts_with("An: vintagecoder@drueeke.de\nBetreff: VintageCoder "));
+    }
+
+    #[test]
+    fn mail_folgt_der_sprache() {
+        vc_i18n::set_thread_language(Some(vc_i18n::Lang::En));
+        let mut i = info(); i.target = None;
+        let m = build(&i, Some("/Users/anna"), MAX_URL);
+        assert!(m.body.starts_with("\n\nInstallation details") && m.body.contains("Settings folder: ~/.config/vintagecoder\n") && m.body.contains("Target system: no project open\n"), "{}", m.body);
+        assert!(m.subject.contains("Package: Source build (cargo)") && m.clipboard().starts_with("To: vintagecoder@drueeke.de\nSubject: "));
+        vc_i18n::set_thread_language(None);
     }
 }

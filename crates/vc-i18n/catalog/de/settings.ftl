@@ -34,6 +34,9 @@ settings-unbekannter-typ-k = unbekannter Typ '{ $k }'
 # Kontext: settings.rs, Text
 settings-usb-monitor-antwortet = USB: Monitor antwortet
 
+# Kontext: settings.rs, Err (hinter der Meldung, wenn über USB nichts antwortet)
+settings-usb-braucht-jtag = Hinweis: Für USB muss im MEGA65 ein JTAG-Adapter verbaut sein (wie bei den offiziellen mega65-tools).
+
 # Kontext: settings.rs, Text
 settings-verbunden-p1 = verbunden: { $p1 }
 
@@ -44,7 +47,7 @@ settings-firmware-p1 = Firmware { $p1 }
 settings-host-p1 = Host { $p1 }
 
 # Kontext: settings.rs, Err
-settings-serielle-schnittstelle-fehlt-z-b-dev = Serielle Schnittstelle fehlt (z. B. /dev/cu.usbserial-…)
+settings-serielle-schnittstelle-fehlt-z-b-dev = Serielle Schnittstelle fehlt (z. B. { $beispiel })
 
 # Kontext: settings.rs, Text
 settings-com-n = COM{ $n }

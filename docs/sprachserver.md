@@ -6,7 +6,7 @@ Zu VintageCoder gehört ein Sprachserver, `vc-lsp`. Er spricht das Language Serv
 
 - Fehler und Warnungen des Assemblers beim Tippen (Diagnosen)
 - Hover: bei Zahlen der Wert in mehreren Schreibweisen und, wenn die Zahl eine Chip-Adresse ist, das passende Register; bei Befehlen die Erklärung mit Flags und Opcodes; bei Direktiven ihre Beschreibung (auch auf einem alten Namen; darunter „Auch: …“)
-- Vervollständigung (auch nach `.` und `$`); Direktiven stehen mit dem kanonischen Namen oben, alte Namen (`.pseudopc`, `.rta` …) danach mit dem Hinweis auf den neuen
+- Vervollständigung (auch nach `.` und `$`); Direktiven stehen mit dem kanonischen Namen oben, alte Namen (`.pseudopc`, `.rta` …) danach mit dem Hinweis auf den neuen; veraltete Namen (Feld `deprecated` in `data/asm/directives.json`) sind in Vervollständigung und Hover als veraltet gekennzeichnet
 - Quick-Fix „Kanonischen Namen verwenden“ (`textDocument/codeAction`): ersetzt alte Direktivennamen je Zeile oder in der ganzen Datei; es gibt keine Diagnose dafür, die alten Namen bleiben gleichwertig
 - Namenstabelle der Direktiven: `data/asm/directives.json` (eine Quelle für Assembler, Sprachserver, Faltung und Hilfe)
 - Gehe zu Definition

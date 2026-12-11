@@ -17,7 +17,8 @@ rechtlich-turbo-export-nachher = Das Projekt enthält die Turbo-BASIC-XL-Diskett
 # Karte in den Projekt-Einstellungen
 # veraltet seit P1 (Extra-Reiter „Projekt-Einstellungen“ entfallen, Bereich Projekt)
 turboui-projekt-titel = Projekt-Einstellungen
-turboui-projekt-ohne-turbo = Dieses Projekt hat keine besonderen Einstellungen für Turbo BASIC XL. Die Karte erscheint bei Projekten mit dem BASIC-Dialekt „Turbo BASIC XL“ für den Atari.
+# veraltet seit 0.4.0 (Bereich Projekt neu gegliedert)
+turboui-projekt-ohne-turbo =Dieses Projekt hat keine besonderen Einstellungen für Turbo BASIC XL. Die Karte erscheint bei Projekten mit dem BASIC-Dialekt „Turbo BASIC XL“ für den Atari.
 turboui-karte-titel = Turbo BASIC XL
 turboui-zustand-fehlt = Diskette fehlt
 turboui-zustand-bereit = Diskette bereit
@@ -51,7 +52,7 @@ turboui-pruefung-titel = Ergebnis der Prüfung
 turboui-dateien-titel = Dateien auf der Diskette ({ $count })
 turboui-datei-zeile = { $name }, { $sectors } Sektoren
 turboui-datei-gesperrt = schreibgeschützt
-turboui-hinweis-kein-lieferumfang = Turbo BASIC XL ist kein Bestandteil von VintageCoder und muss vom Anwender beigesteuert werden. Die Diskette bleibt auf deinem Rechner und wird nirgends hin übertragen.
+turboui-hinweis-kein-lieferumfang = Die Diskette bleibt auf deinem Rechner und wird nirgends hin übertragen.
 turboui-hinweis-gitignore = Die Datei turbo/*.atr steht in der .gitignore des Projekts und gehört nicht in die Versionsverwaltung.
 turboui-debuggen-hinweis = Debuggen: Turbo-BASIC-Programme lassen sich noch nicht schrittweise ausführen.
 turboui-verkleinern-fertig = Verkleinert: { $count } Dateien entfernt, jetzt { $free } Sektoren frei.

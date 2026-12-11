@@ -21,6 +21,7 @@ basiccode-b165 = A marker line `;@name` has no statement after it. The marker th
 basiccode-b166 = An included file has a different mode (numbers or labels) than the other files. Converting cannot work uniformly this way.
 basiccode-b167 = In this BASIC the apostrophe is not a comment character. The rest of the line is read as program text. Write comments with `REM`.
 basiccode-b168 = A marker line (`;@name`) is invalid or used twice. Labels must be unique in the program.
+basiccode-b169 = The program has long variable names, but somewhere a command sticks to a name or number. Everything therefore stays classic: only the first two characters of a name count.
 basiccode-b170 = The chosen dialect is not intended for the target system of the project. The build runs, but the result may not suit the machine.
 basiccode-b171 = A required part of the dialect is missing (for example an extension). The build cannot continue.
 basiccode-b172 = The name for `#define` is a keyword. That would replace every occurrence of the word in the program; pick another name.
@@ -46,3 +47,4 @@ basiccode-b196 = Included media are present as DATA lines, but the dialect has n
 basiccode-anzeigen = Show explanation of { $code }
 basiccode-abschaltbar = Can be turned off in the project settings (BASIC, “Disabled messages”).
 basiccode-fest = An error cannot be turned off.
+basiccode-b179 = With automatically detected long names only words that are given a value somewhere are mapped (=, FOR, DIM, INPUT, READ, GET). This word is not: check the spelling. #longnames maps every name.

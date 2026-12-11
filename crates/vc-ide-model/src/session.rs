@@ -45,6 +45,15 @@ pub fn save_to(path: &Path, root: &Path, s: &ProjSession) -> bool {
     vc_core::atomar::schreiben(path, format!("{}\n", f.to_json())).is_ok()
 }
 
+/// Projektordner umbenannt: die Sitzung gilt unter dem neuen Pfad weiter
+pub fn umziehen(path: &Path, alt: &Path, neu: &Path) {
+    let Ok(t) = std::fs::read_to_string(path) else { return };
+    let mut f = SessionFile::parse(&t);
+    let Some(s) = f.projects.remove(&key(alt)) else { return };
+    f.projects.insert(key(neu), s);
+    let _ = vc_core::atomar::schreiben(path, format!("{}\n", f.to_json()));
+}
+
 /// Reihenfolge zum Wiederöffnen: fehlende und doppelte Dateien entfallen; die aktive Datei kommt zuletzt, damit sie vorn liegt.
 pub fn plan_restore(s: &ProjSession, exists: impl Fn(&str) -> bool) -> Vec<String> {
     let mut out: Vec<String> = vec![];
@@ -77,6 +86,9 @@ mod tests {
         assert!(save_to(&f, b, &ProjSession::default()));
         assert_eq!(load_from(&f, a), Some(sa));
         assert_eq!(load_from(&f, b), Some(ProjSession::default()));
+        umziehen(&f, a, Path::new("/p/c"));
+        assert_eq!(load_from(&f, a), None);
+        assert_eq!(load_from(&f, Path::new("/p/c")).map(|s| s.open), Some(vec!["x.asm".to_string()]));
         std::fs::write(&f, "kaputt").unwrap();
         assert!(load_from(&f, a).is_none());
         let _ = std::fs::remove_dir_all(&dir);

@@ -1,0 +1,9 @@
+SPDX-License-Identifier: LGPL-3.0-or-later
+
+Die Zeichensätze in diesem Ordner stammen aus dem Projekt Open ROMs (https://github.com/MEGA65/open-roms),
+Copyright Paul Gardner-Stephen, Roman Standzikowski, GNU Lesser General Public License, Version 3 oder später.
+Sie wurden in das Dateiformat .vcchar umgewandelt. Lizenztext: LICENSES/LGPL-3.0.txt (ergänzt die GPL in LICENSE).
+
+The character sets in this folder come from the Open ROMs project (https://github.com/MEGA65/open-roms),
+Copyright Paul Gardner-Stephen, Roman Standzikowski, GNU Lesser General Public License, version 3 or later.
+They were converted to the .vcchar file format. License text: LICENSES/LGPL-3.0.txt (supplements the GPL in LICENSE).

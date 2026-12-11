@@ -181,7 +181,7 @@ mod tests {
     fn repo() -> PathBuf { PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..") }
     fn kopie(tag: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("vc-screendoc-{tag}-{}", std::process::id())); let _ = std::fs::remove_dir_all(&dir); std::fs::create_dir_all(dir.join("graphics")).unwrap();
-        for (f, t) in [("font", "vcchar"), ("title", "vcscreen")] { std::fs::copy(repo().join(format!("examples/c64/gfx_demo/graphics/{f}.{t}")), dir.join(format!("graphics/{f}.{t}"))).unwrap(); }
+        for (f, t) in [("font", "vcchar"), ("title", "vcscreen")] { std::fs::copy(repo().join(format!("testdata/beispiele/c64/gfx_demo/graphics/{f}.{t}")), dir.join(format!("graphics/{f}.{t}"))).unwrap(); }
         dir
     }
 

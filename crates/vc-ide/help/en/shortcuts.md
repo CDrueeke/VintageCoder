@@ -4,7 +4,7 @@ The list follows the command table of the user interface: What is listed here is
 
 **Cmd** is the command key of the Mac. On Windows and Linux, use **Ctrl**. **Shift** is the Shift key, **Alt** is the Option key on the Mac.
 
-Some commands do not exist in this version yet; the menus and the command palette do not show them: zoom, grid and Onion Skin of the editors through the menu (the buttons and keys in the editor exist), Convert BASIC to assembler, Switch encoding, BASIC: Hex suggestions and the character set imports (standard set, ROM, PNG grid). They are not listed here.
+The command Convert BASIC to assembler does not exist in this version yet; the menus and the command palette do not show it. It is not listed here.
 
 ## Build, run, tests
 | Key | Effect |
@@ -20,7 +20,7 @@ Some commands do not exist in this version yet; the menus and the command palett
 | F8 / Shift+F8 | Next / previous problem |
 | Cmd/Ctrl+Shift+E | Export ... |
 
-You set the start program in the area **Project** on the page **Sources**.
+You set the start program in the area **Project** on the page **Settings** (field **Start program**).
 
 ## Debug
 The commands are in the menu **Project > Debug**. The steps work when a debug session is running and the program is paused (see [Debugger](help:debugger)).

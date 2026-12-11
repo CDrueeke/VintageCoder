@@ -1,7 +1,7 @@
 {
   "format": 1,
   "project": {
-    "name": "C64: PRALLBALL",
+    "name": "prallball",
     "description": "Ball-and-paddle game (prototype H1): joystick/keyboard, 24 levels, capsules, high-score list, title music"
   },
   "targets": [

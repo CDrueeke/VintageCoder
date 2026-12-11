@@ -1,13 +1,13 @@
 <!-- Erzeugt von "vcc help --markdown" aus data/cli/*.json; nicht von Hand ändern. -->
 # Kommandozeile: vcc
 
-vcc ist das Kommandozeilenwerkzeug von VintageCoder. Es übersetzt Assembler und BASIC für C64, C128, Plus/4, VC-20, Atari 8 Bit und MEGA65, legt Projekte an, baut Disketten und führt Tests aus.
+vcc ist das Kommandozeilenwerkzeug von VintageCoder. Es übersetzt Assembler und BASIC für C64, C128, Plus/4, VC-20, Atari 8 Bit und MEGA65, legt Projekte an, baut Disketten und führt Tests aus. `vcc --version` nennt die Programmversion und in einer eigenen Zeile die Version der Assemblersprache (VCASM 1.0).
 
 Hilfe im Programm: `vcc --help`, `vcc help <befehl>`, `vcc <befehl> --help`. Handbuchseiten: `vcc man <befehl>`; Vervollständigung: `vcc completion <shell>`.
 
 **Programme bauen:** [`asm`](#vcc-asm), [`basic`](#vcc-basic), [`basic2asm`](#vcc-basic2asm), [`build`](#vcc-build)
 
-**Projekte:** [`add`](#vcc-add), [`migrate`](#vcc-migrate), [`new`](#vcc-new), [`organize`](#vcc-organize), [`turbo`](#vcc-turbo)
+**Projekte:** [`add`](#vcc-add), [`migrate`](#vcc-migrate), [`new`](#vcc-new), [`organize`](#vcc-organize), [`pack`](#vcc-pack), [`unpack`](#vcc-unpack), [`turbo`](#vcc-turbo)
 
 **Medien und Daten:** [`dis`](#vcc-dis), [`disk`](#vcc-disk), [`import`](#vcc-import), [`inc`](#vcc-inc), [`media`](#vcc-media), [`roms`](#vcc-roms)
 
@@ -95,6 +95,9 @@ vcc asm <datei.asm> [optionen]
 | `-I` `<ordner>` | Zusätzlicher Suchordner für Include-Dateien; data/sys wird immer zuletzt durchsucht. Mehrfach möglich. |  |
 | `-D` `<name[=zahl]>` | Definiert eine Konstante für .if und .ifdef. Ohne =zahl gilt 1; Zahlen als 42, $2a, 0x2a oder %101010. Mehrfach möglich. |  |
 | `--labels` `<datei.vs>` | Schreibt die Labels als VICE-Labeldatei. |  |
+| `--export-symbols` `<datei.inc>` | Schreibt die Symbole als einbindbare Datei (nur .const-Zeilen), damit getrennt gebaute Blöcke Einsprünge und Tabellenadressen dieses Programms kennen. |  |
+| `--no-warn` `<W218[,W219…]>` | Schaltet Assembler-Warnungen ab (Codes mit Komma oder mehrfach, z. B. W218,W219). Fehler lassen sich nie abschalten; ein unbekannter Code ergibt die Warnung W220. Im Projekt: "assembler": { "no_warn": ["W218"] } im Target der .vcprj. Mehrfach möglich. |  |
+| `--warn-deprecated` | Meldet veraltete Direktiven-Namen (zum Beispiel .rta, .pseudopc) mit der Warnung W222; ohne diesen Schalter kommt dazu nichts. Die Namen bleiben gültig. Im Projekt: "assembler": { "warn_deprecated": true } im Target der .vcprj. Liste: vcc help directives. |  |
 | `--debug` `<datei.vcdbg>` | Schreibt die Debug-Information (für Debugger und Tests). |  |
 | `--listing` `<datei.lst>` | Schreibt das Listing mit Adressen und Bytes. |  |
 | `--data-dir` `<ordner>` | Ordner der Hardware-Datenbank (data); ersetzt VC_DATA und die automatische Suche. |  |
@@ -103,7 +106,7 @@ Beispiele:
 
 ```bash
 # übersetzen (Ziel C64)
-vcc asm examples/c64/border/border.asm -o border.prg
+vcc asm examples/c64/hello/hello.asm -o hello.prg
 ```
 
 ```bash
@@ -113,12 +116,12 @@ vcc asm examples/mega65/prallball/prallball.asm -o prallball.prg --target mega65
 
 ```bash
 # Atari-Programm als XEX
-vcc asm examples/atari/colorbars/colorbars.asm -o colorbars.xex --target atari8 --format xex
+vcc asm examples/atari/hello/hello.asm -o hello.xex --target atari8 --format xex
 ```
 
 ```bash
 # C64-Modul mit mehreren Bänken
-vcc asm examples/c64/cart_demo/cart_demo.asm -o cart_oc.crt --format crt --cart ocean -D OCEAN=1 --labels cart_oc.vs
+vcc asm mein_modul.asm -o modul.crt --format crt --cart ocean --labels modul.vs
 ```
 
 > **Hinweis:** Ein anderer Wert bei --format erzeugt eine PRG-Datei mit dieser Endung. --cart und --cpu werden erst beim Übersetzen geprüft und melden dann einen Fehler.
@@ -133,7 +136,7 @@ Rückgabe: `0` = übersetzt (Warnungen möglich) · `1` = Fehler im Quelltext, b
 
 BASIC tokenisieren, zurücklesen, als Syntaxbaum ausgeben
 
-Ohne weitere Angabe übersetzt vcc basic ein natives BASIC-Programm (Zeilennummern optional, Sprungmarken @name) in das Speicherformat des Zielsystems: PRG bei Commodore, SAVE-Format (.bas) beim Atari. Die Formen --tokenize und --detokenize arbeiten nur auf der Ebene der Token; vcc basic ast gibt den Syntaxbaum aus.
+Ohne weitere Angabe übersetzt vcc basic ein natives BASIC-Programm (Zeilennummern optional, Labels @name) in das Speicherformat des Zielsystems: PRG bei Commodore, SAVE-Format (.bas) beim Atari. Die Formen --tokenize und --detokenize arbeiten nur auf der Ebene der Token; vcc basic ast gibt den Syntaxbaum aus.
 
 Die Dateien liegen im Ordner data; er wird über --data-dir, VC_DATA, den Ort des Programms oder den Arbeitsordner gefunden.
 
@@ -163,6 +166,7 @@ vcc basic <datei.bas|datei.lst|datei.tur> [optionen]
 | `--compact` | Leerzeichen innerhalb der Anweisungen entfernen, wo es nichts ändert (nur Commodore; spart Speicher und Laufzeit). Zeichenketten, REM und DATA bleiben. |  |
 | `--no-check` | Die Syntaxprüfung beim Übersetzen auslassen. |  |
 | `--disable` `<codes>` | Einzelne Warnungen abschalten, Codes durch Komma getrennt (z. B. B150,B154). Fehler lassen sich nicht abschalten. |  |
+| `--warn-deprecated` | Meldet veraltete Direktiven-Namen in den mit #asm eingebundenen Assemblerquellen (Warnung W222). Die Ausgabe bleibt byte-gleich. |  |
 | `-I` `<ordner>` | Suchordner für eingebundene Dateien; der erste ist auch die Wurzel für Maschinencode-Einbindungen. Mehrfach möglich. | Arbeitsordner (Wurzel) |
 | `-D` `<NAME=zahl>` | Konstante für den Quelltext setzen (natives BASIC: wirkt wie ein #define NAME zahl). Mehrfach möglich. |  |
 | `--pack` | Zeilen zusammenfassen (nur Commodore). |  |
@@ -172,23 +176,23 @@ vcc basic <datei.bas|datei.lst|datei.tur> [optionen]
 Beispiele:
 
 ```bash
-# C64-Programm mit Sprungmarken übersetzen
-vcc basic examples/c64/basic_native/sterne.bas -o sterne.prg
+# C64-Programm mit Labels übersetzen
+vcc basic examples/c64/hello_basic/hello_basic.bas -o hello.prg
 ```
 
 ```bash
 # Atari-BASIC-Programm übersetzen
-vcc basic examples/atari/basic_native/farben.bas --target atari8 -o farben.bas
+vcc basic examples/atari/hello_basic/hello_basic.bas --target atari8 -o farben.bas
 ```
 
 ```bash
 # Turbo BASIC XL übersetzen
-vcc basic examples/atari/turbo_basic/balken.tur --target atari8 --dialect turbo_basic_xl -o balken.bas
+vcc basic balken.tur --target atari8 --dialect turbo_basic_xl -o balken.bas
 ```
 
 ```bash
 # VC-20 mit 8-KB-Erweiterung
-vcc basic examples/c64/basic_native/sterne.bas --target vic20 --memory 8k -o sterne.prg
+vcc basic examples/c64/hello_basic/hello_basic.bas --target vic20 --memory 8k -o hello.prg
 ```
 
 > **Hinweis:** #include bindet Dateien und Medien ein (z. B. #include "graphics/hero.vcsprite" als DATA, Projektordner = nächster Ordner mit Projektdatei); Medien werden bei der Umwandlung (--to-labels, --to-numbers, --renumber) mitgelesen, aber nie zurückgeschrieben.
@@ -254,7 +258,7 @@ Beispiele:
 
 ```bash
 # PRG als Listing lesen
-vcc basic --detokenize sterne.prg
+vcc basic --detokenize hello.prg
 ```
 
 ```bash
@@ -373,12 +377,12 @@ Beispiele:
 
 ```bash
 # Syntaxbaum als JSON
-vcc basic ast examples/c64/basic_native/sterne.bas --json
+vcc basic ast examples/c64/hello_basic/hello_basic.bas --json
 ```
 
 ```bash
 # Rundreise prüfen
-vcc basic ast examples/c64/basic_native/sterne.bas --roundtrip
+vcc basic ast examples/c64/hello_basic/hello_basic.bas --roundtrip
 ```
 
 > **Hinweis:** Der Aufruf nutzt den Parser von basic2asm; dessen übrige Optionen (-o, --map, --stage, --float, --int-div, --style, --runtime, --no-track-line, --no-rem, --check) werden angenommen, haben hier aber keine Wirkung.
@@ -423,22 +427,22 @@ Beispiele:
 
 ```bash
 # einfach umwandeln
-vcc basic2asm examples/c64/basic_native/sterne.bas -o sterne.asm
+vcc basic2asm mein_programm.bas -o mein_programm.asm
 ```
 
 ```bash
 # für den Atari umwandeln
-vcc basic2asm examples/atari/basic_native/farben.bas --target atari8 -o farben.asm
+vcc basic2asm examples/atari/hello_basic/hello_basic.bas --target atari8 -o farben.asm
 ```
 
 ```bash
 # Turbo BASIC XL mit Stufenobergrenze
-vcc basic2asm examples/atari/turbo_basic/balken.tur --target atari8 --turbo --stage 2 -o balken.asm
+vcc basic2asm balken.tur --target atari8 --turbo --stage 2 -o balken.asm
 ```
 
 ```bash
 # nur prüfen
-vcc basic2asm examples/c64/basic_native/sterne.bas --check
+vcc basic2asm examples/c64/hello_basic/hello_basic.bas --check
 ```
 
 > **Hinweis:** Befehle, die der Konverter nicht übersetzt (OPEN, LOAD, LIST, NEW …), werden gemeldet (E311), nicht still ersetzt. Beim Atari kommt immer der Hinweis I150 zu den Zahlen.
@@ -469,6 +473,8 @@ vcc build [projekt] [optionen]
 | `--license-report` | Gibt die Lizenzen aller übersetzten Quelltexte aus (Datei, Lizenz, Urheber, Fundstelle) und schreibt sie nach build/LICENSES.txt. |  |
 | `--json` | Mit --license-report: den Bericht als JSON auf der Standardausgabe (die Zeilen OK/FEHLER gehen dann auf die Fehlerausgabe). |  |
 | `--deny-license` `<liste>` | Der Bau scheitert (Code L002), wenn ein übersetzter Quelltext unter einer dieser SPDX-Lizenzen steht, z. B. GPL-3.0-only,GPL-3.0-or-later (Endung * als Platzhalter, z. B. GPL-*). Dauerhaft: "licenses": {"deny": [...]} in der Projektdatei. |  |
+| `--no-warn` `<W218[,W219…]>` | Schaltet Assembler-Warnungen ab (zusätzlich zu "assembler": { "no_warn" } im Target der Projektdatei); Codes mit Komma oder mehrfach. Fehler lassen sich nie abschalten. Mehrfach möglich. |  |
+| `--warn-deprecated` | Meldet veraltete Direktiven-Namen mit der Warnung W222 (zusätzlich zu "assembler": { "warn_deprecated": true } im Target der Projektdatei). |  |
 
 Beispiele:
 
@@ -479,12 +485,12 @@ vcc build
 
 ```bash
 # Projektordner bauen
-vcc build examples/c64/cart_demo
+vcc build examples/c64/hello
 ```
 
 ```bash
 # Lizenzen der Quelltexte auflisten
-vcc build examples/atari/music_demo --license-report
+vcc build examples/atari/musik --license-report
 ```
 
 ```bash
@@ -569,7 +575,7 @@ Beispiele:
 
 ```bash
 # C64-Programm disassemblieren
-vcc dis border.prg
+vcc dis hello.prg
 ```
 
 ```bash
@@ -590,7 +596,7 @@ vcc dis kernal.bin --start $e000
 
 Diskettenimages anlegen, auflisten und Dateien herausholen
 
-Arbeitet mit den Formaten D64 (1541), D71 (1571), D81 (1581) und ATR (Atari, DOS 2). Die Art des Images folgt beim Anlegen aus der Unterform, beim Auflisten und Extrahieren aus der Dateiendung.
+Arbeitet mit den Formaten D64 (1541), D71 (1571), D81 (1581) und ATR (Atari: DOS 2.0S, DOS 2.5, MyDOS). Die Art des Images folgt beim Anlegen aus der Unterform, beim Auflisten und Extrahieren aus der Dateiendung.
 
 Bei `--add` trennt der erste Doppelpunkt Datei und Diskettenname. Ein Pfad mit Laufwerksbuchstaben (C:\...) lässt sich deshalb nicht zusammen mit einem Namen angeben; dann relative Pfade verwenden.
 
@@ -670,16 +676,18 @@ vcc disk d81 -o spiel.d81 --name SPIEL --add jumprun.prg
 
 ### Form `atr`
 
-ATR-Image (Atari DOS 2) mit Dateien anlegen
+ATR-Image (DOS 2.0S, DOS 2.5 oder MyDOS) mit Dateien anlegen
 
 ```
-vcc disk atr -o <out.atr> [--add <datei[:NAME.EXT]>]...
+vcc disk atr -o <out.atr> [--format sd|ed|mydos|mydos:SEKTOREN] [--mkdir <NAME>]... [--add <datei[:NAME.EXT]>]...
 ```
 
 | Option | Bedeutung | Standard |
 |---|---|---|
 | `-o` `<datei>` | Ausgabedatei des Images. Erforderlich. |  |
-| `--add` `<datei[:NAME.EXT]>` | Datei in das DOS-2-Dateisystem schreiben, optional unter anderem Namen. Mehrfach möglich. | Dateiname in Großbuchstaben, mit Endung |
+| `--format` `<sd\|ed\|mydos\|mydos:SEKTOREN>` | Dateisystem und Größe der neuen Diskette. | `sd` |
+| `--mkdir` `<NAME>` | Unterverzeichnis anlegen (nur MyDOS). Mehrfach möglich. |  |
+| `--add` `<datei[:NAME.EXT]>` | Datei auf die Diskette schreiben, optional unter anderem Namen; bei MyDOS auch ORDNER/NAME.EXT. Mehrfach möglich. | Dateiname in Großbuchstaben, mit Endung |
 | `--name` `<name>` | Wird angenommen, hat bei ATR-Images keine Wirkung. | `VINTAGECODER` |
 | `--id` `<id>` | Wird angenommen, hat bei ATR-Images keine Wirkung. | `VC` |
 | `--keep` | Wird angenommen und ignoriert. |  |
@@ -692,7 +700,7 @@ Beispiele:
 vcc disk atr -o spiel.atr --add jumprun.xex:AUTORUN.SYS
 ```
 
-> **Hinweis:** Das Image ist 90 KB groß (720 Sektoren zu 128 Byte). Eine bootbare Diskette ohne Dateisystem erzeugt die Form `atr-boot`.
+> **Hinweis:** Ohne `--format` ist das Image 90 KB groß (720 Sektoren zu 128 Byte, DOS 2.0S). `ed`: DOS 2.5 mit 1040 Sektoren; `mydos`: 720 Sektoren zu 256 Byte; `mydos:1440` usw.: bis 65535 Sektoren. Die Disketten sind nicht bootfähig. Eine Boot-Diskette ohne Dateisystem erzeugt die Form `atr-boot`.
 
 ### Form `atr-boot`
 
@@ -724,16 +732,17 @@ vcc disk atr -o jumprun.atr --boot jumprun.xex
 bestehendes ATR-Image ändern (Dateien ersetzen, löschen, anlegen)
 
 ```
-vcc disk atr -o <out.atr> --base <in.atr> [--put <datei[:NAME.EXT]>]... [--delete <NAME.EXT>]... [--add <datei[:NAME.EXT]>]... [--force]
+vcc disk atr -o <out.atr> --base <in.atr> [--put <datei[:NAME.EXT]>]... [--delete <NAME.EXT>]... [--add <datei[:NAME.EXT]>]... [--mkdir <NAME>]... [--force]
 ```
 
 | Option | Bedeutung | Standard |
 |---|---|---|
 | `-o` `<datei>` | Ausgabedatei des Images (nicht das Ausgangsabbild). Erforderlich. |  |
-| `--base` `<in.atr>` | Ausgangsabbild (ATR, DOS 2); es bleibt unverändert, das Ergebnis geht in die Ausgabedatei. Erforderlich. |  |
+| `--base` `<in.atr>` | Ausgangsabbild (ATR: DOS 2.0S, DOS 2.5 oder MyDOS); es bleibt unverändert, das Ergebnis geht in die Ausgabedatei. Erforderlich. |  |
 | `--put` `<datei[:NAME.EXT]>` | Datei anlegen oder ersetzen, optional unter anderem Namen. Mehrfach möglich. |  |
-| `--delete` `<NAME.EXT>` | Datei von der Diskette löschen (ihre Sektoren werden frei). Mehrfach möglich. |  |
+| `--delete` `<NAME.EXT>` | Datei oder leeren MyDOS-Ordner löschen (die Sektoren werden frei). Mehrfach möglich. |  |
 | `--add` `<datei[:NAME.EXT]>` | Datei anlegen; gibt es den Namen schon, ist das ein Fehler. Mehrfach möglich. |  |
+| `--mkdir` `<NAME>` | Unterverzeichnis anlegen (nur MyDOS). Mehrfach möglich. |  |
 | `--force` | Geschützte Dateien dürfen mit --delete gelöscht werden. |  |
 | `--data-dir` `<pfad>` | Wird angenommen und ignoriert. |  |
 
@@ -1038,7 +1047,7 @@ vcc import jumprun.xex --asm --into meinprojekt
 
 ```bash
 # BASIC-Programm übernehmen
-vcc import sterne.prg --into meinprojekt
+vcc import hello.prg --into meinprojekt
 ```
 
 > **Hinweis:** Eine Datei gilt als Atari-Programm, wenn sie eine XEX-Kennung hat oder eine tokenisierte Atari-BASIC-Datei (.bas) ist. Als Programm gilt sie außerdem bei der Endung .prg.
@@ -1574,7 +1583,7 @@ vcc migrate
 
 ```bash
 # bestimmtes Projekt umstellen
-vcc migrate examples/c64/tests_demo
+vcc migrate examples/c64/programmtest
 ```
 
 > **Hinweis:** Gibt es nichts umzustellen, lautet die Ausgabe: nichts umzustellen.
@@ -1722,6 +1731,156 @@ vcc organize spiel --subdirs --yes
 > **Hinweis:** Ohne zu verschiebende Dateien meldet der Befehl „Nichts zu ordnen.“
 
 Rückgabe: `0` = fehlerfrei oder abgebrochen · `1` = Fehler, fehlende Bestätigung ohne Terminal oder abweichender Prüfbau
+
+## `vcc pack`
+
+Projekt als Paket (.vcpack) sichern, Paket ansehen und prüfen
+
+Schreibt ein Projekt in eine Datei .vcpack (ZIP mit Manifest und Prüfsummen). Es gelten dieselben Regeln und Prüfungen wie in der Oberfläche; es wird nichts gesendet und nichts überschrieben.
+
+Vor dem Schreiben erscheinen die Dateiliste und die Prüfliste. Fehler verhindern das Speichern, Warnungen müssen bestätigt werden.
+
+Vom Projekt eingebundene Dateien außerhalb des Projektordners kommen unter extern/ mit und stehen in Dateiliste und Prüfliste. ROMs, Kopien von Standardzeichensätzen, versteckte und ausführbare Dateien werden von außerhalb nie mitgenommen. ROMs unter roms/ im Projekt sind enthalten, außer mit --no-roms.
+
+### Grundform
+
+Paket erzeugen
+
+```
+vcc pack [projekt] [optionen]
+```
+
+| Argument | Bedeutung |
+|---|---|
+| `projekt` | Projektordner oder .vcprj-Datei; Standard ist der Arbeitsordner. (optional) |
+
+| Option | Bedeutung | Standard |
+|---|---|---|
+| `-o` `<datei>` | Paketdatei; die Endung .vcpack wird ergänzt. Eine vorhandene Datei wird nicht überschrieben. | <Projektordner>.vcpack im Arbeitsordner, aus dem Projekt heraus daneben |
+| `--preset` `<name>` | Voreinstellung: share (Weitergabe), report (Fehlerbericht, mit build/), archive (mit build/ und Disketten, reproduzierbar). Werte: `share`, `report`, `archive`. | `share` |
+| `--build-results` | Bauergebnisse aus build/ mitnehmen. |  |
+| `--include-disks` | Disketten-Abbilder außerhalb von build/ mitnehmen. |  |
+| `--no-disks` | Disketten-Abbilder weglassen, auch bei --preset archive. |  |
+| `--no-roms` | ROMs unter roms/ weglassen. | ROMs im Projekt sind enthalten |
+| `--description` `<text>` | Beschreibung im Manifest. |  |
+| `--license` `<text>` | Lizenzangabe im Manifest. |  |
+| `--report` `<text>` | Fehlerbeschreibung, wird als BERICHT.md beigelegt. Nur mit --preset report. |  |
+| `--reproducible` | Gleicher Inhalt ergibt dieselbe Datei; das Datum kommt aus SOURCE_DATE_EPOCH, sonst 1980-01-01. |  |
+| `--check-only` | Nur Dateiliste und Prüfliste zeigen, nichts schreiben. |  |
+| `-y`, `--yes` | Warnungen der Prüfliste bestätigen. Ohne Terminal ist --yes bei Warnungen nötig. | Rückfrage im Terminal |
+| `--json` | Ergebnis als JSON auf der Standardausgabe, Meldungen als JSON-Zeilen auf der Fehlerausgabe. |  |
+
+Beispiele:
+
+```bash
+# erst ansehen, was hineinkäme
+vcc pack spiel --check-only
+```
+
+```bash
+# Paket zur Weitergabe
+vcc pack spiel -o spiel.vcpack
+```
+
+```bash
+# Fehlerbericht mit Beschreibung
+vcc pack spiel --preset report --report "Bild bleibt schwarz"
+```
+
+> **Hinweis:** Die Suche der Prüfliste ist ein Netz, kein Beweis. Sie ersetzt keine eigene Durchsicht.
+
+Rückgabe: `0` = fehlerfrei oder abgebrochen · `1` = Fehler oder fehlende Bestätigung ohne Terminal · `2` = falscher Aufruf
+
+### Form `list`
+
+Inhalt eines Pakets zeigen
+
+```
+vcc pack --list <datei> [--json]
+```
+
+| Argument | Bedeutung |
+|---|---|
+| `datei` | Paketdatei (.vcpack). |
+
+| Option | Bedeutung | Standard |
+|---|---|---|
+| `--list` | Angaben und alle Dateien zeigen; nichts entpacken. Das Paket wird dabei vollständig geprüft. Erforderlich. |  |
+| `--json` | Manifest und Dateiliste als JSON. |  |
+
+Beispiele:
+
+```bash
+# Inhalt ansehen
+vcc pack --list spiel.vcpack
+```
+
+Rückgabe: `0` = Paket in Ordnung · `1` = Paket ungültig oder nicht lesbar · `2` = falscher Aufruf
+
+### Form `verify`
+
+Paket prüfen
+
+```
+vcc pack --verify <datei> [--sha256 <hex>] [--json]
+```
+
+| Argument | Bedeutung |
+|---|---|
+| `datei` | Paketdatei (.vcpack). |
+
+| Option | Bedeutung | Standard |
+|---|---|---|
+| `--verify` | Format, Pfade, Grenzen, Prüfsummen und Kennung prüfen; nichts entpacken. Erforderlich. |  |
+| `--sha256` `<hex>` | Prüfsumme der Paketdatei, die vor dem Öffnen verglichen wird. |  |
+| `--json` | Ergebnis als JSON. |  |
+
+Beispiele:
+
+```bash
+# Paket prüfen
+vcc pack --verify spiel.vcpack
+```
+
+Rückgabe: `0` = Paket in Ordnung · `1` = Paket ungültig, nicht lesbar oder Prüfsumme falsch · `2` = falscher Aufruf
+
+## `vcc unpack`
+
+Paket (.vcpack) prüfen und in einen neuen Ordner entpacken
+
+Prüft das Paket vollständig, zeigt Angaben und alle Dateien und entpackt nach Bestätigung in einen neuen Ordner. Vorhandenes wird nie überschrieben; es werden keine Dateien ausgeführt.
+
+Bekommt der Ordner einen anderen Namen als im Paket, erhalten auch Projektname und Projektdatei diesen Namen. Enthält das Paket Dateien von außerhalb des Projektordners, bleibt die Ordnerstruktur erhalten; das Projekt liegt dann in einem Unterordner und behält seinen Namen.
+
+```
+vcc unpack <datei> [zielordner] [optionen]
+```
+
+| Argument | Bedeutung |
+|---|---|
+| `datei` | Paketdatei (.vcpack). |
+| `zielordner` | Neuer Ordner, der angelegt wird. Standard: der Ordnername aus dem Paket im Arbeitsordner, bei Belegung mit -2, -3, … (optional) |
+
+| Option | Bedeutung | Standard |
+|---|---|---|
+| `-y`, `--yes` | Ohne Rückfrage entpacken; die Prüfungen bleiben. Ohne Terminal ist --yes nötig. | Rückfrage im Terminal |
+| `--json` | Ergebnis als JSON auf der Standardausgabe, Meldungen als JSON-Zeilen auf der Fehlerausgabe. |  |
+
+Beispiele:
+
+```bash
+# ansehen und nach Rückfrage entpacken
+vcc unpack spiel.vcpack
+```
+
+```bash
+# in einen bestimmten neuen Ordner, ohne Rückfrage
+vcc unpack spiel.vcpack spiel-test --yes
+```
+
+> **Hinweis:** Pakete mit ausführbaren Dateien, Verknüpfungen oder unzulässigen Pfaden werden abgelehnt.
+
+Rückgabe: `0` = fehlerfrei oder abgebrochen · `1` = Paket ungültig, Zielordner belegt oder fehlende Bestätigung ohne Terminal · `2` = falscher Aufruf
 
 ## `vcc roms`
 
@@ -2108,12 +2267,12 @@ Beispiele:
 
 ```bash
 # statische Prüfungen eines Projekts
-vcc test examples/c64/tests_demo
+vcc test examples/c64/programmtest
 ```
 
 ```bash
 # zusätzlich in VICE ausführen
-vcc test examples/c64/tests_demo --backend vice
+vcc test examples/c64/programmtest --backend vice
 ```
 
 ```bash
@@ -2252,7 +2411,7 @@ Beispiele:
 
 ```bash
 # Turbo-BASIC-Projekt starten
-vcc turbo run examples/atari/turbo_basic
+vcc turbo run mein_turbo_projekt
 ```
 
 > **Hinweis:** Baut das Hauptprogramm, schreibt es als AUTORUN.BAS auf eine Kopie der Diskette (build/<name>.atr) und bootet sie im Standard-Emulator des Atari (atari800; unter Windows auf Wunsch Altirra) in Laufwerk 1 ohne eingebautes BASIC. Nach dem Programmende (READY) wartet Turbo BASIC XL auf Eingaben. Altirra mit einer Turbo-BASIC-Diskette ist noch nicht geprüft.

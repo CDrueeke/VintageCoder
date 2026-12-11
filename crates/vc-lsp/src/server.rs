@@ -222,7 +222,7 @@ impl Server {
             Err(e) => (vec![Diagnostic::error("E000", root, 1, e)], None),
             Ok(ctx) => {
                 let mut o = Options::new(root.to_string(), Policy::Warn);
-                if let Some(r) = &defines_root { o.defines = vc_target::project_defines(r, &tid); }
+                if let Some(r) = &defines_root { o.defines = vc_target::project_defines(r, &tid); o.no_warn = vc_target::project_no_warn(r, &tid); o.warn_deprecated = vc_target::project_warn_deprecated(r, &tid); }
                 o.include_dirs = dirs;
                 // Medien als Include: wie beim Bau umwandeln (sonst läse der Assembler die Mediendatei als Text)
                 if let Some((r, d)) = &media_ctx {
@@ -392,6 +392,9 @@ impl Server {
                         let names: Vec<String> = if e.name == p.name { e.aliases.iter().filter(|a| a.starts_with('.')).cloned().collect() } else { e.end_aliases.iter().filter(|a| a.starts_with('.')).cloned().collect() };
                         if !names.is_empty() { md.push_str(&format!("\n\n{}", msg!("lsp-hover-also", names = names.iter().map(|n| format!("`{n}`")).collect::<Vec<_>>().join(", ")).text_in(lang))); }
                     }
+                    if let Some((_, instead)) = vc_asm::directives::deprecation(&word.to_ascii_lowercase()) {
+                        md.push_str(&format!("\n\n{}", msg!("lsp-hover-deprecated", instead = instead).text_in(lang)));
+                    }
                 }
             }
         }
@@ -482,7 +485,8 @@ impl Server {
         // kanonische Namen zuerst; alte Namen erscheinen danach (der Editor zeigt sie nur, wenn man sie schon tippt) mit Hinweis auf den kanonischen
         for d in directive_names() { items.push(json!({ "label": d, "kind": 14, "detail": msg!("lsp-completion-directive").text_in(self.lang), "documentation": directive_doc_in(self.lang, d).unwrap_or_default(), "sortText": format!("1{d}") })); }
         for (a, c) in vc_asm::directives::aliases() {
-            items.push(json!({ "label": a, "kind": 14, "detail": msg!("lsp-completion-alias", name = c).text_in(self.lang), "documentation": directive_doc_in(self.lang, c).unwrap_or_default(), "sortText": format!("9{a}") }));
+            let detail = match vc_asm::directives::deprecation(a) { Some((_, instead)) => msg!("lsp-completion-deprecated", instead = instead), None => msg!("lsp-completion-alias", name = c) };
+            items.push(json!({ "label": a, "kind": 14, "detail": detail.text_in(self.lang), "documentation": directive_doc_in(self.lang, c).unwrap_or_default(), "sortText": format!("9{a}") }));
         }
         let mut names = HashSet::new();
         for it in outline(&doc.text) {

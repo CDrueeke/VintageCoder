@@ -72,6 +72,7 @@ diskdoc-boot-diskette-ohne-dateisystem-dateien-lassen = Boot-Diskette ohne Datei
 
 # Kontext: diskdoc.rs, Text
 diskdoc-n-hinzugefuegt = »{ $n }« hinzugefügt
+diskdoc-geloescht = »{ $name }« gelöscht (mit »Rückgängig« zurückholen; die Datei der Diskette ändert sich erst beim Speichern)
 
 # Kontext: manuell
 diskdoc-frei = frei
@@ -83,4 +84,25 @@ diskdoc-atari-geometrie = { $dos } · { $n } Sektoren zu { $ssz } Byte
 diskdoc-atari-ohne-dos = Atari-Boot-Diskette (ohne Dateisystem) · { $n } Sektoren zu { $ssz } Byte
 
 # Kontext: Disk-Editor, Diskettenspalte: Zusatz, wenn die Sektoren 1 bis 3 kürzer sind als die übrigen
-diskdoc-atari-boot-128 =  (Sektoren 1–3 zu 128 Byte)
+diskdoc-atari-boot-128 = {" "}(Sektoren 1–3 zu 128 Byte)
+
+# Kontext: diskdoc.rs, Zeiger einer MyDOS-Datei mit 16-Bit-Verknüpfung
+diskdoc-folgesektor-p1-p2 = Folgesektor { $p1 } · { $p2 } Datenbytes
+
+# Kontext: Disk-Editor, Sektor-Inspektor: Sektor des Atari-Dateisystems
+diskdoc-bootsektor = Bootsektor
+
+# Kontext: Disk-Editor, Sektor-Inspektor: Sektor des Atari-Dateisystems
+diskdoc-vtoc = VTOC (Belegungstabelle)
+
+# Kontext: Disk-Editor, Sektor-Inspektor: Sektor des Atari-Dateisystems
+diskdoc-vtoc-weitere = weiterer VTOC-Sektor
+
+# Kontext: Disk-Editor, Sektor-Inspektor: Sektor des Atari-Dateisystems
+diskdoc-vtoc-zweite = zweite VTOC (DOS 2.5, mit Spiegel)
+
+# Kontext: Disk-Editor, Sektor-Inspektor: Sektor des Atari-Dateisystems
+diskdoc-unterverzeichnis = Unterverzeichnis
+
+# Kontext: Disk-Editor, Sektor-Inspektor: Sektor des Atari-Dateisystems
+diskdoc-reserviert = reserviert (vom DOS nicht genutzt)

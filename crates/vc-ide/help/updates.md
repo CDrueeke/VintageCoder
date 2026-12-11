@@ -6,7 +6,7 @@ VintageCoder kann nachsehen, ob es eine neue Version gibt. Es zeigt dir dann, **
 
 Solange du unter **Einstellungen ▸ Allgemein ▸ Updates** nichts gewählt hast, steht dort *Noch nicht gefragt* und nichts geht ins Netz. Deine Wahl: *Nur auf Wunsch*, *Täglich* oder *Wöchentlich* (bei *Täglich* und *Wöchentlich* prüft VintageCoder beim Start). Die Wahl gilt nach **Speichern**. Die Seite **Info und Update** hat den Knopf **Jetzt nach Updates suchen**; er stellt immer genau eine Anfrage, ohne die Einstellung zu ändern. Das Feld **Adresse der Versionsliste** (leer = Standard) lenkt die Anfrage auf eine andere Liste um.
 
-![Die Karte „Updates“ mit dem Text „Noch nie nach Updates gesucht.“, dem Knopf „Jetzt nach Updates suchen“ und dem Hinweis, dass nur die Versionsliste abgefragt wird und die Häufigkeit unter „Allgemein“ eingestellt wird.](bild:einstellungen-update "Die Karte „Updates“ mit dem Knopf zum Suchen nach Updates.")
+![Die Karte „Updates“ mit der Auswahl „Noch nicht gefragt“, „Nur auf Wunsch“, „Täglich“ und „Wöchentlich“ (gewählt ist „Noch nicht gefragt“), dem Feld „Adresse der Versionsliste“ und dem Hinweis, dass ohne deine Zustimmung nichts gesendet wird.](bild:einstellungen-update "Die Karte „Updates“ mit der Wahl, wann nach Updates gesucht wird.")
 
 ## Was übertragen wird
 

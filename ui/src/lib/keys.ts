@@ -61,3 +61,19 @@ export function matchesSpec(e: { code: string; metaKey: boolean; ctrlKey: boolea
   const want = SPEC_KEYS[s.key] ?? (/^[A-Z]$/.test(s.key) ? `Key${s.key}` : /^\d$/.test(s.key) ? `Digit${s.key}` : s.key);
   return c.cmd === s.cmd && c.shift === s.shift && c.alt === s.alt && c.code === want;
 }
+
+export const isWindows = typeof navigator !== "undefined" && /Win/.test(navigator.platform || navigator.userAgent);
+
+/** Unter Windows erreicht eine Taste die Kürzel des nativen Menüs nicht, solange die Oberfläche den Fokus hat (WebView2): dort führt die Oberfläche
+ *  sie selbst aus, mit denselben Sperren wie das Menü (crates/vc-shell/src/menu.rs, `Kontext`). */
+export type Lage = { project: boolean; editor: boolean; turbo: boolean };
+const DEBUG_BEFEHLE = ["debuggen", "debuggen_aktiv", "debug_weiter", "debug_pause", "debug_ueber", "debug_hinein", "debug_raus", "debug_hierher"];
+const ZWISCHENABLAGE = ["ausschneiden", "kopieren", "einfuegen", "alle_auswaehlen"];
+/** `webview`: der Webview macht es selbst; `sperren`: nichts tun, auch nicht das Browserverhalten (F5 lüde neu); `ausfuehren` */
+export function winTaste(c: { id: string; needs: string }, l: Lage, imTextfeld: boolean): "webview" | "sperren" | "ausfuehren" {
+  if (ZWISCHENABLAGE.includes(c.id) || (imTextfeld && (c.id === "rueckgaengig" || c.id === "wiederholen"))) return "webview";
+  const frei = c.needs === "none" || (c.needs === "project" ? l.project : l.editor);
+  return frei && !(l.turbo && DEBUG_BEFEHLE.includes(c.id)) ? "ausfuehren" : "sperren";
+}
+/** Tasten, mit denen der Browser die Seite neu lädt: im Fenster der App immer abfangen */
+export const laedtNeu = (e: { code: string; ctrlKey: boolean; altKey: boolean }): boolean => !e.altKey && (e.code === "F5" || (e.ctrlKey && e.code === "KeyR"));

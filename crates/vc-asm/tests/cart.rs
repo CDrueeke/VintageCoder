@@ -61,7 +61,7 @@ fn c64_crt_normal_and_banked() {
         let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")); std::fs::create_dir_all(&dir).unwrap(); std::fs::create_dir_all(&dir).unwrap();
         for (name, bytes) in [("md.crt", &md), ("oc.crt", &oc), ("n.crt", &to_crt(&n, None).unwrap())] {
             let p = dir.join(name); std::fs::write(&p, bytes).unwrap();
-            let r = Command::new(&c).args(["-c", p.to_str().unwrap()]).output().unwrap();
+            let r = werkzeug(&c).args(["-c", p.to_str().unwrap()]).output().unwrap();
             let text = String::from_utf8_lossy(&r.stdout).to_string() + &String::from_utf8_lossy(&r.stderr);
             assert!(r.status.success() && !text.to_lowercase().contains("error") && !text.to_lowercase().contains("warning"), "{name}: {text}");
         }
@@ -117,7 +117,7 @@ fn easyflash_actionreplay_and_ultimax() {
         let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
         for (name, bytes) in [("ef.crt", &ef), ("ar.crt", &ar), ("ul.crt", &ul)] {
             let p = dir.join(name); std::fs::write(&p, bytes).unwrap();
-            let r = Command::new(&c).args(["-f", p.to_str().unwrap()]).output().unwrap();
+            let r = werkzeug(&c).args(["-f", p.to_str().unwrap()]).output().unwrap();
             let text = String::from_utf8_lossy(&r.stdout).to_string() + &String::from_utf8_lossy(&r.stderr);
             assert!(r.status.success() && !text.to_lowercase().contains("error"), "{name}: {text}");
             if name == "ef.crt" { assert!(text.contains("EasyFlash") && text.contains("ultimax") && text.contains("FLASH"), "{text}"); }
@@ -148,3 +148,6 @@ fn vic20_cartridge_images() {
     let o = build("nmos6502", ".bank 1\n.org $A000\nrts\n").unwrap();
     assert!(to_vic20_cart(&o, Some("a0")).unwrap_err().key == "asm-cart-vic20-banks");
 }
+
+/// VICE-Werkzeuge schreiben in Benutzerordner (`~/.config/vice`): im Testlauf bekommen sie eigene
+fn werkzeug(p: impl AsRef<std::ffi::OsStr>) -> std::process::Command { let mut c = std::process::Command::new(p); vc_core::userdirs::kind_isolieren(&mut c); c }

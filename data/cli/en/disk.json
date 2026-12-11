@@ -1,10 +1,10 @@
 {
-  "i18n": { "status": "maschinell", "source_hash": "6423619453e0" },
+  "i18n": { "status": "maschinell", "source_hash": "2ad19a3e7feb" },
   "command": "disk",
   "group": "daten",
   "summary": "Create and list disk images and extract files from them",
   "description": [
-    "Works with the formats D64 (1541), D71 (1571), D81 (1581) and ATR (Atari, DOS 2). When you create an image, the subcommand sets its type. When you list or extract, the file extension sets it.",
+    "Works with the formats D64 (1541), D71 (1571), D81 (1581) and ATR (Atari: DOS 2.0S, DOS 2.5, MyDOS). When you create an image, the subcommand sets its type. When you list or extract, the file extension sets it.",
     "With `--add`, the first colon separates the file from the disk name. A path with a drive letter (C:\\...) therefore cannot be combined with a name. Use relative paths in that case."
   ],
   "aliases": [],
@@ -69,13 +69,15 @@
     },
     {
       "id": "atr",
-      "usage": "vcc disk atr -o <out.atr> [--add <file[:NAME.EXT]>]...",
-      "summary": "Create an ATR image (Atari DOS 2) with files",
+      "usage": "vcc disk atr -o <out.atr> [--format sd|ed|mydos|mydos:SECTORS] [--mkdir <NAME>]... [--add <file[:NAME.EXT]>]...",
+      "summary": "Create an ATR image (DOS 2.0S, DOS 2.5 or MyDOS) with files",
       "args": [],
       "option_groups": [ { "id": "image", "label": "Image" }, { "id": "allgemein", "label": "General" } ],
       "options": [
         { "flag": "-o", "short": "", "value": "file", "group": "image", "help": "Output file of the image.", "choices": [], "default": "", "default_text": "", "repeat": false, "required": true },
-        { "flag": "--add", "short": "", "value": "file[:NAME.EXT]", "group": "image", "help": "Write a file to the DOS 2 file system, optionally under a different name.", "choices": [], "default": "", "default_text": "File name in uppercase, with extension", "repeat": true, "required": false },
+        { "flag": "--format", "short": "", "value": "sd|ed|mydos|mydos:SECTORS", "group": "image", "help": "File system and size of the new disk.", "choices": [], "default": "sd", "default_text": "", "repeat": false, "required": false },
+        { "flag": "--mkdir", "short": "", "value": "NAME", "group": "image", "help": "Create a subdirectory (MyDOS only).", "choices": [], "default": "", "default_text": "", "repeat": true, "required": false },
+        { "flag": "--add", "short": "", "value": "file[:NAME.EXT]", "group": "image", "help": "Write a file to the disk, optionally under a different name; with MyDOS also FOLDER/NAME.EXT.", "choices": [], "default": "", "default_text": "File name in uppercase, with extension", "repeat": true, "required": false },
         { "flag": "--name", "short": "", "value": "name", "group": "allgemein", "help": "Accepted, but has no effect on ATR images.", "choices": [], "default": "VINTAGECODER", "default_text": "", "repeat": false, "required": false },
         { "flag": "--id", "short": "", "value": "id", "group": "allgemein", "help": "Accepted, but has no effect on ATR images.", "choices": [], "default": "VC", "default_text": "", "repeat": false, "required": false },
         { "flag": "--keep", "short": "", "value": "", "group": "allgemein", "help": "Accepted and ignored.", "choices": [], "default": "", "default_text": "", "repeat": false, "required": false },
@@ -84,7 +86,7 @@
       "examples": [
         { "title": "ATR with one file as AUTORUN.SYS", "cmd": "vcc disk atr -o game.atr --add jumprun.xex:AUTORUN.SYS" }
       ],
-      "notes": ["The image is 90 KB (720 sectors of 128 bytes). The form `atr-boot` creates a bootable disk without a file system."],
+      "notes": ["Without `--format` the image is 90 KB (720 sectors of 128 bytes, DOS 2.0S). `ed`: DOS 2.5 with 1040 sectors; `mydos`: 720 sectors of 256 bytes; `mydos:1440` etc.: up to 65535 sectors. The disks are not bootable. The form `atr-boot` creates a boot disk without a file system."],
       "see_also": ["import", "build"]
     },
     {
@@ -106,16 +108,17 @@
     },
     {
       "id": "atr-edit",
-      "usage": "vcc disk atr -o <out.atr> --base <in.atr> [--put <file[:NAME.EXT]>]... [--delete <NAME.EXT>]... [--add <file[:NAME.EXT]>]... [--force]",
+      "usage": "vcc disk atr -o <out.atr> --base <in.atr> [--put <file[:NAME.EXT]>]... [--delete <NAME.EXT>]... [--add <file[:NAME.EXT]>]... [--mkdir <NAME>]... [--force]",
       "summary": "Change an existing ATR image (replace, delete and add files)",
       "args": [],
       "option_groups": [ { "id": "image", "label": "Image" }, { "id": "allgemein", "label": "General" } ],
       "options": [
         { "flag": "-o", "short": "", "value": "file", "group": "image", "help": "Output file of the image (not the base image).", "choices": [], "default": "", "default_text": "", "repeat": false, "required": true },
-        { "flag": "--base", "short": "", "value": "in.atr", "group": "image", "help": "Base image (ATR, DOS 2); it stays unchanged, the result goes to the output file.", "choices": [], "default": "", "default_text": "", "repeat": false, "required": true },
+        { "flag": "--base", "short": "", "value": "in.atr", "group": "image", "help": "Base image (ATR: DOS 2.0S, DOS 2.5 or MyDOS); it stays unchanged, the result goes to the output file.", "choices": [], "default": "", "default_text": "", "repeat": false, "required": true },
         { "flag": "--put", "short": "", "value": "file[:NAME.EXT]", "group": "image", "help": "Add a file or replace it, optionally under a different name.", "choices": [], "default": "", "default_text": "", "repeat": true, "required": false },
-        { "flag": "--delete", "short": "", "value": "NAME.EXT", "group": "image", "help": "Delete a file from the disk (its sectors become free).", "choices": [], "default": "", "default_text": "", "repeat": true, "required": false },
+        { "flag": "--delete", "short": "", "value": "NAME.EXT", "group": "image", "help": "Delete a file or an empty MyDOS folder (its sectors become free).", "choices": [], "default": "", "default_text": "", "repeat": true, "required": false },
         { "flag": "--add", "short": "", "value": "file[:NAME.EXT]", "group": "image", "help": "Add a file; if the name already exists, that is an error.", "choices": [], "default": "", "default_text": "", "repeat": true, "required": false },
+        { "flag": "--mkdir", "short": "", "value": "NAME", "group": "image", "help": "Create a subdirectory (MyDOS only).", "choices": [], "default": "", "default_text": "", "repeat": true, "required": false },
         { "flag": "--force", "short": "", "value": "", "group": "allgemein", "help": "Write-protected files may be deleted with --delete.", "choices": [], "default": "", "default_text": "", "repeat": false, "required": false },
         { "flag": "--data-dir", "short": "", "value": "path", "group": "allgemein", "help": "Accepted and ignored.", "choices": [], "default": "", "default_text": "", "repeat": false, "required": false }
       ],

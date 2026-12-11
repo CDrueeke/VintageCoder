@@ -1,8 +1,8 @@
 {
   "format": 1,
   "project": {
-    "name": "MEGA65: hello",
-    "description": "Einstieg 45GS02/VIC-IV: roter Rahmen, 32-Bit-Zeiger und Q-Befehl"
+    "name": "hello",
+    "description": "Hello World in Assembler: Begrüßung, alle 256 Farben im Rahmen und der 32-Bit-Zeiger"
   },
   "targets": [
     {

@@ -193,6 +193,8 @@ impl Cpu {
         self.ops.iter().find(|o| o.opcode == code)
     }
     /// Grundbefehl eines Q-Mnemonics (`LDQ` → `LDA`), falls die CPU Q-Befehle hat
+    /// Name des Q-Befehls zum Grundbefehl (`LDA` → `LDQ`, `ASL` → `ASLQ`); unbekannt: Grundname mit `Q`
+    pub fn quad_name(&self, base: &str) -> String { self.quad_ops.iter().find(|(_, b)| b == base).map(|(q, _)| q.clone()).unwrap_or_else(|| format!("{base}Q")) }
     pub fn quad_base(&self, mnemonic: &str) -> Option<&str> { self.quad_ops.iter().find(|(q, _)| q == mnemonic).map(|(_, b)| b.as_str()) }
     pub fn has_mnemonic(&self, mnemonic: &str) -> bool {
         self.ops.iter().any(|o| o.mnemonic == mnemonic)
@@ -304,6 +306,8 @@ pub struct Target {
     pub test_mailbox: Option<u16>,
     /// Adresse des Debug-Registers der Ultimate 64 (`$D7FF`); `test_end` meldet dort das Ergebnis, falls das Ziel es erlaubt (nur C64)
     pub test_debug_reg: Option<u16>,
+    /// Bereiche (Anfang, Ende einschließlich), in denen `#asm`-Code als DATA-Zeilen liegen darf (Konfliktprüfung); leer: keine Prüfung
+    pub asm_ram: Vec<(u16, u16)>,
 }
 
 /// Eine Speicherausbaustufe eines Targets (z. B. VC-20: Grundgerät, +3 KB, +8 KB …)
@@ -401,6 +405,7 @@ pub fn load_target(data_dir: &Path, id: &str) -> Result<Target, String> {
     Ok(Target {
         banking,
         test_mailbox: t["testMailbox"].as_str().and_then(parse_num).filter(|a| (0..=0xFFF8).contains(a)).map(|a| a as u16),
+        asm_ram: t["asmRam"].as_array().map(|a| a.iter().filter_map(|r| Some((parse_num(r["start"].as_str()?)? as u16, parse_num(r["end"].as_str()?)? as u16))).collect()).unwrap_or_default(),
         test_debug_reg: t["testDebugReg"].as_str().and_then(parse_num).filter(|a| (0..=0xFFFF).contains(a)).map(|a| a as u16),
         id: t["id"].as_str().ok_or_else(|| vc_i18n::t!("target-json-id-missing"))?.into(),
         cpu: t["cpu"].as_str().ok_or_else(|| vc_i18n::t!("target-json-cpu-missing"))?.into(),
@@ -456,6 +461,22 @@ pub fn project_defines(root: &Path, tid: &str) -> Vec<(String, i64)> {
     let Some(v) = std::fs::read_to_string(file).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()) else { return vec![] };
     let Some(t) = v["targets"].as_array().and_then(|a| a.iter().find(|t| t["id"] == tid || t["system"] == tid)) else { return vec![] };
     t["defines"].as_object().map(|m| m.iter().filter_map(|(k, x)| x.as_i64().or_else(|| x.as_bool().map(i64::from)).map(|n| (k.clone(), n))).collect()).unwrap_or_default()
+}
+
+/// Abgeschaltete Assembler-Warnungen des Projekt-Targets `tid` aus `"assembler": { "no_warn": ["W218", …] }` in der `.vcprj` im Ordner `root`
+/// (wie `vcc asm --no-warn W218`). Ohne Projektdatei oder Eintrag: leer.
+pub fn project_no_warn(root: &Path, tid: &str) -> Vec<String> {
+    let Some(file) = std::fs::read_dir(root).ok().and_then(|rd| rd.flatten().map(|e| e.path()).find(|p| p.extension().map_or(false, |e| e == "vcprj"))) else { return vec![] };
+    let Some(v) = std::fs::read_to_string(file).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()) else { return vec![] };
+    let Some(t) = v["targets"].as_array().and_then(|a| a.iter().find(|t| t["id"] == tid || t["system"] == tid)) else { return vec![] };
+    t["assembler"]["no_warn"].as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.trim().to_string())).filter(|s| !s.is_empty()).collect()).unwrap_or_default()
+}
+
+/// Warnung W222 gewünscht? `"assembler": { "warn_deprecated": true }` im Target der `.vcprj` im Ordner `root` (wie `vcc asm --warn-deprecated`). Ohne Eintrag: nein.
+pub fn project_warn_deprecated(root: &Path, tid: &str) -> bool {
+    let Some(file) = std::fs::read_dir(root).ok().and_then(|rd| rd.flatten().map(|e| e.path()).find(|p| p.extension().map_or(false, |e| e == "vcprj"))) else { return false };
+    let Some(v) = std::fs::read_to_string(file).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()) else { return false };
+    v["targets"].as_array().and_then(|a| a.iter().find(|t| t["id"] == tid || t["system"] == tid)).and_then(|t| t["assembler"]["warn_deprecated"].as_bool()).unwrap_or(false)
 }
 
 /// Alle Chip-Register eines Targets als (`chip.reg`, Adresse) – vordefinierte Symbole für den Assembler.

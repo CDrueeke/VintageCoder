@@ -349,7 +349,7 @@ fn converted_turbo_programs_match_real_turbo_basic() {
 /// Das Beispiel `balken.tur` lässt sich nach Assembler übersetzen und assemblieren
 #[test]
 fn converted_turbo_example_converts_and_assembles() {
-    let src = std::fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/atari/turbo_basic/balken.tur")).unwrap();
+    let src = std::fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../testdata/beispiele/atari/turbo_basic/balken.tur")).unwrap();
     use vc_basic::b2a::{convert, B2aOptions};
     let data = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data");
     let d = vc_basic::Dialect::load(&data, "cbm_v2").unwrap();

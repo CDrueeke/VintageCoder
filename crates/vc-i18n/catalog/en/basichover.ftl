@@ -35,3 +35,7 @@ basichover-dieser-wert-v-setzt = This value ({ $v }) sets:
 basichover-or-v-setzt-bits-der-felder = `or { $v }` sets bits of the fields:
 
 basichover-and-v-loescht-bits-der-felder = `and { $v }` clears bits of the fields:
+
+basichover-dialekte = Dialects: { $liste }
+
+basichover-nicht-in-dialekt = Not available in { $dialekt }, but in: { $liste }.

@@ -19,7 +19,7 @@ name:                   ; or alone on a line
 
 ### Local labels: `.name`
 
-Hundreds of loops are called `schleife` or `warten`. So that they do not get in each other's way, start the name with a **period**: `.warten`. A local label belongs to the last **global** label (one without a period) before it. The same `.warten` may appear once under every global label.
+Hundreds of loops are called `loop` or `wait`. So that they do not get in each other's way, start the name with a **period**: `.wait`. A local label belongs to the last **global** label (one without a period) before it. The same `.wait` may appear once under every global label.
 
 ```asm
 a:      nop
@@ -82,9 +82,9 @@ name(value1, value2)
 ```asm
 .macro wait(n)
         ldx #n
-@schleife:
+@loop:
         dex
-        bne @schleife
+        bne @loop
 .endmacro
 
         wait 10             ; ldx #10 / dex / bne
@@ -107,41 +107,41 @@ Rules:
 The parameters are **text replacement**: Every name that is exactly the same as a parameter is replaced by the argument, except in strings (`"..."`) and comments. The argument can be any text, even a whole operand:
 
 ```asm
-.macro lade(wert)
-        lda wert
+.macro load(value)
+        lda value
 .endmacro
-        lade #5             ; lda #5      (immediate)
-        lade $1234          ; lda $1234   (absolute)
+        load #5             ; lda #5      (immediate)
+        load $1234          ; lda $1234   (absolute)
 ;= a9 05 ad 34 12
 ```
 
 **Watch out for precedence:** Because of the text replacement, the assembler sees exactly what you type as the argument. `.byte a*2` with the argument `1+2` becomes `.byte 1+2*2`, which is 5 instead of 6. Put parentheses around the parameters when you calculate with them:
 
 ```asm
-.macro doppelt(a)
+.macro double(a)
         .byte (a) * 2
 .endmacro
-        doppelt 1 + 2
+        double 1 + 2
 ;= 06
 ```
 
-**Watch out for parentheses in the call:** At a call, the assembler cuts a leading `(` and a trailing `)` off the argument text (so that `name(a, b)` works). For this reason, you cannot give an argument that **starts** with `(` or **ends** with `)`, such as `lade ($fb),y` or `m 4, (1+2)`. The result is an error message such as **E209** or **E202**. Workarounds: rewrite the argument so that it does not end with a parenthesis (`(1+2)+0`), use a constant (`SUMME = (1+2)`) or move the access mode into the macro.
+**Watch out for parentheses in the call:** At a call, the assembler cuts a leading `(` and a trailing `)` off the argument text (so that `name(a, b)` works). For this reason, you cannot give an argument that **starts** with `(` or **ends** with `)`, such as `load ($fb),y` or `m 4, (1+2)`. The result is an error message such as **E209** or **E202**. Workarounds: rewrite the argument so that it does not end with a parenthesis (`(1+2)+0`), use a constant (`TOTAL = (1+2)`) or move the access mode into the macro.
 
 ### Default values
 
 A parameter can have a default value (`name=value`). Parameters with a default value come after the required parameters. At a call, the **right-hand** ones may be left out. A wrong number of arguments is **E209**.
 
 ```asm
-.macro rahmen(farbe=0, takte=1)
-        lda #farbe
+.macro frame(color=0, ticks=1)
+        lda #color
         sta $d020
-        .repeat takte
+        .repeat ticks
         nop
         .endrepeat
 .endmacro
-        rahmen              ; farbe = 0, takte = 1
-        rahmen 5            ; takte = 1
-        rahmen 5, 2
+        frame              ; color = 0, ticks = 1
+        frame 5            ; ticks = 1
+        frame 5, 2
 ;=* a9 00 8d 20 d0 ea
 ```
 
@@ -161,8 +161,8 @@ error[E209]: macro 'M' expects 1 argument(s), got 2
 If a normal label is in the macro body, it is created again at every call -> **E204**. With an `@` in front, it gets its own name at every call (internally a local label):
 
 ```asm
-.macro clear(adr, anzahl)
-        ldx #anzahl
+.macro clear(adr, count)
+        ldx #count
         lda #0
 @loop:  sta adr - 1,x
         dex
@@ -201,24 +201,24 @@ Increase a 16-bit counter:
 ```asm
 .macro inc16(adr)
         inc adr
-        bne @fertig
+        bne @done
         inc adr + 1
-@fertig:
+@done:
 .endmacro
-zaehler = $fb
-        inc16 zaehler
+counter = $fb
+        inc16 counter
 ;= e6 fb d0 02 e6 fc
 ```
 
 Macro with a loop inside:
 
 ```asm
-.macro schleife(n)
+.macro countdown(n)
         .repeat n, i
         .byte i
         .endrepeat
 .endmacro
-        schleife 3
+        countdown 3
 ;= 00 01 02
 ```
 
@@ -253,11 +253,11 @@ loop:   jsr init            ; main.loop - no conflict with init.loop
 - A scope name must not contain a period. `}` without `{` and a scope that is not closed are **E213**.
 
 ```asm
-.namespace farbe {
-        schwarz = 0
-        weiss   = 1
+.namespace color {
+        black = 0
+        white   = 1
 }
-        lda #farbe.weiss
+        lda #color.white
 ;= a9 01
 ```
 
@@ -270,7 +270,7 @@ loop:   jsr init            ; main.loop - no conflict with init.loop
 For data with several fields (such as sprite values), it is tedious to count the distances (offsets) yourself. A **structure** gives each field a name and calculates the distances.
 
 ```asm
-.struct Punkt
+.struct Point
     x      .byte
     y      .byte
 .endstruct
@@ -280,12 +280,12 @@ For data with several fields (such as sprite values), it is tedious to count the
     y      .byte          ; 1
     ptr    .word          ; 2
     anim   .byte 4        ; 4: four bytes (the count may be an expression)
-    pos    Punkt          ; field of the type of a previously defined structure
-    trail  Punkt 3        ; three of them
+    pos    Point          ; field of the type of a previously defined structure
+    trail  Point 3        ; three of them
 .endstruct
 
-spieler: .fill Sprite.size, 0        ; space for one instance
-        lda spieler + Sprite.y       ; read a field
+player: .fill Sprite.size, 0        ; space for one instance
+        lda player + Sprite.y       ; read a field
         ldx #Sprite.size
 ;= 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 ad 01 c0 a2 10
 ```
@@ -300,13 +300,13 @@ spieler: .fill Sprite.size, 0        ; space for one instance
 An **enumeration** (`.enum`) assigns consecutive numbers to names:
 
 ```asm
-.enum Farbe
-    schwarz              ; 0
-    weiss                ; 1
-    rot = 5
-    gruen, blau          ; 6, 7  (also several on one line)
+.enum Color
+    black              ; 0
+    white                ; 1
+    red = 5
+    green, blue          ; 6, 7  (also several on one line)
 .endenum
-        lda #Farbe.rot
+        lda #Color.red
 ;= a9 05
 ```
 

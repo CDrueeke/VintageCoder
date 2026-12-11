@@ -29,6 +29,7 @@ launch-mega65-start-fehlgeschlagen-e = MEGA65-Start fehlgeschlagen: { $e }
 launch-xemu-programm-wird-mit-prg-im = Xemu (Programm wird mit -prg im C65-Modus geladen und gestartet)
 
 # Kontext: launch.rs, Text
+launch-xemu-programm-mit-run = Xemu (Programm wird über den Monitor geladen und mit RUN gestartet; dauert ca. 15 s)
 launch-xemu-programm-wird-ueber-den-monitor = Xemu (Programm wird über den Monitor geladen, Start bei ${ $entry }; dauert ca. 15 s)
 
 # Kontext: launch.rs, ok_or
@@ -54,12 +55,14 @@ launch-who-modul-gestartet-p2-bytes = { $who }: Modul gestartet ({ $p2 } Bytes)
 
 # Kontext: launch.rs, Text
 launch-who-programm-gestartet-p2-bytes = { $who }: Programm gestartet ({ $p2 } Bytes)
+launch-who-programm-geladen-p2-bytes = { $who }: Programm geladen, nicht gestartet ({ $p2 } Bytes)
 
 # Kontext: launch.rs, Err
 launch-die-mega65-hardware-spielt-nur-mega65 = Die MEGA65-Hardware spielt nur MEGA65-Programme
 
 # Kontext: launch.rs, Text
 launch-p1-programm-gestartet-start-bei-entry = { $p1 }: Programm gestartet, Start bei ${ $entry }
+launch-p1-programm-geladen-start-bei-entry = { $p1 }: Programm geladen (nicht gestartet), Start bei ${ $entry }
 
 # Kontext: launch.rs, Err
 launch-unbekannter-maschinentyp-k = unbekannter Maschinentyp '{ $k }'
@@ -68,4 +71,18 @@ launch-unbekannter-maschinentyp-k = unbekannter Maschinentyp '{ $k }'
 launch-diskette-auf-hardware-starten-gibt-es = Diskette auf Hardware starten gibt es nur für den MEGA65
 
 # Kontext: launch.rs, Err
-launch-eine-diskette-laesst-sich-nur-ueber = Eine Diskette lässt sich nur über Ethernet auf den MEGA65 bringen (Einstellungen → Hardware, Verbindung „Starten“)
+launch-eine-diskette-laesst-sich-nur-ueber = Eine Diskette lässt sich nur über Ethernet auf den MEGA65 bringen (Einstellungen ▸ Ziele und Hardware ▸ MEGA65, Verbindung „Ethernet“)
+launch-laufwerke-nicht-moeglich = Weitere Disketten werden nicht eingelegt: Beim Start mit { $e } geht das nicht.
+launch-startdiskette-nicht-geschrieben = Die Diskette { $f } wurde bei diesem Bau nicht geschrieben; gestartet wird nur das Programm.
+launch-startdiskette-nicht-hier = Die Diskette { $f } wird nicht eingelegt (bei { $e } geht das nicht); gestartet wird nur das Programm.
+launch-startdiskette-format = Die Diskette { $f } passt nicht zum Zielsystem; gestartet wird nur das Programm.
+launch-startdiskette-ohne-programm = Auf der Diskette { $f } steht kein ladbares Programm zu { $p }: Es wird direkt in den Speicher geladen, die Diskette liegt in Laufwerk 8.
+launch-startdiskette-atari = Die Diskette { $f } liegt in D1:. Sie ist nicht bootfähig (ohne DOS), deshalb wird das Programm direkt gestartet.
+launch-startdiskette-nur-programm = Die Diskette { $f } geht NICHT mit: Über diese Verbindung wird nur das Programm übertragen. Für die Diskette muss die Maschine auf Ethernet stehen.
+
+# Kontext: dbgsitzung.rs, Meldung beim Debugstart
+launch-debug-ohne-diskette = Die Diskette { $f } geht beim Debuggen NICHT mit: F6 überträgt nur das Programm.
+launch-startdiskette-geht-nicht-mit = Die Diskette { $f } geht NICHT mit, nur das Programm wird übertragen: { $grund }
+launch-laufwerk-abbild-fehlt = Laufwerk { $n }: { $f } ist noch nicht gebaut und wird nicht eingelegt.
+launch-laufwerk-format = Laufwerk { $n }: Das Format von { $f } passt nicht zum Zielsystem; nicht eingelegt.
+launch-laufwerk-luecke = { $f } wird nicht in { $n } eingelegt: atari800 füllt die Laufwerke ohne Lücke, zuerst fehlt { $frei }.

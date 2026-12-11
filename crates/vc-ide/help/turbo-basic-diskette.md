@@ -14,9 +14,9 @@ VintageCoder sendet keine Daten: Es gibt **keine Telemetrie**, die Diskette wird
 
 ## Diskette bereitstellen
 
-Das geht an drei Stellen: im Bereich **Projekt** auf der Seite **Diskette** über die Karte „Turbo BASIC XL“ (Knopf **Bereitstellen …**, mit schon vorhandener Kopie **Ersetzen …**), über das Banner „Dieses Projekt braucht eine Turbo-BASIC-XL-Diskette“, das beim Starten ohne Diskette über dem Editor erscheint (Knopf **Bereitstellen …**), und über die Befehlspalette („Turbo-BASIC-Diskette bereitstellen …“). Die Karte erscheint nur bei Projekten mit dem BASIC-Dialekt „Turbo BASIC XL“ für den Atari. Auf der Kommandozeile: `vcc turbo provide`; dazu gibt es `vcc turbo check` (prüfen), `vcc turbo reduce` (verkleinern) und `vcc turbo run` (bauen und starten).
+Das geht an drei Stellen: im Bereich **Projekt** auf der Seite **Ausgabe** über die Karte „Turbo BASIC XL“ (Knopf **Bereitstellen …**, mit schon vorhandener Kopie **Ersetzen …**), über das Banner „Dieses Projekt braucht eine Turbo-BASIC-XL-Diskette“, das beim Starten ohne Diskette über dem Editor erscheint (Knopf **Bereitstellen …**), und über die Befehlspalette („Turbo-BASIC-Diskette bereitstellen …“). Die Karte erscheint nur bei Projekten mit dem BASIC-Dialekt „Turbo BASIC XL“ für den Atari. Auf der Kommandozeile: `vcc turbo provide`; dazu gibt es `vcc turbo check` (prüfen), `vcc turbo reduce` (verkleinern) und `vcc turbo run` (bauen und starten).
 
-<!-- Bild offen: turbo-karte-diskette -->
+![Der Bereich Projekt, Seite Ausgabe, mit der Karte „Turbo BASIC XL“ („Diskette fehlt“), den Knöpfen „Bereitstellen …“, „Prüfen“, „Verkleinern …“ und „Im Disk-Editor öffnen“ und dem Programmnamen AUTORUN.BAS.](bild:turbo-karte-diskette "Die Karte Turbo BASIC XL auf der Seite Ausgabe des Bereichs Projekt.")
 
 Der Assistent „Turbo-BASIC-Diskette bereitstellen“ hat drei Schritte (Datei wählen, Prüfung, Kopieren). Er prüft die Datei (ATR, DOS 2, `AUTORUN.SYS` mit der Kennung „TURBO-BASIC XL“, Version, freie Sektoren) und zeigt die Befunde. Sieht die Datei nicht nach Turbo BASIC XL aus, fragt er „Trotzdem verwenden?“. Das geschieht dann auf eigene Verantwortung. Unterstützt sind Abbilder von 90 KB (720 Sektoren zu 128 Byte); andere Größen meldet die Prüfung als „noch nicht unterstützt“.
 

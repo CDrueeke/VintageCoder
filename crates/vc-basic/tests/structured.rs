@@ -66,10 +66,10 @@ fn compiled_output_survives_listing_and_retokenizing() {
         std::fs::create_dir_all(&dir).unwrap();
         let (prg, listing, re) = (dir.join("a.prg"), dir.join("a.txt"), dir.join("b.prg"));
         std::fs::write(&prg, &c.prg).unwrap();
-        let l = Command::new(&p).arg("-2").arg(&prg).output().unwrap();
+        let l = werkzeug(&p).arg("-2").arg(&prg).output().unwrap();
         let only_lines: String = String::from_utf8_lossy(&l.stdout).lines().filter(|x| x.trim_start().starts_with(|c: char| c.is_ascii_digit())).map(|x| format!("{x}\n")).collect();
         std::fs::write(&listing, only_lines).unwrap();
-        assert!(Command::new(&p).args(["-w2", "-o"]).arg(&re).arg("--").arg(&listing).output().unwrap().status.success());
+        assert!(werkzeug(&p).args(["-w2", "-o"]).arg(&re).arg("--").arg(&listing).output().unwrap().status.success());
         assert_eq!(std::fs::read(&re).unwrap(), c.prg, "petcat-Listing und Neu-Tokenisierung weichen ab:\n{}", String::from_utf8_lossy(&l.stdout));
     }
 }
@@ -260,3 +260,6 @@ fn restore_with_label_is_rejected_on_basic_v2_only() {
     assert!(text_for("basic7", "@d:\ndata 1,2\nrestore @d\n").contains("restore"));
     assert!(text("data 1,2\nrestore\n").contains("restore"));
 }
+
+/// VICE-Werkzeuge schreiben in Benutzerordner (`~/.config/vice`): im Testlauf bekommen sie eigene
+fn werkzeug(p: impl AsRef<std::ffi::OsStr>) -> std::process::Command { let mut c = std::process::Command::new(p); vc_core::userdirs::kind_isolieren(&mut c); c }

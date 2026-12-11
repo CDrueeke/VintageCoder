@@ -31,7 +31,7 @@
   --bg: #e4e5ea; --win: #f4f4f7; --card: #ffffff; --raise: #f1f2f6; --hover: #e8eaf0;
   --line: rgba(20, 22, 30, 0.08); --line2: rgba(20, 22, 30, 0.14);
   --text: #16181d; --dim: #636a77; --faint: #9aa1ad;
-  --accent: #5b4bdb; --accent2: #4636c4; --accentbg: rgba(91, 75, 219, 0.11); --swborder: rgba(20, 22, 30, 0.4); --selbg: rgba(91, 75, 219, 0.3);
+  --accent: #5b4bdb; --accent2: #4636c4; --accentbg: rgba(91, 75, 219, 0.11); --swborder: rgba(20, 22, 30, 0.4); --selbg: rgba(91, 75, 219, 0.3); --kbd-pri: #16181d;
   --ok: #16a34a; --warn: #b45309; --err: #dc2626; --errbg: rgba(220, 38, 38, 0.08);
   --shadow: 0 8px 30px rgba(30, 30, 60, 0.14); --codebg: #ffffff; --canvas: #eceef3; --check1: #e6e8ee; --check2: #f1f2f6;
   --tok-comment: #6b7280; --tok-string: #1f7a3a; --tok-number: #b45309; --tok-hex: #b45309; --tok-bin: #b45309; --tok-bad: #dc2626; --tok-directive: #b0286a; --tok-mnemonic: #4636c4; --tok-label: #0b6bb5; --tok-symbol: #16181d; --tok-keyword: #b0286a; --tok-register: #0b6bb5; --mk-bp: #d93636; --mk-bm: #1c7bd6; --find-bg: #fde68a; --find-line: #b45309; --find-sel: #f59e0b; --find-sel-text: #111318;
@@ -42,7 +42,7 @@
     --bg: #e4e5ea; --win: #f4f4f7; --card: #ffffff; --raise: #f1f2f6; --hover: #e8eaf0;
     --line: rgba(20, 22, 30, 0.08); --line2: rgba(20, 22, 30, 0.14);
     --text: #16181d; --dim: #636a77; --faint: #9aa1ad;
-    --accent: #5b4bdb; --accent2: #4636c4; --accentbg: rgba(91, 75, 219, 0.11); --swborder: rgba(20, 22, 30, 0.4); --selbg: rgba(91, 75, 219, 0.3);
+    --accent: #5b4bdb; --accent2: #4636c4; --accentbg: rgba(91, 75, 219, 0.11); --swborder: rgba(20, 22, 30, 0.4); --selbg: rgba(91, 75, 219, 0.3); --kbd-pri: #16181d;
     --ok: #16a34a; --warn: #b45309; --err: #dc2626; --errbg: rgba(220, 38, 38, 0.08);
     --shadow: 0 8px 30px rgba(30, 30, 60, 0.14); --codebg: #ffffff; --canvas: #eceef3; --check1: #e6e8ee; --check2: #f1f2f6;
     --tok-comment: #6b7280; --tok-string: #1f7a3a; --tok-number: #b45309; --tok-hex: #b45309; --tok-bin: #b45309; --tok-bad: #dc2626; --tok-directive: #b0286a; --tok-mnemonic: #4636c4; --tok-label: #0b6bb5; --tok-symbol: #16181d; --tok-keyword: #b0286a; --tok-register: #0b6bb5; --mk-bp: #d93636; --mk-bm: #1c7bd6; --find-bg: #fde68a; --find-line: #b45309; --find-sel: #f59e0b; --find-sel-text: #111318;
@@ -171,8 +171,9 @@ dialog .df { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 1
 .stage { background: var(--canvas); border: 1px solid var(--line); border-radius: 12px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
 
 /* eingeklappte linke Spalte: schmaler Streifen am Rand, Klick klappt aus */
-.strip { flex: none; width: 16px; display: grid; place-items: center; color: var(--dim); border: 0; padding: 0; margin: 0; border-radius: var(--r-card); background: var(--card); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
-.strip:hover, .strip:focus-visible { background: var(--accentbg); }
+/* Nur der Knopf: `.strip` heißen auch die Schrittliste und die Zeitleiste der Animation und der Speicherstreifen; ohne `button` wurde die Schrittliste 16 px schmal */
+button.strip { flex: none; width: 16px; display: grid; place-items: center; color: var(--dim); border: 0; padding: 0; margin: 0; border-radius: var(--r-card); background: var(--card); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
+button.strip:hover, button.strip:focus-visible { background: var(--accentbg); }
 .sidestrip { flex: none; width: 40px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0; }
 
 /* Färbung des Code-Editors (Arten aus dem Kern) und Randmarken */
@@ -190,18 +191,22 @@ dialog .df { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 1
 .cm-lintRange-error { text-decoration-color: var(--err); }
 .cm-lintRange-warning { text-decoration-color: var(--warn); }
 .cm-lintRange-info, .cm-lintRange-hint { text-decoration-color: var(--faint); text-decoration-style: dotted; }
+.cm-vc-deprecated, .cm-vc-deprecated * { text-decoration: line-through; text-decoration-color: var(--faint); }
 .cm-gutter-lint { width: 14px; }
 .cm-lint-marker { width: 9px; height: 9px; border-radius: 50%; content: ""; display: block; margin: 4px auto 0; background-image: none; }
 .cm-lint-marker-error { background: var(--err); } .cm-lint-marker-warning { background: var(--warn); } .cm-lint-marker-info, .cm-lint-marker-hint { background: var(--faint); }
 .cm-tooltip { border: 1px solid var(--line2); background: var(--raise); color: var(--text); border-radius: 8px; box-shadow: var(--shadow, 0 6px 22px rgba(0,0,0,.35)); }
 .vc-card { max-width: 540px; max-height: min(60vh, 520px); overflow: auto; font-family: var(--font-ui); font-size: 12.5px; line-height: 1.5; color: var(--text); }
 .cm-tooltip:has(.vc-card) { border-radius: 12px !important; box-shadow: 0 8px 26px rgba(0, 0, 0, 0.38); overflow: hidden; }
+/* Passt die Karte auch nach dem Umklappen nicht ganz, kürzt CodeMirror die Höhe des Rahmens: dann rollt der Inhalt */
+.cm-tooltip.cm-tooltip-hover:has(.vc-card) { display: flex; flex-direction: column; } .cm-tooltip-hover > .vc-card { min-height: 0; }
 .vc-card .md p { margin: 0 0 6px; } .vc-card .md p:last-child { margin-bottom: 0; }
 .vc-card code { font-family: var(--font-mono); font-size: 12px; background: var(--code, var(--bg)); padding: 0 4px; border-radius: 4px; }
 .vc-card table { border-collapse: collapse; width: 100%; margin: 0; font-size: 12px; } .vc-card th, .vc-card td { text-align: left; padding: 3px 8px; } .vc-card th { color: var(--faint); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
 .vc-card td:nth-child(n+2), .vc-card th:nth-child(n+2) { text-align: right; font-family: var(--font-mono); white-space: nowrap; }
 .vc-card tr.here td { background: var(--accentbg); color: var(--accent2); font-weight: 600; }
 .vc-card ul { margin: 2px 0; padding-left: 18px; }
+.vc-card pre { margin: 0 0 6px; padding: 6px 8px; background: var(--code, var(--bg)); border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; } .vc-card pre code { padding: 0; background: transparent; }
 .vc-hv-row { display: grid; grid-template-columns: minmax(120px, 160px) minmax(0, 1fr); }
 .vc-hv-row.vc-hv-einspaltig { grid-template-columns: minmax(0, 1fr); }
 .vc-hv-l { padding: 12px 14px; border-right: 1px solid var(--line); background: var(--raise); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -236,7 +241,9 @@ dialog .df { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 1
 @media (max-width: 1100px) { .tb .chip .tgtname { display: none; } }
 @media (max-width: 1000px) { .status .hint { display: none; } }
 /* Schmale Hauptnavigation: nur das aktive Ziel zeigt den Text, die anderen nur das Symbol (Name bleibt für Hilfstechnik lesbar) */
-@media (max-width: 960px) { .tb nav .seg button:not([aria-current="page"]) .nl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+@media (max-width: 980px) { .tb nav .seg button:not([aria-current="page"]) .nl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+/* macOS: links stehen die Fensterknöpfe (84 statt 16 px Rand), die Beschriftungen müssen früher weichen, sonst ragt die Leiste aus dem Fenster */
+@media (max-width: 1180px) { :root[data-platform="mac"] .tb nav .seg button:not([aria-current="page"]) .nl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 @media (max-width: 1000px) { .tb { gap: 4px; } .tb .chip { padding: 0 8px; gap: 5px; } }
 
 /* Geteilte Ansicht: zwei Reitergruppen nebeneinander */
@@ -246,9 +253,11 @@ dialog .df { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 1
 .grp.second { border-left: 1px solid var(--line); }
 .tbar.focus { box-shadow: inset 0 2px 0 var(--accent); }
 
-/* Breite Dialoge: Höhe aus dem Inhalt (bis 92vh), der Körper scrollt. `flex: 1` (= Basis 0%) in einer Spalte mit unbestimmter Höhe lässt WebKitGTK ab 2.52 den Körper auf ~0 zusammenfallen (Dialog nur ~118 px hoch, Issue #23): darum Basis `auto`. */
-dialog.wide { width: 96vw; max-width: 1180px; height: auto; max-height: 92vh; display: none; flex-direction: column; }
+/* Breite Dialoge: Höhe aus dem Inhalt (bis 92vh), der Körper scrollt. `flex: 1` (= Basis 0%) in einer Spalte mit unbestimmter Höhe lässt WebKitGTK ab 2.52 den Körper auf ~0 zusammenfallen (Dialog nur ~118 px hoch, Issue #23): darum Basis `auto`. Höhe `fit-content`, nicht `auto`: der modale Dialog ist oben und unten festgelegt und würde mit `auto` immer auf 92vh gestreckt (Leerraum unten). */
+dialog.wide { width: 96vw; max-width: 1180px; height: fit-content; max-height: 92vh; display: none; flex-direction: column; }
 dialog.wide[open] { display: flex; }
+dialog.wide:has(.pkg) { max-width: 900px; }
+.pkg .warn { color: var(--warn, #d29922); } .pkg .bad { color: var(--err, #f85149); }
 dialog.wide .db { flex: 1 1 auto; min-height: 0; overflow: auto; }
 
 /* Schmal: Seitenleiste und Panel liegen über der Dokumentenfläche */
@@ -266,3 +275,27 @@ dialog.wide .db { flex: 1 1 auto; min-height: 0; overflow: auto; }
 .festdunkel { --canvas: #0b0d12; --check1: #14171c; --check2: #1a1e25; --line2: rgba(255, 255, 255, 0.16); --accent: #8c7dff; --accent2: #b3a8ff; --text: #e9ebef; --dim: #9097a3; }
 :root[data-theme="contrast"] .festdunkel { --canvas: #000000; --check1: #000000; --check2: #101014; --line2: rgba(255, 255, 255, 0.55); --accent: #ffd400; --accent2: #ffe45c; --text: #ffffff; --dim: #e4e6ee; }
 canvas.festdunkel { background: var(--canvas); border-radius: 4px; }
+
+/* Seiten des Bereichs „Projekt“: Karten, Feldnamen, Tabellen */
+.pjc { display: flex; flex-direction: column; gap: 10px; padding: 14px 15px; border-radius: 12px; border: 1px solid var(--line2); background: var(--card); min-width: 0; }
+.pjc h3 { margin: 0; font-size: 13.5px; display: flex; align-items: center; gap: 8px; }
+.pjc p { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+.pjc .small { font-size: 12px; }
+.pjc .dim, .pjfld > .l { color: var(--dim); font-weight: normal; }
+.pjc .warn { color: var(--warn, #d29922); }
+.pjc .bad { color: var(--err, #f85149); }
+.pjrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.pjrow > .sp { flex: 1; }
+.pjfld { display: flex; flex-direction: column; gap: 4px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.pjfld > .l { font-size: 11px; letter-spacing: .05em; text-transform: uppercase; padding: 0; }
+.pjin { height: 30px; padding: 0 9px; border-radius: var(--r-ctl); border: 1px solid var(--line2); background: var(--raise); color: var(--text); font: inherit; min-width: 0; max-width: 100%; }
+textarea.pjin { height: auto; padding: 6px 9px; resize: vertical; }
+.pjt { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.pjt th { text-align: left; color: var(--dim); font-size: 11px; letter-spacing: .05em; text-transform: uppercase; font-weight: 600; padding: 4px 8px; border-bottom: 1px solid var(--line2); }
+.pjt td { padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; overflow-wrap: anywhere; }
+.pjt .num { text-align: right; white-space: nowrap; }
+.pjt .act { text-align: right; white-space: nowrap; }
+.pjt .act .btn { margin-left: 4px; }
+.pjscroll { overflow-x: auto; }
+/* Datei aus der Projektliste über dem Editorbereich */
+.card.baumziel { outline: 2px dashed var(--accent); outline-offset: -4px; }

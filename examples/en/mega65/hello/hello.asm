@@ -1,48 +1,69 @@
-; =====================================================================================================================
-; hello.asm - MEGA65: smallest example of the special features of the 45GS02 and the VIC-IV
-; =====================================================================================================================
-; What the program shows
-;   1. The border turns red: writing to $D020 (vic2.border), the VIC-II border colour register (colour 2 = red).
-;   2. The VIC-IV is unlocked (mega65_enable_vic4: first $47, then $53 to $D02F).  The border does not need this - $D020 is
-;      a VIC-II register and always available -; but the example shows the step you need before any access to the extended
-;      VIC-IV registers ($D030 ff., see data/sys/mega65/vic4.asm).
-;   3. A 32-bit pointer [$40],z in the zero page writes a byte into chip RAM bank 1 (address $0001_0000), which the CPU cannot reach with
-;      16-bit addresses.  Then the pointer is increased by 1 as a whole 32-bit word with the Q instructions LDQ/INQ/STQ.
+; ============================================================================================================
+; hello.asm - hello on the MEGA65: all 256 colors in the border
+; ============================================================================================================
+; The program greets you and runs the 256 colors of the palette as bars through the border. On the way it shows two
+; features of the 45GS02 processor: the 32-bit pointer [zp],z and the 32-bit register Q.
+; Usage: F5 builds and runs. Use the reset button to get back.
 ;
-; Use / flow
-;   Build: vcc asm hello.asm --target mega65 --cpu 45gs02 -o hello.prg   (or `vcc build` in the project folder).
-;   Start: load the PRG file on the MEGA65 or in Xemu and start it with RUN.  The BASIC starter (.basicstub, "10 SYS <start>") calls
-;   `start`.  Only the red border is visible; the program does not return to BASIC but stays in an endless loop.
-;
-; Memory / registers
-;   Program from $2001 (start of BASIC-65 memory; BASIC starter + code, a few dozen bytes).
-;   Zero page: $40-$43 = 32-bit pointer (low byte first).  Z register = index of the 32-bit pointer.  The base page register B
-;   must be 0 (normally the case; this program does not change B).
-;   $0001_0000 = $FF is written.  Caution: according to examples/mega65/prallball/lib/sound.asm the area from $10000 is used by the KERNAL DOS
-;   ($10000-$107FF); after the example, do not continue working in BASIC without resetting the machine.
-;   Library: <mega65/gs4502.asm> (macro mega65_enable_vic4; includes <mega65/hardware.asm> with the register names).
-; =====================================================================================================================
+; THESE DIRECTIVES AND FUNCTIONS OF VINTAGECODER (VCASM) APPEAR:
+;   .target / .cpu      system and processor        #include <...>   file of the system library
+;   .const              named constant              .org             load address
+;   .basicstub          BASIC line with SYS         .petscii         text for KERNAL output
+;   .assert             check while building        vic2.border      register name from the hardware database
+;   mega65_enable_vic4  library macro, unlocks the VIC-IV registers
+; ============================================================================================================
 .target mega65
 .cpu 45gs02 { illegals = deny }
-#include <mega65/gs4502.asm>   // macro mega65_enable_vic4
+#include <mega65/gs4502.asm>     ; macro mega65_enable_vic4 and the register names
 
-.org $2001                          ; BASIC-65 loads programs from $2001
-.basicstub start                    ; creates the BASIC line "10 SYS <start>" so that RUN starts the program
+.const CHROUT = $ffd2            ; KERNAL: print one character
+.const RASTER = $d012            ; current raster line (low 8 bits)
+.const POINTER = $40             ; 4 bytes in the zero page for the 32-bit pointer
 
-start:  mega65_enable_vic4          ; unlock VIC-IV registers ($47, then $53 to $D02F)
-        lda #$02
-        sta vic2.border             ; border red
-        ldz #$00                    ; Z = 0: index for the 32-bit pointer
+.org $2001                       ; BASIC memory of BASIC 65 starts here
+.basicstub start                 ; "10 SYS ...", so that RUN starts the program
+
+start:
+        ; Print the greeting through the operating system: one character after the other until the byte 0.
+        ldx #0
+print:  lda message,x
+        beq ready
+        phx                      ; save X: CHROUT may change it
+        jsr CHROUT
+        plx
+        inx
+        bne print
+
+ready:  sei                      ; interrupts off, the bar effect needs all the time
+        mega65_enable_vic4       ; unlock the VIC-IV ($47, $53 to $D02F): now all 8 bits of the color registers count
+
+        ; 32-BIT POINTER: four bytes in the zero page, lowest first. It reaches the whole memory, here $0001_0000.
         lda #$00
-        sta $40                     ; zero page pointer $40-$43 = $0001_0000 (32-bit address; byte 0 = $00, 1 = $00, 2 = $01, 3 = $00)
-        sta $41
+        sta POINTER
+        sta POINTER + 1
+        sta POINTER + 3
         lda #$01
-        sta $42
-        lda #$00
-        sta $43
+        sta POINTER + 2
+        ldz #$00                 ; Z is the index of the pointer
         lda #$ff
-        sta [$40],z               ; write byte to $1_0000 (chip RAM bank 1, reachable only via the 32-bit pointer)
-        ldq $40                     ; load the pointer as a 32-bit value (Q register)
-        inq                         ; ... increase it by one
-        stq $40                     ; ... and write it back: the pointer now points to $0001_0001
-done:   bra done                    ; endless loop (no return to BASIC)
+        sta [POINTER],z          ; write one byte to $0001_0000
+        ldq POINTER              ; load the pointer as ONE 32-bit value into register Q
+        inq                      ; increase by one
+        stq POINTER              ; and write it back
+
+        ; MAIN LOOP: raster line = color number. All 256 colors appear one below the other in the border.
+bars:   lda RASTER
+        sta vic2.border          ; $D020 with the name from the hardware database
+        bra bars                 ; BRA always branches (45GS02)
+
+; .petscii stores the text the way CHROUT expects it. 147 = clear screen, 13 = new line.
+message:
+        .byte 147, 13, 13
+        .petscii "  hello mega65!"
+        .byte 13, 13
+        .petscii "  256 colors are dancing in your border."
+        .byte 13, 13
+        .petscii "  have fun programming!"
+        .byte 13, 0
+
+.assert * < $a000, "program too large"

@@ -157,6 +157,8 @@ fn prepare(src: &str, d: &Dialect, o: &B2aOptions) -> Result<Prepared, Vec<Diagn
     po.start = o.start;
     po.step = o.step;
     let mut n = number_lines(src, &po)?;
+    // auf dem Atari setzt der Assemblerweg ohnehin um (unten); hier zählt, was der Zahlenpass als Wort liest
+    let glued = if target_info(&o.target).map_or(false, |t| t.atari) { None } else { crate::detect_long_names(&mut n, crate::longnames::Target::Cbm(d), &o.file) };
     // der Assemblerweg kennt keine Literale: immer Dezimalzahlen
     let conv = crate::numbers::convert_numbers(&n.text, &crate::numbers::Lexicon::Cbm(d), &crate::numbers::NumberOptions { native: Some(false), whole_words: n.long_names, ..Default::default() }, &o.file)?;
     n.text = conv.text;
@@ -164,7 +166,9 @@ fn prepare(src: &str, d: &Dialect, o: &B2aOptions) -> Result<Prepared, Vec<Diagn
     // Atari-BASIC kennt lange Namen immer: sie werden stets auf Kurznamen abgebildet (der Parser liest nach CBM-Regeln: 2 Zeichen zählen)
     let r = if target_info(&o.target).map_or(false, |t| t.atari) { crate::longnames::rename(&n.text, crate::longnames::Target::Cbm(d), &o.file)? } else { crate::apply_long_names(n, crate::longnames::Target::Cbm(d), &o.file)? };
     let prog = parse_numbered_with(&r.text, d, &o.file, is_atari, o.turbo)?;
-    Ok((prog, labels, r.names, r.warnings))
+    let mut warnings = r.warnings;
+    warnings.extend(glued);
+    Ok((prog, labels, r.names, warnings))
 }
 
 /// Ersetzt jede Zeile `#include <pfad>` durch den Inhalt der Datei unter `sys` (rekursiv): die Ergebnisdatei ist dann ohne Include-Ordner assemblierbar

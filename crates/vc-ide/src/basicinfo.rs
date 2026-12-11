@@ -17,6 +17,9 @@ fn context(r: &Req) -> (String, Option<vc_basic::dialects::DialectInfo>) {
     (tid, vc_basic::dialects::info(r.data, &id).ok())
 }
 
+/// Kennung des Dialekts, mit dem die Datei gebaut wird (`#dialect` der Datei, Projekt, Zielsystem)
+pub fn dialect_id(r: &Req) -> Option<String> { context(r).1.map(|d| d.id) }
+
 /// Leitet `'` im Dialekt `id` einen Kommentar ein? (Commodore: nein, Warnung `B167`; Atari: ja)
 pub fn quote_comment(data: &Path, id: &str) -> bool { vc_basic::dialects::info(data, id).map_or(true, |i| i.quote_comment) }
 
@@ -42,11 +45,13 @@ fn pre(r: &Req, tid: &str) -> Option<vc_basic::preprocess::Preprocessed> {
     o.system = Some(tid.to_string());
     o.defines = vc_target::project_defines(r.root, tid).into_iter().map(|(n, v)| (n, v.to_string())).collect();
     // `#asm`/`#blob` meldet der Vorverarbeitungspass als Fehler (er läuft ohne Assembler); für die Anzeige werden die Zeilen leer gesetzt (gleiche Zeilenzahl)
-    let text = r.text.lines().map(|l| if vc_basic::blob::is_blob_directive(l) || vc_basic::blob::is_old_blob_directive(l) { "" } else { l }).collect::<Vec<_>>().join("\n");
+    let ls: Vec<&str> = r.text.lines().collect();
+    let im_block = vc_basic::blob::block_mask(ls.iter().copied());
+    let text = ls.iter().zip(im_block).map(|(l, b)| if b || vc_basic::blob::is_blob_directive(l) || vc_basic::blob::is_old_blob_directive(l) { "" } else { *l }).collect::<Vec<_>>().join("\n");
     vc_basic::preprocess::run(&text, &o).ok()
 }
 
-/// `{ dialect: {id, name, family}, system, defines: [{name, value, line}], excluded: [Zeile ab 0], outline: [{name, line, kind}] }`
+/// `{ dialect: {id, name, family}, system, defines: [{name, value, line}], excluded: [Zeile ab 0], outline: [{name, line, kind}], diagnostics: [Meldungen der #asm-Blöcke] }`
 pub fn info(r: &Req) -> Value {
     let (tid, di) = context(r);
     let p = pre(r, &tid);
@@ -58,7 +63,30 @@ pub fn info(r: &Req) -> Value {
     let mut outline: Vec<Value> = labels(r.text).into_iter().map(|(n, l)| json!({ "name": format!("@{n}"), "line": l, "kind": "label" })).collect();
     outline.extend(defines.iter().map(|d| json!({ "name": d["name"], "line": d["line"], "kind": "const" })));
     outline.sort_by_key(|o| o["line"].as_u64().unwrap_or(0));
-    json!({ "dialect": di.map(|d| json!({ "id": d.id, "name": d.name, "family": d.family })), "system": tid, "defines": defines, "excluded": excluded, "outline": outline })
+    json!({ "dialect": di.map(|d| json!({ "id": d.id, "name": d.name, "family": d.family })), "system": tid, "defines": defines, "excluded": excluded, "outline": outline, "diagnostics": block_diagnostics(r) })
+}
+
+/// Meldungen für `#asm name` … `#endasm` beim Tippen: Syntax der Blöcke und Assemblerfehler jedes Blocks (für sich übersetzt, wie beim Bau).
+/// Leere Blöcke bleiben still (sie entstehen beim Tippen); die Zeilen sind 0-basiert wie bei `lsp:diagnostics`. Dateien ohne Block liefern nichts.
+pub fn block_diagnostics(r: &Req) -> Vec<Value> {
+    let ls: Vec<&str> = r.text.lines().collect();
+    if !ls.iter().any(|l| vc_basic::blob::is_block_header(l)) { return vec![]; }
+    let (tid, _) = context(r);
+    let Ok(tgt) = vc_target::load_target(r.data, &tid) else { return vec![] };
+    let conv = |d: &vc_core::Diagnostic| {
+        let l = d.line.saturating_sub(1);
+        let len = ls.get(l).map_or(0, |x| x.encode_utf16().count());
+        json!({ "line": l, "endLine": l, "from": 0, "to": len, "severity": if d.severity == vc_core::Severity::Error { 1 } else { 2 }, "code": d.code, "key": Value::Null, "args": json!({}), "message": d.message })
+    };
+    let reqs = match vc_basic::blob::find_blobs(r.text, r.rel) { Ok(x) => x, Err(e) => return e.iter().map(conv).collect() };
+    let mut out = vec![];
+    for q in reqs.iter().filter(|q| q.inline.is_some()) {
+        let addr = tgt.asm_ram.first().map_or(tgt.basic_load_addr.unwrap_or(0x0801) as usize, |(a, _)| *a as usize);
+        if let Err(e) = crate::blob::assemble_blobs(std::slice::from_ref(q), addr, &tid, r.root, r.data, &tgt, tgt.asm_ram.is_empty(), false) {
+            out.extend(e.iter().filter(|d| d.key != "diag-ide-b114-no-code").map(conv));
+        }
+    }
+    out
 }
 
 /// Karte aus Kopf und Erklärung
@@ -103,6 +131,7 @@ pub fn code_text(code: &str) -> Option<String> {
         "B166" => vc_i18n::t!("basiccode-b166").to_string(),
         "B167" => vc_i18n::t!("basiccode-b167").to_string(),
         "B168" => vc_i18n::t!("basiccode-b168").to_string(),
+        "B169" => vc_i18n::t!("basiccode-b169").to_string(),
         "B170" => vc_i18n::t!("basiccode-b170").to_string(),
         "B171" => vc_i18n::t!("basiccode-b171").to_string(),
         "B172" => vc_i18n::t!("basiccode-b172").to_string(),
@@ -111,6 +140,7 @@ pub fn code_text(code: &str) -> Option<String> {
         "B175" => vc_i18n::t!("basiccode-b175").to_string(),
         "B176" => vc_i18n::t!("basiccode-b176").to_string(),
         "B177" => vc_i18n::t!("basiccode-b177").to_string(),
+        "B179" => vc_i18n::t!("basiccode-b179").to_string(),
         "B178" => vc_i18n::t!("basiccode-b178").to_string(),
         "B180" => vc_i18n::t!("basiccode-b180").to_string(),
         "B181" => vc_i18n::t!("basiccode-b181").to_string(),
@@ -169,4 +199,35 @@ pub fn hover(r: &Req, line: usize, col: usize) -> Option<(String, usize, usize)>
     let d = p.defines.iter().find(|d| d.name == word)?;
     let md = card(vc_i18n::t!("basicinfo-define", name = d.name.as_str(), value = d.value.as_str(), line = d.line), vc_i18n::t!("basicinfo-define-text"));
     Some((md, start, end))
+}
+
+/// Hex-Vorschläge für die Datei mit ihrem Dialekt und Zielsystem: `{ suggestions: [{line, from, to, source}] }`; mit `chosen` zusätzlich der
+/// Text, in dem genau diese Vorschläge geschrieben sind.
+pub fn hex(r: &Req, chosen: Option<&[bool]>) -> Result<Value, String> {
+    let (tid, di) = context(r);
+    let dialect = di.map(|d| d.id).unwrap_or_else(|| "cbm_v2".into());
+    let s = crate::hexhint::suggestions(r.data, &dialect, &tid, r.text)?;
+    let zeilen: Vec<&str> = r.text.split('\n').collect();
+    let mut v = json!({ "suggestions": s.iter().map(|x| json!({ "line": x.line, "from": x.from, "to": x.to, "source": zeilen.get(x.line).map_or("", |z| z.trim()) })).collect::<Vec<_>>() });
+    if let Some(c) = chosen { v["text"] = json!(crate::hexhint::apply_suggestions(r.text, &s, c)); }
+    Ok(v)
+}
+
+#[cfg(test)]
+mod block_tests {
+    use super::*;
+    #[test]
+    fn assemblerfehler_im_block_stehen_in_der_basic_zeile() {
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
+        let dir = std::env::temp_dir().join(format!("vc_blockdiag_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let run = |text: &str| block_diagnostics(&Req { root: &dir, data: &data, rel: "t.bas", text });
+        assert!(run("10 PRINT 1\n#asm w\nstart: lda #1\n rts\n#endasm\n").is_empty());
+        assert!(run("#asm w\n#endasm\n").is_empty(), "leerer Block entsteht beim Tippen");
+        assert!(run("10 PRINT 1\n").is_empty());
+        let d = run("10 PRINT 1\n#asm w\nstart: lda #1\n foo\n rts\n#endasm\n");
+        assert_eq!(d.first().map(|x| x["line"].clone()), Some(json!(3)), "{d:?}");
+        assert!(!run("#asm w\n rts\n").is_empty(), "fehlendes #endasm");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Bilder des Handbuchs: nicht in der Programmdatei, sondern online nachgeladen (`<Basis>/<Kennung>.png`) und im Zwischenspeicher abgelegt.
+//! Bilder des Handbuchs: mit dem Paket geliefert als verlustfreies WebP (`<data>/hilfebilder/[en/]<Kennung>.webp`, siehe [`bundled`]);
+//! was dort fehlt, wird online nachgeladen (`<Basis>/<Kennung>.png`) und im Zwischenspeicher abgelegt. Eine eigene Basis (`VC_HELP_IMAGES`,
+//! `help.images_url`) hat Vorrang vor den mitgelieferten Bildern.
 //!
 //! Datenschutz: Es geht nie etwas ohne Zustimmung ins Netz (siehe [`Consent`]); gesendet wird nur die Adresse des Bildes, nichts vom Benutzer.
 //! Die Basis ist `VC_HELP_IMAGES` (Vorrang), sonst `help.images_url` aus den Einstellungen, sonst [`DEFAULT_BASE`]. Ist die Basis ein Ordner
 //! (kein `http://`/`https://`), wird gelesen statt geladen (lokale Tests auf `docs/handbuch/bilder`); das braucht keine Zustimmung.
+//! Englische Oberfläche: dieselben Kennungen im Unterordner `en` der Basis und des Zwischenspeichers (kein Rückfall auf deutsche Bilder).
 //! Geladen wird mit `curl` (wie bei den Emulatorpaketen, `vc_emu::install`); kein eigener HTTP-Client in der Programmdatei.
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -28,6 +31,28 @@ pub fn base() -> String { resolve_base(std::env::var("VC_HELP_IMAGES").ok().as_d
 pub fn resolve_base(env: Option<&str>, setting: &str) -> String {
     let b = env.map(str::trim).filter(|b| !b.is_empty()).unwrap_or_else(|| { let s = setting.trim(); if s.is_empty() { DEFAULT_BASE } else { s } });
     b.trim_end_matches('/').to_string()
+}
+
+/// Ordner der Bilder zu einer Sprache: Englisch im Unterordner `en`, sonst die Basis selbst
+pub fn localized_base(base: &str, lang: vc_i18n::Lang) -> String { if lang == vc_i18n::Lang::En { format!("{base}/en") } else { base.to_string() } }
+
+/// Zwischenspeicher zur Sprache (gleiche Aufteilung wie die Basis)
+pub fn localized_cache(dir: PathBuf, lang: vc_i18n::Lang) -> PathBuf { if lang == vc_i18n::Lang::En { dir.join("en") } else { dir } }
+
+fn current_base() -> String { localized_base(&base(), vc_i18n::language()) }
+fn current_cache() -> Option<PathBuf> { cache_dir().map(|d| localized_cache(d, vc_i18n::language())) }
+
+/// Ist eine eigene Basis eingestellt (Umgebung oder Einstellung)?
+pub fn custom_base() -> bool { std::env::var("VC_HELP_IMAGES").map_or(false, |v| !v.trim().is_empty()) || !crate::settings::get().help.images_url.trim().is_empty() }
+
+fn is_webp(b: &[u8]) -> bool { b.len() > 12 && &b[..4] == b"RIFF" && &b[8..12] == b"WEBP" }
+
+/// Mitgeliefertes Bild der Sprache aus dem Datenordner (ohne Netz und ohne Zustimmung)
+pub fn bundled(data: &Path, lang: vc_i18n::Lang, id: &str) -> Option<Vec<u8>> {
+    if !valid_id(id) { return None; }
+    let dir = data.join("hilfebilder");
+    let dir = if lang == vc_i18n::Lang::En { dir.join("en") } else { dir };
+    std::fs::read(dir.join(format!("{id}.webp"))).ok().filter(|d| is_webp(d))
 }
 
 /// Kommt das Bild aus dem Netz (`http://`/`https://`) und braucht deshalb Zustimmung?
@@ -55,17 +80,17 @@ pub(crate) fn curl() -> PathBuf {
 /// Bild liegt schon im Zwischenspeicher (oder lokal)? Ohne Netz.
 pub fn cached(id: &str) -> Option<Vec<u8>> {
     if !valid_id(id) { return None; }
-    let b = base();
+    let b = current_base();
     if !is_remote(&b) { return read_local(&b, id).ok(); }
-    std::fs::read(cache_dir()?.join(format!("{id}.png"))).ok().filter(|d| is_png(d))
+    std::fs::read(current_cache()?.join(format!("{id}.png"))).ok().filter(|d| is_png(d))
 }
 
 /// Wie [`cached`], ohne die Datei zu lesen (billig genug für jedes Bild der Oberfläche)
 pub fn is_cached(id: &str) -> bool {
     if !valid_id(id) { return false; }
-    let b = base();
+    let b = current_base();
     if !is_remote(&b) { return Path::new(b.strip_prefix("file://").unwrap_or(&b)).join(format!("{id}.png")).is_file(); }
-    cache_dir().map_or(false, |d| d.join(format!("{id}.png")).is_file())
+    current_cache().map_or(false, |d| d.join(format!("{id}.png")).is_file())
 }
 
 fn read_local(base: &str, id: &str) -> Result<Vec<u8>, String> {
@@ -77,7 +102,7 @@ fn read_local(base: &str, id: &str) -> Result<Vec<u8>, String> {
 
 /// Holt die PNG-Daten des Bildes: Zwischenspeicher, sonst lokaler Ordner bzw. Download (blockiert; im Hintergrund-Thread aufrufen).
 /// Aufrufer prüfen vorher die Zustimmung ([`is_remote`]). Fehler sind Text, nie ein Absturz.
-pub fn fetch(id: &str) -> Result<Vec<u8>, String> { fetch_from(&base(), cache_dir().as_deref(), id) }
+pub fn fetch(id: &str) -> Result<Vec<u8>, String> { fetch_from(&current_base(), current_cache().as_deref(), id) }
 
 pub fn fetch_from(base: &str, cache: Option<&Path>, id: &str) -> Result<Vec<u8>, String> {
     if !valid_id(id) { return Err(format!("ungültige Bildkennung „{id}“")); }
@@ -151,6 +176,25 @@ mod tests {
         std::fs::write(tmp.join("kaputt.png"), b"kein png").unwrap();
         assert!(fetch_from("https://nicht-erreichbar.invalid/bilder", Some(&tmp), "kaputt").is_err());
         let _ = std::fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn englische_bilder_liegen_im_unterordner_en() {
+        use vc_i18n::Lang;
+        assert_eq!(localized_base(DEFAULT_BASE, Lang::En), format!("{DEFAULT_BASE}/en"));
+        assert_eq!(localized_base(DEFAULT_BASE, Lang::De), DEFAULT_BASE);
+        assert_eq!(localized_cache("/c".into(), Lang::En), PathBuf::from("/c/en"));
+        assert_eq!(localized_cache("/c".into(), Lang::De), PathBuf::from("/c"));
+        let en = localized_base(bilder().to_str().unwrap(), Lang::En);
+        assert!(is_png(&fetch_from(&en, None, "ui-gesamt").unwrap()));
+    }
+
+    #[test]
+    fn mitgelieferte_bilder_je_sprache() {
+        use vc_i18n::Lang;
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
+        for l in [Lang::De, Lang::En] { assert!(bundled(&data, l, "debug-ueberblick").is_some(), "{l:?}"); }
+        assert!(bundled(&data, Lang::De, "gibt-es-nicht").is_none() && bundled(&data, Lang::De, "../x").is_none());
     }
 
     #[test]

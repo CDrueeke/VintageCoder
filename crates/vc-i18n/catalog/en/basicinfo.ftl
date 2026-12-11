@@ -22,4 +22,4 @@ basicinfo-dir-numbering-text = Start and step of the line numbers for this file;
 basicinfo-dir-dialect = `#dialect <id>`
 basicinfo-dir-dialect-text = BASIC dialect of this file; takes precedence over the project and target system settings.
 basicinfo-dir-longnames = `#longnames`
-basicinfo-dir-longnames-text = Switches on long variable names; they are shortened to two characters when building (mapping in the `.vars.txt` file).
+basicinfo-dir-longnames-text = No longer needed: long variable names apply by themselves. The line forces them; the build shortens them to two characters (mapping in the `.vars.txt` file).

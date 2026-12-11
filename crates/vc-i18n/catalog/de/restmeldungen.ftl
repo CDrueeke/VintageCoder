@@ -5,6 +5,7 @@ rest-cond-anfuehrungszeichen = Anführungszeichen nicht geschlossen
 rest-cond-size-segmentname = size() erwartet den Segmentnamen in Anführungszeichen
 rest-debug-mega65-rom = MEGA65-ROM nicht gefunden
 rest-debug-speicher-nicht-lesbar = Speicher nicht lesbar
+rest-debug-keine-register = Diese Werte brauchen Register; die liefert dieses Gerät nicht
 rest-debug-kein-einzelschritt = Dieser Adapter unterstützt keinen Einzelschritt
 rest-debug-emulator-laeuft = Emulator läuft – zuerst anhalten
 rest-debug-kein-ruecksprung-5s = Unterprogramm kehrt nicht zurück (innerhalb von 5 s)

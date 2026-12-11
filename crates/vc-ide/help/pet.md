@@ -11,4 +11,4 @@ PET/CBM ist in den Paketen dieser Version **nicht enthalten** (in der Release-Au
 - **Geprüft** (VICE 3.10, macOS): die Assembler-Vorlage läuft auf 2001, 4032 und 8032; das BASIC-Beispiel auf 4032. **Ungeprüft:** alle Registeradressen der Chip-Dateien (aus dem Gedächtnis), die Zyklenangaben (nur der Takt steht in der Datei), SuperPET, 8096/8296 mit Bankumschaltung.
 
 ## C16/C116
-Gehört zum Target `plus4` (siehe *C128 und Plus/4*): `xplus4 -model c16`.
+Eigenes Target `c16` (siehe *C128 und Plus/4*); Emulator `xplus4 -model c16`.

@@ -87,7 +87,7 @@ rt_dec:   lda #0
           ldy rt_v+1
           rts
 
-// ---- INSTR(a$,b$[,n]): Stapel: a$ (Länge, Zeiger), b$ (Länge, Zeiger); A/Y = Zahl der zu überspringenden Zeichen (n, am Original gemessen).
+// ---- INSTR(a$,b$[,n]): Stack: a$ (Länge, Zeiger), b$ (Länge, Zeiger); A/Y = Zahl der zu überspringenden Zeichen (n, am Original gemessen).
 // Ergebnis: Stelle ab 1 oder 0 (A/Y); leeres b$ oder negatives n: 0 bzw. n wie 0
 rt_instr: sta rt_ik
           sty rt_ik+1

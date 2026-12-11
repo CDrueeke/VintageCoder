@@ -102,7 +102,7 @@ ok((await page.getByRole("button", { name: "Projekt schließen" }).count()) >= 1
 await page.locator(".cm-search input[name=search]").click({ button: "right" }); await page.waitForTimeout(200);
 const tm = await page.locator(".vc-fixmenu button").allInnerTexts();
 ok(tm.join("|") === "Ausschneiden|Kopieren|Einfügen|Alles auswählen", "Rechtsklick im Suchfeld: eigenes Textmenü: " + tm.join("|"));
-ok(await page.evaluate(() => { const m = document.querySelector(".vc-fixmenu"); const r = m.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return m.contains(e); }), "Das Menü liegt über der Suchleiste (Stapelreihenfolge)");
+ok(await page.evaluate(() => { const m = document.querySelector(".vc-fixmenu"); const r = m.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return m.contains(e); }), "Das Menü liegt über der Suchleiste (Stackreihenfolge)");
 await page.locator(".cm-content").click({ button: "right" }); await page.waitForTimeout(250);
 ok((await page.locator(".vc-fixmenu").count()) === 1 && !(await page.locator(".cm-search").count()), "Rechtsklick im Text: Suchleiste schließt, es bleibt ein Menü");
 await page.keyboard.press("Escape"); await page.waitForTimeout(100);

@@ -228,7 +228,7 @@ choose: ldx ECUR
 .if ENEMY_DESTROYS_LINES
 ; touch: Der Gegner hat die Zelle (T4, T5) betreten (Regel 16.2).  Innenzeichen eines Segments: das Segment pruefen und ggf. zerstoeren
 ;   (grid.seg_destroy).  Knoten: alle bis zu vier Segmente, die dort enden, ebenso.  Veraendert A, X, Y, T0..T3, T7, SDX..SDQ, NODEX, NODEY, EQX, EQY,
-;   PTR_B (nicht T4, T5, ECUR).  Die Schleifenvariable liegt auf dem Stapel (seg_destroy veraendert ATMP).
+;   PTR_B (nicht T4, T5, ECUR).  Die Schleifenvariable liegt auf dem Stack (seg_destroy veraendert ATMP).
 touch:
         lda T4                          ; Zielzelle: Innenzeichen eines Segments oder Knoten
         sta T0

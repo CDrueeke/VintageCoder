@@ -22,7 +22,7 @@ Die Tasten gelten, solange das Raster den Fokus hat.
 ## Aufbau
 Der Editor hat drei Bereiche nebeneinander (in schmalen Fenstern rutschen sie untereinander).
 
-![Der Reiter Musik mit der Datei tune.vcsong: links Reihenfolge (Muster 1, 2, 1, 2), Instrumente Puls, Bass und Snare, in der Mitte die Werkzeugleiste mit Mitscrollen, Tempo, Zeilen, Oktave und Schritt und das Raster mit drei Stimmen, rechts die Karten „Instrument 00 · Puls“, „Klaviatur“ und „Lautstärke“. Der Cursor steht auf Zeile 02, unten steht „ungespeichert“.](bild:tracker-ueberblick "Der Tracker mit Reihenfolge, Raster mit drei Stimmen und Instrumenten.")
+![Der Reiter Musik mit der Datei tune.vcsong: links Reihenfolge (Muster 1, 2, 1, 2), Instrumente Puls, Bass und Snare, in der Mitte die Werkzeugleiste mit Mitscrollen, Tempo, Zeilen, Oktave und Schritt und das Raster mit drei Stimmen, rechts die Karten „Instrument 00 · Puls“, „Klaviatur“ und „Lautstärke“. Der Cursor steht in Stimme 1 auf Zeile 00.](bild:tracker-ueberblick "Der Tracker mit Reihenfolge, Raster mit drei Stimmen und Instrumenten.")
 
 - **Links** der Song: Name mit **Neues Muster** (Plus), die **Reihenfolge** der Muster (**Anhängen**, **Setzen**, **Entfernen**, Pfeile zum Verschieben, **Wiederholung ab Eintrag**; ↻ markiert die Wiederholung), **Duplizieren** und **Löschen** für das gewählte Muster und die Liste der **Instrumente** (**Neues Instrument**, **Duplizieren**, **Löschen**: nur das letzte, unbenutzte). Bei mehreren Songs im Projekt folgen die **Songs**.
 - **In der Mitte** die Werkzeugleiste mit Rückgängig, Wiederholen, **Song abspielen**, **Muster ▶**, **Wiedergabe stoppen**, **Mitscrollen** und den Feldern **Tempo** (Bilder je Zeile), **Zeilen**, **Oktave** und **Schritt**, dazu **Halbton ↑**, **Halbton ↓**, **Instrument anwenden**, **Übernehmen …**, **RMT-Modul importieren …** (nur POKEY), **Exportieren …** und **Speichern**. Darunter die Auswahl der **Stimmen**, die Muster als Knöpfe und das Raster. Jede Stimme hat im Kopf **M** (stumm), **S** (solo) und einen Pegelbalken.
@@ -33,16 +33,17 @@ Neue Songs legt der Dialog **Neue Datei** in dieser Version noch nicht an.
 **Übernehmen …** holt einen Song aus einem anderen System ins Projekt: Du wählst eine Datei, auch aus einem anderen Projektordner. Sie wird für den Chip dieses Trackers umgewandelt (SID ↔ POKEY) und als neue Datei angelegt. Möglich sind ein Song, eine **GoatTracker-Datei** (`*.sng`, GoatTracker 2) oder eine **SID-Datei** (`*.sid`).
   - *GoatTracker:* Übernommen werden Songaufbau (Orderlisten mit Wiederholung und Transponierung), Noten, Note-aus, Instrumentnummern, ADSR, erste Wellenform und Pulsbreite sowie das Tempo (Befehl `F`). Die drei Stimmen werden auf eine gemeinsame Zeitachse gelegt und in gleich lange Patterns geschnitten. Nicht übernommen werden Wellen-, Puls- und Filtertabellen, Vibrato und Patternbefehle (Portamento, Filter, …); dazu erscheinen Hinweise in der Ausgabe. Nur der erste Subtune wird geladen. Ein GoatTracker-Song im POKEY-Tracker wird über SID nach POKEY umgewandelt.
   - *SID-Datei (`.sid`, PSID/RSID):* Eine SID-Datei enthält ein Abspielprogramm, keine Patterns. Deshalb läuft das Programm in einem eingebauten 6502-Kern, und pro Bild wird der Stand der SID-Register aufgezeichnet. Daraus entstehen Noten (aus Gate und Tonhöhe) und Instrumente (aus Wellenform, ADSR und Pulsbreite); der Zeilentakt wird aus den Noteneinsätzen bestimmt. Im Dialog wählst du den **Subtune** und die **Aufnahme in Sekunden** (Standard 30; die Aufnahme endet dort, auch wenn das Stück weiterläuft). Das Ergebnis ist eine Annäherung an den Klang: Vibrato, Portamento, Filter, Ringmodulation und Synchronisation entfallen, Arpeggios erscheinen als Einzelnoten, der Wiederholungspunkt wird nicht erkannt. Nur der erste SID-Chip wird aufgenommen; RSID-Dateien, die einen echten C64 erwarten, können scheitern.
+  - Die Übernahme einer `.sid` ist bisher nur mit eigenen Testdateien geprüft, nicht mit echten Musikstücken. Höre dir das Ergebnis an, bevor du es verwendest.
   - Auf der Kommandozeile: `vcc media import-song <datei> --name NEU [--profile ZIELPROFIL] [--song N] [--seconds 30]` (`--song` und `--seconds` gelten für `.sid`).
 
 **RMT-Modul importieren …** (nur POKEY) lädt ein Raster-Music-Tracker-Modul.
 
 ## Ausgabe
-- SID: `vcc media export` → Tabellen; Spielroutine `examples/c64/music_demo/lib/music.inc`.
-- POKEY: Export als **RMT-Modul**; Wiedergabe mit dem Original-RMT-Player (`examples/atari/music_demo/lib/rmtplayr.asm`, Makros `rmt.inc`). C-3 ist die tiefste Note.
+- SID: `vcc media export` → Tabellen; Spielroutine `examples/c64/musik/lib/music.inc`.
+- POKEY: Export als **RMT-Modul**; Wiedergabe mit dem Original-RMT-Player (`examples/atari/musik/lib/rmtplayr.asm`, Makros `rmt.inc`). C-3 ist die tiefste Note.
 
 ## Tempo
-Das **Tempo** (auch „Takt“) ist die Zahl der **Bilder je Zeile**. Wichtig im eigenen Programm: Die Spielroutine einmal je **Bild** aufrufen (Raster-Interrupt). Der KERNAL-Interrupt des C64 läuft auch am PAL-Gerät mit 60 Hz und spielt zu schnell; das Beispiel `examples/c64/music_demo/music_demo.asm` benutzt deshalb einen Raster-IRQ.
+Das **Tempo** (auch „Takt“) ist die Zahl der **Bilder je Zeile**. Wichtig im eigenen Programm: Die Spielroutine einmal je **Bild** aufrufen (Raster-Interrupt). Der KERNAL-Interrupt des C64 läuft auch am PAL-Gerät mit 60 Hz und spielt zu schnell; das Beispiel `examples/c64/musik/musik.asm` benutzt deshalb einen Raster-IRQ.
 
 ## Anzeigen: Pegel und Klaviatur
 Beim Abspielen zeigt der Tracker, was der eingebaute Synthesizer erzeugt (nicht den echten Chip):

@@ -401,7 +401,7 @@
         "run": false,
         "debug": "full",
         "test": true,
-        "image_on_halt": false,
+        "image_on_halt": true,
         "live_image": false
       },
       "kinds": [],
@@ -491,8 +491,8 @@
       "systems": [
         "c64"
       ],
-      "role": "Starten, Testen (Postfach), Datenströme (Live-Bild, Hörprobe, Ablaufprotokoll)",
-      "summary": "Netzwerkgerät: VintageCoder lädt und startet Programme über die REST-Schnittstelle und zeigt die Datenströme (Live-Bild) an.",
+      "role": "Starten, Debuggen (Speicher), Testen (Postfach); Datenströme auf der Kommandozeile",
+      "summary": "Netzwerkgerät: VintageCoder lädt und startet Programme über die REST-Schnittstelle und zeigt im Debugger den Speicher; Live-Bild, Hörprobe und Ablaufprotokoll gibt es auf der Kommandozeile.",
       "backend": "ultimate-rest",
       "caps": {
         "run": true,
@@ -511,8 +511,8 @@
       "systems": [
         "mega65"
       ],
-      "role": "Starten und Debuggen (serieller Monitor), Netz (Ethernet, ungeprüft)",
-      "summary": "Echtes MEGA65: Programme laden und starten über den Monitor (USB) oder per Ethernet (etherload, mega65_ftp).",
+      "role": "Starten und Debuggen (serieller Monitor), Starten über Ethernet (experimentell)",
+      "summary": "Echtes MEGA65: Programme laden und starten über den Monitor (USB) oder per Ethernet (eigene Übertragung).",
       "backend": "mega65-monitor",
       "caps": {
         "run": true,

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ablauftest „Rand der Farbfelder“: weiße Farbfelder (Zeichensatz-Farbwahl, Kachel-Farbleisten, Palette-Editor) sind in allen drei Farbschemata gegen ihre Umgebung abgegrenzt sichtbar (Rand mit Kontrast ≥ 2 : 1 oder Füllung selbst ≥ 2 : 1 zur Umgebung).
-// Aufruf: node tools/e2e-farbfeld.mjs <Kopie von examples/c64/gfx_demo> <Kopie von examples/mega65/pal_demo> [Bilderordner]   (Vite :1420, vintagecoder mit VC_TESTBRIDGE=17420 VC_TEST_NO_SPAWN=1 VC_NO_SAVE=1)
+// Aufruf: node tools/e2e-farbfeld.mjs <Kopie von testdata/beispiele/c64/gfx_demo> <Kopie von testdata/beispiele/mega65/pal_demo> [Bilderordner]   (Vite :1420, vintagecoder mit VC_TESTBRIDGE=17420 VC_TEST_NO_SPAWN=1 VC_NO_SAVE=1)
 import { webkit } from "playwright";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";

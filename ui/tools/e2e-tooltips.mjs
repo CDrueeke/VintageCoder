@@ -44,7 +44,7 @@ const ansichten = [
   ["Markdown mit Format-Knöpfen", async () => { await page.evaluate(async () => { await window.__vc.openFile("README.md"); }); }],
   ["Tracker", async () => { await page.evaluate(async () => { await window.__vc.openFile("music/tune.vcsong"); }); }],
   ["Hex", async () => { await page.evaluate(async () => { await window.__vc.runCommand("nav:daten:hex"); }); }],
-  ["Projekt ▸ Quellen", async () => { await page.evaluate(async () => { await window.__vc.runCommand("nav:projekt:quellen"); }); }],
+  ["Projekt ▸ Einstellungen", async () => { await page.evaluate(async () => { await window.__vc.runCommand("nav:projekt:einstellungen"); }); }],
   ["Debug", async () => { await page.evaluate(async () => { await window.__vc.runCommand("nav:debug"); }); }],
   ["Zeichensatz-Editor", async () => { await page.evaluate(async () => { await window.__vc.openFile("graphics/chars.vcchar"); }); }],
   ["Kachel-Editor", async () => { await page.evaluate(async () => { await window.__vc.openFile("graphics/hg.vctiles"); }); }],

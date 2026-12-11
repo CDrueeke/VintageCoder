@@ -1,8 +1,8 @@
 {
   "format": 1,
   "project": {
-    "name": "MEGA65: PRALLBALL",
-    "description": "Ball-und-Schlaeger-Spiel (Port des C64-Spiels): Joystick/Tastatur, 24 Levels, Bestenliste"
+    "name": "prallball",
+    "description": "Ball-und-Schläger-Spiel (Port des C64-Spiels): Joystick/Tastatur, 24 Levels, Bestenliste"
   },
   "targets": [
     {

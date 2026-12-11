@@ -20,7 +20,19 @@ Entwicklungsumgebung für Retro-Rechner mit 6502-Prozessor: Programme in Assembl
 | Atari 8-Bit (800, XL, XE) | Assembler, Atari BASIC, Turbo BASIC XL | atari800, Altirra (Windows) |
 | MEGA65 | Assembler (45GS02), BASIC 65 | Xemu, MEGA65-Hardware |
 
-**In den Paketen des nächsten Releases sind C64, Plus/4 (und C16), Commodore 128, VC-20, Atari 8 Bit und MEGA65 enthalten.** PET (Stand Spike: erst Daten, Vorlagen und BASIC-Beispiele) ist im Quelltext vorhanden, aber in der Release-Auswahl ([FEATURES.md](FEATURES.md)) abgewählt und in den Paketen ausgeblendet. Der Anschluss echter MEGA65-Hardware ist ebenfalls abgewählt (Gerät bisher nicht geprüft). In einem Bau aus dem Quelltext ist alles sichtbar (es gibt keine `data/release.json`); die Auswahl steht in [docs/release-auswahl.md](docs/release-auswahl.md). Wie weit die Funktionen geprüft sind, steht in [STATUS.md](STATUS.md). Die Hardware-Beschreibungen (Prozessoren, Chips, Speicherkarten) liegen als JSON-Dateien in `data/`. Neue Systeme lassen sich damit ergänzen, ohne die Programme zu ändern.
+**MEGA65 am Gerät:** Welche Verbindung du wofür brauchst (am Gerät geprüft, Disketten bisher nur mit einer Zweitkarte):
+
+> **USB braucht einen JTAG-Adapter.** Für die Anbindung per USB muss im MEGA65 ein JTAG-Adapter verbaut sein (z. B. Trenz TE0790-03). Es gelten die gleichen Voraussetzungen wie bei den offiziellen mega65-tools.
+
+| Aufgabe am echten MEGA65 | USB | Ethernet |
+|---|---|---|
+| Programm laden und starten (F5) | ja | ja (ohne die 16-Byte-Blöcke des USB-Monitors) |
+| Debuggen (F6), Haltepunkte, Register, Einzelschritt | ja | nein |
+| Diskette auf die SD-Karte kopieren und einhängen | nein | ja |
+
+Beides zusammen geht auch: Starten und Disketten über Ethernet, Debuggen über USB. Einzelheiten stehen in der Hilfe „MEGA65 am Gerät“.
+
+**In den Paketen des nächsten Releases sind C64, Plus/4 (und C16), Commodore 128, VC-20, Atari 8 Bit und MEGA65 enthalten.** PET (Stand Spike: erst Daten, Vorlagen und BASIC-Beispiele) ist im Quelltext vorhanden, aber in der Release-Auswahl ([FEATURES.md](FEATURES.md)) abgewählt und in den Paketen ausgeblendet. Neu dabei ist der Anschluss eines echten MEGA65 über USB oder Ethernet; er ist als experimentell gekennzeichnet. In einem Bau aus dem Quelltext ist alles sichtbar (es gibt keine `data/release.json`); die Auswahl steht in [docs/release-auswahl.md](docs/release-auswahl.md). Wie weit die Funktionen geprüft sind, steht in [STATUS.md](STATUS.md). Die Hardware-Beschreibungen (Prozessoren, Chips, Speicherkarten) liegen als JSON-Dateien in `data/`. Neue Systeme lassen sich damit ergänzen, ohne die Programme zu ändern.
 
 ## Was VintageCoder kann
 
@@ -41,7 +53,7 @@ Eine bebilderte Anleitung steht im [Handbuch](docs/handbuch/kapitel/) (auch in d
 
 ### Fertige Pakete
 
-Die Pakete für Version 0.3.1 gibt es unter [GitHub ▸ Releases](https://github.com/CDrueeke/VintageCoder/releases) (Tag `v0.3.1`) und auf der [Webseite des Projekts](https://vintagecoder.drueeke.de/). Zu jedem Release gehört eine Datei `SHA256SUMS` zum Prüfen der Downloads.
+Die Pakete für Version 0.4.0 gibt es unter [GitHub ▸ Releases](https://github.com/CDrueeke/VintageCoder/releases) (Tag `v0.4.0`) und auf der [Webseite des Projekts](https://vintagecoder.drueeke.de/). Zu jedem Release gehört eine Datei `SHA256SUMS` zum Prüfen der Downloads.
 
 | System | Paket | Voraussetzung |
 |---|---|---|
@@ -68,8 +80,8 @@ Nötig sind die [Rust](https://rustup.rs)-Toolchain, und zwar in Version **1.95 
 git clone https://github.com/CDrueeke/VintageCoder.git
 cd VintageCoder
 cargo build --release
-cargo run --release -p vc-gui -- examples/c64/border     # Oberfläche mit einem Beispielprojekt (die Datei heißt `target/release/vintagecoder`)
-./target/release/vcc asm examples/c64/border/border.asm -o border.prg   # Kommandozeile
+cargo run --release -p vc-gui -- examples/c64/hello     # Oberfläche mit einem Beispielprojekt (die Datei heißt `target/release/vintagecoder`)
+./target/release/vcc asm examples/c64/hello/hello.asm -o hello.prg   # Kommandozeile
 ```
 
 - **macOS:** die Kommandozeilenwerkzeuge von Apple (das Terminal bietet sie beim ersten Aufruf von `git` oder `cc` zur Installation an), sonst nichts Besonderes.

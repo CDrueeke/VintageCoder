@@ -33,7 +33,12 @@ impl Options {
 
 /// `blob "player.asm" with "song.asm"`: Maschinencode, den der Bau hinter dem BASIC-Text ins PRG legt.
 #[derive(Clone, Debug, PartialEq)]
-pub struct BlobReq { pub file: String, pub with: Vec<String>, pub src: (String, usize) }
+pub struct BlobReq { pub file: String, pub with: Vec<String>, pub src: (String, usize), /// Name des Programms (`#asm "datei" as name`): eigener Namensraum `asm.name.label` und eigener Loader `@asm_name`; `None` wie bisher
+    pub name: Option<String>,
+    /// `#asm "datei" data`: der Code kommt auch auf dem C64 als DATA-Zeilen ins BASIC (zum Anpassen am echten Rechner)
+    pub data: bool,
+    /// Block `#asm name` … `#endasm` direkt im Text: der Assemblertext (mit `.org asm_base` in der Zeile der Kopfzeile, Zeilennummern wie im BASIC-Text); `None` bei `#asm "datei"`
+    pub inline: Option<String> }
 
 pub struct Compiled {
     pub blobs: Vec<BlobReq>,
@@ -198,7 +203,7 @@ pub(crate) fn expand(text: &str, file: &str, dirs: &[PathBuf], depth: usize, out
 pub(crate) fn parse_blob(t: &str, at: (String, usize)) -> Option<BlobReq> {
     let strs: Vec<&str> = t[4..].split('"').enumerate().filter(|(i, _)| i % 2 == 1).map(|(_, x)| x).collect();
     let ok = t[4..].trim_start().starts_with('"') && !strs.is_empty() && (strs.len() == 1 || t[4..].to_ascii_lowercase().contains(" with "));
-    ok.then(|| BlobReq { file: strs[0].to_string(), with: strs[1..].iter().map(|x| x.to_string()).collect(), src: at })
+    ok.then(|| BlobReq { file: strs[0].to_string(), with: strs[1..].iter().map(|x| x.to_string()).collect(), src: at, name: None, data: false, inline: None })
 }
 
 /// Sucht die `blob`-Zeilen des Programms (nach `include` und `#if`), ohne es zu übersetzen
@@ -491,7 +496,7 @@ pub fn compile(src: &str, d: &Dialect, opts: &Options) -> Result<Compiled, Vec<D
                 // blob "datei.asm" [with "a.asm", "b.asm"]
                 let strs: Vec<&str> = t[4..].split('"').enumerate().filter(|(i, _)| i % 2 == 1).map(|(_, x)| x).collect();
                 let ok = t[4..].trim_start().starts_with('"') && !strs.is_empty() && (strs.len() == 1 || t[4..].to_ascii_lowercase().contains(" with "));
-                if ok { blobs.push(BlobReq { file: strs[0].to_string(), with: strs[1..].iter().map(|x| x.to_string()).collect(), src: at.clone() }); }
+                if ok { blobs.push(BlobReq { file: strs[0].to_string(), with: strs[1..].iter().map(|x| x.to_string()).collect(), src: at.clone(), name: None, data: false, inline: None }); }
                 else { err!(s, "B113", msg!("diag-basic-b113-blob-syntax")); }
             }
             "elseif" => match blocks.last_mut() {

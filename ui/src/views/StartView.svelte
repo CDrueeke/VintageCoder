@@ -56,6 +56,7 @@
       <button type="button" class="karte pri" aria-label={t("startui-neues-projekt")} data-start="new" onclick={() => void runCommand("projekt_neu")}><span class="ik"><Icon name="plus" size={22} /></span><span><b>{t("startui-neues-projekt")}</b><small>{t("startui-neues-sub")}</small></span>{#if keyVon("projekt_neu")}<kbd>{keyVon("projekt_neu")}</kbd>{/if}</button>
       <button type="button" class="karte" aria-label={t("startui-projekt-oeffnen")} data-start="oeffnen" onclick={pickProject}><span class="ik"><Icon name="folder" size={22} /></span><span><b>{t("startui-projekt-oeffnen")}</b><small>{t("startui-oeffnen-sub")}</small></span>{#if keyVon("projekt_oeffnen")}<kbd>{keyVon("projekt_oeffnen")}</kbd>{/if}</button>
       {#if examples.length}<button type="button" class="karte" aria-haspopup="dialog" aria-label={t("startui-beispiel-oeffnen")} data-start="beispiel" onclick={() => (allExamples = true)}><span class="ik"><Icon name="file" size={22} /></span><span><b>{t("startui-beispiel-oeffnen")}</b><small>{t("startui-beispiel-sub")}</small></span></button>{:else}<button type="button" class="karte" onclick={() => void openFile()}><span class="ik"><Icon name="file" size={22} /></span><span><b>{t("start-projektdatei")}</b></span></button>{/if}
+      <button type="button" class="karte" aria-label={t("paketui-karte-oeffnen")} data-start="paket" onclick={() => void runCommand("paket_oeffnen")}><span class="ik"><Icon name="folder" size={22} /></span><span><b>{t("paketui-karte-oeffnen")}</b><small>{t("paketui-start-sub")}</small></span></button>
     </div>
     <p class="mini"><button type="button" class="lnk" onclick={() => void openFile()}>{t("start-projektdatei")}</button></p>
 
@@ -132,8 +133,9 @@
   .plain { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
   .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .grow { flex: 1; min-width: 0; }
   .chip { display: inline-block; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--line2); font-size: 11px; color: var(--dim); }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--faint); } .dot.ok { background: var(--ok, #2a8); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--faint); } .dot.ok { background: var(--ok); }
   .dim { color: var(--dim); } .small { font-size: 11.5px; } .lbl { display: block; font-size: 10.5px; letter-spacing: 0.06em; color: var(--dim); margin: 2px 0 6px; } .fuss { margin: 0; }
   kbd { padding: 1px 6px; border: 1px solid var(--line2); border-radius: 5px; font-size: 11.5px; background: var(--raise); color: inherit; }
+  .karte.pri kbd { color: var(--kbd-pri, #fff); }   /* helles Design: dunkle Schrift auf der hellen Marke, sonst Weiß auf Weiß */
   .btn.sm { padding: 2px 8px; font-size: 12px; }
 </style>

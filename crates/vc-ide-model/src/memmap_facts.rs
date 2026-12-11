@@ -149,13 +149,13 @@ pub fn plain_plan() -> [Page; 256] {
 }
 
 pub fn kind_label(k: PageKind) -> String {
-    match k { PageKind::Ram => "RAM".into(), PageKind::Rom => "ROM".into(), PageKind::BasicRom => "BASIC-ROM".into(), PageKind::KernalRom => vc_i18n::t!("memmap-facts-system-rom-kernal-os"), PageKind::CharRom => vc_i18n::t!("memmap-facts-zeichen-rom"), PageKind::Io => "E/A".into(), PageKind::Module => vc_i18n::t!("memmap-facts-modul") }
+    match k { PageKind::Ram => "RAM".into(), PageKind::Rom => "ROM".into(), PageKind::BasicRom => "BASIC-ROM".into(), PageKind::KernalRom => vc_i18n::t!("memmap-facts-system-rom-kernal-os"), PageKind::CharRom => vc_i18n::t!("memmap-facts-zeichen-rom"), PageKind::Io => vc_i18n::t!("memmap-facts-ea"), PageKind::Module => vc_i18n::t!("memmap-facts-modul") }
 }
 
 pub fn category_label(c: PageCategory) -> String {
     match c {
         PageCategory::Zeropage => vc_i18n::t!("memmap-facts-zeropage"), PageCategory::Stack => vc_i18n::t!("memmap-facts-stack"), PageCategory::Screen => vc_i18n::t!("memmap-facts-bildschirm"), PageCategory::Sprites => vc_i18n::t!("memmap-facts-sprites"), PageCategory::Charset => vc_i18n::t!("memmap-facts-zeichensatz"),
-        PageCategory::Music => vc_i18n::t!("memmap-facts-musik"), PageCategory::Io => "E/A".into(), PageCategory::Rom => "ROM".into(), PageCategory::Basic => "BASIC".into(), PageCategory::Free => vc_i18n::t!("memmap-facts-frei-ram"),
+        PageCategory::Music => vc_i18n::t!("memmap-facts-musik"), PageCategory::Io => vc_i18n::t!("memmap-facts-ea"), PageCategory::Rom => "ROM".into(), PageCategory::Basic => "BASIC".into(), PageCategory::Free => vc_i18n::t!("memmap-facts-frei-ram"),
     }
 }
 

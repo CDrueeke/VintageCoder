@@ -27,19 +27,28 @@ const systeme = await dlg.getByRole("radiogroup", { name: "Zielsystem" }).getByR
 ok(systeme.length >= 5 && systeme.some((s) => /Commodore 64/.test(s)) && systeme.some((s) => /VIC|20/.test(s)), "Zielsysteme sind gelistet: " + systeme.map((s) => s.split("\n")[0]).join(", "));
 const karten = () => dlg.getByRole("radiogroup", { name: "Vorlage" }).getByRole("radio");
 const k0 = await karten().allInnerTexts();
-ok(k0.length >= 1 && /vcasm/.test(k0[0]), "Assembler-Vorlagen für das Zielsystem: " + k0.map((s) => s.split("\n")[0]).join(", "));
+ok(k0.length >= 1 && /Assembler|\.asm/.test(k0[0]), "Assembler-Vorlagen für das Zielsystem: " + k0.map((s) => s.split("\n")[0]).join(", "));
 ok(await karten().first().getAttribute("aria-checked") === "true", "Die erste Vorlage ist gewählt");
 await dlg.getByRole("radio", { name: "BASIC" }).click(); await page.waitForTimeout(300);
 const k1 = await karten().allInnerTexts(); ok(k1.length === 0 || /BASIC/.test(k1[0]), "BASIC zeigt BASIC-Vorlagen (" + k1.length + ")");
-ok(k1.length === 0 || await dlg.getByText("BASIC-Dialekt").count() > 0, "… und den Dialekt zur Wahl");
 await dlg.getByRole("radio", { name: "Assembler" }).click(); await page.waitForTimeout(300);
 await snap("neuprojekt-1-dialog");
+// Vier Pflichtangaben, der Rest ist zu und nennt seine Vorgaben
+ok(await dlg.getByText("Videonorm").count() === 0 && /Vorgaben: PAL · Emulator aus den Einstellungen · keine Diskette · ohne README und Git/.test(await dlg.locator("[data-np=vorgaben]").innerText()), "„Weitere Einstellungen“ ist zu und nennt die Vorgaben");
+ok(!/Zeichensatz|Dateistruktur der Ordner|Startziel|Weitere Zielsysteme/.test(await dlg.innerText()), "Keine Strukturauswahl, kein Zeichensatz, kein Startziel im Dialog");
+await snap("neuprojekt-0-zu");
+await dlg.locator("[data-np=mehr]").click(); await page.waitForTimeout(200);
 // Zielsystemwechsel: MEGA65 hat keine Videonorm, VIC-20 hat Speicherausbau
 const sysBtn = (txt) => dlg.getByRole("radiogroup", { name: "Zielsystem" }).getByRole("radio", { name: new RegExp(txt) }).first();
 if (await sysBtn("MEGA65").count()) { await sysBtn("MEGA65").click(); await page.waitForTimeout(300); ok(await dlg.getByText("Videonorm").count() === 0, "MEGA65: keine Videonorm"); }
 if (await sysBtn("VC-20").count()) { await sysBtn("VC-20").click(); await page.waitForTimeout(300); ok(await dlg.getByText("Speicherausbau").count() === 1, "VIC-20: Speicherausbau zur Wahl"); }
 await sysBtn("Commodore 64").click(); await page.waitForTimeout(300);
 ok(await dlg.getByText("Videonorm").count() === 1, "C64: Videonorm zur Wahl");
+// BASIC-Dialekt: nur wo es mehrere gibt (Atari), unter „Weitere Einstellungen“
+await dlg.getByRole("radio", { name: "BASIC" }).click(); await page.waitForTimeout(300);
+ok(await dlg.getByText("BASIC-Dialekt").count() === 0, "C64 BASIC: nur ein Dialekt, keine Wahl");
+if (await sysBtn("Atari").count()) { await sysBtn("Atari").click(); await page.waitForTimeout(400); ok(await dlg.getByText("BASIC-Dialekt").count() === 1, "Atari BASIC: Dialekt zur Wahl"); await sysBtn("Commodore 64").click(); await page.waitForTimeout(300); }
+await dlg.getByRole("radio", { name: "Assembler" }).click(); await page.waitForTimeout(300);
 // Name prüfen
 const name = dlg.getByLabel("Projektname");
 await name.fill("a b"); await page.waitForTimeout(150);
@@ -50,16 +59,20 @@ ok(await dlg.getByRole("button", { name: "Projekt erstellen und öffnen" }).isEn
 await dlg.getByRole("button", { name: "Wählen …" }).click(); await page.waitForTimeout(300);
 ok((await dlg.innerText()).includes(ziel.split("/").pop()), "Speicherort gewählt: " + ziel);
 // Vorschau folgt den Optionen
-const liste = () => dlg.getByRole("list", { name: "Dateistruktur" }).innerText();
+const liste = () => dlg.getByRole("list", { name: "Dateien" }).innerText();
 ok(/probe1\.vcprj|probe1\//.test(await liste()) && !/README\.md/.test(await liste()), "Vorschau zeigt das Projekt ohne README");
 await dlg.getByLabel("README.md mit Bauhinweisen anlegen").check(); await dlg.getByLabel(/Git-Repository anlegen/).check(); await page.waitForTimeout(400);
 ok(/README\.md/.test(await liste()) && /\.gitignore/.test(await liste()), "Vorschau zeigt README.md und .gitignore, sobald gewählt");
+ok(!/Weitere Zielsysteme/.test(await dlg.innerText()) && !/Mehrere Systeme/.test(await dlg.innerText()), "Keine Zeile „Weitere Zielsysteme“ und keine Struktur „Mehrere Systeme“ (Mehrsystem-Projekte werden nicht angeboten)");
+ok(/main\.(asm|bas)/.test(await liste()) && !/\bsrc\b/.test(await liste()), "Vorschau: die Hauptdatei liegt flach im Projektordner (kein src/<system>/)");
 await snap("neuprojekt-2-ausgefuellt");
+ok(!/Weitere Zielsysteme/.test(await dlg.innerText()), "…auch aufgeklappt nicht");
 // Anlegen
 await dlg.getByRole("button", { name: "Projekt erstellen und öffnen" }).click(); await page.waitForFunction(() => window.__vc.ui.project && window.__vc.ui.project.name, null, { timeout: 15000 }).catch(() => {});
 await page.waitForTimeout(600);
 const dir = join(ziel, "probe1");
 ok(existsSync(join(dir, "probe1.vcprj")) && existsSync(join(dir, "README.md")) && existsSync(join(dir, ".gitignore")), "Projektordner mit .vcprj, README.md und .gitignore angelegt: " + readdirSync(dir).join(", "));
+ok((existsSync(join(dir, "main.asm")) || existsSync(join(dir, "main.bas"))) && !existsSync(join(dir, "src")), "Flache Vorlage: Hauptdatei im Projektordner, kein Ordner src/: " + readdirSync(dir).join(", "));
 ok((await page.evaluate(() => window.__vc.ui.project?.name)) === "probe1" && (await page.locator("dialog[open]").count()) === 0, "Das Projekt ist geöffnet, der Dialog zu");
 ok((await page.getByRole("treeitem").count()) >= 2, "Der Projektbaum zeigt die Dateien");
 await snap("neuprojekt-3-geoeffnet");

@@ -54,7 +54,7 @@ diskstudio-keine = None
 diskstudio-keine-diskette-geladen = No disk loaded.
 diskstudio-kette-anzeigen = Show chain
 diskstudio-kette-start-ende-richtung = · Chain: ● start ■ end → direction
-diskstudio-kopiert-die-diskette-per-ethernet-auf = Copies the disk to the SD card of the MEGA65 over Ethernet and mounts it. UNTESTED: not yet tried on a device
+diskstudio-kopiert-die-diskette-per-ethernet-auf = Copies the disk to the SD card of the MEGA65 over Ethernet and mounts it. Checked on a device (with a second card); back up the card first
 diskstudio-lade = Load
 diskstudio-marken = Markers
 diskstudio-n-datei-en-uebernehmen = Add { $n ->
@@ -125,3 +125,6 @@ diskstudio-schreibgeschuetzt = · write-protected
 diskstudio-sektoren = sectors
 
 diskstudio-start = · start
+
+# Kontext: Vorgabe für den Namen im Dialog „Neue Diskette“
+diskstudio-neue-vorgabe = DISK

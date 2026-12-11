@@ -35,6 +35,7 @@ vc-core = { path = "../vc-core" }
 vc-i18n = { path = "../vc-i18n" }
 vc-commands = { path = "../vc-commands" }
 vc-ide = { path = "../vc-ide" }
+vc-asm = { path = "../vc-asm" }
 vc-ide-model = { path = "../vc-ide-model" }
 vc-disk = { path = "../vc-disk" }
 vc-lsp = { path = "../vc-lsp" }

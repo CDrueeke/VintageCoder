@@ -196,6 +196,47 @@ walkseq:
 enemyseq:
         .byte 0,1,2,1
 
+; ---------------------------------------------------------------- Zufall, Ausweichen, Erwischt (Erweiterung "Gumbo jagt Hugo")
+; Gumbo startet in jedem Bild an einem von vier Kandidatenpunkten (zufaellig gewaehlt, Tabelle lvl_ex) und jagt Hugo. Hugo weicht aus,
+; indem er in einem Gehabschnitt ueber ihn hinwegspringt ("Hopser"); der Zeitpunkt ist zufaellig. Ist er zu spaet, erwischt ihn Gumbo
+; (lvl_done = 2) und das Bild beginnt von vorn. Die Variablen liegen NICHT in der Zeropage (dort ist kein Platz mehr frei).
+.const HOP_MIN   = 21                   ; kleinster Abstand (Punkte), bei dem Hugo losspringt; zufaellig HOP_MIN .. HOP_MIN + 15, selten viel zu spaet
+.const HOP_SAFE  = 26                   ; Hopser-Abstand nach einem Erwischt-Werden (dann klappt es sicher)
+rng:     .byte 1                        ; Zufallszahl (8 Bit, Schieberegister mit Rueckkopplung; nie 0)
+hop_d:   .byte 40                       ; Abstand zu Gumbo, bei dem Hugo losspringt
+hopping: .byte 0                        ; 1 = der laufende Sprung ist ein Ausweich-Hopser (er ersetzt 32 Gehbilder)
+ap_rest: .byte 0                        ; Gehbilder, die nach dem Hopser vom unterbrochenen Gehbefehl noch uebrig sind
+ncatch:  .byte 0                        ; wie oft Gumbo Hugo in diesem Bild schon erwischt hat (das Hauptprogramm setzt es je Bild auf 0)
+
+; rnd: naechste Zufallszahl nach A (rng wird mit dem Polynom $1D weitergeschoben; Periode 255). Aendert A und Flags.
+rnd:    lda rng
+        asl a
+        bcc +
+        eor #$1d
++       sta rng
+        rts
+
+; pick_hop: waehlt den Abstand, bei dem Hugo das naechste Mal losspringt: zufaellig, nach einem Erwischt-Werden fest. Aendert A, Flags.
+pick_hop:
+        lda ncatch
+        beq .rand
+        lda #HOP_SAFE
+        sta hop_d
+        rts
+.rand:  jsr rnd
+        sta t0
+        and #15
+        clc
+        adc #HOP_MIN
+        sta hop_d
+        lda t0
+        and #$f0
+        cmp #$f0
+        bne +                           ; in einem von 16 Faellen springt Hugo viel zu spaet los (Abstand 12): dann erwischt Gumbo ihn
+        lda #12
+        sta hop_d
++       rts
+
 ; ---------------------------------------------------------------- Bild starten
 ; Eingang:  A = Bildnummer 0..3
 ; Wirkung:  setzt alle Held- und Gegner-Variablen auf die Startwerte dieses Bildes (aus lib/levels.inc),
@@ -226,10 +267,28 @@ core_level_init:
         sta hx_l
         lda lvl_hx+1,y                  ; ... hoeherwertiges Byte (x kann ueber 255 liegen)
         sta hx_h
+; Gumbo startet an einem zufaelligen von vier Kandidatenpunkten dieses Bildes (Tabelle lvl_ex: 4 Worte je Bild)
+        lda RND_PORT                    ; etwas Hardware-Zufall dazumischen (Rasterstand, Zeitgeber oder Rauschgenerator)
+        eor rng
+        bne +
+        lda #$5a                        ; 0 waere ein Dauer-Null-Zustand des Schieberegisters
++       sta rng
+        jsr rnd
+        and #3
+        sta t0
+        txa
+        asl a
+        asl a
+        ora t0                          ; Bildnummer * 4 + Kandidat 0..3
+        asl a
+        tay                             ; Y = Index in die .word-Tabelle
         lda lvl_ex,y
         sta ex_l
         lda lvl_ex+1,y
         sta ex_h
+        lda #0
+        sta hopping
+        jsr pick_hop
         lda lvl_hy,x                    ; Fuss-y des Helden (ein Byte je Bild, deshalb Index X)
         sta hy
         lda lvl_hd,x
@@ -482,6 +541,8 @@ do_coin:
 ;             hy minus sinetab[jt] (siehe core_prepare_sprites), die Grundlinie hy selbst bewegt sich geradlinig.
 ;   Eingang: keiner (Zustand in den Variablen).  Aendert alle Register und Flags, t0/t1, die Held-Variablen; ruft ap_fetch, hero_walk, hal_sfx.
 hero_update:
+        jsr rnd                         ; Zufallszahl in jedem Bild einmal weiterdrehen
+        jsr catch_check                 ; erwischt Gumbo Hugo gerade?
         lda ap_cnt
         bne +
 .fetch: jsr ap_fetch
@@ -499,7 +560,10 @@ hero_update:
         beq .climb
         dec ap_cnt                      ; stehen / warten
         jmp .done
-.walk:  jsr hero_walk
+.walk:  jsr hero_dodge                  ; Gumbo voraus? Dann Hopser statt Gehschritt
+        bcc +
+        jmp .jump
++       jsr hero_walk
         dec ap_cnt
         inc hatim
         ; Schrittgeraeusch alle 12 Bilder
@@ -558,6 +622,17 @@ hero_update:
         bne .done
         lda #HM_STAND
         sta hmode
+        lda hopping                     ; war es ein Ausweich-Hopser? Dann geht der unterbrochene Gehbefehl weiter
+        beq .done
+        lda #0
+        sta hopping
+        lda ap_rest
+        sta ap_cnt
+        lda #HM_WALK
+        sta hmode
+        jsr pick_hop                    ; naechster Hopser-Abstand
+        lda #1
+        jsr hal_sfx                     ; Landung
 .done:  rts
 
 
@@ -590,6 +665,138 @@ hero_walk:
         sbc #0
         sta hx_h
         rts
+
+; ---------------------------------------------------------------- Hugo weicht Gumbo aus, Gumbo erwischt Hugo
+; hero_dodge: wird vor jedem Gehschritt aufgerufen. Steht Gumbo auf derselben Ebene VOR Hugo (in Blickrichtung) naeher als hop_d
+;   Punkten und hat der Gehbefehl noch mindestens 32 Bilder, beginnt Hugo einen Hopser: ein 32 Bilder langer Sprung mit der Gehgeschwindigkeit
+;   (1,5 Punkte je Bild, dy = 0). Er ersetzt genau 32 Gehbilder: der Rest (ap_rest) wird nach der Landung weitergegangen,
+;   deshalb passt der Weg danach wieder zum Skript. Ausgang: Carry = 1 Hopser gestartet, 0 nicht. Aendert A, X, Y, t0, t1.
+hero_dodge:
+        lda ap_cnt
+        cmp #32
+        bcc .no                         ; zu wenig Gehbilder uebrig
+        lda hy
+        sec
+        sbc ey
+        bcs +
+        eor #$ff
+        adc #1
++       cmp #8
+        bcs .no                         ; nicht dieselbe Ebene
+        sec
+        lda ex_l
+        sbc hx_l
+        sta t0
+        lda ex_h
+        sbc hx_h
+        sta t1                          ; t1:t0 = Gumbo - Hugo (mit Vorzeichen)
+        lda hdir
+        bne .left
+        lda t1
+        bne .no                         ; Gumbo hinter Hugo oder weiter als 255 Punkte weg
+        lda t0
+        jmp .cmp
+.left:  lda t1
+        cmp #$ff
+        bne .no
+        lda t0
+        beq .no
+        sec
+        lda #0
+        sbc t0                          ; Abstand = 256 - t0
+.cmp:   cmp hop_d
+        bcs .no                         ; noch nicht nah genug
+        lda ap_cnt
+        sec
+        sbc #32
+        sta ap_rest
+        lda #32
+        sta ap_cnt
+        lda #1
+        sta hopping
+        lda #0
+        sta jt
+        sta hy_f
+        sta hvy_l
+        sta hvy_h
+        lda #$80
+        sta hvx_l                       ; +-1,5 Punkte je Bild = +-$0180
+        lda hdir
+        bne .hl
+        lda #1
+        bne .hs
+.hl:    lda #$fe
+.hs:    sta hvx_h
+        lda #HM_JUMP
+        sta hmode
+        lda #0
+        jsr hal_sfx                     ; Absprung
+        sec
+        rts
+.no:    clc
+        rts
+
+; catch_check: einmal je Bild. Gumbo erwischt Hugo, wenn die Figuren sich horizontal um weniger als 14 Punkte ueberdecken und Hugos
+;   Fuss (beim Sprung: Anzeigehoehe) nicht mindestens 10 Punkte ueber Gumbos Fuss liegt. Dann: lvl_done = 2, Hugo bleibt stehen,
+;   Klang, ncatch + 1. Nach dem dritten Erwischt-Werden im selben Bild (ncatch = 3) wird nicht mehr geprueft. Aendert A, X, t0, t1.
+catch_check:
+        lda lvl_done
+        bne .no
+        lda ncatch
+        cmp #3
+        bcs .no
+        sec
+        lda hx_l
+        sbc ex_l
+        sta t0
+        lda hx_h
+        sbc ex_h
+        sta t1
+        bpl +
+        sec                             ; Betrag bilden
+        lda #0
+        sbc t0
+        sta t0
+        lda #0
+        sbc t1
+        sta t1
++       lda t1
+        bne .no
+        lda t0
+        cmp #14
+        bcs .no
+        lda hy
+        ldx hmode
+        cpx #HM_JUMP
+        bne +
+        ldx jt
+        sec
+        sbc sinetab,x                   ; Anzeigehoehe des Fusses
++       cmp ey
+        bcc .above
+        sec
+        sbc ey
+        cmp #8
+        bcs .no                         ; deutlich tiefer: andere Ebene
+        jmp .hit
+.above: sta t0
+        lda ey
+        sec
+        sbc t0
+        cmp #10
+        bcs .no                         ; mindestens 10 Punkte darueber: Hugo springt gerade ueber Gumbo
+.hit:   lda #2
+        sta lvl_done                    ; 2 = erwischt (das Hauptprogramm startet das Bild neu)
+        lda #255
+        sta ap_cnt
+        lda #HM_STAND
+        sta hmode
+        lda #0
+        sta hopping
+        inc ncatch
+        lda #5
+        jmp hal_sfx
+.no:    rts
 
 ; ---------------------------------------------------------------- Gegner "Gumbo": geht, klettert Leitern, springt NIE
 ;

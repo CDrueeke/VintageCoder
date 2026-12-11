@@ -530,7 +530,9 @@ pub fn apply_asm(args: &[String], o: &mut vc_asm::Options) -> Result<Vec<String>
                 if n.is_empty() { return Err(format!("-D {v}: Name fehlt")); }
                 o.defines.retain(|(m, _)| *m != n); o.defines.push((n.clone(), num)); notes.push(format!("Konstante: {n}={num}"));
             }
-            other => return Err(format!("{other}: unbekannter Assembler-Schalter (erlaubt: --illegals, -I, -D)")),
+            "--no-warn" => { let v = val(&mut i, &f)?; o.no_warn.extend(v.split(',').map(|c| c.trim().to_string()).filter(|c| !c.is_empty())); notes.push(format!("Warnungen abgeschaltet: {v}")); }
+            "--warn-deprecated" => { o.warn_deprecated = true; notes.push("Warnung bei veralteten Namen: an".to_string()); }
+            other => return Err(format!("{other}: unbekannter Assembler-Schalter (erlaubt: --illegals, -I, -D, --no-warn, --warn-deprecated)")),
         }
         i += 1;
     }

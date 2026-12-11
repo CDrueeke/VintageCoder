@@ -83,7 +83,7 @@ diskstudio-erst-speichern-dann-einlegen-2 = Erst speichern, dann einlegen
 diskstudio-auf-mega65-kopieren = Auf MEGA65 kopieren
 
 # Kontext: diskstudio.rs, tb
-diskstudio-kopiert-die-diskette-per-ethernet-auf = Kopiert die Diskette per Ethernet auf die SD-Karte des MEGA65 und bindet sie ein. UNGEPRÜFT: noch nicht an einem Gerät getestet
+diskstudio-kopiert-die-diskette-per-ethernet-auf = Kopiert die Diskette per Ethernet auf die SD-Karte des MEGA65 und bindet sie ein. Am Gerät geprüft (mit einer Zweitkarte); vorher die Karte sichern
 
 # Kontext: diskstudio.rs, tb
 diskstudio-folgen-p1 = Folgen ▶ { $p1 }
@@ -301,3 +301,6 @@ diskstudio-sektoren = Sektoren
 
 # Kontext: diskstudio.rs, chip
 diskstudio-bloecke = Blöcke
+
+# Kontext: Vorgabe für den Namen im Dialog „Neue Diskette“
+diskstudio-neue-vorgabe = DISKETTE

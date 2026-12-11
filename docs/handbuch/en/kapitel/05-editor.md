@@ -6,8 +6,9 @@ stufe: Beginner
 zeit: 25 minutes
 siehe_auch: [assembler, basic, projekte, debugger]
 referenz: [editor, shortcuts, asm-text]
+teil: Part II: Programming
 i18n_status: maschinell
-i18n_quelle: e744712fe4f8
+i18n_quelle: 1d1ec3debf65
 ---
 
 # The code editor
@@ -23,15 +24,15 @@ i18n_quelle: e744712fe4f8
 .target c64
 .basicstub start
 
-.const FARBE = 6            ; constant: 6 = blue
+.const COLOR = 6            ; constant: 6 = blue
 
-start:  lda #FARBE
+start:  lda #COLOR
         sta vic2.border     ; chip register as a name
         sta $d021           ; same effect, but with an address
         rts
 ```
 
-## The editor at a glance
+## Overview
 
 You find the editor in the main section **Code**. At the top is the **tab bar** with one tab for each open file, below it the text with the line numbers. On the left is the sidebar with the project tree, below the text the **tray** with the pages Problems, Output, Tests, Search and Outline. The status bar at the bottom names the kind of file (Assembler, BASIC, Text or Markdown), the line ending (LF or CRLF), the state of the problems and the line and column of the cursor. With a running debug session, the program counter is shown there too.
 
@@ -86,7 +87,7 @@ Long source codes become hard to read. With **folding** you hide sections.
 2. Click the arrow next to the start of the block to fold the section. Its lines are then hidden, and a placeholder is in its place. A click on the arrow or the placeholder unfolds it again.
 3. **Fold all** and **Unfold all** (menu **Edit > Folding**, command palette and right click in the editor) fold or unfold all sections at once; they have no shortcut.
 
-<!-- Bild offen: editor-falten -->
+![The editor with one folded section: an arrow sits in the gutter next to the line numbers and the hidden lines are missing.](bild:editor-falten "A folded section: the arrow in the gutter opens it again.")
 
 ## Step by step: Find and replace
 
@@ -96,7 +97,7 @@ Long source codes become hard to read. With **folding** you hide sections.
 4. To **replace**, press **Cmd/Ctrl+Alt+F** (menu **Edit > Find and replace > Replace ...**). The bar has the second field **Replace with**. **replace** changes the current match, **replace all** changes all matches.
 5. If you made a wrong click, **Cmd/Ctrl+Z** (Undo) helps; **Cmd/Ctrl+Shift+Z** redoes.
 
-![The code view with jumprun.asm and the search bar open above the text. The search field contains jsr, next to it are the buttons Weiter, Zurueck and Alle and the options Gross/Klein, Regulaerer Ausdruck and Ganzes Wort. Below is the field Ersetzen durch with the buttons Ersetzen and Alle ersetzen.](bild:editor-suchen "The search bar with replace, above the source text.")
+![The code view with jumprun.asm and the search bar open above the text. The search field contains jsr, next to it are the buttons next, previous and all and the options match case, regexp and by word. Below is the field Replace with and the buttons replace and replace all.](bild:editor-suchen "The search bar with replace, above the source text.")
 
 Do you want to search in **all** files of the project? Press **Cmd/Ctrl+Shift+F**. In the tray, the page **Search** opens ("Search all files …"). The matches appear grouped by file, a click jumps to the line in the editor.
 
@@ -108,6 +109,8 @@ An error message often names a line number, for example "Line 42".
 2. Type the number and confirm with Enter (**Go to**). The cursor jumps there.
 
 You jump to a **definition** with **F12** (right click > **Go to definition**) when the cursor is on a symbol, for example a label or a constant; the definition may be in another file. This works only for assembler files. You open an included file in the project tree.
+
+> **Shortcut:** **Cmd/Ctrl+K** finds every command and every file of the project.
 
 The tray also has the page **Outline**: it lists the labels, constants and macros of the assembler file in the tab, a click jumps to the place. The command **Jump to matching bracket** (menu **Edit > Find and replace**) has no shortcut.
 
@@ -135,7 +138,7 @@ Formatting works only in assembler and BASIC tabs; otherwise VintageCoder report
 
 ## Type, line ending and wrap
 
-The file extension decides which language a tab has. If you want to change it (for example for an untitled tab), choose **Edit > Type and encoding > Type: Text**, **Type: Assembler** or **Type: BASIC**. In the same submenu, **Switch line ending (LF/CRLF)** switches the line ending of the file; the status bar shows which one applies. The command **Switch encoding (UTF-8/ISO-8859-1)** does not exist in this version yet.
+The file extension decides which language a tab has. If you want to change it (for example for an untitled tab), choose **Edit > Type and encoding > Type: Text**, **Type: Assembler** or **Type: BASIC**. In the same submenu, **Switch line ending (LF/CRLF)** switches the line ending of the file; the status bar shows which one applies. You do not set the character encoding: VintageCoder detects it when opening a file and saves as UTF-8 (chapter [Projects and files](kapitel:projekte)).
 
 The editor wraps long lines (default: on). With **View > Word wrap in the editor** you switch it off and on again. You change the font size with **Editor font larger** and **Editor font smaller** in the menu **View > Zoom and font**.
 
@@ -145,7 +148,7 @@ You do not have to build to find errors. After every change, VintageCoder checks
 
 Try it: change `sta vic2.border` to `sta vic2.bordr`. The place is underlined, and the card reports an unknown symbol. Restore the old text with Cmd/Ctrl+Z.
 
-![The code view with jumprun.asm scrolled to line 269. Lines 267 and 268 contain lda #$zz and xyz 5, both underlined in red and marked with a red dot in the margin. The status bar at the bottom shows 2 Fehler (errors) and 2 messages in other files.](bild:editor-fehlerzeile "Faulty lines are underlined in red and marked in the margin, and the status bar counts the errors.")
+![The code view with jumprun.asm scrolled to line 301. Lines 299 and 300 contain lda #$zz and xyz 5, both underlined in red and marked with a red dot in the margin. The status bar at the bottom shows '2 errors - 2 messages in other files'.](bild:editor-fehlerzeile "Faulty lines are underlined in red and marked in the margin, and the status bar counts the errors.")
 
 For some messages there is a suggestion for a correction. Put the cursor in the line and press **Cmd/Ctrl+Period** (**Quick fix …**): a small menu offers the corrections, **Enter** applies one. If there is none, VintageCoder says so.
 
@@ -162,7 +165,7 @@ A **right click** in the editor puts the cursor at the click position and opens 
 - **Fold all** and **Unfold all**,
 - in a BASIC file also the three conversions **BASIC: Convert to labels …**, **BASIC: Convert to line numbers …** and **BASIC: Renumber …** (see [BASIC in the IDE](kapitel:basic)).
 
-![The code editor with the BASIC file sterne.bas and an open context menu at line 4. The entries are Ausschneiden and Kopieren (grayed out), Einfuegen (highlighted), Alles auswaehlen, Gehe zu Definition, Korrigieren (Quick-Fix) (grayed out), Kommentar umschalten, Gehe zu Zeile, Lesezeichen umschalten, Alles falten, Alles entfalten, Haltepunkt umschalten and the three BASIC entries for converting and renumbering.](bild:editor-kontextmenue "The editor context menu in a BASIC file with the three BASIC entries at the end.")
+![The code editor with the BASIC file hello_basic.bas and an open context menu, with the cursor in line 31. The entries are Cut and Copy (grayed out), Paste (highlighted), Select all, Go to definition and Quick fix (both grayed out), Toggle comment, Go to line, Toggle bookmark, Fold all, Unfold all, Toggle breakpoint and the three BASIC entries for converting and renumbering.](bild:editor-kontextmenue "The editor context menu in a BASIC file with the three BASIC entries at the end.")
 
 ## The second editor area
 
@@ -173,7 +176,7 @@ Sometimes you want to see two files side by side, for example a source code and 
 3. Send a tab to the other half: menu **View > Tabs and splitting > Send tab to the other half**, or drag the tab over.
 4. The same command **Split editor / remove split** removes the split again. You can split the editor only once.
 
-<!-- Bild offen: editor-zweiter-bereich -->
+![The split editor: jumprun.asm on the left and music.inc on the right, each pane with its own tab bar.](bild:editor-zweiter-bereich "The second editor pane: two files side by side.")
 
 If the window is narrow, the two halves are one below the other instead of side by side.
 
@@ -183,9 +186,9 @@ There are two ways to include a file in the source code. Choose the file in the 
 
 | Line | Effect |
 |---|---|
-| `.include "pfad/datei.asm"` | inserts the assembler source code at this place, anew on every call |
-| `#include "pfad/datei.asm"` | inserts it **only once** (for libraries) |
-| `.incbin "pfad/datei.bin"` | includes the file unchanged as bytes |
+| `.include "path/file.asm"` | inserts the assembler source code at this place, anew on every call |
+| `#include "path/file.asm"` | inserts it **only once** (for libraries) |
+| `.incbin "path/file.bin"` | includes the file unchanged as bytes |
 | `.include "graphics/hero.vcsprite"` | includes a sprite, a character set, a screen or a song from the project; the assembler converts the media file itself |
 
 In BASIC, the line for source code and media is `#include "pfad"`; `.incbin` does not exist there. How including media works exactly is described in the chapter [Assembler (VCASM) for beginners](kapitel:assembler), and the lines of the directives on the help page [Assembler: directives](hilfe:asm-directives).
@@ -220,7 +223,7 @@ Files with the extension `.md` (or `.markdown`) are shown by the editor as a **p
 
 A complete table is on the help page [Keyboard shortcuts](hilfe:shortcuts); the details about the editor are on the help page [Editor](hilfe:editor).
 
-## Common stumbling blocks
+## Common problems
 
 - **Completion does not appear.** It works in assembler files and opens while you type. Keep typing, or open it with the command **Open completion**.
 - **Enter inserts a suggestion although I wanted a new line.** As long as the list is open, Enter accepts the entry. Press **Esc** first.

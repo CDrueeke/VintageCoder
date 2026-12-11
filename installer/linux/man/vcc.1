@@ -1,6 +1,6 @@
 .\" Erzeugt von "vcc man"; nicht von Hand ändern (Quelle: data/cli/*.json).
 .\" -*- coding: UTF-8 -*-
-.TH VCC 1 "" "VintageCoder 0.3.1" "VintageCoder Handbuch"
+.TH VCC 1 "" "VintageCoder 0.4.0" "VintageCoder Handbuch"
 .SH NAME
 vcc \- Assembler, BASIC, Medien und Tests für Retro\-Systeme
 .SH ÜBERSICHT
@@ -13,7 +13,7 @@ vcc \- Assembler, BASIC, Medien und Tests für Retro\-Systeme
 [\c
 .IR befehl ]
 .SH BESCHREIBUNG
-vcc ist das Kommandozeilenwerkzeug von VintageCoder. Es übersetzt Assembler und BASIC für C64, C128, Plus/4, VC\-20, Atari 8 Bit und MEGA65, legt Projekte an, baut Disketten und führt Tests aus.
+vcc ist das Kommandozeilenwerkzeug von VintageCoder. Es übersetzt Assembler und BASIC für C64, C128, Plus/4, VC\-20, Atari 8 Bit und MEGA65, legt Projekte an, baut Disketten und führt Tests aus. `vcc \-\-version` nennt die Programmversion und in einer eigenen Zeile die Version der Assemblersprache (VCASM 1.0).
 .SH BEFEHLE
 .SS Programme bauen
 .TP
@@ -41,6 +41,12 @@ Neues Projekt aus einer Vorlage anlegen (siehe \fBvcc\-new\fR(1))
 .TP
 \fBvcc organize\fR
 Projektdateien nach der Projektstruktur umsortieren (siehe \fBvcc\-organize\fR(1))
+.TP
+\fBvcc pack\fR
+Projekt als Paket (.vcpack) sichern, Paket ansehen und prüfen (siehe \fBvcc\-pack\fR(1))
+.TP
+\fBvcc unpack\fR
+Paket (.vcpack) prüfen und in einen neuen Ordner entpacken (siehe \fBvcc\-unpack\fR(1))
 .TP
 \fBvcc turbo\fR
 Turbo BASIC XL: Diskette bereitstellen, prüfen, starten (siehe \fBvcc\-turbo\fR(1))
@@ -163,4 +169,4 @@ Fehler (im Quelltext, in einer Prüfung oder bei der Ausführung)
 \fB2\fR
 falscher Aufruf (unbekannter Befehl oder unbekannte Option)
 .SH SIEHE AUCH
-vcc\-add(1), vcc\-asm(1), vcc\-basic(1), vcc\-basic2asm(1), vcc\-build(1), vcc\-debuglog(1), vcc\-dis(1), vcc\-disk(1), vcc\-emulator(1), vcc\-feedback(1), vcc\-import(1), vcc\-inc(1), vcc\-media(1), vcc\-migrate(1), vcc\-new(1), vcc\-organize(1), vcc\-roms(1), vcc\-streams(1), vcc\-test(1), vcc\-turbo(1), vcc\-update(1)
+vcc\-add(1), vcc\-asm(1), vcc\-basic(1), vcc\-basic2asm(1), vcc\-build(1), vcc\-debuglog(1), vcc\-dis(1), vcc\-disk(1), vcc\-emulator(1), vcc\-feedback(1), vcc\-import(1), vcc\-inc(1), vcc\-media(1), vcc\-migrate(1), vcc\-new(1), vcc\-organize(1), vcc\-pack(1), vcc\-unpack(1), vcc\-roms(1), vcc\-streams(1), vcc\-test(1), vcc\-turbo(1), vcc\-update(1)

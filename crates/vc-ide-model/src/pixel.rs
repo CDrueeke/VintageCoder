@@ -308,12 +308,13 @@ impl PixelDoc {
         let rom: Vec<(String, String, bool)> = vc_media::project::std_charsets_for_profile(data, &self.profile, false).into_iter().enumerate().map(|(i, c)| (c.reference.clone(), format!("{}{}", c.label, if i == 0 { format!("  {}", vc_i18n::t!("pixel-standard")) } else { String::new() }), c.status == vc_media::Status::Missing)).collect();
         let eigen: Vec<(String, String, bool)> = vc_media::project::eigene_saetze(data, &self.profile).into_iter().map(|e| (format!("std:{}", e.id), vc_i18n::t!("pixel-standard-eigen-p1", p1 = &e.name), false)).collect();
         let (mut da, mut fehlt): (Vec<_>, Vec<_>) = rom.into_iter().partition(|r| !r.2);
-        da.extend(eigen); da.append(&mut fehlt); da
+        let frei = vc_media::project::freie_saetze(data, &self.profile).into_iter().map(|e| (format!("std:{}", e.id), vc_i18n::t!("pixel-frei-p1", p1 = &e.name), false));
+        da.extend(eigen); da.extend(frei); da.append(&mut fehlt); da
     }
     /// Aktuelle Vorlage: `rom:…` (`base`), `std:<id>` für einen eigenen Satz, leer wenn der Zeichensatz selbst gestaltet ist
     pub fn vorlage_aktuell(&self) -> String {
         if let Some(b) = self.media["base"].as_str().filter(|b| !b.is_empty()) { return b.to_string() }
-        match (self.media["origin"]["source"].as_str(), self.media["origin"]["id"].as_str()) { (Some("vintagecoder-standard"), Some(id)) => format!("std:{id}"), _ => String::new() }
+        match (self.media["origin"]["source"].as_str(), self.media["origin"]["id"].as_str()) { (Some("vintagecoder-standard" | "open-roms"), Some(id)) => format!("std:{id}"), _ => String::new() }
     }
     /// Zeichensatz-Vorlage laden (rückgängig mit Undo); ROM-Sätze als Verweis (die Original-Zeichen stehen nicht in der Datei), eigene Sätze (`std:<id>`) als Kopie mit `origin`
     pub fn vorlage_anwenden_mit(&mut self, data: &Path, reference: &str) -> Result<(), String> {
@@ -442,7 +443,7 @@ mod tests {
     fn sprite_roundtrip_edit_and_save() {
         let (data, dir) = (root().join("data"), std::env::temp_dir().join(format!("vc-bm-{}", std::process::id())));
         std::fs::create_dir_all(&dir).unwrap();
-        std::fs::copy(root().join("examples/c64/sprite_demo/graphics/hero.vcsprite"), dir.join("hero.asset.json")).unwrap();
+        std::fs::copy(root().join("testdata/beispiele/c64/sprite_demo/graphics/hero.vcsprite"), dir.join("hero.asset.json")).unwrap();
         let orig: Value = serde_json::from_str(&std::fs::read_to_string(dir.join("hero.asset.json")).unwrap()).unwrap();
         let mut b = PixelDoc::open(&dir, "hero.asset.json", &data).unwrap();
         assert_eq!(b.to_value()["frames"], orig["frames"], "Laden und Zurückschreiben ändert nichts");
@@ -459,7 +460,7 @@ mod tests {
     #[test]
     fn png_import_und_vorlage() {
         let (data, dir) = (root().join("data"), std::env::temp_dir().join(format!("vc-bm-png-{}", std::process::id()))); std::fs::create_dir_all(&dir).unwrap();
-        std::fs::copy(root().join("examples/c64/sprite_demo/graphics/hero.vcsprite"), dir.join("hero.vcsprite")).unwrap();
+        std::fs::copy(root().join("testdata/beispiele/c64/sprite_demo/graphics/hero.vcsprite"), dir.join("hero.vcsprite")).unwrap();
         let mut b = PixelDoc::open(&dir, "hero.vcsprite", &data).unwrap(); b.frame_waehlen(0);
         // 12×21 Multicolor-Pixel = 24×21 Bildpunkte: eine rote Fläche oben links, Rest transparent
         let (w, h) = (24usize, 21usize); let rgba: Vec<u8> = (0..w * h).flat_map(|i| if i % w < 8 && i / w < 5 { [0x88, 0x39, 0x32, 255] } else { [0, 0, 0, 0] }).collect();
@@ -470,7 +471,7 @@ mod tests {
     #[test]
     fn pmg_and_charset_open() {
         let data = root().join("data");
-        for (rel, kind) in [("examples/atari/pmg_ship/graphics/ship.vcpmg", "pmg"), ("examples/atari/gfx_demo/graphics/afont.vcchar", "charset")] {
+        for (rel, kind) in [("testdata/beispiele/atari/pmg_ship/graphics/ship.vcpmg", "pmg"), ("testdata/beispiele/atari/gfx_demo/graphics/afont.vcchar", "charset")] {
             let p = root().join(rel); let b = PixelDoc::open(p.parent().unwrap(), p.file_name().unwrap().to_str().unwrap(), &data).unwrap();
             assert_eq!(b.kind, kind); assert!(!b.frames.is_empty());
         }
@@ -479,7 +480,7 @@ mod tests {
     #[test]
     fn rect_selection_paste_and_fcm_roundtrip() {
         let data = root().join("data"); let dir = std::env::temp_dir().join(format!("vc-bm2-{}", std::process::id())); std::fs::create_dir_all(&dir).unwrap();
-        std::fs::copy(root().join("examples/c64/sprite_demo/graphics/hero.vcsprite"), dir.join("hero.asset.json")).unwrap();
+        std::fs::copy(root().join("testdata/beispiele/c64/sprite_demo/graphics/hero.vcsprite"), dir.join("hero.asset.json")).unwrap();
         let mut b = PixelDoc::open(&dir, "hero.asset.json", &data).unwrap();
         b.rect_outline((1, 1), (4, 3), 2); assert_eq!((b.get(1, 1), b.get(4, 3), b.get(2, 2)), (2, 2, b.get(2, 2)));
         b.sel = Some((1, 1, 4, 3)); b.sel_copy(true); assert_eq!(b.get(1, 1), 0); assert!(b.clip.is_some());

@@ -16,7 +16,7 @@ This page belongs to the [assembler manual](help:assembler). Lines of the form `
 | text with a **null byte** at the end, a **length byte** in front or **bit 7 set** in the last character | `.textnull`, `.textlen`, `.textshift` | see below |
 | an encoding of your own | `.encoding "table.tbl"` | see below |
 
-The earlier names still work and give the same bytes: `.screen` = `.screencode`, `.null` = `.textnull`, `.ptext` = `.textlen`, `.shift` = `.textshift` (table of all old names under [Directives](help:asm-directives)). They stay equivalent; if you write a lot of text, you may keep using the short ones.
+The earlier names still work and give the same bytes: `.screen` = `.screencode`, `.null` = `.textnull`, `.ptext` = `.textlen`, `.shift` = `.textshift` (table of all old names under [Directives](help:asm-directives)). These four short names are **deprecated**: they stay valid but should no longer be used (warning **W222** only on request).
 
 All text directives take one or more strings in quotation marks. A quotation mark **inside** the string is not possible (there are no escape sequences like `\"`); write it as a number: `.byte "say ", 34, "hello", 34`. You can mix commas and numbers only with `.byte` (for example `.byte "ABC", 13`), not with `.text` and the others. Characters outside ASCII (umlauts, the sharp s, the euro sign) are stored as UTF-8 in the source file and are written as **several** bytes (the umlaut a gives `$C3 $A4`); if needed, write them as numbers (`{$..}`, see below) or use your own table.
 
@@ -34,11 +34,11 @@ All text directives take one or more strings in quotation marks. A quotation mar
 | `A`-`Z` | `$C1`-`$DA` | appears as an uppercase letter in lowercase/uppercase mode; as a graphics character in the default mode |
 | digits, punctuation, space | unchanged | |
 
-If your program starts in **default mode** (as the C64 powers on), write text in **lowercase**: `.petscii "hallo"` appears as `HALLO`. If you want uppercase *and* lowercase letters, switch to lowercase/uppercase mode first with `{lower}` (see special characters below).
+If your program starts in **default mode** (as the C64 powers on), write text in **lowercase**: `.petscii "hello"` appears as `HELLO`. If you want uppercase *and* lowercase letters, switch to lowercase/uppercase mode first with `{lower}` (see special characters below).
 
 ```asm
-.petscii "hallo"
-;= 48 41 4c 4c 4f
+.petscii "hello"
+;= 48 45 4c 4c 4f
 .petscii "Hi"
 ;= c8 49
 ```
@@ -70,15 +70,15 @@ Example - copy text to the screen:
 ```asm
 *= $c000
         ldx #0
-loop:   lda meldung,x
+loop:   lda message,x
         sta $0400,x
         inx
-        cpx #meldung_ende - meldung
+        cpx #message_end - message
         bne loop
         rts
-meldung:
-        .screencode "hallo welt"
-meldung_ende:
+message:
+        .screencode "hello world"
+message_end:
 ;=* a2 00 bd 0e c0
 ```
 
@@ -138,21 +138,21 @@ The setting applies until the next switch. With `{ ... }` after the name it appl
 An unknown name or a table without 256 bytes reports **E208**:
 
 ```asm fehler
-.encoding "gibts-nicht"
+.encoding "no-such-table"
 ```
 
 ```text
-error[E208]: .encoding: unknown encoding or file 'gibts-nicht'
+error[E208]: .encoding: unknown encoding or file 'no-such-table'
 ```
 
 ### Your own tables
 
 A table is a file with **256 bytes**. When assembling, each text character (as a byte `0`-`255`) is replaced by the byte at that position of the file. In this way you can imitate character sets that the assembler does not know, or put characters on your own graphics. The file is searched relative to the source, then in the include folders.
 
-Example with a table `zeichen.tbl` in which every byte is 1 greater (`A` becomes `B`):
+Example with a table `chars.tbl` in which every byte is 1 greater (`A` becomes `B`):
 
 ```asm
-.encoding "zeichen.tbl"
+.encoding "chars.tbl"
 .text "AB"
 ;= 42 43
 ```
@@ -165,7 +165,7 @@ How does an output routine stop? There are three common ways to mark the end. Th
 
 | Directive | Result for `"AB"` | When |
 |---|---|---|
-| `.textnull "AB"` | `41 42 00` | the output routine reads up to the null byte (`lda text,x` / `beq fertig`) - the most common form |
+| `.textnull "AB"` | `41 42 00` | the output routine reads up to the null byte (`lda text,x` / `beq done`) - the most common form |
 | `.textlen "AB"` | `02 41 42` | the length is at the **front**; the routine knows the length in advance, so it can count easily. At most 255 characters, otherwise **E203** |
 | `.textshift "AB"` | `41 C2` | bit 7 of the **last** character is set; saves one byte per text, for example in command lists. Empty text is **E203** |
 
@@ -183,13 +183,13 @@ An output routine for a `.textnull` text:
 *= $c000
         ldx #0
 loop:   lda text,x
-        beq fertig
+        beq done
         jsr $ffd2              ; CHROUT: print a character
         inx
         bne loop
-fertig: rts
+done: rts
         .encoding "petscii"
-text:   .textnull "{clr}hallo welt{ret}"
+text:   .textnull "{clr}hello world{ret}"
 ;=* a2 00 bd 0e c0 f0 06 20 d2 ff e8 d0 f5 60
 ```
 

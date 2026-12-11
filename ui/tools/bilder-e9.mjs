@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Bilderstrecke für die Abnahme (E9 Bildschirm): Playwright (WebKit) gegen die Prüfbrücke. Aufruf: node tools/bilder-e9.mjs <Kopie von examples/c64/gfx_demo> <Kopie von examples/atari/gfx_demo> <Ausgabeordner>
+// Bilderstrecke für die Abnahme (E9 Bildschirm): Playwright (WebKit) gegen die Prüfbrücke. Aufruf: node tools/bilder-e9.mjs <Kopie von testdata/beispiele/c64/gfx_demo> <Kopie von testdata/beispiele/atari/gfx_demo> <Ausgabeordner>
 import { webkit } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

@@ -35,7 +35,10 @@ debug-der-emulator-antwortet-nicht-zeitueberschreitung-versuche = Der Emulator a
 debug-der-emulator-meldet-einen-systemfehler-p1 = Der Emulator meldet einen Systemfehler ({ $p1 }).
 
 # Kontext: debug.rs, Text
-debug-momentaufnahme-gespeichert-x = Momentaufnahme gespeichert: { $x }
+debug-momentaufnahme-gespeichert-x = Snapshot gespeichert: { $x }
 
 # Kontext: debug.rs, Text
-debug-momentaufnahme-e = Momentaufnahme: { $e }
+debug-momentaufnahme-e = Snapshot: { $e }
+
+# Kontext: Vorgabe für den Dateinamen eines Snapshots
+debug-snapshot-name = momentaufnahme

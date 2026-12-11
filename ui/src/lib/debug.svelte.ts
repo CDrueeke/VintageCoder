@@ -29,8 +29,8 @@ export const aktiv = (): boolean => !!dbg.s?.active;
 let timer: ReturnType<typeof setInterval> | null = null; let laeuft = false; let bpsStand = ""; let letzteZeile = "";
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export async function cmd(kind: string, extra: Record<string, unknown> = {}): Promise<boolean> {
-  try { await call("debug_cmd", { kind, ...extra }); return true; } catch (e) { fail(e); return false; }
+export async function cmd(kind: string, extra: Record<string, unknown> = {}, melden: (e: unknown) => void = fail): Promise<boolean> {
+  try { await call("debug_cmd", { kind, ...extra }); return true; } catch (e) { melden(e); return false; }
 }
 
 /** Bauen (falls nötig) und die Sitzung starten */
@@ -94,7 +94,9 @@ export const raus = () => dann("out");
 /** Bis zur Cursorzeile des Editors laufen */
 export async function hierher(rel: string | null, line: number): Promise<void> { if (!aktiv()) { toast(t("err-debug-keine-sitzung"), true); return; } if (!rel) { toast(t("dbgui-hierher-hinweis"), true); return; } await dann("runto", { rel, line }); }
 export async function speicherAnzeigen(text: string): Promise<void> { await dann("mem", { text }); }
-export async function punktHinzu(p: { pkind: string; start: number; end?: number; cond?: string; ignore?: number }): Promise<boolean> { const ok = await cmd("point", p); if (ok) await wait(150); return ok; }
+/** Speicher, Beobachtungen und Chip-Fenster neu lesen (Ultimate bei laufendem Programm) */
+export const neuLesen = (addr: number) => dann("mem_addr", { addr });
+export async function punktHinzu(p: { pkind: string; start: string; end?: string; cond?: string; ignore?: number }, melden?: (e: unknown) => void): Promise<boolean> { const ok = await cmd("point", p, melden); if (ok) await wait(150); return ok; }
 export const punktWeg = (id: number) => dann("delpoint", { id });
 /** Beobachten: Liste ändern (auch ohne Sitzung, sie gilt beim nächsten Start) */
 export async function beobachtenSetzen(liste: string[]): Promise<void> { dbg.watches = liste; if (aktiv()) await dann("watches", { list: liste }); }

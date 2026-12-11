@@ -1,16 +1,43 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
-  import { addFiles, answerAsk, askThen, back, closeDisk, diskOp, diskRedo, diskUndo, dk, fileMove, follow, importMarked, insertDisk, pickDisk, saveDisk, saveDiskAs, selectFile, selectSector, setChain, validate } from "../lib/disk.svelte";
+  import { addFiles, answerAsk, askThen, back, closeDisk, diskOp, diskRedo, diskUndo, dk, fileDelete, fileMove, follow, importMarked, insertDisk, pickDisk, saveDisk, saveDiskAs, selectFile, selectSector, setChain, validate } from "../lib/disk.svelte";
   import { dnd, dragSource, dropTarget } from "../lib/dnd.svelte";
   import NewDiskDialog from "../lib/components/NewDiskDialog.svelte";
   import Dialog from "../lib/components/Dialog.svelte";
   import { ui } from "../lib/state.svelte";
   import { t } from "../lib/i18n.svelte";
+  import { openDisk } from "../lib/disk.svelte";
+  import { loadProjekt, pj } from "../lib/projekt.svelte";
+  import { bau } from "../lib/bau.svelte";
+  import type { TreeNode } from "../lib/api";
+  import { findNode } from "../lib/editor.svelte";
+  import { toast } from "../lib/state.svelte";
   import DiskMap from "../lib/components/DiskMap.svelte";
   import Icon from "../lib/components/Icon.svelte";
   // Disk-Editor (E2.1): links Diskette und Belegung, Mitte Verzeichnis und Belegungskarte, rechts Sektor-Inspektor (nach Mockup neu-11)
   const v = $derived(dk.view);
+  // Leere Ansicht: die Disketten des Projekts (aus den Projekteinstellungen) und weitere Abbilder im Projektordner direkt anbieten
+  $effect(() => { void ui.project?.root; void bau.last; if (!dk.view && ui.project) void loadProjekt(); });
+  const projektDisketten = $derived(ui.project && pj.info?.disk ? [pj.info.disk, ...pj.info.disks].map((d) => ({ rel: d.output, name: d.name, da: d.used !== null })) : []);
+  const abbilder = $derived.by(() => {
+    const gesucht: string[] = []; const lauf = (ns: TreeNode[]) => { for (const n of ns) { if (n.kind === "dir") lauf(n.children ?? []); else if (/\.(d64|d71|d81|atr)$/i.test(n.rel)) gesucht.push(n.rel); } };
+    lauf(ui.project?.tree ?? []); return gesucht.filter((r) => !projektDisketten.some((d) => d.rel === r));
+  });
   let neu = $state(false);
+  // Dateien aus dem Projektbaum auf den Disk-Editor ziehen: ein Diskettenabbild wird geöffnet, jede andere Datei kommt auf die offene Diskette
+  let zieheUeber = $state(false);
+  const istAbbild = (rel: string): boolean => /\.(d64|d71|d81|atr)$/i.test(rel);
+  const baumZiel = () => ({
+    accept: (p: { kind: string; id: string }) => p.kind === "tree" && !!ui.project && findNode(ui.project.tree, p.id)?.kind === "file",
+    enter: () => { zieheUeber = true; }, leave: () => { zieheUeber = false; },
+    drop: (p: { id: string }) => {
+      zieheUeber = false;
+      if (istAbbild(p.id)) void openDisk({ rel: p.id });
+      else if (!dk.view) toast(t("disk-zuerst-diskette"), true);
+      else if (!dk.view.fs) toast(t("disk-ohne-dateisystem"), true);
+      else void diskOp({ kind: "add_files", paths: [`${ui.project!.root}/${p.id}`] });
+    },
+  });
   let askOpen = $state(false);
   $effect(() => { askOpen = dk.ask !== null; });
   $effect(() => { if (!askOpen && dk.ask) void answerAsk("cancel"); });
@@ -25,8 +52,13 @@
     if (!v || nach < 0 || nach >= v.files.length || von === nach) return;
     if (await fileMove(von, nach)) queueMicrotask(() => document.querySelectorAll<HTMLElement>(".dir tbody tr")[nach]?.focus());
   }
+  async function loesche(i: number) {
+    if (!v || !v.fs) return;
+    if (await fileDelete(i)) queueMicrotask(() => document.querySelector<HTMLElement>(".dir tbody tr.sel")?.focus());
+  }
   function rowKey(e: KeyboardEvent, i: number) {
     if (!v) return;
+    if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); void loesche(i); return; }
     if (e.altKey && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); if (v.canOrder) void verschiebe(i, i + (e.key === "ArrowDown" ? 1 : -1)); return; } const d = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0; if (!d) return; e.preventDefault();
     const j = Math.max(0, Math.min(v.files.length - 1, i + d)); void selectFile(j);
     queueMicrotask(() => document.querySelectorAll<HTMLElement>(".dir tbody tr")[j]?.focus());
@@ -34,14 +66,20 @@
 </script>
 
 {#if !v}
-  <div class="blank">
+  <div class="blank" class:zieh={zieheUeber} use:dropTarget={baumZiel}>
     <Icon name="memory" size={28} />
     <h2>{t("disk-leer-titel")}</h2>
     <p>{t("disk-leer-text")}</p>
+    {#if projektDisketten.length || abbilder.length}
+      <ul class="plain" aria-label={t("disk-leer-projekt")}>
+        {#each projektDisketten as d (d.rel)}<li><button type="button" class="btn" data-disk="project" disabled={!d.da} onclick={() => void openDisk({ rel: d.rel })}>{d.rel}</button>{#if !d.da} <span class="dim small">{t("disk-leer-nicht-gebaut")}</span>{/if}</li>{/each}
+        {#each abbilder as r (r)}<li><button type="button" class="btn" data-disk="abbild" onclick={() => void openDisk({ rel: r })}>{r}</button></li>{/each}
+      </ul>
+    {/if}
     <div class="row"><button type="button" class="btn pri" onclick={() => void pickDisk()}>{t("disk-oeffnen")}</button><button type="button" class="btn" onclick={() => (neu = true)}>{t("disk-neu")}</button></div>
   </div>
 {:else}
-  <div class="disk" aria-label={t("view-title-disk")}>
+  <div class="disk" class:zieh={zieheUeber} aria-label={t("view-title-disk")} use:dropTarget={baumZiel}>
     <section class="col l" aria-label={t("disk-karte-diskette")}>
       <h3>{t("disk-karte-diskette")}</h3>
       <div class="fmts" role="group" aria-label={t("disk-karte-diskette")}>{#each formats as f (f)}<span class="fmt" class:on={f === v.format} aria-current={f === v.format ? "true" : undefined}>{f}</span>{/each}</div>
@@ -58,9 +96,9 @@
         <button type="button" class="btn" disabled={!v.fs} title={v.fs ? "" : t("disk-ohne-dateisystem")} onclick={() => void addFiles()}>{t("disk-ablegen")}</button>
         <button type="button" class="btn" onclick={() => void validate()}>{t("disk-pruefen")}</button>
         <button type="button" class="btn" disabled={!ui.project || v.checkedCount === 0 || v.opts.dirBad} title={!ui.project ? t("disk-projekt-noetig") : ""} onclick={() => void importMarked()}>{t("disk-uebernehmen")}{v.checkedCount ? ` (${v.checkedCount})` : ""}</button>
-        <button type="button" class="btn" disabled={!v.dirty} onclick={() => void saveDisk()}>{t("disk-speichern")}</button>
+        <button type="button" class="btn gruppe" disabled={!v.dirty} onclick={() => void saveDisk()}>{t("disk-speichern")}</button>
         <button type="button" class="btn" onclick={() => void saveDiskAs()}>{t("disk-speichern-unter")}</button>
-        <button type="button" class="btn" onclick={() => void pickDisk()}>{t("disk-oeffnen")}</button>
+        <button type="button" class="btn gruppe" onclick={() => void pickDisk()}>{t("disk-oeffnen")}</button>
         <button type="button" class="btn" onclick={() => (neu = true)}>{t("disk-neu")}</button>
         <button type="button" class="btn" onclick={() => askThen(closeDisk)}>{t("disk-schliessen")}</button>
       </div>
@@ -87,6 +125,7 @@
       <div class="vm small"><span class="dim">{t("disk-ordnen-hinweis")}</span>
         <button type="button" class="btn sm" data-dk="hoch" disabled={!v.canOrder || v.selFile === null || v.selFile < 1} onclick={() => void verschiebe(v.selFile ?? 0, (v.selFile ?? 0) - 1)}>{t("disk-datei-hoch")}</button>
         <button type="button" class="btn sm" data-dk="runter" disabled={!v.canOrder || v.selFile === null || v.selFile >= v.files.length - 1} onclick={() => void verschiebe(v.selFile ?? 0, (v.selFile ?? 0) + 1)}>{t("disk-datei-runter")}</button>
+        <button type="button" class="btn sm" data-dk="loeschen" disabled={!v.fs || v.selFile === null} title={t("disk-datei-loeschen-taste")} onclick={() => void loesche(v.selFile ?? 0)}>{t("disk-datei-loeschen")}</button>
         <button type="button" class="btn sm" data-act="undo" disabled={!v.canUndo} onclick={() => void diskUndo()}>{t("cmd-rueckgaengig")}</button>
         <button type="button" class="btn sm" data-act="redo" disabled={!v.canRedo} onclick={() => void diskRedo()}>{t("cmd-wiederholen")}</button></div>
       <div class="vm small"><span class="dim">{t("disk-vormerken")}:</span>
@@ -144,6 +183,8 @@
 {/if}
 
 <style>
+  .zieh { outline: 2px dashed var(--accent); outline-offset: -4px; }
+  ul.plain { list-style: none; margin: 4px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; align-items: center; }
   .blank { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--dim); text-align: center; padding: 20px; }
   .blank h2 { color: var(--text); font-size: 18px; } .blank p { max-width: 420px; }
   .disk { flex: 1; min-height: 0; display: grid; grid-template-columns: 240px minmax(0, 1fr) 300px; gap: 10px; padding: 10px; overflow: auto; container-type: inline-size; }
@@ -158,7 +199,7 @@
   .fmts { display: flex; background: var(--raise); border-radius: 9px; padding: 2px; } .fmt { flex: 1; text-align: center; padding: 4px 0; border-radius: 7px; font-size: 12px; color: var(--dim); } .fmt.on { background: var(--card); color: var(--text); border: 1px solid var(--line2); }
   .img { display: flex; align-items: center; gap: 8px; padding: 7px 9px; background: var(--accentbg); border-radius: 8px; } .grow { flex: 1; min-width: 0; } .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bar { height: 8px; background: var(--raise); border-radius: 5px; overflow: hidden; } .bar span { display: block; height: 100%; background: var(--accent); }
-  .acts { display: flex; flex-direction: column; gap: 6px; } .acts .btn { justify-content: flex-start; }
+  .acts { display: flex; flex-direction: column; gap: 6px; } .acts .btn { justify-content: flex-start; } .acts .gruppe { margin-top: 8px; }
   .vm { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .ck { width: 28px; text-align: center; } .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .fld span { display: block; color: var(--dim); margin-bottom: 3px; } .inp { width: 100%; } .chk { display: flex; gap: 6px; align-items: center; } .warn { color: var(--warn); } .ok { color: var(--ok); }
   .rep { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 2px; } .rep li.bad { color: var(--err); }

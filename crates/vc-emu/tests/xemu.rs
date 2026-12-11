@@ -20,3 +20,20 @@ fn xemu_monitor_loads_and_reads_memory() {
     assert_eq!(m.read_mem(0x1F00, 4).unwrap(), data.to_vec(), "RAM bei $1F00");
     m.stop();
 }
+
+/// BASIC-65-Programm (ab `$2001`) startet mit `RUN`: `10 POKE 6400,123` schreibt nach `$1900`. Fensterlos mit `VC_XEMU_ARGS=-headless`.
+#[test]
+fn xemu_runs_a_basic_program() {
+    if std::env::var("VC_EMU_TESTS").is_err() { eprintln!("übersprungen (VC_EMU_TESTS=1 setzen)"); return; }
+    let sd = Mega65::xemu_sd_dir().expect("MEGA65.ROM nicht gefunden (VC_XEMU_SD setzen)");
+    let mut m = Mega65::launch_xemu(None, &sd).expect("Xemu starten");
+    let mut prg = vec![0x01, 0x20, 0x0F, 0x20, 0x0A, 0x00, 0x97];
+    prg.extend_from_slice(b"6400,123");
+    prg.extend_from_slice(&[0, 0, 0]);
+    m.load_prg(&prg, 0x2001).unwrap();
+    m.cont().unwrap();
+    let mut wert = 0;
+    for _ in 0..20 { std::thread::sleep(std::time::Duration::from_millis(500)); wert = m.read_mem(0x1900, 1).unwrap()[0]; if wert == 123 { break; } }
+    assert_eq!(wert, 123, "Programm lief nicht");
+    m.stop();
+}

@@ -14,6 +14,9 @@ function bundle(locale: string, src: string): FluentBundle {
   return b;
 }
 
+/** Dezimalzahl in der Schreibweise der Sprache der Oberfläche (nicht des Systems): Deutsch `8,3`, Englisch `8.3` */
+export function dezimal(n: number | string, lang: LangCode): string { return lang === "en" ? String(n) : String(n).replace(".", ","); }
+
 export function missingText(key: string): string { return `⟦${key}⟧`; }
 
 export class Translator {

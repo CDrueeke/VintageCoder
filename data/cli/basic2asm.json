@@ -35,10 +35,10 @@
         { "flag": "--check", "short": "", "value": "", "group": "ausgabe", "help": "Nur prüfen und Stufe und Zeilenzahl melden; es werden keine Dateien geschrieben.", "default": "", "default_text": "", "repeat": false, "required": false }
       ],
       "examples": [
-        { "title": "einfach umwandeln", "cmd": "vcc basic2asm examples/c64/basic_native/sterne.bas -o sterne.asm" },
-        { "title": "für den Atari umwandeln", "cmd": "vcc basic2asm examples/atari/basic_native/farben.bas --target atari8 -o farben.asm" },
-        { "title": "Turbo BASIC XL mit Stufenobergrenze", "cmd": "vcc basic2asm examples/atari/turbo_basic/balken.tur --target atari8 --turbo --stage 2 -o balken.asm" },
-        { "title": "nur prüfen", "cmd": "vcc basic2asm examples/c64/basic_native/sterne.bas --check", "run": true }
+        { "title": "einfach umwandeln", "cmd": "vcc basic2asm mein_programm.bas -o mein_programm.asm" },
+        { "title": "für den Atari umwandeln", "cmd": "vcc basic2asm examples/atari/hello_basic/hello_basic.bas --target atari8 -o farben.asm" },
+        { "title": "Turbo BASIC XL mit Stufenobergrenze", "cmd": "vcc basic2asm balken.tur --target atari8 --turbo --stage 2 -o balken.asm" },
+        { "title": "nur prüfen", "cmd": "vcc basic2asm examples/c64/hello_basic/hello_basic.bas --check", "run": true }
       ],
       "notes": [
         "Befehle, die der Konverter nicht übersetzt (OPEN, LOAD, LIST, NEW …), werden gemeldet (E311), nicht still ersetzt. Beim Atari kommt immer der Hinweis I150 zu den Zahlen.",

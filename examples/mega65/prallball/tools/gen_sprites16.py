@@ -2,10 +2,10 @@
 """Erzeugt lib/sprites16.inc: 16-Farb-Sprites (VIC-IV Full-Colour-Sprite-Modus) fuer PRALLBALL auf dem MEGA65.
 Aufruf im Ordner examples/mega65/prallball:  python3 tools/gen_sprites16.py
 
-Format (MEGA65 Chipset Reference, Full-Colour Sprite Mode): 16 Pixel breit, 4 Bit je Pixel (8 Byte je Zeile, erstes Pixel = hohes Halbbyte),
+Format (MEGA65 Chipset Reference, Full-Colour Sprite Mode): 16 Pixel breit, 4 Bit je Pixel (8 Byte je Zeile, erstes Pixel = hohes Nibble),
 21 Zeilen = 168 Byte (3 Zeigerbloecke zu 64 Byte).  Farbe des Pixels = Palettenindex Spritenummer * 16 + Wert (Palettenbank der Sprites);
-der Wert, der in der Spritefarbe ($D027 + n, unteres Halbbyte) steht, ist durchsichtig (hier 0).
-Palette: Rampe fuer die Kugel (Wert 1 = Glanzlicht ... 12 = Schatten); die Halbbytes der Register $D100/$D200/$D300 sind vertauscht."""
+der Wert, der in der Spritefarbe ($D027 + n, unteres Nibble) steht, ist durchsichtig (hier 0).
+Palette: Rampe fuer die Kugel (Wert 1 = Glanzlicht ... 12 = Schatten); die Nibbles der Register $D100/$D200/$D300 sind vertauscht."""
 import math, os
 RAMP = [(0, 0, 0), (255, 255, 255), (225, 238, 255), (190, 218, 255), (150, 190, 255), (112, 160, 252), (80, 130, 240), (58, 104, 222),
         (42, 82, 198), (30, 62, 170), (20, 46, 140), (13, 32, 108), (9, 22, 78), (40, 60, 120), (200, 222, 255), (255, 255, 255)]
@@ -125,7 +125,7 @@ block('gfx_cap16c', coin(3, 5), 0xb740, 'Muenze von der Kante, 3 Zeilen (Zeiger 
 block('cap_base', coin(12, 0), 0xb800, 'Muenze vorn ohne Buchstabe (Quelle beim Auswuerfeln)')
 block('gfx_shot16', shot(), 0xb8c0, 'Laserschuss 2 x 8 Bildpunkte (Zeiger $E3)')
 out.append('.org $b9c0')
-out += ['; Palette der Schlaegersprites 1 und 2 (Eintraege 16-47, Halbbytes vertauscht)',
+out += ['; Palette der Schlaegersprites 1 und 2 (Eintraege 16-47, Nibbles vertauscht)',
         'ppal_r: .byte ' + ', '.join('$%02x' % sw(c[0]) for c in PADP), 'ppal_g: .byte ' + ', '.join('$%02x' % sw(c[1]) for c in PADP),
         'ppal_b: .byte ' + ', '.join('$%02x' % sw(c[2]) for c in PADP)]
 out += ['; Schuss-Palette (Sprites 6 und 7, Eintraege 96-127): 1 weiss, 2 gelb',
@@ -137,7 +137,7 @@ out += ['; Paletten der Kapselarten (je 16 Eintraege = Sprite 0, Bank 1): cap_pr
 for nm, k in (('cap_pr', 0), ('cap_pg', 1), ('cap_pb', 2)):
     out.append(nm + ':')
     for r in RAMPS: out.append('        .byte ' + ', '.join('$%02x' % sw(c[k]) for c in r))
-out += ['; Paletten der Kugel (Halbbytes vertauscht): blau (spal) und gold (spalg, bei Durchschlag)',
+out += ['; Paletten der Kugel (Nibbles vertauscht): blau (spal) und gold (spalg, bei Durchschlag)',
         'spal_r: .byte ' + ', '.join('$%02x' % sw(c[0]) for c in RAMP), 'spal_g: .byte ' + ', '.join('$%02x' % sw(c[1]) for c in RAMP),
         'spal_b: .byte ' + ', '.join('$%02x' % sw(c[2]) for c in RAMP),
         'spalg_r: .byte ' + ', '.join('$%02x' % sw(c[0]) for c in GOLD), 'spalg_g: .byte ' + ', '.join('$%02x' % sw(c[1]) for c in GOLD),

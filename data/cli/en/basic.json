@@ -1,5 +1,5 @@
 {
-  "i18n": { "status": "maschinell", "source_hash": "085d5a8fff3c" },
+  "i18n": { "status": "maschinell", "source_hash": "7568c2578522" },
   "command": "basic",
   "group": "bauen",
   "summary": "Tokenize BASIC, read it back, print the syntax tree",
@@ -34,6 +34,7 @@
         { "flag": "--compact", "short": "", "value": "", "group": "ausgabe", "help": "Remove spaces inside statements where that changes nothing (Commodore only; saves memory and run time). Strings, REM and DATA stay.", "default": "", "default_text": "", "repeat": false, "required": false },
         { "flag": "--no-check", "short": "", "value": "", "group": "ausgabe", "help": "Skip the syntax check while translating.", "default": "", "default_text": "", "repeat": false, "required": false },
         { "flag": "--disable", "short": "", "value": "codes", "group": "ausgabe", "help": "Switch off individual warnings, codes separated by commas (e.g. B150,B154). Errors cannot be switched off.", "default": "", "default_text": "", "repeat": false, "required": false },
+        { "flag": "--warn-deprecated", "short": "", "value": "", "group": "ausgabe", "help": "Reports deprecated directive names in the assembler sources included with #asm (warning W222). Output bytes stay the same.", "default": "", "default_text": "", "repeat": false, "required": false },
         { "flag": "-I", "short": "", "value": "folder", "group": "alt", "help": "Search folder for included files. The first one is also the root for machine code includes.", "default": "", "default_text": "working folder (root)", "repeat": true, "required": false },
         { "flag": "-D", "short": "", "value": "NAME=number", "group": "alt", "help": "Set a constant for the source text (native BASIC: acts like #define NAME number).", "default": "", "default_text": "", "repeat": true, "required": false },
         { "flag": "--pack", "short": "", "value": "", "group": "alt", "help": "Combine lines (Commodore only).", "default": "", "default_text": "", "repeat": false, "required": false },
@@ -41,10 +42,10 @@
         { "flag": "--labels", "short": "", "value": "file", "group": "alt", "help": "Read a VICE label file. Its addresses are available in the source text as constants asm.name (Commodore only).", "default": "", "default_text": "", "repeat": false, "required": false }
       ],
       "examples": [
-        { "title": "Translate a C64 program with jump labels", "cmd": "vcc basic examples/c64/basic_native/sterne.bas -o sterne.prg" },
-        { "title": "Translate an Atari BASIC program", "cmd": "vcc basic examples/atari/basic_native/farben.bas --target atari8 -o farben.bas" },
-        { "title": "Translate Turbo BASIC XL", "cmd": "vcc basic examples/atari/turbo_basic/balken.tur --target atari8 --dialect turbo_basic_xl -o balken.bas" },
-        { "title": "VIC-20 with 8 KB expansion", "cmd": "vcc basic examples/c64/basic_native/sterne.bas --target vic20 --memory 8k -o sterne.prg" }
+        { "title": "Translate a C64 program with jump labels", "cmd": "vcc basic examples/c64/hello_basic/hello_basic.bas -o hello.prg" },
+        { "title": "Translate an Atari BASIC program", "cmd": "vcc basic examples/atari/hello_basic/hello_basic.bas --target atari8 -o farben.bas" },
+        { "title": "Translate Turbo BASIC XL", "cmd": "vcc basic balken.tur --target atari8 --dialect turbo_basic_xl -o balken.bas" },
+        { "title": "VIC-20 with 8 KB expansion", "cmd": "vcc basic examples/c64/hello_basic/hello_basic.bas --target vic20 --memory 8k -o hello.prg" }
       ],
       "notes": [
         "#include brings in files and media (e.g. #include \"graphics/hero.vcsprite\" as DATA; project folder = nearest folder with a project file); media are read during conversion (--to-labels, --to-numbers, --renumber) but never written back.",
@@ -273,8 +274,8 @@
         { "flag": "--roundtrip", "short": "", "value": "", "group": "ausgabe", "help": "Print the tree as canonical text, read it back and report E191 if the tree is not the same. Takes precedence over --json.", "default": "", "default_text": "", "repeat": false, "required": false }
       ],
       "examples": [
-        { "title": "Syntax tree as JSON", "cmd": "vcc basic ast examples/c64/basic_native/sterne.bas --json", "run": true },
-        { "title": "Check the round trip", "cmd": "vcc basic ast examples/c64/basic_native/sterne.bas --roundtrip", "run": true }
+        { "title": "Syntax tree as JSON", "cmd": "vcc basic ast examples/c64/hello_basic/hello_basic.bas --json", "run": true },
+        { "title": "Check the round trip", "cmd": "vcc basic ast examples/c64/hello_basic/hello_basic.bas --roundtrip", "run": true }
       ],
       "notes": [
         "The call uses the parser of basic2asm. Its other options (-o, --map, --stage, --float, --int-div, --style, --runtime, --no-track-line, --no-rem, --check) are accepted but have no effect here.",

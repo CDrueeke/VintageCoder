@@ -1,7 +1,7 @@
 {
   "format": 1,
   "project": {
-    "name": "MEGA65: PRALLBALL",
+    "name": "prallball",
     "description": "Ball-and-paddle game (port of the C64 game): joystick/keyboard, 24 levels, high score list"
   },
   "targets": [

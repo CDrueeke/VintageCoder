@@ -45,7 +45,7 @@
     <h2>{titel(cfg.page)}</h2>
     {#if !d}<p class="dim">{t("einst-laedt")}</p>
     {:else if cfg.page === "allgemein"}
-      <div class="card"><h3>{t("einst-sprache")}</h3><Segment small label={t("einst-sprache")} items={sprachen} value={ui.choice === "xx" ? "auto" : ui.choice} onselect={(id) => void setLanguage(id as LangChoice)} /><p class="small dim">{t("einst-sprache-hinweis")}</p></div>
+      <div class="card"><h3>{t("einst-sprache")}</h3><Segment small label={t("einst-sprache")} items={sprachen} value={ui.choice === "xx" ? "auto" : ui.choice} onselect={(id) => void setLanguage(id as LangChoice)} /></div>
       <div class="card"><h3>{t("einst-updates")}</h3><Segment small label={t("einst-updates")} items={updates} value={d.updates?.check ?? ""} onselect={(id) => { d.updates = { ...(d.updates ?? {}), check: id }; }} />
         <label class="small dim">{t("einst-upd-url")}<input class="inp" data-es="upd-url" bind:value={d.updates.manifest_url} placeholder={t("einst-upd-url-leer")} /></label>
         <p class="small dim">{t("einst-upd-hinweis")}</p></div>
@@ -87,6 +87,7 @@
     {:else if cfg.page === "info"}
       <div class="card" data-es="about"><h3>{t("info-ueber")}</h3>
         <p class="uebername" data-info="name"><Wortmarke hoehe={30} titel={inf.about?.name ?? "VintageCoder"} /> <span class="mono" data-info="version">{inf.about?.version}</span></p>
+        <p class="small dim" data-info="vcasm">{t("info-vcasm", { v: inf.about?.vcasm ?? "" })}</p>
         <p class="small dim" data-info="copyright">{t("about-copyright")}</p><p class="small dim">{t("about-lizenz-satz")} {t("about-gewaehrleistung")}</p>
         <div class="row"><button type="button" class="btn sm" data-info="web" onclick={() => void adresseOeffnen("web")}>{t("info-webseite")}</button><button type="button" class="btn sm" data-info="repo" onclick={() => void adresseOeffnen("repo")}>{t("info-quelltext")}</button><button type="button" class="btn sm" data-info="feedback" onclick={() => void feedbackOeffnen()}>{t("info-feedback")} …</button></div>
         <p class="small dim">{t("info-kein-netz")}</p></div>

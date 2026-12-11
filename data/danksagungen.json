@@ -4,7 +4,7 @@
     "name": "Raster Music Tracker (RMT-Player)",
     "urheber": "Radek Štěrba / Raster / C.P.U. 2002–2009, weitergeführt von Vin Samuel und Peter Dell",
     "lizenz": "GPL v3",
-    "hinweis": "Player-Code in den Atari-Beispielen music_demo und jumprun (rmtplayr.asm, rmt.inc)",
+    "hinweis": "Player-Code in den Atari-Beispielen musik und jumprun (rmtplayr.asm, rmt.inc)",
     "links": [
       "https://github.com/raster-atari-org/RASTER-Music-Tracker"
     ]

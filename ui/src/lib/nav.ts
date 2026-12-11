@@ -17,12 +17,9 @@ export const MODES: ModeDef[] = [
 export const SUBS: Partial<Record<Mode, Section[]>> = {
   projekt: [
     { id: "uebersicht", label: "nav-projekt-uebersicht", title: "view-title-projekt-uebersicht", stage: "P2" },
-    { id: "allgemein", label: "nav-projekt-allgemein", title: "view-title-projekt-allgemein", stage: "P2" },
-    { id: "ziele", label: "nav-projekt-ziele", title: "view-title-projekt-ziele", stage: "P2" },
-    { id: "quellen", label: "nav-projekt-quellen", title: "view-title-projekt-quellen", stage: "P3" },
-    { id: "bauen", label: "nav-projekt-bauen", title: "view-title-projekt-bauen", stage: "P3" },
-    { id: "diskette", label: "nav-projekt-diskette", title: "view-title-projekt-diskette", stage: "P3" },
-    { id: "weitergeben", label: "nav-projekt-weitergeben", title: "view-title-projekt-weitergeben", stage: "P3" },
+    { id: "einstellungen", label: "nav-projekt-einstellungen", title: "view-title-projekt-einstellungen", stage: "P2" },
+    { id: "ausgabe", label: "nav-projekt-ausgabe", title: "view-title-projekt-ausgabe", stage: "P3" },
+    { id: "export", label: "nav-projekt-export", title: "view-title-projekt-export", stage: "P3" },
   ],
   grafik: [
     { id: "sprites", label: "nav-grafik-sprites", title: "view-title-sprites", stage: "E3", feature: "sprite" },
@@ -34,10 +31,16 @@ export const SUBS: Partial<Record<Mode, Section[]>> = {
   ],
   daten: [
     { id: "disk", label: "nav-daten-disk", title: "view-title-disk", stage: "E2", feature: "disk" },
-    { id: "hex", label: "nav-daten-hex", title: "view-title-hex", stage: "E11" },
+    { id: "hex", label: "nav-daten-hex", title: "view-title-hex", stage: "E11", feature: "hex" },
     { id: "speicher", label: "nav-daten-speicher", title: "view-title-speicher", stage: "E11", feature: "memmap" },
   ],
 };
+
+/** Frühere Seitennamen (Version bis 0.3.1), damit gespeicherte Ansichten und `--view projekt:…` weiter gelten */
+export const SUB_ALIAS: Partial<Record<Mode, Record<string, string>>> = {
+  projekt: { allgemein: "einstellungen", ziele: "einstellungen", quellen: "einstellungen", bauen: "ausgabe", diskette: "ausgabe", weitergeben: "export" },
+};
+export const subId = (m: Mode, id: string): string => SUB_ALIAS[m]?.[id] ?? id;
 
 export function section(mode: Mode, sub: string | undefined): Section {
   const m = MODES.find((x) => x.id === mode)!;

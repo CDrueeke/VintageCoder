@@ -1,0 +1,126 @@
+{
+  "command": "pack",
+  "group": "projekte",
+  "summary": "Projekt als Paket (.vcpack) sichern, Paket ansehen und prüfen",
+  "description": [
+    "Schreibt ein Projekt in eine Datei .vcpack (ZIP mit Manifest und Prüfsummen). Es gelten dieselben Regeln und Prüfungen wie in der Oberfläche; es wird nichts gesendet und nichts überschrieben.",
+    "Vor dem Schreiben erscheinen die Dateiliste und die Prüfliste. Fehler verhindern das Speichern, Warnungen müssen bestätigt werden.",
+    "Vom Projekt eingebundene Dateien außerhalb des Projektordners kommen unter extern/ mit und stehen in Dateiliste und Prüfliste. ROMs, Kopien von Standardzeichensätzen, versteckte und ausführbare Dateien werden von außerhalb nie mitgenommen. ROMs unter roms/ im Projekt sind enthalten, außer mit --no-roms."
+  ],
+  "aliases": [],
+  "forms": [
+    {
+      "id": "",
+      "usage": "vcc pack [projekt] [optionen]",
+      "summary": "Paket erzeugen",
+      "args": [
+        { "name": "projekt", "required": false, "repeat": false, "help": "Projektordner oder .vcprj-Datei; Standard ist der Arbeitsordner." }
+      ],
+      "option_groups": [
+        { "id": "umfang", "label": "Umfang" },
+        { "id": "angaben", "label": "Angaben" },
+        { "id": "ablauf", "label": "Ablauf" }
+      ],
+      "options": [
+        { "flag": "-o", "short": "", "value": "datei", "group": "ablauf",
+          "help": "Paketdatei; die Endung .vcpack wird ergänzt. Eine vorhandene Datei wird nicht überschrieben.",
+          "default": "", "default_text": "<Projektordner>.vcpack im Arbeitsordner, aus dem Projekt heraus daneben", "repeat": false, "required": false },
+        { "flag": "--preset", "short": "", "value": "name", "group": "umfang",
+          "help": "Voreinstellung: share (Weitergabe), report (Fehlerbericht, mit build/), archive (mit build/ und Disketten, reproduzierbar).",
+          "choices": ["share", "report", "archive"], "default": "share", "default_text": "", "repeat": false, "required": false },
+        { "flag": "--build-results", "short": "", "value": "", "group": "umfang",
+          "help": "Bauergebnisse aus build/ mitnehmen.",
+          "default": "", "default_text": "", "repeat": false, "required": false },
+        { "flag": "--include-disks", "short": "", "value": "", "group": "umfang",
+          "help": "Disketten-Abbilder außerhalb von build/ mitnehmen.",
+          "default": "", "default_text": "", "repeat": false, "required": false },
+        { "flag": "--no-disks", "short": "", "value": "", "group": "umfang",
+          "help": "Disketten-Abbilder weglassen, auch bei --preset archive.",
+          "default": "", "default_text": "", "repeat": false, "required": false },
+        { "flag": "--no-roms", "short": "", "value": "", "group": "umfang",
+          "help": "ROMs unter roms/ weglassen.",
+          "default": "", "default_text": "ROMs im Projekt sind enthalten", "repeat": false, "required": false },
+        { "flag": "--description", "short": "", "value": "text", "group": "angaben",
+          "help": "Beschreibung im Manifest.",
+          "default": "", "default_text": "", "repeat": false, "required": false },
+        { "flag": "--license", "short": "", "value": "text", "group": "angaben",
+          "help": "Lizenzangabe im Manifest.",
+          "default": "", "default_text": "", "repeat": false, "required": false },
+        { "flag": "--report", "short": "", "value": "text", "group": "angaben",
+          "help": "Fehlerbeschreibung, wird als BERICHT.md beigelegt. Nur mit --preset report.",
+          "default": "", "default_text": "", "repeat": false, "required": false },
+        { "flag": "--reproducible", "short": "", "value": "", "group": "ablauf",
+          "help": "Gleicher Inhalt ergibt dieselbe Datei; das Datum kommt aus SOURCE_DATE_EPOCH, sonst 1980-01-01.",
+          "default": "", "default_text": "", "repeat": false, "required": false },
+        { "flag": "--check-only", "short": "", "value": "", "group": "ablauf",
+          "help": "Nur Dateiliste und Prüfliste zeigen, nichts schreiben.",
+          "default": "", "default_text": "", "repeat": false, "required": false },
+        { "flag": "--yes", "short": "-y", "value": "", "group": "ablauf",
+          "help": "Warnungen der Prüfliste bestätigen. Ohne Terminal ist --yes bei Warnungen nötig.",
+          "default": "", "default_text": "Rückfrage im Terminal", "repeat": false, "required": false },
+        { "flag": "--json", "short": "", "value": "", "group": "ablauf",
+          "help": "Ergebnis als JSON auf der Standardausgabe, Meldungen als JSON-Zeilen auf der Fehlerausgabe.",
+          "default": "", "default_text": "", "repeat": false, "required": false }
+      ],
+      "examples": [
+        { "title": "erst ansehen, was hineinkäme", "cmd": "vcc pack spiel --check-only" },
+        { "title": "Paket zur Weitergabe", "cmd": "vcc pack spiel -o spiel.vcpack" },
+        { "title": "Fehlerbericht mit Beschreibung", "cmd": "vcc pack spiel --preset report --report \"Bild bleibt schwarz\"" }
+      ],
+      "notes": [
+        "Die Suche der Prüfliste ist ein Netz, kein Beweis. Sie ersetzt keine eigene Durchsicht."
+      ],
+      "exit": { "0": "fehlerfrei oder abgebrochen", "1": "Fehler oder fehlende Bestätigung ohne Terminal", "2": "falscher Aufruf" },
+      "see_also": ["unpack", "organize", "build"]
+    },
+    {
+      "id": "list",
+      "usage": "vcc pack --list <datei> [--json]",
+      "summary": "Inhalt eines Pakets zeigen",
+      "args": [
+        { "name": "datei", "required": true, "repeat": false, "help": "Paketdatei (.vcpack)." }
+      ],
+      "option_groups": [],
+      "options": [
+        { "flag": "--list", "short": "", "value": "", "group": "",
+          "help": "Angaben und alle Dateien zeigen; nichts entpacken. Das Paket wird dabei vollständig geprüft.",
+          "default": "", "default_text": "", "repeat": false, "required": true },
+        { "flag": "--json", "short": "", "value": "", "group": "",
+          "help": "Manifest und Dateiliste als JSON.",
+          "default": "", "default_text": "", "repeat": false, "required": false }
+      ],
+      "examples": [
+        { "title": "Inhalt ansehen", "cmd": "vcc pack --list spiel.vcpack" }
+      ],
+      "notes": [],
+      "exit": { "0": "Paket in Ordnung", "1": "Paket ungültig oder nicht lesbar", "2": "falscher Aufruf" },
+      "see_also": ["unpack"]
+    },
+    {
+      "id": "verify",
+      "usage": "vcc pack --verify <datei> [--sha256 <hex>] [--json]",
+      "summary": "Paket prüfen",
+      "args": [
+        { "name": "datei", "required": true, "repeat": false, "help": "Paketdatei (.vcpack)." }
+      ],
+      "option_groups": [],
+      "options": [
+        { "flag": "--verify", "short": "", "value": "", "group": "",
+          "help": "Format, Pfade, Grenzen, Prüfsummen und Kennung prüfen; nichts entpacken.",
+          "default": "", "default_text": "", "repeat": false, "required": true },
+        { "flag": "--sha256", "short": "", "value": "hex", "group": "",
+          "help": "Prüfsumme der Paketdatei, die vor dem Öffnen verglichen wird.",
+          "default": "", "default_text": "", "repeat": false, "required": false },
+        { "flag": "--json", "short": "", "value": "", "group": "",
+          "help": "Ergebnis als JSON.",
+          "default": "", "default_text": "", "repeat": false, "required": false }
+      ],
+      "examples": [
+        { "title": "Paket prüfen", "cmd": "vcc pack --verify spiel.vcpack" }
+      ],
+      "notes": [],
+      "exit": { "0": "Paket in Ordnung", "1": "Paket ungültig, nicht lesbar oder Prüfsumme falsch", "2": "falscher Aufruf" },
+      "see_also": ["unpack"]
+    }
+  ]
+}

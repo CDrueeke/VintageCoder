@@ -1,4 +1,4 @@
-# Assembler: Expressions and Functions
+# Assembler: Expressions and functions
 
 An **expression** is a calculation that the assembler does itself while it translates - not the C64 while it runs. The result is always a fixed number that is put into the program. Expressions can be used wherever a number is needed: as an operand (`lda #WIDTH * 2`), in data directives (`.byte 1 + 2`), in `.if`, `.org` and so on.
 
@@ -61,10 +61,10 @@ With `<` and `>` (see below) you take the low byte and the high byte out of a 16
 The asterisk has different meanings in different places: at the **start of a line** before `=` it means set the program counter (`*= $c000`), in an **expression** it means read the program counter, and between two numbers it is the multiplication sign.
 
 ```asm
-anfang: nop
+begin: nop
         nop
-laenge = * - anfang        ; 2 bytes between anfang and here
-        .byte laenge
+length = * - begin        ; 2 bytes between begin and here
+        .byte length
 ;= ea ea 02
 ```
 
@@ -72,9 +72,9 @@ On lines with an instruction, the program counter `*` is the address **before** 
 
 ### Forward references
 
-You can use symbols before they are defined: `jmp spaeter` before `spaeter:` is normal. For this the assembler translates several times (passes) until all addresses are fixed. Two consequences:
+You can use symbols before they are defined: `jmp later` before `later:` is normal. For this the assembler translates several times (passes) until all addresses are fixed. Two consequences:
 
-- With a forward reference, the assembler does not know the size of the value in the first pass. For `lda spaeter` it plans the long (absolute) address form to be safe. Where the length matters, you force it with `lda.z` or `lda.a` (see [addressing modes](help:assembler)).
+- With a forward reference, the assembler does not know the size of the value in the first pass. For `lda later` it plans the long (absolute) address form to be safe. Where the length matters, you force it with `lda.z` or `lda.a` (see [addressing modes](help:assembler)).
 - `.ifdef` and `.ifndef` count only symbols that were defined **before** the line (otherwise the query could change between the passes).
 
 A symbol that does not exist anywhere reports **E202** (`unknown symbol`).
@@ -143,32 +143,32 @@ The C64 has an 8-bit processor, but addresses have 16 bits. An address consists 
 Typical use: put an address into two zero page cells.
 
 ```asm
-ziel = $1234
-        lda #<ziel          ; $34
+addr = $1234
+        lda #<addr          ; $34
         sta $fb
-        lda #>ziel          ; $12
+        lda #>addr          ; $12
         sta $fc
 ;=* a9 34 85 fb a9 12 85 fc
 ```
 
-**Caution, precedence:** `<` and `>` bind more strongly than `+`. So `>ziel + 1` means "high byte, then plus 1" (= $13), **not** "high byte of ziel+1". If you want the latter, use parentheses:
+**Caution, precedence:** `<` and `>` bind more strongly than `+`. So `>addr + 1` means "high byte, then plus 1" (= $13), **not** "high byte of addr + 1". If you want the latter, use parentheses:
 
 ```asm
-ziel = $12ff
-        .byte >ziel + 1        ; ($12) + 1
-        .byte >(ziel + 1)      ; high byte of $1300
+addr = $12ff
+        .byte >addr + 1        ; ($12) + 1
+        .byte >(addr + 1)      ; high byte of $1300
 ;= 13 13
 ```
 
-With `<` the difference is especially unpleasant: `<ziel + 1` gives `$ff + 1 = $100` here, and that does not fit into a byte (**E203**). When in doubt, always use the parentheses: `<(ziel + 1)` gives `$00`.
+With `<` the difference is especially unpleasant: `<addr + 1` gives `$ff + 1 = $100` here, and that does not fit into a byte (**E203**). When in doubt, always use the parentheses: `<(addr + 1)` gives `$00`.
 
 You can build a table of addresses with [.lohitable](help:asm-directives) or with two lists `<`/`>` (see the lists below).
 
 ## Comparisons and logic
 
 ```asm
-BREITE = 80
-.if BREITE > 40
+WIDTH = 80
+.if WIDTH > 40
     .byte 1
 .else
     .byte 2
@@ -176,7 +176,7 @@ BREITE = 80
 ;= 01
 ```
 
-Truth values are just numbers: `5 > 3` is 1, `5 < 3` is 0, `!5` is 0, `!0` is 1. This allows tricks like `farbe = (x > 10) * 2`, but it is mainly useful for `.if`, `.assert` and `.function`.
+Truth values are just numbers: `5 > 3` is 1, `5 < 3` is 0, `!5` is 0, `!0` is 1. This allows tricks like `color = (x > 10) * 2`, but it is mainly useful for `.if`, `.assert` and `.function`.
 
 ## Integers and decimal fractions
 
@@ -246,7 +246,7 @@ error[E202]: abs() expects 1 argument(s), got 2 in 'abs(1, 2)'
 A sine curve with 256 values from 1 to 255, as it is needed for sprite movements or raster bars:
 
 ```asm
-sinus:
+sine:
     .repeat 256, i
         .byte round(128 + 127 * sin(i * 2 * pi / 256))
     .endrepeat
@@ -259,8 +259,8 @@ sinus:
 
 ```asm
  *= $c001
-tabelle = next(256)        ; next page boundary from here: $c100
- .word tabelle
+table = next(256)        ; next page boundary from here: $c100
+ .word table
 ;= 00 c1
 ```
 
@@ -276,11 +276,11 @@ Put calculations that repeat into your own function. It consists of **one** expr
 
 ```asm
 .function lerp(a, b, t) = a + (b - a) * t / 255     ; mix between a and b, t = 0..255
-.function bildschirm(zeile) = $0400 + 40 * zeile
+.function screen(row) = $0400 + 40 * row
 
         .byte lerp(0, 200, 128)
 ;= 64
-        .word bildschirm(3)
+        .word screen(3)
 ;= 78 04
 ```
 

@@ -11,7 +11,7 @@ Enthält das Programm Quelltext unter einer **Copyleft-Lizenz** (GPL, LGPL, AGPL
 
 > Hinweis (L001): Das Programm enthält Quelltext unter GPL-3.0-only (lib/rmtplayr.asm, …). Wer das Programm weitergibt, muss die Bedingungen dieser Lizenz einhalten (u. a. den Quelltext bereitstellen). Mit --license-report erhältst du die Liste.
 
-Der Hinweis ist **kein Fehler**; der Bau gelingt wie sonst. Das bekannte Beispiel ist der RMT-Player im Atari-Beispiel `music_demo`; das Beispiel `prallball` (nur MIT-0) löst nichts aus.
+Der Hinweis ist **kein Fehler**; der Bau gelingt wie sonst. Das bekannte Beispiel ist der RMT-Player im Atari-Beispiel `musik`; das Beispiel `prallball` (nur MIT-0) löst nichts aus.
 
 ## Bericht
 `vcc build --license-report` listet alle beitragenden Dateien mit Lizenz, Urheber und Fundstelle (Kopfzeile oder Ordnervermerk), auch die unter MIT-0, CC0 oder eigene, und schreibt dieselbe Liste nach `build/LICENSES.txt`. Mit `--json` kommt der Bericht als JSON. Die Systemdateien der Zielsysteme erscheinen als `data/sys/…`.

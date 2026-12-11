@@ -18,6 +18,7 @@ pub mod wizard;
 pub mod palette;
 pub mod romref;
 pub mod tiles;
+pub mod diskdaten;
 
 pub use vc_roms::Status;
 

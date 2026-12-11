@@ -52,7 +52,7 @@ fn pinned(pf: &ProjectFile, rel: &str) -> bool {
     let n = name_of(&l);
     l.ends_with(".vcprj")
         || n.starts_with("readme") || n.starts_with("license") || n.starts_with("licence") || n.starts_with("changelog") || n.starts_with("makefile")
-        || pf.source_files().iter().any(|s| s.0 == rel) || pf.main.as_deref() == Some(rel) || pf.disk.as_ref().map_or(false, |d| d.files.iter().any(|f| f == rel))
+        || pf.source_files().iter().any(|s| s.0 == rel) || pf.main.as_deref() == Some(rel) || pf.all_disks().any(|d| d.verweist_auf(rel))
 }
 
 /// Kategorie und Zielordner einer Datei: Eintrag in `assets`, sonst erkannte Art; Ordner aus Regel, sonst `layout`
@@ -550,11 +550,21 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
     }
 
+    fn altes_layout(root: &std::path::Path, datei: &str) {
+        // Die Vorlage legt die Hauptdatei flach in den Projektordner; dieser Test prüft den alten Stil (Quelltext in src/c64/)
+        std::fs::create_dir_all(root.join("src/c64")).unwrap();
+        std::fs::rename(root.join(datei), root.join("src/c64").join(datei)).unwrap();
+        let f = std::fs::read_dir(root).unwrap().flatten().map(|e| e.path()).find(|p| p.extension().map_or(false, |x| x == "vcprj")).unwrap();
+        let t = std::fs::read_to_string(&f).unwrap().replace(&format!("\"{datei}\""), &format!("\"src/c64/{datei}\""));
+        std::fs::write(&f, t).unwrap();
+    }
+
     #[test]
     fn umordnen_verschiebt_schreibt_pfade_um_baut_gleich_und_macht_rueckgaengig() {
         sicher();
         let root = tmp("apply");
         vc_media::wizard::create(&data(), &root, "reorg", &["c64".to_string()], "asm-hello").unwrap();
+        altes_layout(&root, "main.asm");
         let main = root.join("src/c64/main.asm");
         // Quelltext in src/c64/, Daten und Tabelle im Projektordner (alter Stil), Verweise relativ zur Quelle
         std::fs::write(root.join("font.bin"), [0u8, 1, 2, 3, 4, 5, 6, 7]).unwrap();
@@ -628,6 +638,7 @@ mod tests {
     fn ohne_nachfuehren_bleiben_die_quelltexte_unberuehrt() {
         let root = tmp("norw");
         vc_media::wizard::create(&data(), &root, "norw", &["c64".to_string()], "asm-hello").unwrap();
+        altes_layout(&root, "main.asm");
         std::fs::write(root.join("tab.asm"), "t: .byte 1\n").unwrap();
         let main = root.join("src/c64/main.asm");
         let mut t = std::fs::read_to_string(&main).unwrap(); t.push_str("\n.include \"../../tab.asm\"\n"); std::fs::write(&main, &t).unwrap();

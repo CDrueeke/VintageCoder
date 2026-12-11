@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! VC-20: Spielroutine für VIC-Songs (examples/vic20/music_demo). Das Beispiel wird gebaut (Medien werden dabei exportiert) und im 6502-Modell
+//! VC-20: Spielroutine für VIC-Songs (examples/vic20/musik). Das Beispiel wird gebaut (Medien werden dabei exportiert) und im 6502-Modell
 //! bildweise abgespielt; geprüft werden die Schreibzugriffe auf $900A-$900E.
 use std::path::{Path, PathBuf};
 use vc_ide::build::{build, Ctx};
 use vc_media::cpu6502::{Bus, Cpu};
 
 fn data() -> PathBuf { PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data") }
-fn demo() -> PathBuf { PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/vic20/music_demo") }
+fn demo() -> PathBuf { PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/vic20/musik") }
 
 fn copy_dir(from: &Path, to: &Path) {
     std::fs::create_dir_all(to).unwrap();
@@ -42,10 +42,10 @@ fn vic_player_plays_the_tune() {
     let dir = std::env::temp_dir().join(format!("vc-vic20music-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     copy_dir(&demo(), &dir);
-    let out = build(&Ctx { root: &dir, data: &data() }, "music_demo.asm", Some("vic20")).unwrap();
+    let out = build(&Ctx { root: &dir, data: &data() }, "musik.asm", Some("vic20")).unwrap();
     assert_eq!(out["ok"], true, "{out}");
     let prg = std::fs::read(dir.join(out["artifact"].as_str().unwrap())).unwrap();
-    let vs = std::fs::read_to_string(dir.join("build/music_demo.vs")).unwrap();
+    let vs = std::fs::read_to_string(dir.join("build/musik.vs")).unwrap();
     let (start, lp, play) = (label(&vs, "start"), label(&vs, "loop"), label(&vs, "music_play"));
 
     let mut m = M { ram: vec![0; 65536], log: vec![] };

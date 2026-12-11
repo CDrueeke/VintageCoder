@@ -80,13 +80,13 @@ fn grosses_programm_laeuft_auf_der_verkleinerten_kopie() {
     assert_eq!(lines.iter().map(String::as_str).collect::<Vec<_>>(), ["GROSS OK", "READY"]);
 }
 
-/// Beispiel `examples/atari/turbo_basic/balken.tur`: nach dem Start stehen 16 Balken in Rot, Grün, Blau im Wechsel auf dem Bildschirm (Grafikstufe 7,
+/// Beispiel `testdata/beispiele/atari/turbo_basic/balken.tur`: nach dem Start stehen 16 Balken in Rot, Grün, Blau im Wechsel auf dem Bildschirm (Grafikstufe 7,
 /// 10 Punkte je Balken) und bleiben stehen, bis eine Taste gedrückt wird. Gelesen wird die erste Bildzeile.
 #[test]
 fn beispiel_balken_zeigt_farbige_balken() {
     if !enabled() { return; }
     let Some(orig) = owner_disk() else { eprintln!("keine Turbo-Diskette: übersprungen"); return };
-    let ex = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/atari/turbo_basic");
+    let ex = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../testdata/beispiele/atari/turbo_basic");
     let root = project("balken", &std::fs::read_to_string(ex.join("balken.tur")).unwrap());
     vc_ide::turbo::provide(&root, &orig, &Default::default()).unwrap();
     let r = build(&root);

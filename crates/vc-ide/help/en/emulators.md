@@ -13,7 +13,7 @@ Where a package exists for your system, VintageCoder downloads a **fixed version
 
 - **User interface:** Settings > **Targets and hardware** > card of the emulator > **Install portable (version) ...**. The card first names version, size, source and destination; the download happens only after **Download now**, and **Cancel** discards the question. If there are several versions in the catalog, the button offers the one that is not installed yet. The setup assistant shows the same card in the step **Emulators**.
 
-![Settings, page Ziele und Hardware (targets and hardware) with the Commodore 64 selected. The Emulatoren card shows VICE x64sc as the default, the program field set to automatisch, the buttons Suchen and Testen, and a green Gefunden (found) message with the path. Below are the collapsed Startparameter, the button Entfernen, Emulator hinzufuegen ... and, under ECHTE HARDWARE, the button to connect an Ultimate 64 / II+ over the network.](bild:einstellungen-emulator "The emulator card: find the program and check it with Testen.")
+![Settings, page Targets and hardware with the Commodore 64 selected. The EMULATORS card shows VICE x64sc as the default, the program field set to automatic, the buttons Search and Test, and a green Found message with the path. Below are the collapsed Start parameters, the button Remove, Add emulator ... and, under REAL HARDWARE, the button Connect Ultimate 64 / II+ (network).](bild:einstellungen-emulator "The emulator card: find the program and check it with Test.")
 
 - **Command line:** `vcc emulator list`, `vcc emulator status [emulator]`, `vcc emulator install <emulator>[@version]` (with `--dry-run` only show). See [Command line](help:cli).
 

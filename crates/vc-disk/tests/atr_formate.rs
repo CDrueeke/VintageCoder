@@ -11,7 +11,7 @@ fn lege(a: &mut Atr, dir_first: usize, slot: usize, name: &str, sectors: &[usize
         let sec = a.sector_mut(s); sec.fill(0); sec[..chunk.len()].copy_from_slice(chunk);
         sec[ssz - 3] = ((slot % 64) as u8) << 2 | (next >> 8) as u8; sec[ssz - 2] = (next & 0xFF) as u8; sec[ssz - 1] = chunk.len() as u8;
     }
-    let per_dir = ssz / 16;
+    let per_dir = 8;   // MyDOS: acht Einträge je Verzeichnissektor (erste 128 Byte), auch bei 256-Byte-Sektoren
     let e = &mut a.sector_mut(dir_first + slot / per_dir)[(slot % per_dir) * 16..(slot % per_dir) * 16 + 16];
     e[0] = 0x42; e[1] = (sectors.len() & 0xFF) as u8; e[2] = (sectors.len() >> 8) as u8; e[3] = (sectors[0] & 0xFF) as u8; e[4] = (sectors[0] >> 8) as u8;
     let (b, x) = name.split_once('.').unwrap_or((name, "")); e[5..16].fill(b' '); e[5..5 + b.len()].copy_from_slice(b.as_bytes()); e[13..13 + x.len()].copy_from_slice(x.as_bytes());
@@ -87,13 +87,6 @@ fn dos25_lesen_mit_sektoren_ueber_720() {
 }
 
 #[test]
-fn schreiben_auf_andere_systeme_als_dos2_meldet_klar() {
-    let mut a = mydos(false);
-    assert!(a.dos2_add("X.BIN", b"x").unwrap_err().contains("MyDOS"));
-    let mut b = dos25(); assert!(b.dos2_add("X.BIN", b"x").unwrap_err().contains("2.5"));
-}
-
-#[test]
 fn fehler_in_der_bitmap_und_ketten_werden_gemeldet() {
     let mut a = mydos(false); let secs = [4usize, 5]; lege(&mut a, 361, 0, "A.TXT", &secs, &vec![1u8; 400]); belege(&mut a, 360, 10, 0, &[4]);   // Sektor 5 bleibt als frei markiert
     zaehler_minus(&mut a, 1);
@@ -134,4 +127,41 @@ fn erzeuge_testabbilder() {
     // MyDOS mit durchgehend 256 Byte und mit 128-Byte-Boot-Sektoren (ATR-Standard)
     let mut b = mydos(true); lege(&mut b, 361, 0, "STANDARD.TXT", &[4, 5, 6], &text(700)); belege(&mut b, 360, 10, 0, &[4, 5, 6]); zaehler_minus(&mut b, 3);
     std::fs::write(out.join("mydos_boot128.atr"), b.to_bytes()).unwrap();
+}
+
+#[test]
+fn mydos_verzeichnis_hat_acht_eintraege_je_sektor_auch_bei_256_byte() {
+    // 20 Dateien über drei Verzeichnissektoren (361–363): jede wird gefunden, die Dateinummern stimmen, keine Phantomeinträge aus der oberen Sektorhälfte
+    let mut a = mydos(false);
+    let mut frei = 4usize;
+    for i in 0..20usize {
+        let secs = [frei, frei + 1]; frei += 2;
+        let daten: Vec<u8> = (0..300u32).map(|k| ((k as usize + i) % 251) as u8).collect();
+        lege(&mut a, 361, i, &format!("DAT{i:02}.BIN"), &secs, &daten); belege(&mut a, 360, 10, 0, &secs); zaehler_minus(&mut a, 2);
+    }
+    // Müll in der oberen Hälfte der Verzeichnissektoren (Bytes 128–255): kein gültiger Eintrag, darf nicht als Datei erscheinen
+    for d in 361..=363 { let sec = a.sector_mut(d); for b in sec[128..256].iter_mut() { *b = 0x42; } }
+    let namen: Vec<String> = a.dos2_entries().into_iter().map(|e| e.name).collect();
+    assert_eq!(namen.len(), 20, "{namen:?}");
+    assert_eq!(namen[0], "DAT00.BIN"); assert_eq!(namen[19], "DAT19.BIN");
+    assert_eq!(a.dos2_check(), Vec::<String>::new(), "Dateinummern ab Eintrag 8 müssen stimmen");
+    for e in a.dos2_entries() { assert_eq!(a.dos2_read(&e.name).unwrap().len(), 300, "{}", e.name); }
+}
+
+/// DOS 2.5 kennzeichnet Dateien mit Sektoren über 719 mit `$03` (geschützt `$23`) statt `$42`
+#[test]
+fn dos25_flag_03_wird_gelesen_und_gilt_als_belegt() {
+    for (flag, gesperrt) in [(0x03u8, false), (0x23, true)] {
+        let mut a = dos25();
+        let daten: Vec<u8> = (0..300u32).map(|i| (i % 241) as u8).collect(); let secs = [721usize, 722, 1000];
+        lege(&mut a, 361, 0, "HOCH.DAT", &secs, &daten); a.sector_mut(361)[0] = flag;
+        for &s in &secs { setze(&mut a, 1024, 84, 720, s, false) }
+        let e = a.dos2_entries();
+        assert_eq!(e.iter().map(|x| (x.name.as_str(), x.locked, x.dir)).collect::<Vec<_>>(), vec![("HOCH.DAT", gesperrt, false)]);
+        assert_eq!(a.dos2_read("HOCH.DAT").unwrap(), daten);
+        assert_eq!(a.dos2_is_locked("HOCH.DAT"), Some(gesperrt));
+        assert_eq!(a.dos2_check(), Vec::<String>::new(), "keine verwaisten Sektoren, nicht „nie abgeschlossen“");
+        let an = AnyDisk::Atr(a).analyze();
+        assert!(matches!(an.cell(AnyDisk::atr_addr(1000)), Some(Cell::File(0))), "Belegungskarte ordnet die Sektoren der Datei zu");
+    }
 }

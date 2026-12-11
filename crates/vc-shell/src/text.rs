@@ -35,15 +35,24 @@ fn sprache_aus(s: &str) -> Lang { match s { "asm" => Lang::Asm, "basic" => Lang:
 
 fn io(rel: &str, e: &dyn std::fmt::Display) -> Fehler { Fehler::mit("datei-fehler", json!({ "rel": rel, "detail": e.to_string() })) }
 
-/// Datei lesen. Zeilenenden werden erkannt (`lf`, `crlf`, `gemischt`) und im Text auf `\n` vereinheitlicht; `datei_schreiben` stellt sie wieder her.
+/// Bytes → Text und Kodierung (`utf8`, `utf8-bom`, `windows-1252`). `None`: keine Textdatei (Nullbytes, UTF-16, oder kein UTF-8 und
+/// voller Steuerzeichen). Solche Dateien würden beim Speichern zerstört und bleiben deshalb zu.
+fn dekodiere(bytes: &[u8]) -> Option<(String, &'static str)> {
+    if bytes.contains(&0) || bytes.starts_with(&[0xFF, 0xFE]) || bytes.starts_with(&[0xFE, 0xFF]) { return None; }
+    let (text, bom, alt) = vc_core::textfile::zeichen(bytes);
+    if alt && bytes.iter().any(|&b| b < 0x20 && !matches!(b, b'\t' | b'\n' | b'\r' | 0x0C | 0x1A)) { return None; }
+    Some((text, if alt { "windows-1252" } else if bom { "utf8-bom" } else { "utf8" }))
+}
+
+/// Datei lesen. Fremde Kodierungen werden erkannt (`kodierung` im Ergebnis; gespeichert wird immer UTF-8 ohne BOM). Zeilenenden werden erkannt (`lf`, `crlf`, `gemischt`) und im Text auf `\n` vereinheitlicht; `datei_schreiben` stellt sie wieder her.
 pub fn lesen(root: &Path, rel: &str) -> Result<Value, Fehler> {
     let rel = vc_ide_model::fileops::safe_rel(rel).map_err(|e| Fehler::mit("pfad-ungueltig", json!({ "detail": e })))?;
     let bytes = std::fs::read(vc_ide::safepath::resolve(root, &rel).map_err(|e| Fehler::mit("pfad-ungueltig", json!({ "detail": e })))?).map_err(|e| io(&rel, &e))?;
-    let s = String::from_utf8(bytes).map_err(|_| Fehler::mit("datei-kein-utf8", json!({ "rel": rel })))?;
+    let (s, kodierung) = dekodiere(&bytes).ok_or_else(|| Fehler::mit("datei-kein-utf8", json!({ "rel": rel })))?;
     let (crlf, lf) = (s.matches("\r\n").count(), s.matches('\n').count());
     let eol = if crlf == 0 { "lf" } else if crlf == lf { "crlf" } else { "gemischt" };
     let text = if crlf > 0 { s.replace("\r\n", "\n") } else { s };
-    Ok(json!({ "rel": rel, "text": text, "eol": eol, "lang": sprach_name(sprache(&rel)), "bytes": lf }))
+    Ok(json!({ "rel": rel, "text": text, "eol": eol, "lang": sprach_name(sprache(&rel)), "bytes": lf, "kodierung": kodierung }))
 }
 
 /// Datei schreiben, atomar (erst Nachbardatei, dann umbenennen). `eol`: `crlf` stellt Windows-Zeilenenden her, sonst bleibt `\n`.
@@ -66,8 +75,11 @@ pub fn faerbung_q(text: &str, lang: &str, quote: bool) -> Value {
     let l = sprache_aus(lang);
     if l.is_text() { return json!([]); }
     let mut out = vec![];
+    // Zeilen in `#asm`-Blöcken färbt der Assembler
+    let asm = if l == Lang::Basic { vc_ide_model::blockasm::asm_lines(text) } else { vec![] };
     for (i, line) in text.split('\n').enumerate() {
-        let toks: Vec<Value> = syntax::tokens_q(line, l, mnemonics(), None, quote).into_iter().filter(|t| t.2 != Kind::Plain).map(|(a, b, k)| json!([u16_at(line, a), u16_at(line, b), art(k)])).collect();
+        let li = if asm.get(i).copied().unwrap_or(false) { Lang::Asm } else { l };
+        let toks: Vec<Value> = syntax::tokens_q(line, li, mnemonics(), None, quote).into_iter().filter(|t| t.2 != Kind::Plain).map(|(a, b, k)| json!([u16_at(line, a), u16_at(line, b), art(k)])).collect();
         if !toks.is_empty() { out.push(json!([i, toks])); }
     }
     Value::Array(out)
@@ -122,6 +134,67 @@ pub fn karte(data: &Path, sys: &str, dialect: &str, rel: &str, lang: &str, text:
     Value::Null
 }
 
+/// Karte im Assembler-Block eines BASIC-Textes (`#asm name` … `#endasm`): Zahlen, Befehle (mit Tabelle der Adressierungsarten des Prozessors), Direktiven
+/// und Marken des Blocks. `None` außerhalb eines Blocks oder ohne Treffer. Antwort wie [`karte`].
+pub fn block_karte(data: &Path, sys: &str, rel: &str, text: &str, line: usize, col16: usize) -> Option<Value> {
+    let asm = vc_ide_model::blockasm::asm_lines(text);
+    if !asm.get(line).copied().unwrap_or(false) { return None; }
+    let lines: Vec<&str> = text.split('\n').collect();
+    let l = lines.get(line)?.trim_end_matches('\r');
+    let col = spalte_zeichen(l, col16);
+    let chars: Vec<char> = l.chars().collect();
+    let lang = vc_i18n::language();
+    let antwort = |md: String, s: usize, e: usize| Some(json!({ "markdown": md, "line": line, "endLine": line, "from": spalte_16(l, s), "to": spalte_16(l, e) }));
+    // Kommentar: nichts erklären
+    if let Some(p) = l.find(';') { if l[..p].chars().count() <= col { return None; } }
+    if let Some((s, e, v)) = vc_lsp::literal_at(l, col) {
+        let t: String = chars[s..e].iter().collect();
+        return antwort(vc_lsp::value_hover_in(lang, &t, v), s, e);
+    }
+    let ident = |c: char| c.is_ascii_alphanumeric() || c == '_';
+    let mut c = col.min(chars.len());
+    if (c >= chars.len() || !(ident(chars[c]) || chars[c] == '.')) && c > 0 && ident(chars[c - 1]) { c -= 1; }
+    if c >= chars.len() || !(ident(chars[c]) || chars[c] == '.') { return None; }
+    let (mut s, mut e) = (c, c + 1);
+    while s > 0 && (ident(chars[s - 1]) || chars[s - 1] == '.') { s -= 1; }
+    while e < chars.len() && ident(chars[e]) { e += 1; }
+    let word: String = chars[s..e].iter().collect();
+    let vor: String = chars[..s].iter().collect();
+    let low = word.to_ascii_lowercase();
+    if word.starts_with('.') {
+        let name = vc_asm::directives::normalize(&low, "").0;
+        let d = vc_lsp::directive_doc_in(lang, &name)?;
+        return antwort(format!("**{name}**\n\n{d}"), s, e);
+    }
+    // Befehl: erstes Wort der Zeile (nach einer Marke)
+    if mnemonics().contains(&low) && (vor.trim().is_empty() || vor.trim_end().ends_with(':')) {
+        let tgt = vc_target::load_target(data, sys).ok()?;
+        let cpu = vc_target::load_cpu(data, &tgt.cpu).ok()?;
+        let mut ops: Vec<_> = cpu.ops.iter().filter(|o| o.mnemonic.eq_ignore_ascii_case(&low)).collect();
+        if ops.is_empty() { return None; }
+        ops.sort_by_key(|o| o.opcode);
+        let mut md = format!("**{}** – {}\n\n", low.to_ascii_uppercase(), vc_lsp::mnemonic_doc_in(lang, &low).unwrap_or_default());
+        if !ops[0].affects.is_empty() { md.push_str(&format!("{}\n\n", vc_i18n::t!("lsp-hover-flags", flags = ops[0].affects.chars().map(|c| c.to_string()).collect::<Vec<_>>().join(" ")))); }
+        md.push_str(&vc_i18n::t!("lsp-hover-table-head")); md.push('\n');
+        for o in ops {
+            let cy = format!("{}{}{}", o.cycles, if o.page_cross { "+1" } else { "" }, if o.branch { "+1/+2" } else { "" });
+            md.push_str(&format!("| {} | ${:02X} | {} | {} |\n", o.mode.label(), o.opcode, o.bytes, cy));
+        }
+        return antwort(md, s, e);
+    }
+    // Marke, die im Block definiert ist (`name:` am Zeilenanfang)
+    let von = (0..=line).rev().find(|&i| !asm[i]).map_or(0, |i| i + 1);
+    for (i, z) in lines.iter().enumerate().skip(von) {
+        if !asm.get(i).copied().unwrap_or(false) { break; }
+        let t = z.trim_start();
+        if z.starts_with(|c: char| !c.is_whitespace()) && t.strip_prefix(word.as_str()).map_or(false, |r| r.starts_with(':')) {
+            let datei = Path::new(rel).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+            return antwort(format!("**{word}**\n\n{}", vc_i18n::t!("lsp-hover-defined-in", file = datei.as_str(), line = (i + 1).to_string())), s, e);
+        }
+    }
+    None
+}
+
 /// Namen für die Vervollständigung nach `{` in einer Zeichenkette: `[ [name, beschreibung] ]`, leer, wenn der Cursor nicht hinter einer offenen `{` steht
 pub fn zeichennamen(data: &Path, dialect: &str, lang: &str, line_text: &str, col16: usize) -> Value {
     let l = sprache_aus(lang);
@@ -145,8 +218,10 @@ pub fn formatieren(text: &str, rel: &str, lang: &str, von: usize, bis: usize) ->
     let lines: Vec<&str> = text.split('\n').collect();
     let nativ = { let r = rel.to_ascii_lowercase(); r.ends_with(".bas") || r.ends_with(".lst") || r.ends_with(".tur") };
     let mut out = vec![];
+    // natives BASIC: Zeilen in `#asm`-Blöcken formatiert der Assembler-Formatierer, `#endasm` bleibt
+    let im_block = if l == Lang::Basic && nativ { vc_ide_model::blockasm::asm_lines(text) } else { vec![] };
     for i in von..=bis.min(lines.len().saturating_sub(1)) {
-        let neu = match l { Lang::Asm => pretty::asm_line(lines[i], mnemonics()), _ if nativ => pretty::native_basic_line(lines[i]), _ => pretty::basic_line(&lines, i) };
+        let neu = match l { _ if im_block.get(i).copied().unwrap_or(false) => pretty::asm_line(lines[i], mnemonics()), Lang::Asm => pretty::asm_line(lines[i], mnemonics()), _ if nativ => pretty::native_basic_line(lines[i]), _ => pretty::basic_line(&lines, i) };
         if neu != lines[i] { out.push(json!([i, neu])); }
     }
     Value::Array(out)
@@ -164,6 +239,34 @@ mod md_tests {
 #[cfg(test)]
 mod tests {
     use super::*;
+    const BLOCK: &str = "10 PRINT 1\n#asm eins\nstart: lda   #1\n   sta $d020 ; Rahmen\n   rts\n#endasm\n20 END\n";
+    fn daten() -> std::path::PathBuf { std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data") }
+    #[test] fn block_im_basic_wird_als_assembler_gefaerbt_formatiert_und_gefaltet() {
+        // Färbung: `lda` im Block ist ein Befehl, im BASIC-Teil nicht
+        let f = faerbung_q(BLOCK, "basic", false);
+        let arten = |zeile: u64| f.as_array().unwrap().iter().find(|z| z[0] == zeile).map(|z| z[1].as_array().unwrap().iter().map(|t| t[2].as_str().unwrap().to_string()).collect::<Vec<_>>()).unwrap_or_default();
+        assert!(arten(2).contains(&"mnemonic".to_string()), "{:?}", arten(2));
+        assert!(arten(3).contains(&"comment".to_string()), "{:?}", arten(3));
+        // Formatierer: Assembler-Spalten im Block, `#endasm` und BASIC bleiben
+        let v = formatieren(BLOCK, "a.bas", "basic", 0, 6);
+        let neu: std::collections::HashMap<u64, String> = v.as_array().unwrap().iter().map(|z| (z[0].as_u64().unwrap(), z[1].as_str().unwrap().to_string())).collect();
+        assert!(neu.get(&2).map_or(false, |t| t.starts_with("start:") && t.contains("lda #1")), "{neu:?}");
+        assert!(!neu.contains_key(&5) && !neu.contains_key(&1), "{neu:?}");
+        // zweimal angewendet ändert sich nichts mehr
+        let text2: String = BLOCK.split('\n').enumerate().map(|(i, l)| neu.get(&(i as u64)).cloned().unwrap_or_else(|| l.to_string())).collect::<Vec<_>>().join("\n");
+        assert_eq!(formatieren(&text2, "a.bas", "basic", 0, 6).as_array().unwrap().len(), 0);
+        // Faltung: der Block als Ganzes
+        assert!(faltung(BLOCK, "basic", false).as_array().unwrap().iter().any(|r| r[0] == 1 && r[1] == 5));
+    }
+    #[test] fn block_karten_zeigen_befehle_direktiven_zahlen_und_marken() {
+        let (d, t) = (daten(), "10 PRINT 1\n#asm eins\nstart: lda #$14\n   .byte 1\n   sta $d020\n   jmp start\n#endasm\n20 END\n");
+        let md = |z: usize, sp: usize| block_karte(&d, "c64", "a.bas", t, z, sp).map(|v| v["markdown"].as_str().unwrap().to_string());
+        assert!(md(2, 9).unwrap().contains("LDA"), "Befehl");
+        assert!(md(2, 14).unwrap().contains("20") || md(2, 14).unwrap().contains("$14"), "Zahl");
+        assert!(md(3, 5).unwrap().to_lowercase().contains("byte"), "Direktive");
+        assert!(md(5, 10).unwrap().contains("start"), "Marke zeigt auf ihre Definition");
+        assert!(md(0, 4).is_none() && md(7, 1).is_none() && md(1, 2).is_none(), "außerhalb des Blocks keine Assemblerkarte");
+    }
     fn tmp(n: &str) -> std::path::PathBuf { let d = std::env::temp_dir().join(format!("vc_text_{n}_{}", std::process::id())); let _ = std::fs::remove_dir_all(&d); std::fs::create_dir_all(&d).unwrap(); d }
     #[test] fn rundlauf_ist_byte_gleich_fuer_lf_crlf_und_ohne_endzeile() {
         let r = tmp("rund");
@@ -181,6 +284,27 @@ mod tests {
         assert_eq!(lesen(&r, "x.bin").unwrap_err().code, "datei-kein-utf8");
         assert_eq!(lesen(&r, "../x").unwrap_err().code, "pfad-ungueltig");
         assert_eq!(lesen(&r, "fehlt.asm").unwrap_err().code, "datei-fehler");
+        let _ = std::fs::remove_dir_all(&r);
+    }
+    #[test] fn fremde_kodierungen_werden_erkannt_und_als_utf8_gespeichert() {
+        let r = tmp("kodierung");
+        std::fs::write(r.join("bom.asm"), b"\xEF\xBB\xBFlda #1\r\nrts\r\n").unwrap();
+        std::fs::write(r.join("alt.asm"), b"; Gr\xFC\xDFe \x80\n").unwrap();
+        std::fs::write(r.join("rein.asm"), "; Grüße\n").unwrap();
+        let v = lesen(&r, "bom.asm").unwrap();
+        assert_eq!((v["kodierung"].as_str(), v["text"].as_str(), v["eol"].as_str()), (Some("utf8-bom"), Some("lda #1\nrts\n"), Some("crlf")));
+        let v = lesen(&r, "alt.asm").unwrap();
+        assert_eq!((v["kodierung"].as_str(), v["text"].as_str()), (Some("windows-1252"), Some("; Grüße €\n")));
+        assert_eq!(lesen(&r, "rein.asm").unwrap()["kodierung"], "utf8");
+        // Lesen ändert nichts; erst das Speichern schreibt UTF-8 ohne BOM
+        assert_eq!(std::fs::read(r.join("alt.asm")).unwrap(), b"; Gr\xFC\xDFe \x80\n");
+        schreiben(&r, "alt.asm", v["text"].as_str().unwrap(), "lf").unwrap();
+        assert_eq!(std::fs::read(r.join("alt.asm")).unwrap(), "; Grüße €\n".as_bytes());
+        // Binäres bleibt zu: Steuerzeichen ohne gültiges UTF-8, UTF-16
+        for (name, b) in [("a.xyz", &b"\x01\x08\xff\x9e"[..]), ("u16.txt", &b"\xFE\xFF\x41"[..])] {
+            std::fs::write(r.join(name), b).unwrap();
+            assert_eq!(lesen(&r, name).unwrap_err().code, "datei-kein-utf8", "{name}");
+        }
         let _ = std::fs::remove_dir_all(&r);
     }
     #[test] fn faerbung_zaehlt_in_utf16_und_markiert_arten() {

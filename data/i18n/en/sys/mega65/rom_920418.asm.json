@@ -272,7 +272,7 @@
    "status": "maschinell"
   },
   "/L209": {
-   "de": "Seite 1 $013A-$01FF: Prozessorstapel",
+   "de": "Seite 1 $013A-$01FF: Prozessorstack",
    "en": "Page 1 $013A-$01FF: processor stack",
    "status": "maschinell"
   },
@@ -602,7 +602,7 @@
    "status": "maschinell"
   },
   "/L334": {
-   "de": "$0600-$0FFF: Stapel, Sprites, Puffer",
+   "de": "$0600-$0FFF: Stack, Sprites, Puffer",
    "en": "$0600-$0FFF: stack, sprites, buffers",
    "status": "maschinell"
   },

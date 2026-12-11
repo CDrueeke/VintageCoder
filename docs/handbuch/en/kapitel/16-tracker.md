@@ -6,8 +6,9 @@ stufe: Beginner
 zeit: 40 minutes
 siehe_auch: [play-tracker, grafik-ueberblick, systeme]
 referenz: [tracker, envelope, export]
+teil: Part IV: Graphics and sound
 i18n_status: maschinell
-i18n_quelle: b97d5b79016d
+i18n_quelle: c9ed7189311c
 ---
 
 # The Tracker
@@ -19,7 +20,9 @@ i18n_quelle: b97d5b79016d
 - a project for a system with a sound chip, here mainly **C64** (chip **SID**, 3 voices) or **Atari** (chip **POKEY**, 4 voices),
 - speakers or headphones. Listening works inside VintageCoder itself, you do not need an emulator for it.
 
-## What is the editor for?
+## Overview
+
+### What is the editor for?
 
 In the tracker you compose the **music and sounds** of your program: title tune, game music, sound effects (shot, explosion, jump).
 
@@ -31,7 +34,7 @@ Typical uses from real retro projects:
 
 In the finished program, the song ends up as a **data table plus a small player routine**. You call the routine once for every frame (50 or 60 times per second), and it controls the sound chip. The editor creates both.
 
-## Basic terms without prior knowledge
+### Basic terms without prior knowledge
 
 - **Sound chip:** the part that makes sounds (C64: **SID**, three voices; Atari: **POKEY**, four voices; MEGA65: **PLAY** command of BASIC 65).
 - **Voice / channel:** one sound track that the chip can play at the same time as others.
@@ -43,7 +46,7 @@ In the finished program, the song ends up as a **data table plus a small player 
 - **Beat / tempo:** here the number of frames per row; the field in the toolbar is called **Tempo**.
 - **Frame rate:** 50 Hz (PAL) or 60 Hz (NTSC); the player routine runs once per frame.
 
-## What is a tracker?
+### What is a tracker?
 
 A **tracker** is a music program in which you put notes not on staves but in **tables**. Each **column** is a **voice** (a channel of the sound chip), each **row** is a step in time. It comes from computer music of the 1980s and fits the chips perfectly: each channel plays only one tone at a time.
 
@@ -55,9 +58,9 @@ The most important terms:
 - **Instrument:** the tone color. An instrument sets the waveform and the **envelope**, that is, how a tone becomes loud and fades out again (see below).
 - **Tempo** (also called beat): the number of **frames** per row. A frame is one pass of the screen, 1/50 second on PAL. Tempo 6 means: each row lasts six frames.
 
-## My first song (using the example `music_demo`)
+## Step by step: My first song (using the example `musik`)
 
-1. **Open the example:** On the start page, open `examples/c64/music_demo` from the example projects (to make changes, use **Copy**, then you have your own version). *Expected:* The file tree contains `music/tune.vcsong`.
+1. **Open the example:** On the start page, open `examples/c64/musik` from the example projects (to make changes, use **Copy**, then you have your own version). *Expected:* The file tree contains `music/tune.vcsong`.
 2. **Open the song:** At the top, choose the main section **Music**. If nothing is open yet, the editor shows the **Songs** of the project as buttons; click `music/tune.vcsong`. A double click on the file in the file tree works too. *Expected:* On the left the order and the instruments, in the middle the grid with three voices, on the right the chosen instrument.
 3. **Listen:** Click **Play song (Space)** (arrow in the toolbar) or press the **Space** key while the cursor is in the grid. *Expected:* The song plays through the built-in synthesizer, the current row is marked, the levels move in the voice headers. **Stop playback** (or the Space key again) stops it.
 4. **Enter a note:** Click a cell, press the key at the bottom left (German keyboard: **Y**). *Expected:* The cell shows a note, the cursor moves on, the tone sounds briefly.
@@ -79,7 +82,7 @@ The music editor has three areas side by side. In narrow windows the areas move 
 
 The toolbar contains, from left to right: **Undo**, **Redo**, **Play song (Space)**, **Pattern ▶**, **Stop playback**, the switch **Follow playback**, the fields **Tempo**, **Rows**, **Octave** and **Step** (how many rows the cursor moves on after a note), **Semitone ↑**, **Semitone ↓**, **Apply instrument**, **Convert**, for POKEY **Import RMT module**, **Export …** and **Save**.
 
-![The Musik tab with the file tune.vcsong: on the left the order list (pattern 1, 2, 1, 2) and the instruments Puls, Bass and Snare, in the middle the toolbar with follow, tempo, rows, octave and step and the grid with three voices, on the right the cards for instrument 00 Puls, keyboard and volume. The cursor is on row 02, and the status line says unsaved.](bild:tracker-ueberblick "The tracker with order list, grid with three voices and instruments.")
+![The 'Music' tab with the file tune.vcsong: on the left the order list (pattern 1, 2, 1, 2) and the instruments Puls, Bass and Snare, in the middle the toolbar with 'Follow playback', tempo, rows, octave and step and the grid with three voices, on the right the cards for instrument 00 Puls, keyboard and volume. The cursor is in voice 1 on row 00.](bild:tracker-ueberblick "The tracker with order list, grid with three voices and instruments.")
 
 The footer shows the name of the file, the current pattern, the row and the voice of the cursor and a key hint; **●** reports unsaved changes, and while playback runs it shows the entry and the row.
 
@@ -118,7 +121,7 @@ You can switch the single keys (notes, **1**, **[**, **]**, **,**, **.**) off in
 
 In the **Keyboard** on the right, the keys of the tones that are sounding right now light up. A click on a key previews the tone with the chosen instrument but does not enter anything. The label is the computer key when the key hints are switched on.
 
-![The 'Musik' tab with tune.vcsong. On the left the order list and the instruments, in the middle the toolbar, voices 1 to 3 and the pattern grid with notes like C-4 00 and C-2 01; the cursor is in voice 3, row 01. On the right the instrument 'Puls' with waveform, sliders and the keyboard with computer keys.](bild:tracker-muster "The pattern grid with three voices and the keyboard on the right.")
+![The 'Music' tab with tune.vcsong. On the left the order list and the instruments, in the middle the toolbar, voices 1 to 3 and the pattern grid with notes like C-4 00 and C-2 01; the cursor is in voice 3, row 01. On the right the instrument 'Puls' with waveform, sliders and the keyboard with computer keys.](bild:tracker-muster "The pattern grid with three voices and the keyboard on the right.")
 
 ### Patterns and order
 
@@ -137,11 +140,11 @@ On the right you see the instrument chosen in the list **Instruments** (number a
 - **Waveform:** Triangle (soft), Saw (bright and sharp), Pulse (strong, you set the width with **Pulse width**) and Noise (for drums and explosions).
 - **Envelope** made of four sliders: **Attack**, **Decay**, **Sustain** and **Release**, together ADSR. It describes how the volume of a tone changes: *Attack* is the time in which it rises from silence to full volume; *Decay* is the time in which it falls to the holding volume *Sustain*; *Release* is the time in which it fades out after "note off". Each value runs from 0 to 15; for Sustain it is the **level**, not a time value.
 
-![The 'Musik' tab with tune.vcsong. On the right the column 'Instrument 00 - Puls' with the waveforms (square selected), the sliders Anschlag, Abfall, Halten, Ausklang and Pulsbreite, the keyboard and the volume. On the left the order list and instruments, in the middle the pattern with three voices.](bild:tracker-instrument "The right column of the tracker with waveform, envelope, pulse width and keyboard.")
+![The 'Music' tab with tune.vcsong. On the right the column 'Instrument 01 - Bass' with the waveforms ('Saw' selected), the sliders 'Attack', 'Decay', 'Sustain' and 'Release', the keyboard and the volume. On the left the order list and instruments, in the middle the pattern with three voices.](bild:tracker-instrument "The right column of the tracker with waveform, envelope, keyboard and volume.")
 
 **POKEY (Atari):** Here there is no ADSR envelope, but a **Distortion** (Pure tone, Bass, Buzz or Gritty) and the **Envelope per frame**: 16 vertical sliders from 0 to 15, one value per frame. The field **Envelope repeats from frame** says from which frame the curve repeats.
 
-<!-- Bild offen: tracker-pokey -->
+![A POKEY instrument in the tracker: the distortion choice, the per-frame envelope as a row of sliders and below it the field 'Envelope repeats from frame'.](bild:tracker-pokey "POKEY instruments have a distortion and a per-frame envelope.")
 
 The **Volume** (0 to 15) below the keyboard applies to the whole song.
 
@@ -153,7 +156,7 @@ The **Volume** (0 to 15) below the keyboard applies to the whole song.
 - In each voice header there are **M** (mute), **S** (solo) and a level bar. Mute and solo also act on the sound.
 - **Many voices** (twelve on the MEGA65): The grid then has a horizontal scroll bar. Above the grid are the buttons of the **Voices**; with them you hide voices that you do not need right now. They only disappear from the grid, **but keep playing** (if they are not muted), and the file stays unchanged. **Show all** brings them back. One voice always stays visible.
 
-![The 'Musik' tab with tune.vcsong. Above the pattern grid are the buttons for voices 1, 2 and 3 and 'Alle einblenden'. Voice 1 has the note C-3 in row 01 and the cursor is in row 02; on the right is the 'Klaviatur' card with no key highlighted.](bild:tracker-hoerprobe "The tracker with the voice bar above the grid and the keyboard on the right.")
+![The 'Music' tab with tune.vcsong. Above the pattern grid are the buttons for voices 1, 2 and 3 and 'Show all'. Voice 1 has the note C-3 in row 01 and the cursor is in row 02; on the right the key Z is highlighted on the 'Keyboard' card.](bild:tracker-hoerprobe "The tracker with the voice bar above the grid and the keyboard on the right.")
 
 ## Hardware details and limits
 
@@ -166,17 +169,12 @@ The **Volume** (0 to 15) below the keyboard applies to the whole song.
 
 Listening uses a **built-in synthesizer** and sounds similar, but not identical, to the real chip. Check important sounds in the emulator or on the hardware.
 
-## Neighbor editors and glossary
-
-- For game music and effects you also need the [Sprite](kapitel:sprites) and [Screen editors](kapitel:bildschirm-kacheln) for what people see. The chapter [PLAY tracker](kapitel:play-tracker) describes the MEGA65 PLAY tracker.
-- Terms: Glossary (file `GLOSSAR.md`): SID, POKEY, envelope, pattern, tracker.
-
 ## Getting songs from elsewhere
 
-- **Convert** (toolbar) brings a song from another system into this project (**SID <-> POKEY**), a **GoatTracker file** (`.sng`) or a **SID file** (`.sid`). You choose the file and, in the dialog **Convert a song from another system**, the **Name of the new file** and the **Target system**. For SID files, the player routine runs in a built-in 6502 core; the editor records the register values and builds notes and instruments from them (fields **Subtune** and **Recording length in seconds**). The result is an approximation; vibrato, filter and similar things are dropped. The output says what was not kept.
+- **Convert** (toolbar) brings a song from another system into this project (**SID <-> POKEY**), a **GoatTracker file** (`.sng`) or a **SID file** (`.sid`). You choose the file and, in the dialog **Convert a song from another system**, the **Name of the new file** and the **Target system**. For SID files, the player routine runs in a built-in 6502 core; the editor records the register values and builds notes and instruments from them (fields **Subtune** and **Recording length in seconds**). The result is an approximation; vibrato, filter and similar things are dropped. The output says what was not kept. Importing a `.sid` has so far only been checked with our own test files, not with real pieces of music.
 - **Import RMT module** (POKEY only) loads a module of the **Raster Music Tracker**, the classic Atari tracker.
 
-<!-- Bild offen: tracker-sid-pokey -->
+![The dialog 'Convert a song from another system' with the source tune_pokey.vcsong (POKEY, Atari), the name of the new file, the target system C64 SID song and the buttons 'Cancel' and 'Convert'.](bild:tracker-sid-pokey "A song from another system is converted for the chip of this tracker.")
 
 ## Using it in the program
 
@@ -184,7 +182,7 @@ As with all editors, the export is created by itself when you build (toolbar > *
 
 ### C64 (SID)
 
-The project `examples/c64/music_demo` contains `music/tune.vcsong`. The program:
+The project `examples/c64/musik` contains `music/tune.vcsong`. The program:
 
 ```asm
 .target c64
@@ -232,12 +230,12 @@ music_runtime
 
 > **Caution:** Use the **raster** interrupt, not the KERNAL interrupt. The KERNAL interrupt of the C64 also runs at 60 Hz on a PAL machine; the song would then play one fifth too fast.
 
-1. Open `examples/c64/music_demo`, build with **F7**, run with **F5** (VICE).
+1. Open `examples/c64/musik`, build with **F7**, run with **F5** (VICE).
 2. Change a note in the tracker, save, build and run again.
 
 ### Atari (POKEY)
 
-The project `examples/atari/music_demo` plays `music/atune.vcsong` with the original player of the Raster Music Tracker:
+The project `examples/atari/musik` plays `music/atune.vcsong` with the original player of the Raster Music Tracker:
 
 ```asm
 .target atari8
@@ -259,7 +257,7 @@ rmt_vbi_code
 
 The export for POKEY is an **RMT module** that the player understands directly. The player hooks into the **deferred VBI** of the operating system, the interrupt at the end of each frame. The lowest note in the POKEY tracker is C-3.
 
-## Common stumbling blocks
+## Common problems
 
 - **The song runs too fast or too slow:** The play routine must run once per frame, best by a raster interrupt (C64).
 - **You hear nothing:** In the tracker, check whether a voice is set to **M** (mute) and whether the volume of your computer is not off. If there is an error message "Audio: ..." at the top, something is wrong with the audio output.
@@ -267,5 +265,8 @@ The export for POKEY is an **RMT module** that the player understands directly. 
 - **The sound differs from the emulator:** Listening is a synthesizer, not the real chip.
 
 ## What next?
+
+- For game music and effects you also need the [Sprite](kapitel:sprites) and [Screen editors](kapitel:bildschirm-kacheln) for what people see. The chapter [PLAY tracker](kapitel:play-tracker) describes the MEGA65 PLAY tracker.
+- Terms: Glossary at the end of the user manual: SID, POKEY, envelope, pattern, tracker.
 
 For the MEGA65 there is a separate, simpler way to make music: [PLAY tracker](kapitel:play-tracker). To look things up: [Tracker](hilfe:tracker), [Envelope](hilfe:envelope), [Export](hilfe:export).

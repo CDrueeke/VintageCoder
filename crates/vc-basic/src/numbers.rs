@@ -97,7 +97,7 @@ impl<'a> Lexicon<'a> {
                 while j < ch.len() && w(ch[j]) { j += 1; }
                 let word: String = ch[i..j].iter().collect::<String>().to_ascii_uppercase();
                 if let Some(n) = ch.get(j).filter(|n| matches!(n, '$' | '(' | '#')) { if d.token_bytes(&format!("{word}{n}")).is_some() { return Some(j + 1 - i); } }
-                if d.token_bytes(&word).is_some() { Some(j - i) } else { None }
+                if d.token_bytes(&word).is_some() || d.compound_word(&word) { Some(j - i) } else { None }
             }
             // der Atari liest ein ganzes Wort; nur an Wortgrenzen
             Lexicon::Atari(d) => {
@@ -264,6 +264,10 @@ pub fn scan_line(line: &str, lx: &Lexicon, o: &NumberOptions) -> Scan {
         if c == '@' { i += 1; while i < n && (ch[i].is_ascii_alphanumeric() || ch[i] == '_') { i += 1; } in_name = false; continue; }
         // Zeilenziele: nur Leerzeichen, Ziffern und Komma halten den Zustand
         if !(c == ' ' || c == ',' || c.is_ascii_digit() || c == '$' || c == '%') { target = false; }
+        // Turbo: `%PUT`/`%GET` sind Anweisungen, keine Binärzahlen
+        if c == '%' && rules.single_digit_constants && ch.get(i + 1..i + 4).map_or(false, |w| { let w: String = w.iter().collect(); w.eq_ignore_ascii_case("PUT") || w.eq_ignore_ascii_case("GET") }) {
+            i += 4; in_name = false; continue;
+        }
         if c == '$' || c == '%' {
             if in_name {                                                    // Typkennzeichen: `A$`, `A%`
                 if c == '%' && o.ranges != RangeCheck::Off && matches!(lx, Lexicon::Cbm(_)) { check_int_assign(&ch, i + 1, o, lx, &mut out); }

@@ -79,8 +79,6 @@ kalt:   inc $d020
         jmp kalt
 ```
 
-(The library `lib/cart.inc` of the examples contains the macro `cbm80_header kalt, warm`, which creates these nine bytes; see `examples/c64/cart_demo`.)
-
 | Type | Structure |
 |---|---|
 | `normal` / `8k` | bank 0 only, code in `$8000`-`$BFFF`. If a byte is at `$A000` or higher (or `16k` is set), a 16 KB cartridge is created, otherwise an 8 KB cartridge |
@@ -90,7 +88,7 @@ kalt:   inc $d020
 | `actionreplay` | exactly four banks of 8 KB at `$8000`-`$9FFF` |
 | `ultimax` | bank 0 only: ROML `$8000`-`$9FFF` (optional) and ROMH `$E000`-`$FFFF` with the reset vector at `$FFFC` |
 
-Bank switching at run time (from `lib/cart.inc`): for Ocean `lda #$80 | n` / `sta $de00`, for Magic Desk `lda #n` / `sta $de00`. The code that switches must be at the same place in every bank or run in RAM. [`.relocate`](help:asm-directives) is often used for this:
+Bank switching at run time : for Ocean `lda #$80 | n` / `sta $de00`, for Magic Desk `lda #n` / `sta $de00`. The code that switches must be at the same place in every bank or run in RAM. [`.relocate`](help:asm-directives) is often used for this:
 
 ```asm fmt=crt
 .cartridge "magicdesk", "BANKS"
@@ -153,4 +151,4 @@ Raw 8 KB images for one memory block: `a0` (`$A000`-`$BFFF`), `20`, `40` or `60`
 | "ultimax: ROMH code with reset vector at $FFFC missing in the window $E000-$FFFF" | reset vector forgotten |
 | "multiple banks (.bank) exist only in the cartridge formats crt/car/rom" | `.bank` in a normal program |
 
-See also: [Directives](help:asm-directives) (`.org`, `.relocate`), [Build and run](help:build). Examples: `examples/c64/cart_demo/cart_demo.asm`, `examples/atari/cart_demo/cart_demo.asm`.
+See also: [Directives](help:asm-directives) (`.org`, `.relocate`), [Build and run](help:build).

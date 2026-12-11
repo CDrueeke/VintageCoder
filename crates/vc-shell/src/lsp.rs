@@ -90,7 +90,9 @@ impl Bruecke {
             let Some(rel) = vc_core::paths::uri_to_rel(&self.root, uri) else { continue };
             let sp = self.docs.get(&rel);
             let items: Vec<Value> = m["params"]["diagnostics"].as_array().map(|a| a.iter().map(|d| self.diagnose(sp.map(|s| s.text.as_str()), d)).collect()).unwrap_or_default();
-            out.push(("lsp:diagnostics", json!({ "rel": rel, "version": sp.map(|s| s.version), "items": items })));
+            // veraltete Direktiven-Namen (nur offene Reiter): die Oberfläche streicht sie durch; keine Meldung
+            let deprecated: Vec<Value> = sp.map(|s| vc_lsp::quickfix::deprecated_spans(&s.text).iter().map(|f| { let l = zeile(&s.text, f.line); json!({ "line": f.line, "from": zu16(l, f.start), "to": zu16(l, f.end) }) }).collect()).unwrap_or_default();
+            out.push(("lsp:diagnostics", json!({ "rel": rel, "version": sp.map(|s| s.version), "items": items, "deprecated": deprecated })));
         }
         out
     }
@@ -236,6 +238,15 @@ mod tests {
         let items = d.1["items"].as_array().unwrap(); assert!(!items.is_empty(), "unbekanntes Symbol muss gemeldet werden: {:?}", d.1);
         assert!(items[0]["key"].as_str().unwrap().starts_with("diag-"), "{:?}", items[0]);
         assert_eq!(items[0]["line"], 2);
+        let _ = std::fs::remove_dir_all(&r);
+    }
+    #[test] fn veraltete_namen_stehen_neben_den_diagnosen() {
+        if daten().is_none() { eprintln!("kein data-Ordner: übersprungen"); return; }
+        let r = projekt("veraltet", &[("a.asm", "")]);
+        let mut b = Bruecke::neu(&r, Some("c64"), vc_i18n::Lang::De);
+        let ev = b.oeffnen("a.asm", ".org $0801\n/*😀*/\n.long 1 ; .rta\n.db 2\n");
+        let d = ev.iter().find(|e| e.0 == "lsp:diagnostics" && e.1["rel"] == "a.asm").expect("Diagnose-Ereignis");
+        assert_eq!(d.1["deprecated"], json!([{ "line": 2, "from": 0, "to": 5 }]));
         let _ = std::fs::remove_dir_all(&r);
     }
     #[test] fn hover_vervollstaendigung_definition_gliederung_korrektur() {

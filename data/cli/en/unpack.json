@@ -1,0 +1,39 @@
+{
+  "i18n": { "status": "maschinell", "source_hash": "fd45a1aaad53" },
+  "command": "unpack",
+  "group": "projekte",
+  "summary": "Check a package (.vcpack) and unpack it into a new folder",
+  "description": [
+    "Fully checks the package, shows the details and all files and, after confirmation, unpacks into a new folder. Nothing existing is ever overwritten. No files are executed.",
+    "If the folder gets a name other than the one in the package, the project name and project file get that name too. If the package contains files from outside the project folder, the folder structure is kept. The project is then in a subfolder and keeps its name."
+  ],
+  "aliases": [],
+  "forms": [
+    {
+      "id": "",
+      "usage": "vcc unpack <file> [folder] [options]",
+      "args": [
+        { "name": "file", "required": true, "repeat": false, "help": "Package file (.vcpack)." },
+        { "name": "folder", "required": false, "repeat": false, "help": "New folder to be created. Default: the folder name from the package in the working folder, with -2, -3, … if taken." }
+      ],
+      "option_groups": [],
+      "options": [
+        { "flag": "--yes", "short": "-y", "value": "", "group": "",
+          "help": "Unpack without asking. The checks remain. Without a terminal, --yes is required.",
+          "default": "", "default_text": "asks in the terminal", "repeat": false, "required": false },
+        { "flag": "--json", "short": "", "value": "", "group": "",
+          "help": "Result as JSON on standard output, messages as JSON lines on standard error.",
+          "default": "", "default_text": "", "repeat": false, "required": false }
+      ],
+      "examples": [
+        { "title": "look and unpack after confirming", "cmd": "vcc unpack game.vcpack" },
+        { "title": "into a certain new folder, without asking", "cmd": "vcc unpack game.vcpack game-test --yes" }
+      ],
+      "notes": [
+        "Packages with executable files, links or paths that are not allowed are rejected."
+      ],
+      "exit": { "0": "no errors or cancelled", "1": "package invalid, folder taken or missing confirmation without a terminal", "2": "wrong usage" },
+      "see_also": ["pack"]
+    }
+  ]
+}

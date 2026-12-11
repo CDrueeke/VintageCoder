@@ -9,15 +9,18 @@ VintageCoder ist eine Entwicklungsumgebung für 6502-Systeme: **C64**, **C128**,
 4. **Cmd/Strg+K** öffnet die Befehlspalette: Sie findet alle Befehle und Dateien des Projekts.
 
 ## Wo finde ich was?
+- Mit dem Handbuch lernen: [Stichwortverzeichnis](kapitel:stichwoerter) (alle Kapitel nach Fragen und Begriffen)
 - Quelltext schreiben: [Editor](help:editor), [Assembler](help:assembler), [BASIC](help:basic)
 - Bauen und starten: [Bauen und Starten](help:build)
 - Fehler suchen: [Debugger](help:debugger), [Haltepunkte](help:breakpoints), [Memory Map](help:memmap), [Tests](help:tests)
 - Grafik und Klang: [Sprites, Zeichensätze und Songs](help:graphics), [Export](help:export), [Tracker](help:tracker), [Hüllkurve](help:envelope)
 - Module und Disketten: [Segmente, Bänke, Module](help:cartridges), [Disk-Editor](help:disks)
-- Neues System: [MEGA65](help:mega65)
+- Zielsysteme: [MEGA65](help:mega65), [C128 und Plus/4](help:c128-plus4), [VC-20](help:vic20)
+- Echte Hardware: [MEGA65 am Gerät](help:mega65-hardware)
+- Emulatoren und ROMs: [Emulatoren](help:emulators), [ROM-Dateien](help:roms), [Linux](help:linux)
 - Fehler melden: [Feedback senden](help:feedback)
 - Neue Version suchen: [Nach Updates suchen](help:updates)
 - Weitere Themen: [Pfadfelder](help:paths), [Markdown](help:markdown), [Zahlenwerkzeuge](help:numbers), [BASIC in Assembler](help:basic2asm), [Konfiguration sichern](help:config)
 - Bedienung: [Einstellungen](help:settings), [Takt in der Statusleiste](help:clock), [Projekt-Übersicht](help:overview), [Tastenkürzel](help:shortcuts), [Oberfläche anpassen](help:layout), [Dateibaum](help:filetree)
 
-**Projekt bauen:** F7 baut alle Programme laut Projektdatei, F5 startet das Startprogramm; mit **Alt+Umschalt+F7** und **Alt+Umschalt+F5** gilt die aktive Datei. Quellen, Startprogramm und Zielsysteme siehst und änderst du im Hauptbereich **Projekt** (Cmd/Strg+Alt+0).
+**Projekt bauen:** F7 baut das Projekt (mit Diskette alle Programme laut Projektdatei), F5 startet das Startprogramm; mit **Alt+Umschalt+F7** und **Alt+Umschalt+F5** gilt die aktive Datei. Quellen, Startprogramm und Zielsysteme siehst und änderst du im Hauptbereich **Projekt** (Cmd/Strg+Alt+0).

@@ -5,7 +5,7 @@
 snapshot-nicht-lesbar = nicht lesbar
 
 # Kontext: snapshot.rs, Err
-snapshot-momentaufnahme-system-s-wird-nicht-unterstuetzt = Momentaufnahme: System '{ $s }' wird nicht unterstützt (C64 und Atari 8-Bit)
+snapshot-momentaufnahme-system-s-wird-nicht-unterstuetzt = Snapshot: System '{ $s }' wird nicht unterstützt (C64 und Atari 8-Bit)
 
 # Kontext: snapshot.rs, Text
 snapshot-p1-p2-vic-bank-bank-p4 = { $p1 }{ $p2 } · VIC-Bank { $bank } (${ $p4 }–${ $p5 })

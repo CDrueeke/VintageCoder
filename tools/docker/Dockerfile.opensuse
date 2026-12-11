@@ -9,6 +9,7 @@ RUN zypper --non-interactive install -y gcc gcc-c++ make pkg-config curl git pyt
     && zypper clean --all
 RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable \
     && chmod -R a+rwX /opt/rustup /opt/cargo
+# webkitgtk3-devel liefert pkgconfig(webkit2gtk-4.1) (geprueft am 2026-12-01 im aktuellen Tumbleweed: 2.54.3; kein Paket webkit2gtk4_1-devel). Die Namen aendern sich bei openSUSE mit der API-Version: bei einem Fehler "webkit2gtk-4.1 not found" zuerst `zypper se --provides "pkgconfig(webkit2gtk-4.1)"` fragen.
 RUN zypper --non-interactive install -y webkitgtk3-devel gtk3-devel libsoup-devel \
     && zypper clean --all
 # Tauri-Oberflaeche (ui/ mit vite, Programm aus crates/vc-shell): Node 22 (feste Version, Pruefsumme gegen SHASUMS256.txt), WebKitGTK 4.1 und GTK 3.

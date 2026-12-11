@@ -233,7 +233,15 @@ fn run(backend: SharedBackend, cfg: StreamConfig, sh: Arc<Shared>, stopped: Arc<
                 if *g { drop(g); return finish(out, None); }
                 let now = Instant::now();
                 if now >= next { break; }
-                g = sh.stop_cv.wait_timeout(g, next - now).unwrap().0;
+                // Windows: Bedingungsvariablen warten nur im Raster des Systemtakts (rund 15,6 ms), bei 50 Bildern pro Sekunde wechseln die Abstände dann
+                // zwischen etwa 16 und 31 ms. `thread::sleep` nutzt dort einen hochauflösenden Zeitgeber; in kurzen Schritten bleibt das Warten abbrechbar.
+                if cfg!(windows) {
+                    drop(g);
+                    std::thread::sleep((next - now).min(Duration::from_millis(5)));
+                    g = sh.stop.lock().unwrap();
+                } else {
+                    g = sh.stop_cv.wait_timeout(g, next - now).unwrap().0;
+                }
             }
         }
         // verpasste Takte auslassen statt nachholen

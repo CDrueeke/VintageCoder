@@ -134,7 +134,7 @@ Stores `count` bytes (0 to 65536). In the `expression`, the **loop variable** (d
 ;= ea ea ea 00 02 04 06 0a 0b 0c
 ```
 
-Useful for placeholders (`puffer: .fill 256`) and small tables. For curves, use `.repeat` or `.for` with decimal numbers (see [Expressions](help:asm-expr)).
+Useful for placeholders (`buffer: .fill 256`) and small tables. For curves, use `.repeat` or `.for` with decimal numbers (see [Expressions](help:asm-expr)).
 
 ### `.lohitable` - address tables for the 6502
 
@@ -145,11 +145,11 @@ Useful for placeholders (`puffer: .fill 256`) and small tables. For curves, use 
 Stores a table of 16-bit values the way the 6502 reads them most conveniently: **first all low bytes, then all high bytes**. The access is then `lda tab,x` and `lda tab+count,x`. Values outside 16 bits report **E203**.
 
 ```asm
-zeilen:  .lohitable 25, $0400 + 40 * i    ; start addresses of the 25 screen rows
+rows:  .lohitable 25, $0400 + 40 * i    ; start addresses of the 25 screen rows
 ;=* 00 28 50 78
-        lda zeilen,x                     ; low byte of row x
+        lda rows,x                     ; low byte of row x
         sta $fb
-        lda zeilen+25,x                  ; high byte
+        lda rows+25,x                  ; high byte
         sta $fc
 ```
 
@@ -178,14 +178,14 @@ copy:   lda image,x          ; image = real address in the program
         jmp $0200
 image:
         .relocate $0200
-lauf:   inc $d020
-        jmp lauf             ; lauf = $0200, not the real address
+run:   inc $d020
+        jmp run             ; run = $0200, not the real address
         .endrelocate
 image_end:
 ;=* a2 00 bd 10 c0
 ```
 
-The example copies the routine from `image` to `$0200` and jumps there. The length `image_end - image` is calculated with real addresses; `lauf` is `$0200`. An example for cartridges is in [Segments, banks, cartridges](help:cartridges).
+The example copies the routine from `image` to `$0200` and jumps there. The length `image_end - image` is calculated with real addresses; `run` is `$0200`. An example for cartridges is in [Segments, banks, cartridges](help:cartridges).
 
 ## Storing data
 
@@ -227,13 +227,13 @@ Stores a word with `target - 1`. The 6502 command `rts` jumps to the address on 
 
 ```asm
 *= $c000
-tabelle: .retaddr eins, zwei
-eins:   nop
-zwei:   nop
+table: .retaddr one, two
+one:   nop
+two:   nop
 ;= 03 c0 04 c0 ea ea
 ```
 
-`eins` is at `$c004`, so the word contains `$c003` (bytes `03 c0`); `zwei` is at `$c005`, so the word contains `$c004`.
+`one` is at `$c004`, so the word contains `$c003` (bytes `03 c0`); `two` is at `$c005`, so the word contains `$c004`.
 
 ### `.be16` / `.be32` - 16 and 32 bits, high byte first
 
@@ -285,12 +285,12 @@ Inserts the content of a file unchanged. `offset` skips bytes at the start, `len
 - A `.prg` file starts with the **load address** (2 bytes). If you want only the data, write `.incbin "bild.prg", 2`.
 - You include sprites, character sets, screens and songs from the project with their file (`.include "graphics/hero.vcsprite"`); the assembler converts them into assembler text, not into a binary file (see below: including media files). With `as name` the labels live in a namespace of their own.
 
-Example with a file `daten.bin` (16 bytes: 00 01 ... 0f):
+Example with a file `data.bin` (16 bytes: 00 01 ... 0f):
 
 ```asm
-.incbin "daten.bin", 4, 3          ; three bytes from offset 4
+.incbin "data.bin", 4, 3          ; three bytes from offset 4
 ;= 04 05 06
-.incbin "daten.bin", 14            ; from offset 14 to the end
+.incbin "data.bin", 14            ; from offset 14 to the end
 ;= 0e 0f
 ```
 
@@ -310,8 +310,8 @@ There are two kinds of named numbers that you should tell apart:
 
 ```asm
 BORDER = $d020                       ; constant
-.const FARBE = 5
-        lda #FARBE
+.const COLOR = 5
+        lda #COLOR
         sta BORDER
 ;= a9 05 8d 20 d0
 ```
@@ -584,13 +584,13 @@ Example with the file `lib.inc`:
 ```
 ; lib.inc
 SPEED = 3
-spiele: lda #SPEED
+play: lda #SPEED
         rts
 ```
 
 ```asm
 .include "lib.inc"                 ; names directly visible
-        jsr spiele
+        jsr play
         .byte SPEED
 ;= a9 03 60 20 00 c0 03
 ```
@@ -598,8 +598,8 @@ spiele: lda #SPEED
 ```asm
 .include "lib.inc" as m1           ; two copies under different names
 .include "lib.inc" as m2
-        jsr m1.spiele
-        jsr m2.spiele
+        jsr m1.play
+        jsr m2.play
         .byte m1.SPEED
 ;= a9 03 60 a9 03 60 20 00 c0 20 03 c0 03
 ```
@@ -625,7 +625,7 @@ You do not have to export anything. When building, the assembler converts the me
 - The **old way** through `build/export/hero.asm` (and `hero.anim.asm`) still works but warns with **W208** and names the media file that you should include instead. A line with `hero.anim.asm` after the include is no longer needed: the media file supplies data and tables together. `vcc migrate includes` converts old projects (without `--apply` it only shows what would change).
 - In the export dialog (Cmd/Ctrl+Shift+E), **Insert as include** inserts the line into the open source (see [Export](help:export)).
 
-<!-- Bild offen: include-eingefuegt -->
+![After inserting, an include line is in the source; at the bottom right a notice names the inserted line and says that Cmd/Ctrl+Z undoes it.](bild:include-eingefuegt "The inserted line and the notice on undoing it.")
 
 ## Running the program
 
@@ -890,7 +890,7 @@ warning[W203]: branch too far for BEQ: long form (5 bytes) used
 .target c64
 ```
 
-Writes the target system into the source text (`c64`, `c128`, `plus4`, `vic20`, `atari8`, `mega65`). The **assembler itself ignores the line**; the tools read it: if the target in the IDE is set to "automatic", the build uses this target (in the build log: "from .target"). In a project (`.vcprj`), the project file determines the target; on the command line, `--target` applies, and **without that switch `vcc asm` takes the first `.target` line of the source**. If `--target` contradicts the line, `vcc asm` reports warning **W215** (unknown target: **W217**) and builds for the target of the command line.
+Writes the target system into the source text (`c64`, `c128`, `plus4`, `c16`, `vic20`, `pet`, `atari8`, `mega65`). `vcc asm` without `--target` uses this target; if it contradicts `--target`, **W215** warns, an unknown target reports **W217**. The interface reads the line too: if the target in the IDE is set to "automatic", the build uses this target (in the build log: "from .target"). In a project (`.vcprj`), the project file determines the target; on the command line, `--target` applies, and **without that switch `vcc asm` takes the first `.target` line of the source**. If `--target` contradicts the line, `vcc asm` reports warning **W215** (unknown target: **W217**) and builds for the target of the command line.
 
 ### `.cpu`
 
@@ -910,9 +910,9 @@ error[E201]: undocumented opcode LAX (illegals=deny)
 
 ## Old names
 
-Earlier spellings stay **equivalent and silent**: they give the same bytes and the same messages, and the assembler does not warn about them. In the editor, a quick fix offers to replace them with the new name. New names need version 0.3.0 or later; older versions report **E208** for them.
+All earlier spellings **stay valid**: they give the same bytes and the same messages. Some of them are **deprecated**: these names should no longer be used and can be removed with a new major version of the VCASM language at the earliest. The editor strikes them through, shows "Deprecated, use ..." on hover and offers the quick fix "Use the canonical name"; on the command line `vcc help directives` lists them. When building, the assembler reports them **only on request** with warning **W222** (`--warn-deprecated`, or in a project `"assembler": { "warn_deprecated": true }` in the target). New names need version 0.3.0 or later; older versions report **E208** for them.
 
-| New name | Old name (equivalent) |
+| New name | Deprecated name |
 |---|---|
 | `.relocate` ... `.endrelocate` | `.pseudopc` ... `.endpseudopc` or `.realpc` |
 | `.retaddr` | `.rta` |
@@ -920,9 +920,14 @@ Earlier spellings stay **equivalent and silent**: they give the same bytes and t
 | `.screencode` | `.screen` |
 | `.textnull`, `.textlen`, `.textshift` | `.null`, `.ptext`, `.shift` |
 | `.align n, skip` | `.page` (= `.align 256, skip`), `.page n` |
-| `.endfor` | `.next` |
 | `.be16` | `.dbyt` |
 | `.dword` | `.long` (**four** bytes; often 3 bytes in other assemblers) |
+
+Equivalent spellings, **not** deprecated:
+
+| Canonical name | Also valid |
+|---|---|
+| `.endfor` | `.next` |
 | `.byte`, `.word`, `.const` | `.db`, `.dw` and `.addr`, `.equ` |
 
 Directive names are never translated; they are the same in every language.

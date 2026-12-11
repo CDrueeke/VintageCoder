@@ -154,7 +154,7 @@ pub fn compile_atari(src: &str, d: &AtariDialect, opts: &AtariOptions) -> Result
             "blob" => {
                 let strs: Vec<&str> = t[4..].split('"').enumerate().filter(|(i, _)| i % 2 == 1).map(|(_, x)| x).collect();
                 let ok = t[4..].trim_start().starts_with('"') && !strs.is_empty() && (strs.len() == 1 || t[4..].to_ascii_lowercase().contains(" with "));
-                if ok { blobs.push(BlobReq { file: strs[0].to_string(), with: strs[1..].iter().map(|x| x.to_string()).collect(), src: at.clone() }); }
+                if ok { blobs.push(BlobReq { file: strs[0].to_string(), with: strs[1..].iter().map(|x| x.to_string()).collect(), src: at.clone(), name: None, data: false, inline: None }); }
                 else { errs.push(Diagnostic::error("B113", &at.0, at.1, msg!("diag-basic-b113-blob-syntax"))); }
             }
             "elseif" => match blocks.last_mut() {

@@ -10,6 +10,7 @@ pub mod cursors;
 pub mod treestate;
 pub mod diskdoc;
 pub mod bankdoc;
+pub mod blockasm;
 pub mod dropinc;
 pub mod editor_find;
 pub mod editor_names;

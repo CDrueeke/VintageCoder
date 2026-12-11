@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "project": {
+    "name": "Systembibliothek plus4: Prüfprogramm",
+    "description": "Prüft input.asm, timing.asm und random.asm der Systembibliothek (vcc test)"
+  },
+  "targets": [
+    {
+      "id": "plus4",
+      "system": "plus4",
+      "variant": "pal",
+      "cpu": "7501",
+      "illegals": "deny",
+      "emulator": "vice"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "plus4"
+      ],
+      "kind": "asm",
+      "files": [
+        "syslib.asm"
+      ]
+    }
+  ],
+  "main": "syslib.asm"
+}

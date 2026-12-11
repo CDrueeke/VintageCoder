@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "project": {
+    "name": "asm_block",
+    "description": "Atari BASIC mit Assembler direkt im Text: Blöcke #asm name … #endasm, Farbwechsel von Rand und Hintergrund"
+  },
+  "targets": [
+    {
+      "id": "atari8",
+      "system": "atari8",
+      "model": "800xl",
+      "variant": "pal",
+      "cpu": "sally",
+      "illegals": "deny",
+      "emulator": "atari800"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "atari8"
+      ],
+      "kind": "basic",
+      "files": [
+        "asm_block.bas"
+      ]
+    }
+  ],
+  "main": "asm_block.bas"
+}

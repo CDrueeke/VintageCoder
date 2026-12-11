@@ -28,7 +28,7 @@ neuprojekt-n-dateien = { $n ->
  }
 neuprojekt-neues-projekt-data-templates-index-json = New project: data/templates/index.json is missing.
 neuprojekt-neues-projekt-erstellen = Create new project
-neuprojekt-nur-buchstaben-ziffern-und = Letters, digits, _ and - only
+neuprojekt-nur-buchstaben-ziffern-und = Letters (also ä ö ü ß), digits, _ and - only, at most 48 characters
 neuprojekt-nur-standard-eigen = Standard only (own)
 neuprojekt-p1-einstellungen = { $p1 } (settings)
 neuprojekt-p1-hardware = { $p1 } (hardware)
@@ -53,3 +53,8 @@ neuprojekt-zielsystem-vorlage-und-details-waehlen = Choose target system, templa
 neuprojekt-fehlt = missing
 
 neuprojekt-keine = none
+
+neuprojekt-readme-kopf = Project for { $sys } ({ $vorlage }), created with VintageCoder.
+neuprojekt-readme-bauen = Build: F7 (or `vcc build .`)
+neuprojekt-readme-starten = Run: F5
+neuprojekt-readme-debuggen = Debug: F6

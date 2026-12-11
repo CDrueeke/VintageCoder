@@ -6,8 +6,9 @@ stufe: Beginner
 zeit: 20 minutes
 siehe_auch: [tracker, basic]
 referenz: [play, envelope, mega65]
+teil: Part IV: Graphics and sound
 i18n_status: maschinell
-i18n_quelle: 55907f570eb6
+i18n_quelle: 575b4165e410
 ---
 
 # PLAY tracker (MEGA65)
@@ -17,9 +18,11 @@ i18n_quelle: 55907f570eb6
 ## What you need
 
 - a **MEGA65 project** (emulator Xemu, see [Welcome to VintageCoder](kapitel:willkommen)),
-- the chapter [The tracker](kapitel:tracker) (terms such as cell and envelope) is helpful, but not required.
+- the chapter [The Tracker](kapitel:tracker) (terms such as cell and envelope) is helpful, but not required.
 
-## What is the editor for?
+## Overview
+
+### What is the editor for?
 
 The PLAY tracker is for **quick music in the BASIC of the MEGA65**: You write a piece in a table, and VintageCoder turns it into a finished BASIC program. This suits title music in BASIC games, sound tests and learning projects where you do not want to write machine code.
 
@@ -31,7 +34,7 @@ Typical uses:
 
 In the finished program, this is a **text**: a BASIC program with `ENVELOPE` and `PLAY` lines.
 
-## Basic terms, no prior knowledge needed
+### Basic terms, no prior knowledge needed
 
 - **BASIC 65:** the BASIC dialect of the MEGA65. It has built-in music commands.
 - **PLAY:** BASIC command that plays a string of notes.
@@ -40,7 +43,7 @@ In the finished program, this is a **text**: a BASIC program with `ENVELOPE` and
 - **Envelope (ENVELOPE 0 to 9):** the volume curve and waveform of a sound.
 - **Tempo:** speed of the piece (1 to 255).
 
-## How is the PLAY tracker different?
+### How is the PLAY tracker different?
 
 The MEGA65 has the command **`PLAY`** in its BASIC dialect (BASIC 65). You give it a string such as `"V1T0O4QCEG"` ("voice 1, envelope 0, octave 4, quarter notes C, E, G"), and the computer plays it without you programming interrupts. The **PLAY tracker** creates these strings from a grid.
 
@@ -52,11 +55,11 @@ The differences from the normal tracker:
 - Instead of instruments there are **envelopes 0 to 9**. They correspond to the BASIC command `ENVELOPE n,a,d,s,r,waveform,pw`.
 - The result is **text** (a BASIC program), not machine code.
 
-## My first PLAY song (using `play_demo`)
+## Step by step: My first PLAY song
 
-1. **Open the example:** On the start page, open `examples/mega65/play_demo` from the example projects (to make changes, use **Copy**). *Expected:* In the tree there is `music/tune_play.vcplay` (group "PLAY tracker").
+1. **Create a song:** Create a MEGA65 project, run `vcc media new tune_play --profile mega65.play` in its folder and open the project. *Expected:* In the tree there is `music/tune_play.vcplay` (group "PLAY tracker").
 2. **Open the song:** At the top, choose the main section **Music** and click `music/tune_play.vcplay`; a double click in the file tree works too. *Expected:* The editor looks like the normal tracker, with **six voices** and without an order of patterns.
-3. **Listen:** **Play song** or the **Space** key (the cursor is in the grid). *Expected:* The piece plays, and the row moves along.
+3. **Listen:** **Play song** or the **Space** key (the cursor is in the grid). *Expected:* The row moves along; a new song is still empty.
 4. **Set a note:** Click a cell and press the key at the bottom left (German keyboard: **Y**). *Expected:* A note, and the cursor moves one row on.
 5. **Save:** **Cmd/Ctrl+S**; then **Export …**, see below.
 
@@ -66,7 +69,7 @@ The **New file** dialog does not yet create a new PLAY song in this version. Sta
 
 As in the [Tracker](kapitel:tracker): on the left the song with the envelopes, in the middle the grid with the toolbar, on the right the settings of the chosen envelope with the keyboard and the volume. Instead of the order, the hint "PLAY files have one pattern and no order." is on the left; a pattern is played once. In the toolbar you set **Tempo** (1 to 255) and **Rows** (the number of steps), and the **Volume** (0 to 15) is on the right below the keyboard. You type notes as in the tracker, by key position: the bottom row `Y S X D C V G B H N J M` for one octave, the top row `Q 2 W 3 E R 5 T 6 Z 7 U I` (QWERTZ) for the next. **Del or Backspace** clear a cell, **1** sets a rest (`===`), **[** and **]** choose the envelope, **,** and **.** the octave, and the **Space** key plays.
 
-<!-- Bild offen: play-tracker -->
+![The editor for PLAY files: six voices as columns, one step per row, and on the right the envelope settings with keyboard and volume.](bild:play-tracker "The PLAY tracker: six voices as columns, one step per row.")
 
 ### Editing envelopes
 
@@ -76,7 +79,7 @@ On the left, the list **Instruments** shows the envelopes 0 to 9. **New instrume
 
 ## Exporting
 
-In the toolbar there is **Export …**. The dialog offers two formats: **BASIC program (PLAY)** and **BASIC DATA**. With **Save in project** you write the file `build/export/<name>.bas`. The result for the example piece looks like this:
+In the toolbar there is **Export …**. For PLAY pieces the dialog offers the format **BASIC program (PLAY)**. With **Save in project** you write the file `build/export/<name>.bas`. For a piece with six voices the result looks like this, for example:
 
 ```text
 10 REM TUNE_PLAY - created by VintageCoder
@@ -108,14 +111,13 @@ This is how you read the `PLAY` strings:
 
 Lengths that cannot be written as a single note (for example five steps) are written by the export as a **repeated attack**.
 
-## Example to try yourself
+## Try it yourself
 
-The project `examples/mega65/play_demo` contains `music/tune_play.vcplay`: the same piece as the tracker example with four SIDs, converted to six `PLAY` voices (melody, bass, three arpeggio voices and snare, 64 steps, four envelopes).
-
-1. Open the project and the file `music/tune_play.vcplay` (it is in the group "PLAY tracker" of the file tree).
-2. Press the **Space** key to listen to it.
+1. Open your project and the file `music/tune_play.vcplay` (it is in the group "PLAY tracker" of the file tree).
+2. Set a few notes and press the **Space** key to listen to them.
 3. In the toolbar, click **Export …** and in the dialog click **Save in project**. This creates `build/export/tune_play.bas`.
-4. So that the program also runs in the emulator, you add it to the project as a BASIC source. In the project file `play_demo.vcprj`, replace `"sources": []` with:
+
+4. So that the program also runs in the emulator, you add it to the project as a BASIC source. In the project file `<name>.vcprj`, replace `"sources": []` with:
 
 ```json
 "sources": [
@@ -141,13 +143,7 @@ The project `examples/mega65/play_demo` contains `music/tune_play.vcplay`: the s
 2. Add the file to the project as a BASIC source (see the example above) or paste its lines into your own BASIC program.
 3. Build with **F7**, run in the emulator **Xemu** with **F5**.
 
-## Neighboring editors and glossary
-
-- More sounds and machine code are offered by the [Tracker](kapitel:tracker).
-- BASIC basics: [BASIC in the IDE](kapitel:basic).
-- Terms: Glossary (file `GLOSSAR.md`): PLAY, envelope, BASIC 65.
-
-## Common pitfalls
+## Common problems
 
 - **The sound in the editor is different from the MEGA65:** It is an approximation. The generated BASIC text has not been tested on real hardware.
 - **A voice stays silent or plays wrongly:** Check whether the cell really contains a note and whether the envelope (`T`) exists.
@@ -155,5 +151,9 @@ The project `examples/mega65/play_demo` contains `music/tune_play.vcplay`: the s
 - **The build reports "file missing":** The export is still missing (see the caution above).
 
 ## What next?
+
+- More sounds and machine code are offered by the [Tracker](kapitel:tracker).
+- BASIC basics: [BASIC in the IDE](kapitel:basic).
+- Terms: Glossary at the end of the user manual: PLAY, envelope, BASIC 65.
 
 If music and program should come together in machine code, use the normal [Tracker](kapitel:tracker). Including BASIC programs is explained in [BASIC in the IDE](kapitel:basic). For reference: [PLAY tracker](hilfe:play), [Envelope](hilfe:envelope), [MEGA65](hilfe:mega65).

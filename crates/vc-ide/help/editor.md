@@ -39,7 +39,7 @@ Verlässt du eine **bearbeitete** Zeile (Cursor in eine andere Zeile, Enter, Mau
 
 ## Zeichenkodierung und Zeilenenden
 
-Gespeichert wird immer **UTF-8 ohne BOM** mit **LF**. Beim Öffnen fremder Dateien (BOM, CRLF, Windows-1252) erscheint ein Hinweis in der Statusleiste; die Datei wird erst beim Speichern umgeschrieben. Dateien mit Nullbytes werden als Binärdateien nicht angezeigt.
+Gespeichert wird immer **UTF-8 ohne BOM**. VintageCoder erkennt beim Öffnen selbst, wenn eine Datei eine UTF-8-Markierung (BOM) trägt oder als Windows-1252 bzw. ISO-8859-1 geschrieben ist, und zeigt einen kurzen Hinweis; umgeschrieben wird erst beim Speichern. Das Zeilenende (LF oder CRLF) bleibt, wie es ist. Binärdateien und UTF-16 öffnet der Editor nicht als Text.
 
 ## Kontextmenü (rechte Maustaste)
 **Im Editor** setzt der Rechtsklick den Cursor an die Klickstelle (außer innerhalb einer Auswahl) und bietet: Ausschneiden, Kopieren, Einfügen, Alles auswählen, Gehe zu Definition, Korrigieren, Kommentar umschalten, Gehe zu Zeile, Lesezeichen umschalten, Alles falten und Alles entfalten und Haltepunkt umschalten; in BASIC-Dateien dazu die Umstellung zwischen Zeilennummern und Labels.

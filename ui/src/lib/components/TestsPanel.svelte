@@ -12,6 +12,9 @@
   const f = $derived(tests.filter.trim().toLowerCase());
   const visible = (g: NonNullable<typeof s>["groups"][number]) => g.items.filter((i) => (!tests.onlyFailed || (i.state === "failed" || i.state === "timeout") && i.level === "error") && (!f || i.name.toLowerCase().includes(f) || i.detail.toLowerCase().includes(f)));
   const selected = $derived(s?.groups.flatMap((g) => g.items).find((i) => tests.sel && i.file === tests.sel.file && i.name === tests.sel.name) ?? null);
+  // debuggen lässt sich nur ein Emulatortest mit Falle: statische Prüfungen haben keine Datei an der Gruppe, Mailbox- und Messtests keine Falle
+  const selGroup = $derived(s?.groups.find((g) => g.items.some((i) => i === selected)));
+  const debugbar = $derived(!!selGroup?.file && !selGroup.mailbox);
   const total = $derived(s ? s.counts.passed + s.counts.failed + s.counts.timedOut + s.counts.skipped + s.counts.hints : 0);
 </script>
 
@@ -48,7 +51,7 @@
         {#if selected.regs}<p class="mono">PC {hex(selected.regs.pc, 4)} A {hex(selected.regs.a)} X {hex(selected.regs.x)} Y {hex(selected.regs.y)} SP {hex(selected.regs.sp)} P {hex(selected.regs.flags)}</p>{/if}
         {#if selected.location}<button type="button" class="btn" onclick={() => void jumpTo(selected.location![0], selected.location![1] - 1, 0)}>{t("tests-quelle")}</button>{/if}
         <button type="button" class="btn" onclick={() => void jumpTo(selected.file, 0, 0)}>{t("tests-testdatei")}</button>
-        <button type="button" class="btn" data-tests="debuggen" disabled={s?.running} onclick={() => void debugTest(selected.file, selected.name)}>{t("tests-debuggen")}</button>
+        {#if debugbar}<button type="button" class="btn" data-tests="debuggen" disabled={s?.running} onclick={() => void debugTest(selected.file, selected.name)}>{t("tests-debuggen")}</button>{/if}
       {:else}<p class="none">{t("tests-waehlen")}</p>{/if}
     </div>
   </div>

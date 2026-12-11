@@ -1,5 +1,5 @@
 {
-  "i18n": { "status": "maschinell", "source_hash": "09d09fb1e9ce" },
+  "i18n": { "status": "maschinell", "source_hash": "b87766ad5c65" },
   "command": "import",
   "group": "daten",
   "summary": "Bring programs and files from disks, or single files, into the project",

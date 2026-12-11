@@ -12,7 +12,7 @@ Der Quelltext ist bewusst ausfuehrlich kommentiert.
 - **Tests:** `python3 tools/gen_tests.py` erzeugt `prallball.vctest` (55 Tests: BCD-Punkte, Zufall, Richtungstabelle, Schlaegerabprall, Steinkollision, alle 24 Levels, Bestenliste inkl. CRC); `vcc build . && vcc test . --backend vice`. Der Test fand einen Fehler in `hs_check` (gleiche Punktzahl).
 - **Noch nicht:** Paddle im Spiel (Abfrage vorbereitet, ungetestet), Eingabe-Tests (Joystick/Tastatur lassen sich im Emulator nicht setzen).
 - **Testfassungen:** `-D AUTOPLAY=1` (Rechner spielt endlos), `-D TESTLOSE=1` (verliert absichtlich: Spielende/Bestenliste), `-D TESTCAP=1` (jeder Stein laesst eine Kapsel fallen), `-D TESTMULTI=1` (sofort Mehrball), `-D TESTLASER=1` (Laser immer an), `-D STARTLEVEL=n` (mit Level n+1 beginnen), `-D TESTFPS=1` (Bildzaehler in Zeile 24: zeigt ausgelassene Bilder), `-D NOTICKER=1` (Demo ohne Ticker in der Kopfzeile).
-- **Bibliotheken:** `examples/c64/prallball/lib/input.asm`, `hiscore.asm`, `rand.asm`, `sound.asm` (Vertrag: siehe die Kopfkommentare der Dateien).
+- **Bibliotheken:** `data/sys/c64/input.asm` (per `#include <c64/input.asm>`), `hiscore.asm`, `rand.asm`, `sound.asm` (Vertrag: siehe die Kopfkommentare der Dateien).
 - **Levels:** Entwuerfe in `levels/levels.txt`; `python3 tools/make_levels.py` erzeugt die Entwuerfe 4-24 (`levels/levels.txt`), `python3 tools/gen.py` daraus `lib/levels.inc`, `lib/dirtable.inc` und die Grafikdaten `lib/gfx.inc.*`; `python3 tools/compose.py` die Titelmusik `lib/music.inc`.
 
 ## Einstellungen und Demo-Spieler (neu)

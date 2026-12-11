@@ -14,7 +14,7 @@ Auf der Kommandozeile zeigt `vcc --license` einen kurzen Hinweis.
 
 VintageCoder enthält Teile anderer Projekte. Name, Urheber, Lizenz und Links stehen in der Rubrik **Danksagungen** der Karte **Über VintageCoder** (siehe [Über VintageCoder](help:about)) und in der Datei `THIRD-PARTY-NOTICES.md`. Zum Beispiel:
 
-- **RMT-Player** (Raster Music Tracker) in den Atari-Beispielen `music_demo` und `jumprun`: Radek Štěrba / Raster / C.P.U. 2002–2009, weitergeführt von Vin Samuel und Peter Dell, GPL v3, [Quelle](https://github.com/raster-atari-org/RASTER-Music-Tracker).
+- **RMT-Player** (Raster Music Tracker) in den Atari-Beispielen `musik` und `jumprun`: Radek Štěrba / Raster / C.P.U. 2002–2009, weitergeführt von Vin Samuel und Peter Dell, GPL v3, [Quelle](https://github.com/raster-atari-org/RASTER-Music-Tracker).
 - **JetBrains Mono** (Schrift), **CodeMirror** (Editor), **Project Fluent** (Texte), **Tauri** (Anwendungsrahmen) und die Rust-Bibliotheken.
 - Die Emulatoren VICE, atari800, Altirra, Fujisan und Xemu (vom Anwender installiert, von VintageCoder gestartet) und MEGA65 core als Quelle technischer Daten.
 

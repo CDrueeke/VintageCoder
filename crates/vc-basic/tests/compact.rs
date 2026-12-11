@@ -57,8 +57,8 @@ fn compact_never_changes_the_tokens() {
 
 #[test]
 fn compact_examples_build_with_equal_tokens() {
-    let ex = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
-    for f in ["c64/basic_native/sterne.bas", "c64/basic_langenamen/punkte.bas", "pet/basic_hello/hello.bas"] {
+    let ex = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    for f in ["examples/c64/hello_basic/hello_basic.bas", "testdata/beispiele/c64/basic_langenamen/punkte.bas", "examples/pet/basic_hello/hello.bas"] {
         let Ok(src) = std::fs::read_to_string(ex.join(f)) else { continue };
         let d = Dialect::load(&data(), "cbm_v2").unwrap();
         let a = vc_basic::parse_prg(&build(&src, "cbm_v2", false)).unwrap();

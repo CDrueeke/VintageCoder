@@ -21,6 +21,10 @@ pub struct Directive {
     pub end: Option<String>,
     #[serde(default)]
     pub end_aliases: Vec<String>,
+    /// veraltete Schreibweisen (aus `aliases`/`end_aliases`) mit dem Ersatz. Sie bleiben gültig; entfallen dürfen sie erst mit einer neuen Major-Version der Sprache.
+    /// Alias, die hier fehlen (`.db`, `.equ`, `.next` …), sind gleichwertige Schreibweisen.
+    #[serde(default)]
+    pub deprecated: std::collections::BTreeMap<String, String>,
     pub group: String,
     /// Argumentmuster für Tooltips
     pub args: String,
@@ -64,6 +68,11 @@ pub fn canonical(word: &str) -> Option<&'static str> { map().get(word).copied() 
 
 /// Ist `word` ein Alias (also nicht schon der kanonische Name)?
 pub fn is_alias(word: &str) -> bool { canonical(word).map_or(false, |c| c != word) }
+
+/// Veraltet? `word` (mit Punkt, kleingeschrieben) → (Schreibweise der Tabelle, Ersatz)
+pub fn deprecation(word: &str) -> Option<(&'static str, &'static str)> {
+    table().iter().find_map(|d| d.deprecated.get_key_value(word).map(|(k, v)| (k.as_str(), v.as_str())))
+}
 
 /// Alle kanonischen Namen (Direktiven und Blockenden), je einmal, in Tabellenreihenfolge
 pub fn canonical_names() -> Vec<&'static str> {

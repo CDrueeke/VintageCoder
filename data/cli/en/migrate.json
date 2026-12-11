@@ -1,5 +1,5 @@
 {
-  "i18n": { "status": "maschinell", "source_hash": "d7c1f95a5174" },
+  "i18n": { "status": "maschinell", "source_hash": "fcb41fc5a089" },
   "command": "migrate",
   "group": "projekte",
   "summary": "Convert a project from the old file scheme to the new one",
@@ -29,7 +29,7 @@
         },
         {
           "title": "convert a specific project",
-          "cmd": "vcc migrate examples/c64/tests_demo"
+          "cmd": "vcc migrate examples/c64/programmtest"
         }
       ],
       "notes": [

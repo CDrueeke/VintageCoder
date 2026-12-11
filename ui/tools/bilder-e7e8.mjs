@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Bilderstrecke für die Abnahme (E7 Palette, E8 Kacheln): Playwright (WebKit), eigenes Fenster, gegen die Prüfbrücke. Schreibt PNG-Dateien und LIESMICH.md (Punkt → Bild → was zu sehen sein muss).
-// Aufruf: node tools/bilder-e7e8.mjs <Ordner Kopie von examples/mega65/pal_demo> <Ordner Kopie von examples/c64/gfx_demo> <Ordner Kopie von examples/atari/gfx_demo> <Ausgabeordner>
+// Aufruf: node tools/bilder-e7e8.mjs <Ordner Kopie von testdata/beispiele/mega65/pal_demo> <Ordner Kopie von testdata/beispiele/c64/gfx_demo> <Ordner Kopie von testdata/beispiele/atari/gfx_demo> <Ausgabeordner>
 import { webkit } from "playwright";
 import { mkdirSync, writeFileSync, copyFileSync } from "node:fs";
 import { join } from "node:path";

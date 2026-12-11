@@ -307,8 +307,8 @@ diag-basic-b111-cond-unexpected = unerwartet '{ $t }'
 # $t: der Name | Beispiel: system_c65
 diag-basic-b111-cond-unknown-name = unbekannter Name '{ $t }' (bekannt: SYSTEM_C64, SYSTEM_C128, SYSTEM_PLUS4, SYSTEM_VIC20, SYSTEM_MEGA65, SYSTEM_ATARI und -D-Konstanten)
 
-# Fehler B112: RESTORE mit Marke im BASIC V2
-diag-basic-b112-restore-label = restore mit Marke gibt es im BASIC V2 nicht (erst ab BASIC 3.5): ohne Marke zurücksetzen und der Reihe nach lesen
+# Fehler B112: RESTORE mit Label im BASIC V2
+diag-basic-b112-restore-label = restore mit Label gibt es im BASIC V2 nicht (erst ab BASIC 3.5): ohne Label zurücksetzen und der Reihe nach lesen
 
 # Fehler B113: blob mit falscher Schreibweise
 diag-basic-b113-blob-syntax = blob erwartet: blob "datei.asm" [with "song.asm"]
@@ -367,7 +367,7 @@ diag-basic-b136-hex-keyword = Hexzahl grenzt an das Schlüsselwort { $kw }: Leer
 diag-basic-b137-int-range = { $v } passt nicht in eine Ganzzahlvariable (−32768 … 32767)
 
 # Fehler B138: Hex- oder Binärzahl als Sprungziel
-diag-basic-b138-jump-target = Hex/Binär als Sprungziel: Zeilennummern entstehen beim Bauen, Marke verwenden (@name)
+diag-basic-b138-jump-target = Hex/Binär als Sprungziel: Zeilennummern entstehen beim Bauen, Label verwenden (@name)
 
 # Warnung B139: Hexzahl in C-Schreibweise
 diag-basic-b139-c-hex = 0x… ist kein BASIC: Hexzahlen schreibt man { "$" }FF
@@ -380,6 +380,10 @@ diag-basic-b140-classic-literal = { $t } wird im klassischen Weg nicht umgewande
 # Fehler B131: Kein freier Kurzname mehr für einen langen Variablennamen
 # $key: der lange Name | Beispiel: punktestand
 diag-basic-b131-no-short-name = Für den Namen '{ $key }' ist kein freier Kurzname mehr übrig (zu viele Variablen)
+
+# Warnung B169: Lange Namen bleiben aus, weil ein Befehl an einem Namen oder einer Zahl klebt
+# $word: die Stelle | Beispiel: fori
+diag-basic-b169-long-names-off = Lange Variablennamen bleiben aus: in '{ $word }' klebt ein Befehl (nur die ersten 2 Zeichen eines Namens zählen). Mit Leerzeichen um die Befehle gelten sie von selbst
 
 # Warnung W313: Lange Namen unterscheiden sich erst nach den signifikanten Zeichen
 # $names: die langen Namen, in Anführungszeichen, mit Komma getrennt | Beispiel: 'punktestand', 'punktezahl'
@@ -941,11 +945,15 @@ diag-basic-b175-if-not-closed = #if ohne #endif
 diag-basic-b176-define-cycle = #define: '{ $name }' verweist auf sich selbst (zyklisch oder mehr als acht Stufen)
 
 # Fehler B177: #asm hat keine gültige Form
-diag-basic-b177-blob-syntax = #asm erwartet: #asm "datei.asm" [with "song.asm"]
+diag-basic-b177-blob-syntax = #asm erwartet: #asm "datei.asm" [with "song.asm"] [as name] [data]  oder  #asm name [data] ... #endasm
 
-# Fehler B177: Der Programmtext braucht eine Marke, die der Maschinencode nicht festlegt
-# $name: die Marke (klein) | Beispiel: start
-diag-basic-b177-symbol-missing = asm.{ $name }: der Maschinencode legt keine Marke '{ $name }' fest
+# Fehler B177: Zwei Programme aus #asm haben denselben Namen
+# $name: Name des Programms | Beispiel: rahmen
+diag-basic-b177-blob-name-twice = #asm: Der Name „{ $name }“ ist schon vergeben. Jedes Programm braucht einen eigenen Namen.
+
+# Fehler B177: Der Programmtext braucht ein Label, das der Maschinencode nicht festlegt
+# $name: das Label (klein) | Beispiel: start
+diag-basic-b177-symbol-missing = asm.{ $name }: der Maschinencode legt kein Label '{ $name }' fest
 
 # Fehler B177: Code und BASIC-Text passen nicht in den Speicher
 # $end: Endadresse (hexadezimal) | Beispiel: 10A00
@@ -1013,3 +1021,26 @@ diag-basic-b195-program-too-big = Das Programm belegt { $size } Byte, frei sind 
 # $count: Zahl der eingebundenen Medien | Beispiel: 2
 # $dialect: Dialekt | Beispiel: cbm_v2
 diag-basic-b196-media-restore-order = { $count } Medien eingebunden, aber { $dialect } kennt kein RESTORE auf eine Zeile: READ liest streng der Reihe nach; die Medien in Lesereihenfolge einbinden
+
+# Warnung B179: Ein Wort bekommt nirgends einen Wert und bleibt unverändert
+# $word: das Wort | Beispiel: pirnt
+diag-basic-unset-kept = '{ $word }' bekommt nirgends einen Wert und bleibt unverändert (Tippfehler oder Befehl eines anderen Dialekts?)
+
+# Warnung B179: Ein nie belegter Kurzname ist dieselbe Variable wie ein langer Name
+# $word: Kurzname | Beispiel: co
+# $long: langer Name | Beispiel: count
+diag-basic-unset-same = '{ $word }' bekommt nirgends einen Wert; im gebauten Programm ist es dieselbe Variable wie '{ $long }'
+
+# Fehler B177: `data` ist für dieses System nicht möglich
+diag-basic-b177-data-unsupported = `data` hinter `#asm` wird für dieses Zielsystem noch nicht unterstützt (derzeit C64; MEGA65 und Atari legen den Code ohnehin als DATA-Zeilen ab)
+
+# Fehler B177: Zwei Programme aus #asm belegen denselben Speicher
+# $text_end: Ende des BASIC-Texts (hexadezimal) | Beispiel: C100
+# $code: Startadresse des Maschinencodes (hexadezimal) | Beispiel: C000
+diag-basic-b177-overlap = Der BASIC-Text reicht bis ${ $text_end } und überlappt den Maschinencode ab ${ $code }
+
+# Fehler B177: Ein #asm-Block hat keine gültige Kopfzeile
+diag-basic-b177-block-syntax = Block `#asm name [data]`: Der Name fehlt oder ist ungültig (Buchstaben, Ziffern und Unterstrich, am Anfang kein Ziffer), oder es steht mehr als `data` dahinter
+
+# Fehler B177: Ein #asm-Block ist nicht mit #endasm geschlossen
+diag-basic-b177-block-unclosed = Block `#asm name` ohne `#endasm`

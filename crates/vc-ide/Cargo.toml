@@ -23,6 +23,7 @@ vc-emu = { path = "../vc-emu" }
 vc-media = { path = "../vc-media" }
 vc-disk = { path = "../vc-disk" }
 vc-roms = { path = "../vc-roms" }
+miniz_oxide = { version = "0.8", default-features = false, features = ["with-alloc"] }
 serde_json.workspace = true
 serde.workspace = true
 image = { version = "0.25", default-features = false, features = ["png"] }

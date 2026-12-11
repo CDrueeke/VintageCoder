@@ -48,7 +48,7 @@
       <thead><tr><th>{t("machine-segment")}</th><th>{t("machine-von")}</th><th>{t("machine-bis")}</th><th>{t("machine-laenge")}</th></tr></thead>
       <tbody>{#each info.segments as [s, l], i (i)}<tr class="mono"><td>{i + 1}</td><td>{hex(s)}</td><td>{hex(s + l - 1)}</td><td>{l}</td></tr>{/each}</tbody>
     </table>
-  {:else}<p class="none">{t("machine-kein-bau")}</p>{/if}
+  {:else}<p class="none leer" data-mp="kein-bau">{t("machine-kein-bau")}</p>{/if}
   {#if !aktiv()}<p class="note">{t("machine-spaeter")}</p>{/if}
 </div>
 
@@ -59,5 +59,7 @@
   dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0; } dt { color: var(--dim); } dd { margin: 0; word-break: break-all; }
   .act { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
   table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: 12px; } th, td { text-align: left; padding: 2px 8px 2px 0; border-bottom: 1px solid var(--line); } th { color: var(--dim); font-weight: 600; }
+  .leer { border: 1px dashed var(--line); border-radius: 6px; padding: 14px 12px; text-align: center; margin: 0; }
+  [data-mp=debug] .none { margin: 8px 0 6px; } [data-mp=debug] .bild { margin-top: 8px; } [data-mp=debug] .btn { margin-top: 6px; }
   .none, .note { color: var(--dim); } .note { margin-top: 16px; font-size: 11.5px; }
 </style>

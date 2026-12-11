@@ -1,5 +1,5 @@
 {
-  "i18n": { "status": "maschinell", "source_hash": "1df9457ca63c" },
+  "i18n": { "status": "maschinell", "source_hash": "f79af655fe93" },
   "command": "dis",
   "group": "daten",
   "summary": "Disassemble a machine program",
@@ -75,7 +75,7 @@
       "examples": [
         {
           "title": "Disassemble a C64 program",
-          "cmd": "vcc dis border.prg"
+          "cmd": "vcc dis hello.prg"
         },
         {
           "title": "MEGA65 program with 45GS02",

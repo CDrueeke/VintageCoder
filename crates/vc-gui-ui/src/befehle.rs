@@ -238,7 +238,7 @@ pub fn zerlege(tasten: &str) -> Option<(bool, bool, bool, &str)> {
 /// Anzeige je Plattform: macOS ⌘⇧⌥, sonst Strg+Umschalt+Alt
 pub fn fuer_anzeige(tasten: &str, mac: bool) -> String {
     if mac { tasten.replace("Cmd+", "⌘").replace("Umschalt+", "⇧").replace("Alt+", "⌥").replace("Plus", "+").replace("Minus", "−").replace("Komma", ",").replace("Rechts", "→").replace("Links", "←") }
-    else { tasten.replace("Cmd", &vc_i18n::t!("key-ctrl")).replace("Umschalt", &vc_i18n::t!("key-shift")).replace("Komma", ",").replace("Rechts", &vc_i18n::t!("key-right")).replace("Links", &vc_i18n::t!("key-left")) }
+    else { tasten.replace("Cmd", &vc_i18n::t!("key-ctrl")).replace("Umschalt", &vc_i18n::t!("key-shift")).replace("Plus", "+").replace("Minus", "−").replace("Komma", ",").replace("Rechts", &vc_i18n::t!("key-right")).replace("Links", &vc_i18n::t!("key-left")) }
 }
 
 /// Freier Text mit Tastenangaben („Rückgängig (Cmd+Z)“, „Cmd/Strg+Z“): auf Windows und Linux wird „Cmd“ zu „Strg“, auf macOS bleibt der Text.

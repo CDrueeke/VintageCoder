@@ -48,11 +48,23 @@ pub fn dialekte(data: &Path) -> Value {
 }
 
 /// Zielsysteme des Programms (installierte), mit Sorten der Emulatoren und Hardware; dazu die Namen
+/// Alle BASIC-Dialekte aus `data/basic/*.dialect.json` (Kennung, Name, zulässige Zielsysteme; leer = alle), nach Kennung sortiert
+pub fn basic_dialekte(data: &Path) -> Vec<Value> {
+    let mut v: Vec<(String, Value)> = std::fs::read_dir(data.join("basic")).into_iter().flatten().flatten().filter_map(|e| {
+        let n = e.file_name().to_str()?.strip_suffix(".dialect.json")?.to_string();
+        let j: Value = serde_json::from_str(&std::fs::read_to_string(e.path()).ok()?).ok()?;
+        Some((n.clone(), json!({ "id": n, "name": j["name"].as_str().unwrap_or(&n), "systems": j["systems"].clone() })))
+    }).collect();
+    v.sort_by(|a, b| a.0.cmp(&b.0)); v.into_iter().map(|x| x.1).collect()
+}
+
 pub fn ziele_info(data: &Path) -> Value {
-    json!({ "systems": vc_ide::targets::installed_systems(Some(data)).into_iter().map(|s| json!({
+    json!({ "dialects": basic_dialekte(data), "systems": vc_ide::targets::installed_systems(Some(data)).into_iter().map(|s| json!({
         "id": s.id, "name": s.name(), "group": s.group(), "cpu": s.cpu(),
         "kinds": s.kinds().iter().map(|k| json!({ "id": k.id, "label": k.label })).collect::<Vec<_>>(),
         "hardware": s.hardware().iter().map(|h| json!({ "id": h, "label": vc_ide::targets::hardware_label(h) })).collect::<Vec<_>>(),
+        // Fujisan startet keine Programme und steht deshalb nicht unter `kinds`; die Einstellungsseite zeigt dafür eine eigene Karte
+        "fujisan": s.id == "atari8" && vc_ide::emulators::enabled("fujisan"),
     })).collect::<Vec<_>>() })
 }
 
@@ -158,7 +170,7 @@ pub fn emu_pakete(kind: &str) -> Value {
     let mut pk: Vec<Value> = e.packages_here().iter().map(|p| json!({ "version": p.version, "sizeMb": p.size as f64 / 1_000_000.0, "host": p.url.split('/').nth(2).unwrap_or(""), "installed": have.contains(&p.version),
         "to": em::install_dir(&e.id).map(|d| d.join(&p.version).to_string_lossy().into_owned()) })).collect();
     #[cfg(feature = "testbridge")]
-    if let Some((ver, url, _, _, _)) = attrappe(&e.id) { pk.push(json!({ "version": ver, "sizeMb": 0.0, "host": url.split('/').nth(2).filter(|h| !h.is_empty()).unwrap_or("lokal"), "installed": have.contains(&ver), "to": em::install_dir(&e.id).map(|d| d.join(&ver).to_string_lossy().into_owned()) })); }
+    if let Some((ver, url, _, _, _)) = attrappe(&e.id) { pk.clear(); pk.push(json!({ "version": ver, "sizeMb": 0.0, "host": url.split('/').nth(2).filter(|h| !h.is_empty()).unwrap_or("lokal"), "installed": have.contains(&ver), "to": em::install_dir(&e.id).map(|d| d.join(&ver).to_string_lossy().into_owned()) })); }
     json!({ "known": true, "id": e.id, "name": e.name, "homepage": e.homepage, "license": e.license, "packages": pk, "manual": e.manual_hint(), "installed": have })
 }
 /// Lädt und installiert ein Paket (nur auf ausdrücklichen Aufruf nach der Bestätigung): Antwort = Pfad des Programms

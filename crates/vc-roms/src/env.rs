@@ -189,7 +189,7 @@ impl RomEnv {
             if let Some(c) = &self.config_dir { v.push(Place { stage: Stage::Legacy, label: vc_i18n::t!("roms-place-legacy-mega65"), path: c.join("mega65"), layout: Layout::Dir("mega65".into()) }); }
             // Windows: Xemu legt `MEGA65.ROM` selbst unter %APPDATA%\xemu-lgb\mega65 ab; so wie bisher immer mitgesucht (frühere Fassungen fanden sie dort ohne Einstellung)
             #[cfg(windows)]
-            if let Some(a) = std::env::var_os("APPDATA") { v.push(Place { stage: Stage::Legacy, label: vc_i18n::t!("roms-place-xemu-appdata"), path: PathBuf::from(a).join("xemu-lgb").join("mega65"), layout: Layout::Dir("mega65".into()) }); }
+            if let Some(a) = vc_core::userdirs::env_ordner("APPDATA") { v.push(Place { stage: Stage::Legacy, label: vc_i18n::t!("roms-place-xemu-appdata"), path: a.join("xemu-lgb").join("mega65"), layout: Layout::Dir("mega65".into()) }); }
         }
         if self.use_foreign { v.extend(self.extra_foreign.iter().cloned()); v.extend(foreign_places()); }
         if let Some(d) = &self.data_dir { v.push(Place { stage: Stage::Bundled, label: Stage::Bundled.label_l(), path: d.join("roms-open"), layout: Layout::Tree }); }
@@ -244,7 +244,7 @@ pub fn foreign_places() -> Vec<Place> {
     #[cfg(windows)]
     {
         for var in ["ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"] {
-            let Some(pf) = std::env::var_os(var).map(PathBuf::from) else { continue };
+            let Some(pf) = (if var == "LOCALAPPDATA" { vc_core::userdirs::env_ordner(var) } else { std::env::var_os(var).map(PathBuf::from) }) else { continue };
             if let Ok(rd) = std::fs::read_dir(&pf) {
                 for e in rd.flatten() {
                     let n = e.file_name().to_string_lossy().to_lowercase();
@@ -257,7 +257,7 @@ pub fn foreign_places() -> Vec<Place> {
     // Altirra (Windows): Sammlung `roms\` neben der .exe (Programme\…Altirra…\roms); Altirra braucht sie nicht, atari800 kann sie nutzen
     #[cfg(windows)]
     for var in ["ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"] {
-        let Some(pf) = std::env::var_os(var).map(PathBuf::from) else { continue };
+        let Some(pf) = (if var == "LOCALAPPDATA" { vc_core::userdirs::env_ordner(var) } else { std::env::var_os(var).map(PathBuf::from) }) else { continue };
         if let Ok(rd) = std::fs::read_dir(&pf) {
             for e in rd.flatten() {
                 if e.file_name().to_string_lossy().to_lowercase().contains("altirra") { v.push(Place { stage: Stage::Foreign, label: e.file_name().to_string_lossy().into_owned(), path: e.path().join("roms"), layout: Layout::Dir("atari8".into()) }); }
@@ -337,7 +337,7 @@ mod tests {
         // Windows kennt zusätzlich die Xemu-Ablage unter %APPDATA% (zweite Stufe "Legacy"), sofern APPDATA gesetzt ist
         let mut want = vec![Stage::Explicit, Stage::Project, Stage::Portable, Stage::User, Stage::Legacy, Stage::Bundled];
         #[cfg(windows)]
-        if std::env::var_os("APPDATA").is_some() { want.insert(5, Stage::Legacy); }
+        if vc_core::userdirs::env_ordner("APPDATA").is_some() { want.insert(5, Stage::Legacy); }
         assert_eq!(st, want);
         let env2 = RomEnv { vc_roms: Some("/t".into()), ..env };
         let p = env2.places();

@@ -6,7 +6,7 @@ Das Fenster hat ein **festes Gerüst**: Kopfzeile mit den Hauptbereichen, darunt
 
 | Zone | Inhalt | Ein-/Ausblenden |
 |---|---|---|
-| Kopfzeile | Knopf für die Seitenleiste, Projektname, die Hauptbereiche (Projekt, Code, Grafik, Daten, ggf. Musik und Debug), Bauen, Starten, Beenden, Startziel, Sprache, Farbschema, Befehlspalette | immer da |
+| Kopfzeile | Knopf für die Seitenleiste, Projektname, die Hauptbereiche (Startseite, Projekt, Code, Grafik, Daten, ggf. Musik und Debug), Bauen, Starten, Beenden, Startziel, Sprache, Farbschema, Befehlspalette | immer da |
 | Zweite Reihe | die Unterbereiche des gewählten Hauptbereichs (zum Beispiel bei Grafik: Sprites, Zeichensatz, Palette) | immer da |
 | Seitenleiste „Projekt“ | Dateien (Projektbaum) | Cmd/Strg+B |
 | Dokumentenfeld | die Datei oder der Editor des gewählten Bereichs; im Bereich Code alle Dateien als Reiter | immer da |
@@ -14,7 +14,7 @@ Das Fenster hat ein **festes Gerüst**: Kopfzeile mit den Hauptbereichen, darunt
 | Panel „Maschine“ | Startziel, Zustand und Ergebnis des letzten Baus | Cmd/Strg+Alt+B |
 | Statusleiste | Projekt, Sprache der Datei, Zeilenende, Probleme, Zeile und Spalte, Ergebnis des Baus; rechts der Hinweis „Alle Befehle“ | immer da |
 
-Seitenleiste, Ablage und Panel Maschine gibt es nur im Bereich **Code**. Ist die Seitenleiste zu, bleibt ein schmaler Streifen mit den Knöpfen für Dateien und Suche.
+Die Seitenleiste gibt es in **Code**, **Grafik**, **Musik** und **Daten**, Ablage und Panel Maschine nur im Bereich **Code**. Ein Klick im Dateibaum öffnet die Datei im passenden Editor. Du kannst sie auch auf den Editorbereich ziehen; auf eine offene Diskette gezogen, wird sie dort abgelegt, in der Hex-Ansicht als Bytes gezeigt. Ist die Seitenleiste zu, bleibt ein schmaler Streifen mit den Knöpfen für Dateien und Suche.
 
 Mit **Ansicht ▸ Bereiche ▸ Bereich Projekt** (Cmd/Strg+Alt+0) springst du in den Hauptbereich Projekt.
 

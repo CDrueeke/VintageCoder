@@ -1,5 +1,5 @@
 // BASIC→Assembler (basic2asm), Atari 8 Bit, Turbo BASIC XL: DPOKE, DPEEK, PAUSE, MOVE und die Hilfen für DIV (Fließkomma) und DPEEK.
-// Argumente: alle bis auf das letzte auf dem Wortestapel (rt_push), das letzte in A/Y.
+// Argumente: alle bis auf das letzte auf dem Wortestack (rt_push), das letzte in A/Y.
 
 // DPOKE adr,wert: Wort (niedrig, hoch) nach adr
 rt_dpoke: sta rt_v

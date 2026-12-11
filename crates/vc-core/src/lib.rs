@@ -2,6 +2,7 @@
 //! Gemeinsame Grundtypen: Diagnostics.
 use std::fmt;
 
+pub mod projname;
 pub mod atomar;
 pub mod chars;
 pub mod msg;

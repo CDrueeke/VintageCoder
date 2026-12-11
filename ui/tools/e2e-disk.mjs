@@ -72,6 +72,16 @@ await snap("disk-1-d64");
     await page.keyboard.press(`${MOD}+z`); await page.waitForTimeout(300); await page.keyboard.press(`${MOD}+s`); await page.waitForTimeout(600); ok(readFileSync(datei).equals(vorher) && !(await dv()).dirty, "Zurückgenommen und gespeichert: Datei wieder wie zu Anfang");
   }
   await snap("disk-1b-ordnen");
+  // Löschen: Knopf, Entf-Taste, Rückgängig; die Datei auf der Platte bleibt bis zum Speichern unverändert
+  { const datei = join(proj, "test.d64"); const vorher = readFileSync(datei); const alt = await namen(); const frei = (await dv()).free;
+    await zeile(1).click(); await page.waitForTimeout(250); await page.locator("[data-dk=loeschen]").click(); await page.waitForTimeout(400);
+    let w = await dv(); ok(w.files.length === 2 && w.dirty && w.free > frei && w.selFile === 1, "„Datei löschen“ entfernt die gewählte Datei, Blöcke werden frei, die Nachbarzeile ist gewählt: " + await namen());
+    await zeile(1).focus(); await page.keyboard.press("Delete"); await page.waitForTimeout(400); ok((await dv()).files.length === 1, "Die Taste Entf löscht ebenso");
+    await page.keyboard.press("Backspace"); await page.waitForTimeout(400); ok((await dv()).files.length === 0 && (await page.locator("[data-dk=loeschen]").isDisabled()), "Rücktaste (Mac) auch; ohne Datei ist der Knopf gesperrt");
+    ok(readFileSync(datei).equals(vorher), "Vor dem Speichern ist die Abbilddatei unverändert");
+    for (let i = 0; i < 3; i++) { await page.keyboard.press(`${MOD}+z`); await page.waitForTimeout(250); }
+    ok((await namen()) === alt && !(await dv()).dirty && (await dv()).free === frei, "Rückgängig holt alle drei Dateien zurück: " + await namen());
+  }
 }
 
 // 2) Datei wählen: Kette, Block n von m
@@ -88,6 +98,8 @@ v = await dv(); ok(v.cur.join("/") === vorFolgen, "Zurück kehrt zurück");
 // Kopf des Sektor-Inspektors bricht nie um: Titel und beide Knöpfe in einer Zeile, Knöpfe bleiben beim Weiterspringen an ihrer Stelle
 const kopf = () => page.evaluate(() => { const h = document.querySelector(".col.r .hd"), t = h.querySelector("h3").getBoundingClientRect(), b = [...h.querySelectorAll("button")].map((x) => x.getBoundingClientRect()); return { h: h.getBoundingClientRect().height, dy: Math.max(Math.abs(t.top + t.height / 2 - b[0].top - b[0].height / 2), Math.abs(b[1].top - b[0].top)), zx: b[0].left, fx: b[1].left, fw: b[1].width }; });
 await page.setViewportSize({ width: 1000, height: 700 }); await page.waitForTimeout(300);
+// Ragt die Kopfleiste aus dem Fenster (macOS: Platz für die Fensterknöpfe), lässt sich die ganze Seite waagerecht schieben
+ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Bei 1000 px ragt nichts waagerecht aus dem Fenster (" + (await page.evaluate(() => document.documentElement.scrollWidth)) + " px)");
 const k1 = await kopf(); await page.getByRole("button", { name: /^Folgen ▶/ }).click(); await page.waitForTimeout(250); const k2 = await kopf();
 ok(k1.h < 60 && k2.h < 60 && k1.dy < 8 && k2.dy < 8, "Sektor-Kopf bleibt bei schmalem Fenster einzeilig (" + Math.round(k1.h) + " / " + Math.round(k2.h) + " px hoch)");
 ok(Math.abs(k1.fx - k2.fx) < 2 && Math.abs(k1.fw - k2.fw) < 2, "Die Knöpfe behalten ihre Stelle und Breite beim Weiterspringen (" + Math.round(k1.fx) + " → " + Math.round(k2.fx) + ")");
@@ -178,6 +190,49 @@ ok(/Eingelegt/.test(await page.locator(".toasts").innerText()), "Einlegen meldet
 await page.getByRole("button", { name: "Neue Diskette …" }).click(); await page.waitForSelector("dialog[open]"); await page.getByRole("button", { name: "Anlegen" }).click(); await page.waitForTimeout(500);
 ok(await page.getByRole("button", { name: "Im Emulator einlegen" }).isDisabled(), "Ungespeicherte Diskette: Einlegen gesperrt („Erst speichern“)");
 await page.getByRole("button", { name: "Speichern unter …" }).click(); await page.waitForTimeout(500);
+// 9b) ATR: Formatwahl im Dialog (DOS 2.0S als Vorgabe, DOS 2.5, MyDOS mit Sektorzahl)
+const dlg = page.getByRole("dialog").first();
+const atr = async (dos, sektoren) => {
+  await page.getByRole("button", { name: "Neue Diskette …" }).click(); await page.waitForSelector("dialog[open]");
+  await dlg.getByRole("radio", { name: "ATR" }).click(); if (dos) await dlg.getByRole("radio", { name: dos }).click();
+  if (sektoren) await dlg.getByLabel("Sektoren").fill(sektoren);
+};
+const anlegen = async () => { await dlg.getByRole("button", { name: "Anlegen" }).click(); await page.waitForTimeout(600); return dv(); };
+const sichern = async () => { await page.getByRole("button", { name: "Speichern unter …" }).click(); await page.waitForTimeout(500); };
+await atr();
+ok((await dlg.getByRole("radio", { name: "DOS 2.0S" }).getAttribute("aria-checked")) === "true" && (await dlg.getByLabel("Sektoren").count()) === 0 && (await dlg.getByLabel("Name der Diskette").count()) === 0, "ATR: DOS 2.0S ist die Vorgabe, ohne Name und Sektorzahl");
+await snap("disk-neu-atr-sd");
+v = await anlegen(); ok(v.format === "ATR" && /Atari DOS 2\b(?!\.5)/.test(v.geometry) && v.total === 720, "Vorgabe legt DOS 2.0S an: " + v.geometry); await sichern();
+await atr("DOS 2.5 (erweiterte Dichte)"); v = await anlegen(); ok(/DOS 2\.5/.test(v.geometry) && v.total === 1040, "DOS 2.5 angelegt: " + v.geometry); await sichern();
+await atr("MyDOS");
+ok((await dlg.getByLabel("Sektoren").inputValue()) === "720", "MyDOS: Sektorzahl mit Vorgabe 720");
+for (const falsch of ["719", "65536", "x", ""]) { await dlg.getByLabel("Sektoren").fill(falsch); ok(await dlg.getByRole("button", { name: "Anlegen" }).isDisabled(), `Sektorzahl „${falsch}“ sperrt Anlegen`); }
+await dlg.getByLabel("Sektoren").fill("1440"); await snap("disk-neu-atr-mydos");
+v = await anlegen(); ok(/MyDOS/.test(v.geometry) && v.total === 1440, "MyDOS mit 1440 Sektoren angelegt: " + v.geometry);
+ok(/VTOC/.test(v.owner) && v.pointer === null && v.next === null && v.hex.every((r) => r.bytes.every((b) => !b[1])), "MyDOS: Sektor 360 ist als VTOC benannt, ohne Verkettung: " + v.owner);
+await sichern();
+
+// Ziehen aus dem Projektbaum: eine Datei kommt auf die offene Diskette, ein Abbild wird geöffnet
+{ const zieheAusBaum = async (name) => {
+    const q = await page.getByRole("treeitem", { name: new RegExp(name.replace(".", "\\.")) }).first().boundingBox(); const z = await page.locator(".disk .col.m, .blank").first().boundingBox();
+    await page.mouse.move(q.x + 30, q.y + q.height / 2); await page.mouse.down(); await page.mouse.move(z.x + z.width / 2, z.y + 60, { steps: 10 }); await page.mouse.up(); await page.waitForTimeout(700); };
+  await page.evaluate(() => window.__vc.openFile("test.d81")); await page.waitForTimeout(700);
+  const vor = (await dv()).files.length; await zieheAusBaum("hello.asm");
+  ok((await dv()).files.length === vor + 1 && (await dv()).dirty, "Ziehen aus dem Projektbaum legt die Datei auf die Diskette: " + (await dv()).files.map((f) => f.name).join(","));
+  await page.keyboard.press(`${MOD}+z`); await page.waitForTimeout(400); ok((await dv()).files.length === vor && !(await dv()).dirty, "Rückgängig nimmt sie wieder herunter");
+  await zieheAusBaum("test.d64"); ok((await dv()).format === "D64", "Ein Diskettenabbild aus dem Baum wird geöffnet");
+  // Alle Editoren: aus Code, Grafik, Musik und Hex heraus öffnet die gezogene Datei im passenden Editor
+  const aufKarte = async (name) => { const q = await page.getByRole("treeitem", { name: new RegExp(name.replace(".", "\\.")) }).first().boundingBox(); const z = await page.locator("[data-area-wrap=dokument]").boundingBox();
+    await page.mouse.move(q.x + 30, q.y + q.height / 2); await page.mouse.down(); await page.mouse.move(z.x + z.width / 2, z.y + z.height / 2, { steps: 10 });
+    const rahmen = await page.locator("[data-area-wrap=dokument].baumziel").count(); await page.mouse.up(); await page.waitForTimeout(700); return rahmen; };
+  const wo = () => page.evaluate(() => [window.__vc.ui.mode, window.__vc.ui.sub[window.__vc.ui.mode] ?? "", window.__vc.ed.active]);
+  await page.evaluate(() => { window.__vc.ui.mode = "grafik"; }); await page.waitForTimeout(400);
+  const r = await aufKarte("hello.asm"); let o = await wo(); ok(r === 1 && o[0] === "code" && o[2] === "hello.asm", "Aus Grafik: Quelltext öffnet im Code-Editor, beim Ziehen zeigt ein Rahmen das Ziel: " + o.join(","));
+  await page.evaluate(() => { window.__vc.ui.mode = "musik"; }); await page.waitForTimeout(400);
+  await aufKarte("test.d81"); o = await wo(); ok(o[0] === "daten" && o[1] === "disk" && (await dv()).format === "D81", "Aus Musik: ein Abbild öffnet im Disk-Editor: " + o.join(","));
+  await page.evaluate(() => { window.__vc.ui.mode = "code"; }); await page.waitForTimeout(400);
+  await aufKarte("test.d64"); o = await wo(); ok(o[0] === "daten" && o[1] === "disk", "Aus Code ebenso: " + o.join(","));
+}
 // 10) Schließen, leerer Zustand, Öffnen über die Befehlspalette (Prüfbrücke liefert VC_TEST_DISK)
 await page.getByRole("button", { name: "Diskette schließen" }).click(); await page.waitForTimeout(300);
 ok(/Keine Diskette geöffnet/.test(await page.locator(".blank").innerText()), "Ohne Diskette erklärt sich die Ansicht");

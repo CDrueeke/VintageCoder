@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Bilderstrecke für die Abnahme (E5 Tracker): Playwright (WebKit), Prüfbrücke. Aufruf: node tools/bilder-e5.mjs <Kopie c64/music_demo> <Kopie atari/music_demo> <Ausgabeordner>
+// Bilderstrecke für die Abnahme (E5 Tracker): Playwright (WebKit), Prüfbrücke. Aufruf: node tools/bilder-e5.mjs <Kopie c64/musik> <Kopie atari/musik> <Ausgabeordner>
 import { webkit } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 const [c64, atari, out] = process.argv.slice(2);
-if (!out) { console.error("Aufruf: node tools/bilder-e5.mjs <c64 music_demo> <atari music_demo> <Ausgabe>"); process.exit(2); }
+if (!out) { console.error("Aufruf: node tools/bilder-e5.mjs <c64 musik> <atari musik> <Ausgabe>"); process.exit(2); }
 mkdirSync(out, { recursive: true });
 const browser = await webkit.launch(); const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
 const liste = []; const bild = async (name, punkt, soll) => { await page.waitForTimeout(500); await page.screenshot({ path: join(out, name + ".png") }); liste.push([punkt, name + ".png", soll]); };

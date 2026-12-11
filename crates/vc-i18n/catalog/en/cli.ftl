@@ -181,6 +181,8 @@ cli-test-hw-needs-yes = Hardware test cancelled: without a terminal please give 
 
 cli-test-hw-ask = Test on this hardware? [y/N]
 
+cli-no-warn-invalid = --no-warn expects warning codes (e.g. W218,W219)
+
 cli-deny-license-invalid = --deny-license expects a list of SPDX identifiers (e.g. GPL-3.0-only,GPL-3.0-or-later)
 
 cli-json-needs-license-report = --json only works together with --license-report
@@ -432,7 +434,11 @@ cli-help-row-lang = Language de or en (the environment variable VC_LANG override
 
 cli-help-examples = Examples
 
-cli-help-more = More detail: vcc help --all   ·   Environment variables: vcc help env   ·   Exit codes: vcc help exit-codes
+cli-help-more = More detail: vcc help --all   ·   Environment variables: vcc help env   ·   Exit codes: vcc help exit-codes   ·   Directives: vcc help directives
+
+cli-help-directives = VCASM directives
+cli-help-directives-deprecated = deprecated, use { $instead }
+cli-help-directives-same = same as { $name }
 
 cli-help-values = Values: { $values }.
 
@@ -575,7 +581,7 @@ cli-man-opt-version-short = Show version
 
 cli-man-ide-summary = graphical development environment for retro systems
 
-cli-man-ide-synopsis = vintagecoder [project-folder | file.vcprj | file.asm | file.bas]
+cli-man-ide-synopsis = vintagecoder [project-folder | file.vcprj | file.vcpack | file.asm | file.bas]
 
 cli-man-ide-description = Opens the IDE. Without an argument the start screen appears, with a path the project or the file.
 
@@ -812,3 +818,6 @@ cli-migrate-includes-removed = { $file }:{ $line }: { $old }  →  removed (now 
 cli-migrate-includes-skipped = { $file }:{ $line }: { $old }  –  { $why }
 cli-migrate-includes-done = { $count } line(s) converted, { $skipped } left unchanged.
 cli-migrate-includes-dry = { $count } line(s) would be converted, { $skipped } would stay unchanged. Use --apply to convert.
+
+cli-disk-format-conflict = --format and --mkdir cannot be combined with --boot, nor --format with --base
+cli-disk-format-unknown = Unknown ATR format "{ $f }" (sd, ed, mydos, mydos:SECTORS)

@@ -21,7 +21,7 @@ The sprite editor, the character set editor, the palette editor, the tile editor
 - **On the right** the cards with colors, pixel values and properties.
 - **Footer:** name, size, cell position and messages.
 
-![The Grafik tab with the Sprites page and the file hero.vcsprite: on the left the sprite files and two frames, in the middle the 12x21 pixel multicolor sprite of a figure in yellow, brown-red and blue, on the right the cards for colors, sprite (multicolor on), preview in the game and move. Below the drawing area a note says there is no animation.](bild:sprite-c64 "The sprite editor with a multicolor sprite.")
+![The 'Graphics' area with the 'Sprites' page and the file bit.vcsprite: on the left the sprite files and four frames, in the middle the 12x21 pixel multicolor sprite of a robot figure in blue and white, on the right the cards 'Colors', 'Sprite' ('Multicolor' on), 'Preview in the game' and 'Shift'. Below the drawing area a note says there is no animation.](bild:sprite-c64 "The sprite editor with a multicolor sprite.")
 
 **Canvas and space (sprites, character sets):** the canvas fits its zoom to the free space. **-** and **+** in the toolbar, the keys **+** and **-** or **Cmd/Ctrl + mouse wheel** set the zoom; **Fit** (key **0**) returns to automatic fitting. If the window becomes narrow, the editors arrange their cards one below the other.
 
@@ -33,7 +33,7 @@ The sprite editor, the character set editor, the palette editor, the tile editor
 - The single keys of the tools are listed under [Keyboard shortcuts](help:shortcuts).
 
 ## Loading in the program
-Libraries for loading character set, screen and tiles: `examples/c64/gfx_demo/lib/gfx.inc`, `examples/atari/gfx_demo/lib/gfx.inc`; for BASIC you include the exported `DATA` lines with `#include` (see [BASIC](help:basic-directives)).
+For loading screens and tiles in assembler there is the tile library (see [Tiles](help:tiles)); for BASIC you include the exported `DATA` lines with `#include` (see [BASIC](help:basic-directives)).
 
 ## Importing character sets from ROM
 The command `vcc media import-rom <file> --profile ID --offset N --name NAME` reads the built-in character set of a system from a ROM image and creates it as a character set under `graphics/` (this copy contains the original characters and is not meant to be checked in). It **recognizes the image by size and checksum**; only unknown files are guessed from the file size, like this:

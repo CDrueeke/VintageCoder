@@ -27,7 +27,7 @@ fn tokenizer_matches_petcat_byte_for_byte() {
     for (i, src) in PROGRAMS.iter().enumerate() {
         let (txt, prg) = (dir.join(format!("p{i}.bas")), dir.join(format!("p{i}.prg")));
         std::fs::write(&txt, src).unwrap();
-        let st = Command::new(&p).args(["-w2", "-o"]).arg(&prg).arg("--").arg(&txt).output().unwrap();
+        let st = werkzeug(&p).args(["-w2", "-o"]).arg(&prg).arg("--").arg(&txt).output().unwrap();
         assert!(st.status.success(), "petcat: {}", String::from_utf8_lossy(&st.stderr));
         let ours = build_prg(&tokenize_text(src, &d, "t.bas").unwrap_or_else(|e| panic!("{e:?}")), 0x0801);
         assert_eq!(ours, std::fs::read(&prg).unwrap(), "Programm {i} weicht von petcat ab:\n{src}");
@@ -66,3 +66,6 @@ fn errors() {
     assert!(tokenize_text("10 print \"€\"\n", &d, "t").is_err());
     assert!(parse_prg(&[1, 8, 9, 9, 0, 0]).is_err());
 }
+
+/// VICE-Werkzeuge schreiben in Benutzerordner (`~/.config/vice`): im Testlauf bekommen sie eigene
+fn werkzeug(p: impl AsRef<std::ffi::OsStr>) -> std::process::Command { let mut c = std::process::Command::new(p); vc_core::userdirs::kind_isolieren(&mut c); c }

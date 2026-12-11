@@ -9,7 +9,7 @@ je Eintrag `id`, `status` (`vorhanden` | `offen`), `alt`, `caption` (deutsch), `
 Funde (Rückgabewert 1):
   * Platzhalter falsch geschrieben (Kennung fehlt oder ungültig, nicht als eigener Absatz)
   * Eintrag im Manifest unvollständig (Pflichtfelder, Status, englische Texte nur ASCII)
-  * Status `vorhanden`, aber die PNG-Datei fehlt
+  * Status `vorhanden`, aber die PNG-Datei fehlt (deutsch in docs/handbuch/bilder/, englisch in docs/handbuch/bilder/en/)
   * `bild:`-Verweis auf eine Kennung, die im Manifest fehlt oder nicht `vorhanden` ist
   * Platzhalter für eine Kennung, die im Manifest fehlt oder schon `vorhanden` ist (dann gehört das Bild in den Text)
   * Alt-Text oder Unterschrift im Text weichen vom Manifest ab (deutsch: alt/caption, englisch: alt_en/caption_en)
@@ -33,6 +33,9 @@ SPRACHEN = (
     ("de", ["docs/handbuch/kapitel/*.md", "docs/handbuch/GLOSSAR.md", "crates/vc-ide/help/*.md"], "alt", "caption"),
     ("en", ["docs/handbuch/en/kapitel/*.md", "docs/handbuch/en/GLOSSAR.md", "crates/vc-ide/help/en/*.md"], "alt_en", "caption_en"),
 )
+
+
+from hilfebilder import funde as hilfebilder_funde   # data/hilfebilder (WebP fürs Paket)
 
 
 def dateien(globs):
@@ -59,6 +62,7 @@ def main():
             elif ("]" in v and k.startswith("alt")) or '"' in v: funde.append(f"manifest.json: {i}: Feld {k} enthält ] oder \"")
         png = BILDER / f"{i}.png"
         if e.get("status") == "vorhanden" and not png.exists(): funde.append(f"manifest.json: {i}: Status vorhanden, aber {png.relative_to(ROOT)} fehlt")
+        if e.get("status") == "vorhanden" and not (BILDER / "en" / f"{i}.png").exists(): funde.append(f"manifest.json: {i}: Status vorhanden, aber das englische Bild docs/handbuch/bilder/en/{i}.png fehlt")
         if e.get("status") == "offen" and png.exists(): hinweise.append(f"{png.relative_to(ROOT)}: altes Bild zu einer offenen Kennung (zeigt die frühere Oberfläche)")
     gesehen = set()
     for sprache, globs, fa, fc in SPRACHEN:
@@ -90,6 +94,7 @@ def main():
         for l in liste: print(l)
     if "--hinweise" in sys.argv:
         for h in hinweise: print("Hinweis:", h)
+    funde += hilfebilder_funde()
     for l in funde: print(l)
     print(f"check_bildplatzhalter: {len(funde)} Funde, {len(liste)} Platzhalter, {len(hinweise)} Hinweise (mit --hinweise anzeigen)")
     return 1 if funde else 0

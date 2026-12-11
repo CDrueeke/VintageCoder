@@ -290,11 +290,12 @@ mod tests {
     fn unterordner_dubletten_und_riesige_dateien() {
         let base = std::env::temp_dir().join(format!("vc-roms-imp3-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
-        let sub = base.join("src/Plus:4 sammlung/tief");
+        let sammlung = if cfg!(windows) { "src/Plus 4 sammlung" } else { "src/Plus:4 sammlung" };   // „:“ ist in Windows-Dateinamen nicht erlaubt
+        let sub = base.join(sammlung).join("tief");
         std::fs::create_dir_all(&sub).unwrap();
         let data: Vec<u8> = (0..8192).map(|i| (i % 247) as u8).collect();
         std::fs::write(sub.join("kernal.a..bin"), &data).unwrap();   // doppelter Punkt im Namen
-        std::fs::write(base.join("src/Plus:4 sammlung/kernal.b.bin"), &data).unwrap();   // gleicher Inhalt, anderer Name
+        std::fs::write(base.join(sammlung).join("kernal.b.bin"), &data).unwrap();   // gleicher Inhalt, anderer Name
         std::fs::write(base.join("src/.versteckt.bin"), &data).unwrap();
         let big = std::fs::File::create(base.join("src/riesig.7z")).unwrap();
         big.set_len(5 << 20).unwrap();

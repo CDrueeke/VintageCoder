@@ -44,7 +44,7 @@ export async function resetJa(): Promise<void> { cfg.reset = false; try { uebern
 export const kurz = (p: string): string => (cfg.home && p.startsWith(cfg.home) ? "~" + p.slice(cfg.home.length) : p);
 
 // -- Zielsysteme und Hardware ------------------------------------------------------------------------------------------------------------------------------------------------
-export const zl = $state({ info: [] as { id: string; name: string; group: string; cpu: string; kinds: { id: string; label: string }[]; hardware: { id: string; label: string }[] }[], sel: "", proben: {} as Record<string, { ok: boolean; text: string; busy?: boolean }>, anwesend: {} as Record<string, { found: boolean; auto: boolean; text: string }>, ports: [] as string[], zeigen: {} as Record<string, boolean> });
+export const zl = $state({ info: [] as { id: string; name: string; group: string; cpu: string; kinds: { id: string; label: string }[]; hardware: { id: string; label: string }[]; fujisan?: boolean }[], sel: "", proben: {} as Record<string, { ok: boolean; text: string; busy?: boolean }>, anwesend: {} as Record<string, { found: boolean; auto: boolean; text: string }>, ports: [] as string[], zeigen: {} as Record<string, boolean> });
 export async function zieleLaden(): Promise<void> {
   try { zl.info = (await call("ziele_info")).systems; } catch (e) { fail(e); }
   const first = (cfg.draft?.targets as { system: string }[] | undefined)?.[0]?.system; if (!zl.sel || !(cfg.draft?.targets as { system: string }[] | undefined)?.some((x) => x.system === zl.sel)) zl.sel = first ?? "";
@@ -58,7 +58,17 @@ export async function zielOp(op: Record<string, unknown>): Promise<void> {
 export async function pruefen(emu: Record<string, unknown>): Promise<void> {
   try { zl.anwesend[String(emu.id)] = await call("ziele_probe", { kind: "presence", emulator: emu }); } catch { /* ohne Anzeige */ }
 }
-export async function pruefenAlle(): Promise<void> { for (const t of (cfg.draft?.targets ?? []) as { emulators: Record<string, unknown>[] }[]) for (const e of t.emulators ?? []) void pruefen(e); }
+/** Fujisan ist kein Emulator eines Zielsystems (nur Debugger für Atari): Programm und Debugger-Wahl stehen unter `emulators.fujisan` */
+export interface Fujisan { path: string; debug_for_atari: string }
+export const fujisan = (): Fujisan => (cfg.draft?.emulators as { fujisan?: Fujisan } | undefined)?.fujisan ?? { path: "", debug_for_atari: "" };
+export function fujisanSetzen(k: keyof Fujisan, v: string): void {
+  if (!cfg.draft) return; const d = cfg.draft as unknown as { emulators?: { fujisan?: Fujisan } };
+  d.emulators ??= {}; d.emulators.fujisan ??= { path: "", debug_for_atari: "" }; d.emulators.fujisan[k] = v;
+}
+/** Dieselben Proben wie bei den anderen Emulatoren (Anwesenheit, Suchen, Test-Start) */
+export const fujisanEmu = (): Record<string, unknown> => ({ id: "fujisan", kind: "fujisan", name: "Fujisan", path: fujisan().path });
+export async function fujisanSuchen(): Promise<void> { const e = fujisanEmu(); await emuSuchen(e); if (e.path !== fujisan().path) fujisanSetzen("path", String(e.path)); }
+export async function pruefenAlle(): Promise<void> { void pruefen(fujisanEmu()); for (const t of (cfg.draft?.targets ?? []) as { emulators: Record<string, unknown>[] }[]) for (const e of t.emulators ?? []) void pruefen(e); }
 export async function emuSuchen(emu: Record<string, unknown>): Promise<void> { try { const p = await call("ziele_probe", { kind: "discover", ekind: emu.kind }); if (p) { emu.path = p; void pruefen(emu); } else zl.proben[String(emu.id)] = { ok: false, text: t("ziele-nicht-gefunden") }; } catch (e) { fail(e); } }
 export async function emuTesten(emu: Record<string, unknown>): Promise<void> { const k = String(emu.id); zl.proben[k] = { ok: true, text: t("ziele-testet"), busy: true }; try { zl.proben[k] = await call("ziele_probe", { kind: "test", emulator: emu }); } catch (e) { zl.proben[k] = { ok: false, text: String((e as Error).message ?? e) }; } }
 export async function maschineTesten(m: Record<string, unknown>, link?: string): Promise<void> { const k = "hw:" + String(m.id); zl.proben[k] = { ok: true, text: t("ziele-testet"), busy: true }; try { zl.proben[k] = await call("ziele_probe", { kind: "hardware", machine: m, link }); } catch (e) { zl.proben[k] = { ok: false, text: String((e as Error).message ?? e) }; } }

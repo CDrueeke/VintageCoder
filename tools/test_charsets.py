@@ -35,7 +35,7 @@ class Charsets(unittest.TestCase):
         cls.notices = (ROOT / "THIRD-PARTY-NOTICES.md").read_text(encoding="utf-8")
 
     def test_dateien_und_index_stimmen_ueberein(self):
-        auf_platte = sorted(str(p.relative_to(CH)) for p in CH.rglob("*.vcchar"))
+        auf_platte = sorted(str(p.relative_to(CH)) for p in CH.rglob("*.vcchar") if "openroms" not in p.parts)
         self.assertEqual(auf_platte, sorted(e["datei"] for e in self.index))
         self.assertEqual(len({e["id"] for e in self.index}), len(self.index), "doppelte id")
         self.assertEqual(sorted(self.ausn), sorted(self.sets))

@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 fn data() -> PathBuf { PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data") }
-fn vcc(dir: &Path, lang: &str, args: &[&str]) -> Output { Command::new(env!("CARGO_BIN_EXE_vcc")).args(args).env("VC_LANG", lang).env("VC_DATA", data()).current_dir(dir).output().unwrap() }
+fn vcc(dir: &Path, lang: &str, args: &[&str]) -> Output { Command::new(env!("CARGO_BIN_EXE_vcc")).env("VC_TEST_ISOLATION", "1").args(args).env("VC_LANG", lang).env("VC_DATA", data()).current_dir(dir).output().unwrap() }
 fn text(o: &Output) -> String { String::from_utf8_lossy(&o.stdout).into_owned() + &String::from_utf8_lossy(&o.stderr) }
 fn werkstatt(name: &str, quelle: &str) -> PathBuf {
     let d = std::env::temp_dir().join(format!("vc-asm-target-{name}-{}", std::process::id()));

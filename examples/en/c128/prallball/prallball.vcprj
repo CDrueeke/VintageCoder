@@ -1,7 +1,7 @@
 {
   "format": 1,
   "project": {
-    "name": "C128: PRALLBALL (VIC-II)",
+    "name": "prallball",
     "description": "Ball-and-paddle game for the C128 in 40-column mode (VIC-II), 24 levels, joystick/keyboard, high score list"
   },
   "targets": [

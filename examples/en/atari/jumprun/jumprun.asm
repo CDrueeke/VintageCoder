@@ -27,11 +27,32 @@
 ;   is not in the file but is copied from dlist_data to $4800 at start; screen and player memory are unused,
 ;   they are filled at run time.)
 ; =====================================================================================================================
+;
+; VCASM DIRECTIVES IN THIS PROJECT (the assembler's own instructions; they act while building):
+;   .target      which system the code is assembled for
+;   .cpu         processor; illegals = deny/warn/allow controls undocumented instructions
+;   .org         the following code is placed from this address
+;   .run         start address of the executable file
+;   .const       named constant; it takes no memory
+;   .byte        store bytes
+;   .word        store 16-bit values (low byte first)
+;   .macro       macro: a named instruction sequence inserted at every call
+;   .repeat      insert a block several times
+;   .if          assemble code only if the condition holds
+;   .ifdef       code only if the name is known
+;   .ifndef      code only if the name is not yet known
+;   .assert      check while building with a message of your own
+;   .include     include a source or media file (media are converted)
+;   .branchlong  branch that also reaches farther than 127 bytes
+;   #include     include a system library file or a file of your own
+; More: help page "Assembler: directives". System libraries are written in angle brackets.
+;
 .target atari8                          ; target system: Atari 8 bit; the result is an executable file in XEX format (segments + start address)
 .cpu sally { illegals = deny }          ; CPU "Sally" (6502C in the Atari); undocumented instructions are forbidden
 .branchlong auto                        ; too-far conditional branches are extended by the assembler itself (warning W203)
 
 .const ZP   = $80                       ; zero page variables of the game logic (uses $80-$B3)
+.const RND_PORT = $d20a                 ; hardware randomness for core.asm: POKEY RANDOM (the chip's random number)
 .const NO_SEI_BCD = 1                   ; core.asm: do_coin does not block IRQs here (the interrupts are NMIs, see do_coin)
 .const LMAP = $5800                     ; level map in RAM (240 bytes = 20 x 12 tiles), coins are deleted from it
 .const RMT_PLAYER = $6000               ; play routine of the music (tables before it)
@@ -71,7 +92,9 @@ main:   lda #0
         jsr show_title
         lda #0
         sta cur
-.next:  lda cur
+.next:  lda #0
+        sta ncatch                      ; not caught yet in this scene
+        lda cur
         jsr play_level
         inc cur
         lda cur
@@ -222,6 +245,15 @@ play_level:
         jsr hal_update_sprites
         lda lvl_done
         beq .f
+        cmp #2                          ; 2 = caught: Gumbo has caught Hugo
+        bne .won
+        lda #5
+        jsr hal_sfx
+        ldx #60                         ; leave the picture for a moment, then play the same scene again (new random numbers)
+        jsr wait_x
+        lda cur
+        jmp play_level
+.won:
         lda cur                         ; door reached: jingle (not after the last level), wait briefly
         cmp #3
         beq +

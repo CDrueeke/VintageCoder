@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "project": {
+    "name": "hello_basic",
+    "description": "Hello world in BASIC 3.5 for C16 and Plus/4: jump labels, long names, constants; shows the TED luminance levels"
+  },
+  "targets": [
+    {
+      "id": "c16",
+      "system": "c16",
+      "variant": "pal",
+      "cpu": "7501",
+      "illegals": "warn",
+      "emulator": "vice"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "c16"
+      ],
+      "kind": "basic",
+      "files": [
+        "hello_basic.bas"
+      ]
+    }
+  ],
+  "main": "hello_basic.bas"
+}

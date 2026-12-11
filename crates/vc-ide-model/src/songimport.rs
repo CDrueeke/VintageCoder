@@ -62,7 +62,7 @@ mod tests {
 
     #[test]
     fn songs_zwischen_systemen_umwandeln_und_nicht_ueberschreiben() {
-        let (data, dir) = (repo().join("data"), projekt("a")); std::fs::copy(repo().join("examples/c64/music_demo/music/tune.vcsong"), dir.join("music/tune.vcsong")).unwrap();
+        let (data, dir) = (repo().join("data"), projekt("a")); std::fs::copy(repo().join("examples/c64/musik/music/tune.vcsong"), dir.join("music/tune.vcsong")).unwrap();
         // SID → POKEY im eigenen Projekt
         let r = konvertieren(&dir, &data, &dir.join("music/tune.vcsong"), "atari.pokey.song", "tune_p", "music", 0, 30).unwrap(); assert_eq!(r.0, "music/tune_p.vcsong");
         let v: Value = serde_json::from_str(&std::fs::read_to_string(dir.join(&r.0)).unwrap()).unwrap(); assert_eq!(v["profile"], "atari.pokey.song");

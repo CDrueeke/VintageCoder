@@ -6,13 +6,21 @@ stufe: Einsteiger
 zeit: 30 Minuten
 siehe_auch: [grafik-ueberblick, zeichensatz, paletten]
 referenz: [sprite, export, graphics]
+teil: Teil IV: Grafik und Klang
 ---
 
 # Sprite- und PMG-Editor
 
 **Ziel:** Du zeichnest ein Sprite (C64) oder einen Player (Atari), lässt es sich bewegen, exportierst es und zeigst es in einem Programm an.
 
-## Wofür ist der Editor gedacht?
+## Das brauchst du
+
+- ein C64- oder Atari-Projekt (für MEGA65 gelten die C64-Sprites),
+- Grundkenntnisse aus [Grafik und Klang im Überblick](kapitel:grafik-ueberblick): Asset anlegen, exportieren, einbinden.
+
+## Überblick
+
+### Wofür ist der Editor gedacht?
 
 Im Sprite-Editor malst du die **beweglichen Figuren** deines Programms: den Spieler, Gegner, Schüsse, einen Mauszeiger, ein Raumschiff. Alles, was sich über einen Hintergrund bewegen soll, ohne ihn zu zerstören, ist ein Kandidat für ein Sprite.
 
@@ -25,7 +33,7 @@ Typische Einsätze aus echten Retro-Projekten:
 
 Im fertigen Programm landet ein Sprite als **Datenblock** im Speicher (63 Bytes je Sprite beim C64). Dein Programm sagt dem Grafikchip, wo dieser Block liegt, und der Chip malt ihn. Der Editor erzeugt die Daten und die Farbkonstanten für dich; wie du sie einbindest, steht unten im Abschnitt „Vom Editor ins Programm“.
 
-## Grundbegriffe ohne Vorwissen
+### Grundbegriffe ohne Vorwissen
 
 - **Pixel / Punkt:** der kleinste Bildpunkt. Im Sprite-Editor siehst du ihn als Kästchen.
 - **Sprite:** ein kleines Bild, das der Grafikchip **selbst** über den Bildschirm legt (C64: VIC-II, Atari: GTIA).
@@ -38,24 +46,19 @@ Im fertigen Programm landet ein Sprite als **Datenblock** im Speicher (63 Bytes 
 - **PMG (Player/Missile-Grafik):** so heißen die Sprites beim Atari.
 - **Onion Skin:** das vorige Frame schimmert blass durch, damit du Bewegungen sauber setzt. Der Schalter heißt **Onion Skin**.
 
-## Das brauchst du
-
-- ein C64- oder Atari-Projekt (für MEGA65 gelten die C64-Sprites),
-- Grundkenntnisse aus [Grafik und Klang im Überblick](kapitel:grafik-ueberblick): Asset anlegen, exportieren, einbinden.
-
-## Was ist ein Sprite?
+### Was ist ein Sprite?
 
 Ein **Sprite** ist ein kleines Bild, das der Grafikchip **selbst über den Bildschirm legt**. Du musst es nicht ins Bild hineinmalen, sondern gibst nur an, wo es stehen soll. Dadurch lassen sich Figuren schnell und ruckelfrei bewegen, ohne den Hintergrund zu zerstören.
 
 - **C64 (VIC-II):** acht Sprites, jedes **24×21 Punkte** groß (63 Bytes, im Speicher auf 64 Bytes aufgefüllt). Im **Hires**-Modus hat ein Sprite eine Farbe. Im **Multicolor**-Modus sind die Punkte doppelt so breit (also 12×21), dafür gibt es vier Werte: durchsichtig, die eigene **Sprite-Farbe** und zwei Farben, die sich **alle** Sprites teilen (**Multicolor 1** und **Multicolor 2**).
 - **Atari (GTIA):** Der Atari nennt sie **Player/Missiles** („PMG“, Player-Missile-Grafik). Es gibt vier **Player**, jeder **8 Punkte breit** und so hoch wie der Bildschirm. Jeder Player hat eine eigene Farbe. Mehrere Player kannst du nebeneinander stellen, um größere Figuren zu bauen. Dazu kommen Missiles (schmale Geschosse), die dieses Handbuch nicht weiter behandelt.
 
-## Mein erstes Sprite (am Beispiel `sprite_demo`)
+## Mein erstes Sprite (am Beispiel `figur`)
 
-Du brauchst dafür kein eigenes Projekt: Das Beispiel `examples/c64/sprite_demo` bringt schon ein Sprite mit, das du ansehen und ändern kannst.
+Du brauchst dafür kein eigenes Projekt: Das Beispiel `examples/c64/figur` bringt schon eine Sprite-Datei mit, die du ansehen und ändern kannst.
 
-1. **Beispiel öffnen:** Öffne auf der Startseite aus den Beispielprojekten `sprite_demo` (zum Ändern nimmst du **Kopieren**, dann hast du eine eigene Fassung). *Erwartet:* Das Projekt ist offen; im Projektbaum liegt der Ordner `graphics` mit `hero.vcsprite`.
-2. **Sprite öffnen:** Wähle oben den Hauptbereich **Grafik** und in der zweiten Reihe **Sprites**. Links steht die Liste der **Sprite-Dateien**; klicke auf `hero.vcsprite`. (Ein Doppelklick auf die Datei im Projektbaum öffnet sie auch im Sprite-Editor.) *Erwartet:* In der Mitte siehst du das Sprite stark vergrößert, links die Bilder (Frames), rechts die Karten **Farben**, **Sprite** und **Vorschau im Spiel**.
+1. **Beispiel öffnen:** Öffne auf der Startseite aus den Beispielprojekten `figur` (zum Ändern nimmst du **Kopieren**, dann hast du eine eigene Fassung). *Erwartet:* Das Projekt ist offen; im Projektbaum liegt der Ordner `graphics` mit `bit.vcsprite`.
+2. **Sprite öffnen:** Wähle oben den Hauptbereich **Grafik** und in der zweiten Reihe **Sprites**. Links steht die Liste der **Sprite-Dateien**; klicke auf `bit.vcsprite`. (Ein Doppelklick auf die Datei im Projektbaum öffnet sie auch im Sprite-Editor.) *Erwartet:* In der Mitte siehst du das Sprite stark vergrößert, links die Bilder (Frames), rechts die Karten **Farben**, **Sprite** und **Vorschau im Spiel**.
 3. **Malen:** Wähle den **Stift** (Taste **D**) und klicke in die Fläche. *Erwartet:* Ein breiter Punkt (Multicolor) erscheint in der gewählten Farbe, in der Fußzeile steht „● ungespeichert“.
 4. **Löschen:** Rechte Maustaste auf einen Punkt. *Erwartet:* Der Punkt wird durchsichtig.
 5. **Farbe wechseln:** In der Karte **Farben** klickst du auf einen anderen Farbwert (oder drückst **1** bis **4**) und malst weiter. *Erwartet:* Der Stift setzt jetzt den neuen Wert.
@@ -77,7 +80,7 @@ Der Sprite-Editor hat drei Bereiche nebeneinander:
 
 Die **Werkzeugleiste** enthält, von links nach rechts: **Stift** (D), **Radierer** (E), **Pipette** (I), **Füllen** (F), **Linie** (L), **Rechteck** (R), **Auswahl** (S), **Waagerecht spiegeln** (X), **Senkrecht spiegeln** (Y), Rückgängig und Wiederholen, **Onion Skin** (O), **Raster** (G), Zoom (**Verkleinern**, Anzeige in Prozent, **Vergrößern**, **Einpassen**) und rechts die Dateiknöpfe **PNG laden …**, **Exportieren …** und **Speichern**. Die Knöpfe zeigen beim Daraufzeigen ihre Taste. Die **Fußzeile** nennt Name, Größe und „Bild i von n“; ungespeicherte Änderungen markiert ein **●**, eine Auswahl nennt dort ihre Größe.
 
-![Der Reiter Grafik mit der Seite „Sprites“ und der Datei hero.vcsprite: links die Sprite-Dateien und zwei Bilder, in der Mitte das 12x21 Pixel große Multicolor-Sprite einer Figur in Gelb, Rotbraun und Blau, rechts die Karten „Farben“, „Sprite“ (Mehrfarbig an), „Vorschau im Spiel“ und „Verschieben“. Unter der Zeichenfläche steht der Hinweis „Keine Animation“.](bild:sprite-c64 "Der Sprite-Editor mit einem Multicolor-Sprite.")
+![Der Reiter Grafik mit der Seite „Sprites“ und der Datei bit.vcsprite: links die Sprite-Dateien und vier Bilder, in der Mitte das 12x21 Pixel große Multicolor-Sprite einer Roboterfigur in Blau und Weiß, rechts die Karten „Farben“, „Sprite“ (Mehrfarbig an), „Vorschau im Spiel“ und „Verschieben“. Unter der Zeichenfläche steht der Hinweis „Keine Animation“.](bild:sprite-c64 "Der Sprite-Editor mit einem Multicolor-Sprite.")
 
 **Tasten** (die Einzeltasten gelten, wenn die Zeichenfläche den Fokus hat):
 
@@ -103,7 +106,7 @@ Alle Werkzeuge, Zoom, Raster und Onion Skin erreichst du auch über die **Befehl
 
 Du kannst Bilder eines Sprites mischen: In der Karte **Sprite** schaltest du **Mehrfarbig** ein oder aus (der Schalter gilt für das gewählte Bild). Beim Umschalten rechnet der Editor die Punkte um (bei Hires zu Multicolor werden zwei Punkte zu einem). **Cmd/Strg+Z** macht den Wechsel rückgängig. Die zwei gemeinsamen Farben **Multicolor 1** und **Multicolor 2** gelten für alle Bilder der Datei.
 
-<!-- Bild offen: sprite-c64-multicolor -->
+![Die Seitenleiste des Sprite-Editors mit dem Schalter Mehrfarbig für das gewählte Bild, den Pixelwerten mit den beiden gemeinsamen Farben und den Sprite-Flags des Chips.](bild:sprite-c64-multicolor "Modus, Pixelwerte und Flags eines Bildes.")
 
 ### Weitere Sprite-Eigenschaften (C64)
 
@@ -127,7 +130,7 @@ In der Karte **Farben** stehen die Farbwerte des Sprites als Liste (zum Beispiel
 2. Links stehen unter **Bilder** die **vier Player P0 bis P3**. Jeder ist 8 Punkte breit und standardmäßig 32 Zeilen hoch. Die Farbe jedes Players wählst du rechts in der Karte **Farben**. Beim Atari gibt es dafür 128 Töne (Palettenansicht PAL oder NTSC umschaltbar).
 3. Mal wie beim C64.
 
-<!-- Bild offen: sprite-atari-pmg -->
+![Der PMG-Editor für Atari: links die Sprite-Dateien und die Player P0 bis P3, in der Mitte das Raster eines Frames mit der Werkzeugleiste darüber, rechts die Farben, die Atari-Palette und die Breiten der Player.](bild:sprite-atari-pmg "Der PMG-Editor: links die Player, in der Mitte das Frame, rechts die Farben.")
 
 Die Karte **Player/Missile** stellt zwei Dinge ein, die im Export als Konstanten landen:
 
@@ -145,7 +148,7 @@ Eine **Animation** entsteht aus mehreren Frames (Bildern), die kurz nacheinander
 3. Für eine Folge wechselst du links zum Reiter **Animationen**. **Neu** legt eine Animation mit dem gewählten Bild an; mehrere Animationen wählst du über ihre Knöpfe, im Feld **Name der Animation** benennst du sie, **Löschen** entfernt die ganze Animation. Der **Ablauf** ist **Schleife**, **Hin und zurück** oder **Einmal**. Die Schritte stehen als Filmstreifen: Jeder zeigt Miniatur, Nummer und **Dauer in Bildern** (1 Bild = 1/50 Sekunde). Du verschiebst einen Schritt mit den Pfeilknöpfen oder durch Ziehen, entfernst ihn oder hängst mit **Gewähltes Bild anhängen** das gewählte Bild als neuen Schritt an. Das Feld **Tempo (Bilder pro Sekunde)** setzt die Dauer aller Schritte auf einmal.
 4. **Abspielen:** Unter der Zeichenfläche zeigt die **Zeitleiste** die gewählte Animation. Der Knopf **Abspielen** startet sie in Echtzeit, **Anhalten** stoppt sie. Der Ablauf lässt sich dort per Klick weiterschalten, und **Vorschau vergrößern** öffnet die Animation in einem eigenen Fenster. Ein Klick auf einen Schritt wählt sein Bild zum Bearbeiten.
 
-![Der Sprite-Editor mit hero.vcsprite, Reiter „Animationen“. Links die Animation „laufen“ mit Schleife, Tempo 8,3 und zwei Bildern, in der Mitte die vergrößerte Figur, darunter die Zeitleiste mit der Animation und zwei Bildern, rechts Farben und die Vorschau im Spiel.](bild:sprite-animation "Der Reiter „Animationen“ mit der Animation „laufen“ und der Zeitleiste unter der Zeichenfläche.")
+![Der Sprite-Editor mit bit.vcsprite, Reiter „Animationen“. Links die Animation „laufen“ mit Schleife, Tempo 8,3 und zwei Bildern, in der Mitte die vergrößerte Figur, darunter die Zeitleiste mit der Animation und zwei Bildern, rechts Farben und die Vorschau im Spiel.](bild:sprite-animation "Der Reiter „Animationen“ mit der Animation „laufen“ und der Zeitleiste unter der Zeichenfläche.")
 
 Es geht auch umgekehrt: Markiere in der Bilderliste mit **Umschalt-** oder **Strg-Klick** mehrere Bilder (**Cmd/Strg+A** markiert alle) und klicke auf **Animation aus Auswahl**. Der Dialog **Animation aus n Bildern** fragt nach dem Namen, dem **Ablauf** und dem **Tempo (Bilder pro Sekunde)**; die Bilder laufen in der Reihenfolge der Liste. Das Menü per Rechtsklick auf ein Bild bietet dasselbe als **Animation aus Auswahl …**.
 
@@ -161,80 +164,58 @@ Mit dem Werkzeug **Auswahl** (Taste **S**) ziehst du einen Rahmen auf. Darin kan
 
 ## Beispiel 1: Sprite auf dem C64
 
-Öffne `examples/c64/sprite_demo` (siehe das Programm im [Überblickskapitel](kapitel:grafik-ueberblick)). Nach F7 und F5 steht das Sprite im Emulator.
+Öffne `examples/c64/figur`. Nach F7 und F5 steht die Figur „Bit“ im Emulator. Sie besteht aus zwei Sprites übereinander: unten ein mehrfarbiges für den Körper, darüber ein einfarbiges für Umriss, Augen und Mund. Die Datei `graphics/bit.vcsprite` enthält dafür vier Frames (zwei Laufbilder je Sprite).
 
 Die wichtigsten Zeilen im Programm:
 
 ```asm
-        lda #$80                ; Sprite-Zeiger 0: Daten bei $2000 ($2000 / 64 = $80)
-        sta $07f8
-        lda #1
-        sta vic2.spena          ; Sprite 0 an
-        sta vic2.spmc           ; Multicolor
-        lda #100
-        sta vic2.sp0x
-        sta vic2.sp0y
-        lda #7
-        sta vic2.sp0col
-        lda #2
-        sta vic2.spmc0          ; Multicolor 1
-        lda #6
-        sta vic2.spmc1          ; Multicolor 2
+        lda #%00000011
+        sta ENABLE              ; Sprite 0 und 1 an
+        lda #%00000010
+        sta MULTICOLOR          ; nur Sprite 1 ist mehrfarbig
+        lda #bit_mc1
+        sta MC1
+        lda #bit_mc2
+        sta MC2
+        lda #bit_sprite
+        sta COLOR1
+        ...
+        lda #bit / 64           ; Sprite-Zeiger: Adresse der Daten / 64
+        sta POINTERS + 1
 ```
 
-- Der **Sprite-Zeiger** (`$07F8` für Sprite 0) sagt dem Chip, in welchem 64-Byte-Block die Daten liegen. Liegen sie bei `$2000`, ist der Zeiger `$2000 / 64 = $80`. Deshalb steht in der Datei `.org $2000` vor dem `.include`: Sprite-Daten müssen auf einer 64-Byte-Grenze beginnen.
-- Die Farben im Programm (`7`, `2`, `6`) sind dieselben, die im Editor als Sprite-Farbe, Multicolor 1 und Multicolor 2 stehen. Die Registerwerte stehen nicht in den Sprite-Bytes, aber der Export liefert sie als Konstanten `hero_sprite`, `hero_mc1` und `hero_mc2`. Schreibst du `lda #hero_sprite` statt `lda #7`, folgt dein Programm automatisch jeder Farbänderung im Editor.
+- Der **Sprite-Zeiger** (`$07F8` für Sprite 0, `$07F9` für Sprite 1) sagt dem Chip, in welchem 64-Byte-Block die Daten liegen. Das Programm lässt den Assembler rechnen: `bit / 64`. Deshalb steht in der Datei `.org $0c00` vor dem `.include`: Sprite-Daten müssen auf einer 64-Byte-Grenze beginnen.
+- Die Konstanten `bit_sprite`, `bit_mc1` und `bit_mc2` liefert der Export. Sie folgen jeder Farbänderung im Editor. Die Registerwerte stehen nicht in den Sprite-Bytes.
 
-> **Tipp:** Zeigen mehrere Frames hintereinander im Speicher (Frame 0 bei `$2000`, Frame 1 bei `$2040` usw.), wählst du ein anderes Frame, indem du den Zeiger änderst: `$80`, `$81`, …
+> **Tipp:** Liegen mehrere Frames hintereinander im Speicher, wählst du ein anderes Frame, indem du den Zeiger um eins erhöhst.
 
 ## Beispiel 2: Player auf dem Atari
 
-Im Projekt `examples/atari/pmg_ship` liegen vier Player eines Raumschiffs in `graphics/ship.vcpmg`. Das Programm `pmg_ship.asm` stellt sie nebeneinander auf den Bildschirm:
+Im Projekt `examples/atari/figur` ist die Figur „Bit“ aus vier Playern zusammengesetzt. Die zwei Laufbilder liegen in `graphics/bit1.vcpmg` und `graphics/bit2.vcpmg`.
 
 ```asm
-.target atari8
-.cpu sally { illegals = deny }
-
-.const SDMCTL = $022f           ; Schattenregister von DMACTL (das Betriebssystem kopiert es jedes Bild)
-
-.org $2000
-start:  lda #$40
-        sta antic.pmbase        ; Player/Missile-Seite = $4000 (Spieler 0 liegt bei $4400)
+        lda #>PM
+        sta PMBASE              ; Seite des Player-Speichers
         lda #3
-        sta gtia.gractl         ; Player und Missiles einschalten
-        lda #$3a                ; Anzeigeliste an, Player-DMA an, Einzelzeilen-Auflösung, normales Feld
-        sta SDMCTL
-        lda #ship_p0
-        sta gtia.colpm0
-        lda #ship_p1
-        sta gtia.colpm1
-        lda #ship_p2
-        sta gtia.colpm2
-        lda #ship_p3
-        sta gtia.colpm3
-        lda #100                ; vier Player nebeneinander, je 8 Pixel breit
-        sta gtia.hposp0
-        lda #108
-        sta gtia.hposp1
-        lda #116
-        sta gtia.hposp2
-        lda #124
-        sta gtia.hposp3
-done:   jmp done
-
-.org $4400                      ; Player 0; Player 1 bis 3 folgen im Abstand von $100
-.include "graphics/ship.vcpmg"
-.run start
+        sta GRACTL              ; Player und Missiles einschalten
+        lda #$3a
+        sta SDMCTL              ; Display List an, Player-DMA, Einzelzeilen
+        lda #bit1_p0            ; Farbe aus der Mediendatei
+        sta PCOLR0
+        ...
+.org $3000
+.include "graphics/bit1.vcpmg"
+.include "graphics/bit2.vcpmg"
 ```
 
 So funktioniert es:
 
-- Der Export legt die vier Player **hintereinander im Abstand von 256 Bytes** ab (1024 Bytes). In der Einzelzeilen-Auflösung liegt Player 0 bei **PMBASE + `$400`**, also hier bei `$4400`, wenn die Basis `$4000` ist (`$40` in `PMBASE`). Das `.org $4400` bringt die Daten an die richtige Stelle.
-- `GRACTL` schaltet die Player ein, `SDMCTL` (die Schattenkopie von `DMACTL`) lässt den Chip die Daten selbst aus dem Speicher holen.
-- Die Konstanten `ship_p0` bis `ship_p3` kommen aus dem Export und enthalten die im Editor gewählten Farben.
+- Der Export legt die vier Player **hintereinander im Abstand von 256 Bytes** ab (1024 Bytes). Jede Datei legt ein Label mit ihrem Namen an.
+- Das Programm kopiert die Zeilen des gewählten Laufbilds in den Player-Speicher an die Höhe, in der die Figur steht. Waagerecht setzt es nur die Positionsregister.
+- Die Konstanten `bit1_p0` bis `bit1_p3` kommen aus dem Export und enthalten die im Editor gewählten Farben.
 
-1. Öffne `examples/atari/pmg_ship`, baue mit **F7**, starte mit **F5**.
-2. Ändere im Editor die Farbe eines Players, baue und starte neu.
+1. Öffne `examples/atari/figur`, baue mit **F7**, starte mit **F5**.
+2. Ändere im Editor die Farbe eines Players in `bit1.vcpmg`, baue und starte neu.
 
 ## Hardware-Besonderheiten und Grenzen
 
@@ -251,24 +232,22 @@ Was das bedeutet: Mehr als acht Sprites gleichzeitig gehen nur mit Tricks (Raste
 ## Vom Editor ins Programm
 
 1. **Exportieren …** (Werkzeugleiste oder **Cmd/Strg+Umschalt+E**) öffnet den Export-Dialog. Dort wählst du das **Format** (**Assembler**, **Konstanten**, **Binär**, **PRG** oder **BASIC DATA**), den **Namen** und je nach Format eine **Adresse**. Die **Vorschau** zeigt Text und Bytes. Mit **In Projekt speichern**, **Als Include einfügen**, **In Quelltext kopieren** oder **Im Emulator testen** bestimmst du, was mit dem Ergebnis geschieht. Zum Einbinden brauchst du den Export nicht: Beim Bauen (**F7**) wandelt VintageCoder das Sprite beim `.include` selbst um.
-2. **Assembler:** `.include "graphics/hero.vcsprite"` an die Stelle im Speicher, die du mit `.org` festlegst (C64: Vielfaches von 64). Der Export liefert Daten und die Farbkonstanten `hero_sprite`, `hero_mc1`, `hero_mc2`.
+2. **Assembler:** `.include "graphics/bit.vcsprite"` an die Stelle im Speicher, die du mit `.org` festlegst (C64: Vielfaches von 64). Der Export liefert Daten und die Farbkonstanten `bit_sprite`, `bit_mc1`, `bit_mc2`.
 3. **BASIC:** Format **BASIC DATA** exportieren (auf Wunsch mit **Einleseroutine mitliefern**) und mit `#include` einbinden; die Zeilen mit `READ` und `POKE` in den Sprite-Speicher kopieren.
 4. **Rohdaten:** Format **Binär** für `.incbin` oder zum Laden von Diskette.
 5. Im Programm setzt du **Zeiger, Farben, Position und „Sprite an“** (siehe die zwei Beispiele oben).
 
-## Häufige Stolpersteine
+## Fehlerfälle
 
 - **Das Sprite ist verschoben oder zeigt Müll:** Die Daten liegen nicht auf einer 64-Byte-Grenze (C64) oder nicht bei `PMBASE + $400` (Atari).
-- **Die Farben im Emulator weichen ab:** Die Sprite-Farben stehen in den Registern, nicht in den Daten. Setze sie im Programm, am besten mit den Export-Konstanten (`hero_sprite`, `hero_mc1`, `hero_mc2`).
+- **Die Farben im Emulator weichen ab:** Die Sprite-Farben stehen in den Registern, nicht in den Daten. Setze sie im Programm, am besten mit den Export-Konstanten (`bit_sprite`, `bit_mc1`, `bit_mc2`).
 - **Das Sprite erscheint nicht:** `vic2.spena` hat das Bit nicht; oder die Position liegt außerhalb des sichtbaren Bereichs (links beginnt der sichtbare Bereich etwa bei X = 24, oben bei Y = 50).
 - **Multicolor wirkt zu breit:** Das ist so: Ein Multicolor-Punkt ist zwei Hires-Punkte breit.
 
-## Nachbar-Editoren und Glossar
+## Wie geht es weiter?
 
 - Der Hintergrund, vor dem sich dein Sprite bewegt, entsteht im [Bildschirm- und Kachel-Editor](kapitel:bildschirm-kacheln).
 - Die Farben wählst du aus der [Palette](kapitel:paletten) deines Systems.
-- Begriffe nachschlagen: Glossar (Datei `GLOSSAR.md`) (Sprite, Frame, Multicolor, Sprite-Zeiger, PMG).
-
-## Wie geht es weiter?
+- Begriffe nachschlagen: Glossar am Ende des Anwenderhandbuchs (Sprite, Frame, Multicolor, Sprite-Zeiger, PMG).
 
 Im nächsten Kapitel setzt du Zeichen und Kacheln zu ganzen Bildern zusammen: [Bildschirm- und Kachel-Editor](kapitel:bildschirm-kacheln). Nachschlagen: [Sprite-/PMG-Editor](hilfe:sprite), [Export](hilfe:export).

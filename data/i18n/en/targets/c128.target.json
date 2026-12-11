@@ -185,6 +185,11 @@
    "de": "Bank 1; der untere gemeinsame RAM-Bereich bleibt Bank 0 (Größe: RCR $D506)",
    "en": "Bank 1; the lower common RAM area stays bank 0 (size: RCR $D506)",
    "status": "maschinell"
+  },
+  "/banking/register/name": {
+   "de": "MMU-Konfigurationsregister (CR)",
+   "en": "MMU configuration register (CR)",
+   "status": "geprüft"
   }
  }
 }

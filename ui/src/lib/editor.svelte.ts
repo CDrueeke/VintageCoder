@@ -12,14 +12,14 @@ import { EditorState, Text } from "@codemirror/state";
 import { tick } from "svelte";
 import { EditorView } from "@codemirror/view";
 import { activateIn, isSplit, moveTo, removeTab, toggleSplit, toOtherHalf, type GState, type Group } from "./groups";
-import { call, CoreError, type BasicInfo, type FileMarks, type MarkEntry, type Eol, type TextLang, type TreeNode, type TreeResult } from "./api";
+import { call, CoreError, type BasicInfo, type FileContent, type FileMarks, type MarkEntry, type Eol, type TextLang, type TreeNode, type TreeResult } from "./api";
 import type { FormatHooks } from "./cm-format";
 import { hexStattExtern, openHex } from "./daten.svelte";
 import { extensions, jumpBookmark, langCompartment, langExtension, setDebugLine, marksEffect, setCycles, wrapCompartment, wrapExtension, readMarks, setColors, setExcluded, setFolds, toggleLineMark } from "./cm";
 import { setBasicInfo } from "./basicinfo.svelte";
 import { onLangChange, t } from "./i18n.svelte";
-import { bindHost, lspChanged, lspClose, lspHas, lspOpen, lspReset, startLsp } from "./lsp.svelte";
-import { fail, featureOn, setMode, toast, ui } from "./state.svelte";
+import { bindHost, lspChanged, lspClose, lspHas, lspOpen, lspReset, setBlockDiags, startLsp } from "./lsp.svelte";
+import { fail, featureOn, imProjektAus, setMode, toast, ui } from "./state.svelte";
 import { fragen } from "./rueckfrage.svelte";
 import { resetTests, startTests } from "./tests.svelte";
 import { resetBau, startBau } from "./bau.svelte";
@@ -163,8 +163,18 @@ export function openFile(rel: string): Promise<void> {
   const p = openFileEcht(rel).finally(() => { oeffnet.delete(rel); });
   oeffnet.set(rel, p); return p;
 }
+/** Öffnen aus dem Dateibaum: Medien wechseln selbst in ihren Editor, Textdateien führen zum Code */
+export async function oeffneAusBaum(rel: string): Promise<void> {
+  await openFile(rel);
+  if (ed.active === rel && tabOf(rel)) { ui.mode = "code"; ui.extra = null; }
+}
+/** Fremde Kodierung: kurzer Hinweis; auf der Platte ändert sich erst beim Speichern etwas */
+function kodierungMelden(f: FileContent): void {
+  if (f.kodierung === "utf8-bom") toast(t("editor-kodierung-bom", { name: baseOf(f.rel) }));
+  else if (f.kodierung === "windows-1252") toast(t("editor-kodierung-1252", { name: baseOf(f.rel) }));
+}
 async function openFileEcht(rel: string): Promise<void> {
-  const ohne = (f: string) => { toast(t("release-ohne-editor", { name: baseOf(rel), editor: t(`release-editor-${f}`) })); };   // Editor nicht im Release: Datei öffnet als Text
+  const ohne = (f: string) => { toast(t(imProjektAus(f) ? "projekt-ohne-editor" : "release-ohne-editor", { name: baseOf(rel), editor: t(`release-editor-${f}`) })); };   // Editor nicht im Release oder im Projekt abgeschaltet: Datei öffnet als Text
   const nurText = alsText.delete(rel);
   if (nurText) { /* ausdrücklich als Text */ }
   else if (/\.(d64|d71|d81|atr)$/i.test(rel)) { if (featureOn("disk")) { await openDisk({ rel }); return; } ohne("disk"); }   // Diskettenabbilder öffnen im Disk-Editor
@@ -187,6 +197,7 @@ async function openFileEcht(rel: string): Promise<void> {
     lspSyncTab(f.rel);
     activate(f.rel);
     stat(f.rel);
+    kodierungMelden(f);
   } catch (e) {
     if (e instanceof CoreError && e.code === "datei-nichttext" && hexStattExtern(rel)) { await openHex(rel); }
     else if (e instanceof CoreError && e.code === "datei-nichttext") { await oeffneExtern(rel, () => toast(t("editor-nichttext-extern", { name: baseOf(rel) }))); }
@@ -255,6 +266,7 @@ export async function refresh(rel: string): Promise<void> {
     if (tab.lang === "basic" && !tab.scratch && !rel.toLowerCase().endsWith(".sbas")) { try { info = await call("basic_info", { rel, text }); } catch { info = null; } }
     const cur2 = states.get(rel); if (!cur2 || cur2.doc !== doc) return;
     setBasicInfo(rel, info);
+    if (info) setBlockDiags(rel, info.diagnostics ?? []);
     const effects = [setColors.of(colors), setFolds.of(folds), ...(info ? [setExcluded.of(info.excluded)] : [])];
     const v = viewOf(rel); if (v && v.state.doc === doc) v.dispatch({ effects }); else states.set(rel, cur.update({ effects }).state);
   } catch { /* ohne Kern keine Färbung */ }
@@ -326,7 +338,7 @@ function drop(rel: string): void {
   const wasScratch = !!ed.tabs[i]!.scratch; const b = snapshotGroups();
   if (!wasScratch) { const st0 = states.get(rel); if (st0) { const m = markEntries(st0); if (m.breakpoints.length || m.bookmarks.length || st0.selection.main.head > 0) gemerkt.set(rel, { ...m, head: st0.selection.main.head }); else gemerkt.delete(rel); markKeys.delete(rel); marksRev.n++; } }
   scrolls.delete(rel);
-  removeTab(gstate, rel); lspClose(rel); states.delete(rel); saved.delete(rel); stats.delete(rel);
+  removeTab(gstate, rel); lspClose(rel); setBlockDiags(rel, []); states.delete(rel); saved.delete(rel); stats.delete(rel);
   afterGroups(b);
   if (wasScratch) sessionHooks.scratch();
 }
@@ -361,7 +373,7 @@ export const baseOf = (rel: string): string => rel.slice(rel.lastIndexOf("/") + 
 
 export function findNode(nodes: TreeNode[], rel: string): TreeNode | null { for (const n of nodes) { if (n.rel === rel) return n; const c = n.children && findNode(n.children, rel); if (c) return c; } return null; }
 
-export async function createFile(rel: string): Promise<void> { try { const r = await call("file_create", { rel }); applyTree(r); await openFile(r.rel!); } catch (e) { fail(e); } }
+export async function createFile(rel: string): Promise<void> { try { const r = await call("file_create", { rel }); applyTree(r); await oeffneAusBaum(r.rel!); } catch (e) { fail(e); } }
 export async function createDir(rel: string): Promise<void> { try { applyTree(await call("dir_create", { rel })); } catch (e) { fail(e); } }
 
 function rekey(oldRel: string, newRel: string): void {
@@ -535,6 +547,7 @@ export async function reloadFile(rel: string): Promise<void> {
     const s2 = states.get(rel)!; states.set(rel, s2.update({ selection: { anchor: Math.min(head, s2.doc.length) } }).state);
     lspClose(rel); lspSyncTab(rel);
     await stat(rel); bump(rel);
+    kodierungMelden(f);
   } catch (e) { fail(e); }
 }
 export async function checkExternal(): Promise<void> {

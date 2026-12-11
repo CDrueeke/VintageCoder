@@ -1198,7 +1198,7 @@ impl<'a> G<'a> {
     }
 }
 
-// ---- Stufe 3: Zeichenketten (Akkumulator rt_sacc, Stringstapel; Laufzeit rt_str)
+// ---- Stufe 3: Zeichenketten (Akkumulator rt_sacc, Stringstack; Laufzeit rt_str)
 impl<'a> G<'a> {
     fn is_str(&self, e: &Expr) -> bool {
         match e {

@@ -50,13 +50,21 @@ disk-und-p1-weitere-probleme = ... and { $p1 } more problems
 disk-kind-ohne-fehlerinfo-hat-bytes-datei = { $kind } without error info has { $size } bytes, file has { $len }
 disk-atr-sektorgroesse-unbekannt = Sector size { $ssz } is not supported (128 and 256 bytes are possible)
 disk-atr-groesse-passt-nicht = The size in the ATR header ({ $size } bytes) does not match the sector data ({ $len } bytes)
-disk-schreiben-nur-dos2 = Adding files currently works only on Atari DOS 2 disks (this image: { $dos })
-disk-atr-ketten-ueber-1023-sektoren = Files on images with more than 1023 sectors cannot be read yet
 
 disk-verzeichnis-zeiger-ungueltig = Directory chain: pointer to invalid sector { $t }/{ $s }
 
 # Reordering directory entries
 disk-eintrag-nummer-ungueltig = There is no directory entry with this number
 disk-verschieben-kette-defekt = The sector chain of a file is damaged; the directory was not reordered
-disk-verschieben-nur-dos2 = Reordering only works with Atari DOS 2 and 2.5 and 128-byte sectors
-disk-verschieben-nur-hauptverzeichnis = Reordering only works between entries of the main directory
+disk-verschieben-nur-gleiches-verzeichnis = Reordering only works within the same directory
+
+# Writing Atari images (atr.rs)
+disk-schreiben-kein-dateisystem = This disk has no Atari file system (boot disk)
+disk-schreiben-nicht-unterstuetzt = Writing to this image is not possible ({ $dos }, { $n } sectors of { $ssz } bytes)
+disk-mydos-groesse = MyDOS disks have 720 to 65535 sectors (given: { $n })
+disk-verzeichnisse-nur-mydos = Subdirectories exist only with Atari MyDOS
+disk-verzeichnis-nicht-gefunden = Directory '{ $name }' not found
+disk-verzeichnis-nicht-leer = Directory '{ $name }' is not empty
+disk-loeschen-typ-nicht-unterstuetzt = The file { $name } has a type that cannot be deleted here (for example a partition)
+disk-verzeichnis-kein-platz = No 8 contiguous free sectors for the directory '{ $name }'
+disk-abbild-schreibgeschuetzt = The image is write-protected (flag in the ATR header)

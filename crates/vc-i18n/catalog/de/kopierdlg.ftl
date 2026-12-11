@@ -25,6 +25,9 @@ kopierdlg-p1-gibt-es-schon = „{ $p1 }“ gibt es schon.
 # Kontext: kopierdlg.rs, Text
 kopierdlg-das-ziel-laege-im-quellordner = Das Ziel läge im Quellordner.
 
+# Kontext: Kopierdialog, der gewählte Ordner liegt im installierten Programm
+kopierdlg-ziel-im-programm = Dieser Ordner gehört zum Programm. Wähle einen eigenen Ordner.
+
 # Kontext: kopierdlg.rs, log.push
 kopierdlg-projekt-kopieren-erst-ein-projekt-oeffnen = Projekt kopieren: erst ein Projekt öffnen.
 

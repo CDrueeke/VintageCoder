@@ -82,7 +82,7 @@ fn medien_im_include_werden_nicht_zurueckgeschrieben() {
     let (d, dt) = (proj("medium"), data());
     std::fs::create_dir_all(d.join("graphics")).unwrap();
     let sprite = d.join("graphics/hero.vcsprite");
-    std::fs::copy(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/c64/sprite_demo/graphics/hero.vcsprite"), &sprite).unwrap();
+    std::fs::copy(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../testdata/beispiele/c64/sprite_demo/graphics/hero.vcsprite"), &sprite).unwrap();
     let before = std::fs::read(&sprite).unwrap();
     let src = "10 RESTORE\n20 READ A\n30 GOTO 20\n#include \"graphics/hero.vcsprite\"\n";
     let v = run(&req(&d, &dt, src, Kind::Labels));

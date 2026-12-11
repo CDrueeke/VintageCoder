@@ -107,8 +107,8 @@
 ; hal_init: Chips einrichten.  Der Bildschirm bleibt dunkel (SDMCTL = 0), bis hal_unblank ihn einschaltet.  Aendert A, X, Y.
 ;   Hinweis: Display-Liste (DLIST), Bildschirm, Zeichensatz und Skyc-Farben muessen vor hal_unblank bereitstehen; die Display-Liste
 ;   kopiert das Hauptprogramm (jumprun.asm, start) vor dem Aufruf von hal_init.
-;   Alle Farbwerte sind Atari-Farben: hoeherwertiges Halbbyte = Farbton (0 grau, 2 orange, 3 rot-orange, 8 blau, 12 gruen ...),
-;   niederwertiges Halbbyte = Helligkeit (0..14, gerade Werte).
+;   Alle Farbwerte sind Atari-Farben: hoeherwertiges Nibble = Farbton (0 grau, 2 orange, 3 rot-orange, 8 blau, 12 gruen ...),
+;   niederwertiges Nibble = Helligkeit (0..14, gerade Werte).
 hal_init:
         lda #0
         sta SDMCTL               ; keine DMA: Bildschirm aus

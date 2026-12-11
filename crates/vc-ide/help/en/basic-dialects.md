@@ -1,6 +1,6 @@
 # BASIC: dialects and target systems
 
-Each system has its own BASIC, and VintageCoder builds each one in its original dialect. The project's target system decides the **dialect**. You can change it per source group in the project file (`"dialect"` in the `.vcprj`); the **Project** area, page **Sources**, shows it for each source group. For a single file, the line `#dialect id` applies (see [Directives](help:basic-directives)). This page shows what each dialect can do, how text and control characters are written, and what is special about each one. It belongs to the [BASIC manual](help:basic).
+Each system has its own BASIC, and VintageCoder builds each one in its original dialect. The project's target system decides the **dialect**. You change it in the area **Project**, page **Settings**, card **System and start**, field **Dialect** (in the `.vcprj` the entry `"dialect"`). For a single file, the line `#dialect id` applies (see [Directives](help:basic-directives)). This page shows what each dialect can do, how text and control characters are written, and what is special about each one. It belongs to the [BASIC manual](help:basic).
 
 ## Overview
 
@@ -16,7 +16,7 @@ Each system has its own BASIC, and VintageCoder builds each one in its original 
 
 - The **program start** address is the load address of the `.prg` file. It is stored in the first two bytes.
 - On the VIC-20 it depends on the **memory expansion** (project setting, on the command line `--memory 8k`).
-- The dialect applies to the **source group**. If one file needs a different dialect (for example Turbo BASIC XL instead of Atari BASIC), write `#dialect turbo_basic_xl` at the start of the file. This line takes precedence over the setting of the project. An unknown identifier reports **B178**, an identifier that does not fit the target system reports **B170** (as a warning).
+- The dialect that is set applies to the project. If one file needs a different dialect (for example Turbo BASIC XL instead of Atari BASIC), write `#dialect turbo_basic_xl` at the start of the file. This line takes precedence over the setting of the project. An unknown identifier reports **B178**, an identifier that does not fit the target system reports **B170** (as a warning).
 
 If you choose the wrong dialect, the build gives no message. A command that the dialect does not know is translated as a sequence of letters, like a variable name. You notice this only on the machine.
 
@@ -228,7 +228,7 @@ vsync 100
 50 vsync 100
 ```
 
-A note for the translator: In BASIC 65, the **longest match** wins for the keyword (`FOREGROUND` before `FOR`). For names with `#longnames` this does not matter (see [Long names](help:basic-names)). Without `#longnames`, you must not use variables such as `foreground`. Foreign BASIC 65 programs that you import run unchanged.
+A note for the translator: In BASIC 65, the **longest match** wins for the keyword (`FOREGROUND` before `FOR`). For long names this does not matter (see [Long names](help:basic-names)). In classically written programs, you must not use variables such as `foreground`. Foreign BASIC 65 programs that you import run unchanged.
 
 ## Atari BASIC
 
@@ -283,7 +283,7 @@ main.bas:1: error B184: character 'é' is not in the ATASCII range (use {$xx})
 
 ## Turbo BASIC XL (Atari)
 
-Turbo BASIC XL is a faster, extended Atari BASIC. You choose it when you create the project (dialog "New project", BASIC dialect), as the dialect of the source group (in the `.vcprj` `"dialect": "turbo_basic_xl"`), for a single file with `#dialect turbo_basic_xl`, or on the command line with `--dialect turbo_basic_xl`. In addition to Atari BASIC, the translator knows:
+Turbo BASIC XL is a faster, extended Atari BASIC. You choose it when you create the project (dialog "New project", BASIC dialect), in the field **Dialect** of the project settings (in the `.vcprj` `"dialect": "turbo_basic_xl"`), for a single file with `#dialect turbo_basic_xl`, or on the command line with `--dialect turbo_basic_xl`. In addition to Atari BASIC, the translator knows:
 
 - **Structures:** `PROC name ... ENDPROC`, `EXEC name`, `WHILE ... WEND`, `REPEAT ... UNTIL`, `DO ... LOOP`, `EXIT`, multi-line `IF ... ELSE ... ENDIF`.
 - **Jump labels:** `GO# name` and `# name` (own label in Turbo BASIC XL); `ON x EXEC a, b` and `ON x GO# a, b`. `@name` also works as always.
@@ -369,7 +369,7 @@ endproc
 70 ? "done"
 ```
 
-**To run it**, you need Turbo BASIC XL itself; it is not part of VintageCoder. You provide your own disk (**Project** area, page **Disk**, card "Turbo BASIC XL"), VintageCoder writes your program as `AUTORUN.BAS` into a copy of it and starts it in the emulator; see [Turbo BASIC XL: disk](hilfe:turbo-disk). You can also load the built `.bas` file by hand. The output is checked byte by byte against an independent tokenizer, not against the original program in an emulator. The build rejects lines that are too long (over 255 bytes).
+**To run it**, you need Turbo BASIC XL itself; it is not part of VintageCoder. You provide your own disk (**Project** area, page **Output**, card "Turbo BASIC XL"), VintageCoder writes your program as `AUTORUN.BAS` into a copy of it and starts it in the emulator; see [Turbo BASIC XL: disk](hilfe:turbo-disk). You can also load the built `.bas` file by hand. The output is checked byte by byte against an independent tokenizer, not against the original program in an emulator. The build rejects lines that are too long (over 255 bytes).
 
 ## The same task on every system
 

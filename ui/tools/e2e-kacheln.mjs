@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ablauftest Kachel-Editor (E8): Playwright (WebKit) gegen die Prüfbrücke des echten Kerns.
-// Aufruf: node tools/e2e-kacheln.mjs <Projektordner (Kopie von examples/c64/gfx_demo; wird verändert!)> [Bilderordner]
+// Aufruf: node tools/e2e-kacheln.mjs <Projektordner (Kopie von testdata/beispiele/c64/gfx_demo; wird verändert!)> [Bilderordner]
 import { webkit } from "playwright";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";

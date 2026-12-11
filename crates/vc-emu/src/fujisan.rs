@@ -14,7 +14,7 @@
 //! - **Register setzen** (für die Tests im Trap-Modus): Fujisan hat keinen Befehl dafür. `set_regs` schreibt einen kurzen Vorspann
 //!   (`LDX #sp / TXS / LDA #flags / PHA / LDA #a / LDX #x / LDY #y / PLP / JMP pc`) an den aktuellen PC, führt ihn mit neun Einzelschritten
 //!   aus und stellt die überschriebenen Bytes wieder her. Voraussetzung: der PC steht im RAM (nach `launch_bare` und nach jeder Falle der Fall).
-//!   Greift zufällig ein NMI (Bildwechsel) in diese neun Befehle, bleibt das Ergebnis richtig (der Stapel wird vom NMI nur darunter benutzt).
+//!   Greift zufällig ein NMI (Bildwechsel) in diese neun Befehle, bleibt das Ergebnis richtig (der Stack wird vom NMI nur darunter benutzt).
 //! - **Bild**: `screen.capture` schreibt eine PCX-Datei (8 Bit, RLE, Palette am Ende); der Adapter liest sie, wandelt in RGBA und löscht sie.
 use crate::{find_program, Backend, Caps, Hit, Regs, RunState, TrapCaps};
 use crate::streams::video::Frame;
@@ -69,6 +69,7 @@ impl Fujisan {
         let exe = program.filter(|p| !p.is_empty()).map(String::from).or_else(find_exe).ok_or_else(|| vc_i18n::t!("emu-fujisan-nicht-gefunden-p1", p1 = install_hint()))?;
         let dir = std::path::Path::new(&exe).parent().map(|p| p.to_path_buf());
         let mut cmd = Command::new(&exe);
+        vc_core::userdirs::kind_isolieren(&mut cmd);
         cmd.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
         if let Some(d) = dir.filter(|d| !d.as_os_str().is_empty()) { cmd.current_dir(d); }
         let mut child = cmd.spawn().map_err(|e| format!("{exe}: {e}"))?;

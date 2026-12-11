@@ -27,11 +27,32 @@
 ;   steht nicht in der Datei, sondern wird beim Start aus dlist_data nach $4800 kopiert; Bildschirm und Spielerspeicher sind unbelegt,
 ;   sie werden zur Laufzeit gefuellt.)
 ; =====================================================================================================================
+;
+; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Bauen):
+;   .target      für welches System übersetzt wird
+;   .cpu         Prozessor; illegals = deny/warn/allow regelt undokumentierte Befehle
+;   .org         ab dieser Adresse liegt der folgende Code im Speicher
+;   .run         Startadresse der ausführbaren Datei
+;   .const       benannte Konstante; sie belegt keinen Speicher
+;   .byte        Bytes ablegen
+;   .word        16-Bit-Werte ablegen (niedriges Byte zuerst)
+;   .macro       Makro: Befehlsfolge mit Namen, die bei jedem Aufruf eingesetzt wird
+;   .repeat      Block mehrmals einsetzen
+;   .if          Code nur bei erfüllter Bedingung übersetzen
+;   .ifdef       Code nur, wenn der Name bekannt ist
+;   .ifndef      Code nur, wenn der Name noch unbekannt ist
+;   .assert      Prüfung beim Bauen mit eigener Meldung
+;   .include     Quell- oder Mediendatei einbinden (Medien werden dabei umgewandelt)
+;   .branchlong  Sprung, der auch weiter als 127 Byte reicht
+;   #include     Datei der Systembibliothek oder eigene Datei einbinden
+; Mehr dazu: Hilfe, Seite "Assembler: Direktiven". Systembibliotheken stehen in spitzen Klammern.
+;
 .target atari8                          ; Zielsystem: Atari 8 Bit; das Ergebnis ist eine ausfuehrbare Datei im XEX-Format (Segmente + Startadresse)
 .cpu sally { illegals = deny }          ; CPU "Sally" (6502C im Atari); undokumentierte Befehle sind verboten
 .branchlong auto                        ; zu weite bedingte Spruenge verlaengert der Assembler selbst (Warnung W203)
 
 .const ZP   = $80                       ; Zeropage-Variablen der Spiellogik (belegt $80-$B3)
+.const RND_PORT = $d20a                 ; Hardware-Zufall fuer core.asm: POKEY RANDOM (Zufallszahl des Chips)
 .const NO_SEI_BCD = 1                   ; core.asm: do_coin sperrt hier keine IRQs (die Interrupts sind NMIs, siehe do_coin)
 .const LMAP = $5800                     ; Bildkarte im RAM (240 Byte = 20 x 12 Kacheln), Muenzen werden daraus geloescht
 .const RMT_PLAYER = $6000               ; Spielroutine der Musik (Tabellen davor)
@@ -71,7 +92,9 @@ main:   lda #0
         jsr show_title
         lda #0
         sta cur
-.next:  lda cur
+.next:  lda #0
+        sta ncatch                      ; noch nie erwischt in diesem Bild
+        lda cur
         jsr play_level
         inc cur
         lda cur
@@ -88,7 +111,7 @@ main:   lda #0
 
 ; wait_x: wartet X Bilder; X wird um den Bildaufruf herum gerettet.
 ;   X dient als Zaehler; damit ein Register-Verbrauch der aufgerufenen Routine ihn nicht zerstoert, liegt er waehrend des
-;   Aufrufs auf dem Stapel (pha / pla).  X = 0 wuerde 256 Bilder bedeuten (dex wickelt von 0 auf 255 um).
+;   Aufrufs auf dem Stack (pha / pla).  X = 0 wuerde 256 Bilder bedeuten (dex wickelt von 0 auf 255 um).
 wait_x: txa
         pha
         jsr hal_wait_frame
@@ -222,6 +245,15 @@ play_level:
         jsr hal_update_sprites
         lda lvl_done
         beq .f
+        cmp #2                          ; 2 = erwischt: Gumbo hat Hugo gefangen
+        bne .won
+        lda #5
+        jsr hal_sfx
+        ldx #60                         ; kurz stehen lassen, dann dasselbe Bild nochmal (neuer Zufall)
+        jsr wait_x
+        lda cur
+        jmp play_level
+.won:
         lda cur                         ; Tuer erreicht: Jingle (nicht nach dem letzten Bild), kurz warten
         cmp #3
         beq +

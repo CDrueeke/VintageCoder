@@ -25,6 +25,12 @@ pub fn aus_argumenten<I: IntoIterator<Item = String>>(args: I) -> Auftrag {
     a
 }
 
+/// Relative Pfade gelten ab dem Arbeitsordner des Aufrufs (beim zweiten Aufruf ist das nicht der Ordner der laufenden App)
+pub fn absolut(mut a: Auftrag, ordner: &std::path::Path) -> Auftrag {
+    if ordner.is_absolute() { for p in &mut a.pfade { if !p.is_empty() && std::path::Path::new(p.as_str()).is_relative() { *p = ordner.join(p.as_str()).to_string_lossy().into_owned(); } } }
+    a
+}
+
 /// Auftrag vormerken (zu schon wartenden Pfaden hinzufügen)
 pub fn vormerken(a: Auftrag) {
     let mut o = OFFEN.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -45,6 +51,14 @@ mod tests {
         let a = aus_argumenten(s(&["/p/projekt", "/d/x.d64", "--open", "src/a.asm", "--view=sprites", "-psn_0_123", "--unbekannt"]));
         assert_eq!(a, Auftrag { pfade: s(&["/p/projekt", "/d/x.d64"]), open: Some("src/a.asm".into()), view: Some("sprites".into()) });
         assert_eq!(aus_argumenten(s(&[])), Auftrag::default());
+    }
+    #[test]
+    fn relative_pfade_ab_dem_aufrufordner() {
+        let ordner = std::env::temp_dir();
+        let fest = ordner.join("fest.vcpack").to_string_lossy().into_owned();
+        let a = absolut(aus_argumenten(vec!["x.vcpack".to_string(), fest.clone(), "--open".into(), "src/a.asm".into()]), &ordner);
+        assert_eq!(a.pfade, vec![ordner.join("x.vcpack").to_string_lossy().into_owned(), fest]);
+        assert_eq!(a.open.as_deref(), Some("src/a.asm"), "--open bleibt relativ zum Projekt");
     }
     #[test]
     fn vormerken_und_abholen() {

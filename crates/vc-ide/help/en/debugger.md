@@ -1,6 +1,6 @@
 # Debugger
 
-**F6** builds and runs the start program in the emulator, stopped at the entry point, and opens the debug session in the main section **Debug** (**Alt+Shift+F6** debugs the active file). Without a session, the section shows the card "No debug session" with the button **Start debugging**. Which emulator or machine starts is decided by the run target from the [Settings](help:settings). All debug commands are in the menu **Project > Debug** and in the command palette (**Cmd/Ctrl+K**). During a session, the status bar shows "Debug: halted at $PC"; a click takes you back to the Debug section.
+**F6** builds and runs the start program in the emulator and opens the debug session in the main section **Debug**; the program runs at once and only stops at a breakpoint or with **Pause** (**Alt+Shift+F6** debugs the active file). Without a session, the section shows the card "No debug session" with the button **Start debugging**. Which emulator or machine starts is decided by the run target from the [Settings](help:settings). All debug commands are in the menu **Project > Debug** and in the command palette (**Cmd/Ctrl+K**). During a session, the status bar shows "Debug: halted at $PC"; a click takes you back to the Debug section.
 
 ## What the adapter can do
 Not every adapter provides everything. The debug line shows the state ("running", "Stopped at $0810 · file:line"); if an adapter cannot do a step at the moment, the reason is shown next to it.
@@ -10,12 +10,28 @@ Not every adapter provides everything. The debug line shows the state ("running"
 | VICE (C64, C128, Plus/4, VIC-20) | yes | yes | several | yes (hardware checkpoints) |
 | Fujisan (Atari 8-bit, TCP) | yes (also set, via a preamble) | yes (also "Over") | several | no |
 | atari800 (text monitor) | yes | yes | only one at a time | no |
-| MEGA65 (UART monitor, Xemu or hardware) | yes | yes | one | as a write watch by single-stepping (slow) |
+| MEGA65 (UART monitor, Xemu or hardware over USB, not over Ethernet) | yes | yes | one | as a write watch by single-stepping (slow) |
 | Ultimate 64 / II+ (REST) | no | no | no | no |
 
-**Atari:** For `.xex` programs, the debugger takes **Fujisan** if it is found (setting `emulators.fujisan.path`, otherwise automatic search, including the version loaded with `vcc emulator install fujisan`), otherwise atari800. With `emulators.fujisan.debug_for_atari` = `atari800` or `fujisan` you can force a choice. Fujisan runs as a program of its own, is controlled through its TCP server (port 6502) and can be paused with a button; the adapter sets registers itself (preamble in RAM), data breakpoints and cycle counting do not exist, and Fujisan writes memory byte by byte (slow, about 50 bytes per second). Disk images and cartridges are still debugged by atari800 (**F8** in the emulator window to pause). More: [Command line](help:cli) (`vcc emulator`).
+**Atari:** For `.xex` programs, the debugger takes **Fujisan** if it is found (setting `emulators.fujisan.path`, otherwise automatic search, including the version loaded with `vcc emulator install fujisan`), otherwise atari800. You set the program and the choice under Settings > **Targets and hardware** > Atari on the **Fujisan** card (**Find**, **Test**, **Install portable** where a package exists; **Debugger for Atari**: automatic, Fujisan or atari800; in the settings file `emulators.fujisan.path` and `debug_for_atari`). Fujisan runs as a program of its own, is controlled through its TCP server (port 6502) and can be paused with a button; the adapter sets registers itself (preamble in RAM), data breakpoints and cycle counting do not exist, and Fujisan writes memory byte by byte (slow, about 50 bytes per second). Disk images and cartridges are still debugged by atari800 (**F8** in the emulator window to pause). More: [Command line](help:cli) (`vcc emulator`).
 
-atari800 cannot be paused with a button (**F8** in the emulator window). With the Ultimate, reading and writing memory, pause and continue are possible.
+atari800 cannot be paused with a button (**F8** in the emulator window). **Ultimate 64 / II+:** The network interface only provides memory, pause and continue. The Debug section therefore shows **Memory**, **Watch** (addresses, symbols, `[address]`; no registers) and **Chips**; registers, stack, disassembly, breakpoints and snapshot are shown as "Not available". Memory is also read while the program runs, but not continuously: at the start, after input and with **Refresh**. Reading `$D01E`, `$D01F`, `$DC0D` and `$DD0D` clears the flags pending there; the chip windows leave these registers out, the memory view reads them. Memory cannot be changed in the user interface.
+
+## What works where
+Which function each emulator and device offers (state of 0.4.0). "-" means: not available there.
+
+| Emulator / device | Start (F5) | More disks | Debug (F6) | Registers, step | Breakpoints | Data breakpoints | Picture in the Debug area |
+|---|---|---|---|---|---|---|---|
+| VICE (C64, C128, Plus/4, C16, VIC-20) | yes | yes | yes | yes | several | yes | yes |
+| atari800 | yes | yes | yes | yes | one | - | - |
+| Fujisan (debugger for `.xex`) | - | - | yes | yes | several | - | yes |
+| Altirra (Windows only) | yes, program only | - | - | - | - | - | - |
+| Xemu (MEGA65) | yes, program only | - | yes (not on macOS) | yes | one | write watch, slow | - |
+| MEGA65 hardware over USB | yes, program only | - | yes | yes | one | write watch, slow | - |
+| MEGA65 hardware over Ethernet | yes | yes (start disk D81, onto the SD card) | - (uses USB if entered) | - | - | - | - |
+| Ultimate 64 / II+ (network) | yes (`.prg`) | - | memory, pause and resume only | - | - | - | - |
+
+The rows rest on [Build and run](help:build), [Disks](help:disks), [Debugger](help:debugger) and [MEGA65 on hardware](help:mega65-hardware). Altirra, Xemu and the Ultimate are not tested on a device in every combination; what the message at start says is what counts.
 
 ## Operation
 In the toolbar in the middle of the Debug section there are icon buttons; the mouse over one shows its name.
@@ -47,7 +63,7 @@ Details:
 - **Watch:** expressions (registers, symbols, `[address]`) are evaluated again at every stop and shown in hexadecimal and decimal; ✕ removes one. Expressions are also possible before the session starts.
 - **Chips:** a checkbox for each chip of the target system; a checked chip shows its registers with address, name and current value (mouse over: description). Without a chip description, it says "There is no chip description for this target system."
 
-While the program is running, the columns say "The program is running. Stopping shows registers, disassembly and memory." Right-click menus and scrolling with a button in memory do not exist. In a session, the **Machine** panel also shows registers, flags and a small picture.
+While the program is running, the columns say "The program is running. Stopping shows registers, disassembly and memory" (with the Ultimate, memory stays visible). Right-click menus and scrolling with a button in memory do not exist. In a session, the **Machine** panel also shows registers, flags and a small picture.
 
 ## Snapshot (screen, character set, sprites)
 
@@ -61,8 +77,8 @@ In the **Snapshot** section (left), the function reads the current screen, the c
 
 A preview and changing the detected addresses do not exist.
 
-## Emulator picture (VICE)
-The **Screen** section (right in the Debug section) shows the picture of the VICE emulator in VintageCoder: C64, C128 (VIC-II and VDC), VIC-20 and Plus/4. Atari and MEGA65 provide no picture ("This emulator does not provide a picture."). The **Machine** panel shows the picture smaller.
+## Emulator picture (VICE, Fujisan)
+The **Screen** section (right in the Debug section) shows the picture of the VICE emulator in VintageCoder: C64, C128 (VIC-II and VDC), VIC-20 and Plus/4. For the Atari, Fujisan provides a picture and atari800 does not; MEGA65 and Ultimate provide none ("This emulator does not provide a picture."). The **Machine** panel shows the picture smaller.
 - **Refresh picture** gets the picture immediately through the monitor of the emulator. With the switch **Refresh at every stop**, VintageCoder gets it at every stop (breakpoint, single step, pause) itself; it is exactly the state at which the machine stands.
 - **Live (slow motion):** VintageCoder stops the machine every few milliseconds, gets the picture and continues it. The machine runs at about 40 to 80 percent of its speed and without sound; this is not meant for playing.
 - **Picture source:** On the C128, a selection list switches between VIC-II (40 columns) and VDC (80 columns).

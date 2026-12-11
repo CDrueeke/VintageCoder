@@ -1,8 +1,8 @@
 {
   "format": 1,
   "project": {
-    "name": "Plus/4: PRALLBALL",
-    "description": "Ball-und-Schlaeger-Spiel mit Zeichen-Sprites (TED), Joystick/Tastatur, 24 Levels, Bestenliste"
+    "name": "prallball",
+    "description": "Ball-und-Schläger-Spiel mit Zeichen-Sprites (TED), Joystick/Tastatur, 24 Levels, Bestenliste"
   },
   "targets": [
     {

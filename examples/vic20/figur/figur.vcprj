@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "project": {
+    "name": "figur",
+    "description": "Bit, der kleine Roboter: weich bewegte Figur aus Zeichen, ohne Speichererweiterung"
+  },
+  "targets": [
+    {
+      "id": "vic20",
+      "system": "vic20",
+      "variant": "pal",
+      "cpu": "nmos6502",
+      "illegals": "deny",
+      "emulator": "vice"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "vic20"
+      ],
+      "kind": "asm",
+      "files": [
+        "figur.asm"
+      ]
+    }
+  ],
+  "main": "figur.asm"
+}

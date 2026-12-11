@@ -405,3 +405,81 @@ emu-fujisan-short-read = Fujisan lieferte { $got } statt { $n } Byte ab ${ $addr
 # $got: gelieferte Byte | Beispiel: 10
 # $n: erwartete Byte | Beispiel: 16
 emu-ultimate-short-read = readmem lieferte { $got } statt { $n } Bytes
+
+# Kontext: mega65.rs, Err
+emu-m65-port-fehlt = { $dev }: Schnittstelle nicht gefunden. MEGA65 eingeschaltet, USB-Kabel gesteckt, Portname richtig?
+
+# Kontext: mega65.rs, Err
+emu-m65-port-belegt = { $dev }: Schnittstelle ist belegt. Ein anderes Programm hält sie offen (z. B. M65Connect, m65 oder ein Terminal).
+
+# Kontext: mega65.rs, Err
+emu-m65-port-rechte = { $dev }: keine Berechtigung für die Schnittstelle (Linux: Benutzer in die Gruppe „dialout“ bzw. „uucp“ aufnehmen).
+
+# Kontext: mega65.rs, Err
+emu-m65-baud-ungueltig = Baudrate „{ $baud }“ ist keine Zahl
+
+# Kontext: mega65.rs, Err
+emu-m65-keine-antwort = { $dev }: der MEGA65-Monitor antwortet nicht. Richtige Schnittstelle, MEGA65 eingeschaltet? Sonst aus- und wieder einschalten.
+
+# Kontext: mega65.rs, Err
+emu-m65-antwort-unlesbar = { $dev }: unlesbare Antwort ({ $n } Bytes). Baudrate prüfen (der MEGA65 braucht 2000000) und ob an der Schnittstelle ein MEGA65 hängt.
+
+# Kontext: mega65.rs, Err
+emu-m65-laden-abweichung = Binäres Laden: zurückgelesene Daten weichen ab (VC_M65_FASTLOAD abschalten)
+
+# Kontext: mega65.rs, Err
+emu-m65-prg-zu-lang = Programm reicht über $FFFF hinaus und lässt sich nicht laden
+
+# Kontext: mega65.rs, Err
+emu-m65-start-verdeckt = Programm geladen, aber nicht gestartet: Bei ${ $addr } liegt für die CPU gerade ROM. Programm ab $2001 mit BASIC-Starter bauen oder auf dem MEGA65 selbst starten.
+
+# Kontext: mega65.rs, Err
+emu-m65-run-nicht-gelesen = Programm geladen, aber nicht gestartet: Der MEGA65 hat RUN nicht gelesen. Läuft dort noch ein Programm? Den MEGA65 zurücksetzen (bis READY.) und erneut starten.
+
+# Kontext: m65eth.rs, Err
+emu-m65eth-port-belegt = UDP-Port { $port } nicht verfügbar ({ $e }); läuft schon ein anderes Programm, das den MEGA65 sucht?
+
+# Kontext: m65eth.rs, Err
+emu-m65eth-nicht-gefunden = Kein MEGA65 im Netz gefunden: Fernsteuerung mit Shift + £ einschalten (Betriebsleuchte blinkt; braucht DIP-Schalter 2)
+
+# Kontext: m65eth.rs, Sitzung, Err
+emu-m65eth-keine-antwort = Der MEGA65 antwortet nicht (nach { $n } Versuchen, Vorgang { $op }): Ist die Fernsteuerung noch an (Shift + £ nach jedem Aus- und Einschalten) und das Netzwerkkabel verbunden?
+
+# Kontext: m65eth.rs, Sitzung, Err
+emu-m65eth-sendefehler = Senden an den MEGA65 fehlgeschlagen: { $e }
+
+# Kontext: m65eth.rs, Lader, Err
+emu-m65eth-echo-abweichend = Die Bestätigung des MEGA65 stimmt nicht mit dem Gesendeten überein (Übertragungsfehler oder anderes Programm auf dem Gerät).
+
+# Kontext: m65eth.rs, Lader, Err
+emu-m65eth-prg-zu-kurz = Das Programm ist zu kurz (es fehlt die Ladeadresse oder der Inhalt).
+
+emu-m65sd-keine-partitionstabelle = SD-Karte des MEGA65: In Sektor 0 steht keine gültige Partitionstabelle. Abgebrochen.
+emu-m65sd-partition-anzahl = SD-Karte des MEGA65: Erwartet wird genau eine FAT32-Partition, gefunden: { $n }. Abgebrochen.
+emu-m65sd-dateisystem = SD-Karte des MEGA65: Dieses Dateisystem wird nicht unterstützt ({ $grund }). Abgebrochen.
+emu-m65sd-fat-kaputt = SD-Karte des MEGA65: Das Dateisystem ist nicht in Ordnung ({ $grund }). Karte am PC prüfen. Abgebrochen.
+emu-m65sd-verschieden = „{ $name }“ liegt schon auf der SD-Karte und hat einen anderen Inhalt. Ohne Bestätigung wird nicht ersetzt; es wurde nichts geschrieben.
+emu-m65sd-ungeprueft-ersetzen = Mit den eingetragenen Fremdwerkzeugen lässt sich nicht prüfen, ob „{ $name }“ schon auf der SD-Karte liegt. Ohne Bestätigung wird nicht kopiert; es wurde nichts geschrieben.
+emu-m65sd-fat-ungleich = SD-Karte des MEGA65: FAT 1 und FAT 2 sind verschieden, zum Beispiel nach einem abgebrochenen Kopieren. Es wurde nichts geschrieben. Karte in den PC stecken und reparieren lassen (Windows: chkdsk /f; macOS: Festplattendienstprogramm, Erste Hilfe; Linux: fsck.vfat).
+emu-m65sd-name-ungueltig = „{ $name }“ ist kein gültiger Name für die SD-Karte.
+emu-m65sd-name-belegt = Auf der SD-Karte gibt es „{ $name }“ schon als etwas anderes (Ordner, schreibgeschützte oder versteckte Datei, anderer langer Name). Es wurde nichts geschrieben.
+emu-m65sd-datei-anders = „{ $name }“ liegt schon auf der SD-Karte, ist aber anders groß oder nicht zusammenhängend. Bitte dort löschen oder umbenennen. Es wurde nichts geschrieben.
+emu-m65sd-geschuetzt = „{ $name }“ gehört zum System des MEGA65 und wird nicht ersetzt. Gib der Diskette einen anderen Namen.
+emu-m65sd-keine-d81 = „{ $name }“ ist kein D81-Abbild mit 819200 Byte.
+emu-m65sd-kein-platz = Auf der SD-Karte ist kein zusammenhängender freier Platz für „{ $name }“. Es wurde nichts geschrieben.
+emu-m65sd-verzeichnis-voll = Im Stammverzeichnis der SD-Karte ist kein Eintrag mehr frei. Bitte am PC eine Datei entfernen. Es wurde nichts geschrieben.
+emu-m65sd-bereich = Zugriff auf Sektor { $sektor } der SD-Karte verweigert (außerhalb der FAT32-Datenbereiche).
+emu-m65sd-rueckgelesen-anders = Sektor { $sektor } der SD-Karte liest sich anders als geschrieben. Abgebrochen; Karte am PC prüfen.
+emu-m65sd-geraet = SD-Karte des MEGA65: { $grund } (Sektor { $sektor }). Abgebrochen.
+emu-m65sd-grund-beschaeftigt = Die Karte bleibt beschäftigt
+emu-m65sd-grund-kartenfehler = Die Karte meldet einen Fehler
+emu-m65sd-grund-paket = Das Paket kam beschädigt an
+emu-m65sd-grund-bereich = Der Sektor liegt außerhalb des freigegebenen Bereichs
+emu-m65sd-grund-sdhc = Die Karte ist nicht im SDHC-Modus
+emu-m65sd-grund-unbekannt = Unerwartete Antwort { $code }
+emu-m65sd-einhaengen = Der MEGA65 konnte „{ $name }“ nicht einhängen (Hypervisor-Fehler { $code }: { $grund }).
+emu-m65sd-hyppo-nicht-gefunden = Datei nicht gefunden
+emu-m65sd-hyppo-laenge = falsche Länge des Abbilds
+emu-m65sd-hyppo-zerstueckelt = das Abbild liegt nicht zusammenhängend
+emu-m65sd-hyppo-doppelt = schon im anderen Laufwerk eingehängt
+emu-m65sd-hyppo-sonst = unbekannter Grund

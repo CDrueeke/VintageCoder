@@ -9,15 +9,18 @@ VintageCoder is a development environment for 6502 systems: **C64**, **C128**, *
 4. **Cmd/Ctrl+K** opens the command palette: it finds all commands and files of the project.
 
 ## Where do I find what?
+- Learn with the manual: [Index](kapitel:stichwoerter) (all chapters by question and term)
 - Write source code: [Editor](help:editor), [Assembler](help:assembler), [BASIC](help:basic)
 - Build and run: [Build and run](help:build)
 - Find errors: [Debugger](help:debugger), [Breakpoints](help:breakpoints), [Memory Map](help:memmap), [Tests](help:tests)
 - Graphics and sound: [Sprites, character sets and songs](help:graphics), [Export](help:export), [Tracker](help:tracker), [Envelope](help:envelope)
 - Cartridges and disks: [Segments, banks, cartridges](help:cartridges), [Disk editor](help:disks)
-- New system: [MEGA65](help:mega65)
+- Target systems: [MEGA65](help:mega65), [C128 and Plus/4](help:c128-plus4), [VIC-20](help:vic20)
+- Real hardware: [MEGA65 on the device](help:mega65-hardware)
+- Emulators and ROMs: [Emulators](help:emulators), [ROM files](help:roms), [Linux](help:linux)
 - Report errors: [Send feedback](help:feedback)
 - Look for a new version: [Check for updates](help:updates)
 - More topics: [Path fields](help:paths), [Markdown](help:markdown), [Number tools](help:numbers), [BASIC to assembler](help:basic2asm), [Back up configuration](help:config)
 - Operation: [Settings](help:settings), [Clock in the status bar](help:clock), [Project overview](help:overview), [Keyboard shortcuts](help:shortcuts), [Customize the user interface](help:layout), [File tree](help:filetree)
 
-**Build project:** F7 builds all programs according to the project file, F5 runs the start program; with **Alt+Shift+F7** and **Alt+Shift+F5** the active file is used. You see and change sources, start program and target systems in the main area **Project** (Cmd/Ctrl+Alt+0).
+**Build project:** F7 builds the project (with a disk, all programs of the project file), F5 runs the start program; with **Alt+Shift+F7** and **Alt+Shift+F5** the active file is used. You see and change sources, start program and target systems in the main area **Project** (Cmd/Ctrl+Alt+0).

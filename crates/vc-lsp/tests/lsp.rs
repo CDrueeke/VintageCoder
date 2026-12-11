@@ -10,6 +10,7 @@ impl Client {
     /// `vc_lang`: Wert für `VC_LANG` des Serverprozesses (None: Variable entfernen, es gilt die Systemsprache)
     fn start_with_lang(vc_lang: Option<&str>) -> Client {
         let mut cmd = Command::new(env!("CARGO_BIN_EXE_vc-lsp"));
+        cmd.env("VC_TEST_ISOLATION", "1");
         match vc_lang { Some(l) => { cmd.env("VC_LANG", l); } None => { cmd.env_remove("VC_LANG"); } }
         let mut child = cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().unwrap();
         let (stdin, out) = (child.stdin.take().unwrap(), BufReader::new(child.stdout.take().unwrap()));
@@ -90,7 +91,7 @@ fn diagnostics_hover_definition_completion_symbols() {
     let h = hover(&mut c, uri, 4, 9);
     assert!(h.contains("**LAX**") && h.contains("undok."), "{h}");
     // Hover auf Direktive
-    assert!(hover(&mut c, uri, 1, 2).contains("Programmzähler"));
+    assert!(hover(&mut c, uri, 1, 2).contains("Program Counter"));
     // Hover auf Label: Wert und Definitionsstelle
     let h = hover(&mut c, uri, 5, 16);
     assert!(h.contains("**.loop**") && h.contains("$0809"), "{h}");

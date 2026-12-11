@@ -3,7 +3,7 @@
   "group": "daten",
   "summary": "Diskettenimages anlegen, auflisten und Dateien herausholen",
   "description": [
-    "Arbeitet mit den Formaten D64 (1541), D71 (1571), D81 (1581) und ATR (Atari, DOS 2). Die Art des Images folgt beim Anlegen aus der Unterform, beim Auflisten und Extrahieren aus der Dateiendung.",
+    "Arbeitet mit den Formaten D64 (1541), D71 (1571), D81 (1581) und ATR (Atari: DOS 2.0S, DOS 2.5, MyDOS). Die Art des Images folgt beim Anlegen aus der Unterform, beim Auflisten und Extrahieren aus der Dateiendung.",
     "Bei `--add` trennt der erste Doppelpunkt Datei und Diskettenname. Ein Pfad mit Laufwerksbuchstaben (C:\\...) lässt sich deshalb nicht zusammen mit einem Namen angeben; dann relative Pfade verwenden."
   ],
   "aliases": [],
@@ -68,13 +68,15 @@
     },
     {
       "id": "atr",
-      "usage": "vcc disk atr -o <out.atr> [--add <datei[:NAME.EXT]>]...",
-      "summary": "ATR-Image (Atari DOS 2) mit Dateien anlegen",
+      "usage": "vcc disk atr -o <out.atr> [--format sd|ed|mydos|mydos:SEKTOREN] [--mkdir <NAME>]... [--add <datei[:NAME.EXT]>]...",
+      "summary": "ATR-Image (DOS 2.0S, DOS 2.5 oder MyDOS) mit Dateien anlegen",
       "args": [],
       "option_groups": [ { "id": "image", "label": "Image" }, { "id": "allgemein", "label": "Allgemein" } ],
       "options": [
         { "flag": "-o", "short": "", "value": "datei", "group": "image", "help": "Ausgabedatei des Images.", "choices": [], "default": "", "default_text": "", "repeat": false, "required": true },
-        { "flag": "--add", "short": "", "value": "datei[:NAME.EXT]", "group": "image", "help": "Datei in das DOS-2-Dateisystem schreiben, optional unter anderem Namen.", "choices": [], "default": "", "default_text": "Dateiname in Großbuchstaben, mit Endung", "repeat": true, "required": false },
+        { "flag": "--format", "short": "", "value": "sd|ed|mydos|mydos:SEKTOREN", "group": "image", "help": "Dateisystem und Größe der neuen Diskette.", "choices": [], "default": "sd", "default_text": "", "repeat": false, "required": false },
+        { "flag": "--mkdir", "short": "", "value": "NAME", "group": "image", "help": "Unterverzeichnis anlegen (nur MyDOS).", "choices": [], "default": "", "default_text": "", "repeat": true, "required": false },
+        { "flag": "--add", "short": "", "value": "datei[:NAME.EXT]", "group": "image", "help": "Datei auf die Diskette schreiben, optional unter anderem Namen; bei MyDOS auch ORDNER/NAME.EXT.", "choices": [], "default": "", "default_text": "Dateiname in Großbuchstaben, mit Endung", "repeat": true, "required": false },
         { "flag": "--name", "short": "", "value": "name", "group": "allgemein", "help": "Wird angenommen, hat bei ATR-Images keine Wirkung.", "choices": [], "default": "VINTAGECODER", "default_text": "", "repeat": false, "required": false },
         { "flag": "--id", "short": "", "value": "id", "group": "allgemein", "help": "Wird angenommen, hat bei ATR-Images keine Wirkung.", "choices": [], "default": "VC", "default_text": "", "repeat": false, "required": false },
         { "flag": "--keep", "short": "", "value": "", "group": "allgemein", "help": "Wird angenommen und ignoriert.", "choices": [], "default": "", "default_text": "", "repeat": false, "required": false },
@@ -83,7 +85,7 @@
       "examples": [
         { "title": "ATR mit einer Datei als AUTORUN.SYS", "cmd": "vcc disk atr -o spiel.atr --add jumprun.xex:AUTORUN.SYS" }
       ],
-      "notes": ["Das Image ist 90 KB groß (720 Sektoren zu 128 Byte). Eine bootbare Diskette ohne Dateisystem erzeugt die Form `atr-boot`."],
+      "notes": ["Ohne `--format` ist das Image 90 KB groß (720 Sektoren zu 128 Byte, DOS 2.0S). `ed`: DOS 2.5 mit 1040 Sektoren; `mydos`: 720 Sektoren zu 256 Byte; `mydos:1440` usw.: bis 65535 Sektoren. Die Disketten sind nicht bootfähig. Eine Boot-Diskette ohne Dateisystem erzeugt die Form `atr-boot`."],
       "see_also": ["import", "build"]
     },
     {
@@ -105,16 +107,17 @@
     },
     {
       "id": "atr-edit",
-      "usage": "vcc disk atr -o <out.atr> --base <in.atr> [--put <datei[:NAME.EXT]>]... [--delete <NAME.EXT>]... [--add <datei[:NAME.EXT]>]... [--force]",
+      "usage": "vcc disk atr -o <out.atr> --base <in.atr> [--put <datei[:NAME.EXT]>]... [--delete <NAME.EXT>]... [--add <datei[:NAME.EXT]>]... [--mkdir <NAME>]... [--force]",
       "summary": "bestehendes ATR-Image ändern (Dateien ersetzen, löschen, anlegen)",
       "args": [],
       "option_groups": [ { "id": "image", "label": "Image" }, { "id": "allgemein", "label": "Allgemein" } ],
       "options": [
         { "flag": "-o", "short": "", "value": "datei", "group": "image", "help": "Ausgabedatei des Images (nicht das Ausgangsabbild).", "choices": [], "default": "", "default_text": "", "repeat": false, "required": true },
-        { "flag": "--base", "short": "", "value": "in.atr", "group": "image", "help": "Ausgangsabbild (ATR, DOS 2); es bleibt unverändert, das Ergebnis geht in die Ausgabedatei.", "choices": [], "default": "", "default_text": "", "repeat": false, "required": true },
+        { "flag": "--base", "short": "", "value": "in.atr", "group": "image", "help": "Ausgangsabbild (ATR: DOS 2.0S, DOS 2.5 oder MyDOS); es bleibt unverändert, das Ergebnis geht in die Ausgabedatei.", "choices": [], "default": "", "default_text": "", "repeat": false, "required": true },
         { "flag": "--put", "short": "", "value": "datei[:NAME.EXT]", "group": "image", "help": "Datei anlegen oder ersetzen, optional unter anderem Namen.", "choices": [], "default": "", "default_text": "", "repeat": true, "required": false },
-        { "flag": "--delete", "short": "", "value": "NAME.EXT", "group": "image", "help": "Datei von der Diskette löschen (ihre Sektoren werden frei).", "choices": [], "default": "", "default_text": "", "repeat": true, "required": false },
+        { "flag": "--delete", "short": "", "value": "NAME.EXT", "group": "image", "help": "Datei oder leeren MyDOS-Ordner löschen (die Sektoren werden frei).", "choices": [], "default": "", "default_text": "", "repeat": true, "required": false },
         { "flag": "--add", "short": "", "value": "datei[:NAME.EXT]", "group": "image", "help": "Datei anlegen; gibt es den Namen schon, ist das ein Fehler.", "choices": [], "default": "", "default_text": "", "repeat": true, "required": false },
+        { "flag": "--mkdir", "short": "", "value": "NAME", "group": "image", "help": "Unterverzeichnis anlegen (nur MyDOS).", "choices": [], "default": "", "default_text": "", "repeat": true, "required": false },
         { "flag": "--force", "short": "", "value": "", "group": "allgemein", "help": "Geschützte Dateien dürfen mit --delete gelöscht werden.", "choices": [], "default": "", "default_text": "", "repeat": false, "required": false },
         { "flag": "--data-dir", "short": "", "value": "pfad", "group": "allgemein", "help": "Wird angenommen und ignoriert.", "choices": [], "default": "", "default_text": "", "repeat": false, "required": false }
       ],

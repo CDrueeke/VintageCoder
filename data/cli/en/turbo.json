@@ -1,5 +1,5 @@
 {
-  "i18n": { "status": "maschinell", "source_hash": "77bdc80d36e7" },
+  "i18n": { "status": "maschinell", "source_hash": "8028325a0980" },
   "command": "turbo",
   "group": "projekte",
   "summary": "Turbo BASIC XL: provide, check and start the disk",
@@ -246,7 +246,7 @@
       "examples": [
         {
           "title": "Start a Turbo BASIC XL project",
-          "cmd": "vcc turbo run examples/atari/turbo_basic"
+          "cmd": "vcc turbo run my_turbo_project"
         }
       ],
       "notes": [

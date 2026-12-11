@@ -2,7 +2,7 @@
 
 Die Editoren für Sprites, Zeichensätze, Paletten, Kacheln, Bildschirme und Songs haben den Knopf **Exportieren …** (Menü Datei ▸ Exportieren …, **Cmd/Strg+Umschalt+E**). Er öffnet den Export-Dialog für die Datei, die im Editor offen ist. Einen Streifen mit Ausgabedatei und dem Chip „aktuell“ oder „veraltet“ gibt es in der Oberfläche noch nicht.
 
-![Der Dialog „Exportieren“ über dem Sprite-Editor für graphics/hero.vcsprite. Oben die Formate Assembler, Konstanten, Binär, PRG und BASIC DATA (Assembler gewählt), darunter das Feld Name mit „hero“ und der erzeugte Assembler-Text. Unten stehen die bereiten Dateien, ein gelber Hinweis unter „Ziel im Quelltext“ und die Knöpfe „Abbrechen“, „Im Emulator testen“, „In Projekt speichern“, „Als Include einfügen“ und „In Quelltext kopieren“.](bild:grafik-exportieren "Der Export-Dialog mit Format, Name, erzeugtem Text und Zielwahl.")
+![Der Dialog „Exportieren“ über dem Sprite-Editor für graphics/bit.vcsprite. Oben die Formate Assembler, Konstanten, Binär, PRG und BASIC DATA (Assembler gewählt), darunter das Feld Name mit „bit“ und der erzeugte Assembler-Text. Unten stehen die bereiten Dateien, die Auswahl „Ziel im Quelltext“ mit figur.asm und die Knöpfe „Abbrechen“, „Im Emulator testen“, „In Projekt speichern“, „Als Include einfügen“ und „In Quelltext kopieren“.](bild:grafik-exportieren "Der Export-Dialog mit Format, Name, erzeugtem Text und Zielwahl.")
 
 Die exportierten Dateien und die Formate sind frei nutzbar (siehe [Lizenz und Danksagungen](help:license)).
 
@@ -11,13 +11,13 @@ Die exportierten Dateien und die Formate sind frei nutzbar (siehe [Lizenz und Da
 
 | Format | Datei in `build/export/` | Inhalt |
 |---|---|---|
-| Assembler | `<name>.asm` | Daten als `.byte`-Zeilen mit Marken, dazu Konstanten (Farben, Maße, bei Sprites Anzahl und Modi) |
+| Assembler | `<name>.asm` | Daten als `.byte`-Zeilen mit Labels, dazu Konstanten (Farben, Maße, bei Sprites Anzahl und Modi) |
 | Konstanten | `<name>.inc` | `<name>_len` je Teil und, wenn eine Adresse angegeben ist, `<name>_addr` |
 | Binär | `<name>.bin` | die Rohdaten, bei mehreren Teilen eine Datei je Teil |
 | PRG | `<name>.prg` | die Rohdaten mit Ladeadresse |
-| BASIC DATA | `<name>.data.bas` | `DATA`-Zeilen mit Marke `@<name>`, einzubinden mit `#include` (siehe [BASIC](help:basic-directives)) |
+| BASIC DATA | `<name>.data.bas` | `DATA`-Zeilen mit Label `@<name>`, einzubinden mit `#include` (siehe [BASIC](help:basic-directives)) |
 
-- **Name:** die Marke, die als Präfix der Namen im Export dient.
+- **Name:** das Label, das als Präfix der Namen im Export dient.
 - **Adresse:** bei *Konstanten* optional, bei *PRG* die Ladeadresse (`$2000`, `0x2000` oder dezimal). Eine ungültige Eingabe wird rot, bei PRG sperrt sie die Aktionen.
 - **Dateiliste:** die Dateien, die dieses Format erzeugt, mit ihren Größen.
 - **Einleseroutine mitliefern:** nur bei BASIC DATA; die Routine liest die DATA-Zeilen mit POKE ab der Adresse in den Speicher (Aufruf mit GOSUB).

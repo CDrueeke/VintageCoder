@@ -85,6 +85,26 @@
    "de": "Alles RAM",
    "en": "All RAM",
    "status": "geprüft"
+  },
+  "/target/asmRam/0/note": {
+   "de": "Kassettenpuffer, frei solange kein Band benutzt wird",
+   "en": "Cassette buffer, free as long as no tape is used",
+   "status": "maschinell"
+  },
+  "/target/asmRam/1/note": {
+   "de": "BASIC-RAM (der Bau prüft zusätzlich gegen den BASIC-Text)",
+   "en": "BASIC RAM (the build also checks against the BASIC text)",
+   "status": "maschinell"
+  },
+  "/target/asmRam/2/note": {
+   "de": "freies RAM über dem BASIC-ROM",
+   "en": "free RAM above the BASIC ROM",
+   "status": "maschinell"
+  },
+  "/banking/register/name": {
+   "de": "Prozessorport",
+   "en": "Processor port",
+   "status": "geprüft"
   }
  }
 }

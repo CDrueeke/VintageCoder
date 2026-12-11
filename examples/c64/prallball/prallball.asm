@@ -43,7 +43,7 @@
 ;   load_level Steinkarte laden und zeichnen, Ball auf den Schlaeger legen
 ;   play       ein Durchlauf je Bild (50 Hz), siehe unten.  Rueckgabe: Level geschafft / Ball verloren / Abbruch
 ;              Level geschafft -> naechstes Level;  Ball verloren -> ein Ball weniger (Bonuslevel: keiner);  0 Baelle -> game_over
-;   game_over  "SPIEL ZU ENDE", Bestenliste pruefen, Namen eingeben (name_entry), auf Diskette speichern  ->  title
+;   game_over  "SPIEL VORBEI!", Bestenliste pruefen, Namen eingeben (name_entry), auf Diskette speichern  ->  title
 ;   Ein Durchlauf von play: auf den Bildwechsel warten (wait_frame), Sprites setzen, Eingabe lesen (get_input), Randblitz/Glanzlicht,
 ;   Extra-Zeiten, Schlaeger, Kapsel, Laserschuesse, dann alle Baelle bewegen (Waende, Steine, Schlaeger) und das Levelende pruefen.
 ;
@@ -219,6 +219,43 @@
 ;   PAL only (the frame time is in raster lines and counters).  Paddle control is prepared in input.asm, but not wired into the game.
 ;   At most 3 balls, 1 falling capsule and 2 laser shots at the same time.  Pause (P) is not used.
 ; =====================================================================================================================
+;
+; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Bauen):
+;   .target      für welches System übersetzt wird
+;   .cpu         Prozessor; illegals = deny/warn/allow regelt undokumentierte Befehle
+;   .org         ab dieser Adresse liegt der folgende Code im Speicher
+;   .basicstub   erzeugt die BASIC-Zeile mit SYS, damit RUN das Programm startet
+;   .const       benannte Konstante; sie belegt keinen Speicher
+;   .set         einer Variablen beim Übersetzen einen neuen Wert geben
+;   .byte        Bytes ablegen
+;   .text        Text in der aktuellen Kodierung ablegen
+;   .screencode  Text als Bildschirmcodes ablegen
+;   .fill        mehrere Bytes füllen oder eine berechnete Tabelle erzeugen
+;   .ifdef       Code nur, wenn der Name bekannt ist
+;   .ifndef      Code nur, wenn der Name noch unbekannt ist
+;   .include     Quell- oder Mediendatei einbinden (Medien werden dabei umgewandelt)
+;   .branchlong  Sprung, der auch weiter als 127 Byte reicht
+;   #include     Datei der Systembibliothek oder eigene Datei einbinden
+; Mehr dazu: Hilfe, Seite "Assembler: Direktiven". Systembibliotheken stehen in spitzen Klammern.
+;
+; VCASM DIRECTIVES IN THIS PROJECT (the assembler's own instructions; they act while building):
+;   .target      which system the code is assembled for
+;   .cpu         processor; illegals = deny/warn/allow controls undocumented instructions
+;   .org         the following code is placed from this address
+;   .basicstub   creates the BASIC line with SYS so that RUN starts the program
+;   .const       named constant; it takes no memory
+;   .set         give a variable a new value while assembling
+;   .byte        store bytes
+;   .text        store text in the current encoding
+;   .screencode  store text as screen codes
+;   .fill        fill several bytes or create a computed table
+;   .ifdef       code only if the name is known
+;   .ifndef      code only if the name is not yet known
+;   .include     include a source or media file (media are converted)
+;   .branchlong  branch that also reaches farther than 127 bytes
+;   #include     include a system library file or a file of your own
+; More: help page "Assembler: directives". System libraries are written in angle brackets.
+;
 .target c64
 .cpu 6510 { illegals = deny }        ; reiner 6510-Befehlssatz, keine illegalen Opcodes
 .branchlong auto                        ; zu weite bedingte Spruenge verlaengert der Assembler selbst (Warnung W203)
@@ -1158,9 +1195,9 @@ t_best: .screencode "bestenliste"
         .byte 0
 t_ctrl: .screencode "joystick port 2: links / rechts"
         .byte 0
-t_keys: .screencode "tasten z x q a, leertaste"
+t_keys: .screencode "tasten: z x und leertaste"
         .byte 0
-t_start: .screencode "feuer = start"
+t_start: .screencode "los mit feuer"
         .byte 0
 
 ; draw_logo: "PRALLBALL" in einer 3 x 5 Pixel grossen Blockschrift; jeder Pixel ist ein Bildschirmzeichen (CH_BLOCK).
@@ -3647,7 +3684,7 @@ uc_end: rts
 ; ---------------------------------------------------------------------------------------------------------------------
 ; Spielende
 ; ---------------------------------------------------------------------------------------------------------------------
-; game_over: "SPIEL ZU ENDE" zeigen.  Ausser in der Demo: Punkte und erreichtes Level an die Bestenlisten-Bibliothek (hs_points, hs_level),
+; game_over: "SPIEL VORBEI!" zeigen.  Ausser in der Demo: Punkte und erreichtes Level an die Bestenlisten-Bibliothek (hs_points, hs_level),
 ;   hs_check; kommt der Platz in die Liste: "NEUER REKORD!", name_entry, hs_insert, hs_save (bei gesperrtem Interrupt: die Diskettenroutinen
 ;   sind zeitkritisch), dann "GESPEICHERT" bzw. "NICHT GESPEICHERT!".  Zuletzt 3 s warten (wait_frames).   Veraendert fast alles.
 game_over:
@@ -3714,7 +3751,7 @@ game_over:
         jmp wait_frames
 
 ; Texte des Spielendes (Bildschirmcodes, mit 0 abgeschlossen)
-g_over:  .screencode "spiel zu ende"
+g_over:  .screencode "spiel vorbei!"
          .byte 0
 g_new:   .screencode "neuer rekord!"
          .byte 0
@@ -3724,7 +3761,7 @@ g_nosave: .screencode "nicht gespeichert!"
          .byte 0
 g_name:  .screencode "name:"
          .byte 0
-g_help:  .screencode "tippen + return  oder  joystick"
+g_help:  .screencode "tippen, return  oder  joystick!"
          .byte 0
 
 ; ---------------------------------------------------------------------------------------------------------------------
@@ -4505,7 +4542,7 @@ tk_msgs:
 ; ---------------------------------------------------------------------------------------------------------------------
 ; Bibliotheken und Daten
 ; ---------------------------------------------------------------------------------------------------------------------
-.include "lib/input.asm"                ; input_init, input_poll, input_joy, input_char, input_wait_release, IN_*
+#include <c64/input.asm>                ; input_init, input_poll, input_joy, input_char, input_wait_release, IN_*
 .include "lib/rand.asm"                 ; rand_seed, rand_byte (Zufallszahl 0..255)
 .include "lib/sound.asm"                ; sfx_init, sfx_play, sfx_update, sfx_mute, mus_init, mus_tick, mus_stop
 .include "lib/hiscore.asm"              ; hs_load, hs_save, hs_check, hs_insert, hs_buf, hs_points, hs_level, hs_name

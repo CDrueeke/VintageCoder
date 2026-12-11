@@ -74,9 +74,9 @@ smoke() {
   echo "-- Fehlende Laufzeitbibliotheken (ldd; zur Laufzeit geladene wie libxkbcommon-x11 sieht ldd nicht, dafür gibt der Start unten den Fehler):"
   ldd "$BIN/vintagecoder" | grep 'not found' || echo "keine fehlenden"
   echo "-- vcc assembliert ein Beispiel:"
-  "$BIN/vcc" asm examples/c64/border/border.asm --target c64 -o "$out/border.prg" && ls -l "$out/border.prg"
+  "$BIN/vcc" asm examples/c64/hello/hello.asm --target c64 -o "$out/hello.prg" && ls -l "$out/hello.prg"
   echo "-- App rendert ein Bild und beendet sich (VC_SHOT):"
-  local run=(env VC_SHOT="$out/shot.png" "$BIN/vintagecoder" examples/c64/border)
+  local run=(env VC_SHOT="$out/shot.png" "$BIN/vintagecoder" examples/c64/hello)
   if [ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then run=(xvfb-run -a -s "-screen 0 1600x1000x24" "${run[@]}"); fi
   timeout 60 "${run[@]}" && ls -l "$out/shot.png" || { echo "FEHLER: App startet nicht oder rendert kein Bild"; return 1; }
   echo "-- Audio-Geräte (ALSA):"; (aplay -l 2>&1 || true) | head -5

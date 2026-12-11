@@ -36,11 +36,32 @@
 ;   Zeropage: $10-$43 Spiellogik, $50-$56 HAL, $F7-$FA Musik        Farb-RAM: $D800 (Hires-Text: Farbwert < 8)
 ;   Zwischen $4000 und $5FFF liegt nur der Bildschirm bei $4400; der Rest der Bank 1 bis $5FFF ist unbelegt.
 ; =====================================================================================================================
+;
+; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Bauen):
+;   .target      für welches System übersetzt wird
+;   .cpu         Prozessor; illegals = deny/warn/allow regelt undokumentierte Befehle
+;   .org         ab dieser Adresse liegt der folgende Code im Speicher
+;   .basicstub   erzeugt die BASIC-Zeile mit SYS, damit RUN das Programm startet
+;   .const       benannte Konstante; sie belegt keinen Speicher
+;   .byte        Bytes ablegen
+;   .word        16-Bit-Werte ablegen (niedriges Byte zuerst)
+;   .fill        mehrere Bytes füllen oder eine berechnete Tabelle erzeugen
+;   .macro       Makro: Befehlsfolge mit Namen, die bei jedem Aufruf eingesetzt wird
+;   .repeat      Block mehrmals einsetzen
+;   .ifdef       Code nur, wenn der Name bekannt ist
+;   .ifndef      Code nur, wenn der Name noch unbekannt ist
+;   .assert      Prüfung beim Bauen mit eigener Meldung
+;   .include     Quell- oder Mediendatei einbinden (Medien werden dabei umgewandelt)
+;   .branchlong  Sprung, der auch weiter als 127 Byte reicht
+;   #include     Datei der Systembibliothek oder eigene Datei einbinden
+; Mehr dazu: Hilfe, Seite "Assembler: Direktiven". Systembibliotheken stehen in spitzen Klammern.
+;
 .target mega65                          ; Zielsystem: MEGA65 (Chip- und Speicherkarte des MEGA65 fuer den Assembler und die IDE)
 .cpu 45gs02 { illegals = deny }         ; CPU 45GS02 (6502-kompatibel; zusaetzlich map, eom, taz u. a.); undokumentierte Befehle sind verboten
 .branchlong auto                        ; zu weite bedingte Spruenge verlaengert der Assembler selbst (Warnung W203)
 
 .const ZP   = $10                       ; Zeropage-Variablen der Spiellogik beginnen bei $10
+.const RND_PORT = $dc04                 ; Hardware-Zufall fuer core.asm: CIA 1 Zeitgeber A (laeuft staendig)
 .const LMAP = $9000              ; Bildkarte im RAM (240 Byte), Muenzen werden daraus geloescht
 
 .org $2001                              ; BASIC-65-Startadresse (am C64 ist es $0801): ein PRG wird hierhin geladen
@@ -68,7 +89,9 @@ main:   lda #0
         jsr show_title
         lda #0
         sta cur
-.next:  lda cur
+.next:  lda #0
+        sta ncatch                      ; noch nie erwischt in diesem Bild
+        lda cur
         jsr play_level
         inc cur
         lda cur
@@ -222,6 +245,15 @@ play_level:
         jsr hal_update_sprites
         lda lvl_done
         beq .f
+        cmp #2                          ; 2 = erwischt: Gumbo hat Hugo gefangen
+        bne .won
+        lda #5
+        jsr hal_sfx
+        ldx #60                         ; kurz stehen lassen, dann dasselbe Bild nochmal (neuer Zufall)
+        jsr wait_x
+        lda cur
+        jmp play_level
+.won:
         ; Tuer erreicht: kurz warten, Jingle, naechstes Bild
         lda cur
         cmp #3

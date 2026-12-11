@@ -42,7 +42,7 @@ fn tokenize(s: &str) -> Result<Vec<String>, String> {
         let two: String = c[i..(i + 2).min(c.len())].iter().collect();
         if ["||", "&&", "==", "!=", "<=", ">=", "<<", ">>"].contains(&two.as_str()) { out.push(two); i += 2; continue; }
         if "+-*/%&|^!~<>()[],".contains(ch) { out.push(ch.to_string()); i += 1; continue; }
-        return Err(format!("Zeichen '{ch}' nicht erlaubt"));
+        return Err(vc_i18n::t!("cond-char", ch = ch));
     }
     Ok(out)
 }
@@ -75,32 +75,32 @@ impl<'a> P<'a> {
         self.primary()
     }
     fn primary(&mut self) -> Result<Node, String> {
-        let t = self.t.get(self.i).cloned().ok_or("Ausdruck endet unerwartet")?; self.i += 1;
-        if t == "(" { let e = self.level(0)?; if !self.eat(")") { return Err("')' fehlt".into()); } return Ok(e); }
-        if t == "[" { let e = self.level(0)?; if !self.eat("]") { return Err("']' fehlt".into()); } return Ok(Node::Peek(Box::new(e), false)); }
+        let t = self.t.get(self.i).cloned().ok_or_else(|| vc_i18n::t!("cond-end"))?; self.i += 1;
+        if t == "(" { let e = self.level(0)?; if !self.eat(")") { return Err(vc_i18n::t!("cond-missing", ch = ")")); } return Ok(e); }
+        if t == "[" { let e = self.level(0)?; if !self.eat("]") { return Err(vc_i18n::t!("cond-missing", ch = "]")); } return Ok(Node::Peek(Box::new(e), false)); }
         if let Some(n) = number(&t) { return Ok(Node::Num(n)); }
-        if t.starts_with('"') { return Err("Text ist nur als Argument von size(\"…\") erlaubt".into()); }
+        if t.starts_with('"') { return Err(vc_i18n::t!("cond-text-only-size")); }
         let low = t.to_ascii_lowercase();
-        if (low == "peek" || low == "peekw") && self.peek_tok() == Some("(") { self.i += 1; let e = self.level(0)?; if !self.eat(")") { return Err("')' fehlt".into()); } return Ok(Node::Peek(Box::new(e), low == "peekw")); }
+        if (low == "peek" || low == "peekw") && self.peek_tok() == Some("(") { self.i += 1; let e = self.level(0)?; if !self.eat(")") { return Err(vc_i18n::t!("cond-missing", ch = ")")); } return Ok(Node::Peek(Box::new(e), low == "peekw")); }
         if low == "size" && self.peek_tok() == Some("(") {
             self.i += 1;
             let name = match self.t.get(self.i) { Some(n) if n.len() >= 2 && n.starts_with('"') => n[1..n.len() - 1].to_string(), _ => return Err(vc_i18n::t!("rest-cond-size-segmentname").into()) };
             self.i += 1;
-            if !self.eat(")") { return Err("')' fehlt".into()); }
+            if !self.eat(")") { return Err(vc_i18n::t!("cond-missing", ch = ")")); }
             return Ok(Node::Size(name));
         }
         if let Some(v) = self.syms.get(&t) { return Ok(Node::Num(*v)); }
         if t.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '.') && t.chars().next().map_or(false, |c| c.is_ascii_alphabetic() || c == '_' || c == '.') { return Ok(Node::Reg(low)); }
-        Err(format!("'{t}' nicht verständlich"))
+        Err(vc_i18n::t!("cond-unclear", t = t))
     }
 }
 
 impl Expr {
     pub fn parse(src: &str, syms: &HashMap<String, i64>) -> Result<Expr, String> {
         let mut p = P { t: tokenize(src)?, i: 0, syms };
-        if p.t.is_empty() { return Err("leere Bedingung".into()); }
+        if p.t.is_empty() { return Err(vc_i18n::t!("cond-empty")); }
         let node = p.level(0)?;
-        if p.i != p.t.len() { return Err(format!("unerwartet '{}'", p.t[p.i])); }
+        if p.i != p.t.len() { return Err(vc_i18n::t!("cond-unexpected", t = &p.t[p.i])); }
         Ok(Expr { node, source: src.trim().to_string() })
     }
     pub fn eval(&self, ctx: &mut dyn Ctx) -> Result<i64, String> { ev(&self.node, ctx) }
@@ -117,9 +117,9 @@ impl Expr {
 fn ev(n: &Node, c: &mut dyn Ctx) -> Result<i64, String> {
     Ok(match n {
         Node::Num(v) => *v,
-        Node::Reg(r) => c.reg(r).ok_or_else(|| format!("'{r}' ist weder Register noch Symbol"))?,
+        Node::Reg(r) => c.reg(r).ok_or_else(|| vc_i18n::t!("cond-unknown-symbol", name = r))?,
         Node::Size(n) => c.size(n)?,
-        Node::Peek(e, word) => { let a = ev(e, c)?; if !(0..=0xFFFF).contains(&a) { return Err(format!("Adresse {a} außerhalb 0..65535")); } let lo = c.peek(a as u16)? as i64; if *word { lo | (c.peek((a as u16).wrapping_add(1))? as i64) << 8 } else { lo } }
+        Node::Peek(e, word) => { let a = ev(e, c)?; if !(0..=0xFFFF).contains(&a) { return Err(vc_i18n::t!("cond-addr-range", a = a.to_string())); } let lo = c.peek(a as u16)? as i64; if *word { lo | (c.peek((a as u16).wrapping_add(1))? as i64) << 8 } else { lo } }
         Node::Un(op, e) => { let v = ev(e, c)?; match op { '!' => (v == 0) as i64, '~' => !v, _ => -v } }
         Node::Bin(op, l, r) => {
             if *op == "&&" { return Ok((ev(l, c)? != 0 && ev(r, c)? != 0) as i64); }
@@ -127,7 +127,7 @@ fn ev(n: &Node, c: &mut dyn Ctx) -> Result<i64, String> {
             let (a, b) = (ev(l, c)?, ev(r, c)?);
             match *op { "|" => a | b, "^" => a ^ b, "&" => a & b, "==" => (a == b) as i64, "!=" => (a != b) as i64, "<" => (a < b) as i64, "<=" => (a <= b) as i64, ">" => (a > b) as i64, ">=" => (a >= b) as i64,
                 "<<" => a.checked_shl(b as u32).unwrap_or(0), ">>" => a.checked_shr(b as u32).unwrap_or(0), "+" => a.wrapping_add(b), "-" => a.wrapping_sub(b), "*" => a.wrapping_mul(b),
-                "/" => { if b == 0 { return Err("Division durch 0".into()); } a / b } "%" => { if b == 0 { return Err("Division durch 0".into()); } a % b } _ => unreachable!() }
+                "/" => { if b == 0 { return Err(vc_i18n::t!("cond-div0")); } a / b } "%" => { if b == 0 { return Err(vc_i18n::t!("cond-div0")); } a % b } _ => unreachable!() }
         }
     })
 }

@@ -105,7 +105,7 @@ Spielregeln, Level, Extras und Bedienung wie am C64 (Joystick Port 2 oder Tastat
   und Interrupt des Systems) in die Routine, ohne dass `mega_init` gelaufen ist; z. B. liefert `rand_byte` aus `$A5/$5A` `$43` statt `$CB`, `add_score` laesst die Ziffern
   unveraendert. Eine Loesung braucht einen Setup-Schritt im Testlaeufer (Programm starten und erst nach `mega_init` anhalten) oder eine Falle nach der Initialisierung; sie liegt
   im Testlaeufer (`crates/vc-emu`), nicht im Spiel. Als Funktionstest dient die AUTOPLAY-Fassung (in Xemu spielt der Rechner, auch in beiden Aufloesungen).
-- **Bibliotheken:** `examples/mega65/prallball/lib/input.asm`, `hiscore.asm`, `rand.asm`, `sound.asm` (Kopien der C64-Fassung).
+- **Bibliotheken:** `data/sys/mega65/input.asm` (per `#include <mega65/input.asm>`), `hiscore.asm`, `rand.asm`, `sound.asm` (Kopien der C64-Fassung).
 
 ## Einstellungen und Demo-Spieler (neu)
 

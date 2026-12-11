@@ -162,24 +162,34 @@
    "status": "geprüft"
   },
   "/emulators/5/role": {
-   "de": "Starten, Testen (Postfach), Datenströme (Live-Bild, Hörprobe, Ablaufprotokoll)",
-   "en": "Run, test (mailbox), data streams (live image, audio preview, trace log)",
+   "de": "Starten, Debuggen (Speicher), Testen (Postfach); Datenströme auf der Kommandozeile",
+   "en": "Run, debug (memory), test (mailbox); data streams on the command line",
    "status": "maschinell"
   },
   "/emulators/5/summary": {
-   "de": "Netzwerkgerät: VintageCoder lädt und startet Programme über die REST-Schnittstelle und zeigt die Datenströme (Live-Bild) an.",
-   "en": "Network device: VintageCoder loads and runs programs through the REST interface and shows the data streams (live image).",
+   "de": "Netzwerkgerät: VintageCoder lädt und startet Programme über die REST-Schnittstelle und zeigt im Debugger den Speicher; Live-Bild, Hörprobe und Ablaufprotokoll gibt es auf der Kommandozeile.",
+   "en": "Network device: VintageCoder loads and runs programs through the REST interface and shows memory in the debugger; live image, audio preview and trace log are available on the command line.",
    "status": "maschinell"
   },
   "/emulators/6/role": {
-   "de": "Starten und Debuggen (serieller Monitor), Netz (Ethernet, ungeprüft)",
-   "en": "Run and debug (serial monitor), network (Ethernet, untested)",
+   "de": "Starten und Debuggen (serieller Monitor), Starten über Ethernet (experimentell)",
+   "en": "Run and debug (serial monitor), run over Ethernet (experimental)",
    "status": "geprüft"
   },
   "/emulators/6/summary": {
-   "de": "Echtes MEGA65: Programme laden und starten über den Monitor (USB) oder per Ethernet (etherload, mega65_ftp).",
-   "en": "Real MEGA65: load and run programs through the monitor (USB) or via Ethernet (etherload, mega65_ftp).",
+   "de": "Echtes MEGA65: Programme laden und starten über den Monitor (USB) oder per Ethernet (eigene Übertragung).",
+   "en": "Real MEGA65: load and run programs through the monitor (USB) or via Ethernet (own transfer).",
    "status": "maschinell"
+  },
+  "/emulators/0/labels/x64sc": {
+   "de": "VICE x64sc (taktgenau)",
+   "en": "VICE x64sc (cycle exact)",
+   "status": "geprüft"
+  },
+  "/emulators/0/labels/x64": {
+   "de": "VICE x64 (schnell)",
+   "en": "VICE x64 (fast)",
+   "status": "geprüft"
   }
  }
 }

@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "project": {
+    "name": "hello",
+    "description": "Hello world in assembler: greeting and color bars, unexpanded machine"
+  },
+  "targets": [
+    {
+      "id": "vic20",
+      "system": "vic20",
+      "variant": "pal",
+      "cpu": "nmos6502",
+      "illegals": "deny",
+      "emulator": "vice"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "vic20"
+      ],
+      "kind": "asm",
+      "files": [
+        "hello.asm"
+      ]
+    }
+  ],
+  "main": "hello.asm"
+}

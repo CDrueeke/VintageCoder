@@ -5,17 +5,21 @@
   import { t, currentLang } from "./lib/i18n.svelte";
   import { MODES, type Mode } from "./lib/nav";
   import { runCommand } from "./lib/commands";
-  import { init, openProject, setMode, setSub, setLanguage, setTheme, toggleTheme, resolvedTheme, ui, visibleModes, visibleSubs } from "./lib/state.svelte";
+  import { init, openProject, setMode, setSub, setLanguage, setTheme, toggleTheme, resolvedTheme, ui, visibleModes, visibleSubs, featureOn } from "./lib/state.svelte";
   import { call, on, transportKind } from "./lib/api";
   import CopyDialog from "./lib/components/CopyDialog.svelte";
+  import ExportPaketDialog from "./lib/components/ExportPaketDialog.svelte";
+  import ImportPaketDialog from "./lib/components/ImportPaketDialog.svelte";
   import NewProjectDialog from "./lib/components/NewProjectDialog.svelte";
   import Splitter from "./lib/components/Splitter.svelte";
   import { lay, overlay, setSize, show, stacked, startLayout, watchWidth } from "./lib/layout.svelte";
   import { SIZES } from "./lib/layout";
   import { checkScratch, restoreSession, sess, startSitzung, flushSession } from "./lib/sitzung.svelte";
   import { startKontext } from "./lib/kontext";
-  import { checkExternal, confirmLeave, diagEditor, ed, splitOn, hasDirty, initEditor, deleteFile, oeffneExtern, openFile, resetEditor, startSprachdienste, markierungenLaden } from "./lib/editor.svelte";
-  import { comboParts, isMac, learnLayout, matchesSpec } from "./lib/keys";
+  import { checkExternal, confirmLeave, diagEditor, ed, splitOn, hasDirty, initEditor, deleteFile, oeffneExtern, openFile, resetEditor, startSprachdienste, markierungenLaden, findNode, oeffneAusBaum } from "./lib/editor.svelte";
+  import { dropTarget } from "./lib/dnd.svelte";
+  import { openHex } from "./lib/daten.svelte";
+  import { comboParts, isMac, isWindows, laedtNeu, learnLayout, matchesSpec, winTaste } from "./lib/keys";
   import CommandPalette from "./lib/components/CommandPalette.svelte";
   import CodeEditor from "./lib/components/CodeEditor.svelte";
   import { bau, buildRun, loadTargets, runStop, setTarget } from "./lib/bau.svelte";
@@ -62,6 +66,8 @@
   import HelpView from "./views/HelpView.svelte";
   import FeedbackDialog from "./lib/components/FeedbackDialog.svelte";
   import ZahlenDialog from "./lib/components/ZahlenDialog.svelte";
+  import HexDialog from "./lib/components/HexDialog.svelte";
+  import ZeichensatzDialog from "./lib/components/ZeichensatzDialog.svelte";
   import WillkommenDialog from "./lib/components/WillkommenDialog.svelte";
   import SpeicherView from "./views/SpeicherView.svelte";
   import { beobachtenSetzen, dbg, debugTest } from "./lib/debug.svelte";
@@ -86,7 +92,8 @@
     { id: "auto", label: t("lang-choice-auto"), checked: ui.choice === "auto" && currentLang() !== "xx" },
     { id: "de", label: "Deutsch", checked: ui.choice === "de" && currentLang() === "de" },
     { id: "en", label: "English", checked: ui.choice === "en" && currentLang() === "en" },
-    { id: "xx", label: t("lang-choice-pseudo"), checked: currentLang() === "xx" },
+    // Pseudo-Sprache nur in Entwicklung und Tests (Vite-Dev-Server), nie im ausgelieferten Bau
+    ...(import.meta.env.DEV ? [{ id: "xx", label: t("lang-choice-pseudo"), checked: currentLang() === "xx" }] : []),
   ]);
   const themeItems = $derived([
     { id: "system", label: t("theme-system"), checked: ui.theme === "system" },
@@ -102,7 +109,14 @@
   /** Ein Dokument-Editor (Sprite, Zeichensatz, Kacheln, Karten, Bildschirm, Palette, Tracker, Disk) ist offen und sichtbar: dann gelten Rückgängig, Speichern & Co. des Menüs (sonst sind sie gesperrt und das Kürzel erreicht den Editor nicht) */
   const docOn = $derived(spriteOn || (ui.mode === "grafik" && ((ui.sub.grafik === "kacheln" && kc.view !== null) || (ui.sub.grafik === "karten" && kt.view !== null) || (ui.sub.grafik === "bildschirm" && bs.view !== null) || (ui.sub.grafik === "palette" && pal.view !== null))) || (ui.mode === "musik" && tk.view !== null) || (ui.mode === "daten" && ui.sub.daten === "disk" && dk.view !== null));
   const editorActive = $derived(ui.mode === "code" && ui.extra === null && ed.active !== null);
-  $effect(() => { const p = !!ui.project, e = editorActive; void docOn; const tu = !!tb.state?.turbo; if (ui.ready) call("menu_context", { project: p, editor: e || docOn, turbo: tu }).catch(() => {}); });
+  $effect(() => { const p = !!ui.project, e = editorActive; void docOn; const tu = !!tb.state?.turbo; if (ui.ready) call("menu_context", { project: p, editor: e || docOn, turbo: tu, editorsOff: $state.snapshot(ui.editorsOff) }).catch(() => {}); });
+
+  // Schaltet das Projekt den Editor ab, in dem man gerade ist, geht es zurück zum Code; eine zweite Reihe springt auf ihren ersten sichtbaren Eintrag
+  $effect(() => {
+    void ui.editorsOff; if (!ui.project) return;
+    if (ui.mode !== "code" && !visibleModes().some((m) => m.id === ui.mode)) { setMode("code"); return; }
+    const s = visibleSubs(ui.mode); if (s.length && !s.some((x) => x.id === ui.sub[ui.mode])) ui.sub[ui.mode] = s[0]!.id;
+  });
 
   /** Ziehen mit gedrückter Maustaste auf leerer Fläche startet im WebKit eine „Auswahl“ und scrollt dabei überlaufende Bereiche (Disk-Editor) von selbst: dort Standardverhalten abstellen.
    *  Eingabefelder, Editor, Knöpfe, ziehbare Elemente und Bildlaufleisten bleiben unberührt (Ziehen aus dem Finder und Zeilen-Umordnen laufen über eigene Wege). */
@@ -122,7 +136,7 @@
     // Fenster schließen mit ungespeicherten Änderungen: erst nachfragen
     if (tauri) { const { getCurrentWindow } = await import("@tauri-apps/api/window"); const w = getCurrentWindow(); await w.onCloseRequested(async (e) => { await flushSession(); if (hasDirty()) { e.preventDefault(); if (await confirmLeave()) await w.destroy(); } }); }
     // Nur mit Prüfbrücke: Steuerung für Bildaufnahmen und Playwright (im Auslieferungsbau gibt es keine Brücke)
-    if (import.meta.env.DEV && kind === "bridge") (window as unknown as Record<string, unknown>).__vc = { call, ui, ed, dk, sp, lay, runCommand, openProject, pal, kc, bs, tk, dbg, hx, spk, cfg, inf, wz, hp, setTheme, setLanguage, openFile, handleDrop, tb, dlg, checkSource, debugTest, deleteFile, oeffneExtern, md, markierungenLaden, rm, ri, kt, beobachtenSetzen };
+    if (import.meta.env.DEV && kind === "bridge") (window as unknown as Record<string, unknown>).__vc = { call, ui, ed, dk, sp, lay, runCommand, openProject, pal, kc, bs, tk, dbg, hx, spk, cfg, inf, wz, hp, setTheme, setLanguage, openFile, handleDrop, tb, dlg, checkSource, debugTest, deleteFile, oeffneExtern, md, markierungenLaden, rm, ri, kt, beobachtenSetzen, bau };
   });
 
   // Ohne natives Menü (Browser mit Prüfbrücke) übernimmt die Oberfläche die Kürzel der Befehlstabelle selbst
@@ -131,11 +145,21 @@
   function once(id: string): boolean { const n = Date.now(); if (n - (lastRun.get(id) ?? 0) < 150) return false; lastRun.set(id, n); return true; }
   function keydown(e: KeyboardEvent) {
     learnLayout(e);
+    const win = tauri && isWindows;
     if (e.defaultPrevented) return;   // schon vom Editor behandelt (sonst doppelt)
     // Zoom größer auch mit „+“ und „=“ (auf der deutschen Tastatur ist „+“ eine eigene Taste, deren Code nicht der des Menükürzels ist)
     if ((e.metaKey || e.ctrlKey) && !e.altKey && (e.key === "+" || e.key === "=")) { e.preventDefault(); if (once("zoom_plus")) void runCommand("zoom_plus"); return; }
     for (const c of ui.commands) {
-      if (!c.keys || !matchesSpec(e, c.keys)) continue;
+      if (!c.keys || !matchesSpec(e, c.keys) || !featureOn(c.editor ?? undefined)) continue;
+      if (win) {
+        if (e.getModifierState("AltGraph")) return;   // AltGr ist für Windows Strg+Alt: „{“, „}“ und Co. müssen tippbar bleiben
+        const el = e.target as HTMLElement | null; const feld = !!el?.matches?.("input, textarea, select, [contenteditable]") && !el.closest(".cm-editor");
+        // Speichern auch aus anderen Bereichen, solange eine Datei offen ist (wie bisher)
+        const mitEditor = c.id === "speichern" || c.id === "alle_speichern" ? ed.active !== null || docOn : editorActive || docOn;
+        const w = winTaste(c, { project: !!ui.project, editor: mitEditor, turbo: !!tb.state?.turbo }, feld);
+        if (w === "webview") return;
+        e.preventDefault(); if (w === "ausfuehren" && once(c.id)) void runCommand(c.id); return;
+      }
       // Im echten Fenster gehören Kürzel dem nativen Menü; als Rückfall laufen nur Befehle, die immer erlaubt sind (das Menü sperrt die anderen je nach Lage)
       if (tauri && c.needs !== "none") {
         // Speichern ist wiederholbar ohne Schaden: es läuft auch von hier, falls das native Menü die Taste nicht auslöst (unter Windows nicht jeder Weg zum Menü funktioniert) oder „Speichern“ dort gesperrt steht
@@ -145,6 +169,7 @@
       }
       e.preventDefault(); if (once(c.id)) void runCommand(c.id); return;
     }
+    if (win && laedtNeu(e)) e.preventDefault();
   }
   void call; void toggleTheme; void resolvedTheme; void isMac;
 
@@ -160,15 +185,29 @@
   function midShort(p: string, max: number): string { if (p.length <= max) return p; const tail = Math.ceil(max * 0.6), head = max - tail - 1; return `${p.slice(0, head)}…${p.slice(p.length - tail)}`; }
   let targetMenu = $state(false);
   /** Anzeige des Baus in der Statuszeile */
-  const bauText = $derived(bau.running ? t("bar-baut") : bau.last ? (bau.last.ok ? t("bar-gebaut", { size: bau.last.info?.size ?? 0 }) : t("bar-fehler", { n: bau.last.errors })) : "");
+  const bauText = $derived(bau.kopie ? t("bar-kopiert", { p: Math.floor((bau.kopie.done * 100) / Math.max(1, bau.kopie.total)) }) : bau.running ? t("bar-baut") : bau.last ? (bau.last.ok ? t("bar-gebaut", { size: bau.last.info?.size ?? 0 }) : t("bar-fehler", { n: bau.last.errors })) : "");
 
   const mode = $derived(ui.mode as Mode);
   const projectName = $derived(ui.project?.name ?? t("titlebar-no-project"));
   const sideKeys = $derived(comboParts({ code: "KeyB", cmd: true, shift: false, alt: false }, { ctrl: t("key-ctrl"), shift: t("key-shift"), alt: "Alt" }).join(isMac ? "" : "+"));
   const codeView = $derived(ui.mode === "code" && !!ui.project && ui.extra === null && !ui.zen);
   const sideShow = $derived(show("seitenleiste")), panelShow = $derived(show("panel")), dockShow = $derived(show("schublade")), docShow = $derived(show("dokument"));
-  const showTree = $derived(codeView && sideShow !== "min" && (ui.sidebar || lay.max === "seitenleiste"));
-  const showStrip = $derived(codeView && (!showTree || overlay()));
+  // Der Dateibaum steht im Code und in den Editoren (Grafik, Musik, Daten); Panel und Schublade bleiben beim Code
+  const treeView = $derived(["code", "grafik", "musik", "daten"].includes(ui.mode) && !!ui.project && ui.extra === null && !ui.zen);
+  const showTree = $derived(treeView && sideShow !== "min" && (ui.sidebar || lay.max === "seitenleiste"));
+  const showStrip = $derived(treeView && (!showTree || overlay()));
+  // Dateien aus der Projektliste auf den Editorbereich ziehen: sie öffnen sich im passenden Editor (Hex-Ansicht: als Hex). Der Disk-Editor hat ein eigenes, inneres Ziel
+  let baumUeber = $state(false);
+  const baumAblage = () => ({
+    accept: (p: { kind: string; id: string }) => p.kind === "tree" && treeView && !!ui.project && findNode(ui.project.tree, p.id)?.kind === "file",
+    enter: () => { baumUeber = true; }, leave: () => { baumUeber = false; },
+    drop: (p: { id: string }) => {
+      baumUeber = false;
+      if (/^[^/\\]+\.vcprj$/i.test(p.id)) void runCommand("projekt_einstellungen");
+      else if (ui.mode === "daten" && ui.sub.daten === "hex") void openHex(p.id);
+      else void oeffneAusBaum(p.id);
+    },
+  });
   const showPanel = $derived(codeView && panelShow !== "min" && (ui.panel || lay.max === "panel"));
   /** „Startseite“ in der Hauptnavigation: ohne Projekt sofort, mit Projekt erst nach Rückfrage (das Projekt wird geschlossen) */
   async function zurStartseite(): Promise<void> {
@@ -227,12 +266,12 @@
       <div class="sidestrip card" data-area="seitenleiste" role="toolbar" aria-orientation="vertical" aria-label={t("tree-heading")}>
         <Tooltip text={`${t("cmd-seitenleiste")} (${sideKeys})`}><button type="button" class="ibtn" aria-label={t("cmd-seitenleiste")} data-strip="open" onclick={() => { lay.max = null; ui.sidebar = true; }}><Icon name="chevr" size={14} /></button></Tooltip>
         <Tooltip text={t("tree-heading")}><button type="button" class="ibtn" aria-label={t("tree-heading")} data-strip="files" onclick={() => { lay.max = null; ui.sidebar = true; }}><Icon name="folder" size={17} /></button></Tooltip>
-        <Tooltip text={t("dock-search")}><button type="button" class="ibtn" aria-label={t("dock-search")} data-strip="search" onclick={() => { if (lay.max && lay.max !== "schublade") lay.max = null; ed.dock = "search"; }}><Icon name="search" size={17} /></button></Tooltip>
+        <Tooltip text={t("dock-search")}><button type="button" class="ibtn" aria-label={t("dock-search")} data-strip="search" onclick={() => { if (lay.max && lay.max !== "schublade") lay.max = null; ui.mode = "code"; ed.dock = "search"; }}><Icon name="search" size={17} /></button></Tooltip>
       </div>
     {/if}
     {#if docShow !== "min" || lay.max === "schublade"}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <section class="card" style="flex:1" data-area-wrap="dokument" onpointerdowncapture={() => { if (overlay() && (ui.sidebar || ui.panel)) { ui.sidebar = false; ui.panel = false; } }} aria-label={ui.extra ? t(ui.extra === "gallery" ? "gallery-title" : "measure-title") : t(MODES.find((m) => m.id === ui.mode)!.title)}>
+    <section class="card" class:baumziel={baumUeber} use:dropTarget={baumAblage} style="flex:1" data-area-wrap="dokument" onpointerdowncapture={() => { if (overlay() && (ui.sidebar || (codeView && ui.panel))) { ui.sidebar = false; if (codeView) ui.panel = false; } }} aria-label={ui.extra ? t(ui.extra === "gallery" ? "gallery-title" : "measure-title") : t(MODES.find((m) => m.id === ui.mode)!.title)}>
       {#if ui.extra === "gallery"}<GalleryView />
       {:else if ui.extra === "settings"}<SettingsView />
       {:else if ui.extra === "wizard"}<WizardView />
@@ -278,7 +317,7 @@
     {#if editorActive}<span style="margin-left:14px">{t(`status-lang-${ed.tabs.find((x) => x.rel === ed.active)?.lang ?? "plain"}`)}{#if ed.active && bi.byRel[ed.active]?.dialect}{" · "}<span data-testid="status-dialekt">{bi.byRel[ed.active]?.dialect?.name}</span>{/if} · {ed.tabs.find((x) => x.rel === ed.active)?.eol === "crlf" ? "CRLF" : "LF"}</span><button type="button" class="btn" style="margin-left:10px;border:0;background:none;color:var(--dim)" aria-pressed={ed.dock === "problems"} onclick={() => (ed.dock = ed.dock === "problems" ? null : "problems")}>{problemText()}</button><span style="margin-left:14px" class="mono">{t("status-cursor", { line: ed.cursor.line, col: ed.cursor.col })}{#if ed.cursor.selected} · {t("status-selected", { n: ed.cursor.selected })}{/if}</span>{/if}
     {#if dbg.s?.active}<button type="button" class="btn" style="margin-left:10px;border:0;background:none;color:var(--accent2)" data-status="debug-pc" onclick={() => setMode("debug")}>{dbg.s.running ? t("dbgui-status-laeuft") : dbg.s.regs ? t("status-debug-pc", { pc: dbg.s.regs.pc.toString(16).toUpperCase().padStart(4, "0") }) : t("dbgui-status-startet")}</button>{/if}
     {#if turboStatus()}<span style="margin-left:14px" data-testid="turbo-status">{turboStatus()}</span>{/if}
-    {#if bauText}<button type="button" class="btn" style="margin-left:10px;border:0;background:none;color:var(--dim)" onclick={() => (ed.dock = "output")}>{bauText}{#if bau.started} · {t("bar-laeuft")}{/if}</button><MemStrip />{/if}
+    {#if bauText}<button type="button" class="btn" style="margin-left:10px;border:0;background:none;color:var(--dim)" onclick={() => (ed.dock = "output")}>{bauText}{#if bau.started} · {t("bar-laeuft")}{/if}</button>{#if bau.kopie}<progress data-testid="kopie-fortschritt" style="margin-left:8px;width:120px;height:8px" max={bau.kopie.total} value={bau.kopie.done}></progress>{:else}<MemStrip />{/if}{/if}
     {#if wz.hinweis && ui.project && !wz.open && !wz.popup}<button type="button" class="btn" style="margin-left:10px;border:0;background:none;color:var(--accent2)" data-status="einrichtung" onclick={() => void wizStarten("quick")}>{t("status-einrichtung-hinweis")}</button>{/if}
     {#if inf.upd?.badge}<button type="button" class="btn" style="margin-left:10px;border:0;background:none;color:var(--accent2)" data-status="update" onclick={() => void einstellungenOeffnen("info")}>{t("info-update-hinweis", { v: inf.upd.badge })}</button>{/if}
     <span class="sp"></span>
@@ -288,10 +327,14 @@
 <CommandPalette />
 <FeedbackDialog />
 <ZahlenDialog />
+<ZeichensatzDialog />
+<HexDialog />
 <EditorDialogs />
 <NewProjectDialog />
 <WillkommenDialog />
 <CopyDialog />
+<ExportPaketDialog />
+<ImportPaketDialog />
 <ExportDialog />
 <TurboDialog />
 <Toasts />

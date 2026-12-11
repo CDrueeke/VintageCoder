@@ -28,7 +28,7 @@ const RESERVED: [&str; 22] = ["CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3"
 
 /// Prüft und bereinigt den Namen des neuen Projekts (zugleich Ordner- und Dateiname, auf allen Systemen gültig)
 pub fn validate_name(name: &str) -> Result<String, String> {
-    let n = name.trim();
+    let n = &*vc_core::projname::nfc(name.trim());   // zerlegte Umlaute (macOS) zusammensetzen
     if n.is_empty() { return Err(vc_i18n::t!("copyproject-der-name-ist-leer").into()); }
     if n.chars().count() > 100 { return Err(vc_i18n::t!("copyproject-der-name-ist-zu-lang-hoechstens").into()); }
     if let Some(c) = n.chars().find(|c| c.is_control() || "/\\:*?\"<>|".contains(*c)) { return Err(vc_i18n::t!("copyproject-das-zeichen-c-ist-im-namen", c = &c)); }

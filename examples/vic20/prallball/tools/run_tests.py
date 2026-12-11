@@ -7,7 +7,7 @@ Aufruf im Ordner examples/vic20/prallball:  python3 tools/run_tests.py   (vorher
 Voraussetzungen: VICE xvic unter dem Pfad EXE (unten, ein macOS-Pfad: auf anderen Systemen anpassen), freier TCP-Port PORT fuer den Text-Monitor, und
 build/prallball.prg samt build/prallball.sym.txt (Symbole mit Adressen, werden fuer die Unterprogrammaufrufe gelesen).  Es darf kein anderer xvic mit
 Remote-Monitor auf diesem Port laufen.  Exit-Code 0 = alle Pruefungen bestanden, 1 = mindestens eine fehlgeschlagen.
-Ablauf je Unterprogramm (Mon.call): Falle `jmp *` bei TRAP legen, Ruecksprungadresse so auf den Stapel schreiben, dass RTS dort landet, Register und PC setzen,
+Ablauf je Unterprogramm (Mon.call): Falle `jmp *` bei TRAP legen, Ruecksprungadresse so auf den Stack schreiben, dass RTS dort landet, Register und PC setzen,
 fortfahren, bis der Haltepunkt anspricht; dann Register und Speicher lesen.  Die Pruefgruppen (statisch, add_score, rand, set_vel, paddle_hit, cell_test,
 hit_brick, load_level, cap, tsp, hs_, sfx, mus) lassen sich mit --filter einzeln waehlen."""
 import math, os, re, socket, subprocess, sys, time

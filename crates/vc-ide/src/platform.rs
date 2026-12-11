@@ -41,7 +41,10 @@ pub fn test_launch(e: &EmulatorCfg) -> Result<String, String> {
         args.extend(crate::roms::plan(&e.kind, &crate::roms::store(None, Some(&r)), &args.clone()).args);
     }
     crate::launch::stop_running();
-    let mut child = Command::new(&exe).args(&args).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::piped()).spawn().map_err(|er| vc_i18n::t!("platform-exe-er", exe = &exe, er = &er))?;
+    let mut command = Command::new(&exe);
+    vc_core::userdirs::kind_isolieren(&mut command);
+    let (args, _ablage) = if !matches!(e.kind.as_str(), "x64sc" | "x64" | "x128" | "xvic" | "xplus4") { (args, Default::default()) } else { vc_emu::asciipfad::fuer_vice(&args) };
+    let mut child = command.args(&args).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::piped()).spawn().map_err(|er| vc_i18n::t!("platform-exe-er", exe = &exe, er = &er))?;
     let t0 = Instant::now();
     while t0.elapsed() < Duration::from_millis(2500) {
         if let Some(status) = child.try_wait().map_err(|er| er.to_string())? {

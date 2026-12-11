@@ -27,7 +27,7 @@ fn oracle_bytes(o: &PathBuf, atari_mode: bool, src: &str, name: &str) -> Vec<u8>
     std::fs::create_dir_all(&dir).unwrap();
     let (lst, out) = (dir.join(format!("{name}.lst")), dir.join(format!("{name}.{}.bas", if atari_mode { "a" } else { "t" })));
     std::fs::write(&lst, src).unwrap();
-    let mut c = Command::new(o);
+    let mut c = werkzeug(o);
     c.args(["-f", "-k", "-q"]);
     if atari_mode { c.arg("-A"); }
     let st = c.arg("-o").arg(&out).arg(&lst).output().unwrap();
@@ -96,7 +96,7 @@ fn parameters_for_proc_are_rejected_with_a_clear_message() {
 
 #[test]
 fn example_project_matches_reference_tokenizer() {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/atari/turbo_basic/balken.tur");
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../testdata/beispiele/atari/turbo_basic/balken.tur");
     let src = std::fs::read_to_string(&path).unwrap();
     let numbered = vc_basic::number_lines(&src, &vc_basic::PlainOptions::new("balken.tur", 32767)).unwrap();
     let d = turbo();
@@ -104,4 +104,35 @@ fn example_project_matches_reference_tokenizer() {
     assert!(ours.len() < 2000);
     let Some(o) = oracle() else { return };
     assert_eq!(ours, oracle_bytes(&o, false, &numbered.text, "balken"), "Beispielprojekt weicht vom Referenz-Tokenizer ab");
+}
+
+/// VICE-Werkzeuge schreiben in Benutzerordner (`~/.config/vice`): im Testlauf bekommen sie eigene
+fn werkzeug(p: impl AsRef<std::ffi::OsStr>) -> std::process::Command { let mut c = std::process::Command::new(p); vc_core::userdirs::kind_isolieren(&mut c); c }
+
+/// Erwartete Bytes aus dem echten Turbo BASIC XL 1.5 (Liste mit `ENTER` eingelesen, Programmspeicher in atari800 ausgelesen, 2026-12-07).
+#[test]
+fn trace_put_get_com_wie_im_echten_turbo_basic_xl() {
+    let d = turbo();
+    let p = tokenize_text("100 TRACE +\n110 trace -\n120 TRACE\n130 %PUT #1,X\n140 %get #1,X\n150 COM A$(5),B(3)\n160 DIM C$(5),D(3)\n", &d, "t.lst").unwrap_or_else(|e| panic!("{e:?}"));
+    let soll = [
+        "64 00 07 07 58 25 16",
+        "6e 00 07 07 58 26 16",
+        "78 00 06 06 58 16",
+        "82 00 10 10 63 1c 0e 40 01 00 00 00 00 12 80 16",
+        "8c 00 10 10 64 1c 0e 40 01 00 00 00 00 12 80 16",
+        "96 00 1b 1b 10 81 3b 0e 40 05 00 00 00 00 2c 12 82 39 0e 40 03 00 00 00 00 2c 16",
+        "a0 00 1b 1b 14 83 3b 0e 40 05 00 00 00 00 2c 12 84 39 0e 40 03 00 00 00 00 2c 16",
+    ];
+    assert_eq!(p.lines.iter().map(|l| show(&l.1)).collect::<Vec<_>>(), soll);
+    // wie das echte Turbo BASIC XL: `TRACE 1` ist ein Syntaxfehler
+    assert!(tokenize_text("10 TRACE 1\n", &d, "t.lst").is_err());
+    // `%PUT`/`%GET` auch auf dem ganzen Weg über die Zahlenprüfung (vorher B132 „% ohne Ziffern“)
+    let lx = vc_basic::numbers::Lexicon::Atari(&d);
+    let notes = vc_basic::numbers::scan_line("10 %PUT #1,1000:%get #1,A:X=%1+%101", &lx, &vc_basic::numbers::NumberOptions::default()).notes;
+    assert!(notes.is_empty(), "{notes:?}");
+    // `COM` im Atari BASIC wie `DIM`
+    let a = atari();
+    let com = tokenize_text("10 COM A$(5)\n", &a, "t.lst").unwrap();
+    let dim = tokenize_text("10 DIM A$(5)\n", &a, "t.lst").unwrap();
+    assert_eq!(com.lines[0].1[5..], dim.lines[0].1[5..]);
 }

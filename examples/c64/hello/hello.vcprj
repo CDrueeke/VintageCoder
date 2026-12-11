@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "project": {
+    "name": "hello",
+    "description": "Hello World in Assembler: Begrüßung, die 16 Farben und bunte Streifen im Rahmen"
+  },
+  "targets": [
+    {
+      "id": "c64",
+      "system": "c64",
+      "variant": "pal",
+      "cpu": "6510",
+      "illegals": "warn",
+      "emulator": "vice"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "c64"
+      ],
+      "kind": "asm",
+      "files": [
+        "hello.asm"
+      ]
+    }
+  ],
+  "main": "hello.asm"
+}

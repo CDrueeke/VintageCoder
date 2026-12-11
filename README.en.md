@@ -20,7 +20,19 @@ Development environment for retro computers with a 6502 processor: write program
 | Atari 8 bit (800, XL, XE) | Assembler, Atari BASIC, Turbo BASIC XL | atari800, Altirra (Windows) |
 | MEGA65 | Assembler (45GS02), BASIC 65 | Xemu, MEGA65 hardware |
 
-**The packages of the next release contain C64, Plus/4 (and C16), Commodore 128, VIC-20, Atari 8 bit and MEGA65.** PET (spike state: only data, templates and BASIC examples so far) is in the source code, but it is deselected in the release selection ([FEATURES.md](FEATURES.md)) and hidden in the packages. Connecting real MEGA65 hardware is deselected as well (the device has not been tested yet). In a build from source everything is visible (there is no `data/release.json`); the selection is described in [docs/release-auswahl.md](docs/release-auswahl.md) (German). How far each function has been tested is in [STATUS.md](STATUS.md). The hardware descriptions (processors, chips, memory maps) are JSON files in `data/`. You can add new systems with them without changing the programs.
+**MEGA65 on a real device:** Which connection you need for what (tested on a device; disks so far only with a second card):
+
+> **USB needs a JTAG adapter.** To connect over USB, a JTAG adapter must be installed inside the MEGA65 (for example Trenz TE0790-03). The same requirements apply as for the official mega65-tools.
+
+| Task on a real MEGA65 | USB | Ethernet |
+|---|---|---|
+| Load and start a program (F5) | yes | yes (without the 16-byte blocks of the USB monitor) |
+| Debug (F6), breakpoints, registers, single step | yes | no |
+| Copy a disk to the SD card and mount it | no | yes |
+
+Both together also works: starting and disks over Ethernet, debugging over USB. Details are in the help "MEGA65 on hardware".
+
+**The packages of the next release contain C64, Plus/4 (and C16), Commodore 128, VIC-20, Atari 8 bit and MEGA65.** PET (spike state: only data, templates and BASIC examples so far) is in the source code, but it is deselected in the release selection ([FEATURES.md](FEATURES.md)) and hidden in the packages. Newly included is the connection to a real MEGA65 over USB or Ethernet; it is marked as experimental. In a build from source everything is visible (there is no `data/release.json`); the selection is described in [docs/release-auswahl.md](docs/release-auswahl.md) (German). How far each function has been tested is in [STATUS.md](STATUS.md). The hardware descriptions (processors, chips, memory maps) are JSON files in `data/`. You can add new systems with them without changing the programs.
 
 ## What VintageCoder can do
 
@@ -41,7 +53,7 @@ An illustrated guide is in the [manual](docs/handbuch/en/kapitel/) (also in the 
 
 ### Ready-made packages
 
-The packages for version 0.3.1 are available under [GitHub > Releases](https://github.com/CDrueeke/VintageCoder/releases) (tag `v0.3.1`) and on the [project website](https://vintagecoder.drueeke.de/). Each release includes a file `SHA256SUMS` for checking the downloads.
+The packages for version 0.4.0 are available under [GitHub > Releases](https://github.com/CDrueeke/VintageCoder/releases) (tag `v0.4.0`) and on the [project website](https://vintagecoder.drueeke.de/). Each release includes a file `SHA256SUMS` for checking the downloads.
 
 | System | Package | Requirement |
 |---|---|---|
@@ -68,8 +80,8 @@ You need the [Rust](https://rustup.rs) toolchain in version **1.95 or newer** (t
 git clone https://github.com/CDrueeke/VintageCoder.git
 cd VintageCoder
 cargo build --release
-cargo run --release -p vc-gui -- examples/c64/border     # user interface with an example project (the file is called `target/release/vintagecoder`)
-./target/release/vcc asm examples/c64/border/border.asm -o border.prg   # command line
+cargo run --release -p vc-gui -- examples/c64/hello     # user interface with an example project (the file is called `target/release/vintagecoder`)
+./target/release/vcc asm examples/c64/hello/hello.asm -o hello.prg   # command line
 ```
 
 - **macOS:** the Apple command line tools (the terminal offers to install them the first time you run `git` or `cc`), nothing else special.

@@ -14,7 +14,7 @@ fn wait_stopped(b: &mut dyn Backend, secs: u64) -> bool {
 fn vice_breakpoint_step_memory_and_pause() {
     if std::env::var("VC_EMU_TESTS").is_err() { eprintln!("übersprungen (VC_EMU_TESTS=1 setzen)"); return; }
     let prg = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../build/border.prg");
-    assert!(prg.exists(), "build/border.prg fehlt (vcc asm examples/c64/border/border.asm -o build/border.prg)");
+    assert!(prg.exists(), "build/border.prg fehlt (vcc asm testdata/beispiele/c64/border/border.asm -o build/border.prg)");
     let mut v = Vice::launch(prg.to_str().unwrap(), None).expect("VICE starten");
     v.set_breakpoint(0x080D).unwrap();
     assert_eq!(v.breakpoints(), vec![0x080D]);

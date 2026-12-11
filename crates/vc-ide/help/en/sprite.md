@@ -9,15 +9,15 @@ Drawing area for C64 sprites (hires 24x21, multicolor 12x21) and Atari players/m
 | Middle | the toolbar, the **Drawing area** with the chosen frame, below it the timeline of the animation and the footer |
 | Right | the cards **Colors**, **Palette**, on the Atari **Player/missile**, **Sprite**, **Preview in the game** and **Shift** |
 
-![The Grafik tab with the Sprites page and the file hero.vcsprite: on the left the sprite files and two frames, in the middle the 12x21 pixel multicolor sprite of a figure in yellow, brown-red and blue, on the right the cards for colors, sprite (multicolor on), preview in the game and move. Below the drawing area a note says there is no animation.](bild:sprite-c64 "The sprite editor with a multicolor sprite.")
+![The 'Graphics' area with the 'Sprites' page and the file bit.vcsprite: on the left the sprite files and four frames, in the middle the 12x21 pixel multicolor sprite of a robot figure in blue and white, on the right the cards 'Colors', 'Sprite' ('Multicolor' on), 'Preview in the game' and 'Shift'. Below the drawing area a note says there is no animation.](bild:sprite-c64 "The sprite editor with a multicolor sprite.")
 
 - **Tools:** **Pen** (D), **Eraser** (E), **Eyedropper** (I), **Fill** (F), **Line** (L), **Rectangle** (R) and **Selection** (S: drag, Cmd/Ctrl+C/X/V, Del). Also **Flip horizontally** (X), **Flip vertically** (Y), Undo, Redo, **Onion Skin** (O), **Grid** (G) and the zoom (Zoom out, Fit, Zoom in).
 - The **right mouse button** erases.
 - **Colors:** The card shows for each value (for example transparent, sprite color, multicolor 1 and 2; on the Atari the color of each player) the color and, where there is one, the register (for example `$D025` for multicolor 1 or `$D027+n` for the sprite color; on the Atari `COLPM0` to `COLPM3`). A click chooses the value that the pen sets, and so do the keys 1 to 4. Below it, the color grid assigns a palette color to the value. On the Atari, you switch the **Palette view** between **Project**, **PAL** and **NTSC**.
 - **Frames:** tab **Frames** on the left with **New**, **Duplicate** and **Delete**; **Onion Skin** shows the previous frame as a shadow.
 - **Shift:** four arrow buttons move the frame by one dot; **Clear frame** deletes all dots.
-- **Export:** **Export ...** (toolbar, Cmd/Ctrl+Shift+E), see [Export](help:export): 64 bytes per sprite frame. In the program, set the pointer to `address / 64` (see `examples/c64/sprite_demo/sprite_demo.asm`).
-- You can also reach all tools, zoom, grid and Onion Skin through the command palette (Cmd/Ctrl+K). The single keys are listed under [Keyboard shortcuts](help:shortcuts).
+- **Export:** **Export ...** (toolbar, Cmd/Ctrl+Shift+E), see [Export](help:export): 64 bytes per sprite frame. In the program, set the pointer to `address / 64`.
+- You can also reach all tools, zoom, grid and Onion Skin through the command palette (Cmd/Ctrl+K), and zoom, grid and Onion Skin also in the menu **View > Editor**. The single keys are listed under [Keyboard shortcuts](help:shortcuts).
 
 ## New sprite file
 **New sprite file …** (on the left below the file list, also on the empty page of the editor) opens a dialog: Under **Type and system** you choose the profile, enter the **Name** (letters, digits, `_` and `-`), check the **Folder in the project** (default `graphics`) and click **Create**. The profiles exist only for the target systems of the project.

@@ -87,7 +87,7 @@ rt_ldelemi: ldx #2
           ldy rt_tmp
           jmp rt_i2f
 
-// Element schreiben: Wert auf dem Fließkomma-Stapel, A/Y = Index
+// Element schreiben: Wert auf dem Fließkomma-Stack, A/Y = Index
 rt_stelemf: ldx #RT_FS
           jsr rt_elem
           jsr rt_fpop

@@ -7,9 +7,12 @@ Grundlage: `vc_commands::BEFEHLE` (155 Einträge) gegen die Zweige in `ui/src/li
 | Befehl | Menü | Wirkung | Prüfung |
 |---|---|---|---|
 | `zahlenwerkzeuge` | Bearbeiten ▸ Zahlen und BASIC | Dialog: Zahl oder Ausdruck (`$D020`, `$D000+$20`, `1<<5`, `-1`), alle Schreibweisen, Bit-Editor 8/16 Bit, Kopieren, Einsetzen; Kern `vc_ide_model::zahlen` (Befehl `zahlen_werte`) | Rust-Test, `e2e-befehle` |
+| `studio_vergroessern`, `studio_verkleinern`, `studio_einpassen`, `studio_raster`, `studio_zwiebel` (0.4.0) | Ansicht ▸ Editor | Sprite-, Zeichensatz- und Karten-Editor (Onion Skin nur Sprite-Editor), sonst Hinweis | `e2e-befehle` |
 | `als_include` | Baum (Kontextmenü) | schreibt `.include "<Pfad relativ zur Quelldatei>"` in den aktiven Assembler-Reiter; nichts doppelt, keine Projektdateien/Diskettenabbilder | `e2e-befehle` |
 | `kopieren`, `ausschneiden`, `einfuegen` | Bearbeiten | außerhalb des Sprite-Editors im Code-Editor und in Eingabefeldern (Einfügen über die Palette, wo das Fenster es erlaubt, sonst Hinweis auf Cmd/Strg+V; die Tastenkürzel gingen schon) | `e2e-befehle` |
 | `projekt_ordner_oeffnen` | Datei | Ordnerwahl wie „Projekt öffnen“ | Rust-Test (Zweig vorhanden) |
+| `std_zeichensatz`, `zeichensatz_rom`, `zeichensatz_png` (0.4.0) | Datei | Dialog „Zeichensatz hinzufügen“ mit drei Reitern (Kern `vc_media`, Anbindung `vc_shell::zeichensatz`) | Rust-Test, `e2e-befehle` |
+| `hex_vorschlaege` (0.4.0) | Bearbeiten ▸ Zahlen und BASIC | Dialog: Dezimaladressen bekannter Register als `$D020`, je Zeile ein Haken, ein Rückgängig-Schritt (Kern `vc_ide::hexhint`) | `e2e-befehle` |
 
 ## Befehle ohne Funktion: aus Menü und Befehlspalette ausgeblendet
 
@@ -18,13 +21,7 @@ Die Befehlstabelle bleibt vollständig (Kennungen, Katalogtexte); `vc_commands::
 | Befehl | Menüeintrag | Vorgesehen für 0.3.0? | Aufwand | Anmerkung |
 |---|---|---|---|---|
 | `basic_nach_asm` | Datei ▸ BASIC in Assembler umwandeln | nein (Handbuch 07 nennt Bauoption `convert` und `vcc basic2asm`) | mittel | Kern `vc_ide::b2a` und `vcc` vorhanden; fehlt: Shell-Befehl, Dialog (Ausgabedatei, Ziel, Optionen), Test |
-| `kodierung` | Bearbeiten ▸ Art und Kodierung | nein | mittel | der Kern liest nur UTF-8 (`datei-kein-utf8`); ISO-8859-1/BOM braucht Kern, Reiterzustand, Test |
-| `hex_vorschlaege` | Bearbeiten ▸ Zahlen und BASIC | nein (Kommandozeile `vcc basic --suggest-hex`) | mittel | Kern `vc_ide::hexhint` vorhanden; fehlt: Shell-Befehl, Dialog mit Zeilenauswahl, ein Rückgängig-Schritt |
-| `std_zeichensatz` | Datei ▸ Standardzeichensatz hinzufügen … | offen (Entscheidung) | mittel | Weg zu den eigenen CC0-Sätzen; Kern `vc_media::project::std_charset_list` vorhanden |
-| `zeichensatz_rom` | Datei ▸ Zeichensatz aus ROM importieren … | nein | mittel | Dialog und Kern-Anbindung fehlen |
-| `zeichensatz_png` | Datei ▸ Zeichensatz aus PNG-Raster importieren … | nein | mittel | hängt am Handbuchbild `zeichensatz-png-import` |
-| `studio_vergroessern`, `studio_verkleinern`, `studio_einpassen` | Ansicht ▸ Editor: Fläche … | nein | mittel | Knöpfe und Tasten (+, −, 0) gibt es in allen Editoren; Menüanbindung braucht je Editor eine Zoom-Schnittstelle |
-| `studio_raster`, `studio_zwiebel` | Ansicht ▸ Editor: Raster / Onion Skin | nein | mittel | Taste G und O und Knöpfe vorhanden |
+| `kodierung` | Bearbeiten ▸ Art und Kodierung | nein | – | ohne Menüeintrag (Entscheidung Inhaber 2026-12-07): Der Editor erkennt BOM und Windows-1252 beim Öffnen selbst |
 
 Nicht über `commands.ts`, aber nur beschrieben: Ziehen aus dem Projektbaum in den Quelltext (`include-ziehen`, `include-eingefuegt`, `include-abgelehnt`) ist nicht gebaut (Handbuch 05 sagt es); „Als Include einfügen“ im Export-Dialog ist gebaut (Bilder `basic-medium-include`). Das Untermenü **Projekt ▸ Erweiterungen** erscheint nur mit dem Entwicklerschalter `dev-extensions` (`VC_EXTENSIONS_DEV`, nie im Auslieferungsbau); `ext:`-Befehle zeigen „Werkzeuge folgen“.
 

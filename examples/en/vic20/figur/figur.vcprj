@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "project": {
+    "name": "figur",
+    "description": "Bit, the little robot: a smoothly moving figure made of characters, unexpanded machine"
+  },
+  "targets": [
+    {
+      "id": "vic20",
+      "system": "vic20",
+      "variant": "pal",
+      "cpu": "nmos6502",
+      "illegals": "deny",
+      "emulator": "vice"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "vic20"
+      ],
+      "kind": "asm",
+      "files": [
+        "figur.asm"
+      ]
+    }
+  ],
+  "main": "figur.asm"
+}

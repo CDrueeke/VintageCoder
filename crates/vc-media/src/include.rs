@@ -91,7 +91,10 @@ pub fn resolve_include(root: &Path, data: &Path, media: &Path, format: IncFormat
 
 /// Wie [`resolve_include`]; mit [`CacheMode::Memory`] wird nichts in den Projektordner geschrieben (`readable` zeigt dann auf die Stelle, an der die Kopie stünde)
 pub fn resolve_include_with(root: &Path, data: &Path, media: &Path, format: IncFormat, target: Option<&str>, mode: CacheMode) -> Result<Resolved, IncludeError> {
-    let abs = if media.is_absolute() { media.to_path_buf() } else { root.join(media) };
+    // Relative Pfade stammen vom Assembler und gelten ab Arbeitsverzeichnis (`vcc build jumprun` → `jumprun/graphics/…`); sonst ab Projektordner
+    let abs = if media.is_absolute() { media.to_path_buf() } else {
+        match std::path::absolute(media) { Ok(a) if a.is_file() => a, _ => root.join(media) }
+    };
     let rel = vc_core::paths::rel_path(root, &abs);
     if !abs.is_file() { return Err(IncludeError::NotFound(vc_i18n::t!("media-include-medium-nicht-gefunden", p1 = &rel))); }
     let bytes = std::fs::read(&abs).map_err(|e| IncludeError::Failed(format!("{rel}: {e}")))?;

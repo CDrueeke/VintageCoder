@@ -1,5 +1,5 @@
 {
-  "i18n": { "status": "maschinell", "source_hash": "27817bae0ccc" },
+  "i18n": { "status": "maschinell", "source_hash": "50e02884cf80" },
   "command": "basic2asm",
   "group": "bauen",
   "summary": "Convert a BASIC program to assembler source",
@@ -36,10 +36,10 @@
         { "flag": "--check", "short": "", "value": "", "group": "ausgabe", "help": "Only check and report the stage and number of lines. No files are written.", "default": "", "default_text": "", "repeat": false, "required": false }
       ],
       "examples": [
-        { "title": "simple conversion", "cmd": "vcc basic2asm examples/c64/basic_native/sterne.bas -o sterne.asm" },
-        { "title": "convert for the Atari", "cmd": "vcc basic2asm examples/atari/basic_native/farben.bas --target atari8 -o farben.asm" },
-        { "title": "Turbo BASIC XL with a stage limit", "cmd": "vcc basic2asm examples/atari/turbo_basic/balken.tur --target atari8 --turbo --stage 2 -o balken.asm" },
-        { "title": "check only", "cmd": "vcc basic2asm examples/c64/basic_native/sterne.bas --check", "run": true }
+        { "title": "simple conversion", "cmd": "vcc basic2asm my_program.bas -o my_program.asm" },
+        { "title": "convert for the Atari", "cmd": "vcc basic2asm examples/atari/hello_basic/hello_basic.bas --target atari8 -o farben.asm" },
+        { "title": "Turbo BASIC XL with a stage limit", "cmd": "vcc basic2asm balken.tur --target atari8 --turbo --stage 2 -o balken.asm" },
+        { "title": "check only", "cmd": "vcc basic2asm examples/c64/hello_basic/hello_basic.bas --check", "run": true }
       ],
       "notes": [
         "Commands the converter does not translate (OPEN, LOAD, LIST, NEW ...) are reported (E311), not silently replaced. On the Atari, you always get the note I150 about numbers.",

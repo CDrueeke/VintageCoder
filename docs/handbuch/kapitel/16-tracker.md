@@ -6,6 +6,7 @@ stufe: Einsteiger
 zeit: 40 Minuten
 siehe_auch: [play-tracker, grafik-ueberblick, systeme]
 referenz: [tracker, envelope, export]
+teil: Teil IV: Grafik und Klang
 ---
 
 # Der Tracker
@@ -17,7 +18,9 @@ referenz: [tracker, envelope, export]
 - ein Projekt für ein System mit Klangchip, hier vor allem **C64** (Chip **SID**, 3 Stimmen) oder **Atari** (Chip **POKEY**, 4 Stimmen),
 - Lautsprecher oder Kopfhörer. Das Anhören läuft in VintageCoder selbst, du brauchst dafür keinen Emulator.
 
-## Wofür ist der Editor gedacht?
+## Überblick
+
+### Wofür ist der Editor gedacht?
 
 Im Tracker komponierst du die **Musik und die Klänge** deines Programms: Titelmelodie, Spielmusik, Soundeffekte (Schuss, Explosion, Sprung).
 
@@ -29,7 +32,7 @@ Typische Einsätze aus echten Retro-Projekten:
 
 Im fertigen Programm landet der Song als **Datentabelle plus kleines Abspielprogramm**, das du bei jedem Bild (50- oder 60-mal pro Sekunde) aufrufst und das den Klangchip ansteuert. Der Editor erzeugt beides.
 
-## Grundbegriffe ohne Vorwissen
+### Grundbegriffe ohne Vorwissen
 
 - **Klangchip:** der Baustein, der Töne erzeugt (C64: **SID**, drei Stimmen; Atari: **POKEY**, vier Stimmen; MEGA65: **PLAY**-Befehl des BASIC 65).
 - **Stimme / Kanal:** eine Tonspur, die der Chip gleichzeitig spielen kann.
@@ -41,7 +44,7 @@ Im fertigen Programm landet der Song als **Datentabelle plus kleines Abspielprog
 - **Takt / Tempo:** hier die Zahl der Bilder je Zeile; das Feld in der Werkzeugleiste heißt **Tempo**.
 - **Bildrate:** 50 Hz (PAL) oder 60 Hz (NTSC); das Abspielprogramm läuft einmal je Bild.
 
-## Was ist ein Tracker?
+### Was ist ein Tracker?
 
 Ein **Tracker** ist ein Musikprogramm, in dem du Noten nicht auf Notenlinien, sondern in **Tabellen** setzt. Jede **Spalte** ist eine **Stimme** (ein Kanal des Klangchips), jede **Zeile** ein Zeitschritt. Er stammt aus der Computermusik der 1980er und passt perfekt zu den Chips: Jeder Kanal spielt nur einen Ton zugleich.
 
@@ -53,9 +56,9 @@ Die wichtigsten Begriffe:
 - **Instrument:** die Klangfarbe. Ein Instrument bestimmt Wellenform und **Hüllkurve**, also wie ein Ton laut wird und wieder verklingt (siehe unten).
 - **Tempo** (auch Takt genannt): die Zahl der **Bilder** je Zeile. Ein Bild ist ein Bildschirmdurchlauf, bei PAL 1/50 Sekunde. Tempo 6 heißt: Jede Zeile dauert sechs Bilder.
 
-## Mein erster Song (am Beispiel `music_demo`)
+## Schritt für Schritt: Mein erster Song (am Beispiel `musik`)
 
-1. **Beispiel öffnen:** Öffne auf der Startseite aus den Beispielprojekten `examples/c64/music_demo` (zum Ändern nimmst du **Kopieren**, dann hast du eine eigene Fassung). *Erwartet:* Im Projektbaum liegt `music/tune.vcsong`.
+1. **Beispiel öffnen:** Öffne auf der Startseite aus den Beispielprojekten `examples/c64/musik` (zum Ändern nimmst du **Kopieren**, dann hast du eine eigene Fassung). *Erwartet:* Im Projektbaum liegt `music/tune.vcsong`.
 2. **Song öffnen:** Wähle oben den Hauptbereich **Musik**. Ist noch nichts offen, zeigt der Editor die **Songs** des Projekts als Knöpfe; klicke auf `music/tune.vcsong`. Ein Doppelklick auf die Datei im Projektbaum geht genauso. *Erwartet:* Links die Reihenfolge und die Instrumente, in der Mitte das Raster mit drei Stimmen, rechts das gewählte Instrument.
 3. **Anhören:** Klicke auf **Song abspielen** (Pfeil in der Werkzeugleiste) oder drücke die **Leertaste**, solange der Cursor im Raster steht. *Erwartet:* Der Song spielt über den eingebauten Synthesizer, die laufende Zeile ist markiert, in den Stimmenköpfen schlagen die Pegel aus. **Wiedergabe stoppen** (oder noch einmal die Leertaste) hält ihn an.
 4. **Eine Note setzen:** Zelle anklicken, die Taste links unten drücken (deutsche Tastatur: **Y**). *Erwartet:* In der Zelle steht eine Note, der Cursor rückt weiter, der Ton erklingt kurz.
@@ -77,7 +80,7 @@ Der Musik-Editor hat drei Bereiche nebeneinander. In schmalen Fenstern rutschen 
 
 Die Werkzeugleiste enthält von links nach rechts: **Rückgängig**, **Wiederholen**, **Song abspielen**, **Muster ▶**, **Wiedergabe stoppen**, den Schalter **Mitscrollen**, die Felder **Tempo**, **Zeilen**, **Oktave** und **Schritt** (wie viele Zeilen der Cursor nach einer Note weiterrückt), **Halbton ↑**, **Halbton ↓**, **Instrument anwenden**, **Übernehmen …**, bei POKEY **RMT-Modul importieren …**, **Exportieren …** und **Speichern**.
 
-![Der Reiter Musik mit der Datei tune.vcsong: links Reihenfolge (Muster 1, 2, 1, 2), Instrumente Puls, Bass und Snare, in der Mitte die Werkzeugleiste mit Mitscrollen, Tempo, Zeilen, Oktave und Schritt und das Raster mit drei Stimmen, rechts die Karten „Instrument 00 · Puls“, „Klaviatur“ und „Lautstärke“. Der Cursor steht auf Zeile 02, unten steht „ungespeichert“.](bild:tracker-ueberblick "Der Tracker mit Reihenfolge, Raster mit drei Stimmen und Instrumenten.")
+![Der Reiter Musik mit der Datei tune.vcsong: links Reihenfolge (Muster 1, 2, 1, 2), Instrumente Puls, Bass und Snare, in der Mitte die Werkzeugleiste mit Mitscrollen, Tempo, Zeilen, Oktave und Schritt und das Raster mit drei Stimmen, rechts die Karten „Instrument 00 · Puls“, „Klaviatur“ und „Lautstärke“. Der Cursor steht in Stimme 1 auf Zeile 00.](bild:tracker-ueberblick "Der Tracker mit Reihenfolge, Raster mit drei Stimmen und Instrumenten.")
 
 Die Fußzeile zeigt den Namen der Datei, das aktuelle Muster, die Reihe und die Stimme des Cursors sowie einen Tastenhinweis; **●** meldet ungespeicherte Änderungen, bei laufender Wiedergabe steht dort der Eintrag und die Zeile.
 
@@ -135,11 +138,11 @@ Rechts siehst du das in der Liste **Instrumente** gewählte Instrument (Nummer u
 - **Klangform:** Dreieck (weich), Säge (hell und schneidend), Rechteck (kräftig, die Breite stellst du mit **Pulsbreite** ein) und Rauschen (für Trommeln und Explosionen).
 - **Hüllkurve** aus vier Reglern: **Anschlag** (Attack), **Abfall** (Decay), **Halten** (Sustain) und **Ausklang** (Release), zusammen ADSR. Sie beschreibt den Lautstärkeverlauf eines Tons: *Attack* ist die Zeit, in der er vom Nichts auf volle Lautstärke steigt; *Decay* die Zeit, in der er auf die Haltelautstärke *Sustain* fällt; *Release* die Zeit, in der er nach „Note aus“ verklingt. Jeder Wert läuft von 0 bis 15; für Sustain ist es der **Pegel**, kein Zeitwert.
 
-![Der Reiter „Musik“ mit tune.vcsong. Rechts die Spalte „Instrument 00 · Puls“ mit den Klangformen (Rechteck gewählt), den Reglern Anschlag, Abfall, Halten, Ausklang und Pulsbreite, der Klaviatur und der Lautstärke. Links Reihenfolge und Instrumente, in der Mitte das Muster mit drei Stimmen.](bild:tracker-instrument "Die rechte Spalte des Trackers mit Klangform, Hüllkurve, Pulsbreite und Klaviatur.")
+![Der Reiter „Musik“ mit tune.vcsong. Rechts die Spalte „Instrument 01 · Bass“ mit den Klangformen (Säge gewählt), den Reglern Anschlag, Abfall, Halten und Ausklang, der Klaviatur und der Lautstärke. Links Reihenfolge und Instrumente, in der Mitte das Muster mit drei Stimmen.](bild:tracker-instrument "Die rechte Spalte des Trackers mit Klangform, Hüllkurve, Klaviatur und Lautstärke.")
 
 **POKEY (Atari):** Hier gibt es keine ADSR-Hüllkurve, sondern eine **Verzerrung** (Reiner Ton, Bass, Buzz oder Gritty) und die **Hüllkurve je Bild**: 16 senkrechte Regler von 0 bis 15, ein Wert je Bild. Das Feld **Hüllkurve wiederholt ab Bild** sagt, ab welchem Bild sich die Kurve wiederholt.
 
-<!-- Bild offen: tracker-pokey -->
+![Ein POKEY-Instrument im Tracker: die Wahl der Verzerrung, die Hüllkurve je Bild als Reihe von Reglern und darunter das Feld „Hüllkurve wiederholt ab Bild“.](bild:tracker-pokey "POKEY-Instrumente haben eine Verzerrung und eine Hüllkurve je Bild.")
 
 Die **Lautstärke** (0 bis 15) unter der Klaviatur gilt für den ganzen Song.
 
@@ -151,7 +154,7 @@ Die **Lautstärke** (0 bis 15) unter der Klaviatur gilt für den ganzen Song.
 - In jedem Stimmenkopf stehen **M** (stumm), **S** (solo) und ein Pegelbalken. Stumm und Solo wirken auch auf den Klang.
 - **Viele Stimmen** (beim MEGA65 zwölf): Das Raster hat dann eine waagerechte Bildlaufleiste. Über dem Raster stehen die Knöpfe der **Stimmen**; mit ihnen blendest du Stimmen aus, die du gerade nicht brauchst. Sie verschwinden nur aus dem Raster, **spielen aber weiter** (wenn sie nicht stumm sind), und die Datei bleibt unverändert. **Alle einblenden** holt sie zurück. Eine Stimme bleibt immer sichtbar.
 
-![Der Reiter „Musik“ mit tune.vcsong. Über dem Muster-Raster stehen die Knöpfe der Stimmen 1, 2 und 3 und „Alle einblenden“. In Stimme 1 steht in Reihe 01 die Note C-3, der Cursor ist in Reihe 02; rechts ist die Karte „Klaviatur“ ohne hervorgehobene Taste.](bild:tracker-hoerprobe "Der Tracker mit der Stimmen-Leiste über dem Raster und der Klaviatur rechts.")
+![Der Reiter „Musik“ mit tune.vcsong. Über dem Muster-Raster stehen die Knöpfe der Stimmen 1, 2 und 3 und „Alle einblenden“. In Stimme 1 steht in Reihe 01 die Note C-3, der Cursor ist in Reihe 02; rechts ist auf der Karte „Klaviatur“ die Taste Z hervorgehoben.](bild:tracker-hoerprobe "Der Tracker mit der Stimmen-Leiste über dem Raster und der Klaviatur rechts.")
 
 ## Hardware-Besonderheiten und Grenzen
 
@@ -164,17 +167,12 @@ Die **Lautstärke** (0 bis 15) unter der Klaviatur gilt für den ganzen Song.
 
 Das Anhören verwendet einen **eingebauten Synthesizer** und klingt ähnlich, aber nicht identisch zum echten Chip. Prüfe wichtige Klänge im Emulator oder auf der Hardware.
 
-## Nachbar-Editoren und Glossar
-
-- Für Spielmusik und Effekte brauchst du die [Sprite-](kapitel:sprites) und [Bildschirm-Editoren](kapitel:bildschirm-kacheln) für das, was man sieht. Den MEGA65-PLAY-Tracker beschreibt das Kapitel [PLAY-Tracker](kapitel:play-tracker).
-- Begriffe: Glossar (Datei `GLOSSAR.md`): SID, POKEY, Hüllkurve, Muster, Tracker.
-
 ## Songs von anderswo holen
 
-- **Übernehmen …** (Werkzeugleiste) holt einen Song aus einem anderen System in dieses Projekt (**SID ↔ POKEY**), eine **GoatTracker-Datei** (`.sng`) oder eine **SID-Datei** (`.sid`). Du wählst die Datei und im Dialog **Song aus anderem System übernehmen** den **Namen der neuen Datei** und das **Zielsystem**. Bei SID-Dateien läuft das Abspielprogramm in einem eingebauten 6502-Kern; der Editor zeichnet die Registerwerte auf und baut daraus Noten und Instrumente (Felder **Subtune** und **Aufnahme in Sekunden**). Das Ergebnis ist eine Annäherung; Vibrato, Filter und Ähnliches fallen weg. Die Ausgabe nennt, was nicht übernommen wurde.
+- **Übernehmen …** (Werkzeugleiste) holt einen Song aus einem anderen System in dieses Projekt (**SID ↔ POKEY**), eine **GoatTracker-Datei** (`.sng`) oder eine **SID-Datei** (`.sid`). Du wählst die Datei und im Dialog **Song aus anderem System übernehmen** den **Namen der neuen Datei** und das **Zielsystem**. Bei SID-Dateien läuft das Abspielprogramm in einem eingebauten 6502-Kern; der Editor zeichnet die Registerwerte auf und baut daraus Noten und Instrumente (Felder **Subtune** und **Aufnahme in Sekunden**). Das Ergebnis ist eine Annäherung; Vibrato, Filter und Ähnliches fallen weg. Die Ausgabe nennt, was nicht übernommen wurde. Die `.sid`-Übernahme ist bisher nur mit eigenen Testdateien geprüft, nicht mit echten Musikstücken.
 - **RMT-Modul importieren …** (nur POKEY) lädt ein Modul des **Raster Music Trackers**, des klassischen Atari-Trackers.
 
-<!-- Bild offen: tracker-sid-pokey -->
+![Der Dialog „Song aus anderem System übernehmen“ mit der Quelle tune_pokey.vcsong (POKEY, Atari), dem Namen der neuen Datei, dem Zielsystem C64 SID-Song und den Knöpfen „Abbrechen“ und „Übernehmen“.](bild:tracker-sid-pokey "Ein Song aus einem anderen System wird für den Chip dieses Trackers umgewandelt.")
 
 ## Einbinden im Programm
 
@@ -182,7 +180,7 @@ Wie bei allen Editoren entsteht der Export beim Bauen von selbst (Werkzeugleiste
 
 ### C64 (SID)
 
-Das Projekt `examples/c64/music_demo` enthält `music/tune.vcsong`. Das Programm:
+Das Projekt `examples/c64/musik` enthält `music/tune.vcsong`. Das Programm:
 
 ```asm
 .target c64
@@ -230,12 +228,12 @@ music_runtime
 
 > **Achtung:** Nimm den **Raster**-Interrupt, nicht den KERNAL-Interrupt. Der KERNAL-Interrupt des C64 läuft auch am PAL-Gerät mit 60 Hz; der Song spielte dann ein Fünftel zu schnell.
 
-1. Öffne `examples/c64/music_demo`, baue mit **F7**, starte mit **F5** (VICE).
+1. Öffne `examples/c64/musik`, baue mit **F7**, starte mit **F5** (VICE).
 2. Ändere im Tracker eine Note, speichere, baue und starte neu.
 
 ### Atari (POKEY)
 
-Das Projekt `examples/atari/music_demo` spielt `music/atune.vcsong` mit dem Original-Spieler des Raster Music Trackers:
+Das Projekt `examples/atari/musik` spielt `music/atune.vcsong` mit dem Original-Spieler des Raster Music Trackers:
 
 ```asm
 .target atari8
@@ -257,7 +255,7 @@ rmt_vbi_code
 
 Der Export für POKEY ist ein **RMT-Modul**, das der Spieler direkt versteht. Der Spieler hängt sich in den **Deferred VBI** des Betriebssystems ein, den Interrupt am Ende jedes Bildes. Die tiefste Note im POKEY-Tracker ist C-3.
 
-## Häufige Stolpersteine
+## Fehlerfälle
 
 - **Der Song läuft zu schnell oder zu langsam:** Die Spielroutine muss einmal je Bild laufen, am besten per Raster-Interrupt (C64).
 - **Man hört nichts:** Im Tracker prüfen, ob eine Stimme auf **M** (stumm) steht und ob die Lautstärke deines Rechners nicht aus ist. Gibt es oben eine Fehlermeldung „Audio: …“, stimmt etwas mit der Audioausgabe nicht.
@@ -265,5 +263,8 @@ Der Export für POKEY ist ein **RMT-Modul**, das der Spieler direkt versteht. De
 - **Der Klang weicht vom Emulator ab:** Das Anhören ist ein Synthesizer, nicht der echte Chip.
 
 ## Wie geht es weiter?
+
+- Für Spielmusik und Effekte brauchst du die [Sprite-](kapitel:sprites) und [Bildschirm-Editoren](kapitel:bildschirm-kacheln) für das, was man sieht. Den MEGA65-PLAY-Tracker beschreibt das Kapitel [PLAY-Tracker](kapitel:play-tracker).
+- Begriffe: Glossar am Ende des Anwenderhandbuchs: SID, POKEY, Hüllkurve, Muster, Tracker.
 
 Für den MEGA65 gibt es einen eigenen, einfacheren Weg zur Musik: [PLAY-Tracker](kapitel:play-tracker). Nachschlagen: [Tracker](hilfe:tracker), [Hüllkurve](hilfe:envelope), [Export](hilfe:export).

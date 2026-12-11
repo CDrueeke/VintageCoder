@@ -21,7 +21,7 @@ Sprite-, Zeichensatz-, Palette-, Kachel- und Bildschirm-Editor haben einen ähnl
 - **Rechts** die Karten mit Farben, Pixelwerten und Eigenschaften.
 - **Fußzeile:** Name, Größe, Zellposition und Meldungen.
 
-![Der Reiter Grafik mit der Seite „Sprites“ und der Datei hero.vcsprite: links die Sprite-Dateien und zwei Bilder, in der Mitte das 12x21 Pixel große Multicolor-Sprite einer Figur in Gelb, Rotbraun und Blau, rechts die Karten „Farben“, „Sprite“ (Mehrfarbig an), „Vorschau im Spiel“ und „Verschieben“. Unter der Zeichenfläche steht der Hinweis „Keine Animation“.](bild:sprite-c64 "Der Sprite-Editor mit einem Multicolor-Sprite.")
+![Der Reiter Grafik mit der Seite „Sprites“ und der Datei bit.vcsprite: links die Sprite-Dateien und vier Bilder, in der Mitte das 12x21 Pixel große Multicolor-Sprite einer Roboterfigur in Blau und Weiß, rechts die Karten „Farben“, „Sprite“ (Mehrfarbig an), „Vorschau im Spiel“ und „Verschieben“. Unter der Zeichenfläche steht der Hinweis „Keine Animation“.](bild:sprite-c64 "Der Sprite-Editor mit einem Multicolor-Sprite.")
 
 **Zeichenfläche und Platz (Sprites, Zeichensätze):** Die Zeichenfläche passt ihren Zoom an den freien Platz an. **−** und **+** in der Werkzeugleiste, die Tasten **+** und **−** oder **Cmd/Strg + Mausrad** legen den Zoom fest; **Einpassen** (Taste **0**) kehrt zur automatischen Anpassung zurück. Wird das Fenster schmal, ordnen die Editoren ihre Karten untereinander an.
 
@@ -33,7 +33,7 @@ Sprite-, Zeichensatz-, Palette-, Kachel- und Bildschirm-Editor haben einen ähnl
 - Die Einzeltasten der Werkzeuge stehen unter [Tastenkürzel](help:shortcuts).
 
 ## Laden im Programm
-Bibliotheken zum Laden von Zeichensatz, Bildschirm und Kacheln: `examples/c64/gfx_demo/lib/gfx.inc`, `examples/atari/gfx_demo/lib/gfx.inc` ; für BASIC bindest du die exportierten `DATA`-Zeilen mit `#include` ein (siehe [BASIC](help:basic-directives)).
+Zum Zeichnen von Bildschirmen und Kacheln in Assembler gibt es die Kachel-Bibliothek (siehe [Kacheln](help:tiles)); für BASIC bindest du die exportierten `DATA`-Zeilen mit `#include` ein (siehe [BASIC](help:basic-directives)).
 
 ## Zeichensätze aus dem ROM übernehmen
 Der Befehl `vcc media import-rom <datei> --profile ID --offset N --name NAME` liest den eingebauten Zeichensatz eines Systems aus einem ROM-Abbild und legt ihn als Zeichensatz unter `graphics/` an (diese Kopie enthält die Original-Zeichen und ist nicht zum Einchecken gedacht). Er **erkennt das Abbild an Größe und Prüfsumme**; nur unbekannte Dateien werden nach der Dateigröße geraten, so:

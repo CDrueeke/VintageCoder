@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ablauftest BASIC umwandeln im Editor: In Labels umwandeln, In Nummern umwandeln, Neu nummerieren (Dialog mit Vorschau, Anwenden = ein Rückgängig-Schritt),
 // Modus-Anzeige, Fehler bei berechnetem Sprungziel, Bereich, Einbindungen, Kontextmenü, Englisch.
-// Aufruf: node tools/e2e-basicconv.mjs <Projektkopie examples/c64/basic_native> [Bilder]
+// Aufruf: node tools/e2e-basicconv.mjs <Projektkopie examples/c64/hello_basic> [Bilder]
 //   Kern mit HOME=<leer> VC_TESTBRIDGE=17420 VC_TEST_NO_SPAWN=1 VC_NO_SAVE=1 (Vite: VC_VITE, Brücke: VC_BRIDGE)
 import { webkit } from "playwright";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -93,7 +93,7 @@ ok(!/^100 /m.test(readFileSync(join(proj, "lib.bas"), "utf8")), "eingebundene Da
 
 // 6b Medium im Include: wird nicht verändert, Dialog nennt es
 mkdirSync(join(proj, "graphics"), { recursive: true });
-writeFileSync(join(proj, "graphics/hero.vcsprite"), readFileSync(process.env.VC_SPRITE ?? join(proj, "../../../examples/c64/sprite_demo/graphics/hero.vcsprite")));
+writeFileSync(join(proj, "graphics/hero.vcsprite"), readFileSync(process.env.VC_SPRITE ?? join(proj, "../../../testdata/beispiele/c64/sprite_demo/graphics/hero.vcsprite")));
 const spriteVorher = readFileSync(join(proj, "graphics/hero.vcsprite"));
 writeFileSync(join(proj, "medium.bas"), "10 RESTORE\n20 READ A\n30 GOTO 20\n#include \"graphics/hero.vcsprite\"\n");
 await oeffnen("medium.bas"); await befehl("basic_in_labels"); await dlg.waitFor(); await page.waitForSelector("[data-testid=basicconv-medien]");

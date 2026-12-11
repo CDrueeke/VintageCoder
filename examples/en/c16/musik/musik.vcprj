@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "project": {
+    "name": "musik",
+    "description": "Music from the tracker for C16 and Plus/4 (TED, 2 voices), runs with 16 KB"
+  },
+  "targets": [
+    {
+      "id": "plus4",
+      "system": "plus4",
+      "variant": "pal",
+      "cpu": "7501",
+      "illegals": "deny",
+      "emulator": "vice"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "plus4"
+      ],
+      "kind": "asm",
+      "files": [
+        "musik.asm"
+      ]
+    }
+  ],
+  "main": "musik.asm"
+}

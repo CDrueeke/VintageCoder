@@ -6,7 +6,7 @@ VintageCoder can check whether a new version is available. It then shows you **w
 
 As long as you have not chosen anything under **Settings > General > Updates**, it says *Not asked yet* and nothing goes to the network. Your choices: *On request*, *Daily* or *Weekly* (with *Daily* and *Weekly*, VintageCoder checks at start). The choice applies after **Save**. The page **Info and update** has the button **Check for updates now**; it always sends exactly one request, without changing the setting. The field **Address of the version list** (empty = default) redirects the request to another list.
 
-![The 'Updates' card with the text 'Noch nie nach Updates gesucht.' (never checked for updates), the button 'Jetzt nach Updates suchen' and a note that only the version list is requested and that the frequency is set under 'Allgemein'.](bild:einstellungen-update "The 'Updates' card with the button to check for updates.")
+![The 'Updates' card with the choices 'Not asked yet', 'On request', 'Daily' and 'Weekly' ('Not asked yet' is selected), the field 'Address of the version list' and the note that nothing is sent without your consent.](bild:einstellungen-update "The 'Updates' card with the choice of when to check for updates.")
 
 ## What is sent
 

@@ -1,6 +1,6 @@
 .\" Erzeugt von "vcc man"; nicht von Hand ändern (Quelle: data/cli/*.json).
 .\" -*- coding: UTF-8 -*-
-.TH VCC\-BUILD 1 "" "VintageCoder 0.3.1" "VintageCoder Handbuch"
+.TH VCC\-BUILD 1 "" "VintageCoder 0.4.0" "VintageCoder Handbuch"
 .SH NAME
 vcc\-build \- Projekt laut .vcprj bauen
 .SH ÜBERSICHT
@@ -36,6 +36,12 @@ Mit \-\-license\-report: den Bericht als JSON auf der Standardausgabe (die Zeile
 .TP
 \fB\-\-deny\-license\fR \fIliste\fR
 Der Bau scheitert (Code L002), wenn ein übersetzter Quelltext unter einer dieser SPDX\-Lizenzen steht, z. B. GPL\-3.0\-only,GPL\-3.0\-or\-later (Endung * als Platzhalter, z. B. GPL\-*). Dauerhaft: "licenses": {"deny": [...]} in der Projektdatei.
+.TP
+\fB\-\-no\-warn\fR \fIW218[,W219…]\fR
+Schaltet Assembler\-Warnungen ab (zusätzlich zu "assembler": { "no_warn" } im Target der Projektdatei); Codes mit Komma oder mehrfach. Fehler lassen sich nie abschalten. Mehrfach möglich.
+.TP
+\fB\-\-warn\-deprecated\fR
+Meldet veraltete Direktiven\-Namen mit der Warnung W222 (zusätzlich zu "assembler": { "warn_deprecated": true } im Target der Projektdatei).
 .SH BEISPIELE
 Projekt im aktuellen Ordner bauen:
 .PP
@@ -48,14 +54,14 @@ Projektordner bauen:
 .PP
 .RS 8
 .nf
-vcc build examples/c64/cart_demo
+vcc build examples/c64/hello
 .fi
 .RE
 Lizenzen der Quelltexte auflisten:
 .PP
 .RS 8
 .nf
-vcc build examples/atari/music_demo \-\-license\-report
+vcc build examples/atari/musik \-\-license\-report
 .fi
 .RE
 nur das Startprogramm:

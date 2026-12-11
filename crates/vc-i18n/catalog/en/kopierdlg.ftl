@@ -7,6 +7,7 @@ kopierdlg-basis-kopie = { $basis } copy
 kopierdlg-bauordner-build-mitkopieren = Copy the build folder (build/) too
 kopierdlg-danach-die-kopie-oeffnen = Open the copy afterwards
 kopierdlg-das-ziel-laege-im-quellordner = The target would be inside the source folder.
+kopierdlg-ziel-im-programm = This folder belongs to the program. Choose a folder of your own.
 kopierdlg-erst-i = { $erst } { $i }
 kopierdlg-kopieren = Copy
 kopierdlg-kopiert = copied ...

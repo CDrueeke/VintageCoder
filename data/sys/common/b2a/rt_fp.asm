@@ -1,12 +1,12 @@
 // BASIC→Assembler, Laufzeit C64, Stufe 2: Gleitkomma über die Routinen des BASIC-ROMs (gleiche Rundung und Fehler wie der Interpreter).
-// Wert im FAC ($61). Zweistellige Operatoren: linker Operand auf dem Fließkomma-Stapel (5 Byte je Eintrag), rechter im FAC; Ergebnis im FAC.
+// Wert im FAC ($61). Zweistellige Operatoren: linker Operand auf dem Fließkomma-Stack (5 Byte je Eintrag), rechter im FAC; Ergebnis im FAC.
 // Verlangt: rt_core.asm, rt_zp.asm mit RT_FLOAT
 // Atari 8 Bit (B2A_ATARI): dieselbe Schnittstelle, aber 6-Byte-BCD-Zahlen des OS-Pakets (FR0 = FAC); die F_*-Einsprünge liefert atari8bit/b2a/rt_osfp.asm.
 .ifndef RT_FS
 .const RT_FS  = 5        // Bytes je Zahl
 .const RT_SGN = 1        // Byte mit dem Vorzeichenbit (MBF: Byte 1, BCD: Byte 0)
 .endif
-.const RT_FES_LEN = 16*RT_FS   // Größe des Fließkomma-Stapels (16 Einträge)
+.const RT_FES_LEN = 16*RT_FS   // Größe des Fließkomma-Stacks (16 Einträge)
 
 .ifdef B2A_ATARI
 // ---- Zahlen: 6-Byte-BCD (Byte 0: Vorzeichen + Exponent zur Basis 100, Byte 1-5: Ziffernpaare); FR0 ist der FAC, FR1 der zweite Operand
@@ -233,7 +233,7 @@ rt_cs:    .byte 0
 
 .endif
 
-// ---- Fließkomma-Stapel (16 Einträge à 5 Byte)
+// ---- Fließkomma-Stack (16 Einträge à 5 Byte)
 rt_fpush: lda rt_esp
           cmp #RT_FES_LEN
           bcs rt_e_formula
@@ -407,7 +407,7 @@ rt_byte:  cpy #0
           bne rt_e_illegal
           rts
 
-// POKE adr,wert: Adresse auf dem Fließkomma-Stapel, Wert im FAC
+// POKE adr,wert: Adresse auf dem Fließkomma-Stack, Wert im FAC
 rt_fpoke: jsr rt_f2addr
           jsr rt_byte
           sta rt_tmp
@@ -425,7 +425,7 @@ rt_sys:   sta rt_t0
           sty rt_t0+1
           jmp (rt_t0)
 
-// WAIT: Adresse und Maske auf dem Fließkomma-Stapel, Xor-Wert im FAC
+// WAIT: Adresse und Maske auf dem Fließkomma-Stack, Xor-Wert im FAC
 rt_fwait: jsr rt_f2addr
           jsr rt_byte
           sta rt_tmp

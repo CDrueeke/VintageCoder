@@ -119,7 +119,7 @@ texte-kein-treffer = kein Treffer
 
 texte-gliederung = Gliederung
 
-texte-gliederung-leer = Keine Marken in dieser Datei.
+texte-gliederung-leer = Keine Labels in dieser Datei.
 
 texte-einstellungen = Einstellungen
 
@@ -255,4 +255,4 @@ texte-import-titel = Dateien ins Projekt übernehmen
 
 texte-import-hinweis = Art, Kategorie und Zielordner sind Vorschläge; Namen lassen sich ändern. Bei einem Namenskonflikt wählst du Umbenennen, Ersetzen oder Überspringen.
 
-texte-palette-hinweis = Die MEGA65-Palette hat 8 Bit je Kanal. Der Export kümmert sich um die vertauschten Halbbytes der Register $D100/$D200/$D300.
+texte-palette-hinweis = Die MEGA65-Palette hat 8 Bit je Kanal. Der Export kümmert sich um die vertauschten Nibbles der Register $D100/$D200/$D300.

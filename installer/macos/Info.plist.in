@@ -22,11 +22,21 @@
     <key>CFBundleTypeRole</key><string>Editor</string>
     <key>CFBundleTypeExtensions</key><array><string>vcsprite</string><string>vcpmg</string><string>vcchar</string><string>vctiles</string><string>vcsong</string><string>vcscreen</string><string>vcpal</string></array>
     <key>LSHandlerRank</key><string>Default</string>
+  </dict><dict>
+    <key>CFBundleTypeName</key><string>VintageCoder-Paket</string>
+    <key>CFBundleTypeRole</key><string>Viewer</string>
+    <key>LSItemContentTypes</key><array><string>de.drueeke.vintagecoder.pack</string></array>
+    <key>LSHandlerRank</key><string>Owner</string>
   </dict></array>
   <key>UTExportedTypeDeclarations</key><array><dict>
     <key>UTTypeIdentifier</key><string>de.drueeke.vintagecoder.project</string>
     <key>UTTypeDescription</key><string>VintageCoder-Projekt</string>
     <key>UTTypeConformsTo</key><array><string>public.json</string></array>
     <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>vcprj</string></array></dict>
+  </dict><dict>
+    <key>UTTypeIdentifier</key><string>de.drueeke.vintagecoder.pack</string>
+    <key>UTTypeDescription</key><string>VintageCoder-Paket</string>
+    <key>UTTypeConformsTo</key><array><string>public.data</string><string>public.archive</string></array>
+    <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>vcpack</string></array><key>public.mime-type</key><string>application/x-vintagecoder-pack</string></dict>
   </dict></array>
 </dict></plist>

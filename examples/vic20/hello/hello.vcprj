@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "project": {
+    "name": "hello",
+    "description": "Hello World in Assembler: Begrüßung und Farbstreifen, ohne Speichererweiterung"
+  },
+  "targets": [
+    {
+      "id": "vic20",
+      "system": "vic20",
+      "variant": "pal",
+      "cpu": "nmos6502",
+      "illegals": "deny",
+      "emulator": "vice"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "vic20"
+      ],
+      "kind": "asm",
+      "files": [
+        "hello.asm"
+      ]
+    }
+  ],
+  "main": "hello.asm"
+}

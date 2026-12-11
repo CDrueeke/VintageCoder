@@ -1,8 +1,8 @@
-# BASIC: Sprungmarken und Zeilennummern
+# BASIC: Labels und Zeilennummern
 
-Im klassischen BASIC springt man mit `GOTO 100` zu einer **Zeilennummer**. Das hat zwei Nachteile: Man muss jede Zeile nummerieren, und wer eine Zeile einfügt, muss Nummern ändern oder Platz gelassen haben. Hier benutzt du stattdessen **Sprungmarken** (englisch *labels*): Namen für Stellen im Programm. Beim Bauen vergibt der Übersetzer die Zeilennummern selbst und setzt sie an die Stelle der Marken ein. Das Ergebnis ist ein ganz normales nummeriertes BASIC-Programm. Die Seite gehört zum [BASIC-Handbuch](help:basic).
+Im klassischen BASIC springt man mit `GOTO 100` zu einer **Zeilennummer**. Das hat zwei Nachteile: Man muss jede Zeile nummerieren, und wer eine Zeile einfügt, muss Nummern ändern oder Platz gelassen haben. Hier benutzt du stattdessen **Labels**: Namen für Stellen im Programm. Beim Bauen vergibt der Übersetzer die Zeilennummern selbst und setzt sie an die Stelle der Labels ein. Das Ergebnis ist ein ganz normales nummeriertes BASIC-Programm. Die Seite gehört zum [BASIC-Handbuch](help:basic).
 
-## Eine Marke festlegen: `@name:`
+## Ein Label festlegen: `@name:`
 
 ```
 @name:
@@ -10,12 +10,12 @@ Im klassischen BASIC springt man mit `GOTO 100` zu einer **Zeilennummer**. Das h
 100 @name: anweisung
 ```
 
-- Die Marke beginnt mit `@` und endet mit einem **Doppelpunkt**. Sie steht am **Anfang der Zeile**, bei einer Zeile mit Nummer direkt hinter der Nummer.
-- Der Name besteht aus Buchstaben, Ziffern und `_` und beginnt nicht mit einer Ziffer. **Groß-/Kleinschreibung ist egal:** `@Ende` und `@ende` sind dieselbe Marke.
-- Steht hinter der Marke nichts, **gilt sie für die nächste Anweisung** darunter. Das ist die übliche Schreibweise, weil sie die Marke gut sichtbar macht.
-- Steht hinter der Marke eine Anweisung, gehört die Marke zu dieser Zeile.
-- Mehrere Marken hintereinander (`@a: @b: print 1`) benennen dieselbe Zeile.
-- Dieselbe Stelle darf auch eine eigene Nummer haben (`100 @start: print "x"`); dann hat die Marke diese Nummer.
+- Das Label beginnt mit `@` und endet mit einem **Doppelpunkt**. Es steht am **Anfang der Zeile**, bei einer Zeile mit Nummer direkt hinter der Nummer.
+- Der Name besteht aus Buchstaben, Ziffern und `_` und beginnt nicht mit einer Ziffer. **Groß-/Kleinschreibung ist egal:** `@Ende` und `@ende` sind dasselbe Label.
+- Steht hinter dem Label nichts, **gilt es für die nächste Anweisung** darunter. Das ist die übliche Schreibweise, weil sie das Label gut sichtbar macht.
+- Steht hinter dem Label eine Anweisung, gehört das Label zu dieser Zeile.
+- Mehrere Labels hintereinander (`@a: @b: print 1`) benennen dieselbe Zeile.
+- Dieselbe Stelle darf auch eine eigene Nummer haben (`100 @start: print "x"`); dann hat das Label diese Nummer.
 
 Das Beispiel zeigt alle drei Schreibweisen. Sie ergeben dasselbe Programm:
 
@@ -34,7 +34,7 @@ goto @a : goto @b : goto @c
 110 goto 10 : goto 20 : goto 100
 ```
 
-### Eine Marke benutzen: `@name`
+### Ein Label benutzen: `@name`
 
 Überall, wo im klassischen BASIC eine Zeilennummer als **Sprungziel** stünde, schreibst du `@name`:
 
@@ -88,9 +88,9 @@ goto @wirklich
 40 goto 40
 ```
 
-### Zeilen, die eine Marke nicht haben dürfen
+### Zeilen, die ein Label nicht haben dürfen
 
-Eine Marke muss **am Anfang der Zeile** stehen. In der Mitte einer Zeile ist `@name:` keine Festlegung. Die Meldung ist dann irreführend, weil der Übersetzer das Wort als Sprungziel liest, das es nicht gibt:
+Ein Label muss **am Anfang der Zeile** stehen. In der Mitte einer Zeile ist `@name:` keine Festlegung. Die Meldung ist dann irreführend, weil der Übersetzer das Wort als Sprungziel liest, das es nicht gibt:
 
 ```basic fehler
 a = 1 : @mitte: print a
@@ -101,7 +101,7 @@ goto @mitte
 main.bas:1: error B110: Label @mitte ist nicht definiert
 ```
 
-Schreibe die Marke in eine eigene Zeile oder an den Anfang der Zeile.
+Schreibe das Label in eine eigene Zeile oder an den Anfang der Zeile.
 
 ## Wie die Zeilennummern entstehen
 
@@ -109,7 +109,7 @@ Beim Bauen geht der Übersetzer die Datei von oben nach unten durch:
 
 - Eine Zeile **ohne Nummer** bekommt die nächste Nummer. Es beginnt bei **10**, die Schrittweite ist **10** (10, 20, 30, …).
 - Eine Zeile **mit eigener Nummer** behält sie. Danach geht es mit dieser Nummer plus der Schrittweite weiter. Du kannst nummerierte und unnummerierte Zeilen mischen.
-- Leere Zeilen, Kommentarzeilen (`;` am Anfang), Zeilen mit nur einer Marke und alle Direktivenzeilen (`#include`, `#longnames`, `#define`, `#if` …) bekommen **keine** Nummer und kosten nichts. `REM`-Zeilen sind dagegen echte Zeilen und werden nummeriert.
+- Leere Zeilen, Kommentarzeilen (`;` am Anfang), Zeilen mit nur einem Label und alle Direktivenzeilen (`#include`, `#define`, `#if` …) bekommen **keine** Nummer und kosten nichts. `REM`-Zeilen sind dagegen echte Zeilen und werden nummeriert.
 - Die Nummern müssen **aufsteigen**. Eine eigene Nummer, die nicht größer ist als die vorige, meldet der Bau als Fehler **B100**.
 - Die höchste Zeilennummer ist 63999 (Commodore) bzw. 32767 (Atari). Wird sie überschritten, meldet der Bau B100 (Atari: B185).
 
@@ -145,7 +145,7 @@ Auch eine Nummer, die sich mit einer automatisch vergebenen deckt, ist ein Fehle
 Der Standard ist Start 10 und Schrittweite 10. Du änderst ihn an drei Stellen. Es gilt die genaueste: Eine Zeile `#numbering start=N step=N` in der Datei geht den Werten des Projekts vor, und diese gehen dem Standard vor.
 
 - **In der Datei:** `#numbering start=100 step=5` (siehe [Direktiven](help:basic-directives)). Wer nur `start=` oder nur `step=` schreibt, ändert nur diesen Wert.
-- **Im Projekt:** Bereich **Projekt**, Seite **Quellen**, Karte „BASIC“, Abschnitt „Zeilennummern“ mit den Feldern „Start“ und „Schrittweite“ (im Projekt steht das Objekt `basic` der `.vcprj`). Dort gilt es für alle BASIC-Dateien des Projekts.
+- **Im Projekt:** Bereich **Projekt**, Seite **Einstellungen**, Karte „BASIC“, Abschnitt „Zeilennummern“ mit den Feldern „Start“ und „Schrittweite“ (im Projekt steht das Objekt `basic` der `.vcprj`). Dort gilt es für alle BASIC-Dateien des Projekts.
 - **Auf der Kommandozeile:** `vcc basic` kennt die Schalter `--start` und `--step`, sie ersetzen die Vorgabe des Projekts.
 
 ```bash
@@ -159,7 +159,7 @@ hallo.prg: 24 Bytes
 
 Die Schrittweite muss mindestens 1 sein, der Start höchstens die größte Nummer des Dialekts (63999, Atari 32767); sonst meldet der Bau **B191**. Reichen die Nummern nicht für alle Zeilen, meldet er **B192** und nennt eine kleinere Schrittweite.
 
-<!-- Bild offen: basic-karte-nummerierung -->
+![Die Karte BASIC der Projekteinstellungen: unter Zeilennummern die Felder Start und Schrittweite, darunter Kompakt bauen, Syntaxprüfung beim Bauen, die abgeschalteten Meldungen und Speichern.](bild:basic-karte-nummerierung "Die Karte BASIC mit Start und Schrittweite der Zeilennummern.")
 
 Nutze eine eigene Nummer, um im Projekt einen anderen Start zu bekommen: `1000 print "start"` setzt die Zählung ab 1000 fort. Das ist auch nützlich, wenn eine Routine eine **feste Zeilennummer** haben muss, etwa weil Maschinencode oder ein anderes Programm sie kennt:
 
@@ -179,15 +179,15 @@ return
 9010 return
 ```
 
-Wie diese Zeilennummer-Sprünge mit `@name` zusammenspielen: Ein klassisches `GOTO 9000` bleibt, wie es ist. Der Übersetzer ändert nur Marken, nie vorhandene Zahlen.
+Wie diese Zeilennummer-Sprünge mit `@name` zusammenspielen: Ein klassisches `GOTO 9000` bleibt, wie es ist. Der Übersetzer ändert nur Labels, nie vorhandene Zahlen.
 
 ## Zwischen Nummern und Labels umwandeln
 
-Eine BASIC-Datei ist entweder im **Nummernmodus** (die Zeilen haben Nummern, gesprungen wird mit `GOTO 100`) oder im **Labelmodus** (Marken `@name`, wenige oder keine Nummern). Der Modus ergibt sich aus dem Inhalt. Mischt eine Datei beides, warnt der Bau mit **B160**. Drei Befehle wandeln um; sie stehen im Menü **Bearbeiten ▸ Zahlen und BASIC**, in der Befehlspalette und im Rechtsklick-Menü einer BASIC-Datei (ohne Kürzel):
+Eine BASIC-Datei ist entweder im **Nummernmodus** (die Zeilen haben Nummern, gesprungen wird mit `GOTO 100`) oder im **Labelmodus** (Labels `@name`, wenige oder keine Nummern). Der Modus ergibt sich aus dem Inhalt. Mischt eine Datei beides, warnt der Bau mit **B160**. Drei Befehle wandeln um; sie stehen im Menü **Bearbeiten ▸ Zahlen und BASIC**, in der Befehlspalette und im Rechtsklick-Menü einer BASIC-Datei (ohne Kürzel):
 
 | Befehl | Wirkung |
 |---|---|
-| **BASIC: In Labels umwandeln …** | Ersetzt Zeilennummern und die Sprungziele dahinter durch Labels. Nur Zeilen, zu denen gesprungen wird, bekommen eine Marke. Eigene Namen bleiben; neue Namen entstehen aus dem Kommentar davor (sonst aus der alten Nummer, etwa `z120`) und tragen eine Markerzeile `;@name auto`. |
+| **BASIC: In Labels umwandeln …** | Ersetzt Zeilennummern und die Sprungziele dahinter durch Labels. Nur Zeilen, zu denen gesprungen wird, bekommen ein Label. Eigene Namen bleiben; neue Namen entstehen aus dem Kommentar davor (sonst aus der alten Nummer, etwa `z120`) und tragen eine Markerzeile `;@name auto`. |
 | **BASIC: In Nummern umwandeln …** | Vergibt Zeilennummern nach Start und Schrittweite und ersetzt die Labels in den Sprungzielen durch Nummern. Die Namen bleiben als Markerzeile `;@name` vor der Zeile erhalten, damit du später wieder in Labels umwandeln kannst. |
 | **BASIC: Neu nummerieren …** | Vergibt die Nummern neu und passt alle Sprungziele an. Mit einem Bereich („Von“ und „Bis“, beide ausfüllen oder beide leer lassen) werden nur Zeilen von Nummer bis Nummer neu nummeriert. |
 
@@ -205,15 +205,15 @@ vcc basic --to-labels spiel.bas --preview
 vcc basic --renumber spiel.bas --start 100 --step 5 -o neu.bas
 ```
 
-## Zuordnung Marke ↔ Zeilennummer sehen
+## Zuordnung Label ↔ Zeilennummer sehen
 
-Nach dem Bauen gibt es mehrere Stellen, an denen du nachsehen kannst, welche Zeile eine Marke bekommen hat:
+Nach dem Bauen gibt es mehrere Stellen, an denen du nachsehen kannst, welche Zeile ein Label bekommen hat:
 
 - **Bauprotokoll:** Die Stufe „Zeilennummern und Labels“ nennt die Zahl der Zeilen und Labels.
-- **`build/<name>.labels.txt`:** je Marke eine Zeile, z. B. `ende                     Zeile 70`.
+- **`build/<name>.labels.txt`:** je Label eine Zeile, z. B. `ende                     Zeile 70`.
 - **`build/<name>.classic.txt`:** das fertige Programm als Text mit Zeilennummern, aus dem gebauten Programm zurückgelesen. So siehst du genau, was das Gerät bekommt.
 - **Editor:** Die Nummer, die eine Zeile ohne eigene Nummer beim Bauen bekommt, zeigt der Editor in dieser Version noch nicht an.
-- **Kommandozeile:** `vcc basic datei.bas` druckt `@name = Zeile n` für jede Marke.
+- **Kommandozeile:** `vcc basic datei.bas` druckt `@name = Zeile n` für jedes Label.
 
 Diese Zuordnung brauchst du vor allem bei **Fehlermeldungen des Geräts**. Meldet der C64 `?SYNTAX ERROR IN 40`, ist 40 die erzeugte Nummer; ein Blick in `.classic.txt` zeigt die zugehörige Quellzeile.
 
@@ -221,9 +221,9 @@ Diese Zuordnung brauchst du vor allem bei **Fehlermeldungen des Geräts**. Melde
 
 | Code | Meldung | Ursache |
 |---|---|---|
-| B110 | `Label @x ist nicht definiert` | Es gibt kein `@x:` am Zeilenanfang. Tippfehler im Namen? Die Marke steht mitten in einer Zeile? |
-| B111 | `Label @x ist doppelt definiert` | Zwei Zeilen tragen dieselbe Marke (Groß-/Kleinschreibung zählt nicht; die Meldung nennt den Namen klein geschrieben) |
-| B112 | `Label @x steht am Ende ohne Anweisung dahinter` | Hinter der letzten Marke kommt nichts mehr, die Marke hätte keine Zeile |
+| B110 | `Label @x ist nicht definiert` | Es gibt kein `@x:` am Zeilenanfang. Tippfehler im Namen? Das Label steht mitten in einer Zeile? |
+| B111 | `Label @x ist doppelt definiert` | Zwei Zeilen tragen dasselbe Label (Groß-/Kleinschreibung zählt nicht; die Meldung nennt den Namen klein geschrieben) |
+| B112 | `Label @x steht am Ende ohne Anweisung dahinter` | Hinter dem letzten Label kommt nichts mehr, das Label hätte keine Zeile |
 | B100 | `Zeilennummer N nicht größer als die vorige (M)` | Eigene Nummern sind nicht aufsteigend, oder sie kollidieren mit der automatischen Nummer |
 | B100 | `Zeilennummer N größer als 63999` | Zu viele Zeilen oder zu große eigene Nummer (Atari: 32767, Code B185) |
 

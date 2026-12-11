@@ -11,6 +11,15 @@ pub struct DiskDok { pub doc: DiskDoc, /** Meldungen der letzten Übernahme ins 
 
 impl DiskDok {
     pub fn doc_view(&self) -> Value { Dokument::view(self) }
+    /// Neue, leere Diskette; `atr` nennt bei ATR die Art wie `vcc disk atr --format` (`sd` als Vorgabe, `ed`, `mydos[:SEKTOREN]`)
+    pub fn neu(format: Format, name: &str, id: &str, atr: Option<&str>, data: Option<PathBuf>) -> Result<DiskDok, Fehler> {
+        let doc = if format.is_atari() {
+            let k = atr.unwrap_or("sd");
+            let art = vc_disk::AtrArt::parse(k).ok_or_else(|| Fehler::mit("disk-neu", json!({ "detail": k })))?;
+            DiskDoc::neu_atari(art, data)
+        } else { DiskDoc::neu(format, name, id, data) };
+        Ok(DiskDok { doc: doc.map_err(|e| Fehler::mit("disk-neu", json!({ "detail": e })))?, uebernahme: None })
+    }
     pub fn oeffnen(path: &Path, data: Option<PathBuf>) -> Result<DiskDok, Fehler> {
         let doc = DiskDoc::oeffnen(path, data);
         if let Err(e) = &doc.disk { return Err(Fehler::mit("disk-unlesbar", json!({ "detail": e, "path": path.to_string_lossy() }))); }
@@ -36,7 +45,7 @@ pub fn ansicht(d: &DiskDoc) -> Value {
     let total: usize = d.an.cells.iter().map(|r| r.len()).sum();
     let sektor = disk.sector(d.cur);
     let hex: Value = d.sektor_zeilen(8).map(|z| Value::Array(z.into_iter().map(|h| json!({ "off": h.versatz, "bytes": h.bytes.iter().map(|(b, p)| json!([b, p])).collect::<Vec<_>>(), "text": h.text })).collect())).unwrap_or(Value::Null);
-    let bytes_im_sektor = sektor.as_ref().map(|s| if atari { s[127] as usize } else if s[0] == 0 { s[1] as usize } else { 254 });
+    let bytes_im_sektor = sektor.as_ref().map(|s| if atari { s[s.len() - 1] as usize } else if s[0] == 0 { s[1] as usize } else { 254 });
     let kette: Vec<Value> = d.kette().into_iter().map(adr).collect();
     json!({
         "format": format_label(fmt), "atari": atari, "title": d.titel(), "path": d.path.as_ref().map(|p| p.to_string_lossy()), "dirty": d.dirty, "geometry": diskdoc::geometry_text(disk),
@@ -45,7 +54,7 @@ pub fn ansicht(d: &DiskDoc) -> Value {
         "problems": d.an.problems, "report": d.report, "selFile": d.sel_file, "chainOn": d.kette_an, "chain": kette, "chainPos": d.kettenposition(),
         "cur": adr(d.cur), "curText": diskdoc::addr_text(fmt, d.cur), "title2": d.sektor_titel(), "owner": d.besitzer(), "pointer": d.zeiger_hinweis(), "hex": hex,
         "next": d.folge().map(|a| json!({ "addr": adr(a), "text": diskdoc::addr_text(fmt, a) })), "bytesInSector": bytes_im_sektor, "canBack": !d.history.is_empty(),
-        "checkedCount": d.anzahl_vorgemerkt(), "canUndo": !d.undo.is_empty(), "canRedo": !d.redo.is_empty(), "canOrder": disk.has_filesystem() && !(atari && disk.sector_size() != 128) && d.files.len() > 1, "note": d.note.as_ref().map(|(ok, t)| json!({ "ok": ok, "text": t })), "fs": disk.has_filesystem(),
+        "checkedCount": d.anzahl_vorgemerkt(), "canUndo": !d.undo.is_empty(), "canRedo": !d.redo.is_empty(), "canOrder": disk.has_filesystem() && !disk.write_protected() && d.files.len() > 1, "note": d.note.as_ref().map(|(ok, t)| json!({ "ok": ok, "text": t })), "fs": disk.has_filesystem(),
         "opts": { "dir": d.opts.dir, "basic": d.opts.basic, "raw": d.opts.raw, "asm": d.opts.asm, "dirBad": d.zielordner_ungueltig() },
     })
 }
@@ -77,6 +86,7 @@ impl Dokument for DiskDok {
                 self.doc.note = Some(match r { Ok(c) => (true, vc_i18n::t!("disk-eingelegt", c = &c).to_string()), Err(e) => (false, e) });
             }
             "file_move" => { let (von, nach) = (n("from")?, n("to")?); self.doc.datei_verschieben(von, nach).map_err(|e| Fehler::mit("disk-verschieben", json!({ "detail": e })))?; }
+            "file_delete" => { let i = n("i")?; self.doc.datei_loeschen(i).map_err(|e| Fehler::mit("disk-loeschen", json!({ "detail": e })))?; }
             "undo" => { if !self.doc.rueckgaengig() { return Err(Fehler::neu("undo-leer")); } }
             "redo" => { if !self.doc.wiederholen() { return Err(Fehler::neu("redo-leer")); } }
             "validate" => self.doc.validieren(),
@@ -113,6 +123,16 @@ mod tests {
         let p = std::fs::read_dir(wurzel.join("examples")).ok()?.flatten().flat_map(|s| std::fs::read_dir(s.path()).into_iter().flatten().flatten()).flat_map(|p| std::fs::read_dir(p.path()).into_iter().flatten().flatten())
             .map(|f| f.path()).find(|f| f.extension().is_some_and(|e| e.eq_ignore_ascii_case("d64") || e.eq_ignore_ascii_case("d81") || e.eq_ignore_ascii_case("atr")))?;
         DiskDok::oeffnen(&p, Some(wurzel.join("data"))).ok()
+    }
+    #[test] fn neue_atari_diskette_in_der_gewaehlten_art() {
+        let neu = |atr| DiskDok::neu(Format::Atr, "", "", atr, None);
+        for (atr, dos, sektoren) in [(None, "Atari DOS 2", 720), (Some("sd"), "Atari DOS 2", 720), (Some("ed"), "Atari DOS 2.5", 1040), (Some("mydos"), "Atari MyDOS", 720), (Some("mydos:1440"), "Atari MyDOS", 1440)] {
+            let d = neu(atr).unwrap();
+            let Ok(vc_disk::AnyDisk::Atr(a)) = &d.doc.disk else { panic!("{atr:?}: keine ATR-Diskette") };
+            assert_eq!((a.kind().name(), a.sector_count()), (dos, sektoren), "{atr:?}");
+            let v = d.doc_view(); assert_eq!(v["dirty"], true); assert!(v["geometry"].as_str().unwrap().contains(dos), "{}", v["geometry"]);
+        }
+        for falsch in ["mydos:719", "mydos:65536", "mydos:", "dos3"] { assert_eq!(neu(Some(falsch)).err().unwrap().code, "disk-neu", "{falsch}"); }
     }
     #[test] fn neue_diskette_hat_ansicht_und_sektor_aktionen() {
         let doc = DiskDoc::neu(Format::D64, "TEST", "01", None).unwrap();

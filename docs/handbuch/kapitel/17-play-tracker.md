@@ -6,6 +6,7 @@ stufe: Einsteiger
 zeit: 20 Minuten
 siehe_auch: [tracker, basic]
 referenz: [play, envelope, mega65]
+teil: Teil IV: Grafik und Klang
 ---
 
 # PLAY-Tracker (MEGA65)
@@ -17,7 +18,9 @@ referenz: [play, envelope, mega65]
 - ein **MEGA65-Projekt** (Emulator Xemu, siehe [Willkommen](kapitel:willkommen)),
 - das Kapitel [Der Tracker](kapitel:tracker) (Begriffe wie Zelle und Hüllkurve) ist hilfreich, aber nicht Pflicht.
 
-## Wofür ist der Editor gedacht?
+## Überblick
+
+### Wofür ist der Editor gedacht?
 
 Der PLAY-Tracker ist für **schnelle Musik im BASIC des MEGA65**: Du schreibst ein Stück in einer Tabelle, VintageCoder macht daraus ein fertiges BASIC-Programm. Das passt für Titelmusik in BASIC-Spielen, Klangproben und Lernprojekte, bei denen du keine Maschinensprache schreiben willst.
 
@@ -29,7 +32,7 @@ Typische Einsätze:
 
 Im fertigen Programm ist das ein **Text**: ein BASIC-Programm mit `ENVELOPE`- und `PLAY`-Zeilen.
 
-## Grundbegriffe ohne Vorwissen
+### Grundbegriffe ohne Vorwissen
 
 - **BASIC 65:** der BASIC-Dialekt des MEGA65; er kennt eingebaute Musikbefehle.
 - **PLAY:** BASIC-Befehl, der eine Zeichenkette mit Noten spielt.
@@ -38,7 +41,7 @@ Im fertigen Programm ist das ein **Text**: ein BASIC-Programm mit `ENVELOPE`- un
 - **Hüllkurve (ENVELOPE 0 bis 9):** Lautstärkeverlauf und Wellenform eines Klangs.
 - **Tempo:** Geschwindigkeit des Stücks (1 bis 255).
 
-## Wie unterscheidet sich der PLAY-Tracker?
+### Wie unterscheidet sich der PLAY-Tracker?
 
 Der MEGA65 hat in seinem BASIC-Dialekt (BASIC 65) den Befehl **`PLAY`**. Man übergibt ihm eine Zeichenkette wie `"V1T0O4QCEG"` („Stimme 1, Hüllkurve 0, Oktave 4, Viertelnoten C, E, G“), und der Rechner spielt sie, ohne dass du Interrupts programmierst. Der **PLAY-Tracker** erzeugt diese Zeichenketten aus einem Raster.
 
@@ -50,21 +53,21 @@ Die Unterschiede zum normalen Tracker:
 - Statt Instrumenten gibt es **Hüllkurven 0 bis 9**. Sie entsprechen dem BASIC-Befehl `ENVELOPE n,a,d,s,r,wellenform,pw`.
 - Das Ergebnis ist **Text** (ein BASIC-Programm), keine Maschinensprache.
 
-## Mein erster PLAY-Song (am Beispiel `play_demo`)
+## Schritt für Schritt: Mein erster PLAY-Song
 
-1. **Beispiel öffnen:** Öffne auf der Startseite aus den Beispielprojekten `examples/mega65/play_demo` (zum Ändern nimmst du **Kopieren**). *Erwartet:* Im Baum liegt `music/tune_play.vcplay` (Gruppe „PLAY-Tracker“).
+1. **Song anlegen:** Lege ein MEGA65-Projekt an, rufe in seinem Ordner `vcc media new tune_play --profile mega65.play` auf und öffne das Projekt. *Erwartet:* Im Baum liegt `music/tune_play.vcplay` (Gruppe „PLAY-Tracker“).
 2. **Song öffnen:** Wähle oben den Hauptbereich **Musik** und klicke auf `music/tune_play.vcplay`; ein Doppelklick im Projektbaum geht genauso. *Erwartet:* Der Editor sieht aus wie der normale Tracker, mit **sechs Stimmen** und ohne Reihenfolge der Muster.
-3. **Anhören:** **Song abspielen** oder die **Leertaste** (der Cursor steht im Raster). *Erwartet:* Das Stück spielt, die Zeile läuft mit.
+3. **Anhören:** **Song abspielen** oder die **Leertaste** (der Cursor steht im Raster). *Erwartet:* Die Zeile läuft mit; ein neuer Song ist noch leer.
 4. **Eine Note setzen:** Zelle anklicken, die Taste links unten drücken (deutsche Tastatur: **Y**). *Erwartet:* Note, Cursor eine Zeile weiter.
 5. **Speichern:** **Cmd/Strg+S**; danach **Exportieren …**, siehe unten.
 
-Einen neuen PLAY-Song legt der Dialog **Neue Datei** in dieser Version noch nicht an. Beginne mit dem Beispielprojekt oder einem vorhandenen Song.
+Einen neuen PLAY-Song legt der Dialog **Neue Datei** in dieser Version noch nicht an. Lege ihn mit `vcc media new` an (siehe oben).
 
 ## Aufbau der Oberfläche
 
 Wie im [Tracker](kapitel:tracker): links der Song mit den Hüllkurven, in der Mitte das Raster mit der Werkzeugleiste, rechts die Einstellungen der gewählten Hüllkurve mit Klaviatur und Lautstärke. Statt der Reihenfolge steht links der Hinweis „PLAY-Dateien haben ein Muster und keine Reihenfolge.“; ein Muster wird einmal gespielt. In der Werkzeugleiste stellst du **Tempo** (1 bis 255) und **Zeilen** (die Zahl der Schritte) ein, die **Lautstärke** (0 bis 15) rechts unter der Klaviatur. Noten tippst du wie beim Tracker nach der Tastenposition: untere Reihe `Y S X D C V G B H N J M` für eine Oktave, obere Reihe `Q 2 W 3 E R 5 T 6 Z 7 U I` (QWERTZ) für die nächste. **Entf oder Rücktaste** leeren, **1** setzt eine Pause (`===`), **[** und **]** wählen die Hüllkurve, **,** und **.** die Oktave, **Leertaste** spielt ab.
 
-<!-- Bild offen: play-tracker -->
+![Der Editor für PLAY-Dateien: sechs Stimmen als Spalten, ein Schritt je Zeile, rechts die Einstellungen der Hüllkurve mit Klaviatur und Lautstärke.](bild:play-tracker "Der PLAY-Tracker: sechs Stimmen als Spalten, ein Schritt pro Zeile.")
 
 ### Hüllkurven bearbeiten
 
@@ -74,7 +77,7 @@ Links in der Liste **Instrumente** stehen die Hüllkurven 0 bis 9. **Neues Instr
 
 ## Exportieren
 
-In der Werkzeugleiste steht **Exportieren …**; der Dialog bietet zwei Formate: **BASIC-Programm (PLAY)** und **BASIC DATA**. Mit **In Projekt speichern** schreibst du die Datei `build/export/<name>.bas`. Das Ergebnis für das Beispielstück sieht so aus:
+In der Werkzeugleiste steht **Exportieren …**; der Dialog bietet für PLAY-Stücke das Format **BASIC-Programm (PLAY)**. Mit **In Projekt speichern** schreibst du die Datei `build/export/<name>.bas`. Für ein Stück mit sechs Stimmen sieht das Ergebnis zum Beispiel so aus:
 
 ```text
 10 REM TUNE_PLAY - erzeugt von VintageCoder
@@ -106,14 +109,13 @@ So liest du die `PLAY`-Zeichenketten:
 
 Längen, die sich nicht als eine Note schreiben lassen (zum Beispiel fünf Schritte), gibt der Export als **wiederholten Anschlag** aus.
 
-## Beispiel zum Nachmachen
+## Zum Nachmachen
 
-Das Projekt `examples/mega65/play_demo` enthält `music/tune_play.vcplay`: dasselbe Stück wie das Tracker-Beispiel mit vier SIDs, umgesetzt auf sechs `PLAY`-Stimmen (Melodie, Bass, drei Arpeggio-Stimmen und Snare, 64 Schritte, vier Hüllkurven).
-
-1. Öffne das Projekt und die Datei `music/tune_play.vcplay` (sie liegt in der Gruppe „PLAY-Tracker“ des Projektbaums).
-2. Drücke die **Leertaste**, um sie anzuhören.
+1. Öffne dein Projekt und die Datei `music/tune_play.vcplay` (sie liegt in der Gruppe „PLAY-Tracker“ des Projektbaums).
+2. Setze ein paar Noten und drücke die **Leertaste**, um sie anzuhören.
 3. Klicke in der Werkzeugleiste auf **Exportieren …** und im Dialog auf **In Projekt speichern**. Es entsteht `build/export/tune_play.bas`.
-4. Damit das Programm auch im Emulator läuft, trägst du es als BASIC-Quelle ins Projekt ein. In der Projektdatei `play_demo.vcprj` ersetzt du `"sources": []` durch:
+
+4. Damit das Programm auch im Emulator läuft, trägst du es als BASIC-Quelle ins Projekt ein. In der Projektdatei `<name>.vcprj` ersetzt du `"sources": []` durch:
 
 ```json
 "sources": [
@@ -139,13 +141,7 @@ Das Projekt `examples/mega65/play_demo` enthält `music/tune_play.vcplay`: dasse
 2. Trage die Datei als BASIC-Quelle ins Projekt ein (siehe das Beispiel oben) oder füge ihre Zeilen in ein eigenes BASIC-Programm ein.
 3. Mit **F7** bauen, mit **F5** im Emulator **Xemu** starten.
 
-## Nachbar-Editoren und Glossar
-
-- Mehr Klangfarben und Maschinensprache bietet der [Tracker](kapitel:tracker).
-- BASIC-Grundlagen: [BASIC in der IDE](kapitel:basic).
-- Begriffe: Glossar (Datei `GLOSSAR.md`): PLAY, Hüllkurve, BASIC 65.
-
-## Häufige Stolpersteine
+## Fehlerfälle
 
 - **Der Klang im Editor weicht vom MEGA65 ab:** Er ist eine Näherung. Der erzeugte BASIC-Text wurde nicht auf echter Hardware geprüft.
 - **Eine Stimme bleibt stumm oder spielt falsch:** Prüfe, ob die Zelle wirklich eine Note enthält und ob die Hüllkurve (`T`) existiert.
@@ -153,5 +149,9 @@ Das Projekt `examples/mega65/play_demo` enthält `music/tune_play.vcplay`: dasse
 - **Der Bau meldet „Datei fehlt“:** Der Export fehlt noch (siehe Achtung oben).
 
 ## Wie geht es weiter?
+
+- Mehr Klangfarben und Maschinensprache bietet der [Tracker](kapitel:tracker).
+- BASIC-Grundlagen: [BASIC in der IDE](kapitel:basic).
+- Begriffe: Glossar am Ende des Anwenderhandbuchs: PLAY, Hüllkurve, BASIC 65.
 
 Sollen Musik und Programm in Maschinensprache zusammenlaufen, nimmst du den normalen [Tracker](kapitel:tracker). Das Einbinden von BASIC-Programmen erklärt [BASIC in der IDE](kapitel:basic). Nachschlagen: [PLAY-Tracker](hilfe:play), [Hüllkurve](hilfe:envelope), [MEGA65](hilfe:mega65).

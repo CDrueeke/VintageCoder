@@ -148,17 +148,21 @@ disk-atr-sektorgroesse-unbekannt = Sektorgröße { $ssz } wird nicht unterstütz
 # Kontext: atr.rs, Err: Größe im ATR-Kopf passt nicht zur Dateilänge
 disk-atr-groesse-passt-nicht = Die Größe im ATR-Kopf ({ $size } Byte) passt nicht zu den Sektordaten ({ $len } Byte)
 
-# Kontext: atr.rs, Err: Schreiben auf andere Dateisysteme als Atari DOS 2
-disk-schreiben-nur-dos2 = Dateien ablegen geht zurzeit nur auf Atari-DOS-2-Disketten (dieses Abbild: { $dos })
-
-# Kontext: atr.rs, Err: MyDOS-Abbilder mit mehr als 1023 Sektoren
-disk-atr-ketten-ueber-1023-sektoren = Dateien auf Abbildern mit mehr als 1023 Sektoren lassen sich noch nicht lesen
-
 # Kontext: d64.rs/cbm.rs, Text (Zeiger der Verzeichniskette zeigt aus der Diskette heraus)
 disk-verzeichnis-zeiger-ungueltig = Verzeichniskette: Zeiger auf ungültigen Sektor { $t }/{ $s }
 
 # Verzeichniseinträge umordnen
 disk-eintrag-nummer-ungueltig = Die Nummer des Verzeichniseintrags gibt es nicht
 disk-verschieben-kette-defekt = Die Sektorkette einer Datei ist beschädigt; das Verzeichnis wurde nicht umsortiert
-disk-verschieben-nur-dos2 = Umordnen geht nur bei Atari DOS 2 und 2.5 mit 128-Byte-Sektoren
-disk-verschieben-nur-hauptverzeichnis = Umordnen geht nur zwischen Einträgen des Hauptverzeichnisses
+disk-verschieben-nur-gleiches-verzeichnis = Umordnen geht nur innerhalb desselben Verzeichnisses
+
+# Atari-Abbilder schreiben (atr.rs)
+disk-schreiben-kein-dateisystem = Diese Diskette hat kein Atari-Dateisystem (Boot-Diskette)
+disk-schreiben-nicht-unterstuetzt = Auf dieses Abbild lässt sich nicht schreiben ({ $dos }, { $n } Sektoren zu { $ssz } Byte)
+disk-mydos-groesse = MyDOS-Disketten haben 720 bis 65535 Sektoren (angegeben: { $n })
+disk-verzeichnisse-nur-mydos = Unterverzeichnisse gibt es nur bei Atari MyDOS
+disk-verzeichnis-nicht-gefunden = Verzeichnis '{ $name }' nicht gefunden
+disk-verzeichnis-nicht-leer = Verzeichnis '{ $name }' ist nicht leer
+disk-loeschen-typ-nicht-unterstuetzt = Die Datei { $name } hat einen Typ, der sich hier nicht löschen lässt (z. B. eine Partition)
+disk-verzeichnis-kein-platz = Keine 8 zusammenhängenden freien Sektoren für das Verzeichnis '{ $name }'
+disk-abbild-schreibgeschuetzt = Das Abbild ist schreibgeschützt (Kennzeichen im ATR-Kopf)

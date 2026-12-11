@@ -4,9 +4,9 @@
 //  - als Konstanten im Programm (Anweisungstext, DATA), oder
 //  - im Heap, der von $A000 abwärts wächst und bis zum Programmende (b2a_end) reicht.
 // Zeichenketten sind unveränderlich; Zuweisung kopiert nur den Beschreiber. Läuft der Heap voll, schiebt die Speicherbereinigung
-// (rt_sgc) alle benutzten Zeichenketten nach oben zusammen. Wurzeln: Variablen (b2a_sroots), Felder (b2a_aroots), Stringstapel, Akkumulator.
+// (rt_sgc) alle benutzten Zeichenketten nach oben zusammen. Wurzeln: Variablen (b2a_sroots), Felder (b2a_aroots), Stringstack, Akkumulator.
 //
-// Ergebnisse stehen im Akkumulator rt_sacc. Zweistellige Operationen: linker Operand auf dem Stringstapel, rechter im Akkumulator.
+// Ergebnisse stehen im Akkumulator rt_sacc. Zweistellige Operationen: linker Operand auf dem Stringstack, rechter im Akkumulator.
 // Verlangt: rt_core.asm, rt_zp.asm; das Programm definiert b2a_end, b2a_sroots, b2a_aroots (und b2a_data_end bei RT_SDATA)
 
 rt_sacc:  .byte 0, 0, 0
@@ -36,7 +36,7 @@ rt_ghd:   .word 0
 rt_gcn:   .word 0
 rt_vbuf:  .fill 258, 0
 
-// Heap und Stapel zurücksetzen (Start, CLR)
+// Heap und Stack zurücksetzen (Start, CLR)
 rt_sinit: lda #0
           sta rt_sstp
           sta rt_sacc
@@ -74,7 +74,7 @@ rt_sstor: sta rt_s1
           sta (rt_s1),y
           rts
 
-// Akkumulator auf den Stringstapel (16 Einträge)
+// Akkumulator auf den Stringstack (16 Einträge)
 rt_spush: ldx rt_sstp
           cpx #48
           bcs rt_e_formula
@@ -216,7 +216,7 @@ rt_sgc:   lda #<RT_HEAPTOP
           sta rt_hp+1
           rts
 
-// alle Beschreiber besuchen (Akkumulator, Stringstapel, Variablen, Felder)
+// alle Beschreiber besuchen (Akkumulator, Stringstack, Variablen, Felder)
 rt_gscan: lda #<rt_sacc
           sta rt_gd
           lda #>rt_sacc
@@ -361,7 +361,7 @@ rt_gvisit: ldy #0
           sta (rt_gd),y
           rts
 
-// ---- Verketten: links auf dem Stringstapel, rechts im Akkumulator
+// ---- Verketten: links auf dem Stringstack, rechts im Akkumulator
 rt_scat:  ldx rt_sstp
           lda rt_sst-3,x
           clc
@@ -405,7 +405,7 @@ rt_scat:  ldx rt_sstp
           sta rt_sacc+2
           jmp rt_spop
 
-// ---- Vergleich: links auf dem Stringstapel, rechts im Akkumulator. A = 0 gleich, 1 links größer, $FF links kleiner
+// ---- Vergleich: links auf dem Stringstack, rechts im Akkumulator. A = 0 gleich, 1 links größer, $FF links kleiner
 rt_scmp:  ldx rt_sstp
           lda rt_sst-2,x
           sta rt_s1
@@ -474,7 +474,7 @@ rt_sge:   jsr rt_scmp
           bne rt_strue
           beq rt_sfalse
 
-// ---- Teilzeichenketten: Quelle auf dem Stringstapel, rt_n = Anzahl, rt_off = Versatz
+// ---- Teilzeichenketten: Quelle auf dem Stringstack, rt_n = Anzahl, rt_off = Versatz
 rt_ssub:  lda rt_n
           beq .empty
           jsr rt_salloc
@@ -527,7 +527,7 @@ rt_right: cpy #0
           sta rt_off
           jmp rt_ssub
 
-// MID$(s, start, len): Start (1..255) auf dem Ganzzahl-Stapel, A/Y = Länge
+// MID$(s, start, len): Start (1..255) auf dem Ganzzahl-Stack, A/Y = Länge
 rt_mid:   cpy #0
           bne rt_e_illegal
           sta rt_m
@@ -848,7 +848,7 @@ rt_sldelem: jsr rt_selem
           ldy rt_t0+1
           jmp rt_sload
 
-// Element schreiben: Wert auf dem Stringstapel, A/Y = Index
+// Element schreiben: Wert auf dem Stringstack, A/Y = Index
 rt_ststelem: jsr rt_selem
           ldx rt_sstp
           ldy #0

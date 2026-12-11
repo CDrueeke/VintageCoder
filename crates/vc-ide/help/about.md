@@ -1,8 +1,8 @@
 # Über VintageCoder
 
-Die Karte **Über VintageCoder** steht auf der Seite **Info und Update** der Einstellungen. Sie zeigt Name und Versionsnummer, die Lizenz (GPL-3.0-or-later; dazu ein kurzer Hinweis, dass deine Ausgaben frei nutzbar sind, siehe [Lizenz und Danksagungen](help:license)) und den Urheber. Die Rubrik **Danksagungen** nennt eingebundene Fremdteile mit Name, Urheber, Lizenz und Link (der Link öffnet sich nur auf Klick); siehe [Lizenz und Danksagungen](help:license). Auf der Seite stehen außerdem die Knöpfe **Webseite**, **Quelltext** und **Feedback …**, der Abschnitt **Updates** und die Karte **Drittanbieter** mit **Hinweise anzeigen** (die Drittanbieter-Hinweise, `THIRD-PARTY-NOTICES`).
+Die Karte **Über VintageCoder** steht auf der Seite **Info und Update** der Einstellungen. Sie zeigt Name und Versionsnummer, die Lizenz (GPL-3.0-or-later) und den Urheber. Die Rubrik **Danksagungen** nennt eingebundene Fremdteile mit Name, Urheber, Lizenz und Link (der Link öffnet sich nur auf Klick); siehe [Lizenz und Danksagungen](help:license). Auf der Seite stehen außerdem die Knöpfe **Webseite**, **Quelltext** und **Feedback …**, der Abschnitt **Updates** und die Karte **Drittanbieter** mit **Hinweise anzeigen** (die Drittanbieter-Hinweise, `THIRD-PARTY-NOTICES`).
 
-![Die Einstellungen, Seite „Info und Update“. Oben die Karte „Über VintageCoder“ mit Name, Version 0.3.1, Copyright, Lizenz und den Knöpfen „Webseite“, „Quelltext“ und „Feedback …“. Darunter die Karte „Danksagungen“ mit einer Liste von Programmen und Bibliotheken.](bild:einstellungen-info "Die Seite „Info und Update“ mit der Karte „Über VintageCoder“ und den Danksagungen.")
+![Die Einstellungen, Seite „Info und Update“. Oben die Karte „Über VintageCoder“ mit Name, Version 0.4.0, Copyright, Lizenz und den Knöpfen „Webseite“, „Quelltext“ und „Feedback …“. Darunter die Karte „Danksagungen“ mit einer Liste von Programmen und Bibliotheken.](bild:einstellungen-info "Die Seite „Info und Update“ mit der Karte „Über VintageCoder“ und den Danksagungen.")
 
 Aufruf:
 

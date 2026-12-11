@@ -76,7 +76,7 @@ fn matches_c1541() {
         std::fs::write(dir.join("a.prg"), prg(2000, 3)).unwrap();
         std::fs::write(dir.join("b.prg"), prg(300, 4)).unwrap();
         let img = dir.join(format!("t.{ext}"));
-        let st = Command::new(&c).args(["-format", "disk,01", fmt, img.to_str().unwrap(), "-write", dir.join("a.prg").to_str().unwrap(), "a", "-write", dir.join("b.prg").to_str().unwrap(), "b"]).output().unwrap();
+        let st = werkzeug(&c).args(["-format", "disk,01", fmt, img.to_str().unwrap(), "-write", dir.join("a.prg").to_str().unwrap(), "a", "-write", dir.join("b.prg").to_str().unwrap(), "b"]).output().unwrap();
         assert!(st.status.success(), "{}", String::from_utf8_lossy(&st.stderr));
         let d = AnyDisk::from_file_bytes(img.to_str().unwrap(), &std::fs::read(&img).unwrap()).unwrap();
         assert_eq!(d.tracks(), tracks);
@@ -95,8 +95,11 @@ fn matches_c1541() {
         let mut ours = AnyDisk::blank(match ext { "d64" => Format::D64, "d71" => Format::D71, _ => Format::D81 }, "disk", "01").unwrap();
         ours.add_file("a", &prg(2000, 3)).unwrap();
         let o = dir.join(format!("o.{ext}")); std::fs::write(&o, ours.to_bytes()).unwrap();
-        let v = Command::new(&c).args(["-attach", o.to_str().unwrap(), "-validate", "-list"]).output().unwrap();
+        let v = werkzeug(&c).args(["-attach", o.to_str().unwrap(), "-validate", "-list"]).output().unwrap();
         assert!(v.status.success() && String::from_utf8_lossy(&v.stdout).contains("\"a\""), "{}", String::from_utf8_lossy(&v.stdout));
     }
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// VICE-Werkzeuge schreiben in Benutzerordner (`~/.config/vice`): im Testlauf bekommen sie eigene
+fn werkzeug(p: impl AsRef<std::ffi::OsStr>) -> std::process::Command { let mut c = std::process::Command::new(p); vc_core::userdirs::kind_isolieren(&mut c); c }

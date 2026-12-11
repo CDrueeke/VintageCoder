@@ -25,15 +25,20 @@ pub const TOPICS: &[Topic] = &[
     Topic { id: "feedback", group: "Erste Schritte", title: "Feedback senden", body: include_str!("../help/feedback.md") },
     Topic { id: "updates", group: "Erste Schritte", title: "Nach Updates suchen", body: include_str!("../help/updates.md") },
     Topic { id: "editor", group: "Programmieren", title: "Editor", body: include_str!("../help/editor.md") },
-    Topic { id: "assembler", group: "Programmieren", title: "Assembler", body: include_str!("../help/assembler.md") },
-    Topic { id: "asm-expr", group: "Programmieren", title: "Assembler: Ausdrücke und Funktionen", body: include_str!("../help/asm-expr.md") },
-    Topic { id: "asm-directives", group: "Programmieren", title: "Assembler: Direktiven", body: include_str!("../help/asm-directives.md") },
-    Topic { id: "asm-text", group: "Programmieren", title: "Assembler: Texte und Zeichensätze", body: include_str!("../help/asm-text.md") },
-    Topic { id: "asm-macros", group: "Programmieren", title: "Assembler: Labels, Makros, Scopes", body: include_str!("../help/asm-macros.md") },
-    Topic { id: "asm-library", group: "Programmieren", title: "Assembler: Systembibliothek", body: include_str!("../help/asm-library.md") },
-    Topic { id: "asm-index", group: "Programmieren", title: "Assembler: Spickzettel und Fehlercodes", body: include_str!("../help/asm-index.md") },
+    Topic { id: "assembler", group: "Assembler-Referenz", title: "Assembler", body: include_str!("../help/assembler.md") },
+    Topic { id: "asm-expr", group: "Assembler-Referenz", title: "Assembler: Ausdrücke und Funktionen", body: include_str!("../help/asm-expr.md") },
+    Topic { id: "asm-directives", group: "Assembler-Referenz", title: "Assembler: Direktiven", body: include_str!("../help/asm-directives.md") },
+    Topic { id: "asm-text", group: "Assembler-Referenz", title: "Assembler: Texte und Zeichensätze", body: include_str!("../help/asm-text.md") },
+    Topic { id: "asm-macros", group: "Assembler-Referenz", title: "Assembler: Labels, Makros, Scopes", body: include_str!("../help/asm-macros.md") },
+    Topic { id: "asm-library", group: "Assembler-Referenz", title: "Assembler: Systembibliothek", body: include_str!("../help/asm-library.md") },
+    Topic { id: "asm-cpu-basics", group: "Assembler-Referenz", title: "Grundlagen der 6502-Familie", body: include_str!("../help/asm-cpu-basics.md") },
+    Topic { id: "asm-op-6502", group: "Assembler-Referenz", title: "Befehle: 6502-Familie", body: include_str!("../help/asm-op-6502.md") },
+    Topic { id: "asm-op-illegal", group: "Assembler-Referenz", title: "Befehle: undokumentiert (6502)", body: include_str!("../help/asm-op-illegal.md") },
+    Topic { id: "asm-op-45gs02", group: "Assembler-Referenz", title: "Befehle: 45GS02 (MEGA65)", body: include_str!("../help/asm-op-45gs02.md") },
+    Topic { id: "asm-op-matrix", group: "Assembler-Referenz", title: "Befehle: Opcode-Matrizen und Vergleich", body: include_str!("../help/asm-op-matrix.md") },
+    Topic { id: "asm-index", group: "Assembler-Referenz", title: "Assembler: Spickzettel und Fehlercodes", body: include_str!("../help/asm-index.md") },
     Topic { id: "basic", group: "Programmieren", title: "BASIC", body: include_str!("../help/basic.md") },
-    Topic { id: "basic-labels", group: "Programmieren", title: "BASIC: Sprungmarken und Zeilennummern", body: include_str!("../help/basic-labels.md") },
+    Topic { id: "basic-labels", group: "Programmieren", title: "BASIC: Labels und Zeilennummern", body: include_str!("../help/basic-labels.md") },
     Topic { id: "basic-names", group: "Programmieren", title: "BASIC: Lange Variablennamen", body: include_str!("../help/basic-names.md") },
     Topic { id: "basic-directives", group: "Programmieren", title: "BASIC: Direktiven, Dateien und Assets", body: include_str!("../help/basic-directives.md") },
     Topic { id: "basic-dialects", group: "Programmieren", title: "BASIC: Dialekte und Zielsysteme", body: include_str!("../help/basic-dialects.md") },
@@ -64,7 +69,7 @@ pub const TOPICS: &[Topic] = &[
     Topic { id: "mega65", group: "Systeme und Formate", title: "MEGA65 (45GS02)", body: include_str!("../help/mega65.md") },
     Topic { id: "emulators", group: "Systeme und Formate", title: "Emulatoren (Homepage, portable Installation)", body: include_str!("../help/emulators.md") },
     Topic { id: "roms", group: "Systeme und Formate", title: "ROM-Dateien", body: include_str!("../help/roms.md") },
-    Topic { id: "mega65-hardware", group: "Systeme und Formate", title: "MEGA65 am Gerät (USB, Ethernet; ungeprüft)", body: include_str!("../help/mega65-hardware.md") },
+    Topic { id: "mega65-hardware", group: "Systeme und Formate", title: "MEGA65 am Gerät (USB, Ethernet; experimentell)", body: include_str!("../help/mega65-hardware.md") },
     Topic { id: "turbo-disk", group: "Systeme und Formate", title: "Turbo BASIC XL: Diskette", body: include_str!("../help/turbo-basic-diskette.md") },
     Topic { id: "extensions", group: "Für Entwickler", title: "Erweiterungen: Sicherheit und Rechte", body: include_str!("../help/extensions-security.md") },
     Topic { id: "release-auswahl", group: "Für Entwickler", title: "Release-Auswahl (FEATURES.md, release.py)", body: include_str!("../help/release-auswahl.md") },
@@ -96,6 +101,11 @@ const EN_BODIES: &[(&str, &str)] = &[
     ("asm-text", include_str!("../help/en/asm-text.md")),
     ("asm-macros", include_str!("../help/en/asm-macros.md")),
     ("asm-library", include_str!("../help/en/asm-library.md")),
+    ("asm-cpu-basics", include_str!("../help/en/asm-cpu-basics.md")),
+    ("asm-op-6502", include_str!("../help/en/asm-op-6502.md")),
+    ("asm-op-illegal", include_str!("../help/en/asm-op-illegal.md")),
+    ("asm-op-45gs02", include_str!("../help/en/asm-op-45gs02.md")),
+    ("asm-op-matrix", include_str!("../help/en/asm-op-matrix.md")),
     ("asm-index", include_str!("../help/en/asm-index.md")),
     ("basic", include_str!("../help/en/basic.md")),
     ("basic-labels", include_str!("../help/en/basic-labels.md")),
@@ -172,7 +182,7 @@ pub fn needs(id: &str) -> &'static [&'static str] {
         "paletten" => &["STU-PALETTE"],
         "tracker" | "envelope" => &["STU-TRACKER"],
         "play" | "play-tracker" => &["STU-PLAY"],
-        "disks" | "disk-studio" => &["STU-DISK"],
+        "disks" | "disketten" => &["STU-DISK"],
         "memmap" => &["STU-MEMMAP"],
         "graphics" | "export" | "grafik-ueberblick" => MEDIA,
         "vic20" => &["SYS-VC20"],
@@ -184,6 +194,14 @@ pub fn needs(id: &str) -> &'static [&'static str] {
     }
 }
 
+/// Editoren eines Projekts (Kennungen wie `ProjectFile::editors_off`), zu denen das Thema gehört: ist ein Projekt so eingestellt, dass alle abgeschaltet sind,
+/// blendet die Oberfläche das Thema aus. Leer = Thema gehört zu keinem Editor (immer sichtbar). Abgeleitet aus [`needs`].
+pub fn editors_of(id: &str) -> Vec<&'static str> {
+    let mut v: Vec<&'static str> = vec![];
+    for k in needs(id) { if let Some(e) = match *k { "STU-SPRITE" => Some("sprite"), "STU-CHAR" => Some("char"), "STU-SCREEN" => Some("screen"), "STU-TILES" => Some("tiles"), "STU-PALETTE" => Some("palette"), "STU-TRACKER" | "STU-PLAY" => Some("tracker"), "STU-DISK" => Some("disk"), "STU-MEMMAP" => Some("memmap"), _ => None } { if !v.contains(&e) { v.push(e); } } }
+    v
+}
+
 /// Ist das Thema in dieser Auswahl sichtbar?
 /// Die Seite „Release-Auswahl“ ist für Entwickler: sie erscheint nur im Quellbau (keine `release.json`, alles an), nicht in einem Release.
 pub fn visible_with(id: &str, f: &crate::features::Features) -> bool { (id != "release-auswahl" || f.is_all()) && f.has_any(needs(id)) }
@@ -191,8 +209,8 @@ pub fn visible(id: &str) -> bool { visible_with(id, &crate::features::features()
 
 pub fn topic_list() -> Value {
     let f = crate::features::features();
-    let hb = handbook().iter().filter(|t| visible_with(t.id, &f)).map(|t| json!({ "id": t.id, "group": t.group_l(), "title": t.title_l() }));
-    json!({ "topics": hb.chain(TOPICS.iter().filter(|t| visible_with(t.id, &f)).map(|t| json!({ "id": t.id, "group": t.group_l(), "title": t.title_l() }))).collect::<Vec<_>>() })
+    let hb = handbook().iter().filter(|t| visible_with(t.id, &f)).map(|t| json!({ "id": t.id, "group": t.group_l(), "title": t.title_l(), "editors": editors_of(t.id) }));
+    json!({ "topics": hb.chain(TOPICS.iter().filter(|t| visible_with(t.id, &f)).map(|t| json!({ "id": t.id, "group": t.group_l(), "title": t.title_l(), "editors": editors_of(t.id) }))).collect::<Vec<_>>() })
 }
 
 /// Kurzname eines Systems für die Seite „Emulatoren“
@@ -273,10 +291,14 @@ const CHAPTERS: &[&str] = &[
     include_str!("../../../docs/handbuch/kapitel/15-paletten.md"),
     include_str!("../../../docs/handbuch/kapitel/16-tracker.md"),
     include_str!("../../../docs/handbuch/kapitel/17-play-tracker.md"),
-    include_str!("../../../docs/handbuch/kapitel/18-disk-studio.md"),
+    include_str!("../../../docs/handbuch/kapitel/18-disketten.md"),
     include_str!("../../../docs/handbuch/kapitel/19-systeme.md"),
-    include_str!("../../../docs/handbuch/kapitel/20-kuerzel-faq.md"),
-    include_str!("../../../docs/handbuch/kapitel/21-lizenz.md"),
+    include_str!("../../../docs/handbuch/kapitel/20-hardware.md"),
+    include_str!("../../../docs/handbuch/kapitel/21-weitergeben.md"),
+    include_str!("../../../docs/handbuch/kapitel/22-emulatoren-roms.md"),
+    include_str!("../../../docs/handbuch/kapitel/23-kuerzel-faq.md"),
+    include_str!("../../../docs/handbuch/kapitel/24-stichwoerter.md"),
+    include_str!("../../../docs/handbuch/kapitel/25-lizenz.md"),
 ];
 
 /// Englische Kapitel (`docs/handbuch/en/kapitel`, gleiche Dateinamen)
@@ -299,10 +321,14 @@ const CHAPTERS_EN: &[&str] = &[
     include_str!("../../../docs/handbuch/en/kapitel/15-paletten.md"),
     include_str!("../../../docs/handbuch/en/kapitel/16-tracker.md"),
     include_str!("../../../docs/handbuch/en/kapitel/17-play-tracker.md"),
-    include_str!("../../../docs/handbuch/en/kapitel/18-disk-studio.md"),
+    include_str!("../../../docs/handbuch/en/kapitel/18-disketten.md"),
     include_str!("../../../docs/handbuch/en/kapitel/19-systeme.md"),
-    include_str!("../../../docs/handbuch/en/kapitel/20-kuerzel-faq.md"),
-    include_str!("../../../docs/handbuch/en/kapitel/21-lizenz.md"),
+    include_str!("../../../docs/handbuch/en/kapitel/20-hardware.md"),
+    include_str!("../../../docs/handbuch/en/kapitel/21-weitergeben.md"),
+    include_str!("../../../docs/handbuch/en/kapitel/22-emulatoren-roms.md"),
+    include_str!("../../../docs/handbuch/en/kapitel/23-kuerzel-faq.md"),
+    include_str!("../../../docs/handbuch/en/kapitel/24-stichwoerter.md"),
+    include_str!("../../../docs/handbuch/en/kapitel/25-lizenz.md"),
 ];
 
 /// Bilder des Handbuchs (Kennung, Alt-Text, Unterschrift); Bilder, die hier fehlen, sind noch nicht aufgenommen
@@ -310,7 +336,7 @@ const IMAGE_MANIFEST: &str = include_str!("../../../docs/handbuch/bilder/manifes
 
 /// Kopf eines Handbuchkapitels
 #[derive(Debug, Clone, Default, PartialEq)]
-pub struct ChapterMeta { pub id: String, pub title: String, pub order: i32, pub level: String, pub time: String, pub see_also: Vec<String>, pub reference: Vec<String> }
+pub struct ChapterMeta { pub id: String, pub title: String, pub order: i32, pub level: String, pub time: String, pub see_also: Vec<String>, pub reference: Vec<String>, pub part: String }
 
 /// Trennt den YAML-Kopf (`---` … `---`) vom Text. Ohne Kopf oder ohne `id`/`titel`: `None`.
 pub fn parse_frontmatter(src: &str) -> Option<(ChapterMeta, &str)> {
@@ -326,7 +352,7 @@ pub fn parse_frontmatter(src: &str) -> Option<(ChapterMeta, &str)> {
         let list = || v.trim_start_matches('[').trim_end_matches(']').split(',').map(|x| x.trim().trim_matches('"').to_string()).filter(|x| !x.is_empty()).collect::<Vec<_>>();
         match k.trim() {
             "id" => m.id = v.to_string(), "titel" => m.title = v.trim_matches('"').to_string(), "reihenfolge" => m.order = v.parse().unwrap_or(0),
-            "stufe" => m.level = v.to_string(), "zeit" => m.time = v.to_string(), "siehe_auch" => m.see_also = list(), "referenz" => m.reference = list(),
+            "teil" => m.part = v.to_string(), "stufe" => m.level = v.to_string(), "zeit" => m.time = v.to_string(), "siehe_auch" => m.see_also = list(), "referenz" => m.reference = list(),
             _ => {}
         }
     }
@@ -355,7 +381,9 @@ pub fn handbook() -> &'static [Topic] {
         let title_of = |id: &str| ch.iter().find(|(m, _)| m.id == id).map(|(m, _)| m.title.clone());
         ch.iter().map(|(m, body)| {
             let (first, rest) = body.split_once('\n').unwrap_or((body, ""));
-            let mut md = format!("{first}\n\n*{}*\n{rest}", vc_i18n::t!("help-chapter-meta", stufe = m.level.as_str(), zeit = m.time.as_str()));
+            let mut meta = vc_i18n::t!("help-chapter-meta", stufe = m.level.as_str(), zeit = m.time.as_str()).to_string();
+            if !m.part.is_empty() { meta = format!("{} · {meta}", m.part); }
+            let mut md = format!("{first}\n\n*{meta}*\n{rest}");
             let see: Vec<String> = m.see_also.iter().filter_map(|i| title_of(i).map(|t| format!("[{t}](kapitel:{i})"))).collect();
             if !see.is_empty() { md.push_str(&format!("\n\n**{}** {}", vc_i18n::t!("help-chapter-see-also"), see.join(" · "))); }
             let refs: Vec<String> = m.reference.iter().filter_map(|i| TOPICS.iter().find(|t| t.id == i).map(|t| format!("[{}](hilfe:{i})", t.title_l()))).collect();
@@ -372,26 +400,38 @@ fn target_cpu(data: &Path, target: &str) -> Result<(vc_target::Target, Cpu), Str
     Ok((t, cpu))
 }
 
+/// Adressierungsarten, die es auch als Q-Befehl der 45GS02 gibt
+pub fn q_mode(m: Mode) -> bool { matches!(m, Mode::Imp | Mode::Acc | Mode::Zp | Mode::Zpx | Mode::Abs | Mode::Abx | Mode::Izz) }
+
+/// Tabelle der Formen eines Befehls (Adressierung, Schreibweise, Opcode, Bytes, Zyklen, Flags) in der aktuellen Sprache.
+/// Dieselbe Tabelle steht in der Hilfe zum Wort (F1) und in der erzeugten Befehlsreferenz.
+pub fn op_table(w: &str, ops: &[&vc_target::Op], quad: bool) -> String {
+    let mut md = format!("{}\n|---|---|---|---|---|---|\n", vc_i18n::t!("help-mn-table-head"));
+    for o in ops {
+        let syn = o.mode.syntax().replace("Ziel (16 Bit)", &vc_i18n::t!("help-mn-target16")).replace("Ziel", &vc_i18n::t!("help-mn-target"));
+        let syn = if quad && o.mode == Mode::Acc { "q".to_string() } else { syn.to_ascii_lowercase() };
+        let pre = if quad { 2 } else { 0 };
+        let zeile = format!("{} {}", w.to_ascii_lowercase(), syn);
+        let zyklen = if o.cycles == 0 { "–".to_string() } else { format!("{}{}{}", o.cycles, if o.page_cross { "+1" } else { "" }, if o.branch { "+1/+2" } else { "" }) };
+        md.push_str(&format!("| {} | `{}` | `{}${:02X}` | {} | {} | {} |\n", o.mode.label_l(), zeile.trim_end(), if quad { "$42 $42 " } else { "" }, o.opcode, o.bytes + pre, zyklen, if o.affects.is_empty() { "–".into() } else { o.affects.clone() }));
+    }
+    md
+}
+
 fn mnemonic_page(cpu: &Cpu, word: &str) -> Option<Value> {
     let w = word.to_ascii_uppercase();
     let w = if w == "NOP" && !cpu.has_mnemonic("NOP") && cpu.has_mnemonic("EOM") { "EOM".to_string() } else if w == "CMPQ" { "CPQ".to_string() } else { w };
     let (base, quad) = match cpu.quad_base(&w) { Some(b) => (b.to_string(), true), None => (w.clone(), false) };
     if !cpu.has_mnemonic(&base) { return None; }
     let mut ops: Vec<&vc_target::Op> = cpu.ops.iter().filter(|o| o.mnemonic == base).collect();
-    if quad { ops.retain(|o| matches!(o.mode, Mode::Imp | Mode::Acc | Mode::Zp | Mode::Zpx | Mode::Abs | Mode::Abx | Mode::Izz)); }
+    if quad { ops.retain(|o| q_mode(o.mode)); }
     ops.sort_by_key(|o| o.opcode);
     let doc = vc_lsp::mnemonic_doc(&base).unwrap_or("");
     let mut md = format!("# {w}\n\n{doc}\n\n");
     if quad { md.push_str(&format!("{}\n\n", vc_i18n::t!("help-mn-quad", base = base.as_str()))); }
     if ops.iter().any(|o| o.mode == Mode::Izz) && !quad { md.push_str(&format!("{}\n\n", vc_i18n::t!("help-mn-izz"))); }
-    md.push_str(&format!("{}\n|---|---|---|---|---|---|\n", vc_i18n::t!("help-mn-table-head")));
-    let mut any_illegal = false;
-    for o in &ops {
-        let syn = o.mode.syntax(); any_illegal |= o.group != "official";
-        let pre = if quad { 2 } else { 0 };
-        md.push_str(&format!("| {} | `{} {}` | `{}${:02X}` | {} | {}{}{} | {} |\n", o.mode.label_l(), w.to_ascii_lowercase(), syn.to_ascii_lowercase(), if quad { "42 42 " } else { "" }, o.opcode, o.bytes + pre, o.cycles,
-            if o.page_cross { "+1" } else { "" }, if o.branch { "+1/+2" } else { "" }, if o.affects.is_empty() { "–".into() } else { o.affects.clone() }));
-    }
+    md.push_str(&op_table(&w, &ops, quad));
+    let any_illegal = ops.iter().any(|o| o.group != "official");
     if any_illegal { md.push_str(&format!("\n{}\n", vc_i18n::t!("help-mn-illegal"))); }
     md.push_str(&format!("\n{}\n", vc_i18n::t!("help-mn-cycles-flags")));
     Some(json!({ "kind": "mnemonic", "id": w, "title": w, "markdown": md, "topics": ["assembler"] }))
@@ -409,18 +449,22 @@ fn register_pages(data: &Path, t: &vc_target::Target, word: &str) -> Vec<(String
     out
 }
 
+/// BASIC-Dialekt des Zielsystems (Fassung der Wortkarten)
+fn basic_dialect(data: &Path, target: &str) -> String { vc_target::load_target(data, target).ok().and_then(|t| t.basic_dialect).unwrap_or_else(|| "cbm_v2".into()) }
+
 /// Hilfe zu einem Wort im Kontext von `target` und `lang` (`asm` oder `basic`)
 pub fn lookup(data: &Path, target: &str, word: &str, lang: &str) -> Result<Value, String> {
     let raw = word.trim();
     let w = raw.trim_matches(|c: char| matches!(c, ',' | ':' | ';' | '(' | ')' | '#' | '"' | '[' | ']')).to_ascii_lowercase();
     if w.is_empty() { return Ok(json!({ "kind": "none", "title": "", "markdown": "" })); }
     if lang == "basic" {
-        let text = vc_core::read_static(&data.join("help/basic_keywords.json")).map_err(|e| format!("basic_keywords.json: {e}"))?;
-        let mut v: Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
-        vc_i18n::localize_json(&mut v, "help/basic_keywords.json");
-        let key = w.to_ascii_uppercase();
-        if let Some(k) = v["keywords"].get(&key).or_else(|| v["keywords"].get(format!("{key}$"))) {
-            let md = format!("# {key}\n\n{}\n\n```\n{}\n```\n\n{}", k["text"].as_str().unwrap_or(""), k["example"].as_str().unwrap_or(""), vc_i18n::t!("help-see-basic"));
+        let db = crate::basicwords::database(data)?;
+        let mut key = w.to_ascii_uppercase();
+        if db["keywords"].get(&key).is_none() { key = format!("{key}$"); }
+        let dialect = basic_dialect(data, target);
+        if let Some(e) = crate::basicwords::entry(data, &db, &key, &dialect) {
+            let syntax = if e.syntax.is_empty() { String::new() } else { format!("`{}`\n\n", e.syntax) };
+            let md = format!("# {key}\n\n{syntax}{}\n\n```\n{}\n```\n\n{}", e.text, e.example, vc_i18n::t!("help-see-basic"));
             return Ok(json!({ "kind": "keyword", "id": key, "title": key, "markdown": md, "topics": ["basic"] }));
         }
     }
@@ -474,11 +518,12 @@ pub fn search(data: &Path, target: &str, q: &str) -> Result<Value, String> {
         let mut seen = 0;
         'outer: for c in &t.chips { if let Ok(chip) = load_chip(data, c) { for r in &chip.regs { if r.name.contains(&q) || format!("{}.{}", chip.id, r.name).contains(&q) { res.push((if r.name == q { 40 } else { 10 }, json!({ "kind": "register", "id": format!("{}.{}", chip.id, r.name), "title": format!("{}.{}", chip.id, r.name), "snippet": format!("${:04X} {}", r.addr, r.doc) }))); seen += 1; if seen >= 10 { break 'outer; } } } } }
     }
-    if let Ok(text) = vc_core::read_static(&data.join("help/basic_keywords.json")) {
-        if let Ok(mut v) = serde_json::from_str::<Value>(&text) {
-            vc_i18n::localize_json(&mut v, "help/basic_keywords.json");
-            if let Some(o) = v["keywords"].as_object() { for (k, e) in o { if k.to_lowercase().starts_with(&q) { res.push((if k.to_lowercase() == q { 60 } else { 12 }, json!({ "kind": "keyword", "id": k, "title": k, "snippet": e["text"].as_str().unwrap_or("") }))); } } }
-        }
+    if let Ok(db) = crate::basicwords::database(data) {
+        let dialect = basic_dialect(data, target);
+        if let Some(o) = db["keywords"].as_object() { for k in o.keys() { if k.to_lowercase().starts_with(&q) {
+            let text = crate::basicwords::entry(data, &db, k, &dialect).map(|e| e.text).unwrap_or_default();
+            res.push((if k.to_lowercase() == q { 60 } else { 12 }, json!({ "kind": "keyword", "id": k, "title": k, "snippet": text })));
+        } } }
     }
     for sym in crate::sysmap::symbols(data, target).iter().filter(|s| s.name.to_lowercase().contains(&q) || (q.len() > 3 && s.doc.to_lowercase().contains(&q))).take(12) {
         res.push((if sym.name.to_lowercase() == q { 75 } else if sym.name.to_lowercase().starts_with(&q) { 14 } else { 8 }, json!({ "kind": "symbol", "id": sym.name, "title": sym.name, "snippet": format!("${:04X}  {}", sym.addr, sym.doc) })));
@@ -700,7 +745,7 @@ mod tests {
         vc_i18n::set_thread_language(Some(vc_i18n::Lang::En));
         let en = handbook();
         assert_eq!(en.len(), de.len(), "Anzahl der Kapitel");
-        assert_eq!(en.len(), 22);
+        assert_eq!(en.len(), 26);
         for (t, (id, title)) in en.iter().zip(&de) {
             assert_eq!(t.id, id);
             assert!(t.title != title || title.chars().all(|c| c.is_ascii()), "{id}: Titel nicht übersetzt");
@@ -758,6 +803,15 @@ pub fn topic_mit(r: &crate::registry::Registry, id: &str) -> Option<Value> {
     externe_themen(r).0.into_iter().find(|t| t.id == id).map(|t| json!({ "kind": "topic", "id": t.id, "group": t.group, "title": t.title, "markdown": t.body, "source": t.herkunft })).or_else(|| topic(id))
 }
 
+#[cfg(test)]
+mod editors_of_tests {
+    use super::*;
+    #[test] fn themen_gehoeren_zu_editoren() {
+        assert_eq!(editors_of("sprite"), ["sprite"]); assert_eq!(editors_of("play"), ["tracker"], "PLAY-Songs öffnen im Tracker");
+        assert_eq!(editors_of("tiles"), ["tiles", "screen"]);
+        assert!(editors_of("grafik-ueberblick").contains(&"palette") && editors_of("assembler").is_empty());
+    }
+}
 #[cfg(test)]
 mod themenregister_tests {
     use super::*;

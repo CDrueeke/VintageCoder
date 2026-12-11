@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Befehlsausführung der Oberfläche. Menüleiste, Befehlspalette und Kürzel liefern dieselben Kennungen (Tabelle `vc-commands`).
 // Befehle, die erst in späteren Etappen gebaut werden, melden das in einer Meldung statt still nichts zu tun.
+import { zeichensatzOeffnen } from "./zeichensatz.svelte";
+import { hexOeffnen } from "./hexv.svelte";
 import { foldAll, unfoldAll } from "@codemirror/language";
 import { openSearchPanel } from "@codemirror/search";
 import { nextDiagnostic, previousDiagnostic } from "@codemirror/lint";
@@ -12,11 +14,13 @@ import { cursorMatchingBracket, toggleLineComment } from "@codemirror/commands";
 import { formatFile, formatLine, sortLines, trimTrailing } from "./cm-format";
 import { focusMax, lay, resetLayout, toggleMax } from "./layout.svelte";
 import { openCopy } from "./kopieren.svelte";
+import { openExportPaket, openImportPaket } from "./paket.svelte";
 import { openNewProject } from "./neuprojekt.svelte";
 import { flushSession } from "./sitzung.svelte";
 import { bau, buildRun, clearLog, logText, problemLines, runStop } from "./bau.svelte";
 import { lsp } from "./lsp.svelte";
 import { runTests } from "./tests.svelte";
+import { flaeche } from "./ansicht";
 import { gotoDefinition, quickFix } from "./cm-lsp";
 import { aktiv as diskAktiv, diskRedo, diskUndo, dk, pickDisk, saveDisk } from "./disk.svelte";
 import { openExport } from "./export.svelte";
@@ -41,7 +45,7 @@ import { openConv } from "./basicconv.svelte";
 import { zahlenOeffnen } from "./zahlen.svelte";
 import { zwischenablage } from "./zwischenablage";
 import { alsInclude } from "./include.svelte";
-import { closeProject, fail, openProject, pickProject, setLanguage, setMode, setSub, setTheme, setZoom, toast, toggleTheme, ui, visibleModes, visibleSubs } from "./state.svelte";
+import { closeProject, fail, openProject, pickProject, setLanguage, setMode, setSub, setTheme, setZoom, toast, toggleTheme, ui, visibleModes, visibleSubs, featureOn, imProjektAus } from "./state.svelte";
 
 function inEditor(f: (v: import("@codemirror/view").EditorView) => unknown): void { const v = getView(); if (v) { f(v); v.focus(); } }
 function nodeKind(rel: string): "file" | "dir" { return findNode(ui.project?.tree ?? [], rel)?.kind ?? "file"; }
@@ -50,6 +54,9 @@ function targetFolder(): string { const s = ui.selected; if (!s) return ""; retu
 
 export async function runCommand(id: string): Promise<void> {
   if (id.startsWith("ext:")) { toast(t("ext-werkzeuge-folgen")); return; }   // Befehle aus Erweiterungen: die Werkzeuge folgen mit E2
+  // Befehle eines Editors, den das Projekt abgeschaltet hat (oder das Release nicht enthält), laufen nicht
+  const gehoert = ui.commands.find((c) => c.id === id)?.editor;
+  if (gehoert && !featureOn(gehoert)) { if (imProjektAus(gehoert)) toast(t("projekt-editor-aus-befehl", { editor: t(`release-editor-${gehoert}`) })); return; }
   if (id.startsWith("nav:")) {
     const [, mode, sub] = id.split(":") as [string, Mode, string | undefined];
     if (sub) setSub(mode, sub); else setMode(mode);
@@ -70,6 +77,8 @@ export async function runCommand(id: string): Promise<void> {
     case "projekt_neu": if (await confirmLeave()) { await flushSession(); await openNewProject(); } return;
     case "disk_oeffnen": await pickDisk(); return;
     case "projekt_kopieren": if (ui.project) await openCopy(ui.project.root); else toast(t("kopierdlg-projekt-kopieren-erst-ein-projekt-oeffnen"), true); return;
+    case "paket_sichern": await openExportPaket(); return;
+    case "paket_oeffnen": await openImportPaket(); return;
     case "zahlenwerkzeuge": zahlenOeffnen(); return;
     case "als_include": alsInclude(ui.selected, !!ui.selected && nodeKind(ui.selected) === "file"); return;
     case "projekt_ordner_oeffnen": if (await confirmLeave()) { await flushSession(); await pickProject(); } return;
@@ -79,7 +88,7 @@ export async function runCommand(id: string): Promise<void> {
     case "tracker_instrumente": document.querySelector<HTMLElement>("[data-tk=instrument][tabindex='0']")?.focus(); return;
     case "tracker_ablauf": document.querySelector<HTMLElement>("[data-tk=eintrag][tabindex='0']")?.focus(); return;
     case "projekt_bereich": setMode("projekt"); return;
-    case "projekt_einstellungen": setSub("projekt", ui.sub.projekt && ui.sub.projekt !== "uebersicht" ? ui.sub.projekt : "allgemein"); return;
+    case "projekt_einstellungen": setSub("projekt", "einstellungen"); return;
     case "turbo_bereitstellen": openProvide(); return;
     case "turbo_pruefen": await checkCopy(); return;
     case "turbo_im_disk_editor": openInDiskEditor(); return;
@@ -119,6 +128,10 @@ export async function runCommand(id: string): Promise<void> {
     case "editor_schrift_kleiner": fontStep(-1); return;
     case "baum_rueckgaengig": await treeUndo(); return;
     case "einstellungen": await einstellungenOeffnen(); return;
+    case "hex_vorschlaege": await hexOeffnen(); return;
+    case "std_zeichensatz": zeichensatzOeffnen("standard"); return;
+    case "zeichensatz_rom": zeichensatzOeffnen("rom"); return;
+    case "zeichensatz_png": zeichensatzOeffnen("png"); return;
     case "hilfe": await hilfeZuWort(); return;
     case "hilfe_reiter": await hilfeOeffnen(); return;
     case "assistent": await wizStarten("quick"); return;
@@ -130,6 +143,12 @@ export async function runCommand(id: string): Promise<void> {
     case "ueber": await einstellungenOeffnen("info"); return;
     case "feedback": await feedbackOeffnen(); return;
     case "update_pruefen": await einstellungenOeffnen("info"); await updatePruefen(); return;
+    case "studio_vergroessern": case "studio_verkleinern": case "studio_einpassen": case "studio_raster": case "studio_zwiebel": {
+      const f = flaeche();
+      const tu = !f ? undefined : id === "studio_vergroessern" ? () => f.zoom(1) : id === "studio_verkleinern" ? () => f.zoom(-1) : id === "studio_einpassen" ? f.einpassen : id === "studio_raster" ? f.raster : f.onion;
+      if (tu) tu(); else toast(t(id === "studio_zwiebel" ? "toast-onion-nicht-hier" : "toast-flaeche-nicht-hier"), true);
+      return;
+    }
     case "zoom_plus": setZoom(ui.zoom + 0.1); return;
     case "zoom_minus": setZoom(ui.zoom - 0.1); return;
     case "zoom_null": setZoom(1); return;

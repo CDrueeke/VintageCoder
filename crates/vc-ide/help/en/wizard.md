@@ -1,12 +1,12 @@
 # Start page, setup assistant and new project
 
 ## Start page
-If no project is open, the main area **Code** shows the **start page**. With the command **Start page** (menu **File**, also in the command palette) you bring it back at any time; this closes the project (if there are unsaved changes, VintageCoder asks first).
+If no project is open, VintageCoder shows the **start page** (main area **Home**). With the command **Start page** (menu **File**, also in the command palette) you bring it back at any time; this closes the project (if there are unsaved changes, VintageCoder asks first).
 
-![The start page with no project open: the title VintageCoder, the cards Neues Projekt, Projekt oeffnen, and Beispiel oeffnen, the link Projektdatei (.vcprj) waehlen, the section Zuletzt geoeffnete Projekte (still empty), and the sample projects with filters per system and cards with Oeffnen and Kopieren.](bild:willkommen-seite "The start page appears as long as no project is open.")
+![The start page with no project open: the title VintageCoder, the cards 'New project', 'Open project', 'Open example' and 'Open package', the link 'Choose project file (.vcprj) ...', the section 'Recently opened projects' (still empty), and the 'Example projects' with filters per system and cards with 'Open' and 'Copy ...'.](bild:willkommen-seite "The start page appears as long as no project is open.")
 
 At the top are the logo, the name and the version number. Below them follow:
-- the cards **New project**, **Open project** (Cmd/Ctrl+Shift+O) and **Open example**, and the link **Choose project file (.vcprj) ...**,
+- the cards **New project**, **Open project** (Cmd/Ctrl+Shift+O), **Open example** and **Open package**, and the link **Choose project file (.vcprj) ...**,
 - the list **Recently opened projects** (pinned ones first; the start page shows at most five, **More ...** opens the rest). A click opens the project, the star pins it to the top, the menu **...** offers **Open**, **Copy ...**, **Show in folder** and **Remove from list**. If the folder is missing, it says "Folder missing",
 - the **Example projects**: a selection of recommended examples from the folder `examples/`, with a filter for each system and, for each example, **Open** and **Copy ...**. **All examples ...** opens a dialog with a search field.
 
@@ -15,7 +15,7 @@ At the bottom are two boxes. The box **Toolchain and hardware** shows the **emul
 ## Setup assistant
 The setup assistant sets up target systems, emulators, ROMs, hardware and appearance. It never opens uninvited: the welcome window appears at start-up until the setup has been completed once up to applying the settings, or until you have chosen **Do not ask again** (turn it back on under **Settings > General > Setup > Ask about the setup at startup**, also in the first step of the assistant). The environment variable `VC_NO_WIZARD=1` suppresses the welcome window and the hint in the status bar (for tests). The assistant can be repeated at any time: with **Start setup** in the welcome window, in the menu **Help > Setup assistant ...**, in **Settings > General > Setup** or through the command palette (Cmd/Ctrl+K, the words "Setup assistant").
 
-![First step, 1. Willkommen (Welcome), of the setup wizard: on the left the step list, on the right the language choice Automatisch, Deutsch, English and the choice between the quick setup with 7 steps (selected) and setting everything yourself with 12 steps.](bild:assistent-weg-waehlen "The welcome step: pick the language and choose between the quick setup and setting everything yourself.")
+![First step, 1. Welcome, of the setup wizard: on the left the step list, on the right the language choice Automatic, Deutsch, English and the choice between 'Quick setup (7 steps)' (selected) and 'Set everything myself (12 steps)'.](bild:assistent-weg-waehlen "The welcome step: pick the language and choose between 'Quick setup' and 'Set everything myself'.")
 
 It follows three rules:
 - **It installs nothing and downloads nothing.** It only shows what was found on your computer. In the step **Emulators** it shows the same page as the settings; an emulator is downloaded portably only after you click **Download now**.
@@ -42,18 +42,21 @@ The steps:
 The assistant builds and starts nothing by itself. Not part of the configuration are: keyboard shortcuts (they are fixed) and storing passwords in the keychain (still missing). Backing up and resetting the settings is under **Settings > Backup**, see [Back up and reset the configuration](help:config).
 
 ## New project
-**File > New project ...** (Cmd/Ctrl+Alt+N), the button on the start page or `vcc new` creates a project: the project file `.vcprj`, source files from a template and the folder `src/<system>/`. The dialog **Create new project** has three columns:
+**File > New project ...** (Cmd/Ctrl+Alt+N), the button on the start page or `vcc new` creates a project: the project file `.vcprj`, source files from a template (with one target system the main file lies flat in the project folder, as in the examples; with several target systems on the command line under `src/<system>/`). The dialog **Create new project** asks for four entries and always creates a flat project:
 
-1. **Target system:** C64, C128, C16/Plus/4, VIC-20, Atari 800 XL/XE or MEGA65, plus the **Hardware profile** (CPU and chips).
-2. **Template:** first the language, **Assembler** or **BASIC**, then the template. If there is none for the combination, it says so. BASIC is written in the dialect of the target system, without line numbers and with jump labels (`@name`); building creates the native program.
-3. **Project details:** **Project name** (letters, digits, `_` and `-`), **Location** (with **Choose ...**), **BASIC dialect** (where there are several), **Video standard** PAL or NTSC (not on the MEGA65), on the VIC-20 the **Memory expansion**, the **Default emulator** and the **Run target (F5)** (preset from the settings; a difference is saved in the project file) and the **Disk**: none or a format that fits the system (C64 D64, C128 D64, D71 or D81, Atari ATR, MEGA65 D81). The **Character set of the project** is *Automatic* (your ROM has priority, otherwise the own set VC Standard as a copy), *Standard only (own)* or *None*. There are also two switches: **Create README.md with build notes** and **Create a Git repository** (with `.gitignore` for `build/`). Under **More target systems** you can tick additional systems of the template; the **File structure** shows what is created.
+1. **Target system:** C64, C128, C16/Plus/4, VIC-20, Atari 800 XL/XE or MEGA65.
+2. **Language and template:** **Assembler** or **BASIC**, then the template and, where there are several, the **BASIC dialect**. If there is no template for the combination, it says so. BASIC is written in the dialect of the target system, without line numbers and with labels (`@name`); building produces the native program.
+3. **Name:** letters (including German umlauts and the sharp s), digits, `_` and `-`, no spaces, at most 48 characters.
+4. **Location:** with **Choose ...**. Below you see which files will be created.
 
-![The dialog 'Neues Projekt erstellen' above the start page. On the left is the list 'ZIELSYSTEM' from Commodore 64 (selected) to MEGA65 with the hardware profile 'gueltig'. In the middle is the 'VORLAGE' with 'Assembler-Programm' (selected), 'Steckmodul' and 'Leeres Projekt'. On the right are the 'PROJEKT-DETAILS' with project name, location, video standard, default emulator, start target, disk and character set. At the bottom are the buttons 'Abbrechen' and 'Projekt erstellen und oeffnen'.](bild:neues-projekt-dialog "The dialog 'Neues Projekt erstellen' with target system, template and project details.")
+**More settings** is collapsed: **Video standard** PAL or NTSC (not on the MEGA65), on the VIC-20 the **Memory expansion**, **Emulator** (without an entry the one from the settings applies), **Disk** (none or a format that fits the system: C64 D64, C128 D64, D71 or D81, Atari ATR, MEGA65 D81), **README.md** and **Git repository** (with `.gitignore` for `build/`). The dialog creates the character set of the project without asking: your ROM has priority, otherwise the own set VC Standard as a copy (another choice only on the command line with `vcc new ... --charset auto|own|none`).
+
+![The dialog Create new project with the four sections target system, language and template, name and location, the collapsed line More settings and the file tree. At the bottom the target and the buttons Cancel and Create and open project.](bild:neues-projekt-dialog "The dialog Create new project.")
 
 **Create and open project** creates everything and opens the project in the area **Code**. If the button is gray, the column gives the reason (for example a forbidden character in the name). See also the manual chapter [Your first project](kapitel:erstes-projekt).
 
 ## Project structure
-You choose additional folders (*Simple*, *Standard*, *Large, modular*, *Multiple systems*, *Library*, *Game with levels*) currently **on the command line** with `vcc new ... --structure <id>` (`vcc new --list` lists the structures). The dialog **Create new project** has no choice for this yet; it only creates the folder `src/<system>/`. The structure creates the folders and enters, in the `layout` section of the project file, where dropped files go for each category. With *Multiple systems*, one folder in `src/` and `res/` is created for each chosen target system. With the Git repository ticked, new empty folders get a `.gitkeep`. The bundled templates are in `data/templates/structures.json`, your own in `structures.json` in the configuration folder.
+The dialog creates no additional folders. On the command line you choose a structure with `vcc new ... --structure <id>` (`vcc new --list` names the structures: *Simple*, *Standard*, *Large, modular*, *Library*, *Game with levels*, *Multiple systems*). The structure creates the folders and records in the section `layout` of the project file where dropped files go per category. Existing projects with several targets still open. With a Git repository, new empty folders get a `.gitkeep`. The supplied templates are in `data/templates/structures.json`, your own in `structures.json` in the configuration folder.
 
 ## Command line and templates
 - Systems: `c64`, `c128`, `plus4`, `vic20`, `atari8`, `mega65` (also several, comma-separated).
@@ -68,5 +71,9 @@ You choose additional folders (*Simple*, *Standard*, *Large, modular*, *Multiple
 Your own templates: a folder and an entry in `data/templates/index.json` (`{system}` in the path, `{{name}}` in the text). A template can have variants under `variants` with their own systems, files and sources; they replace the files of the template.
 
 Constants for the assembler are in the target of the project file (like `vcc asm -D NAME=number`), for example `"defines": { "DEBUG": 1 }` for `.if DEBUG`; `true` and `false` count as 1 and 0. They apply when building and in the live errors of the editor.
+
+Assembler warnings can be turned off per target: `"assembler": { "no_warn": ["W218", "W219"] }` (like `vcc asm --no-warn W218,W219`; also `vcc build --no-warn …`). The codes are listed in the help "Messages"; errors can never be turned off, an unknown code gives the warning W220. The entry applies when building and in the live messages of the editor (problems panel).
+
+In the same way, warning **W222** for deprecated directive names can be turned on per target: `"assembler": { "warn_deprecated": true }` (like `vcc asm --warn-deprecated` and `vcc build --warn-deprecated`). Without the entry, building reports nothing about them.
 
 With `--structure <id>` (`vcc new --list` lists the structures), `vcc new` creates the same folders and the `layout`, for example `vcc new game --target c64 --structure large`.

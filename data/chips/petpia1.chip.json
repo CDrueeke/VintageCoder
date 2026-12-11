@@ -1,7 +1,7 @@
 {
   "$schema": "https://vintagecoder.dev/schema/chip-1.json",
   "id": "petpia1",
-  "name": "PIA 6520 #1 (PET: Tastatur, Kassette #1, 60-Hz-Unterbrechung)",
+  "name": "PIA 6520 #1 (PET: Tastatur, Kassette #1, 60-Hz-Interrupt)",
   "window": {"space": "cpu16", "start": "$E810", "end": "$E813"},
   "regs": [
     {"name": "porta", "addr": "$E810", "access": "rw", "doc": "Port A: Tastaturzeile (Bit 0-3), Kassettentasten, EOI-Eingang"},

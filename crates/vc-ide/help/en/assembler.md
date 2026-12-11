@@ -23,7 +23,7 @@ The target systems are described in [VIC-20](help:vic20), [C128 and Plus/4](help
 
 The smallest useful program colors the screen border red and writes a word on the screen. Follow these steps:
 
-1. **Create a project:** *File > New project ...* (Cmd/Ctrl+Alt+N), target system **C64**, template **Assembler**. Or on the command line: `vcc new hallo --target c64 --template asm-hello` (see [Start page, setup assistant and new project](help:wizard)). The template creates the file `src/c64/main.asm`.
+1. **Create a project:** *File > New project ...* (Cmd/Ctrl+Alt+N), target system **C64**, template **Assembler**. Or on the command line: `vcc new hello --target c64 --template asm-hello` (see [Start page, setup assistant and new project](help:wizard)). The template creates the file `main.asm` in the project folder.
 2. **Replace the source code:** Open `main.asm` and write the program below into it.
 3. **Build and run:** **F7** builds the project, **F5** builds and runs the start program in the emulator (see [Build and run](help:build)). On the command line: `vcc build` in the project folder.
 
@@ -148,7 +148,7 @@ The 6502 family has instructions that were never officially described but work (
 - **Several passes:** The assembler translates the source code several times until all addresses are fixed. For this reason, you can use labels before their definition. The number of passes is shown in the [build log](help:build).
 - **Output:** The bytes are in **segments** (one for each `.org`). Depending on the target system, the result is a PRG (load address + data), an Atari XEX, a cartridge (`.crt`, `.car`) or a disk.
 - **Output files:** listing (`.lst`), symbol table (`.sym.txt`), VICE labels (`.vs`), debug info (`.vcdbg`).
-- **Command line:** `vcc asm file.asm -o output --target c64 --format prg` translates a single file. `-I folder` adds to the include search (`vcc asm` also includes media files of the project), `-D NAME=value` defines a constant (for `.ifdef`/`.if`), `--illegals deny|warn|allow` sets the default. `vcc build` builds a whole project.
+- **Command line:** `vcc asm file.asm -o output --target c64 --format prg` translates a single file. `-I folder` adds to the include search (`vcc asm` also includes media files of the project), `-D NAME=value` defines a constant (for `.ifdef`/`.if`), `--illegals deny|warn|allow` sets the default. `--no-warn W218,W219` turns warnings off (errors never; in a project `"assembler": { "no_warn": [...] }` in the target). `--warn-deprecated` reports deprecated directive names with **W222** (in a project `"assembler": { "warn_deprecated": true }`; this also covers `#asm` blocks in BASIC, and `vcc basic` has the same switch); `vcc help directives` lists all names and marks the deprecated ones. `--export-symbols block.inc` writes the symbols of the program as an includable file (only `.const` lines; local labels with a dot are left out): a separately built block includes it with `#include "block.inc"` and so knows the entry points and table addresses of the main program. `vcc build` builds a whole project.
 - **Error messages:** `error[E...]` and `warning[W...]` with file and line. The [cheat sheet](help:asm-index) explains the codes.
 
 If you point the mouse at a directive, an instruction or a chip register, a card with the matching description appears.

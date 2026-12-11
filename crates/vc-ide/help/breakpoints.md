@@ -8,8 +8,8 @@ In der Quelle in den Rand neben der Zeilennummer klicken, oder den Cursor in die
 ## Bedingung, Ignorieren und Datenhaltepunkte
 Unter der Liste legt ein Formular Punkte an:
 
-- **Art des Punkts:** **Ausführen**, **Lesen**, **Schreiben** oder **Zugriff**. Die drei letzten sind Datenhaltepunkte (nur mit VICE) und sonst nicht wählbar.
-- **Adresse:** `$D020`, `0x0400` oder `2049` (kein Symbolname).
+- **Art des Punkts:** **Ausführen**, **Lesen**, **Schreiben** oder **Zugriff**. Die drei letzten sind Datenhaltepunkte (VICE; beim MEGA65 nur **Schreiben**, im Einzelschritt nachgebildet und sehr langsam) und sonst nicht wählbar. Eine Schreib-Beobachtung legst du hier an (Art **Schreiben**), nicht unter **Beobachten**; beim MEGA65 hält sie an dem Befehl an, der den Wert **ändert**.
+- **Adresse:** hexadezimal (`$D020`, `0x0400`, `D020`) oder ein Symbol deines Programms wie `start`.
 - **Ende (bei Bereich):** nur bei Datenhaltepunkten; leer heißt eine einzelne Adresse.
 - **Bedingung:** ein Ausdruck, zum Beispiel `a == 5`; der Punkt hält nur an, wenn er stimmt.
 - **Ignorieren:** überspringt die ersten N Treffer.

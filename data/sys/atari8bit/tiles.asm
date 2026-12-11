@@ -11,7 +11,7 @@
 //   TILE_SCREEN = $4000    (oder vcc asm -D TILE_SCREEN=$4000)
 // ANTIC zählt die Bildschirmadresse nur innerhalb eines 4-KB-Blocks weiter (ein Sprung über $xFFF zurück nach $x000 ist
 // nur mit einem zweiten LMS-Befehl in der Display-Liste möglich), darum muss der Bildschirm (960 Byte) in einem 4-KB-Block liegen;
-// das prüft diese Datei. Die Display-Liste liefert das Programm (siehe examples/atari/tiles_demo).
+// das prüft diese Datei. Die Display-Liste liefert das Programm.
 // Zeropage: Standard TILE_ZP = $F7..$FE; die Gleitkommaroutinen des OS ($D4-$FF) werden hier nicht benutzt (zu prüfen, falls ein
 // Programm sie aufruft: dann TILE_ZP ändern, z. B. $80, wenn BASIC aus ist).
 

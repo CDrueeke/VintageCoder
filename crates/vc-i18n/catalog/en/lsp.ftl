@@ -50,6 +50,9 @@ lsp-hover-also = Also: { $names }
 lsp-completion-directive = Directive
 lsp-completion-alias = Old name of { $name }
 
+lsp-hover-deprecated = **Deprecated**, use `{ $instead }`.
+lsp-completion-deprecated = Deprecated, use { $instead }
+
 lsp-codeaction-canonical = Use the canonical name: { $old } → { $new }
 
 lsp-codeaction-canonical-all = Make all directive names in the file canonical ({ $count })

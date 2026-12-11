@@ -73,7 +73,7 @@ pub fn create_with(root: &Path, data: &Path, name: &str, profile_id: &str, dir: 
     Ok(json!({ "ok": true, "path": rel }))
 }
 
-fn parts(a: &Media, p: &Profile) -> Result<Vec<(String, Vec<u8>)>, String> {
+pub(crate) fn parts(a: &Media, p: &Profile) -> Result<Vec<(String, Vec<u8>)>, String> {
     Ok(match p.kind.as_str() {
         "sprite" | "pmg" | "charset" => vec![(String::new(), encode(a, p)?)],
         "screen" => { let (c, at) = encode_screen(a, p)?; let mut v = vec![("chars".to_string(), c)]; if !at.is_empty() { v.push(("attrs".to_string(), at)); } v }
@@ -453,9 +453,15 @@ pub fn eigene_saetze(data: &Path, profil: &str) -> Vec<EigenSatz> {
     vc_i18n::localize_json(&mut v, "charsets/index.json");
     v["saetze"].as_array().map(|a| a.iter().filter_map(|x| Some(EigenSatz { id: x["id"].as_str()?.into(), system: x["system"].as_str()?.into(), profil: x["profil"].as_str()?.into(), satz: x["satz"].as_str().unwrap_or("").into(), name: x["name"].as_str()?.into(), datei: data.join("charsets").join(x["datei"].as_str()?), revision: x["revision"].as_u64().unwrap_or(1), lizenz: x["lizenz"].as_str().unwrap_or("").into(), zeichen: x["zeichen"].as_u64().unwrap_or(0) })).filter(|e| profil.is_empty() || e.profil == profil).collect()).unwrap_or_default()
 }
+/// Freie Zeichensätze Dritter (Open ROMs, `data/charsets/openroms/index.json`): nur Vorlagen im Zeichensatz-Editor, nie Ersatz für ein fehlendes ROM
+pub fn freie_saetze(data: &Path, profil: &str) -> Vec<EigenSatz> {
+    let d = data.join("charsets").join("openroms");
+    let Some(v) = std::fs::read_to_string(d.join("index.json")).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()) else { return vec![] };
+    v["saetze"].as_array().map(|a| a.iter().filter_map(|x| Some(EigenSatz { id: x["id"].as_str()?.into(), system: x["system"].as_str()?.into(), profil: x["profil"].as_str()?.into(), satz: x["satz"].as_str().unwrap_or("").into(), name: x["name"].as_str()?.into(), datei: d.join(x["datei"].as_str()?), revision: x["revision"].as_u64().unwrap_or(1), lizenz: x["lizenz"].as_str().unwrap_or("").into(), zeichen: x["zeichen"].as_u64().unwrap_or(0) })).filter(|e| profil.is_empty() || e.profil == profil).collect()).unwrap_or_default()
+}
 /// Inhalt eines eigenen Satzes als Media-Wert (mit `frames` und `origin`)
 pub fn eigener_satz_media(data: &Path, id: &str) -> Result<Value, String> {
-    let e = eigene_saetze(data, "").into_iter().find(|e| e.id == id).ok_or_else(|| vc_i18n::t!("media-eigener-zeichensatz-id-ist-nicht-mitgeliefert", id = &id))?;
+    let e = eigene_saetze(data, "").into_iter().chain(freie_saetze(data, "")).find(|e| e.id == id).ok_or_else(|| vc_i18n::t!("media-eigener-zeichensatz-id-ist-nicht-mitgeliefert", id = &id))?;
     let t = std::fs::read_to_string(&e.datei).map_err(|x| format!("{}: {x}", e.datei.display()))?;
     serde_json::from_str(&t).map_err(|x| format!("{}: {x}", e.datei.display()))
 }

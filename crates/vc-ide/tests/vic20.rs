@@ -56,7 +56,7 @@ fn assembler_project_follows_the_memory_setting() {
 fn basic_project_uses_the_basic_start_of_the_memory_setting() {
     for (mem, load) in [(None, 0x1001u16), (Some("8k"), 0x1201), (Some("3k"), 0x0401)] {
         let dir = project(&format!("bas-{}", mem.unwrap_or("default")), "basic-hello", mem);
-        let rel = "src/vic20/main.bas";
+        let rel = "main.bas";
         let out = build(&Ctx { root: &dir, data: &data() }, rel, Some("vic20")).unwrap();
         assert_eq!(out["ok"], true, "{mem:?}: {out}");
         let prg = std::fs::read(dir.join(out["artifact"].as_str().unwrap())).unwrap();
@@ -80,7 +80,7 @@ fn cartridge_files_start_as_modules_in_vice() {
 #[test]
 fn cartridge_template_builds_a_module_image() {
     let dir = project("cart", "cartridge", None);
-    let out = build(&Ctx { root: &dir, data: &data() }, "src/vic20/module.asm", Some("vic20")).unwrap();
+    let out = build(&Ctx { root: &dir, data: &data() }, "module.asm", Some("vic20")).unwrap();
     assert_eq!(out["ok"], true, "{out}");
     assert_eq!(out["artifact"], "build/module.a0");
     let img = std::fs::read(dir.join("build/module.a0")).unwrap();

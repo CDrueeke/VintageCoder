@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ablauftest Tracker (E5.1): Playwright (WebKit) gegen die Prüfbrücke des echten Kerns.
-// Aufruf: node tools/e2e-tracker.mjs <Kopie von examples/c64/music_demo (wird verändert!)> <Kopie von examples/atari/music_demo> [Bilderordner]
+// Aufruf: node tools/e2e-tracker.mjs <Kopie von examples/c64/musik (wird verändert!)> <Kopie von examples/atari/musik> [Bilderordner]
 import { webkit } from "playwright";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -8,7 +8,7 @@ const MOD = process.platform === "darwin" ? "Meta" : "Control";   // Kürzel: Be
 
 if (process.platform === "win32" && !process.env.VC_E2E_WIN) { console.log("übersprungen unter Windows\n0 Prüfungen, 0 Fehler"); process.exit(0); }
 const [proj, atari, shots] = process.argv.slice(2);
-if (!atari) { console.error("Aufruf: node tools/e2e-tracker.mjs <c64 music_demo> <atari music_demo> [Bilder]"); process.exit(2); }
+if (!atari) { console.error("Aufruf: node tools/e2e-tracker.mjs <c64 musik> <atari musik> [Bilder]"); process.exit(2); }
 if (shots) mkdirSync(shots, { recursive: true });
 const browser = await webkit.launch();
 const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
@@ -88,7 +88,9 @@ await zelle(0, 0).click(); await warte(); await page.keyboard.press("ArrowRight"
 await page.locator("[data-tk=stimme][data-c='0']").click(); await page.locator("[data-tk=stimme][data-c='2']").click(); await warte(); ok((await page.locator(".kopf .kh").count()) === 1 && (await page.locator("[data-tk=stimme][aria-pressed=true]").count()) === 1, "Die letzte sichtbare Stimme lässt sich nicht ausblenden");
 await page.locator("[data-tk=alle-stimmen]").click(); await warte(); ok((await page.locator(".kopf .kh").count()) === 3 && (await page.locator("[data-tk=alle-stimmen]").isDisabled()), "„Alle einblenden“ zeigt alle Stimmen wieder");
 ok((await page.locator("[data-tk=taste]").count()) === 25 && (await page.locator("[data-tk=taste]").first().innerText()).trim() === "Z", "Klaviatur: 25 Tasten, die erste ist mit der Computertaste Z beschriftet");
-await page.locator("[data-tk=taste][data-h='4']").click(); await page.waitForTimeout(100); ok((await page.locator("[data-tk=taste][data-h='4'].klingt").count()) === 1 && !(await tv()).dirty, "Klick auf eine Taste lässt sie aufleuchten und ändert den Song nicht");
+// Die Taste leuchtet nur etwa 280 ms (klingt()): ein Beobachter hält fest, ob sie je geleuchtet hat (auf langsamen Rechnern ist der Klick selbst schon länger her)
+await page.evaluate(() => { const t = document.querySelector("[data-tk=taste][data-h='4']"); window.__tasteLeuchtete = t.classList.contains("klingt"); new MutationObserver(() => { if (t.classList.contains("klingt")) window.__tasteLeuchtete = true; }).observe(t, { attributes: true, attributeFilter: ["class"] }); });
+await page.locator("[data-tk=taste][data-h='4']").click(); await page.waitForFunction(() => window.__tasteLeuchtete === true, null, { timeout: 3000 }).catch(() => {}); ok((await page.evaluate(() => window.__tasteLeuchtete === true)) && !(await tv()).dirty, "Klick auf eine Taste lässt sie aufleuchten und ändert den Song nicht");
 await page.locator("[data-act=konvertieren]").click(); await page.waitForSelector("dialog[open] [data-tk=import]"); const zielOpt = await page.locator("[data-tk=imp-ziel] option").allInnerTexts();
 ok(zielOpt.length >= 1 && (await page.locator("[data-tk=imp-name]").inputValue()) === "tune_pokey", "Konvertieren-Dialog: Quelle erkannt, Name vorgeschlagen, Zielsysteme: " + zielOpt.join(", "));
 await page.locator("[data-tk=imp-ok]").click(); await page.waitForTimeout(1500); v = await tv(); ok(v.rel === "music/tune_pokey.vcsong" && v.kind === "song" && !v.pokey, "Der übernommene Song liegt im Projekt und ist geöffnet (SID-Profil): " + v.rel);

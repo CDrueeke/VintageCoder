@@ -1,6 +1,6 @@
 // BASIC→Assembler (basic2asm), Atari 8 Bit: OPEN #n,aux1,aux2,"name" (braucht die Zeichenkettenlaufzeit rt_astr.asm und rt_gfx.asm für rt_chx und rt_cio_err)
 
-// OPEN: Stapel (oben): aux2, aux1, Kanal; Name im Zeichenketten-Akkumulator (rt_sal, rt_sap)
+// OPEN: Stack (oben): aux2, aux1, Kanal; Name im Zeichenketten-Akkumulator (rt_sal, rt_sap)
 rt_open:  lda rt_sap
           sta rt_s1
           lda rt_sap+1

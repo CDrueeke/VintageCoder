@@ -28,6 +28,8 @@ pub fn base64(b: &[u8]) -> String {
 pub fn bild(id: &str, hole: bool) -> Result<Value, Fehler> {
     use vc_ide::help_images as hi;
     if !hi::valid_id(id) { return Ok(json!({ "state": "invalid" })) }
+    // mitgelieferte Bilder zuerst: ohne Netz und ohne Rückfrage, passend zur Version (eine eigene Basis hat Vorrang)
+    if !hi::custom_base() { if let Some(d) = crate::lsp::daten_ordner().and_then(|data| hi::bundled(&data, vc_i18n::language(), id)) { return Ok(json!({ "state": "ok", "img": format!("data:image/webp;base64,{}", base64(&d)) })) } }
     if let Some(d) = hi::cached(id) { return Ok(json!({ "state": "ok", "img": format!("data:image/png;base64,{}", base64(&d)) })) }
     let base = hi::base();
     if !hi::is_remote(&base) { return Ok(json!({ "state": "missing" })) }

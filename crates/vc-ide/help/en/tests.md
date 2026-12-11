@@ -5,16 +5,16 @@
 ## The "Tests" tab in the user interface
 The tray (**Cmd/Ctrl+J**) has the **Tests** tab. **Alt+F8** (menu Project > Run tests) opens it and runs all tests. The bar at the top of the tab has the button **Run all** (during a run: **Cancel**), the button **Failed**, the selection **Target** (between **Static checks only** and the emulators that were found), the field **Filter tests …** and the checkbox **errors only**; on the right is the summary, for example "3 of 5 passed". The list on the left is sorted by test file, and the right side shows the details of the selected test with the expectation, the measured value, registers and cycles. **Go to source** jumps to the source code, **Open test file** opens the test file, and **Debug this test** starts a debug session with the trap of the test, stopped at the start of the call (**Debug** section, note "Test session"; build first, see [Debugger](help:debugger)). Hardware, mailbox polling and measuring on the Ultimate do not exist in the user interface yet, only on the command line.
 
-![The code editor with the file tests_demo.asm. Below the editor the drawer is open on the tab 'Tests': buttons 'Alle ausfuehren' and 'Fehlgeschlagene', the choice 'Ziel' set to 'VICE x64sc', a filter field, the checkbox 'nur Fehler' and the text '8 von 17 bestanden'. Below that are the static checks with green dots and the word 'bestanden'.](bild:tests-panel "The 'Tests' tab in the drawer with the list of checks and their results.")
+![The code editor with the file programmtest.asm. Below the editor the tray is open on the tab 'Tests': buttons 'Run all' and 'Failed', the choice 'Target' set to 'VICE x64sc', a filter field, the checkbox 'errors only' and the text '8 of 20 passed'. Below that are the static checks with green dots and the word 'passed'.](bild:tests-panel "The 'Tests' tab in the tray with the list of checks and their results.")
 
 ## Command line
     vcc test [folder|file.vctest] [--strict] [--backend vice] [--filter TEXT] [--prologue] [--data-dir folder]
 
-Without a path, the current folder is searched (all `*.vctest`, without `build`, `target` and hidden folders). **Build first** (`vcc build`), because the tests read the built program and the `.vcdbg` next to it. The example `examples/c64/tests_demo` shows both levels.
+Without a path, the current folder is searched (all `*.vctest`, without `build`, `target` and hidden folders). **Build first** (`vcc build`), because the tests read the built program and the `.vcdbg` next to it. The example `examples/c64/programmtest` shows both levels.
 
 ## The test file
     {
-      "kind": "test", "target": "c64", "program": "build/tests_demo.prg",
+      "kind": "test", "target": "c64", "program": "build/programmtest.prg",
       "static": [ { "check": "size", "max": 1000 }, { "check": "overlap" } ],
       "tests":  [ { "name": "...", "call": "next_color", "expect": [ "[$fb] == 0" ] } ]
     }
@@ -77,7 +77,7 @@ With `"mode": "mailbox"` in the test file (instead of the calls in trap mode), t
 ```
 
 ```json
-{ "kind": "test", "target": "c64", "program": "build/tests_mailbox.prg", "mode": "mailbox",
+{ "kind": "test", "target": "c64", "program": "build/programmtest_postfach.prg", "mode": "mailbox",
   "tests": [ { "name": "Self-test", "timeoutMs": 20000, "expect": [ "[$fb] == $7f" ] } ] }
 ```
 
@@ -90,7 +90,7 @@ With `"mode": "mailbox"` in the test file (instead of the calls in trap mode), t
 ## Real hardware, JUnit
 Mailbox tests also run on an **Ultimate 64 / Ultimate II+** (REST, C64 programs only): `vcc test --backend u64:HOST[:PORT] [--password PW] --yes`. The device loads the program (reset, load, RUN), and the runner reads the mailbox while the computer is running, at intervals of 100 ms until the time limit. After that, the device keeps running. Trap tests are skipped there, because the hardware provides neither CPU registers nor breakpoints. The network password comes from `--password`, otherwise from the machine with the same address in the settings. Without an address (`--backend u64`), nothing is contacted.
 
-Every run on hardware needs a confirmation: `vcc test` asks in the terminal (`--yes` skips the question, without a terminal `--yes` is required). Runs on hardware do not exist in the user interface yet. MEGA65 hardware (`--backend m65:INTERFACE[@BAUD]`) is prepared but not tested (the device was offline), and has no mailbox in the target data yet.
+Every run on hardware needs a confirmation: `vcc test` asks in the terminal (`--yes` skips the question, without a terminal `--yes` is required). Runs on hardware do not exist in the user interface yet. MEGA65 hardware (`--backend m65:INTERFACE[@BAUD]`) is prepared but not tested on a device, and has no mailbox in the target data yet.
 
 `vcc test --junit file.xml` also writes JUnit XML for pipelines: failed -> `failure`, timeout -> `error`, skipped -> `skipped`. Hints and measured values are written as `system-out`.
 
@@ -98,11 +98,11 @@ Every run on hardware needs a confirmation: `vcc test` asks in the terminal (`--
 With the debug stream of the Ultimate 64 (mode "6510 Only"), `vcc test` measures the **cycles from address A to address B** on real hardware and checks them against a budget. For this, the device must have "6510 Only" set under *Data Streams > Debug Stream Mode* (the IDE does not change this).
 
 ```json
-{ "kind": "test", "target": "c64", "program": "build/tests_cycles.prg", "mode": "measure",
+{ "kind": "test", "target": "c64", "program": "build/programmtest_zyklen.prg", "mode": "measure",
   "tests": [ { "name": "Delay loop", "from": "messen", "to": "ende", "max": 1284, "timeoutMs": 10000 } ] }
 ```
 
-    vcc test examples/c64/tests_cycles --backend u64:192.168.0.10 --yes
+    vcc test examples/c64/programmtest --backend u64:192.168.0.10 --yes
 
 - `from`, `to`: label or address (expression as elsewhere). `max`: budget (maximum), `min`: lower limit. At least one is required. `level`: `error` (default, a verdict) or `hint`. `timeoutMs`: time limit after the program starts (default 20,000).
 - Steps for each test: start the debug stream (the video stream is stopped while doing so, both at the same time do not work), reset the device, load and start the program, count cycles from the reset, stop the stream. No configuration values are changed and no flash memory is written.
@@ -112,6 +112,6 @@ With the debug stream of the Ultimate 64 (mode "6510 Only"), `vcc test` measures
 - Only on the Ultimate 64 (MEGA65 and Ultimate II+ have no debug stream), only 6502/6510. The safety question before the hardware run stays. The measurement does not exist in the user interface yet.
 
 ## Limits
-Tests in the emulator run only with `--backend vice`. The default trap address and the cycle measurement exist so far only for the C64 (x64sc, PAL). On the other VICE systems, `trap` must be in the test file, and tests with `cycles` are skipped. atari800, Xemu and hardware are not supported (`--backend` accepts only `vice`).
+In the user interface, tests in the emulator run only with VICE; `vcc test` also accepts `--backend atari800` and others (see mailbox mode and real hardware above). The default trap address and the cycle measurement exist so far only for the C64 (x64sc, PAL). On the other VICE systems, `trap` must be in the test file, and tests with `cycles` are skipped.
 
 All `vcc` commands at a glance: [Command line](help:cli).

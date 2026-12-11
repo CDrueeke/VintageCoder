@@ -7,6 +7,7 @@ use std::process::{Command, Output};
 /// `vc_lang`: Wert für `VC_LANG` (None: Variable entfernen)
 fn vcc_with(args: &[&str], vc_lang: Option<&str>) -> Output {
     let mut c = Command::new(env!("CARGO_BIN_EXE_vcc"));
+    c.env("VC_TEST_ISOLATION", "1");
     c.args(args).env("VC_DATA", Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data"));
     match vc_lang { Some(l) => { c.env("VC_LANG", l); } None => { c.env_remove("VC_LANG"); } }
     c.output().unwrap()

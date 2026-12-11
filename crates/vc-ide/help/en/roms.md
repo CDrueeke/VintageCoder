@@ -10,7 +10,7 @@ VintageCoder does **not include any original ROMs** (KERNAL, BASIC, character se
 ## Where to put them
 The easiest place is the page **Settings > ROMs**; the step **ROMs** in the setup assistant shows the same page (**Setup assistant: ROMs only ...** in the menu **Help** and in the command palette, see [Setup assistant](help:wizard)). Alternatively, you put the files in the ROM folder by hand (see the search order below) or on the command line: `vcc roms list|check|path|where|import`. `vcc roms where` shows where VintageCoder searches.
 
-![Settings, ROMs page. The list of pages is on the left. At the top right are the buttons ROM-Ordner oeffnen and Neu pruefen, below them ROM-Datei oder Zip waehlen, ROMs anderer Programme suchen, and Fundliste kopieren. Tabs for each system (C64 selected) and for each role the status Fehlt with the expected size. The searched places are at the bottom.](bild:einstellungen-roms "The ROMs page shows for each system and role whether a file was found; here everything is still missing.")
+![Settings, ROMs page. The list of pages is on the left. On the right are the buttons Open ROM folder and Check again, the switch for using the ROMs of other programs, then Choose ROM file or zip, Search ROMs of other programs and Copy list of finds. Tabs for each system (C64 selected) and for each role the status Missing with the expected size.](bild:einstellungen-roms "The ROMs page shows for each system and role whether a file was found; here all C64 ROMs are still missing.")
 
 The page has these parts:
 
@@ -32,6 +32,9 @@ Search order (the first place found for each role is used):
 7. supplied free replacement ROMs (currently none)
 
 `VC_ROMS` replaces 3 to 5 with a single folder. `vcc roms import` copies recognized files to the ROM folder.
+
+## ROMs in the project
+Under **Project > Project settings ...**, the card **ROMs in the project** shows the files under `roms/<system>/` with role, file name, revision and checksum (SHA-256). **Copy ROM files into the project ...** takes only files recognized as a ROM of the target system, overwrites nothing and adds `roms/` to `.gitignore`. **Remove** deletes the file in the project folder after asking. ROMs in the project take precedence over the ROM directory at start (a single file set explicitly in the settings still ranks above). They go into a [project package](help:overview) as long as **Include ROMs** is on.
 
 ## Folders and roles
 `roms/<system>/` with `c64`, `c128`, `vic20`, `plus4`, `atari8`, `mega65`. File names are free. These are common:

@@ -206,7 +206,7 @@
 .const SYS_I_MAP               = $0124   // 4 Byte
 .const FILTBL                  = $0131   // 29 Byte
 
-// ---- Seite 1 $013A-$01FF: Prozessorstapel
+// ---- Seite 1 $013A-$01FF: Prozessorstack
 .const STACK                   = $013A   // 198 Byte
 .const SSNUM                   = $014E
 .const SSIND                   = $014F
@@ -331,7 +331,7 @@
 .const HDOSFN                  = $0400
 .const STKBOT                  = $05FF
 
-// ---- $0600-$0FFF: Stapel, Sprites, Puffer
+// ---- $0600-$0FFF: Stack, Sprites, Puffer
 .const SPRITE_BASE             = $0600
 .const SPRITE_PTRS_40          = $0BF8
 .const SPRITE_PTRS_80          = $0FF8

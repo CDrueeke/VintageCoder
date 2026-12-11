@@ -13,7 +13,7 @@ async function recheck(): Promise<void> {
 }
 export async function openCopy(src: string): Promise<void> {
   try {
-    const dir = src.replace(/[\\/][^\\/]*$/, "") || src;
+    const dir = await call("copy_dir", { src });   // neben der Quelle; Beispiele des Programms in den Projektordner
     // Namensvorschlag zuerst holen und dann öffnen: sonst steht der Dialog kurz mit leerem Namensfeld da (und ein Test, der sofort liest, sieht „“)
     const name = await call("copy_suggest", { src, dir });
     Object.assign(kop, { open: true, src, dir, name, withBuild: false, withGit: false, after: true, system: "", error: "", busy: false });

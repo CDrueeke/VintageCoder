@@ -1,7 +1,7 @@
 {
   "format": 1,
   "project": {
-    "name": "Atari: jumprun",
+    "name": "jumprun",
     "description": "Hugo & Gumbo: self-running jump-and-run demo (assembler, POKEY, player-missile graphics)"
   },
   "targets": [

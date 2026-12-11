@@ -14,9 +14,10 @@ fn has(src: &str, code: &str) -> bool { codes(src, "cbm_v2").contains(&code) }
 
 #[test]
 fn b150_keyword_in_name() {
-    assert!(has("10 SCORE=5\n", "B150"));
-    assert!(has("10 TOTAL=5\n", "B150"));
-    assert!(has("10 ORDER=1\n", "B150"));
+    // gedrängt geschrieben (Zeile 30) bleibt alles klassisch
+    for name in ["SCORE", "TOTAL", "ORDER"] { assert!(has(&format!("10 {name}=5\n30 FORI=1TO2:NEXT\n"), "B150"), "{name}"); }
+    // getrennt geschrieben sind es lange Namen
+    assert!(!has("10 SCORE=5\n", "B150"));
     // gewöhnlicher kompakter Code ist in Ordnung
     for ok in ["10 FORI=1TO10:NEXTI\n", "10 IFA=1THENPRINTA\n", "10 PRINTA$:GOTO10\n", "10 A=PEEK(53280)AND15\n", "10 ONXGOTO20,30\n20 END\n30 END\n"] { assert!(!has(ok, "B150"), "{ok}"); }
     // mit Leerzeichen und in Zeichenketten nicht
@@ -53,13 +54,14 @@ fn b153_missing_targets_only_in_number_mode() {
 
 #[test]
 fn b154_variables_not_told_apart() {
-    assert_eq!(run("10 COUNT=1\n20 COUNTER=2\n", "cbm_v2"), [("B154", 2)]);
+    assert_eq!(run("10 COUNT=1\n20 COUNTER=2\n30 FORI=1TO2:NEXT\n", "cbm_v2"), [("B154", 2)]);
+    assert!(codes("10 COUNT=1\n20 COUNTER=2\n", "cbm_v2").is_empty(), "getrennt geschrieben: zwei Variablen");
     assert!(codes("10 COUNT=1\n20 COUNT=COUNT+1\n", "cbm_v2").is_empty(), "derselbe Name");
     assert!(codes("10 AB=1\n20 AC=2\n", "cbm_v2").is_empty(), "höchstens zwei Zeichen: unterscheidbar");
     assert!(codes("10 CNT$=\"A\"\n20 CNT=1\n", "cbm_v2").is_empty(), "Typkennzeichen unterscheidet");
     assert!(codes("#longnames\n10 counter=1\n20 count=2\n", "cbm_v2").is_empty());
     // BASIC 65 beachtet ebenfalls zwei Zeichen
-    assert!(codes("10 AAA=1\n20 AAB=2\n", "basic65").contains(&"B154"));
+    assert!(codes("10 AAA=1\n20 AAB=2\n30 FORI=1TO2:NEXT\n", "basic65").contains(&"B154"));
 }
 
 #[test]
@@ -108,7 +110,7 @@ fn b167_quote_is_no_comment_for_commodore() {
 #[test]
 fn disabling_and_positions() {
     let d = Dialect::load(&data(), "cbm_v2").unwrap();
-    let src = "10 SCORE=5\n20 PRINT \"X\n";
+    let src = "10 SCORE=5\n20 PRINT \"X\n30 FORI=1TO2:NEXT\n";
     let all = check_cbm(src, "t.bas", &d, &CheckOptions::default());
     assert_eq!(all.iter().map(|x| x.code).collect::<Vec<_>>(), ["B150", "B155"]);
     let r = &all[0].range;
@@ -122,8 +124,9 @@ fn disabling_and_positions() {
 #[test]
 fn build_reports_warnings_and_can_switch_them_off() {
     let d = Dialect::load(&data(), "cbm_v2").unwrap();
-    let r = compile_plain_cbm("10 SCORE=5\n", &d, &PlainOptions::new("t.bas", 63999), d.load_addr).unwrap();
+    let r = compile_plain_cbm("10 SCORE=5\n30 FORI=1TO2:NEXT\n", &d, &PlainOptions::new("t.bas", 63999), d.load_addr).unwrap();
     assert!(r.warnings.iter().any(|w| w.code == "B150"));
+    assert!(r.warnings.iter().any(|w| w.code == "B169" && w.line == 2), "{:?}", r.warnings);
     let mut o = PlainOptions::new("t.bas", 63999);
     o.check.off = true;
     assert!(compile_plain_cbm("10 SCORE=5\n", &d, &o, d.load_addr).unwrap().warnings.is_empty());
@@ -131,8 +134,8 @@ fn build_reports_warnings_and_can_switch_them_off() {
 
 #[test]
 fn examples_are_clean() {
-    let ex = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
-    for (f, id) in [("c64/basic_native/sterne.bas", "cbm_v2"), ("c64/basic_langenamen/punkte.bas", "cbm_v2"), ("pet/basic_hello/hello.bas", "cbm_v2")]  {
+    let ex = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    for (f, id) in [("examples/c64/hello_basic/hello_basic.bas", "cbm_v2"), ("testdata/beispiele/c64/basic_langenamen/punkte.bas", "cbm_v2"), ("examples/pet/basic_hello/hello.bas", "cbm_v2")]  {
         let Ok(src) = std::fs::read_to_string(ex.join(f)) else { continue };
         let d = Dialect::load(&data(), id).unwrap();
         let ds = check_cbm(&src, f, &d, &CheckOptions::default());
@@ -145,4 +148,12 @@ fn label_names_are_not_variables() {
     // `@hauptschleife` enthält IF, `@weiter` enthält ITE …: Label, keine Variablen
     assert!(codes("@hauptschleife: PRINT 1\nGOTO @hauptschleife\nIF A THEN @neustart\n@neustart: END\n", "cbm_v2").is_empty());
     assert!(codes("@count: A=1\n@counter: B=2\n", "cbm_v2").is_empty(), "Labels zählen nicht für B154");
+}
+
+#[test]
+fn basic65_directory_und_getkey_sind_bekannte_woerter() {
+    // das ROM bildet `DIRECTORY` aus `DIR` und `ECTORY`: keine Warnung B157
+    for src in ["10 directory\n", "10 directory \"*\",u9\n", "10 getkey a$\n", "#longnames\n10 directory\n"] {
+        assert!(!codes(src, "basic65").contains(&"B157"), "{src}: {:?}", codes(src, "basic65"));
+    }
 }

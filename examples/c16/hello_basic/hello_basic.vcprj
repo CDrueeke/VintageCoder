@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "project": {
+    "name": "hello_basic",
+    "description": "Hello World in BASIC 3.5 für C16 und Plus/4: Labels, lange Namen, Konstanten; zeigt die Helligkeitsstufen des TED"
+  },
+  "targets": [
+    {
+      "id": "c16",
+      "system": "c16",
+      "variant": "pal",
+      "cpu": "7501",
+      "illegals": "warn",
+      "emulator": "vice"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "c16"
+      ],
+      "kind": "basic",
+      "files": [
+        "hello_basic.bas"
+      ]
+    }
+  ],
+  "main": "hello_basic.bas"
+}

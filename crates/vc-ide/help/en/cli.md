@@ -34,6 +34,8 @@ For each command, the help gives the call, all arguments and options with defaul
 | `vcc migrate` | Convert a project from the old file scheme to the new one |
 | `vcc new` | Create a new project from a template |
 | `vcc organize` | Rearrange project files according to the project structure |
+| `vcc pack` | Save a project as a package (.vcpack), list and check a package |
+| `vcc unpack` | Check a package (.vcpack) and unpack it into a new folder |
 
 ### Media and data
 
@@ -69,9 +71,9 @@ Several commands have sub-forms, for example `vcc disk d64`, `vcc roms check` or
 
 ```
 vcc new spiel --target c64
-vcc build examples/c64/cart_demo
-vcc asm examples/c64/border/border.asm -o border.prg
-vcc test examples/c64/tests_demo
+vcc build examples/c64/hello
+vcc asm examples/c64/hello/hello.asm -o hello.prg
+vcc test examples/c64/programmtest
 vcc roms check
 ```
 

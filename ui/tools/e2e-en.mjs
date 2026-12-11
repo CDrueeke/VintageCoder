@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ablauftest in englischer Oberfläche (0.3.0 ist zweisprachig): Startseite, Projekt anlegen, Bauen, Sprite öffnen, Sprache zur Laufzeit wechseln, Hilfe öffnen.
-// Beschriftungen kommen aus dem Katalog (katalog.mjs, Sprache en), nicht aus festem Text. Aufruf: VC_E2E_LANG=en node tools/e2e-en.mjs <Kopie c64/jumprun> <Kopie c64/sprite_demo> <Ordner für neue Projekte> <Kopie c64/gfx_demo> <Kopie mega65/pal_demo> <Kopie c64/music_demo>
+// Beschriftungen kommen aus dem Katalog (katalog.mjs, Sprache en), nicht aus festem Text. Aufruf: VC_E2E_LANG=en node tools/e2e-en.mjs <Kopie c64/jumprun> <Kopie c64/sprite_demo> <Ordner für neue Projekte> <Kopie c64/gfx_demo> <Kopie mega65/pal_demo> <Kopie c64/musik>
 import { webkit } from "playwright";
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";

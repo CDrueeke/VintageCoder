@@ -1,6 +1,6 @@
 # VC-20
 
-Target `vic20`: CPU 6502 (`nmos6502`), Videochip **VIC-I** (6560/6561), zwei **VIA 6522**, BASIC V2 (Dialekt `cbm_v2`), Emulator VICE (`xvic`).
+Target `vic20`: CPU 6502 (`nmos6502`), Videochip **VIC-I** (6560/6561), zwei **VIA 6522**, BASIC V2 (Dialekt `vic_basic_2`), Emulator VICE (`xvic`).
 
 ## Speicherausbau
 Der VC-20 gibt es im Grundausbau mit 5 KB und mit Steckmodul-Erweiterungen. Davon hängen BASIC-Anfang, Bildschirm- und Farb-RAM ab. Der Ausbau steht in der Projektdatei beim Target (`"memory": "8k"`) und lässt sich beim Anlegen im Dialog **Neues Projekt erstellen** (Feld **Speicherausbau**) oder von Hand in der Projektdatei wählen; die Vorlagen nehmen das Grundgerät.
@@ -34,7 +34,7 @@ Den Bildschirm bearbeitest du im Hauptbereich **Grafik** unter **Bildschirm** (s
 ## Kacheln und Tracker
 Den Kachel-Editor findest du unter **Grafik ▸ Kacheln**, den Tracker im Hauptbereich **Musik**.
 - **Kacheln:** Profil `vic20.tilemap.2x2` (11×11 Kacheln aus je 2×2 Zeichen = 22×22 des 22×23-Bildschirms, mit Farb-RAM). Der Export wie bei den anderen Systemen; kopiert wird zur Laufzeit nach `SCREEN_RAM` und `COLOR_RAM`.
-- **Tracker:** Profil `vic20.vic.song` (4 Stimmen: Bass `$900A`, Alt `$900B`, Sopran `$900C`, Rauschen `$900D`; 32 Zeilen, höchstens 8 Instrumente). Beispiel mit Spielroutine: `examples/vic20/music_demo` (`lib/music.inc`, Frequenztabellen `lib/vic_freq.inc`, erzeugt von `tools/gen_vic_freq.py`). Der Takt kommt vom KERNAL-IRQ (PAL 50 Hz, NTSC 60 Hz); die Geschwindigkeit des Songs hängt also am Fernsehstandard.
+- **Tracker:** Profil `vic20.vic.song` (4 Stimmen: Bass `$900A`, Alt `$900B`, Sopran `$900C`, Rauschen `$900D`; 32 Zeilen, höchstens 8 Instrumente). Beispiel mit Spielroutine: `examples/vic20/musik` (`lib/music.inc`, Frequenztabellen `lib/vic_freq.inc`, erzeugt von `tools/gen_vic_freq.py`). Der Takt kommt vom KERNAL-IRQ (PAL 50 Hz, NTSC 60 Hz); die Geschwindigkeit des Songs hängt also am Fernsehstandard.
 - **Einschränkungen des Chips:** Der VIC-I hat nur **eine gemeinsame Lautstärke** (`$900E`, Bit 0–3). Die Lautstärkehülle eines Instruments schaltet die Stimme deshalb nur ein (Wert > 0) oder aus (0), die Lautstärke bleibt 15; die Verzerrung wird ignoriert. Die Tonhöhe wird in 7 Bit gestuft (`f = Takt · m / (256 · (127 − N))`, m = 1, 2, 4 für Bass, Alt, Sopran, in VICE gemessen); Töne außerhalb des Umfangs einer Stimme werden oktaviert, hohe Töne sind ungenau. Das Rauschen hat keine feste Tonhöhe. Das Vorhören im Tracker kennt diese Stufung nicht und klingt reiner als der Chip.
 
 ## Grenzen

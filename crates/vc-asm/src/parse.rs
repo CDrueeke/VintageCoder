@@ -17,6 +17,8 @@ pub struct Stmt {
     pub line: usize,
     pub label: Option<String>,
     pub body: Body,
+    /// veraltete Schreibweise der Direktive dieser Zeile samt Ersatz (Warnung W222 auf Wunsch); der Name in `body` ist schon der kanonische
+    pub veraltet: Option<(&'static str, &'static str)>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -66,31 +68,32 @@ pub fn parse_line(line_no: usize, raw: &str) -> Result<Stmt, Msg> {
         label = Some(s[..end].to_string());
         s = s[end + 1..].trim();
     }
-    if s.is_empty() { return Ok(Stmt { file: Rc::from(""), line: line_no, label, body: Body::Empty }); }
+    if s.is_empty() { return Ok(Stmt { file: Rc::from(""), line: line_no, label, body: Body::Empty, veraltet: None }); }
     // Zuweisung  NAME = expr
     if label.is_none() && end > 0 {
         let rest = s[end..].trim_start();
         if rest.starts_with('=') && !rest.starts_with("==") {
-            return Ok(Stmt { file: Rc::from(""), line: line_no, label, body: Body::Assign(s[..end].to_string(), rest[1..].trim().to_string()) });
+            return Ok(Stmt { file: Rc::from(""), line: line_no, label, body: Body::Assign(s[..end].to_string(), rest[1..].trim().to_string()), veraltet: None });
         }
         // x += e  usw.  →  x = x + (e)   (nur für Variablen sinnvoll)
         for op in ["<<=", ">>=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^="] {
             if let Some(r) = rest.strip_prefix(op) {
                 let name = &s[..end];
-                return Ok(Stmt { file: Rc::from(""), line: line_no, label, body: Body::Assign(name.to_string(), format!("{name} {} ({})", &op[..op.len() - 1], r.trim())) });
+                return Ok(Stmt { file: Rc::from(""), line: line_no, label, body: Body::Assign(name.to_string(), format!("{name} {} ({})", &op[..op.len() - 1], r.trim())), veraltet: None });
             }
         }
     }
     // `*= adresse` (auch `* = adresse`) ist Kurzform von `.org adresse`
-    if let Some(r) = s.strip_prefix('*') { let r = r.trim_start(); if r.starts_with('=') && !r.starts_with("==") { return Ok(Stmt { file: Rc::from(""), line: line_no, label, body: Body::Dir(".org".into(), r[1..].trim().to_string()) }); } }
-    if let Some(r) = s.strip_prefix('{') { return Ok(Stmt { file: Rc::from(""), line: line_no, label, body: Body::Dir(".scope".into(), r.trim().to_string()) }); }
-    if let Some(r) = s.strip_prefix('}') { return Ok(Stmt { file: Rc::from(""), line: line_no, label, body: Body::Dir(".endscope".into(), r.trim().to_string()) }); }
+    if let Some(r) = s.strip_prefix('*') { let r = r.trim_start(); if r.starts_with('=') && !r.starts_with("==") { return Ok(Stmt { file: Rc::from(""), line: line_no, label, body: Body::Dir(".org".into(), r[1..].trim().to_string()), veraltet: None }); } }
+    if let Some(r) = s.strip_prefix('{') { return Ok(Stmt { file: Rc::from(""), line: line_no, label, body: Body::Dir(".scope".into(), r.trim().to_string()), veraltet: None }); }
+    if let Some(r) = s.strip_prefix('}') { return Ok(Stmt { file: Rc::from(""), line: line_no, label, body: Body::Dir(".endscope".into(), r.trim().to_string()), veraltet: None }); }
     let wend = s.find(|c: char| c.is_whitespace() || c == '(').unwrap_or(s.len());
     let (word, args) = (&s[..wend], s[wend..].trim());
     // Direktiven werden schon hier auf den kanonischen Namen aufgelöst (Alias, alte Namen; Tabelle `data/asm/directives.json`)
-    let body = if word.starts_with('.') { let (n, a) = crate::directives::normalize(&word.to_ascii_lowercase(), args); Body::Dir(n, a) }
+    let mut veraltet = None;
+    let body = if word.starts_with('.') { let lw = word.to_ascii_lowercase(); veraltet = crate::directives::deprecation(&lw); let (n, a) = crate::directives::normalize(&lw, args); Body::Dir(n, a) }
                else { Body::Ins(word.to_ascii_uppercase(), args.to_string()) };
-    Ok(Stmt { file: Rc::from(""), line: line_no, label, body })
+    Ok(Stmt { file: Rc::from(""), line: line_no, label, body, veraltet })
 }
 
 /// Teilt an Kommas außerhalb von Klammern und Anführungszeichen.

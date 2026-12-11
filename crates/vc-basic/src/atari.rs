@@ -526,7 +526,12 @@ impl Parser<'_> {
                 out.push(self.d.op("hash"));
                 self.label_token(&mut out)?;
             }
-            "DIM" => loop {
+            // `TRACE +`/`TRACE -`/`TRACE`: Rechenzeichen-Token ohne Ausdruck (wie `*F`)
+            "TRACE" if self.d.turbo => {
+                match self.peek() { Some('+') => { self.i += 1; out.push(self.d.op("add")); } Some('-') => { self.i += 1; out.push(self.d.op("sub")); } _ => {} }
+            }
+            // `COM` ist `DIM` unter anderem Namen: gleiche Klammer-Token
+            "DIM" | "COM" => loop {
                 let v = self.ident().ok_or_else(|| msg!("diag-basic-b182-name-expected"))?;
                 if v.ends_with('$') {
                     let t = self.var_token(&v)?;

@@ -1,6 +1,6 @@
 .\" Erzeugt von "vcc man"; nicht von Hand ändern (Quelle: data/cli/*.json).
 .\" -*- coding: UTF-8 -*-
-.TH VCC\-DISK 1 "" "VintageCoder 0.3.1" "VintageCoder Handbuch"
+.TH VCC\-DISK 1 "" "VintageCoder 0.4.0" "VintageCoder Handbuch"
 .SH NAME
 vcc\-disk \- Diskettenimages anlegen, auflisten und Dateien herausholen
 .SH ÜBERSICHT
@@ -10,11 +10,11 @@ vcc\-disk \- Diskettenimages anlegen, auflisten und Dateien herausholen
 .br
 .B vcc disk d81 \-o <out.d81> [\-\-name <name>] [\-\-id <id>] [\-\-add <datei[:NAME]>]...
 .br
-.B vcc disk atr \-o <out.atr> [\-\-add <datei[:NAME.EXT]>]...
+.B vcc disk atr \-o <out.atr> [\-\-format sd|ed|mydos|mydos:SEKTOREN] [\-\-mkdir <NAME>]... [\-\-add <datei[:NAME.EXT]>]...
 .br
 .B vcc disk atr \-o <out.atr> \-\-boot <prog.xex>
 .br
-.B vcc disk atr \-o <out.atr> \-\-base <in.atr> [\-\-put <datei[:NAME.EXT]>]... [\-\-delete <NAME.EXT>]... [\-\-add <datei[:NAME.EXT]>]... [\-\-force]
+.B vcc disk atr \-o <out.atr> \-\-base <in.atr> [\-\-put <datei[:NAME.EXT]>]... [\-\-delete <NAME.EXT>]... [\-\-add <datei[:NAME.EXT]>]... [\-\-mkdir <NAME>]... [\-\-force]
 .br
 .B vcc disk list <image.d64|d71|d81|atr>
 .br
@@ -23,7 +23,7 @@ vcc\-disk \- Diskettenimages anlegen, auflisten und Dateien herausholen
 .SH BESCHREIBUNG
 Diskettenimages anlegen, auflisten und Dateien herausholen
 .PP
-Arbeitet mit den Formaten D64 (1541), D71 (1571), D81 (1581) und ATR (Atari, DOS 2). Die Art des Images folgt beim Anlegen aus der Unterform, beim Auflisten und Extrahieren aus der Dateiendung.
+Arbeitet mit den Formaten D64 (1541), D71 (1571), D81 (1581) und ATR (Atari: DOS 2.0S, DOS 2.5, MyDOS). Die Art des Images folgt beim Anlegen aus der Unterform, beim Auflisten und Extrahieren aus der Dateiendung.
 .PP
 Bei `\-\-add` trennt der erste Doppelpunkt Datei und Diskettenname. Ein Pfad mit Laufwerksbuchstaben (C:\e...) lässt sich deshalb nicht zusammen mit einem Namen angeben; dann relative Pfade verwenden.
 .SH OPTIONEN
@@ -103,7 +103,7 @@ Wird angenommen und ignoriert.
 \fB\-\-data\-dir\fR \fIpfad\fR
 Ordner der Hardware\-Datenbank; sonst VC_DATA oder neben dem Programm.
 .SS Form atr
-ATR\-Image (Atari DOS 2) mit Dateien anlegen
+ATR\-Image (DOS 2.0S, DOS 2.5 oder MyDOS) mit Dateien anlegen
 .PP
 .PP
 \fBImage\fR
@@ -111,8 +111,14 @@ ATR\-Image (Atari DOS 2) mit Dateien anlegen
 \fB\-o\fR \fIdatei\fR
 Ausgabedatei des Images. Erforderlich.
 .TP
+\fB\-\-format\fR \fIsd|ed|mydos|mydos:SEKTOREN\fR
+Dateisystem und Größe der neuen Diskette. Standard: sd.
+.TP
+\fB\-\-mkdir\fR \fINAME\fR
+Unterverzeichnis anlegen (nur MyDOS). Mehrfach möglich.
+.TP
 \fB\-\-add\fR \fIdatei[:NAME.EXT]\fR
-Datei in das DOS\-2\-Dateisystem schreiben, optional unter anderem Namen. Standard: Dateiname in Großbuchstaben, mit Endung. Mehrfach möglich.
+Datei auf die Diskette schreiben, optional unter anderem Namen; bei MyDOS auch ORDNER/NAME.EXT. Standard: Dateiname in Großbuchstaben, mit Endung. Mehrfach möglich.
 .PP
 \fBAllgemein\fR
 .TP
@@ -153,16 +159,19 @@ bestehendes ATR\-Image ändern (Dateien ersetzen, löschen, anlegen)
 Ausgabedatei des Images (nicht das Ausgangsabbild). Erforderlich.
 .TP
 \fB\-\-base\fR \fIin.atr\fR
-Ausgangsabbild (ATR, DOS 2); es bleibt unverändert, das Ergebnis geht in die Ausgabedatei. Erforderlich.
+Ausgangsabbild (ATR: DOS 2.0S, DOS 2.5 oder MyDOS); es bleibt unverändert, das Ergebnis geht in die Ausgabedatei. Erforderlich.
 .TP
 \fB\-\-put\fR \fIdatei[:NAME.EXT]\fR
 Datei anlegen oder ersetzen, optional unter anderem Namen. Mehrfach möglich.
 .TP
 \fB\-\-delete\fR \fINAME.EXT\fR
-Datei von der Diskette löschen (ihre Sektoren werden frei). Mehrfach möglich.
+Datei oder leeren MyDOS\-Ordner löschen (die Sektoren werden frei). Mehrfach möglich.
 .TP
 \fB\-\-add\fR \fIdatei[:NAME.EXT]\fR
 Datei anlegen; gibt es den Namen schon, ist das ein Fehler. Mehrfach möglich.
+.TP
+\fB\-\-mkdir\fR \fINAME\fR
+Unterverzeichnis anlegen (nur MyDOS). Mehrfach möglich.
 .PP
 \fBAllgemein\fR
 .TP
@@ -263,7 +272,7 @@ vcc disk extract spiel.atr AUTORUN.SYS \-o autorun.sys
 .SH HINWEISE
 Die Ausgabe zeigt Größe und freie Blöcke.
 .PP
-Das Image ist 90 KB groß (720 Sektoren zu 128 Byte). Eine bootbare Diskette ohne Dateisystem erzeugt die Form `atr\-boot`.
+Ohne `\-\-format` ist das Image 90 KB groß (720 Sektoren zu 128 Byte, DOS 2.0S). `ed`: DOS 2.5 mit 1040 Sektoren; `mydos`: 720 Sektoren zu 256 Byte; `mydos:1440` usw.: bis 65535 Sektoren. Die Disketten sind nicht bootfähig. Eine Boot\-Diskette ohne Dateisystem erzeugt die Form `atr\-boot`.
 .PP
 `\-\-boot` lässt sich nicht mit `\-\-add` verbinden: die Boot\-Diskette hat kein Dateisystem. `vcc disk list` meldet das entsprechend.
 .PP

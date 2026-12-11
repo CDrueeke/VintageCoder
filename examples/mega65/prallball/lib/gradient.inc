@@ -1,4 +1,4 @@
-; ERZEUGT von tools/gen_gradient.py: Palette (VIC-IV, Halbbytes vertauscht) und Hintergrundverlaeufe.  NB = 50 Baender zu 4 Zeilen.
+; ERZEUGT von tools/gen_gradient.py: Palette (VIC-IV, Nibbles vertauscht) und Hintergrundverlaeufe.  NB = 50 Baender zu 4 Zeilen.
 .const NB = 50
 pal_r:  .byte $00, $ff, $0e, $04, $8c, $03, $03, $ff, $ff, $09, $ff, $84, $87, $09, $08, $8c
 pal_g:  .byte $00, $ff, $82, $0e, $04, $8c, $04, $0e, $09, $05, $87, $84, $87, $ff, $0a, $8c

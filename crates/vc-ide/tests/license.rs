@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Lizenzhinweis beim Übersetzen: music_demo (Atari, RMT-Player unter GPL) löst L001 aus, prallball (MIT-0) nicht;
+//! Lizenzhinweis beim Übersetzen: musik (Atari, RMT-Player unter GPL) löst L001 aus, prallball (MIT-0) nicht;
 //! `licenses.deny` in der Projektdatei lässt den Bau scheitern, `allow` unterdrückt den Hinweis.
 use std::path::{Path, PathBuf};
 use vc_ide::build::{build, Ctx};
@@ -27,8 +27,8 @@ fn codes(v: &serde_json::Value) -> Vec<String> { v["diagnostics"].as_array().unw
 
 #[test]
 fn rmt_player_gives_a_copyleft_note_but_no_error() {
-    let dir = tmp("md", "atari/music_demo");
-    let v = build(&Ctx { root: &dir, data: &data() }, "music_demo.asm", None).unwrap();
+    let dir = tmp("md", "atari/musik");
+    let v = build(&Ctx { root: &dir, data: &data() }, "musik.asm", None).unwrap();
     assert_eq!(v["ok"], true, "{v}");
     let d = v["diagnostics"].as_array().unwrap().iter().find(|d| d["code"] == "L001").expect("L001 fehlt");
     assert_eq!(d["severity"], "info");
@@ -56,20 +56,20 @@ fn mit0_example_gives_no_note_and_lists_the_system_files() {
 
 #[test]
 fn deny_in_project_file_fails_the_build_and_allow_silences_the_note() {
-    let dir = tmp("deny", "atari/music_demo");
+    let dir = tmp("deny", "atari/musik");
     let file = vc_ide::projfile::find(&dir).unwrap();
     let mut pf = ProjectFile::load(&file).unwrap();
     pf.licenses.deny = vec!["GPL-3.0-only".into(), "GPL-3.0-or-later".into()];
     pf.save(&file).unwrap();
-    let v = build(&Ctx { root: &dir, data: &data() }, "music_demo.asm", None).unwrap();
+    let v = build(&Ctx { root: &dir, data: &data() }, "musik.asm", None).unwrap();
     assert_eq!(v["ok"], false, "{v}");
     assert!(codes(&v).contains(&"L002".to_string()));
-    assert!(!dir.join("build/music_demo.xex").exists(), "bei gesperrter Lizenz entsteht kein Ergebnis");
+    assert!(!dir.join("build/musik.xex").exists(), "bei gesperrter Lizenz entsteht kein Ergebnis");
     // allow unterdrückt nur den Hinweis (und hebt die Sperre nicht auf, wenn die Lizenz nicht gesperrt ist)
     pf.licenses.deny.clear();
     pf.licenses.allow = vec!["GPL-3.0-only".into()];
     pf.save(&file).unwrap();
-    let v = build(&Ctx { root: &dir, data: &data() }, "music_demo.asm", None).unwrap();
+    let v = build(&Ctx { root: &dir, data: &data() }, "musik.asm", None).unwrap();
     assert_eq!(v["ok"], true, "{v}");
     assert!(!codes(&v).contains(&"L001".to_string()));
     assert!(v["licenses"].as_array().unwrap().iter().any(|l| l["license"] == "GPL-3.0-only"), "der Bericht führt sie weiter auf");

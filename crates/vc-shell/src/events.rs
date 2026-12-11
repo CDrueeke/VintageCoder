@@ -5,7 +5,7 @@ use serde_json::Value;
 use tauri::{AppHandle, Emitter};
 
 /// Namen aller Ereignisse (Quelle der Wahrheit; `ui/src/lib/api.ts` führt dieselbe Liste, ein Test vergleicht)
-pub const EREIGNISSE: &[&str] = &["app:oeffnen", "lang:changed", "menu:cmd", "project:changed", "lsp:diagnostics", "search:hits", "search:done", "build:started", "build:done", "run:started", "run:failed", "run:stopped", "run:ended", "tests:update"];
+pub const EREIGNISSE: &[&str] = &["app:oeffnen", "lang:changed", "menu:cmd", "project:changed", "lsp:diagnostics", "search:hits", "search:done", "build:started", "build:done", "run:started", "run:progress", "run:failed", "run:ersetzen", "run:stopped", "run:ended", "tests:update"];
 
 pub fn emit(app: &AppHandle, name: &str, payload: Value) {
     debug_assert!(EREIGNISSE.contains(&name), "Ereignis {name} nicht in EREIGNISSE");

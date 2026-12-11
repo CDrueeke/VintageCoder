@@ -38,7 +38,7 @@ mega65net-p1-programm-ueber-ethernet-p2-unchecked = { $p1 }: Programm über Ethe
   { $exe } { $p5 }{ $p6 }
 
 # Kontext: mega65net.rs, Err
-mega65net-kopieren-auf-die-sd-karte-geht = Kopieren auf die SD-Karte geht nur über Ethernet (eine eigene USB-Übertragung ist zurückgestellt). Unter Einstellungen → Hardware die Verbindung „Kopieren“ auf Ethernet stellen.
+mega65net-kopieren-auf-die-sd-karte-geht = Kopieren auf die SD-Karte geht nur über Ethernet. Unter Einstellungen ▸ Ziele und Hardware ▸ MEGA65 die Verbindung auf „Ethernet“ stellen.
 
 # Kontext: mega65net.rs, Err
 mega65net-p1-datei-nicht-gefunden-erst-bauen = { $p1 }: Datei nicht gefunden (erst bauen)
@@ -72,3 +72,21 @@ mega65net-gestartet = gestartet
 
 # Kontext: manuell
 mega65net-geladen = geladen
+
+# Kontext: mega65net.rs, Text
+mega65net-eigen-programm-uebertragen = { $name }: Programm über Ethernet { $aktion } (Ladeadresse { $adresse }, { $bytes } Byte)
+mega65net-eigen-geraet-gefunden = { $name }: MEGA65 im Netz gefunden ({ $adresse }).
+
+# Kontext: mega65net.rs, Err
+mega65net-eigen-keine-schnittstelle-gefunden = Netzwerkschnittstelle „{ $name }“ nicht gefunden; in den Einstellungen des MEGA65 die Schnittstelle des PCs eintragen (z. B. en0) oder leer lassen.
+
+# Kontext: mega65net.rs, Err
+mega65net-eigen-kein-lebenszeichen = ETHLOAD.M65 auf dem MEGA65 meldet sich nicht: Liegt die Datei im Stammverzeichnis der SD-Karte? Fernsteuerung nach jedem Aus- und Einschalten neu mit Shift + £ einschalten. ({ $e })
+
+mega65net-eigen-sd-nur-stamm = Ohne Fremdwerkzeuge legt VintageCoder Disketten nur in die oberste Ebene der SD-Karte. Leere bei der Maschine das Feld für den Ordner auf der SD-Karte (eingetragen: { $dir }).
+mega65net-eigen-sd-neu = neu angelegt, { $n } Sektoren geschrieben und zurückgelesen
+mega65net-eigen-sd-ersetzt = ersetzt, { $n } Sektoren geschrieben und zurückgelesen
+mega65net-eigen-sd-gleich = war schon gleich, nichts geschrieben
+mega65net-nur-d81 = Auf den MEGA65 lassen sich nur D81-Abbilder legen.
+mega65net-eigen-sd-eingehaengt = { $name }: { $sd } auf der SD-Karte ({ $kopie }) und in Laufwerk 8 eingehängt. { $ungeprueft }
+mega65net-eigen-sd-gestartet = { $name }: { $sd } auf der SD-Karte ({ $kopie }), eingehängt, Programm { $aktion }. { $ungeprueft }

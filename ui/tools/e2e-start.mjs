@@ -36,12 +36,14 @@ ok(sichtbar <= 2, "Schmal (800 px): nicht aktive Ziele zeigen nur das Symbol (Br
 ok(await page.locator("body").evaluate((b) => b.scrollWidth <= window.innerWidth + 1), "Schmal: kein waagerechtes Scrollen");
 await page.setViewportSize({ width: 1280, height: 800 });
 // Startbild: nur mit ?splash=1 in der Prüfbrücke; steht etwa drei Sekunden, schließt von selbst; Klick oder Taste beendet es früher
-await page.goto("http://127.0.0.1:1420/?bridge=17420&splash=1"); await page.waitForTimeout(300);
+// Die Zeiten laufen ab dem Erscheinen des Startbilds (nicht ab goto): auf langsamen Rechnern (Linux-Container) liegt zwischen Einbinden der Seite und
+// load-Ereignis oft mehr als die Reserve von 0,7 s, ein Messen ab goto täuschte „Startbild zu früh weg“ vor.
+await page.goto("http://127.0.0.1:1420/?bridge=17420&splash=1"); await page.waitForSelector("[data-splash]", { timeout: 10000 }); const t0 = Date.now();
 ok(await page.locator("[data-splash]").count() === 1, "Startbild erscheint");
-await page.waitForTimeout(1800);
-ok(await page.locator("[data-splash]").count() === 1, "… und steht nach 2 Sekunden noch (Dauer etwa drei Sekunden)");
-await page.waitForTimeout(1500);
-ok(await page.locator("[data-splash]").count() === 0, "Startbild schließt nach etwa drei Sekunden von selbst");
+await new Promise((r) => setTimeout(r, Math.max(0, 1800 - (Date.now() - t0))));   // echte Zeit: VC_E2E_SLOW streckt waitForTimeout, das Startbild läuft aber in echter Zeit
+ok(await page.locator("[data-splash]").count() === 1, "… und steht nach 1,8 Sekunden noch (Dauer etwa drei Sekunden)");
+await page.waitForSelector("[data-splash]", { state: "detached", timeout: 6000 }).catch(() => {});
+ok(await page.locator("[data-splash]").count() === 0 && Date.now() - t0 >= 2200, "Startbild schließt nach etwa drei Sekunden von selbst (nach " + (Date.now() - t0) + " ms)");
 await page.goto("http://127.0.0.1:1420/?bridge=17420&splash=1"); await page.waitForTimeout(400);
 await page.mouse.click(300, 300); await page.waitForTimeout(300);
 ok(await page.locator("[data-splash]").count() === 0, "Klick beendet das Startbild früher");
@@ -113,9 +115,9 @@ ok(await page.evaluate(() => !window.__vc.ui.project && window.__vc.ui.mode === 
 await page.evaluate(() => { void window.__vc.runCommand("projekt_schliessen"); }); await page.waitForTimeout(500);
 // Zuletzt geöffnete Projekte als Treffer in der Befehlspalette
 await page.evaluate(() => { window.__vc.ui.palette = true; }); await page.waitForTimeout(400);
-await page.getByRole("combobox").fill("Projekt öffnen: C64"); await page.waitForTimeout(300);
+await page.getByRole("combobox").fill("Projekt öffnen: jump"); await page.waitForTimeout(300);
 const pt = await page.getByRole("option").allInnerTexts();
-ok(pt.some((x) => /Projekt öffnen: C64: jumprun \(/.test(x)), "Die Palette bietet zuletzt geöffnete Projekte an: " + pt.slice(0, 2).join(" | ").replace(/\s+/g, " ").slice(0, 100));
+ok(pt.some((x) => /Projekt öffnen: jumprun \(/.test(x)), "Die Palette bietet zuletzt geöffnete Projekte an: " + pt.slice(0, 2).join(" | ").replace(/\s+/g, " ").slice(0, 100));
 await page.keyboard.press("Enter"); await page.waitForTimeout(700);
 ok(await page.evaluate(() => !!window.__vc.ui.project), "Enter in der Palette öffnet das Projekt");
 await page.evaluate(() => { void window.__vc.runCommand("projekt_schliessen"); }); await page.waitForTimeout(500);
@@ -146,6 +148,7 @@ await page.keyboard.press("Escape"); await page.waitForTimeout(300);
   ok(kacheln.every((k) => k.length > 2 && k !== k.toUpperCase().slice(0, 2)) && kacheln.every((k, i) => k.trim() === sys[sys.length - kacheln.length + i]?.trim() || sys.includes(k.trim())), "Ersatzkachel zeigt den Systemnamen ausgeschrieben statt eines Kürzels: " + kacheln.join(", ")); }
 await bsp.locator("li", { hasText: "jumprun" }).first().getByRole("button", { name: "Kopieren …" }).click(); await page.waitForSelector("dialog[open]");
 ok(/Projekt kopieren/.test(await dlg.innerText()) && (await dlg.getByLabel("Name der Kopie").inputValue()) === "jumprun Kopie", "Kopierdialog schlägt „jumprun Kopie“ vor (ist: „" + (await dlg.getByLabel("Name der Kopie").inputValue()) + "“)");
+{ const ort = (await dlg.innerText()).replace(/Quelle:[^\n]*/, "") + " " + (await dlg.locator("input").evaluateAll((l) => l.map((i) => i.value).join(" "))); ok(!/[\\/]examples[\\/]/.test(ort) && /VintageCoder/.test(ort), "Beispiel: der vorgeschlagene Ort ist der Projektordner, nicht der Beispielordner: " + ort.replace(/\s+/g, " ").slice(0, 200)); }
 await dlg.getByRole("button", { name: "Wählen …" }).click(); await page.waitForTimeout(400);
 ok(/\d+ Dateien/.test(await dlg.innerText()), "Der Dialog nennt Anzahl und Größe: " + (await dlg.innerText()).match(/\d+ Dateien[^\n]*/)?.[0]);
 await snap("start-4-kopieren");

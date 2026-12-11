@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "project": {
+    "name": "figur",
+    "description": "Bit, der kleine Roboter: mehrfarbiges Sprite mit hochauflösendem Umriss, Laufanimation, Joystick und Tasten"
+  },
+  "targets": [
+    {
+      "id": "c64",
+      "system": "c64",
+      "variant": "pal",
+      "cpu": "6510",
+      "illegals": "deny",
+      "emulator": "vice"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "c64"
+      ],
+      "kind": "asm",
+      "files": [
+        "figur.asm"
+      ]
+    }
+  ],
+  "main": "figur.asm"
+}

@@ -67,12 +67,12 @@
    "status": "maschinell"
   },
   "/L20": {
-   "de": "Stapelseiten-Zeiger niedrig",
+   "de": "Stackseiten-Zeiger niedrig",
    "en": "Stack page pointer low",
    "status": "maschinell"
   },
   "/L21": {
-   "de": "Stapelseiten-Zeiger hoch (Bank)",
+   "de": "Stackseiten-Zeiger hoch (Bank)",
    "en": "Stack page pointer high (bank)",
    "status": "maschinell"
   },

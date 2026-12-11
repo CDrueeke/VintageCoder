@@ -5,7 +5,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 fn data() -> PathBuf { PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data") }
-fn vcc() -> Command { let mut c = Command::new(env!("CARGO_BIN_EXE_vcc")); c.env("VC_LANG", "de").env("VC_DATA", data()); c }
+fn vcc() -> Command { let mut c = Command::new(env!("CARGO_BIN_EXE_vcc"));
+    c.env("VC_TEST_ISOLATION", "1"); c.env("VC_LANG", "de").env("VC_DATA", data()); c }
 fn proj(tag: &str) -> PathBuf {
     let r = std::env::temp_dir().join(format!("vc-cli-basic-media-{}-{tag}", std::process::id()));
     let _ = std::fs::remove_dir_all(&r); std::fs::create_dir_all(&r).unwrap(); r

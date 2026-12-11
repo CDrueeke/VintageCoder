@@ -8,6 +8,7 @@ pub mod audio;
 pub mod bau;
 pub mod bildschirm;
 pub mod bench;
+pub mod zeichensatz;
 pub mod cmds;
 pub mod daten;
 pub mod einst;
@@ -21,6 +22,7 @@ pub mod disk;
 pub mod palette;
 pub mod pixel;
 pub mod projekt;
+pub mod umbenennen;
 pub mod export;
 pub mod docstore;
 pub mod erweiterungen;
@@ -31,6 +33,8 @@ pub mod karten;
 pub mod lsp;
 pub mod menu;
 pub mod neuprojekt;
+pub mod paket;
+pub mod projroms;
 pub mod sitzung;
 pub mod startargs;
 pub mod start;
@@ -172,8 +176,8 @@ pub fn run() {
     let b = tauri::Builder::default();
     // Einzel-Instanz: ein zweiter Aufruf (Kommandozeile, Dateizuordnung unter Windows/Linux) übergibt seine Pfade an die laufende App und holt sie nach vorn; nicht in der Prüfbrücke und der Selbstmessung (dort starten mehrere Kerne nacheinander)
     #[cfg(all(desktop, not(any(feature = "testbridge", feature = "selftest"))))]
-    let b = b.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
-        startargs::vormerken(startargs::aus_argumenten(args.into_iter().skip(1)));
+    let b = b.plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
+        startargs::vormerken(startargs::absolut(startargs::aus_argumenten(args.into_iter().skip(1)), std::path::Path::new(&cwd)));
         events::emit(app, "app:oeffnen", serde_json::json!({}));
         if let Some(w) = app.get_webview_window("main") { let _ = w.unminimize(); let _ = w.show(); let _ = w.set_focus(); }
     }));
@@ -220,7 +224,7 @@ pub fn run() {
             let _ = app.state::<cmds::Shell>();
             Ok(())
         })
-        .build({ let a = startargs::aus_argumenten(std::env::args().skip(1)); startargs::vormerken(a); tauri::generate_context!() })
+        .build({ let a = startargs::aus_argumenten(std::env::args().skip(1)); let hier = std::env::current_dir().unwrap_or_default(); startargs::vormerken(startargs::absolut(a, &hier)); tauri::generate_context!() })
         .expect("Fehler beim Start von VintageCoder")
         // beim Beenden der IDE geht ein per F5 gestarteter Emulator mit (samt allen Wrapper-Prozessen)
         .run(|app, ev| match ev {

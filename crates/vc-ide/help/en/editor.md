@@ -39,7 +39,7 @@ If you leave an **edited** line (cursor to another line, Enter, mouse click), it
 
 ## Character encoding and line endings
 
-Files are always saved as **UTF-8 without BOM** with **LF**. When you open files from elsewhere (BOM, CRLF, Windows-1252), a note appears in the status bar; the file is only rewritten when you save. Files with null bytes are treated as binary files and not shown.
+Files are always saved as **UTF-8 without BOM**. When opening a file, VintageCoder detects by itself that it carries a UTF-8 byte order mark (BOM) or is written as Windows-1252 or ISO-8859-1, and shows a short note; it is only rewritten when you save. The line ending (LF or CRLF) stays as it is. Binary files and UTF-16 are not opened as text.
 
 ## Context menu (right mouse button)
 **In the editor**, a right click puts the cursor at the click position (except inside a selection) and offers: Cut, Copy, Paste, Select all, Go to definition, Quick fix, Toggle comment, Go to line, Toggle bookmark, Fold all and Unfold all, and Toggle breakpoint; in BASIC files also the switch between line numbers and labels.

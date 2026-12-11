@@ -45,7 +45,7 @@ pub fn project_paths(p: &mut Project, old: &str, new: Option<&str>) -> Result<bo
     pf.sources.retain(|s| !s.files.is_empty() || new.is_some());
     pf.rename_asset(old, new);
     if pf.main.as_deref() == Some(old) { pf.main = new.map(String::from); }
-    if let Some(d) = &mut pf.disk { match new { Some(n) => for f in &mut d.files { if f == old { *f = n.to_string(); } }, None => d.files.retain(|f| f != old) } }
+    for d in pf.all_disks_mut() { d.pfad_aendern(old, new); }
     if pf == before { return Ok(false); }
     pf.save(&p.root.join(&file))?; p.reload(); Ok(true)
 }
@@ -86,8 +86,8 @@ pub fn can_trash() -> bool {
 fn has(prog: &str) -> bool { std::process::Command::new(prog).arg("--version").stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).status().is_ok() }
 
 /// Datei in den Papierkorb legen; `false`, wenn das nicht geht
-/// Sicherung für Tests: mit `VC_TEST_NO_SPAWN` (oder im eigenen Testlauf) startet dieses Modul nie einen Prozess (Finder, `gio`, `osascript`)
-pub fn kein_prozess() -> bool { cfg!(test) || std::env::var_os("VC_TEST_NO_SPAWN").is_some() }
+/// Sicherung für Tests: mit `VC_TEST_NO_SPAWN` (oder in einem Testlauf, auch dem anderer Pakete: `cfg!(test)` allein gilt nur für die Tests dieses Pakets) startet dieses Modul nie einen Prozess (Finder, `gio`, `osascript`)
+pub fn kein_prozess() -> bool { cfg!(test) || vc_core::userdirs::im_testlauf() || std::env::var_os("VC_TEST_NO_SPAWN").is_some() }
 
 pub fn move_to_trash(abs: &Path) -> bool {
     if kein_prozess() { return false }

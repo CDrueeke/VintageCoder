@@ -1,6 +1,6 @@
 .\" Erzeugt von "vcc man"; nicht von Hand ändern (Quelle: data/cli/*.json).
 .\" -*- coding: UTF-8 -*-
-.TH VCC\-BASIC 1 "" "VintageCoder 0.3.1" "VintageCoder Handbuch"
+.TH VCC\-BASIC 1 "" "VintageCoder 0.4.0" "VintageCoder Handbuch"
 .SH NAME
 vcc\-basic \- BASIC tokenisieren, zurücklesen, als Syntaxbaum ausgeben
 .SH ÜBERSICHT
@@ -19,7 +19,7 @@ vcc\-basic \- BASIC tokenisieren, zurücklesen, als Syntaxbaum ausgeben
 .SH BESCHREIBUNG
 BASIC tokenisieren, zurücklesen, als Syntaxbaum ausgeben
 .PP
-Ohne weitere Angabe übersetzt vcc basic ein natives BASIC\-Programm (Zeilennummern optional, Sprungmarken @name) in das Speicherformat des Zielsystems: PRG bei Commodore, SAVE\-Format (.bas) beim Atari. Die Formen \-\-tokenize und \-\-detokenize arbeiten nur auf der Ebene der Token; vcc basic ast gibt den Syntaxbaum aus.
+Ohne weitere Angabe übersetzt vcc basic ein natives BASIC\-Programm (Zeilennummern optional, Labels @name) in das Speicherformat des Zielsystems: PRG bei Commodore, SAVE\-Format (.bas) beim Atari. Die Formen \-\-tokenize und \-\-detokenize arbeiten nur auf der Ebene der Token; vcc basic ast gibt den Syntaxbaum aus.
 .PP
 Die Dateien liegen im Ordner data; er wird über \-\-data\-dir, VC_DATA, den Ort des Programms oder den Arbeitsordner gefunden.
 .SH OPTIONEN
@@ -69,6 +69,9 @@ Die Syntaxprüfung beim Übersetzen auslassen.
 .TP
 \fB\-\-disable\fR \fIcodes\fR
 Einzelne Warnungen abschalten, Codes durch Komma getrennt (z. B. B150,B154). Fehler lassen sich nicht abschalten.
+.TP
+\fB\-\-warn\-deprecated\fR
+Meldet veraltete Direktiven\-Namen in den mit #asm eingebundenen Assemblerquellen (Warnung W222). Die Ausgabe bleibt byte\-gleich.
 .PP
 \fBNur für Quelltext mit anderer Endung (strukturiertes BASIC)\fR
 .TP
@@ -244,32 +247,32 @@ Baum als JSON ausgeben (Zeilen, Anweisungen, Ausdrücke; Zeichenketten als Bytel
 \fB\-\-roundtrip\fR
 Baum als kanonischen Text ausgeben, wieder einlesen und E191 melden, wenn nicht derselbe Baum entsteht. Hat Vorrang vor \-\-json.
 .SH BEISPIELE
-C64\-Programm mit Sprungmarken übersetzen:
+C64\-Programm mit Labels übersetzen:
 .PP
 .RS 8
 .nf
-vcc basic examples/c64/basic_native/sterne.bas \-o sterne.prg
+vcc basic examples/c64/hello_basic/hello_basic.bas \-o hello.prg
 .fi
 .RE
 Atari\-BASIC\-Programm übersetzen:
 .PP
 .RS 8
 .nf
-vcc basic examples/atari/basic_native/farben.bas \-\-target atari8 \-o farben.bas
+vcc basic examples/atari/hello_basic/hello_basic.bas \-\-target atari8 \-o farben.bas
 .fi
 .RE
 Turbo BASIC XL übersetzen:
 .PP
 .RS 8
 .nf
-vcc basic examples/atari/turbo_basic/balken.tur \-\-target atari8 \-\-dialect turbo_basic_xl \-o balken.bas
+vcc basic balken.tur \-\-target atari8 \-\-dialect turbo_basic_xl \-o balken.bas
 .fi
 .RE
 VC\-20 mit 8\-KB\-Erweiterung:
 .PP
 .RS 8
 .nf
-vcc basic examples/c64/basic_native/sterne.bas \-\-target vic20 \-\-memory 8k \-o sterne.prg
+vcc basic examples/c64/hello_basic/hello_basic.bas \-\-target vic20 \-\-memory 8k \-o hello.prg
 .fi
 .RE
 Listing zu PRG tokenisieren:
@@ -283,7 +286,7 @@ PRG als Listing lesen:
 .PP
 .RS 8
 .nf
-vcc basic \-\-detokenize sterne.prg
+vcc basic \-\-detokenize hello.prg
 .fi
 .RE
 Atari\-Datei in eine Textdatei zurückwandeln:
@@ -332,14 +335,14 @@ Syntaxbaum als JSON:
 .PP
 .RS 8
 .nf
-vcc basic ast examples/c64/basic_native/sterne.bas \-\-json
+vcc basic ast examples/c64/hello_basic/hello_basic.bas \-\-json
 .fi
 .RE
 Rundreise prüfen:
 .PP
 .RS 8
 .nf
-vcc basic ast examples/c64/basic_native/sterne.bas \-\-roundtrip
+vcc basic ast examples/c64/hello_basic/hello_basic.bas \-\-roundtrip
 .fi
 .RE
 .SH HINWEISE

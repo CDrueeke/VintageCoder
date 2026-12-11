@@ -1,45 +1,80 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
   import { pj } from "../../lib/projekt.svelte";
-  import { setSub } from "../../lib/state.svelte";
+  import { bau, buildRun } from "../../lib/bau.svelte";
+  import { setSub, ui } from "../../lib/state.svelte";
   import { t } from "../../lib/i18n.svelte";
-  // Übersicht: eine Karte je Seite mit Zustandspunkt (Wort und Farbe), Kurzangabe und „Ändern ›“, das zur Seite springt (wie die frühere Projekt-Übersicht)
+  import { groesse, heute, uhr } from "../../lib/projektfmt";
+  // Übersicht: wo das Projekt liegt, was „Starten“ tut, was zuletzt gebaut wurde und was zu beachten ist (mit Sprung zur passenden Seite)
   const i = $derived(pj.info);
-  type Zustand = "ok" | "warn" | "err" | "off";
-  const karten = $derived.by(() => {
-    if (!i) return [];
-    const progs = i.sources.length;
-    return [
-      { id: "allgemein", z: (i.name.trim() ? "ok" : "err") as Zustand, zeilen: [i.name.trim() || t("projekt-name-fehlt"), t("projekt-start", { f: i.mainEffective ?? t("projekt-kein-programm") })] },
-      { id: "ziele", z: (i.targets.length ? "ok" : "err") as Zustand, zeilen: i.targets.length ? i.targets.map((x) => `${x.system.toUpperCase()}${x.variant ? " · " + x.variant.toUpperCase() : ""}`) : [t("projekt-kein-ziel")] },
-      { id: "quellen", z: (i.missing.length ? "err" : progs ? "ok" : "warn") as Zustand, zeilen: [t("projekt-quellen-anzahl", { n: progs, g: i.groups }), ...(i.missing.length ? [t("projekt-fehlende-dateien", { n: i.missing.length })] : [])] },
-      { id: "diskette", z: (i.disk || i.turbo ? "ok" : "off") as Zustand, zeilen: [i.disk ? t("projekt-diskette-an", { f: i.disk.format.toUpperCase(), n: i.disk.files.length || progs }) : i.turbo ? t("projekt-turbo-an") : t("projekt-diskette-aus")] },
-    ];
+  const z = $derived(i?.targets[0]);
+  const emulator = $derived.by(() => {
+    if (!z) return "";
+    const eigen = z.emulators.find((e) => e.id === z.defaultEmulator)?.name;
+    return eigen ? t("projekt-emulator-aus-projekt", { e: eigen }) : t("projekt-aus-einstellungen-wert", { e: z.globalEmulator || "–" });
   });
-  const wort = (z: Zustand) => z === "ok" ? t("projekt-zustand-ok") : z === "warn" ? t("projekt-zustand-warn") : z === "err" ? t("projekt-zustand-err") : t("projekt-zustand-off");
+  const gebaut = $derived(i?.outputs.filter((o) => o.kind === "program" || o.kind === "disk") ?? []);
+  const zeit = (ms: number) => (heute(ms) ? t("projekt-heute", { z: uhr(ms) }) : `${new Date(ms).toLocaleDateString()}, ${uhr(ms)}`);
+  const stand = $derived.by(() => {
+    if (bau.last) return { art: bau.last.ok ? "ok" : "bad", text: `${t(bau.last.ok ? "projekt-bau-erfolgreich" : "projekt-bau-fehlgeschlagen", { n: bau.last.errors })} · ${zeit(bau.last.at)}` };
+    const neu = Math.max(0, ...gebaut.map((o) => o.time));
+    return neu ? { art: "dim", text: `${t("projekt-zuletzt-gebaut")} · ${zeit(neu)}` } : { art: "dim", text: t("projekt-noch-nicht-gebaut") };
+  });
+  const hinweise = $derived.by(() => {
+    if (!i) return [];
+    const h: { art: "warn" | "bad"; text: string; ziel: "einstellungen" | "ausgabe" }[] = [];
+    for (const f of i.missing) h.push({ art: "warn", text: t("projekt-hinweis-fehlt", { f }), ziel: "einstellungen" });
+    const dfehlt = [...new Set([...(i.disk ? [i.disk] : []), ...i.disks].flatMap((d) => d.entries).filter((e) => e.file && e.missing).map((e) => e.file))];
+    for (const f of dfehlt) h.push({ art: "warn", text: t("projekt-hinweis-fehlt-diskette", { f }), ziel: "ausgabe" });
+    // Meldungen der Prüfung, soweit sie nicht schon als fehlende Datei dastehen
+    for (const e of i.errors) if (!i.missing.some((f) => e.includes(f))) h.push({ art: "bad", text: e, ziel: "einstellungen" });
+    for (const w of i.warnings) if (![...i.missing, ...dfehlt].some((f) => w.includes(f))) h.push({ art: "warn", text: w, ziel: "einstellungen" });
+    return h;
+  });
 </script>
 
 {#if i}
-  <div class="grid" data-pj="uebersicht">
-    {#each karten as k (k.id)}
-      <section class="k" data-pj-karte={k.id} aria-labelledby={`pjk-${k.id}`}>
-        <h3 id={`pjk-${k.id}`}><span class={`dot ${k.z}`} aria-hidden="true"></span>{t(`nav-projekt-${k.id}`)} <span class="w">{wort(k.z)}</span></h3>
-        {#each k.zeilen as z (z)}<p>{z}</p>{/each}
-        <button type="button" class="btn sm" data-pj-aendern={k.id} onclick={() => setSub("projekt", k.id)}>{t("projekt-aendern")}</button>
+  <div class="u" data-pj="uebersicht">
+    <section class="pjc" data-pj-karte="projekt" aria-label={i.name}>
+      <div class="pjrow">
+        <h3 data-pj="name">{i.name}</h3>
+        {#if z}<span class="chip">{z.system.toUpperCase()}{z.variants.length ? " · " + (z.variant || z.variants[0]!).toUpperCase() : ""}</span>{/if}
+        <span class="sp"></span>
+        <button type="button" class="btn" data-pj="bauen-knopf" disabled={bau.running} onclick={() => void buildRun()}>{t("bar-bauen")}</button>
+        <button type="button" class="btn pri" data-pj="starten-knopf" disabled={bau.running} onclick={() => void buildRun({ then: "run" })}>{t("bar-starten")}</button>
+      </div>
+      {#if i.description}<p class="dim">{i.description}</p>{/if}
+      <dl>
+        <dt>{t("projekt-ort")}</dt><dd class="mono" data-pj="ort">{ui.project?.pretty}</dd>
+        <dt>{t("projekt-startdatei")}</dt><dd class="mono" data-pj="start">{i.mainEffective ? `★ ${i.mainEffective}` : t("projekt-kein-programm")}</dd>
+        <dt>{t("projekt-emulator")}</dt><dd data-pj="emulator">{emulator}</dd>
+      </dl>
+    </section>
+    <section class="pjc" data-pj-karte="bau" aria-label={t("projekt-letzter-bau")}>
+      <h3 data-pj="bau-ergebnis"><span class={`dot ${stand.art}`} aria-hidden="true"></span>{stand.text}</h3>
+      {#if gebaut.length}
+        <div class="pjscroll"><table class="pjt">
+          <thead><tr><th>{t("projekt-spalte-datei")}</th><th class="num">{t("projekt-spalte-groesse")}</th><th class="num">{t("projekt-spalte-zeit")}</th></tr></thead>
+          <tbody>{#each gebaut as o (o.file)}<tr data-pj-ausgabe={o.file}><td class="mono">{o.file}</td><td class="num">{groesse(o.size)}</td><td class="num">{uhr(o.time, true)}</td></tr>{/each}</tbody>
+        </table></div>
+      {/if}
+    </section>
+    {#if hinweise.length}
+      <section class="pjc" data-pj-karte="hinweise" aria-label={t("projekt-hinweise")}>
+        <h3><span class="dot warn" aria-hidden="true"></span>{t("projekt-hinweise")}</h3>
+        {#each hinweise as h, n (n)}
+          <div class="pjrow" data-pj="hinweis"><p class={h.art}>{h.art === "bad" ? "●" : "▲"} {h.text}</p><span class="sp"></span>
+            <button type="button" class="btn sm" data-pj-zur={h.ziel} onclick={() => setSub("projekt", h.ziel)}>{t(h.ziel === "ausgabe" ? "projekt-zur-ausgabe" : "projekt-zu-einstellungen")}</button></div>
+        {/each}
       </section>
-    {/each}
+    {/if}
   </div>
-  {#if i.errors.length || i.warnings.length}
-    <section class="k probs" data-pj="probleme" aria-label={t("projekt-probleme")}><h3>{t("projekt-probleme")}</h3>
-      <ul>{#each i.errors as e (e)}<li class="err">● {e}</li>{/each}{#each i.warnings as w (w)}<li class="warn">▲ {w}</li>{/each}</ul></section>
-  {/if}
 {/if}
 
 <style>
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; max-width: 980px; }
-  .k { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line2); background: var(--card); min-width: 0; }
-  .k h3 { margin: 0 0 4px; font-size: 13px; display: flex; align-items: center; gap: 7px; } .k p { margin: 0; color: var(--dim); font-size: 12.5px; overflow-wrap: anywhere; } .k .btn { align-self: flex-start; margin-top: 6px; }
-  .w { font-weight: normal; color: var(--dim); font-size: 11px; margin-left: auto; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--dim); } .dot.ok { background: var(--ok, #3fb950); } .dot.warn { background: var(--warn, #d29922); } .dot.err { background: var(--err, #f85149); }
-  .probs { max-width: 980px; margin-top: 12px; } .probs ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; } .err { color: var(--err, #f85149); } .warn { color: var(--warn, #d29922); }
+  .u { display: flex; flex-direction: column; gap: 12px; max-width: 980px; }
+  .chip { font-size: 11.5px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line2); color: var(--dim); }
+  .sp { flex: 1; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 0; font-size: 12.5px; } dt { color: var(--dim); } dd { margin: 0; overflow-wrap: anywhere; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--dim); } .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--err); }
 </style>

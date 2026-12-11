@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Bilderstrecke für die Abnahme (Startseite): Playwright (WebKit), Prüfbrücke. Aufruf: node tools/bilder-start.mjs <Kopie c64/jumprun> <Kopie c64/music_demo> <Bild.png für das Projektbild> <Ausgabe>
+// Bilderstrecke für die Abnahme (Startseite): Playwright (WebKit), Prüfbrücke. Aufruf: node tools/bilder-start.mjs <Kopie c64/jumprun> <Kopie c64/musik> <Bild.png für das Projektbild> <Ausgabe>
 import { webkit } from "playwright";
 import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 const [a, b, bild_png, out] = process.argv.slice(2);
-if (!out) { console.error("Aufruf: node tools/bilder-start.mjs <jumprun> <music_demo> <Bild.png> <Ausgabe>"); process.exit(2); }
+if (!out) { console.error("Aufruf: node tools/bilder-start.mjs <jumprun> <musik> <Bild.png> <Ausgabe>"); process.exit(2); }
 mkdirSync(out, { recursive: true }); copyFileSync(bild_png, join(a, "projektbild.png"));
 const browser = await webkit.launch(); const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
 const liste = []; const bild = async (name, punkt, soll, voll = false) => { await page.waitForTimeout(500); await page.screenshot({ path: join(out, name + ".png"), fullPage: voll }); liste.push([punkt, name + ".png", soll]); };
@@ -14,7 +14,7 @@ await V(async () => { await window.__vc.setLanguage("de"); window.__vc.setTheme(
 await bild("start-01-leer", "S-1", "Erststart ohne zuletzt geöffnete Projekte: Kopf mit Logo, drei Aktionskarten, Hinweis, Beispielkarten, erkannte Emulatoren und Tastenkürzel");
 await V(async (p) => { await window.__vc.openProject(p); }, b); await w(500); await V(async (p) => { await window.__vc.openProject(p); }, a); await w(700);
 await V(() => window.__vc.runCommand("projekt_schliessen")); await w(1000);
-await bild("start-02-zuletzt-dunkel-breit", "S-3", "Zuletzt geöffnet als Karten: mit Projektbild (jumprun) bzw. Ersatzkachel (music_demo), System, Alter, Stern und Menü");
+await bild("start-02-zuletzt-dunkel-breit", "S-3", "Zuletzt geöffnet als Karten: mit Projektbild (jumprun) bzw. Ersatzkachel (musik), System, Alter, Stern und Menü");
 await bild("start-03-komplett", "S-1…S-4", "Ganze Seite", true);
 await page.setViewportSize({ width: 640, height: 900 }); await bild("start-04-schmal-640", "S-5", "Schmal (640 px): Karten untereinander", true); await page.setViewportSize({ width: 1440, height: 900 });
 await V(() => window.__vc.setTheme("light")); await bild("start-05-hell", "S-5", "Helles Farbschema"); await V(async () => { window.__vc.setTheme("dark"); await window.__vc.setLanguage("en"); }); await w(800); await bild("start-06-englisch", "S-5", "Englisch (maschinell, nicht abgenommen)"); await V(async () => { await window.__vc.setLanguage("de"); });

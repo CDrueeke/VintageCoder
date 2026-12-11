@@ -5,7 +5,7 @@
 //   SETCOLOR r,f,h Farbregister r (0-4) = f * 16 + h (Schattenregister COLOR0)
 //   SOUND v,t,v,l  Stimme 0-3: Frequenz, Verzerrung * 16 + Lautstärke; AUDCTL = 0, SKCTL = 3
 //   STICK(n), STRIG(n) Schattenregister STICK0 und STRIG0
-// Argumente: alle bis auf das letzte auf dem Wortestapel (rt_push), das letzte in A/Y.
+// Argumente: alle bis auf das letzte auf dem Wortestack (rt_push), das letzte in A/Y.
 // Verlangt: rt_core.asm, rt_os.asm (CIOV). Fehler des OS (Y >= $80 nach CIO) werden zu ILLEGAL QUANTITY.
 
 .const RT_IOCB6 = $60
@@ -70,7 +70,7 @@ rt_gr:    sta rt_gv
           tya
           jmp rt_cio_err
 
-// POSITION x,y: x auf dem Stapel, y in A/Y
+// POSITION x,y: x auf dem Stack, y in A/Y
 rt_pos:   sta ROWCRS
           jsr rt_pop0
           lda rt_t0
@@ -146,7 +146,7 @@ rt_locate: jsr rt_pos
           lda rt_gv
           rts
 
-// SETCOLOR r,f,h: r und f auf dem Stapel, h in A/Y
+// SETCOLOR r,f,h: r und f auf dem Stack, h in A/Y
 rt_setcolor: sta rt_t1
           jsr rt_pop0              // f
           lda rt_t0
@@ -167,7 +167,7 @@ rt_setcolor: sta rt_t1
           rts
 .bad:     jmp rt_e_illegal
 
-// SOUND v,t,d,l: v, t und d auf dem Stapel, l in A/Y
+// SOUND v,t,d,l: v, t und d auf dem Stack, l in A/Y
 rt_sound: sta rt_t1                // Lautstärke
           jsr rt_pop0              // Verzerrung
           lda rt_t0
@@ -247,7 +247,7 @@ rt_close: jsr rt_chx
           sta ICCOM,x
           jmp CIOV
 
-// PUT #n,b: Kanal auf dem Stapel, Byte in A
+// PUT #n,b: Kanal auf dem Stack, Byte in A
 rt_put:   sta rt_cv_n
           jsr rt_pop0
           lda rt_t0
@@ -276,7 +276,7 @@ rt_getc:  jsr rt_chx
           lda rt_cv_n
           rts
 
-// BPUT/BGET #n,adresse,länge: Kanal und Adresse auf dem Stapel (Adresse oben), Länge in A/Y
+// BPUT/BGET #n,adresse,länge: Kanal und Adresse auf dem Stack (Adresse oben), Länge in A/Y
 rt_bput:  ldx #CIO_PUTCH
           bne rt_blk
 rt_bget:  ldx #CIO_GETCH

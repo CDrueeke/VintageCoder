@@ -1,9 +1,24 @@
 {
  "source": "help/basic_keywords.json",
  "entries": {
+  "/keywords/PRINT/syntax": {
+   "de": "print [ausdruck] [; | ,]",
+   "en": "print [expression] [; | ,]",
+   "status": "maschinell"
+  },
   "/keywords/PRINT/text": {
    "de": "Gibt Text und Zahlen aus. `;` hängt direkt an, `,` springt zur nächsten Spalte.",
    "en": "Prints text and numbers. `;` continues directly, `,` jumps to the next column.",
+   "status": "maschinell"
+  },
+  "/keywords/PRINT/example": {
+   "de": "print \"Summe=\"; total",
+   "en": "print \"total=\"; total",
+   "status": "maschinell"
+  },
+  "/keywords/INPUT/syntax": {
+   "de": "input [\"frage\";] var [, var]",
+   "en": "input [\"prompt\";] var [, var]",
    "status": "maschinell"
   },
   "/keywords/INPUT/text": {
@@ -11,19 +26,119 @@
    "en": "Reads input into a variable.",
    "status": "maschinell"
   },
-  "/keywords/GET/text": {
-   "de": "Liest eine einzelne Taste (ohne Warten) in eine Variable.",
-   "en": "Reads a single key (without waiting) into a variable.",
+  "/keywords/INPUT/example": {
+   "de": "input \"Name\"; n$",
+   "en": "input \"name\"; n$",
    "status": "maschinell"
+  },
+  "/keywords/INPUT/dialects/atari_basic,turbo_basic_xl/syntax": {
+   "de": "input [#nr,] var [, var]",
+   "en": "input [#no,] var [, var]",
+   "status": "maschinell"
+  },
+  "/keywords/INPUT/dialects/atari_basic,turbo_basic_xl/text": {
+   "de": "Atari: liest eine Eingabe in Variablen, auch aus einem Kanal. Ein Fragetext ist nicht möglich; Zeichenketten vorher mit `dim` anlegen.",
+   "en": "Atari: reads input into variables, from a channel too. A prompt string is not possible; create strings with `dim` first.",
+   "status": "maschinell"
+  },
+  "/keywords/INPUT/dialects/atari_basic,turbo_basic_xl/example": {
+   "de": "input n$",
+   "en": "input n$",
+   "status": "unverändert"
+  },
+  "/keywords/GET/syntax": {
+   "de": "get var$",
+   "en": "get var$",
+   "status": "unverändert"
+  },
+  "/keywords/GET/text": {
+   "de": "Liest eine einzelne Taste ohne Warten; ohne Tastendruck bleibt die Zeichenkette leer.",
+   "en": "Reads a single key without waiting; the string stays empty if no key was pressed.",
+   "status": "maschinell"
+  },
+  "/keywords/GET/example": {
+   "de": "get a$",
+   "en": "get a$",
+   "status": "unverändert"
+  },
+  "/keywords/GET/dialects/basic65/syntax": {
+   "de": "get var | getkey var",
+   "en": "get var | getkey var",
+   "status": "unverändert"
+  },
+  "/keywords/GET/dialects/basic65/text": {
+   "de": "Liest eine Taste ohne Warten; `getkey` wartet, bis eine gedrückt wird.",
+   "en": "Reads a key without waiting; `getkey` waits until one is pressed.",
+   "status": "maschinell"
+  },
+  "/keywords/GET/dialects/basic65/example": {
+   "de": "get a$\ngetkey a$",
+   "en": "get a$\ngetkey a$",
+   "status": "unverändert"
+  },
+  "/keywords/GET/dialects/atari_basic,turbo_basic_xl/syntax": {
+   "de": "get #kanal, var",
+   "en": "get #channel, var",
+   "status": "maschinell"
+  },
+  "/keywords/GET/dialects/atari_basic,turbo_basic_xl/text": {
+   "de": "Atari: liest ein Byte aus einem offenen Kanal in eine Zahlenvariable.",
+   "en": "Atari: reads one byte from an open channel into a numeric variable.",
+   "status": "maschinell"
+  },
+  "/keywords/GET/dialects/atari_basic,turbo_basic_xl/example": {
+   "de": "get #1, x",
+   "en": "get #1, x",
+   "status": "unverändert"
   },
   "/keywords/LET/text": {
    "de": "Zuweisung (das Wort `let` ist optional).",
    "en": "Assignment (the word `let` is optional).",
    "status": "maschinell"
   },
+  "/keywords/LET/example": {
+   "de": "let x = 5",
+   "en": "let x = 5",
+   "status": "unverändert"
+  },
+  "/keywords/LET/dialects/atari_basic,turbo_basic_xl/text": {
+   "de": "Zuweisung; das Wort `let` darf fehlen.",
+   "en": "Assignment; the word `let` may be left out.",
+   "status": "maschinell"
+  },
+  "/keywords/LET/dialects/atari_basic,turbo_basic_xl/example": {
+   "de": "let x = 5",
+   "en": "let x = 5",
+   "status": "unverändert"
+  },
   "/keywords/IF/text": {
    "de": "Bedingte Ausführung: `if bedingung then anweisung`. Statt einer Anweisung darf eine Zeilennummer oder Marke stehen. Mehrzeilig mit `else`/`endif` nur in Turbo BASIC XL; BASIC 3.5/7/65 kennen `else` in einer Zeile.",
    "en": "Conditional execution: `if condition then statement`. Instead of a statement, you can give a line number or label. Multi-line with `else`/`endif` only in Turbo BASIC XL; BASIC 3.5/7/65 allow `else` on one line.",
+   "status": "maschinell"
+  },
+  "/keywords/IF/example": {
+   "de": "if x > 3 then print \"gross\"\nif x > 3 then @gross",
+   "en": "if x > 3 then print \"big\"\nif x > 3 then @big",
+   "status": "maschinell"
+  },
+  "/keywords/IF/dialects/basic35,basic7,basic65/text": {
+   "de": "Bedingte Ausführung: `if bedingung then anweisung`, auf Wunsch `else` in derselben Zeile (davor ein `:`). Statt der Anweisung darf eine Zeilennummer oder Marke stehen.",
+   "en": "Conditional execution: `if condition then statement`, optionally with `else` on the same line (after a `:`). A line number or label may replace the statement.",
+   "status": "maschinell"
+  },
+  "/keywords/IF/dialects/basic35,basic7,basic65/example": {
+   "de": "if x > 3 then print \"gross\" : else print \"klein\"",
+   "en": "if x > 3 then print \"big\" : else print \"small\"",
+   "status": "maschinell"
+  },
+  "/keywords/IF/dialects/turbo_basic_xl/text": {
+   "de": "Turbo BASIC XL: `if bedingung then anweisung` in einer Zeile; ohne `then` als Block über mehrere Zeilen mit `else` und `endif`.",
+   "en": "Turbo BASIC XL: `if condition then statement` on one line; without `then` a block over several lines with `else` and `endif`.",
+   "status": "maschinell"
+  },
+  "/keywords/IF/dialects/turbo_basic_xl/example": {
+   "de": "if x > 3\n  ? \"gross\"\nelse\n  ? \"klein\"\nendif",
+   "en": "if x > 3\n  ? \"big\"\nelse\n  ? \"small\"\nendif",
    "status": "maschinell"
   },
   "/keywords/THEN/text": {
@@ -31,9 +146,34 @@
    "en": "Follows `if`; after it comes a statement, a line number or a label.",
    "status": "maschinell"
   },
+  "/keywords/THEN/example": {
+   "de": "if a = 1 then goto @ende\nif a = 1 then 200",
+   "en": "if a = 1 then goto @finish\nif a = 1 then 200",
+   "status": "maschinell"
+  },
   "/keywords/ELSE/text": {
-   "de": "BASIC 3.5/7/65: Alternative in derselben Zeile (`if … then … else …`). Turbo BASIC XL: Alternative des mehrzeiligen `if` bis `endif`. BASIC V2 und Atari BASIC kennen `else` nicht.",
-   "en": "BASIC 3.5/7/65: alternative on the same line (`if ... then ... else ...`). Turbo BASIC XL: alternative of the multi-line `if` up to `endif`. BASIC V2 and Atari BASIC do not have `else`.",
+   "de": "Alternative zu `if`: in BASIC 3.5/7.0/65 in derselben Zeile nach `:`.",
+   "en": "Alternative branch of `if`: in BASIC 3.5/7.0/65 on the same line after `:`.",
+   "status": "maschinell"
+  },
+  "/keywords/ELSE/example": {
+   "de": "if a then print \"ja\" : else print \"nein\"",
+   "en": "if a then print \"yes\" : else print \"no\"",
+   "status": "maschinell"
+  },
+  "/keywords/ELSE/dialects/turbo_basic_xl/text": {
+   "de": "Turbo BASIC XL: Alternative des mehrzeiligen `if` bis `endif`.",
+   "en": "Turbo BASIC XL: alternative branch of the multi-line `if` up to `endif`.",
+   "status": "maschinell"
+  },
+  "/keywords/ELSE/dialects/turbo_basic_xl/example": {
+   "de": "if a\n  ? \"ja\"\nelse\n  ? \"nein\"\nendif",
+   "en": "if a\n  ? \"yes\"\nelse\n  ? \"no\"\nendif",
+   "status": "maschinell"
+  },
+  "/keywords/FOR/syntax": {
+   "de": "for var = start to ende [step n]",
+   "en": "for var = start to end [step n]",
    "status": "maschinell"
   },
   "/keywords/FOR/text": {
@@ -41,19 +181,64 @@
    "en": "Counting loop: `for i = 1 to 10 [step n]` ... `next`.",
    "status": "maschinell"
   },
+  "/keywords/FOR/example": {
+   "de": "for i = 1 to 10",
+   "en": "for i = 1 to 10",
+   "status": "unverändert"
+  },
   "/keywords/TO/text": {
    "de": "Obergrenze der `for`-Schleife.",
    "en": "Upper limit of the `for` loop.",
    "status": "maschinell"
+  },
+  "/keywords/TO/example": {
+   "de": "for i = 1 to 10",
+   "en": "for i = 1 to 10",
+   "status": "unverändert"
   },
   "/keywords/STEP/text": {
    "de": "Schrittweite der `for`-Schleife (auch negativ).",
    "en": "Step size of the `for` loop (can be negative).",
    "status": "maschinell"
   },
+  "/keywords/STEP/example": {
+   "de": "for i = 10 to 1 step -1",
+   "en": "for i = 10 to 1 step -1",
+   "status": "unverändert"
+  },
+  "/keywords/NEXT/syntax": {
+   "de": "next [var]",
+   "en": "next [var]",
+   "status": "unverändert"
+  },
   "/keywords/NEXT/text": {
    "de": "Ende der `for`-Schleife; optional mit Variablenname.",
    "en": "End of the `for` loop; optionally with a variable name.",
+   "status": "maschinell"
+  },
+  "/keywords/NEXT/example": {
+   "de": "next i",
+   "en": "next i",
+   "status": "unverändert"
+  },
+  "/keywords/NEXT/dialects/atari_basic,turbo_basic_xl/syntax": {
+   "de": "next var",
+   "en": "next var",
+   "status": "unverändert"
+  },
+  "/keywords/NEXT/dialects/atari_basic,turbo_basic_xl/text": {
+   "de": "Ende der `for`-Schleife; beim Atari muss die Zählvariable genannt werden.",
+   "en": "End of the `for` loop; on the Atari the loop variable must be named.",
+   "status": "maschinell"
+  },
+  "/keywords/NEXT/dialects/atari_basic,turbo_basic_xl/example": {
+   "de": "next i",
+   "en": "next i",
+   "status": "unverändert"
+  },
+  "/keywords/GOTO/syntax": {
+   "de": "goto zeile",
+   "en": "goto line",
    "status": "maschinell"
   },
   "/keywords/GOTO/text": {
@@ -61,9 +246,24 @@
    "en": "Jumps to a line. With a label (`@name:` at the start of a line) you need no line numbers; the build inserts the number.",
    "status": "maschinell"
   },
+  "/keywords/GOTO/example": {
+   "de": "goto @start\ngoto 100",
+   "en": "goto @start\ngoto 100",
+   "status": "unverändert"
+  },
+  "/keywords/GOSUB/syntax": {
+   "de": "gosub zeile",
+   "en": "gosub line",
+   "status": "maschinell"
+  },
   "/keywords/GOSUB/text": {
    "de": "Ruft ein Unterprogramm auf; Rückkehr mit `return`. Ziel als Marke oder Zeilennummer.",
    "en": "Calls a subroutine; return with `return`. Target as a label or line number.",
+   "status": "maschinell"
+  },
+  "/keywords/GOSUB/example": {
+   "de": "gosub @zeichnen\ngosub 9000",
+   "en": "gosub @draw\ngosub 9000",
    "status": "maschinell"
   },
   "/keywords/RETURN/text": {
@@ -71,24 +271,59 @@
    "en": "Returns from a subroutine.",
    "status": "maschinell"
   },
+  "/keywords/RETURN/example": {
+   "de": "return",
+   "en": "return",
+   "status": "unverändert"
+  },
+  "/keywords/ON/syntax": {
+   "de": "on x goto|gosub ziel1, ziel2 …",
+   "en": "on x goto|gosub target1, target2 …",
+   "status": "maschinell"
+  },
   "/keywords/ON/text": {
    "de": "Verzweigung nach Wert: `on x goto a, b, c` (x = 1, 2, 3) oder `on x gosub …`. Ziele als Marken oder Zeilennummern.",
    "en": "Branch by value: `on x goto a, b, c` (x = 1, 2, 3) or `on x gosub ...`. Targets as labels or line numbers.",
    "status": "maschinell"
+  },
+  "/keywords/ON/example": {
+   "de": "on x goto @a, @b, @c\non x gosub 100, 200, 300",
+   "en": "on x goto @a, @b, @c\non x gosub 100, 200, 300",
+   "status": "unverändert"
   },
   "/keywords/END/text": {
    "de": "Beendet das Programm.",
    "en": "Ends the program.",
    "status": "maschinell"
   },
+  "/keywords/END/example": {
+   "de": "end",
+   "en": "end",
+   "status": "unverändert"
+  },
   "/keywords/STOP/text": {
    "de": "Hält das Programm an (mit Meldung); mit `cont` weiter.",
    "en": "Halts the program (with a message); continue with `cont`.",
    "status": "maschinell"
   },
+  "/keywords/STOP/example": {
+   "de": "stop",
+   "en": "stop",
+   "status": "unverändert"
+  },
   "/keywords/REM/text": {
    "de": "Kommentar bis zum Zeilenende; bleibt im Programm. Ein `;` am Zeilenanfang ist ein Kommentar, der nicht ins Programm kommt (Turbo BASIC XL: auch `'`).",
    "en": "Comment up to the end of the line; stays in the program. A `;` at the start of a line is a comment that does not go into the program (Turbo BASIC XL: also `'`).",
+   "status": "maschinell"
+  },
+  "/keywords/REM/example": {
+   "de": "rem hinweis\n; hinweis (nicht im Programm)",
+   "en": "rem note\n; note (not in the program)",
+   "status": "maschinell"
+  },
+  "/keywords/DIM/syntax": {
+   "de": "dim feld(max)",
+   "en": "dim array(max)",
    "status": "maschinell"
   },
   "/keywords/DIM/text": {
@@ -96,9 +331,44 @@
    "en": "Creates arrays: `dim a(10)`, `dim n$(5)`. Once per array.",
    "status": "maschinell"
   },
+  "/keywords/DIM/example": {
+   "de": "dim t(99)",
+   "en": "dim t(99)",
+   "status": "unverändert"
+  },
+  "/keywords/DIM/dialects/atari_basic,turbo_basic_xl/syntax": {
+   "de": "dim a$(länge), b(max)",
+   "en": "dim a$(length), b(max)",
+   "status": "maschinell"
+  },
+  "/keywords/DIM/dialects/atari_basic,turbo_basic_xl/text": {
+   "de": "Atari: legt Zeichenketten mit ihrer größten Länge und Zahlenfelder an; vor der ersten Benutzung nötig.",
+   "en": "Atari: creates strings with their maximum length and numeric arrays; required before first use.",
+   "status": "maschinell"
+  },
+  "/keywords/DIM/dialects/atari_basic,turbo_basic_xl/example": {
+   "de": "dim n$(20), t(99)",
+   "en": "dim n$(20), t(99)",
+   "status": "unverändert"
+  },
+  "/keywords/READ/syntax": {
+   "de": "read var [, var]",
+   "en": "read var [, var]",
+   "status": "unverändert"
+  },
   "/keywords/READ/text": {
    "de": "Liest den nächsten Wert aus `data`-Zeilen.",
    "en": "Reads the next value from `data` lines.",
+   "status": "maschinell"
+  },
+  "/keywords/READ/example": {
+   "de": "read v",
+   "en": "read v",
+   "status": "unverändert"
+  },
+  "/keywords/DATA/syntax": {
+   "de": "data wert [, wert]",
+   "en": "data value [, value]",
    "status": "maschinell"
   },
   "/keywords/DATA/text": {
@@ -106,9 +376,39 @@
    "en": "Holds values for `read`, in order across all `data` lines. Exported assets (sprites, character sets) come as `data` through `#include`; `@name` is not replaced inside `data`.",
    "status": "maschinell"
   },
+  "/keywords/DATA/example": {
+   "de": "data 1, 2, 3",
+   "en": "data 1, 2, 3",
+   "status": "unverändert"
+  },
+  "/keywords/RESTORE/syntax": {
+   "de": "restore [zeile]",
+   "en": "restore [line]",
+   "status": "maschinell"
+  },
   "/keywords/RESTORE/text": {
    "de": "Setzt den `data`-Zeiger zurück. Mit Zeile (`restore @daten`) auf C128, Plus/4, MEGA65 und Atari; BASIC V2 (C64, VC-20) kennt nur `restore` ohne Zeile.",
    "en": "Resets the `data` pointer. With a line (`restore @data`) on C128, Plus/4, MEGA65 and Atari; BASIC V2 (C64, VIC-20) only has `restore` without a line.",
+   "status": "maschinell"
+  },
+  "/keywords/RESTORE/example": {
+   "de": "restore",
+   "en": "restore",
+   "status": "unverändert"
+  },
+  "/keywords/RESTORE/dialects/basic35,basic7,basic65,atari_basic,turbo_basic_xl/text": {
+   "de": "Setzt den `data`-Zeiger zurück, auf Wunsch auf eine bestimmte Zeile (Nummer oder Marke).",
+   "en": "Resets the `data` pointer, optionally to a given line (number or label).",
+   "status": "maschinell"
+  },
+  "/keywords/RESTORE/dialects/basic35,basic7,basic65,atari_basic,turbo_basic_xl/example": {
+   "de": "restore\nrestore @daten",
+   "en": "restore\nrestore @values",
+   "status": "maschinell"
+  },
+  "/keywords/POKE/syntax": {
+   "de": "poke adresse, wert",
+   "en": "poke address, value",
    "status": "maschinell"
   },
   "/keywords/POKE/text": {
@@ -116,9 +416,29 @@
    "en": "Writes a byte to memory: `poke address, value` (0-255).",
    "status": "maschinell"
   },
+  "/keywords/POKE/example": {
+   "de": "poke 53280, 0",
+   "en": "poke 53280, 0",
+   "status": "unverändert"
+  },
+  "/keywords/PEEK/syntax": {
+   "de": "peek(adresse)",
+   "en": "peek(address)",
+   "status": "maschinell"
+  },
   "/keywords/PEEK/text": {
    "de": "Liest ein Byte aus dem Speicher: `peek(adresse)`.",
    "en": "Reads a byte from memory: `peek(address)`.",
+   "status": "maschinell"
+  },
+  "/keywords/PEEK/example": {
+   "de": "a = peek(197)",
+   "en": "a = peek(197)",
+   "status": "unverändert"
+  },
+  "/keywords/SYS/syntax": {
+   "de": "sys adresse",
+   "en": "sys address",
    "status": "maschinell"
   },
   "/keywords/SYS/text": {
@@ -126,9 +446,59 @@
    "en": "Calls a machine language program (C64: `sys address`).",
    "status": "maschinell"
   },
+  "/keywords/SYS/example": {
+   "de": "sys 2061",
+   "en": "sys 2061",
+   "status": "unverändert"
+  },
+  "/keywords/SYS/dialects/basic7,basic65/syntax": {
+   "de": "sys adresse [, a, x, y]",
+   "en": "sys address [, a, x, y]",
+   "status": "maschinell"
+  },
+  "/keywords/SYS/dialects/basic7,basic65/text": {
+   "de": "Ruft ein Maschinenprogramm auf; weitere Werte werden als Register A, X, Y übergeben.",
+   "en": "Calls a machine code routine; further values are passed in registers A, X, Y.",
+   "status": "maschinell"
+  },
+  "/keywords/SYS/dialects/basic7,basic65/example": {
+   "de": "sys 4864",
+   "en": "sys 4864",
+   "status": "unverändert"
+  },
+  "/keywords/USR/syntax": {
+   "de": "usr(wert)",
+   "en": "usr(value)",
+   "status": "maschinell"
+  },
   "/keywords/USR/text": {
-   "de": "Ruft ein Maschinenprogramm auf und liefert einen Wert zurück: `x = usr(adresse [, wert])`.",
-   "en": "Calls a machine language program and returns a value: `x = usr(address [, value])`.",
+   "de": "Ruft eine eigene Maschinenroutine auf (ihre Adresse steht im USR-Vektor), übergibt den Wert und liefert ein Ergebnis.",
+   "en": "Calls your own machine code routine (its address is in the USR vector), passes the value and returns a result.",
+   "status": "maschinell"
+  },
+  "/keywords/USR/example": {
+   "de": "x = usr(1)",
+   "en": "x = usr(1)",
+   "status": "unverändert"
+  },
+  "/keywords/USR/dialects/atari_basic,turbo_basic_xl/syntax": {
+   "de": "usr(adresse [, wert …])",
+   "en": "usr(address [, value …])",
+   "status": "maschinell"
+  },
+  "/keywords/USR/dialects/atari_basic,turbo_basic_xl/text": {
+   "de": "Atari: ruft das Maschinenprogramm an der Adresse auf, übergibt weitere Werte über den Stack und liefert ein Ergebnis.",
+   "en": "Atari: calls the machine code at the address, passes further values on the stack and returns a result.",
+   "status": "maschinell"
+  },
+  "/keywords/USR/dialects/atari_basic,turbo_basic_xl/example": {
+   "de": "x = usr(1536)",
+   "en": "x = usr(1536)",
+   "status": "unverändert"
+  },
+  "/keywords/WAIT/syntax": {
+   "de": "wait adresse, maske [, xor]",
+   "en": "wait address, mask [, xor]",
    "status": "maschinell"
   },
   "/keywords/WAIT/text": {
@@ -136,9 +506,44 @@
    "en": "Waits until a memory bit is set: `wait address, mask [, xor]`.",
    "status": "maschinell"
   },
+  "/keywords/WAIT/example": {
+   "de": "wait 197, 64",
+   "en": "wait 197, 64",
+   "status": "unverändert"
+  },
+  "/keywords/OPEN/syntax": {
+   "de": "open nr, gerät [, sa [, \"name\"]]",
+   "en": "open no, device [, sa [, \"name\"]]",
+   "status": "maschinell"
+  },
   "/keywords/OPEN/text": {
-   "de": "Öffnet eine Datei/ein Gerät. C64: `open lfn, gerät, sa, \"name\"`; Atari: `open #n, modus, 0, \"D:NAME\"`.",
-   "en": "Opens a file/device. C64: `open lfn, device, sa, \"name\"`; Atari: `open #n, mode, 0, \"D:NAME\"`.",
+   "de": "Öffnet eine Datei oder ein Gerät unter einer Nummer, mit der `print#`, `input#` und `close` arbeiten.",
+   "en": "Opens a file or device under a number used by `print#`, `input#` and `close`.",
+   "status": "maschinell"
+  },
+  "/keywords/OPEN/example": {
+   "de": "open 1, 8, 2, \"daten,s,w\"",
+   "en": "open 1, 8, 2, \"data,s,w\"",
+   "status": "maschinell"
+  },
+  "/keywords/OPEN/dialects/atari_basic,turbo_basic_xl/syntax": {
+   "de": "open #nr, modus, aux, \"gerät:name\"",
+   "en": "open #no, mode, aux, \"device:name\"",
+   "status": "maschinell"
+  },
+  "/keywords/OPEN/dialects/atari_basic,turbo_basic_xl/text": {
+   "de": "Atari: öffnet einen Kanal zu einem Gerät; Modus 4 liest, 8 schreibt, 12 beides.",
+   "en": "Atari: opens a channel to a device; mode 4 reads, 8 writes, 12 does both.",
+   "status": "maschinell"
+  },
+  "/keywords/OPEN/dialects/atari_basic,turbo_basic_xl/example": {
+   "de": "open #1, 8, 0, \"d:daten.dat\"",
+   "en": "open #1, 8, 0, \"d:data.dat\"",
+   "status": "maschinell"
+  },
+  "/keywords/CLOSE/syntax": {
+   "de": "close nr",
+   "en": "close no",
    "status": "maschinell"
   },
   "/keywords/CLOSE/text": {
@@ -146,9 +551,59 @@
    "en": "Closes a file.",
    "status": "maschinell"
   },
+  "/keywords/CLOSE/example": {
+   "de": "close 1",
+   "en": "close 1",
+   "status": "unverändert"
+  },
+  "/keywords/CLOSE/dialects/atari_basic,turbo_basic_xl/syntax": {
+   "de": "close #nr",
+   "en": "close #no",
+   "status": "maschinell"
+  },
+  "/keywords/CLOSE/dialects/atari_basic,turbo_basic_xl/text": {
+   "de": "Atari: schließt den Kanal.",
+   "en": "Atari: closes the channel.",
+   "status": "maschinell"
+  },
+  "/keywords/CLOSE/dialects/atari_basic,turbo_basic_xl/example": {
+   "de": "close #1",
+   "en": "close #1",
+   "status": "unverändert"
+  },
+  "/keywords/LOAD/syntax": {
+   "de": "load \"name\" [, gerät [, 1]]",
+   "en": "load \"name\" [, device [, 1]]",
+   "status": "maschinell"
+  },
   "/keywords/LOAD/text": {
    "de": "Lädt ein Programm; `,8,1` lädt an die gespeicherte Adresse.",
    "en": "Loads a program; `,8,1` loads to the saved address.",
+   "status": "maschinell"
+  },
+  "/keywords/LOAD/example": {
+   "de": "load \"name\", 8, 1",
+   "en": "load \"name\", 8, 1",
+   "status": "unverändert"
+  },
+  "/keywords/LOAD/dialects/atari_basic,turbo_basic_xl/syntax": {
+   "de": "load \"d:datei\"",
+   "en": "load \"d:file\"",
+   "status": "maschinell"
+  },
+  "/keywords/LOAD/dialects/atari_basic,turbo_basic_xl/text": {
+   "de": "Atari: lädt ein mit `save` gespeichertes BASIC-Programm.",
+   "en": "Atari: loads a BASIC program stored with `save`.",
+   "status": "maschinell"
+  },
+  "/keywords/LOAD/dialects/atari_basic,turbo_basic_xl/example": {
+   "de": "load \"d:spiel.bas\"",
+   "en": "load \"d:game.bas\"",
+   "status": "maschinell"
+  },
+  "/keywords/SAVE/syntax": {
+   "de": "save \"name\" [, gerät]",
+   "en": "save \"name\" [, device]",
    "status": "maschinell"
   },
   "/keywords/SAVE/text": {
@@ -156,29 +611,114 @@
    "en": "Saves the program.",
    "status": "maschinell"
   },
+  "/keywords/SAVE/example": {
+   "de": "save \"name\", 8",
+   "en": "save \"name\", 8",
+   "status": "unverändert"
+  },
+  "/keywords/SAVE/dialects/atari_basic,turbo_basic_xl/syntax": {
+   "de": "save \"d:datei\"",
+   "en": "save \"d:file\"",
+   "status": "maschinell"
+  },
+  "/keywords/SAVE/dialects/atari_basic,turbo_basic_xl/text": {
+   "de": "Atari: speichert das Programm im tokenisierten Format.",
+   "en": "Atari: saves the program in tokenised form.",
+   "status": "maschinell"
+  },
+  "/keywords/SAVE/dialects/atari_basic,turbo_basic_xl/example": {
+   "de": "save \"d:spiel.bas\"",
+   "en": "save \"d:game.bas\"",
+   "status": "maschinell"
+  },
+  "/keywords/RUN/syntax": {
+   "de": "run [zeile]",
+   "en": "run [line]",
+   "status": "maschinell"
+  },
   "/keywords/RUN/text": {
    "de": "Startet das Programm (löscht Variablen).",
    "en": "Starts the program (clears variables).",
    "status": "maschinell"
+  },
+  "/keywords/RUN/example": {
+   "de": "run",
+   "en": "run",
+   "status": "unverändert"
+  },
+  "/keywords/RUN/dialects/atari_basic,turbo_basic_xl/syntax": {
+   "de": "run [\"d:datei\"]",
+   "en": "run [\"d:file\"]",
+   "status": "maschinell"
+  },
+  "/keywords/RUN/dialects/atari_basic,turbo_basic_xl/text": {
+   "de": "Atari: startet das Programm; mit Dateiname wird es erst geladen.",
+   "en": "Atari: starts the program; with a file name it is loaded first.",
+   "status": "maschinell"
+  },
+  "/keywords/RUN/dialects/atari_basic,turbo_basic_xl/example": {
+   "de": "run",
+   "en": "run",
+   "status": "unverändert"
   },
   "/keywords/LIST/text": {
    "de": "Listet das Programm.",
    "en": "Lists the program.",
    "status": "maschinell"
   },
+  "/keywords/LIST/example": {
+   "de": "list",
+   "en": "list",
+   "status": "unverändert"
+  },
+  "/keywords/LIST/dialects/atari_basic,turbo_basic_xl/syntax": {
+   "de": "list [\"d:datei\"] [, von, bis]",
+   "en": "list [\"d:file\"] [, from, to]",
+   "status": "maschinell"
+  },
+  "/keywords/LIST/dialects/atari_basic,turbo_basic_xl/text": {
+   "de": "Atari: listet das Programm, auf Wunsch als Text in eine Datei.",
+   "en": "Atari: lists the program, optionally as text into a file.",
+   "status": "maschinell"
+  },
+  "/keywords/LIST/dialects/atari_basic,turbo_basic_xl/example": {
+   "de": "list",
+   "en": "list",
+   "status": "unverändert"
+  },
   "/keywords/NEW/text": {
    "de": "Löscht das Programm.",
    "en": "Deletes the program.",
    "status": "maschinell"
+  },
+  "/keywords/NEW/example": {
+   "de": "new",
+   "en": "new",
+   "status": "unverändert"
   },
   "/keywords/CLR/text": {
    "de": "Löscht alle Variablen.",
    "en": "Clears all variables.",
    "status": "maschinell"
   },
+  "/keywords/CLR/example": {
+   "de": "clr",
+   "en": "clr",
+   "status": "unverändert"
+  },
   "/keywords/CONT/text": {
    "de": "Setzt ein mit STOP/END angehaltenes Programm fort.",
    "en": "Continues a program halted with STOP/END.",
+   "status": "maschinell"
+  },
+  "/keywords/CONT/example": {
+   "de": "cont",
+   "en": "cont",
+   "status": "unverändert"
+  },
+  "/keywords/DEF/syntax": {
+   "de": "def fn name(x) = ausdruck",
+   "en": "def fn name(x) = expression",
    "status": "maschinell"
   },
   "/keywords/DEF/text": {
@@ -186,9 +726,29 @@
    "en": "Defines a function: `def fn f(x) = x * 2`.",
    "status": "maschinell"
   },
+  "/keywords/DEF/example": {
+   "de": "def fn q(x) = x * x",
+   "en": "def fn q(x) = x * x",
+   "status": "unverändert"
+  },
+  "/keywords/FN/syntax": {
+   "de": "fn name(wert)",
+   "en": "fn name(value)",
+   "status": "maschinell"
+  },
   "/keywords/FN/text": {
    "de": "Ruft eine mit `def fn` definierte Funktion auf.",
    "en": "Calls a function defined with `def fn`.",
+   "status": "maschinell"
+  },
+  "/keywords/FN/example": {
+   "de": "y = fn q(3)",
+   "en": "y = fn q(3)",
+   "status": "unverändert"
+  },
+  "/keywords/INT/syntax": {
+   "de": "int(zahl)",
+   "en": "int(number)",
    "status": "maschinell"
   },
   "/keywords/INT/text": {
@@ -196,9 +756,29 @@
    "en": "Integer part (rounds down).",
    "status": "maschinell"
   },
+  "/keywords/INT/example": {
+   "de": "a = int(3.7)",
+   "en": "a = int(3.7)",
+   "status": "unverändert"
+  },
+  "/keywords/ABS/syntax": {
+   "de": "abs(zahl)",
+   "en": "abs(number)",
+   "status": "maschinell"
+  },
   "/keywords/ABS/text": {
    "de": "Betrag.",
    "en": "Absolute value.",
+   "status": "maschinell"
+  },
+  "/keywords/ABS/example": {
+   "de": "a = abs(-3)",
+   "en": "a = abs(-3)",
+   "status": "unverändert"
+  },
+  "/keywords/SGN/syntax": {
+   "de": "sgn(zahl)",
+   "en": "sgn(number)",
    "status": "maschinell"
   },
   "/keywords/SGN/text": {
@@ -206,14 +786,74 @@
    "en": "Sign: -1, 0 or 1.",
    "status": "maschinell"
   },
+  "/keywords/SGN/example": {
+   "de": "a = sgn(x)",
+   "en": "a = sgn(x)",
+   "status": "unverändert"
+  },
+  "/keywords/SQR/syntax": {
+   "de": "sqr(zahl)",
+   "en": "sqr(number)",
+   "status": "maschinell"
+  },
   "/keywords/SQR/text": {
    "de": "Quadratwurzel.",
    "en": "Square root.",
    "status": "maschinell"
   },
+  "/keywords/SQR/example": {
+   "de": "a = sqr(16)",
+   "en": "a = sqr(16)",
+   "status": "unverändert"
+  },
+  "/keywords/RND/syntax": {
+   "de": "rnd(x)",
+   "en": "rnd(x)",
+   "status": "unverändert"
+  },
   "/keywords/RND/text": {
    "de": "Zufallszahl 0 ≤ x < 1. C64: `rnd(1)`, `rnd(-ti)` zum Initialisieren.",
    "en": "Random number 0 <= x < 1. C64: `rnd(1)`, `rnd(-ti)` to initialize.",
+   "status": "maschinell"
+  },
+  "/keywords/RND/example": {
+   "de": "r = int(rnd(1) * 6) + 1",
+   "en": "r = int(rnd(1) * 6) + 1",
+   "status": "unverändert"
+  },
+  "/keywords/RND/dialects/atari_basic,turbo_basic_xl/syntax": {
+   "de": "rnd(0)",
+   "en": "rnd(0)",
+   "status": "unverändert"
+  },
+  "/keywords/RND/dialects/atari_basic,turbo_basic_xl/text": {
+   "de": "Atari: Zufallszahl von 0 bis unter 1; das Argument hat keine Bedeutung.",
+   "en": "Atari: random number from 0 to below 1; the argument has no meaning.",
+   "status": "maschinell"
+  },
+  "/keywords/RND/dialects/atari_basic,turbo_basic_xl/example": {
+   "de": "r = int(rnd(0) * 6) + 1",
+   "en": "r = int(rnd(0) * 6) + 1",
+   "status": "unverändert"
+  },
+  "/keywords/RND/dialects/turbo_basic_xl/syntax": {
+   "de": "rnd [(0)]",
+   "en": "rnd [(0)]",
+   "status": "unverändert"
+  },
+  "/keywords/RND/dialects/turbo_basic_xl/text": {
+   "de": "Turbo BASIC XL: Zufallszahl von 0 bis unter 1; die Klammern dürfen fehlen.",
+   "en": "Turbo BASIC XL: random number from 0 to below 1; the brackets may be left out.",
+   "status": "maschinell"
+  },
+  "/keywords/RND/dialects/turbo_basic_xl/example": {
+   "de": "r = int(rnd * 6) + 1",
+   "en": "r = int(rnd * 6) + 1",
+   "status": "unverändert"
+  },
+  "/keywords/SIN/syntax": {
+   "de": "sin(zahl)",
+   "en": "sin(number)",
    "status": "maschinell"
   },
   "/keywords/SIN/text": {
@@ -221,9 +861,39 @@
    "en": "Sine (radians).",
    "status": "maschinell"
   },
+  "/keywords/SIN/example": {
+   "de": "y = sin(x)",
+   "en": "y = sin(x)",
+   "status": "unverändert"
+  },
+  "/keywords/SIN/dialects/atari_basic,turbo_basic_xl/text": {
+   "de": "Atari: Sinus, im Bogenmaß oder nach `deg` in Grad.",
+   "en": "Atari: sine, in radians or, after `deg`, in degrees.",
+   "status": "maschinell"
+  },
+  "/keywords/COS/syntax": {
+   "de": "cos(zahl)",
+   "en": "cos(number)",
+   "status": "maschinell"
+  },
   "/keywords/COS/text": {
    "de": "Kosinus (Bogenmaß).",
    "en": "Cosine (radians).",
+   "status": "maschinell"
+  },
+  "/keywords/COS/example": {
+   "de": "y = cos(x)",
+   "en": "y = cos(x)",
+   "status": "unverändert"
+  },
+  "/keywords/COS/dialects/atari_basic,turbo_basic_xl/text": {
+   "de": "Atari: Kosinus, im Bogenmaß oder nach `deg` in Grad.",
+   "en": "Atari: cosine, in radians or, after `deg`, in degrees.",
+   "status": "maschinell"
+  },
+  "/keywords/TAN/syntax": {
+   "de": "tan(zahl)",
+   "en": "tan(number)",
    "status": "maschinell"
   },
   "/keywords/TAN/text": {
@@ -231,9 +901,29 @@
    "en": "Tangent.",
    "status": "maschinell"
   },
+  "/keywords/TAN/example": {
+   "de": "y = tan(x)",
+   "en": "y = tan(x)",
+   "status": "unverändert"
+  },
+  "/keywords/ATN/syntax": {
+   "de": "atn(zahl)",
+   "en": "atn(number)",
+   "status": "maschinell"
+  },
   "/keywords/ATN/text": {
    "de": "Arkustangens.",
    "en": "Arctangent.",
+   "status": "maschinell"
+  },
+  "/keywords/ATN/example": {
+   "de": "y = atn(x)",
+   "en": "y = atn(x)",
+   "status": "unverändert"
+  },
+  "/keywords/LOG/syntax": {
+   "de": "log(zahl)",
+   "en": "log(number)",
    "status": "maschinell"
   },
   "/keywords/LOG/text": {
@@ -241,29 +931,89 @@
    "en": "Natural logarithm.",
    "status": "maschinell"
   },
+  "/keywords/LOG/example": {
+   "de": "y = log(x)",
+   "en": "y = log(x)",
+   "status": "unverändert"
+  },
+  "/keywords/EXP/syntax": {
+   "de": "exp(zahl)",
+   "en": "exp(number)",
+   "status": "maschinell"
+  },
   "/keywords/EXP/text": {
    "de": "e hoch x.",
    "en": "e to the power of x.",
    "status": "maschinell"
+  },
+  "/keywords/EXP/example": {
+   "de": "y = exp(x)",
+   "en": "y = exp(x)",
+   "status": "unverändert"
+  },
+  "/keywords/LEN/syntax": {
+   "de": "len(a$)",
+   "en": "len(a$)",
+   "status": "unverändert"
   },
   "/keywords/LEN/text": {
    "de": "Länge einer Zeichenkette.",
    "en": "Length of a string.",
    "status": "maschinell"
   },
+  "/keywords/LEN/example": {
+   "de": "n = len(a$)",
+   "en": "n = len(a$)",
+   "status": "unverändert"
+  },
+  "/keywords/LEFT$/syntax": {
+   "de": "left$(a$, n)",
+   "en": "left$(a$, n)",
+   "status": "unverändert"
+  },
   "/keywords/LEFT$/text": {
    "de": "Linker Teil: `left$(a$, n)`.",
    "en": "Left part: `left$(a$, n)`.",
    "status": "maschinell"
+  },
+  "/keywords/LEFT$/example": {
+   "de": "b$ = left$(a$, 3)",
+   "en": "b$ = left$(a$, 3)",
+   "status": "unverändert"
+  },
+  "/keywords/RIGHT$/syntax": {
+   "de": "right$(a$, n)",
+   "en": "right$(a$, n)",
+   "status": "unverändert"
   },
   "/keywords/RIGHT$/text": {
    "de": "Rechter Teil: `right$(a$, n)`.",
    "en": "Right part: `right$(a$, n)`.",
    "status": "maschinell"
   },
+  "/keywords/RIGHT$/example": {
+   "de": "b$ = right$(a$, 3)",
+   "en": "b$ = right$(a$, 3)",
+   "status": "unverändert"
+  },
+  "/keywords/MID$/syntax": {
+   "de": "mid$(a$, start [, n])",
+   "en": "mid$(a$, start [, n])",
+   "status": "unverändert"
+  },
   "/keywords/MID$/text": {
    "de": "Teil ab Position: `mid$(a$, start [, n])` (Start bei 1).",
    "en": "Part from a position: `mid$(a$, start [, n])` (start at 1).",
+   "status": "maschinell"
+  },
+  "/keywords/MID$/example": {
+   "de": "b$ = mid$(a$, 2, 3)",
+   "en": "b$ = mid$(a$, 2, 3)",
+   "status": "unverändert"
+  },
+  "/keywords/STR$/syntax": {
+   "de": "str$(zahl)",
+   "en": "str$(number)",
    "status": "maschinell"
   },
   "/keywords/STR$/text": {
@@ -271,19 +1021,59 @@
    "en": "Converts a number to text.",
    "status": "maschinell"
   },
+  "/keywords/STR$/example": {
+   "de": "a$ = str$(42)",
+   "en": "a$ = str$(42)",
+   "status": "unverändert"
+  },
+  "/keywords/VAL/syntax": {
+   "de": "val(a$)",
+   "en": "val(a$)",
+   "status": "unverändert"
+  },
   "/keywords/VAL/text": {
    "de": "Text in Zahl umwandeln.",
    "en": "Converts text to a number.",
    "status": "maschinell"
+  },
+  "/keywords/VAL/example": {
+   "de": "x = val(\"42\")",
+   "en": "x = val(\"42\")",
+   "status": "unverändert"
+  },
+  "/keywords/CHR$/syntax": {
+   "de": "chr$(code)",
+   "en": "chr$(code)",
+   "status": "unverändert"
   },
   "/keywords/CHR$/text": {
    "de": "Zeichen zu einem Code.",
    "en": "Character for a code.",
    "status": "maschinell"
   },
+  "/keywords/CHR$/example": {
+   "de": "a$ = chr$(65)",
+   "en": "a$ = chr$(65)",
+   "status": "unverändert"
+  },
+  "/keywords/ASC/syntax": {
+   "de": "asc(a$)",
+   "en": "asc(a$)",
+   "status": "unverändert"
+  },
   "/keywords/ASC/text": {
    "de": "Code des ersten Zeichens.",
    "en": "Code of the first character.",
+   "status": "maschinell"
+  },
+  "/keywords/ASC/example": {
+   "de": "c = asc(\"A\")",
+   "en": "c = asc(\"A\")",
+   "status": "unverändert"
+  },
+  "/keywords/TAB/syntax": {
+   "de": "tab(spalte)",
+   "en": "tab(column)",
    "status": "maschinell"
   },
   "/keywords/TAB/text": {
@@ -291,34 +1081,134 @@
    "en": "Column in `print` (C64: `tab(n)`).",
    "status": "maschinell"
   },
+  "/keywords/TAB/example": {
+   "de": "print tab(10); \"x\"",
+   "en": "print tab(10); \"x\"",
+   "status": "unverändert"
+  },
+  "/keywords/SPC/syntax": {
+   "de": "spc(anzahl)",
+   "en": "spc(count)",
+   "status": "maschinell"
+  },
   "/keywords/SPC/text": {
    "de": "Leerzeichen in `print`.",
    "en": "Spaces in `print`.",
    "status": "maschinell"
+  },
+  "/keywords/SPC/example": {
+   "de": "print spc(5); \"x\"",
+   "en": "print spc(5); \"x\"",
+   "status": "unverändert"
+  },
+  "/keywords/FRE/syntax": {
+   "de": "fre(0)",
+   "en": "fre(0)",
+   "status": "unverändert"
   },
   "/keywords/FRE/text": {
    "de": "Freier Speicher: `fre(0)`.",
    "en": "Free memory: `fre(0)`.",
    "status": "maschinell"
   },
+  "/keywords/FRE/example": {
+   "de": "print fre(0)",
+   "en": "print fre(0)",
+   "status": "unverändert"
+  },
+  "/keywords/FRE/dialects/basic65/syntax": {
+   "de": "fre(n)",
+   "en": "fre(n)",
+   "status": "unverändert"
+  },
+  "/keywords/FRE/dialects/basic65/text": {
+   "de": "Freier Speicher: 0 für den Programmbereich, 1 für den Variablenbereich.",
+   "en": "Free memory: 0 for the program area, 1 for the variable area.",
+   "status": "maschinell"
+  },
+  "/keywords/FRE/dialects/basic65/example": {
+   "de": "print fre(0)",
+   "en": "print fre(0)",
+   "status": "unverändert"
+  },
+  "/keywords/POS/syntax": {
+   "de": "pos(0)",
+   "en": "pos(0)",
+   "status": "unverändert"
+  },
   "/keywords/POS/text": {
    "de": "Aktuelle Cursor-Spalte.",
    "en": "Current cursor column.",
    "status": "maschinell"
+  },
+  "/keywords/POS/example": {
+   "de": "x = pos(0)",
+   "en": "x = pos(0)",
+   "status": "unverändert"
+  },
+  "/keywords/AND/syntax": {
+   "de": "a and b",
+   "en": "a and b",
+   "status": "unverändert"
   },
   "/keywords/AND/text": {
    "de": "Logisches/bitweises UND.",
    "en": "Logical/bitwise AND.",
    "status": "maschinell"
   },
+  "/keywords/AND/example": {
+   "de": "if a and b then 100",
+   "en": "if a and b then 100",
+   "status": "unverändert"
+  },
+  "/keywords/AND/dialects/atari_basic,turbo_basic_xl/text": {
+   "de": "Atari: logisches UND; das Ergebnis ist 1 (wahr) oder 0.",
+   "en": "Atari: logical AND; the result is 1 (true) or 0.",
+   "status": "maschinell"
+  },
+  "/keywords/OR/syntax": {
+   "de": "a or b",
+   "en": "a or b",
+   "status": "unverändert"
+  },
   "/keywords/OR/text": {
    "de": "Logisches/bitweises ODER.",
    "en": "Logical/bitwise OR.",
    "status": "maschinell"
   },
+  "/keywords/OR/example": {
+   "de": "if a or b then 100",
+   "en": "if a or b then 100",
+   "status": "unverändert"
+  },
+  "/keywords/OR/dialects/atari_basic,turbo_basic_xl/text": {
+   "de": "Atari: logisches ODER; das Ergebnis ist 1 (wahr) oder 0.",
+   "en": "Atari: logical OR; the result is 1 (true) or 0.",
+   "status": "maschinell"
+  },
+  "/keywords/NOT/syntax": {
+   "de": "not a",
+   "en": "not a",
+   "status": "unverändert"
+  },
   "/keywords/NOT/text": {
    "de": "Logisches NICHT.",
    "en": "Logical NOT.",
+   "status": "maschinell"
+  },
+  "/keywords/NOT/example": {
+   "de": "if not a then 100",
+   "en": "if not a then 100",
+   "status": "unverändert"
+  },
+  "/keywords/NOT/dialects/atari_basic,turbo_basic_xl/text": {
+   "de": "Atari: logisches NICHT; aus 0 wird 1, aus jedem anderen Wert 0.",
+   "en": "Atari: logical NOT; 0 becomes 1, any other value 0.",
+   "status": "maschinell"
+  },
+  "/keywords/GRAPHICS/syntax": {
+   "de": "graphics modus",
+   "en": "graphics mode",
    "status": "maschinell"
   },
   "/keywords/GRAPHICS/text": {
@@ -326,9 +1216,74 @@
    "en": "Atari: selects the graphics mode: `graphics 0` = text, `graphics 8` = hires.",
    "status": "maschinell"
   },
+  "/keywords/GRAPHICS/example": {
+   "de": "graphics 0",
+   "en": "graphics 0",
+   "status": "unverändert"
+  },
+  "/keywords/COLOR/syntax": {
+   "de": "color quelle, farbe [, helligkeit]",
+   "en": "color source, colour [, luminance]",
+   "status": "maschinell"
+  },
   "/keywords/COLOR/text": {
-   "de": "Atari: Zeichenfarbe für `plot`/`drawto`. C128, Plus/4: `color quelle, farbe` setzt Bildschirm- und Rahmenfarben (Quelle 0 = Hintergrund, 4 = Rahmen).",
-   "en": "Atari: drawing color for `plot`/`drawto`. C128, Plus/4: `color source, color` sets screen and border colors (source 0 = background, 4 = border).",
+   "de": "Setzt die Farbe einer Farbquelle: 0 Hintergrund, 1 Vordergrund, 2 und 3 Multicolor, 4 Rahmen; Farben ab 1.",
+   "en": "Sets the colour of a colour source: 0 background, 1 foreground, 2 and 3 multicolour, 4 border; colours start at 1.",
+   "status": "maschinell"
+  },
+  "/keywords/COLOR/example": {
+   "de": "color 4, 3, 5",
+   "en": "color 4, 3, 5",
+   "status": "unverändert"
+  },
+  "/keywords/COLOR/dialects/basic7/syntax": {
+   "de": "color quelle, farbe",
+   "en": "color source, colour",
+   "status": "maschinell"
+  },
+  "/keywords/COLOR/dialects/basic7/text": {
+   "de": "Setzt die Farbe einer Farbquelle: 0 Hintergrund, 1 Vordergrund, 2 und 3 Multicolor, 4 Rahmen, 5 Textfarbe; Farben 1 bis 16.",
+   "en": "Sets the colour of a colour source: 0 background, 1 foreground, 2 and 3 multicolour, 4 border, 5 text; colours 1 to 16.",
+   "status": "maschinell"
+  },
+  "/keywords/COLOR/dialects/basic7/example": {
+   "de": "color 4, 3",
+   "en": "color 4, 3",
+   "status": "unverändert"
+  },
+  "/keywords/COLOR/dialects/basic65/syntax": {
+   "de": "color farbe",
+   "en": "color colour",
+   "status": "maschinell"
+  },
+  "/keywords/COLOR/dialects/basic65/text": {
+   "de": "Setzt die Schriftfarbe; gleichbedeutend mit `foreground`.",
+   "en": "Sets the text colour; same as `foreground`.",
+   "status": "maschinell"
+  },
+  "/keywords/COLOR/dialects/basic65/example": {
+   "de": "color 1",
+   "en": "color 1",
+   "status": "unverändert"
+  },
+  "/keywords/COLOR/dialects/atari_basic,turbo_basic_xl/syntax": {
+   "de": "color nummer",
+   "en": "color number",
+   "status": "maschinell"
+  },
+  "/keywords/COLOR/dialects/atari_basic,turbo_basic_xl/text": {
+   "de": "Atari: wählt, womit `plot` und `drawto` zeichnen (Farbnummer oder in Textmodi der Zeichencode).",
+   "en": "Atari: chooses what `plot` and `drawto` draw with (colour number or, in text modes, the character code).",
+   "status": "maschinell"
+  },
+  "/keywords/COLOR/dialects/atari_basic,turbo_basic_xl/example": {
+   "de": "color 1",
+   "en": "color 1",
+   "status": "unverändert"
+  },
+  "/keywords/SETCOLOR/syntax": {
+   "de": "setcolor register, farbton, helligkeit",
+   "en": "setcolor register, hue, luminance",
    "status": "maschinell"
   },
   "/keywords/SETCOLOR/text": {
@@ -336,14 +1291,44 @@
    "en": "Atari: `setcolor register, hue, luminance`.",
    "status": "maschinell"
   },
+  "/keywords/SETCOLOR/example": {
+   "de": "setcolor 2, 0, 0",
+   "en": "setcolor 2, 0, 0",
+   "status": "unverändert"
+  },
+  "/keywords/PLOT/syntax": {
+   "de": "plot x, y",
+   "en": "plot x, y",
+   "status": "unverändert"
+  },
   "/keywords/PLOT/text": {
    "de": "Atari: Punkt setzen.",
    "en": "Atari: plot a point.",
    "status": "maschinell"
   },
+  "/keywords/PLOT/example": {
+   "de": "plot 10, 10",
+   "en": "plot 10, 10",
+   "status": "unverändert"
+  },
+  "/keywords/DRAWTO/syntax": {
+   "de": "drawto x, y",
+   "en": "drawto x, y",
+   "status": "unverändert"
+  },
   "/keywords/DRAWTO/text": {
    "de": "Atari: Linie vom letzten Punkt.",
    "en": "Atari: line from the last point.",
+   "status": "maschinell"
+  },
+  "/keywords/DRAWTO/example": {
+   "de": "drawto 50, 20",
+   "en": "drawto 50, 20",
+   "status": "unverändert"
+  },
+  "/keywords/POSITION/syntax": {
+   "de": "position spalte, zeile",
+   "en": "position column, row",
    "status": "maschinell"
   },
   "/keywords/POSITION/text": {
@@ -351,9 +1336,74 @@
    "en": "Atari: position the cursor.",
    "status": "maschinell"
   },
+  "/keywords/POSITION/example": {
+   "de": "position 5, 5",
+   "en": "position 5, 5",
+   "status": "unverändert"
+  },
+  "/keywords/SOUND/syntax": {
+   "de": "sound stimme, frequenz, dauer",
+   "en": "sound voice, frequency, duration",
+   "status": "maschinell"
+  },
   "/keywords/SOUND/text": {
-   "de": "Atari: `sound stimme, tonhöhe, verzerrung, lautstärke`.",
-   "en": "Atari: `sound voice, pitch, distortion, volume`.",
+   "de": "Spielt einen Ton auf der Stimme 1 bis 3 für die Dauer in Sechzigstelsekunden; Lautstärke mit `vol`.",
+   "en": "Plays a tone on voice 1 to 3 for the duration in sixtieths of a second; volume is set with `vol`.",
+   "status": "maschinell"
+  },
+  "/keywords/SOUND/example": {
+   "de": "sound 1, 500, 30",
+   "en": "sound 1, 500, 30",
+   "status": "unverändert"
+  },
+  "/keywords/SOUND/dialects/basic7/syntax": {
+   "de": "sound stimme, frequenz, dauer [, richtung, min, schritt, welle, puls]",
+   "en": "sound voice, frequency, duration [, direction, min, step, wave, pulse]",
+   "status": "maschinell"
+  },
+  "/keywords/SOUND/dialects/basic7/text": {
+   "de": "Spielt einen SID-Ton; weitere Werte lassen die Frequenz gleiten und wählen die Wellenform.",
+   "en": "Plays a SID tone; further values sweep the frequency and choose the waveform.",
+   "status": "maschinell"
+  },
+  "/keywords/SOUND/dialects/basic7/example": {
+   "de": "sound 1, 8000, 30",
+   "en": "sound 1, 8000, 30",
+   "status": "unverändert"
+  },
+  "/keywords/SOUND/dialects/basic65/syntax": {
+   "de": "sound stimme, frequenz, dauer [, richtung, min, schritt, welle, puls]",
+   "en": "sound voice, frequency, duration [, direction, min, step, wave, pulse]",
+   "status": "maschinell"
+  },
+  "/keywords/SOUND/dialects/basic65/text": {
+   "de": "Spielt einen SID-Ton im Hintergrund; die Dauer zählt in Bildwechseln, `sound clr` beendet alle Töne.",
+   "en": "Plays a SID tone in the background; the duration is counted in frames, `sound clr` ends all sounds.",
+   "status": "maschinell"
+  },
+  "/keywords/SOUND/dialects/basic65/example": {
+   "de": "sound 1, 8000, 30",
+   "en": "sound 1, 8000, 30",
+   "status": "unverändert"
+  },
+  "/keywords/SOUND/dialects/atari_basic,turbo_basic_xl/syntax": {
+   "de": "sound stimme, tonhöhe, verzerrung, lautstärke",
+   "en": "sound voice, pitch, distortion, volume",
+   "status": "maschinell"
+  },
+  "/keywords/SOUND/dialects/atari_basic,turbo_basic_xl/text": {
+   "de": "Atari: Ton auf Stimme 0 bis 3; Tonhöhe 0 bis 255, Verzerrung 10 für reine Töne, Lautstärke 0 bis 15.",
+   "en": "Atari: tone on voice 0 to 3; pitch 0 to 255, distortion 10 for pure tones, volume 0 to 15.",
+   "status": "maschinell"
+  },
+  "/keywords/SOUND/dialects/atari_basic,turbo_basic_xl/example": {
+   "de": "sound 0, 100, 10, 8",
+   "en": "sound 0, 100, 10, 8",
+   "status": "unverändert"
+  },
+  "/keywords/TRAP/syntax": {
+   "de": "trap zeile",
+   "en": "trap line",
    "status": "maschinell"
   },
   "/keywords/TRAP/text": {
@@ -361,14 +1411,59 @@
    "en": "Catches errors: jumps to the line on an error (Atari, C128, Plus/4, MEGA65). Target as a label or line number.",
    "status": "maschinell"
   },
+  "/keywords/TRAP/example": {
+   "de": "trap @fehler\ntrap 1000",
+   "en": "trap @error\ntrap 1000",
+   "status": "maschinell"
+  },
+  "/keywords/TRAP/dialects/turbo_basic_xl/syntax": {
+   "de": "trap zeile | trap #name",
+   "en": "trap line | trap #name",
+   "status": "maschinell"
+  },
+  "/keywords/TRAP/dialects/turbo_basic_xl/text": {
+   "de": "Fehler abfangen: springt bei einem Fehler zur Zeile oder zur Marke `# name`.",
+   "en": "Trap errors: on an error, jumps to the line or to the label `# name`.",
+   "status": "maschinell"
+  },
+  "/keywords/TRAP/dialects/turbo_basic_xl/example": {
+   "de": "trap 1000",
+   "en": "trap 1000",
+   "status": "unverändert"
+  },
+  "/keywords/BYE/syntax": {
+   "de": "bye",
+   "en": "bye",
+   "status": "unverändert"
+  },
   "/keywords/BYE/text": {
    "de": "Atari: zurück zum Selbsttest.",
    "en": "Atari: back to the self-test.",
    "status": "maschinell"
   },
+  "/keywords/BYE/example": {
+   "de": "bye",
+   "en": "bye",
+   "status": "unverändert"
+  },
+  "/keywords/DOS/syntax": {
+   "de": "dos",
+   "en": "dos",
+   "status": "unverändert"
+  },
   "/keywords/DOS/text": {
    "de": "Atari: ins DOS.",
    "en": "Atari: go to DOS.",
+   "status": "maschinell"
+  },
+  "/keywords/DOS/example": {
+   "de": "dos",
+   "en": "dos",
+   "status": "unverändert"
+  },
+  "/keywords/XIO/syntax": {
+   "de": "xio befehl, #nr, aux1, aux2, \"gerät:\"",
+   "en": "xio command, #no, aux1, aux2, \"device:\"",
    "status": "maschinell"
   },
   "/keywords/XIO/text": {
@@ -376,9 +1471,29 @@
    "en": "Atari: extended I/O operation.",
    "status": "maschinell"
   },
+  "/keywords/XIO/example": {
+   "de": "xio 254, #1, 0, 0, \"D:\"",
+   "en": "xio 254, #1, 0, 0, \"D:\"",
+   "status": "unverändert"
+  },
+  "/keywords/PUT/syntax": {
+   "de": "put #nr, byte",
+   "en": "put #no, byte",
+   "status": "maschinell"
+  },
   "/keywords/PUT/text": {
    "de": "Atari: ein Byte an ein Gerät senden.",
    "en": "Atari: send a byte to a device.",
+   "status": "maschinell"
+  },
+  "/keywords/PUT/example": {
+   "de": "put #1, 65",
+   "en": "put #1, 65",
+   "status": "unverändert"
+  },
+  "/keywords/NOTE/syntax": {
+   "de": "note #nr, sektor, byte",
+   "en": "note #no, sector, byte",
    "status": "maschinell"
   },
   "/keywords/NOTE/text": {
@@ -386,54 +1501,189 @@
    "en": "Atari: read the current file position.",
    "status": "maschinell"
   },
+  "/keywords/NOTE/example": {
+   "de": "note #1, s, b",
+   "en": "note #1, s, b",
+   "status": "unverändert"
+  },
+  "/keywords/POINT/syntax": {
+   "de": "point #nr, sektor, byte",
+   "en": "point #no, sector, byte",
+   "status": "maschinell"
+  },
   "/keywords/POINT/text": {
    "de": "Atari: Dateiposition setzen.",
    "en": "Atari: set the file position.",
    "status": "maschinell"
   },
-  "/keywords/WHILE/text": {
-   "de": "Turbo BASIC XL: Schleife mit Bedingung am Anfang, `while bedingung` … `wend`. BASIC 3.5/7/65: `do while bedingung` … `loop`.",
-   "en": "Turbo BASIC XL: loop with the condition at the start, `while condition` ... `wend`. BASIC 3.5/7/65: `do while condition` ... `loop`.",
+  "/keywords/POINT/example": {
+   "de": "point #1, s, b",
+   "en": "point #1, s, b",
+   "status": "unverändert"
+  },
+  "/keywords/WHILE/syntax": {
+   "de": "while bedingung … wend",
+   "en": "while condition … wend",
    "status": "maschinell"
+  },
+  "/keywords/WHILE/text": {
+   "de": "Schleife mit Bedingung am Anfang: in BASIC 3.5/7.0/65 hinter `do` oder `loop`.",
+   "en": "Condition for loops: in BASIC 3.5/7.0/65 written after `do` or `loop`.",
+   "status": "maschinell"
+  },
+  "/keywords/WHILE/example": {
+   "de": "do while n < 10\n  n = n + 1\nloop",
+   "en": "do while n < 10\n  n = n + 1\nloop",
+   "status": "unverändert"
+  },
+  "/keywords/WHILE/dialects/turbo_basic_xl/syntax": {
+   "de": "while bedingung … wend",
+   "en": "while condition … wend",
+   "status": "maschinell"
+  },
+  "/keywords/WHILE/dialects/turbo_basic_xl/text": {
+   "de": "Turbo BASIC XL: Schleife mit Bedingung am Anfang, bis `wend`.",
+   "en": "Turbo BASIC XL: loop with the condition at the start, up to `wend`.",
+   "status": "maschinell"
+  },
+  "/keywords/WHILE/dialects/turbo_basic_xl/example": {
+   "de": "while n < 10\n  n = n + 1\nwend",
+   "en": "while n < 10\n  n = n + 1\nwend",
+   "status": "unverändert"
   },
   "/keywords/WEND/text": {
    "de": "Turbo BASIC XL: Ende von `while`.",
    "en": "Turbo BASIC XL: end of `while`.",
    "status": "maschinell"
   },
+  "/keywords/WEND/example": {
+   "de": "wend",
+   "en": "wend",
+   "status": "unverändert"
+  },
   "/keywords/REPEAT/text": {
    "de": "Turbo BASIC XL: Schleife mit Bedingung am Ende, `repeat` … `until bedingung`.",
    "en": "Turbo BASIC XL: loop with the condition at the end, `repeat` ... `until condition`.",
    "status": "maschinell"
   },
+  "/keywords/REPEAT/example": {
+   "de": "repeat\n  n = n + 1\nuntil n = 5",
+   "en": "repeat\n  n = n + 1\nuntil n = 5",
+   "status": "unverändert"
+  },
   "/keywords/UNTIL/text": {
-   "de": "Turbo BASIC XL: Ende von `repeat`. BASIC 3.5/7/65: Bedingung bei `do until` und `loop until`.",
-   "en": "Turbo BASIC XL: end of `repeat`. BASIC 3.5/7/65: condition for `do until` and `loop until`.",
+   "de": "Abbruchbedingung hinter `do` oder `loop`: die Schleife endet, sobald sie wahr ist.",
+   "en": "Stop condition after `do` or `loop`: the loop ends as soon as it is true.",
    "status": "maschinell"
+  },
+  "/keywords/UNTIL/example": {
+   "de": "do\n  n = n + 1\nloop until n = 5",
+   "en": "do\n  n = n + 1\nloop until n = 5",
+   "status": "unverändert"
+  },
+  "/keywords/UNTIL/dialects/turbo_basic_xl/syntax": {
+   "de": "repeat … until bedingung",
+   "en": "repeat … until condition",
+   "status": "maschinell"
+  },
+  "/keywords/UNTIL/dialects/turbo_basic_xl/text": {
+   "de": "Turbo BASIC XL: Ende von `repeat` mit Abbruchbedingung; auch bei `do`/`loop`.",
+   "en": "Turbo BASIC XL: end of `repeat` with its stop condition; also used with `do`/`loop`.",
+   "status": "maschinell"
+  },
+  "/keywords/UNTIL/dialects/turbo_basic_xl/example": {
+   "de": "repeat\n  n = n + 1\nuntil n = 5",
+   "en": "repeat\n  n = n + 1\nuntil n = 5",
+   "status": "unverändert"
   },
   "/keywords/ENDIF/text": {
    "de": "Turbo BASIC XL: Ende des mehrzeiligen `if`.",
    "en": "Turbo BASIC XL: end of the multi-line `if`.",
    "status": "maschinell"
   },
-  "/keywords/DO/text": {
-   "de": "BASIC 3.5/7/65 und Turbo BASIC XL: Schleife ohne Zeilennummern-Sprung, `do [while|until bedingung]` … `loop [while|until bedingung]`. BASIC V2 und Atari BASIC haben kein `do`; dort springst du mit einer Marke zurück.",
-   "en": "BASIC 3.5/7/65 and Turbo BASIC XL: loop without a line number jump, `do [while|until condition]` ... `loop [while|until condition]`. BASIC V2 and Atari BASIC have no `do`; there you jump back with a label.",
+  "/keywords/ENDIF/example": {
+   "de": "endif",
+   "en": "endif",
+   "status": "unverändert"
+  },
+  "/keywords/DO/syntax": {
+   "de": "do [while|until bedingung] … loop",
+   "en": "do [while|until condition] … loop",
    "status": "maschinell"
+  },
+  "/keywords/DO/text": {
+   "de": "Schleife, die mit `loop` endet; `while` oder `until` setzen die Bedingung, `exit` bricht ab.",
+   "en": "Loop ending with `loop`; `while` or `until` set the condition, `exit` leaves it.",
+   "status": "maschinell"
+  },
+  "/keywords/DO/example": {
+   "de": "do\n  n = n + 1\nloop until n = 5",
+   "en": "do\n  n = n + 1\nloop until n = 5",
+   "status": "unverändert"
+  },
+  "/keywords/DO/dialects/turbo_basic_xl/syntax": {
+   "de": "do … loop",
+   "en": "do … loop",
+   "status": "unverändert"
+  },
+  "/keywords/DO/dialects/turbo_basic_xl/text": {
+   "de": "Turbo BASIC XL: Endlosschleife bis `loop`; verlassen wird sie mit `exit`.",
+   "en": "Turbo BASIC XL: endless loop up to `loop`; leave it with `exit`.",
+   "status": "maschinell"
+  },
+  "/keywords/DO/dialects/turbo_basic_xl/example": {
+   "de": "do\n  n = n + 1\n  if n = 5 then exit\nloop",
+   "en": "do\n  n = n + 1\n  if n = 5 then exit\nloop",
+   "status": "unverändert"
   },
   "/keywords/LOOP/text": {
    "de": "Ende von `do`; optional mit `while` oder `until` und einer Bedingung.",
    "en": "End of `do`; optionally with `while` or `until` and a condition.",
    "status": "maschinell"
   },
+  "/keywords/LOOP/example": {
+   "de": "do\n  n = n + 1\nloop until n = 5",
+   "en": "do\n  n = n + 1\nloop until n = 5",
+   "status": "unverändert"
+  },
+  "/keywords/LOOP/dialects/turbo_basic_xl/text": {
+   "de": "Turbo BASIC XL: Ende der mit `do` begonnenen Schleife.",
+   "en": "Turbo BASIC XL: end of the loop started with `do`.",
+   "status": "maschinell"
+  },
+  "/keywords/LOOP/dialects/turbo_basic_xl/example": {
+   "de": "do\n  n = n + 1\n  if n = 5 then exit\nloop",
+   "en": "do\n  n = n + 1\n  if n = 5 then exit\nloop",
+   "status": "unverändert"
+  },
+  "/keywords/EXIT/syntax": {
+   "de": "exit",
+   "en": "exit",
+   "status": "unverändert"
+  },
   "/keywords/EXIT/text": {
    "de": "BASIC 3.5/7/65 und Turbo BASIC XL: verlässt die innerste `do`-Schleife (Turbo BASIC XL: auch `while` und `repeat`).",
    "en": "BASIC 3.5/7/65 and Turbo BASIC XL: leaves the innermost `do` loop (Turbo BASIC XL: also `while` and `repeat`).",
    "status": "maschinell"
   },
+  "/keywords/EXIT/example": {
+   "de": "if n > 5 then exit",
+   "en": "if n > 5 then exit",
+   "status": "unverändert"
+  },
+  "/keywords/PROC/syntax": {
+   "de": "proc name … endproc",
+   "en": "proc name … endproc",
+   "status": "unverändert"
+  },
   "/keywords/PROC/text": {
    "de": "Turbo BASIC XL: Prozedur `proc name` … `endproc`, aufgerufen mit `exec name`. Andere Dialekte haben kein `proc`; dort nimmst du `gosub @name` und `return`.",
    "en": "Turbo BASIC XL: procedure `proc name` ... `endproc`, called with `exec name`. Other dialects have no `proc`; there you use `gosub @name` and `return`.",
+   "status": "maschinell"
+  },
+  "/keywords/PROC/example": {
+   "de": "proc zeichne\n  ? \"x\"\nendproc\nexec zeichne",
+   "en": "proc draw\n  ? \"x\"\nendproc\nexec draw",
    "status": "maschinell"
   },
   "/keywords/ENDPROC/text": {
@@ -441,9 +1691,24 @@
    "en": "Turbo BASIC XL: end of a procedure.",
    "status": "maschinell"
   },
+  "/keywords/ENDPROC/example": {
+   "de": "endproc",
+   "en": "endproc",
+   "status": "unverändert"
+  },
+  "/keywords/EXEC/syntax": {
+   "de": "exec name",
+   "en": "exec name",
+   "status": "unverändert"
+  },
   "/keywords/EXEC/text": {
    "de": "Turbo BASIC XL: ruft eine Prozedur auf (`exec name`); `on x exec a, b` wählt nach Wert.",
    "en": "Turbo BASIC XL: calls a procedure (`exec name`); `on x exec a, b` selects by value.",
+   "status": "maschinell"
+  },
+  "/keywords/EXEC/example": {
+   "de": "exec zeichne",
+   "en": "exec draw",
    "status": "maschinell"
   },
   "/keywords/INCLUDE/text": {
@@ -451,54 +1716,244 @@
    "en": "Compiler directive (not a BASIC command): `#include \"file.bas\"` on its own line inserts the file at build time. Path relative to the including file. For assets (sprites, character sets, songs), you include the media file, e.g. `graphics/hero.vcsprite`; it is turned into DATA lines when building.",
    "status": "maschinell"
   },
+  "/keywords/INCLUDE/example": {
+   "de": "#include \"teile/ausgabe.bas\"\n#include \"graphics/hero.vcsprite\"",
+   "en": "#include \"parts/output.bas\"\n#include \"graphics/hero.vcsprite\"",
+   "status": "maschinell"
+  },
   "/keywords/LONGNAMES/text": {
-   "de": "Direktive des Übersetzers: `#longnames` in einer eigenen Zeile erlaubt lange Variablennamen. Auf C64, VC-20, C128, Plus/4 und MEGA65 unterscheidet BASIC nur 2 Zeichen; der Bau bildet lange Namen auf freie Kurznamen ab und warnt bei Kollisionen (W313).",
-   "en": "Compiler directive: `#longnames` on its own line allows long variable names. On C64, VIC-20, C128, Plus/4 and MEGA65, BASIC only distinguishes 2 characters; the build maps long names to free short names and warns about collisions (W313).",
+   "de": "Nicht mehr nötig: lange Variablennamen gelten von selbst; `#longnames` erzwingt sie. Auf C64, VC-20, C128, Plus/4 und MEGA65 unterscheidet BASIC nur 2 Zeichen; der Bau bildet lange Namen auf freie Kurznamen ab und warnt bei Kollisionen (W313).",
+   "en": "No longer needed: long variable names apply by themselves; `#longnames` forces them. On C64, VIC-20, C128, Plus/4 and MEGA65, BASIC only distinguishes 2 characters; the build maps long names to free short names and warns about collisions (W313).",
+   "status": "maschinell"
+  },
+  "/keywords/LONGNAMES/example": {
+   "de": "punkte = 10\npunkt = 5",
+   "en": "points = 10\npoint = 5",
+   "status": "maschinell"
+  },
+  "/keywords/GRAPHIC/syntax": {
+   "de": "graphic modus [, löschen]",
+   "en": "graphic mode [, clear]",
    "status": "maschinell"
   },
   "/keywords/GRAPHIC/text": {
-   "de": "C128, Plus/4, MEGA65: Grafikmodus wählen und optional löschen: `graphic modus [, löschen]` (0 = Text, 1 = Hires, 2 = Hires geteilt, 3 = Multicolor, 4 = Multicolor geteilt).",
-   "en": "C128, Plus/4, MEGA65: select the graphics mode and optionally clear: `graphic mode [, clear]` (0 = text, 1 = hires, 2 = hires split, 3 = multicolor, 4 = multicolor split).",
+   "de": "Wählt den Grafikmodus: 0 Text, 1 Hires, 2 Hires mit Textzeilen, 3 Multicolor, 4 Multicolor mit Textzeilen; 1 als zweiter Wert löscht.",
+   "en": "Selects the graphics mode: 0 text, 1 hires, 2 hires with text lines, 3 multicolour, 4 multicolour with text lines; a second value of 1 clears.",
+   "status": "maschinell"
+  },
+  "/keywords/GRAPHIC/example": {
+   "de": "graphic 1, 1\ngraphic 0",
+   "en": "graphic 1, 1\ngraphic 0",
+   "status": "unverändert"
+  },
+  "/keywords/GRAPHIC/dialects/basic65/syntax": {
+   "de": "graphic clr",
+   "en": "graphic clr",
+   "status": "unverändert"
+  },
+  "/keywords/GRAPHIC/dialects/basic65/text": {
+   "de": "BASIC 65 benutzt `screen` für die Grafik; `graphic clr` setzt das Grafiksystem zurück.",
+   "en": "BASIC 65 uses `screen` for graphics; `graphic clr` resets the graphics system.",
+   "status": "maschinell"
+  },
+  "/keywords/GRAPHIC/dialects/basic65/example": {
+   "de": "graphic clr",
+   "en": "graphic clr",
+   "status": "unverändert"
+  },
+  "/keywords/CIRCLE/syntax": {
+   "de": "circle quelle, x, y, xradius [, yradius]",
+   "en": "circle source, x, y, xradius [, yradius]",
    "status": "maschinell"
   },
   "/keywords/CIRCLE/text": {
-   "de": "C128, Plus/4, MEGA65: Kreis oder Ellipse: `circle farbe, x, y, xradius [, yradius]`.",
-   "en": "C128, Plus/4, MEGA65: circle or ellipse: `circle color, x, y, xradius [, yradius]`.",
+   "de": "Zeichnet in der Grafik einen Kreis oder eine Ellipse um den Mittelpunkt mit der Farbe der Farbquelle.",
+   "en": "Draws a circle or ellipse around the centre in the colour of the colour source.",
+   "status": "maschinell"
+  },
+  "/keywords/CIRCLE/example": {
+   "de": "circle 1, 160, 100, 60",
+   "en": "circle 1, 160, 100, 60",
+   "status": "unverändert"
+  },
+  "/keywords/CIRCLE/dialects/basic65/syntax": {
+   "de": "circle x, y, radius",
+   "en": "circle x, y, radius",
+   "status": "unverändert"
+  },
+  "/keywords/CIRCLE/dialects/basic65/text": {
+   "de": "Zeichnet einen Kreis in der Stiftfarbe; weitere Werte steuern Füllung und Bogen.",
+   "en": "Draws a circle in the pen colour; further values control filling and arc.",
+   "status": "maschinell"
+  },
+  "/keywords/CIRCLE/dialects/basic65/example": {
+   "de": "circle 160, 100, 60",
+   "en": "circle 160, 100, 60",
+   "status": "unverändert"
+  },
+  "/keywords/CIRCLE/dialects/turbo_basic_xl/syntax": {
+   "de": "circle x, y, radius [, yradius]",
+   "en": "circle x, y, radius [, yradius]",
+   "status": "unverändert"
+  },
+  "/keywords/CIRCLE/dialects/turbo_basic_xl/text": {
+   "de": "Turbo BASIC XL: Kreis oder Ellipse in der mit `color` gewählten Farbe.",
+   "en": "Turbo BASIC XL: circle or ellipse in the colour chosen with `color`.",
+   "status": "maschinell"
+  },
+  "/keywords/CIRCLE/dialects/turbo_basic_xl/example": {
+   "de": "circle 40, 30, 20",
+   "en": "circle 40, 30, 20",
+   "status": "unverändert"
+  },
+  "/keywords/BOX/syntax": {
+   "de": "box quelle, x1, y1, x2, y2 [, winkel, füllen]",
+   "en": "box source, x1, y1, x2, y2 [, angle, fill]",
    "status": "maschinell"
   },
   "/keywords/BOX/text": {
-   "de": "C128, Plus/4, MEGA65: Rechteck: `box farbe, x1, y1, x2, y2`.",
-   "en": "C128, Plus/4, MEGA65: rectangle: `box color, x1, y1, x2, y2`.",
+   "de": "Zeichnet ein Rechteck zwischen zwei Ecken; mit Drehwinkel und Füllschalter.",
+   "en": "Draws a rectangle between two corners; with a rotation angle and a fill switch.",
+   "status": "maschinell"
+  },
+  "/keywords/BOX/example": {
+   "de": "box 1, 10, 10, 100, 60",
+   "en": "box 1, 10, 10, 100, 60",
+   "status": "unverändert"
+  },
+  "/keywords/BOX/dialects/basic65/syntax": {
+   "de": "box x0, y0, x2, y2 [, füllen]",
+   "en": "box x0, y0, x2, y2 [, fill]",
+   "status": "maschinell"
+  },
+  "/keywords/BOX/dialects/basic65/text": {
+   "de": "Zeichnet ein Rechteck in der Stiftfarbe, auf Wunsch gefüllt.",
+   "en": "Draws a rectangle in the pen colour, optionally filled.",
+   "status": "maschinell"
+  },
+  "/keywords/BOX/dialects/basic65/example": {
+   "de": "box 10, 10, 100, 60",
+   "en": "box 10, 10, 100, 60",
+   "status": "unverändert"
+  },
+  "/keywords/DRAW/syntax": {
+   "de": "draw quelle, x, y [to x, y …]",
+   "en": "draw source, x, y [to x, y …]",
    "status": "maschinell"
   },
   "/keywords/DRAW/text": {
-   "de": "C128, Plus/4: Punkt oder Linie: `draw farbe, x1, y1 [to x2, y2]`.",
-   "en": "C128, Plus/4: point or line: `draw color, x1, y1 [to x2, y2]`.",
+   "de": "Setzt einen Punkt oder zeichnet mit `to` Linien in der Grafik.",
+   "en": "Sets a point or, with `to`, draws lines in graphics.",
+   "status": "maschinell"
+  },
+  "/keywords/DRAW/example": {
+   "de": "draw 1, 10, 10 to 100, 80",
+   "en": "draw 1, 10, 10 to 100, 80",
+   "status": "unverändert"
+  },
+  "/keywords/SPRITE/syntax": {
+   "de": "sprite n, ein, farbe, vorrang, xv, yv, multi",
+   "en": "sprite n, on, colour, priority, xexp, yexp, multi",
    "status": "maschinell"
   },
   "/keywords/SPRITE/text": {
-   "de": "C128, MEGA65: Sprite einschalten und einstellen: `sprite nummer, ein, farbe, vorrang, …`.",
-   "en": "C128, MEGA65: turn a sprite on and set it up: `sprite number, on, color, priority, ...`.",
+   "de": "Schaltet Sprite 1 bis 8 ein oder aus und legt Farbe, Vorrang, Vergrößerung und Multicolor fest.",
+   "en": "Switches sprite 1 to 8 on or off and sets colour, priority, expansion and multicolour.",
    "status": "maschinell"
+  },
+  "/keywords/SPRITE/example": {
+   "de": "sprite 1, 1, 2",
+   "en": "sprite 1, 1, 2",
+   "status": "unverändert"
+  },
+  "/keywords/SPRITE/dialects/basic65/text": {
+   "de": "Schaltet Sprite 0 bis 7 ein oder aus und legt Farbe, Vorrang, Vergrößerung und Multicolor fest.",
+   "en": "Switches sprite 0 to 7 on or off and sets colour, priority, expansion and multicolour.",
+   "status": "maschinell"
+  },
+  "/keywords/SPRITE/dialects/basic65/example": {
+   "de": "sprite 0, 1, 2",
+   "en": "sprite 0, 1, 2",
+   "status": "unverändert"
   },
   "/keywords/BORDER/text": {
-   "de": "MEGA65: Rahmenfarbe setzen (`border farbe`). Entsprechend `background` und `foreground`.",
-   "en": "MEGA65: set the border color (`border color`). Likewise `background` and `foreground`.",
+   "de": "Setzt die Rahmenfarbe (0 bis 255).",
+   "en": "Sets the border colour (0 to 255).",
    "status": "maschinell"
+  },
+  "/keywords/BORDER/example": {
+   "de": "border 0",
+   "en": "border 0",
+   "status": "unverändert"
   },
   "/keywords/TRON/text": {
-   "de": "C128, Plus/4, MEGA65: schaltet die Zeilenverfolgung ein (`troff` aus).",
-   "en": "C128, Plus/4, MEGA65: turns line tracing on (`troff` off).",
+   "de": "Schaltet die Zeilenverfolgung ein: Beim Ablauf werden die Zeilennummern angezeigt; `troff` schaltet aus.",
+   "en": "Switches on line tracing: line numbers are shown while the program runs; `troff` switches it off.",
    "status": "maschinell"
   },
+  "/keywords/TRON/example": {
+   "de": "tron",
+   "en": "tron",
+   "status": "unverändert"
+  },
+  "/keywords/SCNCLR/syntax": {
+   "de": "scnclr",
+   "en": "scnclr",
+   "status": "unverändert"
+  },
   "/keywords/SCNCLR/text": {
-   "de": "C128, Plus/4, MEGA65: löscht den Bildschirm.",
-   "en": "C128, Plus/4, MEGA65: clears the screen.",
+   "de": "Löscht den Bildschirm.",
+   "en": "Clears the screen.",
+   "status": "maschinell"
+  },
+  "/keywords/SCNCLR/example": {
+   "de": "scnclr",
+   "en": "scnclr",
+   "status": "unverändert"
+  },
+  "/keywords/SCNCLR/dialects/basic65/syntax": {
+   "de": "scnclr [farbe]",
+   "en": "scnclr [colour]",
+   "status": "maschinell"
+  },
+  "/keywords/SCNCLR/dialects/basic65/text": {
+   "de": "Löscht das Textfenster; mit Farbwert füllt es den Grafikbildschirm.",
+   "en": "Clears the text window; with a colour value it fills the graphics screen.",
+   "status": "maschinell"
+  },
+  "/keywords/SCNCLR/dialects/basic65/example": {
+   "de": "scnclr",
+   "en": "scnclr",
+   "status": "unverändert"
+  },
+  "/keywords/SLEEP/syntax": {
+   "de": "sleep sekunden",
+   "en": "sleep seconds",
    "status": "maschinell"
   },
   "/keywords/SLEEP/text": {
-   "de": "C128, MEGA65: wartet die angegebene Zahl Sekunden.",
-   "en": "C128, MEGA65: waits the given number of seconds.",
+   "de": "Wartet die angegebene Zahl Sekunden.",
+   "en": "Waits the given number of seconds.",
+   "status": "maschinell"
+  },
+  "/keywords/SLEEP/example": {
+   "de": "sleep 3",
+   "en": "sleep 3",
+   "status": "unverändert"
+  },
+  "/keywords/SLEEP/dialects/basic65/text": {
+   "de": "Wartet die angegebene Zeit in Sekunden; Bruchteile sind erlaubt.",
+   "en": "Waits the given time in seconds; fractions are allowed.",
+   "status": "maschinell"
+  },
+  "/keywords/SLEEP/dialects/basic65/example": {
+   "de": "sleep 0.5",
+   "en": "sleep 0.5",
+   "status": "unverändert"
+  },
+  "/keywords/DPOKE/syntax": {
+   "de": "dpoke adresse, wert",
+   "en": "dpoke address, value",
    "status": "maschinell"
   },
   "/keywords/DPOKE/text": {
@@ -506,10 +1961,3470 @@
    "en": "Turbo BASIC XL: writes a 16-bit word to memory (`dpoke address, value`).",
    "status": "maschinell"
   },
+  "/keywords/DPOKE/example": {
+   "de": "dpoke 560, 1536",
+   "en": "dpoke 560, 1536",
+   "status": "unverändert"
+  },
+  "/keywords/TIME/syntax": {
+   "de": "time",
+   "en": "time",
+   "status": "unverändert"
+  },
   "/keywords/TIME/text": {
-   "de": "Turbo BASIC XL: Zähler der Bildschirmuhr (`time`, auch `time$`).",
-   "en": "Turbo BASIC XL: screen clock counter (`time`, also `time$`).",
+   "de": "Turbo BASIC XL: Zähler der Systemuhr, der laufend mit der Bildfrequenz wächst; für Zeitmessungen.",
+   "en": "Turbo BASIC XL: system clock counter that increases at the frame rate; useful for timing.",
    "status": "maschinell"
+  },
+  "/keywords/TIME/example": {
+   "de": "t = time",
+   "en": "t = time",
+   "status": "unverändert"
+  },
+  "/keywords/INPUT#/syntax": {
+   "de": "input# nr, var [, var]",
+   "en": "input# no, var [, var]",
+   "status": "maschinell"
+  },
+  "/keywords/INPUT#/text": {
+   "de": "Liest Werte aus einer offenen Datei in Variablen; Trennzeichen sind Zeilenende und Komma. Nur im Programm erlaubt.",
+   "en": "Reads values from an open file into variables; end of line and comma separate them. Only allowed in a program.",
+   "status": "maschinell"
+  },
+  "/keywords/INPUT#/example": {
+   "de": "input#2, a$",
+   "en": "input#2, a$",
+   "status": "unverändert"
+  },
+  "/keywords/PRINT#/syntax": {
+   "de": "print# nr, ausdruck",
+   "en": "print# no, expression",
+   "status": "maschinell"
+  },
+  "/keywords/PRINT#/text": {
+   "de": "Schreibt in eine offene Datei oder auf ein Gerät, mit denselben Trennzeichen wie `print`. Die Abkürzung `?#` gilt dafür nicht.",
+   "en": "Writes to an open file or device, with the same separators as `print`. The abbreviation `?#` does not work for it.",
+   "status": "maschinell"
+  },
+  "/keywords/PRINT#/example": {
+   "de": "print#4, \"hallo\"",
+   "en": "print#4, \"hello\"",
+   "status": "maschinell"
+  },
+  "/keywords/VERIFY/syntax": {
+   "de": "verify \"name\" [, gerät]",
+   "en": "verify \"name\" [, device]",
+   "status": "maschinell"
+  },
+  "/keywords/VERIFY/text": {
+   "de": "Vergleicht das Programm im Speicher mit der gespeicherten Datei und meldet Abweichungen; geändert wird nichts.",
+   "en": "Compares the program in memory with the saved file and reports differences; nothing is changed.",
+   "status": "maschinell"
+  },
+  "/keywords/VERIFY/example": {
+   "de": "verify \"spiel\", 8",
+   "en": "verify \"game\", 8",
+   "status": "maschinell"
+  },
+  "/keywords/CMD/syntax": {
+   "de": "cmd nr [, text]",
+   "en": "cmd no [, text]",
+   "status": "maschinell"
+  },
+  "/keywords/CMD/text": {
+   "de": "Lenkt die Ausgabe auf eine offene Datei um, zum Beispiel auf den Drucker, bis du die Datei mit `print#` und `close` abschließt.",
+   "en": "Redirects output to an open file, for example the printer, until you finish the file with `print#` and `close`.",
+   "status": "maschinell"
+  },
+  "/keywords/CMD/example": {
+   "de": "open 4, 4\ncmd 4\nlist",
+   "en": "open 4, 4\ncmd 4\nlist",
+   "status": "unverändert"
+  },
+  "/keywords/GO/syntax": {
+   "de": "go to zeile",
+   "en": "go to line",
+   "status": "maschinell"
+  },
+  "/keywords/GO/text": {
+   "de": "Nur als `go to`: gleichbedeutend mit `goto`. Der Bau und das Gerät verstehen beide Schreibweisen.",
+   "en": "Only as `go to`: means the same as `goto`. Both the build and the machine understand both spellings.",
+   "status": "maschinell"
+  },
+  "/keywords/GO/example": {
+   "de": "go to 100",
+   "en": "go to 100",
+   "status": "unverändert"
+  },
+  "/keywords/RGR/syntax": {
+   "de": "rgr(0)",
+   "en": "rgr(0)",
+   "status": "unverändert"
+  },
+  "/keywords/RGR/text": {
+   "de": "Liefert den eingestellten Grafikmodus (siehe `graphic`).",
+   "en": "Returns the current graphics mode (see `graphic`).",
+   "status": "maschinell"
+  },
+  "/keywords/RGR/example": {
+   "de": "m = rgr(0)",
+   "en": "m = rgr(0)",
+   "status": "unverändert"
+  },
+  "/keywords/RCLR/syntax": {
+   "de": "rclr(quelle)",
+   "en": "rclr(source)",
+   "status": "maschinell"
+  },
+  "/keywords/RCLR/text": {
+   "de": "Liefert die Farbe einer Farbquelle, wie sie mit `color` gesetzt wurde.",
+   "en": "Returns the colour of a colour source as set with `color`.",
+   "status": "maschinell"
+  },
+  "/keywords/RCLR/example": {
+   "de": "f = rclr(4)",
+   "en": "f = rclr(4)",
+   "status": "unverändert"
+  },
+  "/keywords/RLUM/syntax": {
+   "de": "rlum(quelle)",
+   "en": "rlum(source)",
+   "status": "maschinell"
+  },
+  "/keywords/RLUM/text": {
+   "de": "Liefert die Helligkeit (Luminanz) einer Farbquelle, die du mit `color` gesetzt hast.",
+   "en": "Returns the luminance of a colour source that you set with `color`.",
+   "status": "maschinell"
+  },
+  "/keywords/RLUM/example": {
+   "de": "h = rlum(4)",
+   "en": "h = rlum(4)",
+   "status": "unverändert"
+  },
+  "/keywords/JOY/syntax": {
+   "de": "joy(port)",
+   "en": "joy(port)",
+   "status": "unverändert"
+  },
+  "/keywords/JOY/text": {
+   "de": "Liest den Joystick an Port 1 oder 2: 0 = Ruhe, 1 bis 8 = Richtung im Uhrzeigersinn ab oben, 128 zusätzlich für den Feuerknopf.",
+   "en": "Reads the joystick on port 1 or 2: 0 = centred, 1 to 8 = direction clockwise from up, plus 128 for the fire button.",
+   "status": "maschinell"
+  },
+  "/keywords/JOY/example": {
+   "de": "j = joy(2)",
+   "en": "j = joy(2)",
+   "status": "unverändert"
+  },
+  "/keywords/RDOT/syntax": {
+   "de": "rdot(0|1|2)",
+   "en": "rdot(0|1|2)",
+   "status": "unverändert"
+  },
+  "/keywords/RDOT/text": {
+   "de": "Fragt den Grafikcursor ab: 0 liefert x, 1 liefert y, 2 die Farbquelle des Punkts an dieser Stelle.",
+   "en": "Queries the graphics cursor: 0 returns x, 1 returns y, 2 the colour source of the pixel there.",
+   "status": "maschinell"
+  },
+  "/keywords/RDOT/example": {
+   "de": "x = rdot(0)",
+   "en": "x = rdot(0)",
+   "status": "unverändert"
+  },
+  "/keywords/DEC/syntax": {
+   "de": "dec(hextext)",
+   "en": "dec(hextext)",
+   "status": "unverändert"
+  },
+  "/keywords/DEC/text": {
+   "de": "Wandelt eine Zeichenkette mit Hexadezimalziffern in eine Zahl um.",
+   "en": "Converts a string of hexadecimal digits into a number.",
+   "status": "maschinell"
+  },
+  "/keywords/DEC/example": {
+   "de": "a = dec(\"d020\")",
+   "en": "a = dec(\"d020\")",
+   "status": "unverändert"
+  },
+  "/keywords/DEC/dialects/turbo_basic_xl/text": {
+   "de": "Turbo BASIC XL: wandelt eine Zeichenkette mit Hexadezimalziffern in eine Zahl um; Gegenstück zu `hex$`.",
+   "en": "Turbo BASIC XL: converts a string of hexadecimal digits into a number; the counterpart of `hex$`.",
+   "status": "maschinell"
+  },
+  "/keywords/DEC/dialects/turbo_basic_xl/example": {
+   "de": "a = dec(\"ff\")",
+   "en": "a = dec(\"ff\")",
+   "status": "unverändert"
+  },
+  "/keywords/HEX$/syntax": {
+   "de": "hex$(zahl)",
+   "en": "hex$(number)",
+   "status": "maschinell"
+  },
+  "/keywords/HEX$/text": {
+   "de": "Liefert die Zahl als Hexadezimaltext, im BASIC 3.5 und 7.0 immer vierstellig.",
+   "en": "Returns the number as hexadecimal text, always four digits in BASIC 3.5 and 7.0.",
+   "status": "maschinell"
+  },
+  "/keywords/HEX$/example": {
+   "de": "print hex$(255)",
+   "en": "print hex$(255)",
+   "status": "unverändert"
+  },
+  "/keywords/HEX$/dialects/basic65/text": {
+   "de": "Liefert die Zahl als Hexadezimaltext: vier Stellen bis 65535, darüber acht.",
+   "en": "Returns the number as hexadecimal text: four digits up to 65535, eight above that.",
+   "status": "maschinell"
+  },
+  "/keywords/HEX$/dialects/turbo_basic_xl/text": {
+   "de": "Turbo BASIC XL: liefert die Zahl als Hexadezimaltext, zwei Stellen unter 256, sonst vier.",
+   "en": "Turbo BASIC XL: returns the number as hexadecimal text, two digits below 256, otherwise four.",
+   "status": "maschinell"
+  },
+  "/keywords/ERR$/syntax": {
+   "de": "err$(nummer)",
+   "en": "err$(number)",
+   "status": "maschinell"
+  },
+  "/keywords/ERR$/text": {
+   "de": "Liefert den Text zu einer BASIC-Fehlernummer, meist zusammen mit `er` in der Fehlerroutine von `trap`.",
+   "en": "Returns the text of a BASIC error number, usually together with `er` in a `trap` error routine.",
+   "status": "maschinell"
+  },
+  "/keywords/ERR$/example": {
+   "de": "print err$(14)",
+   "en": "print err$(14)",
+   "status": "unverändert"
+  },
+  "/keywords/INSTR/syntax": {
+   "de": "instr(text, suchtext [, ab])",
+   "en": "instr(text, search [, from])",
+   "status": "maschinell"
+  },
+  "/keywords/INSTR/text": {
+   "de": "Sucht den zweiten Text im ersten und liefert die Position ab 1, oder 0. Mit dem dritten Wert beginnt die Suche dort.",
+   "en": "Searches the second string in the first and returns its position counting from 1, or 0. The third value sets where to start.",
+   "status": "maschinell"
+  },
+  "/keywords/INSTR/example": {
+   "de": "p = instr(a$, \"b\")",
+   "en": "p = instr(a$, \"b\")",
+   "status": "unverändert"
+  },
+  "/keywords/RESUME/syntax": {
+   "de": "resume [next | zeile]",
+   "en": "resume [next | line]",
+   "status": "maschinell"
+  },
+  "/keywords/RESUME/text": {
+   "de": "Verlässt die Fehlerroutine von `trap`: ohne Angabe wird die fehlerhafte Anweisung wiederholt, mit `next` übersprungen.",
+   "en": "Leaves the `trap` error routine: without an argument the failed statement is repeated, with `next` it is skipped.",
+   "status": "maschinell"
+  },
+  "/keywords/RESUME/example": {
+   "de": "resume next",
+   "en": "resume next",
+   "status": "unverändert"
+  },
+  "/keywords/TROFF/syntax": {
+   "de": "troff",
+   "en": "troff",
+   "status": "unverändert"
+  },
+  "/keywords/TROFF/text": {
+   "de": "Schaltet die mit `tron` begonnene Zeilenverfolgung wieder aus.",
+   "en": "Switches off the line tracing started with `tron`.",
+   "status": "maschinell"
+  },
+  "/keywords/TROFF/example": {
+   "de": "troff",
+   "en": "troff",
+   "status": "unverändert"
+  },
+  "/keywords/VOL/syntax": {
+   "de": "vol lautstärke",
+   "en": "vol level",
+   "status": "maschinell"
+  },
+  "/keywords/VOL/text": {
+   "de": "Stellt die Lautstärke ein; im BASIC 3.5 von 0 (aus) bis 8.",
+   "en": "Sets the volume; in BASIC 3.5 from 0 (off) to 8.",
+   "status": "maschinell"
+  },
+  "/keywords/VOL/example": {
+   "de": "vol 8",
+   "en": "vol 8",
+   "status": "unverändert"
+  },
+  "/keywords/VOL/dialects/basic7/text": {
+   "de": "Stellt die Lautstärke aller Stimmen ein, von 0 (aus) bis 15.",
+   "en": "Sets the volume of all voices, from 0 (off) to 15.",
+   "status": "maschinell"
+  },
+  "/keywords/VOL/dialects/basic7/example": {
+   "de": "vol 15",
+   "en": "vol 15",
+   "status": "unverändert"
+  },
+  "/keywords/VOL/dialects/basic65/syntax": {
+   "de": "vol rechts, links",
+   "en": "vol right, left",
+   "status": "maschinell"
+  },
+  "/keywords/VOL/dialects/basic65/text": {
+   "de": "Stellt die Lautstärke für rechts und links getrennt ein, je 0 bis 15.",
+   "en": "Sets the volume for right and left separately, 0 to 15 each.",
+   "status": "maschinell"
+  },
+  "/keywords/VOL/dialects/basic65/example": {
+   "de": "vol 15, 15",
+   "en": "vol 15, 15",
+   "status": "unverändert"
+  },
+  "/keywords/AUTO/syntax": {
+   "de": "auto [schritt]",
+   "en": "auto [step]",
+   "status": "maschinell"
+  },
+  "/keywords/AUTO/text": {
+   "de": "Gibt beim Tippen die nächste Zeilennummer vor, im angegebenen Abstand. Ohne Wert wird die Hilfe abgeschaltet. Für den Direktmodus.",
+   "en": "Supplies the next line number while you type, with the given spacing. Without a value it is switched off. Meant for direct mode.",
+   "status": "maschinell"
+  },
+  "/keywords/AUTO/example": {
+   "de": "auto 10",
+   "en": "auto 10",
+   "status": "unverändert"
+  },
+  "/keywords/PUDEF/syntax": {
+   "de": "pudef \"zeichen\"",
+   "en": "pudef \"characters\"",
+   "status": "maschinell"
+  },
+  "/keywords/PUDEF/text": {
+   "de": "Ändert die Zeichen von `print using`: nacheinander Füllzeichen, Tausendertrenner, Dezimalpunkt und Währungszeichen.",
+   "en": "Changes the characters used by `print using`: fill character, thousands separator, decimal point and currency sign, in that order.",
+   "status": "maschinell"
+  },
+  "/keywords/PUDEF/example": {
+   "de": "pudef \"*\"",
+   "en": "pudef \"*\"",
+   "status": "unverändert"
+  },
+  "/keywords/PAINT/syntax": {
+   "de": "paint quelle, x, y [, modus]",
+   "en": "paint source, x, y [, mode]",
+   "status": "maschinell"
+  },
+  "/keywords/PAINT/text": {
+   "de": "Füllt in der Grafik die umrandete Fläche um den Punkt mit der Farbe der Farbquelle.",
+   "en": "In graphics mode, fills the bordered area around the point with the colour of the colour source.",
+   "status": "maschinell"
+  },
+  "/keywords/PAINT/example": {
+   "de": "paint 1, 100, 100",
+   "en": "paint 1, 100, 100",
+   "status": "unverändert"
+  },
+  "/keywords/PAINT/dialects/basic65/syntax": {
+   "de": "paint x, y, modus [, randfarbe]",
+   "en": "paint x, y, mode [, border]",
+   "status": "maschinell"
+  },
+  "/keywords/PAINT/dialects/basic65/text": {
+   "de": "Füllt eine Fläche mit der Stiftfarbe: Modus 0 ersetzt die Farbe unter dem Punkt, 1 füllt bis zur Randfarbe, 2 die zusammenhängende Fläche.",
+   "en": "Fills an area with the pen colour: mode 0 replaces the colour under the point, 1 fills up to the border colour, 2 the connected region.",
+   "status": "maschinell"
+  },
+  "/keywords/PAINT/dialects/basic65/example": {
+   "de": "paint 100, 100, 2",
+   "en": "paint 100, 100, 2",
+   "status": "unverändert"
+  },
+  "/keywords/PAINT/dialects/turbo_basic_xl/syntax": {
+   "de": "paint x, y",
+   "en": "paint x, y",
+   "status": "unverändert"
+  },
+  "/keywords/PAINT/dialects/turbo_basic_xl/text": {
+   "de": "Turbo BASIC XL: füllt in der Grafik die umrandete Fläche um den Punkt.",
+   "en": "Turbo BASIC XL: in graphics mode, fills the bordered area around the point.",
+   "status": "maschinell"
+  },
+  "/keywords/PAINT/dialects/turbo_basic_xl/example": {
+   "de": "paint 40, 30",
+   "en": "paint 40, 30",
+   "status": "unverändert"
+  },
+  "/keywords/CHAR/syntax": {
+   "de": "char quelle, spalte, zeile, text [, revers]",
+   "en": "char source, column, row, text [, reverse]",
+   "status": "maschinell"
+  },
+  "/keywords/CHAR/text": {
+   "de": "Schreibt Text an die angegebene Spalte und Zeile, auch in Grafikmodi; der letzte Wert 1 kehrt die Darstellung um.",
+   "en": "Writes text at the given column and row, in graphics modes too; a final 1 shows it reversed.",
+   "status": "maschinell"
+  },
+  "/keywords/CHAR/example": {
+   "de": "char 1, 10, 5, \"punkte\"",
+   "en": "char 1, 10, 5, \"score\"",
+   "status": "maschinell"
+  },
+  "/keywords/CHAR/dialects/basic65/syntax": {
+   "de": "char spalte, y, höhe, breite, richtung, text",
+   "en": "char column, y, height, width, direction, text",
+   "status": "maschinell"
+  },
+  "/keywords/CHAR/dialects/basic65/text": {
+   "de": "Schreibt Text in die Grafik: Spalte in 8-Pixel-Schritten, y in Pixeln, dann Vergrößerung und Laufrichtung (2 = nach rechts).",
+   "en": "Writes text into graphics: column in steps of 8 pixels, y in pixels, then magnification and direction (2 = to the right).",
+   "status": "maschinell"
+  },
+  "/keywords/CHAR/dialects/basic65/example": {
+   "de": "char 5, 20, 1, 1, 2, \"punkte\"",
+   "en": "char 5, 20, 1, 1, 2, \"score\"",
+   "status": "maschinell"
+  },
+  "/keywords/GSHAPE/syntax": {
+   "de": "gshape a$ [, x, y] [, modus]",
+   "en": "gshape a$ [, x, y] [, mode]",
+   "status": "maschinell"
+  },
+  "/keywords/GSHAPE/text": {
+   "de": "Zeichnet einen mit `sshape` gespeicherten Bildausschnitt an der Position wieder in die Grafik.",
+   "en": "Draws an image section saved with `sshape` back into the graphics at the given position.",
+   "status": "maschinell"
+  },
+  "/keywords/GSHAPE/example": {
+   "de": "gshape a$, 100, 50",
+   "en": "gshape a$, 100, 50",
+   "status": "unverändert"
+  },
+  "/keywords/SSHAPE/syntax": {
+   "de": "sshape a$, x1, y1 [, x2, y2]",
+   "en": "sshape a$, x1, y1 [, x2, y2]",
+   "status": "unverändert"
+  },
+  "/keywords/SSHAPE/text": {
+   "de": "Speichert einen rechteckigen Bildausschnitt in einer Zeichenkette; wegen deren Länge höchstens kleine Flächen.",
+   "en": "Saves a rectangular image section in a string; because of the string length only small areas fit.",
+   "status": "maschinell"
+  },
+  "/keywords/SSHAPE/example": {
+   "de": "sshape a$, 0, 0, 20, 20",
+   "en": "sshape a$, 0, 0, 20, 20",
+   "status": "unverändert"
+  },
+  "/keywords/LOCATE/syntax": {
+   "de": "locate x, y",
+   "en": "locate x, y",
+   "status": "unverändert"
+  },
+  "/keywords/LOCATE/text": {
+   "de": "Setzt den Grafikcursor, ohne zu zeichnen.",
+   "en": "Moves the graphics cursor without drawing.",
+   "status": "maschinell"
+  },
+  "/keywords/LOCATE/example": {
+   "de": "locate 160, 100",
+   "en": "locate 160, 100",
+   "status": "unverändert"
+  },
+  "/keywords/LOCATE/dialects/atari_basic,turbo_basic_xl/syntax": {
+   "de": "locate x, y, var",
+   "en": "locate x, y, var",
+   "status": "unverändert"
+  },
+  "/keywords/LOCATE/dialects/atari_basic,turbo_basic_xl/text": {
+   "de": "Atari: setzt den Cursor auf die Position und liest das Zeichen oder die Farbe dort in die Variable.",
+   "en": "Atari: moves the cursor to the position and reads the character or colour there into the variable.",
+   "status": "maschinell"
+  },
+  "/keywords/LOCATE/dialects/atari_basic,turbo_basic_xl/example": {
+   "de": "locate 10, 5, c",
+   "en": "locate 10, 5, c",
+   "status": "unverändert"
+  },
+  "/keywords/SCALE/syntax": {
+   "de": "scale 0|1",
+   "en": "scale 0|1",
+   "status": "unverändert"
+  },
+  "/keywords/SCALE/text": {
+   "de": "Mit `scale 1` laufen die Grafikkoordinaten von 0 bis 1023 statt in Pixeln; `scale 0` stellt zurück.",
+   "en": "With `scale 1` graphics coordinates run from 0 to 1023 instead of pixels; `scale 0` restores that.",
+   "status": "maschinell"
+  },
+  "/keywords/SCALE/example": {
+   "de": "scale 1",
+   "en": "scale 1",
+   "status": "unverändert"
+  },
+  "/keywords/SCALE/dialects/basic7/syntax": {
+   "de": "scale 0|1 [, xmax, ymax]",
+   "en": "scale 0|1 [, xmax, ymax]",
+   "status": "unverändert"
+  },
+  "/keywords/SCALE/dialects/basic7/text": {
+   "de": "Mit `scale 1` gelten eigene Koordinatenbereiche (ohne Angabe 0 bis 1023); `scale 0` rechnet wieder in Pixeln.",
+   "en": "With `scale 1` your own coordinate range applies (0 to 1023 if omitted); `scale 0` works in pixels again.",
+   "status": "maschinell"
+  },
+  "/keywords/SCALE/dialects/basic7/example": {
+   "de": "scale 1, 1000, 1000",
+   "en": "scale 1, 1000, 1000",
+   "status": "unverändert"
+  },
+  "/keywords/HELP/syntax": {
+   "de": "help",
+   "en": "help",
+   "status": "unverändert"
+  },
+  "/keywords/HELP/text": {
+   "de": "Zeigt nach einem Fehler die betroffene Zeile an und hebt die Fehlerstelle hervor.",
+   "en": "After an error, shows the affected line and highlights where the error is.",
+   "status": "maschinell"
+  },
+  "/keywords/HELP/example": {
+   "de": "help",
+   "en": "help",
+   "status": "unverändert"
+  },
+  "/keywords/DIRECTORY/syntax": {
+   "de": "directory",
+   "en": "directory",
+   "status": "unverändert"
+  },
+  "/keywords/DIRECTORY/text": {
+   "de": "Zeigt das Inhaltsverzeichnis der Diskette, ohne das Programm im Speicher zu überschreiben.",
+   "en": "Shows the disk directory without overwriting the program in memory.",
+   "status": "maschinell"
+  },
+  "/keywords/DIRECTORY/example": {
+   "de": "directory",
+   "en": "directory",
+   "status": "unverändert"
+  },
+  "/keywords/DSAVE/syntax": {
+   "de": "dsave \"name\" [, d0] [, u8]",
+   "en": "dsave \"name\" [, d0] [, u8]",
+   "status": "unverändert"
+  },
+  "/keywords/DSAVE/text": {
+   "de": "Speichert das Programm auf Diskette; ein `@` vor dem Namen überschreibt eine vorhandene Datei.",
+   "en": "Saves the program to disk; an `@` in front of the name overwrites an existing file.",
+   "status": "maschinell"
+  },
+  "/keywords/DSAVE/example": {
+   "de": "dsave \"spiel\"",
+   "en": "dsave \"game\"",
+   "status": "maschinell"
+  },
+  "/keywords/DLOAD/syntax": {
+   "de": "dload \"name\" [, d0] [, u8]",
+   "en": "dload \"name\" [, d0] [, u8]",
+   "status": "unverändert"
+  },
+  "/keywords/DLOAD/text": {
+   "de": "Lädt ein BASIC-Programm von Diskette; kürzer als `load` mit Gerätenummer.",
+   "en": "Loads a BASIC program from disk; shorter than `load` with a device number.",
+   "status": "maschinell"
+  },
+  "/keywords/DLOAD/example": {
+   "de": "dload \"spiel\"",
+   "en": "dload \"game\"",
+   "status": "maschinell"
+  },
+  "/keywords/HEADER/syntax": {
+   "de": "header \"name\" [, iid]",
+   "en": "header \"name\" [, iid]",
+   "status": "unverändert"
+  },
+  "/keywords/HEADER/text": {
+   "de": "Formatiert die Diskette und vergibt Namen und Kennung. Dabei gehen alle Dateien verloren.",
+   "en": "Formats the disk and gives it a name and ID. All files on it are lost.",
+   "status": "maschinell"
+  },
+  "/keywords/HEADER/example": {
+   "de": "header \"daten\", i01",
+   "en": "header \"data\", i01",
+   "status": "maschinell"
+  },
+  "/keywords/SCRATCH/syntax": {
+   "de": "scratch \"name\"",
+   "en": "scratch \"name\"",
+   "status": "unverändert"
+  },
+  "/keywords/SCRATCH/text": {
+   "de": "Löscht eine Datei auf der Diskette; Platzhalter sind erlaubt.",
+   "en": "Deletes a file on the disk; wildcards are allowed.",
+   "status": "maschinell"
+  },
+  "/keywords/SCRATCH/example": {
+   "de": "scratch \"alt\"",
+   "en": "scratch \"old\"",
+   "status": "maschinell"
+  },
+  "/keywords/COLLECT/syntax": {
+   "de": "collect",
+   "en": "collect",
+   "status": "unverändert"
+  },
+  "/keywords/COLLECT/text": {
+   "de": "Räumt die Diskette auf: baut die Belegungstabelle neu auf und gibt Blöcke unvollständiger Dateien frei.",
+   "en": "Tidies up the disk: rebuilds the allocation map and frees the blocks of unfinished files.",
+   "status": "maschinell"
+  },
+  "/keywords/COLLECT/example": {
+   "de": "collect",
+   "en": "collect",
+   "status": "unverändert"
+  },
+  "/keywords/COPY/syntax": {
+   "de": "copy \"quelle\" to \"ziel\"",
+   "en": "copy \"source\" to \"target\"",
+   "status": "maschinell"
+  },
+  "/keywords/COPY/text": {
+   "de": "Kopiert eine Datei auf der Diskette unter neuem Namen.",
+   "en": "Copies a file on the disk under a new name.",
+   "status": "maschinell"
+  },
+  "/keywords/COPY/example": {
+   "de": "copy \"a\" to \"b\"",
+   "en": "copy \"a\" to \"b\"",
+   "status": "unverändert"
+  },
+  "/keywords/RENAME/syntax": {
+   "de": "rename \"alt\" to \"neu\"",
+   "en": "rename \"old\" to \"new\"",
+   "status": "maschinell"
+  },
+  "/keywords/RENAME/text": {
+   "de": "Benennt eine Datei auf der Diskette um.",
+   "en": "Renames a file on the disk.",
+   "status": "maschinell"
+  },
+  "/keywords/RENAME/example": {
+   "de": "rename \"alt\" to \"neu\"",
+   "en": "rename \"old\" to \"new\"",
+   "status": "maschinell"
+  },
+  "/keywords/RENAME/dialects/turbo_basic_xl/syntax": {
+   "de": "rename \"d:alt,neu\"",
+   "en": "rename \"d:old,new\"",
+   "status": "maschinell"
+  },
+  "/keywords/RENAME/dialects/turbo_basic_xl/text": {
+   "de": "Turbo BASIC XL: benennt eine Datei um; alter und neuer Name stehen mit Komma in einer Zeichenkette.",
+   "en": "Turbo BASIC XL: renames a file; old and new name are given in one string, separated by a comma.",
+   "status": "maschinell"
+  },
+  "/keywords/RENAME/dialects/turbo_basic_xl/example": {
+   "de": "rename \"d:alt.dat,neu.dat\"",
+   "en": "rename \"d:old.dat,new.dat\"",
+   "status": "maschinell"
+  },
+  "/keywords/BACKUP/syntax": {
+   "de": "backup d0 to d1",
+   "en": "backup d0 to d1",
+   "status": "unverändert"
+  },
+  "/keywords/BACKUP/text": {
+   "de": "Kopiert eine ganze Diskette in einem Doppellaufwerk; das Ziel wird dabei überschrieben.",
+   "en": "Copies a whole disk in a dual drive; the destination is overwritten.",
+   "status": "maschinell"
+  },
+  "/keywords/BACKUP/example": {
+   "de": "backup d0 to d1",
+   "en": "backup d0 to d1",
+   "status": "unverändert"
+  },
+  "/keywords/BACKUP/dialects/basic65/syntax": {
+   "de": "backup u8 to u9",
+   "en": "backup u8 to u9",
+   "status": "unverändert"
+  },
+  "/keywords/BACKUP/dialects/basic65/text": {
+   "de": "Kopiert eine ganze Diskette auf ein anderes Laufwerk; das Ziel wird dabei überschrieben.",
+   "en": "Copies a whole disk to another drive; the destination is overwritten.",
+   "status": "maschinell"
+  },
+  "/keywords/BACKUP/dialects/basic65/example": {
+   "de": "backup u8 to u9",
+   "en": "backup u8 to u9",
+   "status": "unverändert"
+  },
+  "/keywords/DELETE/syntax": {
+   "de": "delete von-bis",
+   "en": "delete from-to",
+   "status": "maschinell"
+  },
+  "/keywords/DELETE/text": {
+   "de": "Löscht Programmzeilen im angegebenen Nummernbereich. Eine Datei löschst du mit `scratch`.",
+   "en": "Deletes program lines in the given number range. Use `scratch` to delete a file.",
+   "status": "maschinell"
+  },
+  "/keywords/DELETE/example": {
+   "de": "delete 100-200",
+   "en": "delete 100-200",
+   "status": "unverändert"
+  },
+  "/keywords/DELETE/dialects/basic65/syntax": {
+   "de": "delete von-bis | delete \"datei\"",
+   "en": "delete from-to | delete \"file\"",
+   "status": "maschinell"
+  },
+  "/keywords/DELETE/dialects/basic65/text": {
+   "de": "Mit Nummernbereich löscht es Programmzeilen, mit einem Dateinamen die Datei auf der Diskette.",
+   "en": "With a number range it deletes program lines, with a file name the file on disk.",
+   "status": "maschinell"
+  },
+  "/keywords/DELETE/dialects/turbo_basic_xl/syntax": {
+   "de": "delete \"d:datei\"",
+   "en": "delete \"d:file\"",
+   "status": "maschinell"
+  },
+  "/keywords/DELETE/dialects/turbo_basic_xl/text": {
+   "de": "Turbo BASIC XL: löscht eine Datei auf der Diskette. Programmzeilen löscht `del`.",
+   "en": "Turbo BASIC XL: deletes a file on the disk. Program lines are deleted with `del`.",
+   "status": "maschinell"
+  },
+  "/keywords/DELETE/dialects/turbo_basic_xl/example": {
+   "de": "delete \"d:alt.dat\"",
+   "en": "delete \"d:old.dat\"",
+   "status": "maschinell"
+  },
+  "/keywords/RENUMBER/syntax": {
+   "de": "renumber [neu [, schritt [, ab]]]",
+   "en": "renumber [new [, step [, from]]]",
+   "status": "maschinell"
+  },
+  "/keywords/RENUMBER/text": {
+   "de": "Nummeriert das Programm neu und passt Sprungziele an. Für den Direktmodus; im Editor gibt es dafür auch einen Befehl.",
+   "en": "Renumbers the program and adjusts jump targets. Meant for direct mode; the editor has a command for it too.",
+   "status": "maschinell"
+  },
+  "/keywords/RENUMBER/example": {
+   "de": "renumber 100, 10",
+   "en": "renumber 100, 10",
+   "status": "unverändert"
+  },
+  "/keywords/KEY/syntax": {
+   "de": "key [nr, text]",
+   "en": "key [no, text]",
+   "status": "maschinell"
+  },
+  "/keywords/KEY/text": {
+   "de": "Ohne Angaben zeigt es die Belegung der Funktionstasten, mit Nummer und Text legt es eine Taste neu fest.",
+   "en": "Without arguments it lists the function key assignments, with a number and text it redefines one key.",
+   "status": "maschinell"
+  },
+  "/keywords/KEY/example": {
+   "de": "key 1, \"list\" + chr$(13)",
+   "en": "key 1, \"list\" + chr$(13)",
+   "status": "unverändert"
+  },
+  "/keywords/MONITOR/syntax": {
+   "de": "monitor",
+   "en": "monitor",
+   "status": "unverändert"
+  },
+  "/keywords/MONITOR/text": {
+   "de": "Wechselt in den eingebauten Maschinensprachemonitor; mit `x` kommst du zurück ins BASIC.",
+   "en": "Switches to the built-in machine language monitor; `x` returns to BASIC.",
+   "status": "maschinell"
+  },
+  "/keywords/MONITOR/example": {
+   "de": "monitor",
+   "en": "monitor",
+   "status": "unverändert"
+  },
+  "/keywords/USING/syntax": {
+   "de": "print using format; wert [, wert]",
+   "en": "print using format; value [, value]",
+   "status": "maschinell"
+  },
+  "/keywords/USING/text": {
+   "de": "Gibt Werte nach einer Maske aus: `#` steht für eine Stelle, `.` für den Dezimalpunkt, `$` für das Währungszeichen.",
+   "en": "Prints values using a mask: `#` stands for one digit, `.` for the decimal point, `$` for the currency sign.",
+   "status": "maschinell"
+  },
+  "/keywords/USING/example": {
+   "de": "print using \"##.##\"; 3.14159",
+   "en": "print using \"##.##\"; 3.14159",
+   "status": "unverändert"
+  },
+  "/keywords/BANK/syntax": {
+   "de": "bank nummer",
+   "en": "bank number",
+   "status": "maschinell"
+  },
+  "/keywords/BANK/text": {
+   "de": "Wählt die Speicherbank für `peek`, `poke`, `sys` und `wait`. Bank 15 zeigt ROM und Ein-/Ausgabe.",
+   "en": "Selects the memory bank used by `peek`, `poke`, `sys` and `wait`. Bank 15 shows ROM and I/O.",
+   "status": "maschinell"
+  },
+  "/keywords/BANK/example": {
+   "de": "bank 15",
+   "en": "bank 15",
+   "status": "unverändert"
+  },
+  "/keywords/BANK/dialects/basic65/text": {
+   "de": "Wählt die Bank für 16-Bit-Adressen; Werte über 127 blenden die Ein-/Ausgabe ein, Vorgabe ist 128.",
+   "en": "Selects the bank for 16-bit addresses; values above 127 map in I/O, the default is 128.",
+   "status": "maschinell"
+  },
+  "/keywords/BANK/dialects/basic65/example": {
+   "de": "bank 128",
+   "en": "bank 128",
+   "status": "unverändert"
+  },
+  "/keywords/FILTER/syntax": {
+   "de": "filter frequenz, tp, bp, hp, resonanz",
+   "en": "filter cutoff, lp, bp, hp, resonance",
+   "status": "maschinell"
+  },
+  "/keywords/FILTER/text": {
+   "de": "Stellt den SID-Filter für `play` ein: Grenzfrequenz, Tief-, Band- und Hochpass (0 oder 1) und Resonanz.",
+   "en": "Sets up the SID filter for `play`: cutoff frequency, low, band and high pass (0 or 1) and resonance.",
+   "status": "maschinell"
+  },
+  "/keywords/FILTER/example": {
+   "de": "filter 1024, 1, 0, 0, 8",
+   "en": "filter 1024, 1, 0, 0, 8",
+   "status": "unverändert"
+  },
+  "/keywords/FILTER/dialects/basic65/syntax": {
+   "de": "filter sid, frequenz, tp, bp, hp, resonanz",
+   "en": "filter sid, cutoff, lp, bp, hp, resonance",
+   "status": "maschinell"
+  },
+  "/keywords/FILTER/dialects/basic65/text": {
+   "de": "Stellt den Filter eines SID ein: zuerst die Nummer des Chips, dann Grenzfrequenz, Filterarten und Resonanz.",
+   "en": "Sets the filter of one SID: first the chip number, then cutoff frequency, filter types and resonance.",
+   "status": "maschinell"
+  },
+  "/keywords/FILTER/dialects/basic65/example": {
+   "de": "filter 1, 1024, 1, 0, 0, 8",
+   "en": "filter 1, 1024, 1, 0, 0, 8",
+   "status": "unverändert"
+  },
+  "/keywords/PLAY/syntax": {
+   "de": "play \"noten\"",
+   "en": "play \"notes\"",
+   "status": "maschinell"
+  },
+  "/keywords/PLAY/text": {
+   "de": "Spielt eine Notenfolge aus einer Zeichenkette: Buchstaben für Töne, `o` Oktave, `t` Instrument, `v` Stimme.",
+   "en": "Plays a sequence of notes from a string: letters for notes, `o` octave, `t` instrument, `v` voice.",
+   "status": "maschinell"
+  },
+  "/keywords/PLAY/example": {
+   "de": "play \"v1o4t0cdefg\"",
+   "en": "play \"v1o4t0cdefg\"",
+   "status": "unverändert"
+  },
+  "/keywords/PLAY/dialects/basic65/syntax": {
+   "de": "play \"stimme1\" [, … \"stimme6\"]",
+   "en": "play \"voice1\" [, … \"voice6\"]",
+   "status": "maschinell"
+  },
+  "/keywords/PLAY/dialects/basic65/text": {
+   "de": "Spielt bis zu sechs Notenfolgen im Hintergrund; ohne Angabe stoppt es die Wiedergabe.",
+   "en": "Plays up to six note sequences in the background; without arguments it stops playback.",
+   "status": "maschinell"
+  },
+  "/keywords/TEMPO/syntax": {
+   "de": "tempo wert",
+   "en": "tempo value",
+   "status": "maschinell"
+  },
+  "/keywords/TEMPO/text": {
+   "de": "Bestimmt das Tempo von `play`; größere Werte spielen schneller.",
+   "en": "Sets the speed of `play`; larger values play faster.",
+   "status": "maschinell"
+  },
+  "/keywords/TEMPO/example": {
+   "de": "tempo 16",
+   "en": "tempo 16",
+   "status": "unverändert"
+  },
+  "/keywords/MOVSPR/syntax": {
+   "de": "movspr n, x, y | n, winkel#tempo",
+   "en": "movspr n, x, y | n, angle#speed",
+   "status": "maschinell"
+  },
+  "/keywords/MOVSPR/text": {
+   "de": "Setzt ein Sprite (1 bis 8) auf x, y (mit Vorzeichen relativ) oder lässt es mit `winkel#tempo` selbsttätig wandern.",
+   "en": "Places a sprite (1 to 8) at x, y (signed values are relative) or lets it move on its own with `angle#speed`.",
+   "status": "maschinell"
+  },
+  "/keywords/MOVSPR/example": {
+   "de": "movspr 1, 100, 120\nmovspr 1, 90#5",
+   "en": "movspr 1, 100, 120\nmovspr 1, 90#5",
+   "status": "unverändert"
+  },
+  "/keywords/MOVSPR/dialects/basic65/text": {
+   "de": "Setzt ein Sprite (0 bis 7) auf x, y (mit Vorzeichen relativ) oder lässt es mit `winkel#tempo` selbsttätig wandern.",
+   "en": "Places a sprite (0 to 7) at x, y (signed values are relative) or lets it move on its own with `angle#speed`.",
+   "status": "maschinell"
+  },
+  "/keywords/MOVSPR/dialects/basic65/example": {
+   "de": "movspr 0, 100, 120\nmovspr 0, 90#5",
+   "en": "movspr 0, 100, 120\nmovspr 0, 90#5",
+   "status": "unverändert"
+  },
+  "/keywords/SPRCOLOR/syntax": {
+   "de": "sprcolor farbe1, farbe2",
+   "en": "sprcolor colour1, colour2",
+   "status": "maschinell"
+  },
+  "/keywords/SPRCOLOR/text": {
+   "de": "Setzt die beiden Zusatzfarben, die sich alle Multicolor-Sprites teilen.",
+   "en": "Sets the two extra colours shared by all multicolour sprites.",
+   "status": "maschinell"
+  },
+  "/keywords/SPRCOLOR/example": {
+   "de": "sprcolor 5, 7",
+   "en": "sprcolor 5, 7",
+   "status": "unverändert"
+  },
+  "/keywords/RREG/syntax": {
+   "de": "rreg a [, x, y, s]",
+   "en": "rreg a [, x, y, s]",
+   "status": "unverändert"
+  },
+  "/keywords/RREG/text": {
+   "de": "Liest nach `sys` die Prozessorregister in Variablen, so wie das Maschinenprogramm sie hinterlassen hat.",
+   "en": "After `sys`, reads the processor registers into variables as the machine code routine left them.",
+   "status": "maschinell"
+  },
+  "/keywords/RREG/example": {
+   "de": "rreg a, x, y",
+   "en": "rreg a, x, y",
+   "status": "unverändert"
+  },
+  "/keywords/ENVELOPE/syntax": {
+   "de": "envelope nr, a, d, s, r, welle, puls",
+   "en": "envelope no, a, d, s, r, wave, pulse",
+   "status": "maschinell"
+  },
+  "/keywords/ENVELOPE/text": {
+   "de": "Legt ein Instrument für `play` fest: Hüllkurve (Anschlag, Abfall, Halten, Ausklang), Wellenform und Pulsbreite.",
+   "en": "Defines an instrument for `play`: envelope (attack, decay, sustain, release), waveform and pulse width.",
+   "status": "maschinell"
+  },
+  "/keywords/ENVELOPE/example": {
+   "de": "envelope 0, 0, 9, 0, 0, 2, 1536",
+   "en": "envelope 0, 0, 9, 0, 0, 2, 1536",
+   "status": "unverändert"
+  },
+  "/keywords/CATALOG/syntax": {
+   "de": "catalog",
+   "en": "catalog",
+   "status": "unverändert"
+  },
+  "/keywords/CATALOG/text": {
+   "de": "Zeigt das Inhaltsverzeichnis der Diskette; gleichbedeutend mit `directory`.",
+   "en": "Shows the disk directory; same as `directory`.",
+   "status": "maschinell"
+  },
+  "/keywords/CATALOG/example": {
+   "de": "catalog",
+   "en": "catalog",
+   "status": "unverändert"
+  },
+  "/keywords/DOPEN/syntax": {
+   "de": "dopen#nr, \"name\" [, w | l länge]",
+   "en": "dopen#no, \"name\" [, w | l length]",
+   "status": "maschinell"
+  },
+  "/keywords/DOPEN/text": {
+   "de": "Öffnet eine Datei auf Diskette: ohne Zusatz zum Lesen, mit `w` zum Schreiben, mit `l` als relative Datei.",
+   "en": "Opens a disk file: for reading without a suffix, for writing with `w`, as a relative file with `l`.",
+   "status": "maschinell"
+  },
+  "/keywords/DOPEN/example": {
+   "de": "dopen#1, \"daten\", w",
+   "en": "dopen#1, \"data\", w",
+   "status": "maschinell"
+  },
+  "/keywords/APPEND/syntax": {
+   "de": "append#nr, \"name\"",
+   "en": "append#no, \"name\"",
+   "status": "maschinell"
+  },
+  "/keywords/APPEND/text": {
+   "de": "Öffnet eine vorhandene Datei zum Anhängen weiterer Daten ans Ende.",
+   "en": "Opens an existing file so that more data can be added at its end.",
+   "status": "maschinell"
+  },
+  "/keywords/APPEND/example": {
+   "de": "append#1, \"daten\"",
+   "en": "append#1, \"data\"",
+   "status": "maschinell"
+  },
+  "/keywords/DCLOSE/syntax": {
+   "de": "dclose [#nr]",
+   "en": "dclose [#no]",
+   "status": "maschinell"
+  },
+  "/keywords/DCLOSE/text": {
+   "de": "Schließt die mit `dopen` oder `append` geöffnete Datei; ohne Nummer alle.",
+   "en": "Closes the file opened with `dopen` or `append`; without a number, all of them.",
+   "status": "maschinell"
+  },
+  "/keywords/DCLOSE/example": {
+   "de": "dclose#1",
+   "en": "dclose#1",
+   "status": "unverändert"
+  },
+  "/keywords/BSAVE/syntax": {
+   "de": "bsave \"name\", b bank, p von to p bis",
+   "en": "bsave \"name\", b bank, p from to p to",
+   "status": "maschinell"
+  },
+  "/keywords/BSAVE/text": {
+   "de": "Speichert einen Speicherbereich als Datei. Die Endadresse zählt nicht mehr mit.",
+   "en": "Saves a memory range as a file. The end address itself is not included.",
+   "status": "maschinell"
+  },
+  "/keywords/BSAVE/example": {
+   "de": "bsave \"m\", b0, p4864 to p4868",
+   "en": "bsave \"m\", b0, p4864 to p4868",
+   "status": "unverändert"
+  },
+  "/keywords/BLOAD/syntax": {
+   "de": "bload \"name\" [, b bank, p adresse]",
+   "en": "bload \"name\" [, b bank, p address]",
+   "status": "maschinell"
+  },
+  "/keywords/BLOAD/text": {
+   "de": "Lädt eine Binärdatei in den Speicher, an die gespeicherte oder an die mit `p` angegebene Adresse.",
+   "en": "Loads a binary file into memory, at the saved address or at the one given with `p`.",
+   "status": "maschinell"
+  },
+  "/keywords/BLOAD/example": {
+   "de": "bload \"m\", b0, p4864",
+   "en": "bload \"m\", b0, p4864",
+   "status": "unverändert"
+  },
+  "/keywords/BLOAD/dialects/turbo_basic_xl/syntax": {
+   "de": "bload \"d:datei\"",
+   "en": "bload \"d:file\"",
+   "status": "maschinell"
+  },
+  "/keywords/BLOAD/dialects/turbo_basic_xl/text": {
+   "de": "Turbo BASIC XL: lädt eine binäre DOS-Datei an ihre gespeicherte Adresse, ohne sie zu starten.",
+   "en": "Turbo BASIC XL: loads a binary DOS file to its stored address without starting it.",
+   "status": "maschinell"
+  },
+  "/keywords/BLOAD/dialects/turbo_basic_xl/example": {
+   "de": "bload \"d:code.obj\"",
+   "en": "bload \"d:code.obj\"",
+   "status": "unverändert"
+  },
+  "/keywords/RECORD/syntax": {
+   "de": "record#nr, satz [, byte]",
+   "en": "record#no, record [, byte]",
+   "status": "maschinell"
+  },
+  "/keywords/RECORD/text": {
+   "de": "Stellt in einer relativen Datei den Satz ein, den die nächste Ein- oder Ausgabe betrifft.",
+   "en": "In a relative file, selects the record that the next input or output uses.",
+   "status": "maschinell"
+  },
+  "/keywords/RECORD/example": {
+   "de": "record#2, 3",
+   "en": "record#2, 3",
+   "status": "unverändert"
+  },
+  "/keywords/CONCAT/syntax": {
+   "de": "concat \"quelle\" to \"ziel\"",
+   "en": "concat \"source\" to \"target\"",
+   "status": "maschinell"
+  },
+  "/keywords/CONCAT/text": {
+   "de": "Hängt den Inhalt der ersten Datei an die zweite an.",
+   "en": "Appends the contents of the first file to the second.",
+   "status": "maschinell"
+  },
+  "/keywords/CONCAT/example": {
+   "de": "concat \"b\" to \"a\"",
+   "en": "concat \"b\" to \"a\"",
+   "status": "unverändert"
+  },
+  "/keywords/DVERIFY/syntax": {
+   "de": "dverify \"name\"",
+   "en": "dverify \"name\"",
+   "status": "unverändert"
+  },
+  "/keywords/DVERIFY/text": {
+   "de": "Vergleicht das Programm im Speicher mit der Datei auf Diskette.",
+   "en": "Compares the program in memory with the file on disk.",
+   "status": "maschinell"
+  },
+  "/keywords/DVERIFY/example": {
+   "de": "dverify \"spiel\"",
+   "en": "dverify \"game\"",
+   "status": "maschinell"
+  },
+  "/keywords/DCLEAR/syntax": {
+   "de": "dclear",
+   "en": "dclear",
+   "status": "unverändert"
+  },
+  "/keywords/DCLEAR/text": {
+   "de": "Initialisiert das Laufwerk und schließt dort alle Kanäle.",
+   "en": "Initialises the disk drive and closes all channels there.",
+   "status": "maschinell"
+  },
+  "/keywords/DCLEAR/example": {
+   "de": "dclear",
+   "en": "dclear",
+   "status": "unverändert"
+  },
+  "/keywords/SPRSAV/syntax": {
+   "de": "sprsav quelle, ziel",
+   "en": "sprsav source, target",
+   "status": "maschinell"
+  },
+  "/keywords/SPRSAV/text": {
+   "de": "Kopiert die Bilddaten eines Sprites zwischen Spritenummer und Zeichenkette, in beide Richtungen.",
+   "en": "Copies sprite image data between a sprite number and a string, in either direction.",
+   "status": "maschinell"
+  },
+  "/keywords/SPRSAV/example": {
+   "de": "sprsav 1, a$",
+   "en": "sprsav 1, a$",
+   "status": "unverändert"
+  },
+  "/keywords/COLLISION/syntax": {
+   "de": "collision art [, zeile]",
+   "en": "collision type [, line]",
+   "status": "maschinell"
+  },
+  "/keywords/COLLISION/text": {
+   "de": "Springt bei einer Kollision wie ein Unterprogramm zur Zeile: Art 1 Sprite gegen Sprite, 2 gegen Hintergrund, 3 Lichtgriffel. Ohne Zeile aus.",
+   "en": "On a collision, jumps to the line like a subroutine: type 1 sprite to sprite, 2 to background, 3 light pen. No line switches it off.",
+   "status": "maschinell"
+  },
+  "/keywords/COLLISION/example": {
+   "de": "collision 1, 500",
+   "en": "collision 1, 500",
+   "status": "unverändert"
+  },
+  "/keywords/BEGIN/syntax": {
+   "de": "if … then begin … bend",
+   "en": "if … then begin … bend",
+   "status": "unverändert"
+  },
+  "/keywords/BEGIN/text": {
+   "de": "Beginnt einen mehrzeiligen Block hinter `then` oder `else`, der mit `bend` endet.",
+   "en": "Starts a block spanning several lines after `then` or `else`, ending with `bend`.",
+   "status": "maschinell"
+  },
+  "/keywords/BEGIN/example": {
+   "de": "if a then begin\n  print \"ja\"\nbend",
+   "en": "if a then begin\n  print \"yes\"\nbend",
+   "status": "maschinell"
+  },
+  "/keywords/BEND/syntax": {
+   "de": "bend",
+   "en": "bend",
+   "status": "unverändert"
+  },
+  "/keywords/BEND/text": {
+   "de": "Beendet den mit `begin` eröffneten Block; ein `else` kann in derselben Zeile folgen.",
+   "en": "Ends the block opened with `begin`; an `else` may follow on the same line.",
+   "status": "maschinell"
+  },
+  "/keywords/BEND/example": {
+   "de": "if a then begin\n  a = 0\nbend : else a = 1",
+   "en": "if a then begin\n  a = 0\nbend : else a = 1",
+   "status": "unverändert"
+  },
+  "/keywords/WINDOW/syntax": {
+   "de": "window links, oben, rechts, unten [, 1]",
+   "en": "window left, top, right, bottom [, 1]",
+   "status": "maschinell"
+  },
+  "/keywords/WINDOW/text": {
+   "de": "Schränkt die Textausgabe auf ein Fenster ein; mit 1 am Ende wird es gelöscht. Zweimal `chr$(19)` hebt es auf.",
+   "en": "Limits text output to a window; a final 1 clears it. Printing `chr$(19)` twice removes it.",
+   "status": "maschinell"
+  },
+  "/keywords/WINDOW/example": {
+   "de": "window 5, 5, 30, 15, 1",
+   "en": "window 5, 5, 30, 15, 1",
+   "status": "unverändert"
+  },
+  "/keywords/BOOT/syntax": {
+   "de": "boot [\"name\"]",
+   "en": "boot [\"name\"]",
+   "status": "unverändert"
+  },
+  "/keywords/BOOT/text": {
+   "de": "Lädt eine Binärdatei und startet sie; ohne Namen wird der Bootsektor der Diskette ausgeführt.",
+   "en": "Loads a binary file and starts it; without a name the disk's boot sector is run.",
+   "status": "maschinell"
+  },
+  "/keywords/BOOT/example": {
+   "de": "boot \"programm\"",
+   "en": "boot \"program\"",
+   "status": "maschinell"
+  },
+  "/keywords/WIDTH/syntax": {
+   "de": "width 1|2",
+   "en": "width 1|2",
+   "status": "unverändert"
+  },
+  "/keywords/WIDTH/text": {
+   "de": "Stellt die Strichstärke der Grafikbefehle auf einfach (1) oder doppelt (2).",
+   "en": "Sets the line width of the graphics commands to single (1) or double (2).",
+   "status": "maschinell"
+  },
+  "/keywords/WIDTH/example": {
+   "de": "width 2",
+   "en": "width 2",
+   "status": "unverändert"
+  },
+  "/keywords/SPRDEF/syntax": {
+   "de": "sprdef",
+   "en": "sprdef",
+   "status": "unverändert"
+  },
+  "/keywords/SPRDEF/text": {
+   "de": "Öffnet den eingebauten Sprite-Editor des C128 zum Zeichnen der Sprites am Bildschirm.",
+   "en": "Opens the C128's built-in sprite editor for drawing sprites on screen.",
+   "status": "maschinell"
+  },
+  "/keywords/SPRDEF/example": {
+   "de": "sprdef",
+   "en": "sprdef",
+   "status": "unverändert"
+  },
+  "/keywords/QUIT/syntax": {
+   "de": "quit",
+   "en": "quit",
+   "status": "unverändert"
+  },
+  "/keywords/QUIT/text": {
+   "de": "Im BASIC 7.0 reserviert, aber nicht umgesetzt: Es erscheint `UNIMPLEMENTED COMMAND`.",
+   "en": "Reserved in BASIC 7.0 but not implemented: you get `UNIMPLEMENTED COMMAND`.",
+   "status": "maschinell"
+  },
+  "/keywords/QUIT/example": {
+   "de": "quit",
+   "en": "quit",
+   "status": "unverändert"
+  },
+  "/keywords/OFF/syntax": {
+   "de": "off",
+   "en": "off",
+   "status": "unverändert"
+  },
+  "/keywords/OFF/text": {
+   "de": "Im BASIC 7.0 allein nicht umgesetzt (`UNIMPLEMENTED COMMAND`).",
+   "en": "Not implemented on its own in BASIC 7.0 (`UNIMPLEMENTED COMMAND`).",
+   "status": "maschinell"
+  },
+  "/keywords/OFF/example": {
+   "de": "off",
+   "en": "off",
+   "status": "unverändert"
+  },
+  "/keywords/OFF/dialects/basic65/syntax": {
+   "de": "… off",
+   "en": "… off",
+   "status": "unverändert"
+  },
+  "/keywords/OFF/dialects/basic65/text": {
+   "de": "Abschaltwort hinter anderen Befehlen, zum Beispiel `cursor off`, `mouse off` oder `key off`.",
+   "en": "Switch-off word after other commands, for example `cursor off`, `mouse off` or `key off`.",
+   "status": "maschinell"
+  },
+  "/keywords/OFF/dialects/basic65/example": {
+   "de": "cursor off",
+   "en": "cursor off",
+   "status": "unverändert"
+  },
+  "/keywords/STASH/syntax": {
+   "de": "stash anzahl, adresse, reu-adresse, reu-bank",
+   "en": "stash count, address, reu-address, reu-bank",
+   "status": "maschinell"
+  },
+  "/keywords/STASH/text": {
+   "de": "Kopiert Bytes aus dem Rechner in eine Speichererweiterung (REU).",
+   "en": "Copies bytes from the computer into a RAM expansion unit (REU).",
+   "status": "maschinell"
+  },
+  "/keywords/STASH/example": {
+   "de": "stash 1000, 1024, 0, 0",
+   "en": "stash 1000, 1024, 0, 0",
+   "status": "unverändert"
+  },
+  "/keywords/FETCH/syntax": {
+   "de": "fetch anzahl, adresse, reu-adresse, reu-bank",
+   "en": "fetch count, address, reu-address, reu-bank",
+   "status": "maschinell"
+  },
+  "/keywords/FETCH/text": {
+   "de": "Holt Bytes aus der Speichererweiterung (REU) zurück in den Rechner.",
+   "en": "Brings bytes back from the RAM expansion unit (REU) into the computer.",
+   "status": "maschinell"
+  },
+  "/keywords/FETCH/example": {
+   "de": "fetch 1000, 1024, 0, 0",
+   "en": "fetch 1000, 1024, 0, 0",
+   "status": "unverändert"
+  },
+  "/keywords/SWAP/syntax": {
+   "de": "swap anzahl, adresse, reu-adresse, reu-bank",
+   "en": "swap count, address, reu-address, reu-bank",
+   "status": "maschinell"
+  },
+  "/keywords/SWAP/text": {
+   "de": "Tauscht einen Speicherbereich mit einem Bereich der Speichererweiterung (REU).",
+   "en": "Exchanges a memory range with a range in the RAM expansion unit (REU).",
+   "status": "maschinell"
+  },
+  "/keywords/SWAP/example": {
+   "de": "swap 1000, 1024, 0, 0",
+   "en": "swap 1000, 1024, 0, 0",
+   "status": "unverändert"
+  },
+  "/keywords/FAST/syntax": {
+   "de": "fast",
+   "en": "fast",
+   "status": "unverändert"
+  },
+  "/keywords/FAST/text": {
+   "de": "Schaltet auf 2 MHz. Der 40-Zeichen-Bildschirm bleibt dabei dunkel; zurück mit `slow`.",
+   "en": "Switches to 2 MHz. The 40-column screen goes blank meanwhile; `slow` switches back.",
+   "status": "maschinell"
+  },
+  "/keywords/FAST/example": {
+   "de": "fast",
+   "en": "fast",
+   "status": "unverändert"
+  },
+  "/keywords/FAST/dialects/basic65/syntax": {
+   "de": "fast [mhz]",
+   "en": "fast [mhz]",
+   "status": "unverändert"
+  },
+  "/keywords/FAST/dialects/basic65/text": {
+   "de": "Wählt die Taktrate wie `speed`: ohne Wert 40,5 MHz, mit 1 oder 3 die langsamen Stufen.",
+   "en": "Selects the clock rate like `speed`: 40.5 MHz without a value, 1 or 3 for the slow rates.",
+   "status": "maschinell"
+  },
+  "/keywords/FAST/dialects/basic65/example": {
+   "de": "fast",
+   "en": "fast",
+   "status": "unverändert"
+  },
+  "/keywords/SLOW/syntax": {
+   "de": "slow",
+   "en": "slow",
+   "status": "unverändert"
+  },
+  "/keywords/SLOW/text": {
+   "de": "Schaltet nach `fast` wieder auf 1 MHz zurück, der 40-Zeichen-Bildschirm erscheint wieder.",
+   "en": "Switches back to 1 MHz after `fast`; the 40-column screen reappears.",
+   "status": "maschinell"
+  },
+  "/keywords/SLOW/example": {
+   "de": "slow",
+   "en": "slow",
+   "status": "unverändert"
+  },
+  "/keywords/POT/syntax": {
+   "de": "pot(nr)",
+   "en": "pot(no)",
+   "status": "maschinell"
+  },
+  "/keywords/POT/text": {
+   "de": "Liest einen Drehregler (Paddle) 1 bis 4; der Wert reicht von 0 bis 255, mit Feuerknopf um 256 erhöht.",
+   "en": "Reads paddle 1 to 4; the value runs from 0 to 255, plus 256 when its button is pressed.",
+   "status": "maschinell"
+  },
+  "/keywords/POT/example": {
+   "de": "p = pot(1)",
+   "en": "p = pot(1)",
+   "status": "unverändert"
+  },
+  "/keywords/BUMP/syntax": {
+   "de": "bump(1|2)",
+   "en": "bump(1|2)",
+   "status": "unverändert"
+  },
+  "/keywords/BUMP/text": {
+   "de": "Liefert als Bitmuster, welche Sprites seit der letzten Abfrage kollidiert sind: 1 untereinander, 2 mit dem Hintergrund.",
+   "en": "Returns a bit pattern of the sprites that collided since the last call: 1 with each other, 2 with the background.",
+   "status": "maschinell"
+  },
+  "/keywords/BUMP/example": {
+   "de": "k = bump(1)",
+   "en": "k = bump(1)",
+   "status": "unverändert"
+  },
+  "/keywords/PEN/syntax": {
+   "de": "pen(nr)",
+   "en": "pen(no)",
+   "status": "maschinell"
+  },
+  "/keywords/PEN/text": {
+   "de": "Liest die Position des Lichtgriffels, je nach Nummer die x- oder y-Koordinate.",
+   "en": "Reads the light pen position, the x or y coordinate depending on the number.",
+   "status": "maschinell"
+  },
+  "/keywords/PEN/example": {
+   "de": "x = pen(0)",
+   "en": "x = pen(0)",
+   "status": "unverändert"
+  },
+  "/keywords/PEN/dialects/basic65/syntax": {
+   "de": "pen farbe",
+   "en": "pen colour",
+   "status": "maschinell"
+  },
+  "/keywords/PEN/dialects/basic65/text": {
+   "de": "Wählt die Stiftfarbe, mit der die Grafikbefehle zeichnen. Den Lichtgriffel liest `lpen`.",
+   "en": "Selects the pen colour the graphics commands draw with. The light pen is read with `lpen`.",
+   "status": "maschinell"
+  },
+  "/keywords/PEN/dialects/basic65/example": {
+   "de": "pen 1",
+   "en": "pen 1",
+   "status": "unverändert"
+  },
+  "/keywords/RSPPOS/syntax": {
+   "de": "rsppos(sprite, 0|1|2)",
+   "en": "rsppos(sprite, 0|1|2)",
+   "status": "unverändert"
+  },
+  "/keywords/RSPPOS/text": {
+   "de": "Liefert zu einem Sprite die x-Position (0), die y-Position (1) oder das Tempo (2).",
+   "en": "Returns a sprite's x position (0), y position (1) or speed (2).",
+   "status": "maschinell"
+  },
+  "/keywords/RSPPOS/example": {
+   "de": "x = rsppos(1, 0)",
+   "en": "x = rsppos(1, 0)",
+   "status": "unverändert"
+  },
+  "/keywords/RSPRITE/syntax": {
+   "de": "rsprite(sprite, merkmal)",
+   "en": "rsprite(sprite, property)",
+   "status": "maschinell"
+  },
+  "/keywords/RSPRITE/text": {
+   "de": "Fragt eine Sprite-Einstellung ab: 0 ein, 1 Farbe, 2 Vorrang, 3 und 4 Vergrößerung in x und y, 5 Multicolor.",
+   "en": "Queries a sprite setting: 0 on, 1 colour, 2 priority, 3 and 4 expansion in x and y, 5 multicolour.",
+   "status": "maschinell"
+  },
+  "/keywords/RSPRITE/example": {
+   "de": "f = rsprite(1, 1)",
+   "en": "f = rsprite(1, 1)",
+   "status": "unverändert"
+  },
+  "/keywords/RSPCOLOR/syntax": {
+   "de": "rspcolor(1|2)",
+   "en": "rspcolor(1|2)",
+   "status": "unverändert"
+  },
+  "/keywords/RSPCOLOR/text": {
+   "de": "Liefert eine der beiden Zusatzfarben der Multicolor-Sprites (siehe `sprcolor`).",
+   "en": "Returns one of the two extra colours of multicolour sprites (see `sprcolor`).",
+   "status": "maschinell"
+  },
+  "/keywords/RSPCOLOR/example": {
+   "de": "f = rspcolor(1)",
+   "en": "f = rspcolor(1)",
+   "status": "unverändert"
+  },
+  "/keywords/XOR/syntax": {
+   "de": "xor(a, b)",
+   "en": "xor(a, b)",
+   "status": "unverändert"
+  },
+  "/keywords/XOR/text": {
+   "de": "Bitweises Exklusiv-Oder zweier Zahlen von 0 bis 65535.",
+   "en": "Bitwise exclusive or of two numbers from 0 to 65535.",
+   "status": "maschinell"
+  },
+  "/keywords/XOR/example": {
+   "de": "print xor(12, 10)",
+   "en": "print xor(12, 10)",
+   "status": "unverändert"
+  },
+  "/keywords/XOR/dialects/basic65/syntax": {
+   "de": "a xor b",
+   "en": "a xor b",
+   "status": "unverändert"
+  },
+  "/keywords/XOR/dialects/basic65/text": {
+   "de": "Bitweises Exklusiv-Oder als Operator, wie `and` und `or`.",
+   "en": "Bitwise exclusive or as an operator, like `and` and `or`.",
+   "status": "maschinell"
+  },
+  "/keywords/XOR/dialects/basic65/example": {
+   "de": "print 12 xor 10",
+   "en": "print 12 xor 10",
+   "status": "unverändert"
+  },
+  "/keywords/RWINDOW/syntax": {
+   "de": "rwindow(0|1|2)",
+   "en": "rwindow(0|1|2)",
+   "status": "unverändert"
+  },
+  "/keywords/RWINDOW/text": {
+   "de": "Auskunft zum Textfenster: 0 letzte Zeile (Höhe minus 1), 1 letzte Spalte (Breite minus 1), 2 Bildschirmbreite 40 oder 80.",
+   "en": "Information about the text window: 0 last row (height minus 1), 1 last column (width minus 1), 2 screen width 40 or 80.",
+   "status": "maschinell"
+  },
+  "/keywords/RWINDOW/example": {
+   "de": "z = rwindow(0)",
+   "en": "z = rwindow(0)",
+   "status": "unverändert"
+  },
+  "/keywords/RWINDOW/dialects/basic65/syntax": {
+   "de": "rwindow(0|1|2|3)",
+   "en": "rwindow(0|1|2|3)",
+   "status": "unverändert"
+  },
+  "/keywords/RWINDOW/dialects/basic65/text": {
+   "de": "Auskunft zum Textfenster: 0 Breite, 1 Höhe, 2 Spaltenzahl des Bildschirms, 3 Zeilenzahl.",
+   "en": "Information about the text window: 0 width, 1 height, 2 screen columns, 3 screen rows.",
+   "status": "maschinell"
+  },
+  "/keywords/POINTER/syntax": {
+   "de": "pointer(variable)",
+   "en": "pointer(variable)",
+   "status": "unverändert"
+  },
+  "/keywords/POINTER/text": {
+   "de": "Liefert die Speicheradresse einer Variablen; bei Zeichenketten die des Verweises auf den Text.",
+   "en": "Returns the memory address of a variable; for strings, that of the descriptor pointing to the text.",
+   "status": "maschinell"
+  },
+  "/keywords/POINTER/example": {
+   "de": "a = pointer(x)",
+   "en": "a = pointer(x)",
+   "status": "unverändert"
+  },
+  "/keywords/RGRAPHIC/syntax": {
+   "de": "rgraphic(bildschirm, merkmal)",
+   "en": "rgraphic(screen, property)",
+   "status": "maschinell"
+  },
+  "/keywords/RGRAPHIC/text": {
+   "de": "Fragt Eigenschaften eines Grafikbildschirms ab, etwa ob er offen ist (0), Breiten- und Höhenkennung (1, 2) oder die Farbtiefe (3).",
+   "en": "Queries properties of a graphics screen, such as whether it is open (0), width and height flags (1, 2) or colour depth (3).",
+   "status": "maschinell"
+  },
+  "/keywords/RGRAPHIC/example": {
+   "de": "d = rgraphic(0, 3)",
+   "en": "d = rgraphic(0, 3)",
+   "status": "unverändert"
+  },
+  "/keywords/RCOLOR/syntax": {
+   "de": "rcolor(0|1|2|3)",
+   "en": "rcolor(0|1|2|3)",
+   "status": "unverändert"
+  },
+  "/keywords/RCOLOR/text": {
+   "de": "Liefert eine der Textfarben: 0 Hintergrund, 1 Schrift, 2 Hervorhebung, 3 Rahmen.",
+   "en": "Returns one of the text colours: 0 background, 1 text, 2 highlight, 3 border.",
+   "status": "maschinell"
+  },
+  "/keywords/RCOLOR/example": {
+   "de": "f = rcolor(3)",
+   "en": "f = rcolor(3)",
+   "status": "unverändert"
+  },
+  "/keywords/RPEN/syntax": {
+   "de": "rpen(0|1|2)",
+   "en": "rpen(0|1|2)",
+   "status": "unverändert"
+  },
+  "/keywords/RPEN/text": {
+   "de": "Liefert die Stiftfarben der Grafik: 0 Zeichenstift, 1 Radierer, 2 Umriss.",
+   "en": "Returns the graphics pen colours: 0 drawing pen, 1 eraser, 2 outline.",
+   "status": "maschinell"
+  },
+  "/keywords/RPEN/example": {
+   "de": "f = rpen(0)",
+   "en": "f = rpen(0)",
+   "status": "unverändert"
+  },
+  "/keywords/PASTE/syntax": {
+   "de": "paste x, y",
+   "en": "paste x, y",
+   "status": "unverändert"
+  },
+  "/keywords/PASTE/text": {
+   "de": "Fügt den mit `cut` oder `gcopy` gemerkten Bildausschnitt an der Position ein.",
+   "en": "Inserts the image section remembered by `cut` or `gcopy` at the position.",
+   "status": "maschinell"
+  },
+  "/keywords/PASTE/example": {
+   "de": "paste 100, 50",
+   "en": "paste 100, 50",
+   "status": "unverändert"
+  },
+  "/keywords/CUT/syntax": {
+   "de": "cut x, y, breite, höhe",
+   "en": "cut x, y, width, height",
+   "status": "maschinell"
+  },
+  "/keywords/CUT/text": {
+   "de": "Merkt sich einen Bildausschnitt und füllt die Stelle mit der Stiftfarbe.",
+   "en": "Remembers an image section and fills its place with the pen colour.",
+   "status": "maschinell"
+  },
+  "/keywords/CUT/example": {
+   "de": "cut 0, 0, 32, 32",
+   "en": "cut 0, 0, 32, 32",
+   "status": "unverändert"
+  },
+  "/keywords/LINE/syntax": {
+   "de": "line x0, y0 [, x1, y1 …]",
+   "en": "line x0, y0 [, x1, y1 …]",
+   "status": "unverändert"
+  },
+  "/keywords/LINE/text": {
+   "de": "Zeichnet in der Grafik Linien durch die angegebenen Punkte. `line input` liest dagegen eine ganze Eingabezeile.",
+   "en": "Draws lines through the given points in graphics. `line input`, by contrast, reads a whole line of input.",
+   "status": "maschinell"
+  },
+  "/keywords/LINE/example": {
+   "de": "line 0, 0, 100, 100",
+   "en": "line 0, 0, 100, 100",
+   "status": "unverändert"
+  },
+  "/keywords/MERGE/syntax": {
+   "de": "merge \"datei\"",
+   "en": "merge \"file\"",
+   "status": "maschinell"
+  },
+  "/keywords/MERGE/text": {
+   "de": "Hängt ein gespeichertes Programm an das Programm im Speicher an; dessen Zeilennummern müssen höher sein. Direktmodus.",
+   "en": "Appends a saved program to the one in memory; its line numbers must be higher. Direct mode.",
+   "status": "maschinell"
+  },
+  "/keywords/MERGE/example": {
+   "de": "merge \"teil2\"",
+   "en": "merge \"part2\"",
+   "status": "maschinell"
+  },
+  "/keywords/DIR/syntax": {
+   "de": "dir [muster]",
+   "en": "dir [pattern]",
+   "status": "maschinell"
+  },
+  "/keywords/DIR/text": {
+   "de": "Zeigt das Inhaltsverzeichnis; gleichbedeutend mit `directory` und `catalog`, auch mit Namensmuster.",
+   "en": "Shows the directory; same as `directory` and `catalog`, optionally with a name pattern.",
+   "status": "maschinell"
+  },
+  "/keywords/DIR/example": {
+   "de": "dir",
+   "en": "dir",
+   "status": "unverändert"
+  },
+  "/keywords/DIR/dialects/turbo_basic_xl/syntax": {
+   "de": "dir [\"d:muster\"]",
+   "en": "dir [\"d:pattern\"]",
+   "status": "maschinell"
+  },
+  "/keywords/DIR/dialects/turbo_basic_xl/text": {
+   "de": "Turbo BASIC XL: zeigt das Inhaltsverzeichnis der Diskette, auf Wunsch nach einem Namensmuster.",
+   "en": "Turbo BASIC XL: lists the disk directory, optionally filtered by a name pattern.",
+   "status": "maschinell"
+  },
+  "/keywords/DIR/dialects/turbo_basic_xl/example": {
+   "de": "dir \"d:*.bas\"",
+   "en": "dir \"d:*.bas\"",
+   "status": "unverändert"
+  },
+  "/keywords/LPEN/syntax": {
+   "de": "lpen(0|1)",
+   "en": "lpen(0|1)",
+   "status": "unverändert"
+  },
+  "/keywords/LPEN/text": {
+   "de": "Liest die Position des Lichtgriffels: 0 liefert x, 1 liefert y.",
+   "en": "Reads the light pen position: 0 returns x, 1 returns y.",
+   "status": "maschinell"
+  },
+  "/keywords/LPEN/example": {
+   "de": "x = lpen(0)",
+   "en": "x = lpen(0)",
+   "status": "unverändert"
+  },
+  "/keywords/LOG10/syntax": {
+   "de": "log10(zahl)",
+   "en": "log10(number)",
+   "status": "maschinell"
+  },
+  "/keywords/LOG10/text": {
+   "de": "Logarithmus zur Basis 10.",
+   "en": "Base 10 logarithm.",
+   "status": "maschinell"
+  },
+  "/keywords/LOG10/example": {
+   "de": "print log10(1000)",
+   "en": "print log10(1000)",
+   "status": "unverändert"
+  },
+  "/keywords/MOD/syntax": {
+   "de": "mod(a, b)",
+   "en": "mod(a, b)",
+   "status": "unverändert"
+  },
+  "/keywords/MOD/text": {
+   "de": "Rest der Division von a durch b, hier als Funktion geschrieben.",
+   "en": "Remainder of dividing a by b, written as a function here.",
+   "status": "maschinell"
+  },
+  "/keywords/MOD/example": {
+   "de": "r = mod(17, 5)",
+   "en": "r = mod(17, 5)",
+   "status": "unverändert"
+  },
+  "/keywords/MOD/dialects/turbo_basic_xl/syntax": {
+   "de": "a mod b",
+   "en": "a mod b",
+   "status": "unverändert"
+  },
+  "/keywords/MOD/dialects/turbo_basic_xl/text": {
+   "de": "Turbo BASIC XL: Operator für den Rest der Division.",
+   "en": "Turbo BASIC XL: operator giving the remainder of a division.",
+   "status": "maschinell"
+  },
+  "/keywords/MOD/dialects/turbo_basic_xl/example": {
+   "de": "r = 17 mod 5",
+   "en": "r = 17 mod 5",
+   "status": "unverändert"
+  },
+  "/keywords/PIXEL/syntax": {
+   "de": "pixel(x, y)",
+   "en": "pixel(x, y)",
+   "status": "unverändert"
+  },
+  "/keywords/PIXEL/text": {
+   "de": "Liefert die Farbe des Grafikpunkts an der Position.",
+   "en": "Returns the colour of the graphics pixel at the position.",
+   "status": "maschinell"
+  },
+  "/keywords/PIXEL/example": {
+   "de": "f = pixel(10, 10)",
+   "en": "f = pixel(10, 10)",
+   "status": "unverändert"
+  },
+  "/keywords/RPALETTE/syntax": {
+   "de": "rpalette(bildschirm, index, 0|1|2)",
+   "en": "rpalette(screen, index, 0|1|2)",
+   "status": "maschinell"
+  },
+  "/keywords/RPALETTE/text": {
+   "de": "Liest den Rot- (0), Grün- (1) oder Blauanteil (2) eines Paletteneintrags.",
+   "en": "Reads the red (0), green (1) or blue (2) part of a palette entry.",
+   "status": "maschinell"
+  },
+  "/keywords/RPALETTE/example": {
+   "de": "r = rpalette(0, 1, 0)",
+   "en": "r = rpalette(0, 1, 0)",
+   "status": "unverändert"
+  },
+  "/keywords/RSPEED/syntax": {
+   "de": "rspeed(0)",
+   "en": "rspeed(0)",
+   "status": "unverändert"
+  },
+  "/keywords/RSPEED/text": {
+   "de": "Liefert die eingestellte Taktrate: 1, 3 oder 40 (MHz).",
+   "en": "Returns the current clock rate: 1, 3 or 40 (MHz).",
+   "status": "maschinell"
+  },
+  "/keywords/RSPEED/example": {
+   "de": "m = rspeed(0)",
+   "en": "m = rspeed(0)",
+   "status": "unverändert"
+  },
+  "/keywords/RPLAY/syntax": {
+   "de": "rplay(stimme)",
+   "en": "rplay(voice)",
+   "status": "maschinell"
+  },
+  "/keywords/RPLAY/text": {
+   "de": "Liefert 1, solange die Stimme 1 bis 6 noch eine mit `play` gestartete Folge spielt.",
+   "en": "Returns 1 while voice 1 to 6 is still playing a sequence started with `play`.",
+   "status": "maschinell"
+  },
+  "/keywords/RPLAY/example": {
+   "de": "if rplay(1) then 100",
+   "en": "if rplay(1) then 100",
+   "status": "unverändert"
+  },
+  "/keywords/WPEEK/syntax": {
+   "de": "wpeek(adresse)",
+   "en": "wpeek(address)",
+   "status": "maschinell"
+  },
+  "/keywords/WPEEK/text": {
+   "de": "Liest zwei Bytes ab der Adresse als 16-Bit-Wert, Low-Byte zuerst.",
+   "en": "Reads two bytes at the address as a 16-bit value, low byte first.",
+   "status": "maschinell"
+  },
+  "/keywords/WPEEK/example": {
+   "de": "w = wpeek($2d)",
+   "en": "w = wpeek($2d)",
+   "status": "unverändert"
+  },
+  "/keywords/WPOKE/syntax": {
+   "de": "wpoke adresse, wert [, wert …]",
+   "en": "wpoke address, value [, value …]",
+   "status": "maschinell"
+  },
+  "/keywords/WPOKE/text": {
+   "de": "Schreibt 16-Bit-Werte in den Speicher, Low-Byte zuerst.",
+   "en": "Writes 16-bit values to memory, low byte first.",
+   "status": "maschinell"
+  },
+  "/keywords/WPOKE/example": {
+   "de": "wpoke $0400, 1234",
+   "en": "wpoke $0400, 1234",
+   "status": "unverändert"
+  },
+  "/keywords/FREAD#/syntax": {
+   "de": "fread# nr, adresse, länge",
+   "en": "fread# no, address, length",
+   "status": "maschinell"
+  },
+  "/keywords/FREAD#/text": {
+   "de": "Liest einen Block Bytes aus einer offenen Datei direkt in den Speicher.",
+   "en": "Reads a block of bytes from an open file straight into memory.",
+   "status": "maschinell"
+  },
+  "/keywords/FREAD#/example": {
+   "de": "fread#1, $40000, 256",
+   "en": "fread#1, $40000, 256",
+   "status": "unverändert"
+  },
+  "/keywords/FWRITE#/syntax": {
+   "de": "fwrite# nr, adresse, länge",
+   "en": "fwrite# no, address, length",
+   "status": "maschinell"
+  },
+  "/keywords/FWRITE#/text": {
+   "de": "Schreibt einen Speicherblock in eine offene Datei.",
+   "en": "Writes a block of memory to an open file.",
+   "status": "maschinell"
+  },
+  "/keywords/FWRITE#/example": {
+   "de": "fwrite#1, $40000, 256",
+   "en": "fwrite#1, $40000, 256",
+   "status": "unverändert"
+  },
+  "/keywords/DMA/syntax": {
+   "de": "dma befehl [, länge, quelle, qbank, ziel, zbank]",
+   "en": "dma command [, length, source, sbank, target, tbank]",
+   "status": "maschinell"
+  },
+  "/keywords/DMA/text": {
+   "de": "Ältere Form des Blockkopierens mit getrennten Bankangaben; für neue Programme ist `edma` gedacht.",
+   "en": "Older form of block copying with separate bank values; new programs should use `edma`.",
+   "status": "maschinell"
+  },
+  "/keywords/DMA/example": {
+   "de": "dma 0, 256, $0400, 0, $2000, 4",
+   "en": "dma 0, 256, $0400, 0, $2000, 4",
+   "status": "unverändert"
+  },
+  "/keywords/EDMA/syntax": {
+   "de": "edma befehl, länge, quelle, ziel",
+   "en": "edma command, length, source, target",
+   "status": "maschinell"
+  },
+  "/keywords/EDMA/text": {
+   "de": "Kopiert (Befehl 0) oder füllt (3, Quelle ist das Füllbyte) einen Speicherblock mit 28-Bit-Adressen.",
+   "en": "Copies (command 0) or fills (3, the source is the fill byte) a memory block using 28-bit addresses.",
+   "status": "maschinell"
+  },
+  "/keywords/EDMA/example": {
+   "de": "edma 0, 1000, $0400, $40000",
+   "en": "edma 0, 1000, $0400, $40000",
+   "status": "unverändert"
+  },
+  "/keywords/MEM/syntax": {
+   "de": "mem maske4, maske5",
+   "en": "mem mask4, mask5",
+   "status": "maschinell"
+  },
+  "/keywords/MEM/text": {
+   "de": "Reserviert 8-KB-Abschnitte der Bänke 4 und 5, damit die Grafik sie nicht benutzt.",
+   "en": "Reserves 8 KB segments of banks 4 and 5 so that graphics leaves them alone.",
+   "status": "maschinell"
+  },
+  "/keywords/MEM/example": {
+   "de": "mem 1, 0",
+   "en": "mem 1, 0",
+   "status": "unverändert"
+  },
+  "/keywords/SPEED/syntax": {
+   "de": "speed [mhz]",
+   "en": "speed [mhz]",
+   "status": "unverändert"
+  },
+  "/keywords/SPEED/text": {
+   "de": "Stellt die Taktrate ein: 1 oder 3 MHz, ohne oder mit anderem Wert 40,5 MHz.",
+   "en": "Sets the clock rate: 1 or 3 MHz, otherwise (or without a value) 40.5 MHz.",
+   "status": "maschinell"
+  },
+  "/keywords/SPEED/example": {
+   "de": "speed 1",
+   "en": "speed 1",
+   "status": "unverändert"
+  },
+  "/keywords/TYPE/syntax": {
+   "de": "type \"datei\"",
+   "en": "type \"file\"",
+   "status": "maschinell"
+  },
+  "/keywords/TYPE/text": {
+   "de": "Zeigt den Inhalt einer sequenziellen Textdatei am Bildschirm.",
+   "en": "Shows the contents of a sequential text file on screen.",
+   "status": "maschinell"
+  },
+  "/keywords/TYPE/example": {
+   "de": "type \"notiz\"",
+   "en": "type \"note\"",
+   "status": "maschinell"
+  },
+  "/keywords/BVERIFY/syntax": {
+   "de": "bverify \"name\" [, p adresse, b bank]",
+   "en": "bverify \"name\" [, p address, b bank]",
+   "status": "maschinell"
+  },
+  "/keywords/BVERIFY/text": {
+   "de": "Vergleicht eine Binärdatei mit dem Speicherinhalt.",
+   "en": "Compares a binary file with the contents of memory.",
+   "status": "maschinell"
+  },
+  "/keywords/BVERIFY/example": {
+   "de": "bverify \"daten\"",
+   "en": "bverify \"data\"",
+   "status": "maschinell"
+  },
+  "/keywords/ECTORY/syntax": {
+   "de": "directory",
+   "en": "directory",
+   "status": "unverändert"
+  },
+  "/keywords/ECTORY/text": {
+   "de": "Zweiter Teil des Worts `directory`: Das BASIC 65 speichert es als `dir` plus diesen Rest. Zeigt das Inhaltsverzeichnis.",
+   "en": "Second half of the word `directory`: BASIC 65 stores it as `dir` plus this remainder. Shows the directory.",
+   "status": "maschinell"
+  },
+  "/keywords/ECTORY/example": {
+   "de": "dir",
+   "en": "dir",
+   "status": "unverändert"
+  },
+  "/keywords/ERASE/syntax": {
+   "de": "erase \"name\"",
+   "en": "erase \"name\"",
+   "status": "unverändert"
+  },
+  "/keywords/ERASE/text": {
+   "de": "Löscht eine Datei; gleichbedeutend mit `scratch` und `delete` mit Dateinamen.",
+   "en": "Deletes a file; same as `scratch` and `delete` with a file name.",
+   "status": "maschinell"
+  },
+  "/keywords/ERASE/example": {
+   "de": "erase \"alt\"",
+   "en": "erase \"old\"",
+   "status": "maschinell"
+  },
+  "/keywords/FIND/syntax": {
+   "de": "find /text/ [, bereich]",
+   "en": "find /text/ [, range]",
+   "status": "maschinell"
+  },
+  "/keywords/FIND/text": {
+   "de": "Sucht im Programm nach einer Stelle und listet die Fundzeilen. Direktmodus.",
+   "en": "Searches the program for a text and lists the lines found. Direct mode.",
+   "status": "maschinell"
+  },
+  "/keywords/FIND/example": {
+   "de": "find \"score\"",
+   "en": "find \"score\"",
+   "status": "unverändert"
+  },
+  "/keywords/CHANGE/syntax": {
+   "de": "change /alt/ to /neu/ [, bereich]",
+   "en": "change /old/ to /new/ [, range]",
+   "status": "maschinell"
+  },
+  "/keywords/CHANGE/text": {
+   "de": "Ersetzt im Programm einen Text durch einen anderen. Direktmodus.",
+   "en": "Replaces one text with another throughout the program. Direct mode.",
+   "status": "maschinell"
+  },
+  "/keywords/CHANGE/example": {
+   "de": "change \"alt\" to \"neu\"",
+   "en": "change \"old\" to \"new\"",
+   "status": "maschinell"
+  },
+  "/keywords/SET/syntax": {
+   "de": "set def | disk | verify …",
+   "en": "set def | disk | verify …",
+   "status": "unverändert"
+  },
+  "/keywords/SET/text": {
+   "de": "Ändert Systemvorgaben, etwa das Standardlaufwerk (`set def 9`) oder die Prüfung beim Schreiben (`set verify on`).",
+   "en": "Changes system defaults, for example the default drive (`set def 9`) or verifying after writing (`set verify on`).",
+   "status": "maschinell"
+  },
+  "/keywords/SET/example": {
+   "de": "set def 9",
+   "en": "set def 9",
+   "status": "unverändert"
+  },
+  "/keywords/BIT/syntax": {
+   "de": "setbit | clrbit | hasbit",
+   "en": "setbit | clrbit | hasbit",
+   "status": "unverändert"
+  },
+  "/keywords/BIT/text": {
+   "de": "Teil der Bitbefehle: `setbit adresse, bit` setzt ein Bit (0 bis 7), `clrbit` löscht es.",
+   "en": "Part of the bit commands: `setbit address, bit` sets a bit (0 to 7), `clrbit` clears it.",
+   "status": "maschinell"
+  },
+  "/keywords/BIT/example": {
+   "de": "setbit $d020, 0",
+   "en": "setbit $d020, 0",
+   "status": "unverändert"
+  },
+  "/keywords/SCREEN/syntax": {
+   "de": "screen [nr,] breite, höhe, tiefe",
+   "en": "screen [no,] width, height, depth",
+   "status": "maschinell"
+  },
+  "/keywords/SCREEN/text": {
+   "de": "Richtet einen Grafikbildschirm ein und öffnet ihn; weitere Formen: `screen open`, `screen close`, `screen clr farbe`.",
+   "en": "Sets up and opens a graphics screen; further forms: `screen open`, `screen close`, `screen clr colour`.",
+   "status": "maschinell"
+  },
+  "/keywords/SCREEN/example": {
+   "de": "screen 320, 200, 2",
+   "en": "screen 320, 200, 2",
+   "status": "unverändert"
+  },
+  "/keywords/POLYGON/syntax": {
+   "de": "polygon x, y, xr, yr, ecken",
+   "en": "polygon x, y, xr, yr, sides",
+   "status": "maschinell"
+  },
+  "/keywords/POLYGON/text": {
+   "de": "Zeichnet ein regelmäßiges Vieleck um den Mittelpunkt mit den beiden Radien.",
+   "en": "Draws a regular polygon around the centre with the two radii.",
+   "status": "maschinell"
+  },
+  "/keywords/POLYGON/example": {
+   "de": "polygon 160, 100, 50, 50, 6",
+   "en": "polygon 160, 100, 50, 50, 6",
+   "status": "unverändert"
+  },
+  "/keywords/ELLIPSE/syntax": {
+   "de": "ellipse x, y, xradius, yradius",
+   "en": "ellipse x, y, xradius, yradius",
+   "status": "unverändert"
+  },
+  "/keywords/ELLIPSE/text": {
+   "de": "Zeichnet eine Ellipse in der Grafik; weitere Werte steuern Füllung und Bogen.",
+   "en": "Draws an ellipse in graphics; further values control filling and arc.",
+   "status": "maschinell"
+  },
+  "/keywords/ELLIPSE/example": {
+   "de": "ellipse 160, 100, 80, 40",
+   "en": "ellipse 160, 100, 80, 40",
+   "status": "unverändert"
+  },
+  "/keywords/VIEWPORT/syntax": {
+   "de": "viewport def x, y, breite, höhe",
+   "en": "viewport def x, y, width, height",
+   "status": "maschinell"
+  },
+  "/keywords/VIEWPORT/text": {
+   "de": "Begrenzt das Zeichnen auf einen Ausschnitt; `viewport clr` füllt ihn mit der Stiftfarbe.",
+   "en": "Restricts drawing to a section; `viewport clr` fills it with the pen colour.",
+   "status": "maschinell"
+  },
+  "/keywords/VIEWPORT/example": {
+   "de": "viewport def 0, 0, 100, 100",
+   "en": "viewport def 0, 0, 100, 100",
+   "status": "unverändert"
+  },
+  "/keywords/GCOPY/syntax": {
+   "de": "gcopy x, y, breite, höhe",
+   "en": "gcopy x, y, width, height",
+   "status": "maschinell"
+  },
+  "/keywords/GCOPY/text": {
+   "de": "Merkt sich einen Bildausschnitt, den `paste` an anderer Stelle einfügt.",
+   "en": "Remembers an image section that `paste` inserts elsewhere.",
+   "status": "maschinell"
+  },
+  "/keywords/GCOPY/example": {
+   "de": "gcopy 0, 0, 32, 32",
+   "en": "gcopy 0, 0, 32, 32",
+   "status": "unverändert"
+  },
+  "/keywords/PALETTE/syntax": {
+   "de": "palette bildschirm, index, r, g, b",
+   "en": "palette screen, index, r, g, b",
+   "status": "maschinell"
+  },
+  "/keywords/PALETTE/text": {
+   "de": "Legt eine Farbe der Palette fest, je Anteil 0 bis 15; `palette restore` stellt die Vorgabe wieder her.",
+   "en": "Defines a palette colour, 0 to 15 per part; `palette restore` brings back the default.",
+   "status": "maschinell"
+  },
+  "/keywords/PALETTE/example": {
+   "de": "palette 0, 1, 15, 0, 0",
+   "en": "palette 0, 1, 15, 0, 0",
+   "status": "unverändert"
+  },
+  "/keywords/DMODE/syntax": {
+   "de": "dmode jam, komplement, schablone, stil, dicke",
+   "en": "dmode jam, complement, stencil, style, thickness",
+   "status": "maschinell"
+  },
+  "/keywords/DMODE/text": {
+   "de": "Stellt die Zeichenart der Grafikbefehle ein, etwa Muster und Strichdicke.",
+   "en": "Sets how the graphics commands draw, for example pattern and line thickness.",
+   "status": "maschinell"
+  },
+  "/keywords/DMODE/example": {
+   "de": "dmode 0, 0, 0, 0, 1",
+   "en": "dmode 0, 0, 0, 0, 1",
+   "status": "unverändert"
+  },
+  "/keywords/DPAT/syntax": {
+   "de": "dpat art [, anzahl, byte …]",
+   "en": "dpat type [, count, byte …]",
+   "status": "maschinell"
+  },
+  "/keywords/DPAT/text": {
+   "de": "Wählt ein Füllmuster oder legt mit eigenen Bytes eines fest.",
+   "en": "Selects a fill pattern or defines one with your own bytes.",
+   "status": "maschinell"
+  },
+  "/keywords/DPAT/example": {
+   "de": "dpat 1",
+   "en": "dpat 1",
+   "status": "unverändert"
+  },
+  "/keywords/FORMAT/syntax": {
+   "de": "format \"name\" [, i id]",
+   "en": "format \"name\" [, i id]",
+   "status": "unverändert"
+  },
+  "/keywords/FORMAT/text": {
+   "de": "Formatiert die Diskette (wie `header`); alle Dateien gehen verloren. Mit Kennung vollständig, ohne nur schnell.",
+   "en": "Formats the disk (like `header`); all files are lost. With an ID it is a full format, without just a quick one.",
+   "status": "maschinell"
+  },
+  "/keywords/FORMAT/example": {
+   "de": "format \"daten\", i 01",
+   "en": "format \"data\", i 01",
+   "status": "maschinell"
+  },
+  "/keywords/GENLOCK/syntax": {
+   "de": "genlock …",
+   "en": "genlock …",
+   "status": "unverändert"
+  },
+  "/keywords/GENLOCK/text": {
+   "de": "Schaltet die Überlagerung mit einem externen Videosignal; sie braucht passende Zusatzhardware.",
+   "en": "Controls overlaying an external video signal; it needs suitable extra hardware.",
+   "status": "maschinell"
+  },
+  "/keywords/GENLOCK/example": {
+   "de": "genlock on",
+   "en": "genlock on",
+   "status": "unverändert"
+  },
+  "/keywords/FOREGROUND/syntax": {
+   "de": "foreground farbe",
+   "en": "foreground colour",
+   "status": "maschinell"
+  },
+  "/keywords/FOREGROUND/text": {
+   "de": "Setzt die Schriftfarbe (0 bis 31).",
+   "en": "Sets the text colour (0 to 31).",
+   "status": "maschinell"
+  },
+  "/keywords/FOREGROUND/example": {
+   "de": "foreground 1",
+   "en": "foreground 1",
+   "status": "unverändert"
+  },
+  "/keywords/BACKGROUND/syntax": {
+   "de": "background farbe",
+   "en": "background colour",
+   "status": "maschinell"
+  },
+  "/keywords/BACKGROUND/text": {
+   "de": "Setzt die Hintergrundfarbe des Bildschirms (0 bis 255).",
+   "en": "Sets the screen background colour (0 to 255).",
+   "status": "maschinell"
+  },
+  "/keywords/BACKGROUND/example": {
+   "de": "background 0",
+   "en": "background 0",
+   "status": "unverändert"
+  },
+  "/keywords/HIGHLIGHT/syntax": {
+   "de": "highlight farbe [, art]",
+   "en": "highlight colour [, mode]",
+   "status": "maschinell"
+  },
+  "/keywords/HIGHLIGHT/text": {
+   "de": "Setzt die Farbe für hervorgehobene Ausgaben: Art 0 Systemmeldungen, 1 `rem`, 2 Schlüsselwörter.",
+   "en": "Sets the colour for highlighted output: mode 0 system messages, 1 `rem`, 2 keywords.",
+   "status": "maschinell"
+  },
+  "/keywords/HIGHLIGHT/example": {
+   "de": "highlight 7, 2",
+   "en": "highlight 7, 2",
+   "status": "unverändert"
+  },
+  "/keywords/MOUSE/syntax": {
+   "de": "mouse on [, port, sprite …] | mouse off",
+   "en": "mouse on [, port, sprite …] | mouse off",
+   "status": "unverändert"
+  },
+  "/keywords/MOUSE/text": {
+   "de": "Schaltet die Maus ein, die dann ein Sprite als Zeiger bewegt, oder wieder aus.",
+   "en": "Switches on the mouse, which then moves a sprite as pointer, or switches it off again.",
+   "status": "maschinell"
+  },
+  "/keywords/MOUSE/example": {
+   "de": "mouse on",
+   "en": "mouse on",
+   "status": "unverändert"
+  },
+  "/keywords/RMOUSE/syntax": {
+   "de": "rmouse x, y, taste",
+   "en": "rmouse x, y, button",
+   "status": "maschinell"
+  },
+  "/keywords/RMOUSE/text": {
+   "de": "Liest Position und Tastenzustand der Maus in drei Variablen.",
+   "en": "Reads the mouse position and button state into three variables.",
+   "status": "maschinell"
+  },
+  "/keywords/RMOUSE/example": {
+   "de": "rmouse x, y, b",
+   "en": "rmouse x, y, b",
+   "status": "unverändert"
+  },
+  "/keywords/DISK/syntax": {
+   "de": "disk [befehl$]",
+   "en": "disk [command$]",
+   "status": "maschinell"
+  },
+  "/keywords/DISK/text": {
+   "de": "Schickt einen Befehl an das Laufwerk; ohne Angabe zeigt es dessen Status.",
+   "en": "Sends a command to the disk drive; without one it shows the drive status.",
+   "status": "maschinell"
+  },
+  "/keywords/DISK/example": {
+   "de": "disk \"i0\"",
+   "en": "disk \"i0\"",
+   "status": "unverändert"
+  },
+  "/keywords/CURSOR/syntax": {
+   "de": "cursor on|off [, spalte, zeile] | cursor x, y",
+   "en": "cursor on|off [, column, row] | cursor x, y",
+   "status": "maschinell"
+  },
+  "/keywords/CURSOR/text": {
+   "de": "Setzt den Textcursor oder schaltet seine Anzeige ein und aus.",
+   "en": "Positions the text cursor or switches its display on and off.",
+   "status": "maschinell"
+  },
+  "/keywords/CURSOR/example": {
+   "de": "cursor 10, 5",
+   "en": "cursor 10, 5",
+   "status": "unverändert"
+  },
+  "/keywords/RCURSOR/syntax": {
+   "de": "rcursor spalte, zeile",
+   "en": "rcursor column, row",
+   "status": "maschinell"
+  },
+  "/keywords/RCURSOR/text": {
+   "de": "Liest die Position des Textcursors in zwei Variablen.",
+   "en": "Reads the text cursor position into two variables.",
+   "status": "maschinell"
+  },
+  "/keywords/RCURSOR/example": {
+   "de": "rcursor x, y",
+   "en": "rcursor x, y",
+   "status": "unverändert"
+  },
+  "/keywords/LOADIFF/syntax": {
+   "de": "loadiff \"datei\"",
+   "en": "loadiff \"file\"",
+   "status": "maschinell"
+  },
+  "/keywords/LOADIFF/text": {
+   "de": "Lädt ein Bild im IFF-Format auf den Grafikbildschirm.",
+   "en": "Loads a picture in IFF format onto the graphics screen.",
+   "status": "maschinell"
+  },
+  "/keywords/LOADIFF/example": {
+   "de": "loadiff \"bild.iff\"",
+   "en": "loadiff \"picture.iff\"",
+   "status": "maschinell"
+  },
+  "/keywords/SAVEIFF/syntax": {
+   "de": "saveiff \"datei\"",
+   "en": "saveiff \"file\"",
+   "status": "maschinell"
+  },
+  "/keywords/SAVEIFF/text": {
+   "de": "Speichert den Grafikbildschirm als IFF-Bild.",
+   "en": "Saves the graphics screen as an IFF picture.",
+   "status": "maschinell"
+  },
+  "/keywords/SAVEIFF/example": {
+   "de": "saveiff \"bild.iff\"",
+   "en": "saveiff \"picture.iff\"",
+   "status": "maschinell"
+  },
+  "/keywords/EDIT/syntax": {
+   "de": "edit on|off",
+   "en": "edit on|off",
+   "status": "unverändert"
+  },
+  "/keywords/EDIT/text": {
+   "de": "Schaltet in den reinen Texteditor, dessen Zeilen als sequenzielle Datei gespeichert werden.",
+   "en": "Switches to the plain text editor, whose lines are saved as a sequential file.",
+   "status": "maschinell"
+  },
+  "/keywords/EDIT/example": {
+   "de": "edit on",
+   "en": "edit on",
+   "status": "unverändert"
+  },
+  "/keywords/FONT/syntax": {
+   "de": "font a|b|c|d|e|f",
+   "en": "font a|b|c|d|e|f",
+   "status": "unverändert"
+  },
+  "/keywords/FONT/text": {
+   "de": "Wählt den Zeichensatz: A/B mit ASCII-Zeichen, C PETSCII (Vorgabe), D bis F dieselben in Kleinschreibung.",
+   "en": "Selects the character set: A/B with ASCII characters, C PETSCII (default), D to F the same in lowercase mode.",
+   "status": "maschinell"
+  },
+  "/keywords/FONT/example": {
+   "de": "font c",
+   "en": "font c",
+   "status": "unverändert"
+  },
+  "/keywords/FGOTO/syntax": {
+   "de": "fgoto ausdruck",
+   "en": "fgoto expression",
+   "status": "maschinell"
+  },
+  "/keywords/FGOTO/text": {
+   "de": "Springt zu der Zeilennummer, die der Ausdruck ergibt.",
+   "en": "Jumps to the line number that the expression yields.",
+   "status": "maschinell"
+  },
+  "/keywords/FGOTO/example": {
+   "de": "fgoto 100 * n",
+   "en": "fgoto 100 * n",
+   "status": "unverändert"
+  },
+  "/keywords/FGOSUB/syntax": {
+   "de": "fgosub ausdruck",
+   "en": "fgosub expression",
+   "status": "maschinell"
+  },
+  "/keywords/FGOSUB/text": {
+   "de": "Ruft das Unterprogramm an der berechneten Zeilennummer auf; zurück mit `return`.",
+   "en": "Calls the subroutine at the calculated line number; `return` comes back.",
+   "status": "maschinell"
+  },
+  "/keywords/FGOSUB/example": {
+   "de": "fgosub 1000 + n",
+   "en": "fgosub 1000 + n",
+   "status": "unverändert"
+  },
+  "/keywords/MOUNT/syntax": {
+   "de": "mount [\"abbild\"] [, u8|u9]",
+   "en": "mount [\"image\"] [, u8|u9]",
+   "status": "maschinell"
+  },
+  "/keywords/MOUNT/text": {
+   "de": "Legt ein Diskettenabbild (D81, D64) von der SD-Karte in ein Laufwerk; ohne Namen das eingebaute Laufwerk.",
+   "en": "Puts a disk image (D81, D64) from the SD card into a drive; without a name, the internal floppy.",
+   "status": "maschinell"
+  },
+  "/keywords/MOUNT/example": {
+   "de": "mount \"spiel.d81\"",
+   "en": "mount \"game.d81\"",
+   "status": "maschinell"
+  },
+  "/keywords/FREEZER/syntax": {
+   "de": "freezer",
+   "en": "freezer",
+   "status": "unverändert"
+  },
+  "/keywords/FREEZER/text": {
+   "de": "Öffnet das Freezer-Menü des MEGA65.",
+   "en": "Opens the MEGA65 Freezer menu.",
+   "status": "maschinell"
+  },
+  "/keywords/FREEZER/example": {
+   "de": "freezer",
+   "en": "freezer",
+   "status": "unverändert"
+  },
+  "/keywords/CHDIR/syntax": {
+   "de": "chdir \"verzeichnis\"",
+   "en": "chdir \"directory\"",
+   "status": "maschinell"
+  },
+  "/keywords/CHDIR/text": {
+   "de": "Wechselt in ein Unterverzeichnis auf der Diskette oder SD-Karte.",
+   "en": "Changes into a subdirectory on disk or SD card.",
+   "status": "maschinell"
+  },
+  "/keywords/CHDIR/example": {
+   "de": "chdir \"spiele\"",
+   "en": "chdir \"games\"",
+   "status": "maschinell"
+  },
+  "/keywords/MKDIR/syntax": {
+   "de": "mkdir \"name\", l spuren",
+   "en": "mkdir \"name\", l tracks",
+   "status": "maschinell"
+  },
+  "/keywords/MKDIR/text": {
+   "de": "Legt auf einer D81 oder Diskette ein Unterverzeichnis mit 3 bis 38 Spuren an.",
+   "en": "Creates a subdirectory with 3 to 38 tracks on a D81 or floppy.",
+   "status": "maschinell"
+  },
+  "/keywords/MKDIR/example": {
+   "de": "mkdir \"spiele\", l 5",
+   "en": "mkdir \"games\", l 5",
+   "status": "maschinell"
+  },
+  "/keywords/DOT/syntax": {
+   "de": "dot x, y [, farbe]",
+   "en": "dot x, y [, colour]",
+   "status": "maschinell"
+  },
+  "/keywords/DOT/text": {
+   "de": "Setzt einen einzelnen Grafikpunkt.",
+   "en": "Sets a single graphics pixel.",
+   "status": "maschinell"
+  },
+  "/keywords/DOT/example": {
+   "de": "dot 160, 100",
+   "en": "dot 160, 100",
+   "status": "unverändert"
+  },
+  "/keywords/INFO/syntax": {
+   "de": "info",
+   "en": "info",
+   "status": "unverändert"
+  },
+  "/keywords/INFO/text": {
+   "de": "Zeigt Angaben zum System: Videomodus, ROM-Version, Takt und Speicherbelegung.",
+   "en": "Shows system information: video mode, ROM version, clock rate and memory use.",
+   "status": "maschinell"
+  },
+  "/keywords/INFO/example": {
+   "de": "info",
+   "en": "info",
+   "status": "unverändert"
+  },
+  "/keywords/LOCK/syntax": {
+   "de": "lock \"muster\"",
+   "en": "lock \"pattern\"",
+   "status": "maschinell"
+  },
+  "/keywords/LOCK/text": {
+   "de": "Schützt Dateien auf der Diskette gegen Löschen und Überschreiben.",
+   "en": "Protects files on the disk against deleting and overwriting.",
+   "status": "maschinell"
+  },
+  "/keywords/LOCK/example": {
+   "de": "lock \"daten\"",
+   "en": "lock \"data\"",
+   "status": "maschinell"
+  },
+  "/keywords/LOCK/dialects/turbo_basic_xl/syntax": {
+   "de": "lock \"d:datei\"",
+   "en": "lock \"d:file\"",
+   "status": "maschinell"
+  },
+  "/keywords/LOCK/dialects/turbo_basic_xl/text": {
+   "de": "Turbo BASIC XL: schützt eine Datei gegen Löschen und Überschreiben; im Verzeichnis steht dann ein `*`.",
+   "en": "Turbo BASIC XL: protects a file against deleting and overwriting; the directory then shows a `*`.",
+   "status": "maschinell"
+  },
+  "/keywords/LOCK/dialects/turbo_basic_xl/example": {
+   "de": "lock \"d:daten.dat\"",
+   "en": "lock \"d:data.dat\"",
+   "status": "maschinell"
+  },
+  "/keywords/UNLOCK/syntax": {
+   "de": "unlock \"muster\"",
+   "en": "unlock \"pattern\"",
+   "status": "maschinell"
+  },
+  "/keywords/UNLOCK/text": {
+   "de": "Hebt den mit `lock` gesetzten Schreibschutz von Dateien wieder auf.",
+   "en": "Removes the write protection set on files with `lock`.",
+   "status": "maschinell"
+  },
+  "/keywords/UNLOCK/example": {
+   "de": "unlock \"daten\"",
+   "en": "unlock \"data\"",
+   "status": "maschinell"
+  },
+  "/keywords/UNLOCK/dialects/turbo_basic_xl/syntax": {
+   "de": "unlock \"d:datei\"",
+   "en": "unlock \"d:file\"",
+   "status": "maschinell"
+  },
+  "/keywords/UNLOCK/dialects/turbo_basic_xl/text": {
+   "de": "Turbo BASIC XL: hebt den Schutz einer mit `lock` gesperrten Datei auf.",
+   "en": "Turbo BASIC XL: removes the protection of a file locked with `lock`.",
+   "status": "maschinell"
+  },
+  "/keywords/UNLOCK/dialects/turbo_basic_xl/example": {
+   "de": "unlock \"d:daten.dat\"",
+   "en": "unlock \"d:data.dat\"",
+   "status": "maschinell"
+  },
+  "/keywords/VSYNC/syntax": {
+   "de": "vsync rasterzeile",
+   "en": "vsync raster line",
+   "status": "maschinell"
+  },
+  "/keywords/VSYNC/text": {
+   "de": "Wartet, bis der Rasterstrahl die Zeile erreicht, um flimmerfrei zu zeichnen.",
+   "en": "Waits until the raster beam reaches the line, so that you can draw without flicker.",
+   "status": "maschinell"
+  },
+  "/keywords/VSYNC/example": {
+   "de": "vsync 250",
+   "en": "vsync 250",
+   "status": "unverändert"
+  },
+  "/keywords/ENTER/syntax": {
+   "de": "enter \"d:datei\"",
+   "en": "enter \"d:file\"",
+   "status": "maschinell"
+  },
+  "/keywords/ENTER/text": {
+   "de": "Liest ein als Text gespeichertes Listing (`list`) ein und mischt es mit dem Programm im Speicher.",
+   "en": "Reads a listing saved as text (`list`) and merges it with the program in memory.",
+   "status": "maschinell"
+  },
+  "/keywords/ENTER/example": {
+   "de": "enter \"d:teil.lst\"",
+   "en": "enter \"d:part.lst\"",
+   "status": "maschinell"
+  },
+  "/keywords/GO TO/syntax": {
+   "de": "go to zeile",
+   "en": "go to line",
+   "status": "maschinell"
+  },
+  "/keywords/GO TO/text": {
+   "de": "Gleichbedeutend mit `goto`.",
+   "en": "Same as `goto`.",
+   "status": "maschinell"
+  },
+  "/keywords/GO TO/example": {
+   "de": "go to 100",
+   "en": "go to 100",
+   "status": "unverändert"
+  },
+  "/keywords/COM/syntax": {
+   "de": "com a$(länge), b(anzahl)",
+   "en": "com a$(length), b(count)",
+   "status": "maschinell"
+  },
+  "/keywords/COM/text": {
+   "de": "Andere Schreibweise für `dim`: legt Zeichenketten und Felder an.",
+   "en": "Another spelling of `dim`: creates strings and arrays.",
+   "status": "maschinell"
+  },
+  "/keywords/COM/example": {
+   "de": "com a$(20)",
+   "en": "com a$(20)",
+   "status": "unverändert"
+  },
+  "/keywords/DEG/syntax": {
+   "de": "deg",
+   "en": "deg",
+   "status": "unverändert"
+  },
+  "/keywords/DEG/text": {
+   "de": "Die Winkelfunktionen rechnen danach in Grad statt im Bogenmaß.",
+   "en": "Afterwards the trigonometric functions work in degrees instead of radians.",
+   "status": "maschinell"
+  },
+  "/keywords/DEG/example": {
+   "de": "deg",
+   "en": "deg",
+   "status": "unverändert"
+  },
+  "/keywords/RAD/syntax": {
+   "de": "rad",
+   "en": "rad",
+   "status": "unverändert"
+  },
+  "/keywords/RAD/text": {
+   "de": "Die Winkelfunktionen rechnen wieder im Bogenmaß (das ist die Vorgabe).",
+   "en": "The trigonometric functions work in radians again (the default).",
+   "status": "maschinell"
+  },
+  "/keywords/RAD/example": {
+   "de": "rad",
+   "en": "rad",
+   "status": "unverändert"
+  },
+  "/keywords/STATUS/syntax": {
+   "de": "status #nr, var",
+   "en": "status #no, var",
+   "status": "maschinell"
+  },
+  "/keywords/STATUS/text": {
+   "de": "Liest den Status eines Kanals in eine Variable, etwa die Fehlernummer der letzten Ein-/Ausgabe.",
+   "en": "Reads the status of a channel into a variable, for example the error number of the last I/O.",
+   "status": "maschinell"
+  },
+  "/keywords/STATUS/example": {
+   "de": "status #1, s",
+   "en": "status #1, s",
+   "status": "unverändert"
+  },
+  "/keywords/POP/syntax": {
+   "de": "pop",
+   "en": "pop",
+   "status": "unverändert"
+  },
+  "/keywords/POP/text": {
+   "de": "Entfernt den obersten Eintrag vom Stack von `gosub` oder `for`, damit du ein Unterprogramm ohne `return` verlassen kannst.",
+   "en": "Removes the top entry from the `gosub` or `for` stack so that you can leave a subroutine without `return`.",
+   "status": "maschinell"
+  },
+  "/keywords/POP/example": {
+   "de": "pop",
+   "en": "pop",
+   "status": "unverändert"
+  },
+  "/keywords/?/syntax": {
+   "de": "? ausdruck",
+   "en": "? expression",
+   "status": "maschinell"
+  },
+  "/keywords/?/text": {
+   "de": "Kurzform von `print` mit gleicher Wirkung.",
+   "en": "Short form of `print` with the same effect.",
+   "status": "maschinell"
+  },
+  "/keywords/?/example": {
+   "de": "? \"hallo\"",
+   "en": "? \"hello\"",
+   "status": "maschinell"
+  },
+  "/keywords/LPRINT/syntax": {
+   "de": "lprint ausdruck",
+   "en": "lprint expression",
+   "status": "maschinell"
+  },
+  "/keywords/LPRINT/text": {
+   "de": "Wie `print`, gibt aber auf dem Drucker (`P:`) aus.",
+   "en": "Like `print`, but writes to the printer (`P:`).",
+   "status": "maschinell"
+  },
+  "/keywords/LPRINT/example": {
+   "de": "lprint \"hallo\"",
+   "en": "lprint \"hello\"",
+   "status": "maschinell"
+  },
+  "/keywords/CSAVE/syntax": {
+   "de": "csave",
+   "en": "csave",
+   "status": "unverändert"
+  },
+  "/keywords/CSAVE/text": {
+   "de": "Speichert das Programm auf Kassette.",
+   "en": "Saves the program to cassette.",
+   "status": "maschinell"
+  },
+  "/keywords/CSAVE/example": {
+   "de": "csave",
+   "en": "csave",
+   "status": "unverändert"
+  },
+  "/keywords/CLOAD/syntax": {
+   "de": "cload",
+   "en": "cload",
+   "status": "unverändert"
+  },
+  "/keywords/CLOAD/text": {
+   "de": "Lädt ein mit `csave` gespeichertes Programm von Kassette.",
+   "en": "Loads a program saved with `csave` from cassette.",
+   "status": "maschinell"
+  },
+  "/keywords/CLOAD/example": {
+   "de": "cload",
+   "en": "cload",
+   "status": "unverändert"
+  },
+  "/keywords/ADR/syntax": {
+   "de": "adr(a$)",
+   "en": "adr(a$)",
+   "status": "unverändert"
+  },
+  "/keywords/ADR/text": {
+   "de": "Liefert die Speicheradresse, an der der Inhalt einer Zeichenkette beginnt, etwa für Maschinencode mit `usr`.",
+   "en": "Returns the memory address where a string's contents begin, for example for machine code run with `usr`.",
+   "status": "maschinell"
+  },
+  "/keywords/ADR/example": {
+   "de": "x = adr(a$)",
+   "en": "x = adr(a$)",
+   "status": "unverändert"
+  },
+  "/keywords/CLOG/syntax": {
+   "de": "clog(zahl)",
+   "en": "clog(number)",
+   "status": "maschinell"
+  },
+  "/keywords/CLOG/text": {
+   "de": "Logarithmus zur Basis 10.",
+   "en": "Base 10 logarithm.",
+   "status": "maschinell"
+  },
+  "/keywords/CLOG/example": {
+   "de": "print clog(1000)",
+   "en": "print clog(1000)",
+   "status": "unverändert"
+  },
+  "/keywords/PADDLE/syntax": {
+   "de": "paddle(nr)",
+   "en": "paddle(no)",
+   "status": "maschinell"
+  },
+  "/keywords/PADDLE/text": {
+   "de": "Liest die Stellung eines Drehreglers (Paddle) als Zahl bis 228.",
+   "en": "Reads the position of a paddle as a number up to 228.",
+   "status": "maschinell"
+  },
+  "/keywords/PADDLE/example": {
+   "de": "p = paddle(0)",
+   "en": "p = paddle(0)",
+   "status": "unverändert"
+  },
+  "/keywords/STICK/syntax": {
+   "de": "stick(nr)",
+   "en": "stick(no)",
+   "status": "maschinell"
+  },
+  "/keywords/STICK/text": {
+   "de": "Liest den Joystick: 15 = Ruhe, 14 oben, 13 unten, 11 links, 7 rechts; Diagonalen sind die Kombinationen.",
+   "en": "Reads the joystick: 15 = centred, 14 up, 13 down, 11 left, 7 right; diagonals combine these.",
+   "status": "maschinell"
+  },
+  "/keywords/STICK/example": {
+   "de": "j = stick(0)",
+   "en": "j = stick(0)",
+   "status": "unverändert"
+  },
+  "/keywords/PTRIG/syntax": {
+   "de": "ptrig(nr)",
+   "en": "ptrig(no)",
+   "status": "maschinell"
+  },
+  "/keywords/PTRIG/text": {
+   "de": "Feuerknopf eines Paddles: 0 gedrückt, 1 nicht gedrückt.",
+   "en": "Button of a paddle: 0 pressed, 1 not pressed.",
+   "status": "maschinell"
+  },
+  "/keywords/PTRIG/example": {
+   "de": "k = ptrig(0)",
+   "en": "k = ptrig(0)",
+   "status": "unverändert"
+  },
+  "/keywords/STRIG/syntax": {
+   "de": "strig(nr)",
+   "en": "strig(no)",
+   "status": "maschinell"
+  },
+  "/keywords/STRIG/text": {
+   "de": "Feuerknopf des Joysticks: 0 gedrückt, 1 nicht gedrückt.",
+   "en": "Joystick fire button: 0 pressed, 1 not pressed.",
+   "status": "maschinell"
+  },
+  "/keywords/STRIG/example": {
+   "de": "if strig(0) = 0 then 100",
+   "en": "if strig(0) = 0 then 100",
+   "status": "unverändert"
+  },
+  "/keywords/MOVE/syntax": {
+   "de": "move von, nach, anzahl",
+   "en": "move from, to, count",
+   "status": "maschinell"
+  },
+  "/keywords/MOVE/text": {
+   "de": "Turbo BASIC XL: kopiert einen Speicherblock sehr schnell, beginnend beim ersten Byte.",
+   "en": "Turbo BASIC XL: copies a memory block very quickly, starting with the first byte.",
+   "status": "maschinell"
+  },
+  "/keywords/MOVE/example": {
+   "de": "move 1536, 1600, 16",
+   "en": "move 1536, 1600, 16",
+   "status": "unverändert"
+  },
+  "/keywords/-MOVE/syntax": {
+   "de": "-move von, nach, anzahl",
+   "en": "-move from, to, count",
+   "status": "maschinell"
+  },
+  "/keywords/-MOVE/text": {
+   "de": "Turbo BASIC XL: wie `move`, kopiert aber vom letzten Byte her; richtig, wenn das Ziel überlappend höher liegt.",
+   "en": "Turbo BASIC XL: like `move`, but copies from the last byte; correct when the target overlaps higher up.",
+   "status": "maschinell"
+  },
+  "/keywords/-MOVE/example": {
+   "de": "-move 1536, 1537, 16",
+   "en": "-move 1536, 1537, 16",
+   "status": "unverändert"
+  },
+  "/keywords/*F/syntax": {
+   "de": "*f + | -",
+   "en": "*f + | -",
+   "status": "unverändert"
+  },
+  "/keywords/*F/text": {
+   "de": "Turbo BASIC XL: mit `*f +` läuft eine `for`-Schleife gar nicht, wenn der Startwert schon hinter dem Ende liegt; `*f -` führt sie einmal aus.",
+   "en": "Turbo BASIC XL: with `*f +` a `for` loop is skipped if the start value is already past the end; `*f -` runs it once.",
+   "status": "maschinell"
+  },
+  "/keywords/*F/example": {
+   "de": "*f +",
+   "en": "*f +",
+   "status": "unverändert"
+  },
+  "/keywords/*L/syntax": {
+   "de": "*l + | -",
+   "en": "*l + | -",
+   "status": "unverändert"
+  },
+  "/keywords/*L/text": {
+   "de": "Turbo BASIC XL: schaltet beim Listen das Einrücken von Schleifen und Blöcken ein oder aus.",
+   "en": "Turbo BASIC XL: switches the indenting of loops and blocks in listings on or off.",
+   "status": "maschinell"
+  },
+  "/keywords/*L/example": {
+   "de": "*l -",
+   "en": "*l -",
+   "status": "unverändert"
+  },
+  "/keywords/*B/syntax": {
+   "de": "*b + | -",
+   "en": "*b + | -",
+   "status": "unverändert"
+  },
+  "/keywords/*B/text": {
+   "de": "Turbo BASIC XL: mit `*b +` löst die BREAK-Taste einen Fehler aus, den `trap` abfangen kann.",
+   "en": "Turbo BASIC XL: with `*b +` the BREAK key raises an error that `trap` can catch.",
+   "status": "maschinell"
+  },
+  "/keywords/*B/example": {
+   "de": "*b +",
+   "en": "*b +",
+   "status": "unverändert"
+  },
+  "/keywords/BPUT/syntax": {
+   "de": "bput #nr, adresse, länge",
+   "en": "bput #no, address, length",
+   "status": "maschinell"
+  },
+  "/keywords/BPUT/text": {
+   "de": "Turbo BASIC XL: schreibt einen Speicherblock in eine offene Datei.",
+   "en": "Turbo BASIC XL: writes a memory block to an open file.",
+   "status": "maschinell"
+  },
+  "/keywords/BPUT/example": {
+   "de": "bput #1, 1536, 256",
+   "en": "bput #1, 1536, 256",
+   "status": "unverändert"
+  },
+  "/keywords/BGET/syntax": {
+   "de": "bget #nr, adresse, länge",
+   "en": "bget #no, address, length",
+   "status": "maschinell"
+  },
+  "/keywords/BGET/text": {
+   "de": "Turbo BASIC XL: liest einen Block aus einer offenen Datei in den Speicher.",
+   "en": "Turbo BASIC XL: reads a block from an open file into memory.",
+   "status": "maschinell"
+  },
+  "/keywords/BGET/example": {
+   "de": "bget #1, 1536, 256",
+   "en": "bget #1, 1536, 256",
+   "status": "unverändert"
+  },
+  "/keywords/FILLTO/syntax": {
+   "de": "fillto x, y",
+   "en": "fillto x, y",
+   "status": "unverändert"
+  },
+  "/keywords/FILLTO/text": {
+   "de": "Turbo BASIC XL: zeichnet eine Linie zum Punkt und füllt dabei nach rechts mit der `fcolor`-Farbe bis zur nächsten Grenze.",
+   "en": "Turbo BASIC XL: draws a line to the point and fills rightwards with the `fcolor` colour up to the next boundary.",
+   "status": "maschinell"
+  },
+  "/keywords/FILLTO/example": {
+   "de": "fillto 10, 60",
+   "en": "fillto 10, 60",
+   "status": "unverändert"
+  },
+  "/keywords/FCOLOR/syntax": {
+   "de": "fcolor farbe",
+   "en": "fcolor colour",
+   "status": "maschinell"
+  },
+  "/keywords/FCOLOR/text": {
+   "de": "Turbo BASIC XL: wählt die Füllfarbe für `fillto`.",
+   "en": "Turbo BASIC XL: selects the fill colour for `fillto`.",
+   "status": "maschinell"
+  },
+  "/keywords/FCOLOR/example": {
+   "de": "fcolor 3",
+   "en": "fcolor 3",
+   "status": "unverändert"
+  },
+  "/keywords/PAUSE/syntax": {
+   "de": "pause anzahl",
+   "en": "pause count",
+   "status": "maschinell"
+  },
+  "/keywords/PAUSE/text": {
+   "de": "Turbo BASIC XL: wartet so viele Bildwechsel, bei PAL sind 50 etwa eine Sekunde.",
+   "en": "Turbo BASIC XL: waits that many screen frames; on PAL 50 is about one second.",
+   "status": "maschinell"
+  },
+  "/keywords/PAUSE/example": {
+   "de": "pause 50",
+   "en": "pause 50",
+   "status": "unverändert"
+  },
+  "/keywords/TIME$=/syntax": {
+   "de": "time$ = \"hhmmss\"",
+   "en": "time$ = \"hhmmss\"",
+   "status": "unverändert"
+  },
+  "/keywords/TIME$=/text": {
+   "de": "Turbo BASIC XL: stellt die Uhr aus Stunden, Minuten und Sekunden.",
+   "en": "Turbo BASIC XL: sets the clock from hours, minutes and seconds.",
+   "status": "maschinell"
+  },
+  "/keywords/TIME$=/example": {
+   "de": "time$ = \"120000\"",
+   "en": "time$ = \"120000\"",
+   "status": "unverändert"
+  },
+  "/keywords/--/text": {
+   "de": "Turbo BASIC XL: Trennzeile, die im Listing als Strichlinie erscheint.",
+   "en": "Turbo BASIC XL: separator line that appears as a row of dashes in listings.",
+   "status": "maschinell"
+  },
+  "/keywords/RENUM/syntax": {
+   "de": "renum ab, neu, schritt",
+   "en": "renum from, new, step",
+   "status": "maschinell"
+  },
+  "/keywords/RENUM/text": {
+   "de": "Turbo BASIC XL: nummeriert die Zeilen ab der angegebenen neu und passt Sprungziele an.",
+   "en": "Turbo BASIC XL: renumbers the lines from the given one and adjusts jump targets.",
+   "status": "maschinell"
+  },
+  "/keywords/RENUM/example": {
+   "de": "renum 10, 100, 10",
+   "en": "renum 10, 100, 10",
+   "status": "unverändert"
+  },
+  "/keywords/DEL/syntax": {
+   "de": "del von, bis",
+   "en": "del from, to",
+   "status": "maschinell"
+  },
+  "/keywords/DEL/text": {
+   "de": "Turbo BASIC XL: löscht die Programmzeilen im Bereich.",
+   "en": "Turbo BASIC XL: deletes the program lines in the range.",
+   "status": "maschinell"
+  },
+  "/keywords/DEL/example": {
+   "de": "del 100, 200",
+   "en": "del 100, 200",
+   "status": "unverändert"
+  },
+  "/keywords/DUMP/syntax": {
+   "de": "dump",
+   "en": "dump",
+   "status": "unverändert"
+  },
+  "/keywords/DUMP/text": {
+   "de": "Turbo BASIC XL: listet alle Variablen mit ihren Werten; gut für die Fehlersuche.",
+   "en": "Turbo BASIC XL: lists all variables with their values; handy for debugging.",
+   "status": "maschinell"
+  },
+  "/keywords/DUMP/example": {
+   "de": "dump",
+   "en": "dump",
+   "status": "unverändert"
+  },
+  "/keywords/TRACE/syntax": {
+   "de": "trace + | -",
+   "en": "trace + | -",
+   "status": "unverändert"
+  },
+  "/keywords/TRACE/text": {
+   "de": "Turbo BASIC XL: `trace +` zeigt beim Ablauf die Zeilennummern in eckigen Klammern, `trace -` schaltet es aus.",
+   "en": "Turbo BASIC XL: `trace +` shows the line numbers in square brackets while running, `trace -` switches it off.",
+   "status": "maschinell"
+  },
+  "/keywords/TRACE/example": {
+   "de": "trace +",
+   "en": "trace +",
+   "status": "unverändert"
+  },
+  "/keywords/TEXT/syntax": {
+   "de": "text x, y, ausdruck",
+   "en": "text x, y, expression",
+   "status": "maschinell"
+  },
+  "/keywords/TEXT/text": {
+   "de": "Turbo BASIC XL: schreibt Text an eine Pixelposition auf dem Grafikbildschirm, vor allem in `graphics 8`.",
+   "en": "Turbo BASIC XL: writes text at a pixel position on the graphics screen, mainly in `graphics 8`.",
+   "status": "maschinell"
+  },
+  "/keywords/TEXT/example": {
+   "de": "text 10, 10, \"punkte\"",
+   "en": "text 10, 10, \"score\"",
+   "status": "maschinell"
+  },
+  "/keywords/BRUN/syntax": {
+   "de": "brun \"d:datei\"",
+   "en": "brun \"d:file\"",
+   "status": "maschinell"
+  },
+  "/keywords/BRUN/text": {
+   "de": "Turbo BASIC XL: lädt eine binäre DOS-Datei und startet sie.",
+   "en": "Turbo BASIC XL: loads a binary DOS file and starts it.",
+   "status": "maschinell"
+  },
+  "/keywords/BRUN/example": {
+   "de": "brun \"d:code.obj\"",
+   "en": "brun \"d:code.obj\"",
+   "status": "unverändert"
+  },
+  "/keywords/GO#/syntax": {
+   "de": "go# name",
+   "en": "go# name",
+   "status": "unverändert"
+  },
+  "/keywords/GO#/text": {
+   "de": "Turbo BASIC XL: springt zu der Marke, die mit `# name` gesetzt wurde.",
+   "en": "Turbo BASIC XL: jumps to the label defined with `# name`.",
+   "status": "maschinell"
+  },
+  "/keywords/GO#/example": {
+   "de": "go# ende",
+   "en": "go# finish",
+   "status": "maschinell"
+  },
+  "/keywords/#/syntax": {
+   "de": "# name",
+   "en": "# name",
+   "status": "unverändert"
+  },
+  "/keywords/#/text": {
+   "de": "Turbo BASIC XL: setzt eine benannte Marke für `go#`, `trap #name` und `restore #name`.",
+   "en": "Turbo BASIC XL: defines a named label for `go#`, `trap #name` and `restore #name`.",
+   "status": "maschinell"
+  },
+  "/keywords/#/example": {
+   "de": "# ende",
+   "en": "# finish",
+   "status": "maschinell"
+  },
+  "/keywords/CLS/syntax": {
+   "de": "cls",
+   "en": "cls",
+   "status": "unverändert"
+  },
+  "/keywords/CLS/text": {
+   "de": "Turbo BASIC XL: löscht den Textbildschirm.",
+   "en": "Turbo BASIC XL: clears the text screen.",
+   "status": "maschinell"
+  },
+  "/keywords/CLS/example": {
+   "de": "cls",
+   "en": "cls",
+   "status": "unverändert"
+  },
+  "/keywords/DSOUND/syntax": {
+   "de": "dsound stimme, wert, verzerrung, lautstärke",
+   "en": "dsound voice, value, distortion, volume",
+   "status": "maschinell"
+  },
+  "/keywords/DSOUND/text": {
+   "de": "Turbo BASIC XL: wie `sound` mit 16-Bit-Frequenzwert für feinere Töne; dafür werden zwei Tonkanäle gekoppelt.",
+   "en": "Turbo BASIC XL: like `sound` with a 16-bit frequency value for finer pitch; two audio channels are joined for it.",
+   "status": "maschinell"
+  },
+  "/keywords/DSOUND/example": {
+   "de": "dsound 0, 3000, 10, 8",
+   "en": "dsound 0, 3000, 10, 8",
+   "status": "unverändert"
+  },
+  "/keywords/%PUT/syntax": {
+   "de": "%put #nr, wert",
+   "en": "%put #no, value",
+   "status": "maschinell"
+  },
+  "/keywords/%PUT/text": {
+   "de": "Turbo BASIC XL: schreibt eine Zahl im internen Format in eine Datei, kompakter und schneller als `print #`.",
+   "en": "Turbo BASIC XL: writes a number in internal format to a file, more compact and faster than `print #`.",
+   "status": "maschinell"
+  },
+  "/keywords/%PUT/example": {
+   "de": "%put #1, x",
+   "en": "%put #1, x",
+   "status": "unverändert"
+  },
+  "/keywords/%GET/syntax": {
+   "de": "%get #nr, var",
+   "en": "%get #no, var",
+   "status": "maschinell"
+  },
+  "/keywords/%GET/text": {
+   "de": "Turbo BASIC XL: liest eine mit `%put` geschriebene Zahl zurück.",
+   "en": "Turbo BASIC XL: reads back a number written with `%put`.",
+   "status": "maschinell"
+  },
+  "/keywords/%GET/example": {
+   "de": "%get #1, x",
+   "en": "%get #1, x",
+   "status": "unverändert"
+  },
+  "/keywords/DPEEK/syntax": {
+   "de": "dpeek(adresse)",
+   "en": "dpeek(address)",
+   "status": "maschinell"
+  },
+  "/keywords/DPEEK/text": {
+   "de": "Turbo BASIC XL: liest zwei Bytes als 16-Bit-Wert, Low-Byte zuerst.",
+   "en": "Turbo BASIC XL: reads two bytes as a 16-bit value, low byte first.",
+   "status": "maschinell"
+  },
+  "/keywords/DPEEK/example": {
+   "de": "a = dpeek(88)",
+   "en": "a = dpeek(88)",
+   "status": "unverändert"
+  },
+  "/keywords/INKEY$/syntax": {
+   "de": "inkey$",
+   "en": "inkey$",
+   "status": "unverändert"
+  },
+  "/keywords/INKEY$/text": {
+   "de": "Turbo BASIC XL: liefert die gedrückte Taste, ohne zu warten; ohne Taste eine leere Zeichenkette.",
+   "en": "Turbo BASIC XL: returns the pressed key without waiting; an empty string if there is none.",
+   "status": "maschinell"
+  },
+  "/keywords/INKEY$/example": {
+   "de": "k$ = inkey$",
+   "en": "k$ = inkey$",
+   "status": "unverändert"
+  },
+  "/keywords/FRAC/syntax": {
+   "de": "frac(zahl)",
+   "en": "frac(number)",
+   "status": "maschinell"
+  },
+  "/keywords/FRAC/text": {
+   "de": "Turbo BASIC XL: der Nachkommaanteil mit Vorzeichen.",
+   "en": "Turbo BASIC XL: the fractional part, keeping the sign.",
+   "status": "maschinell"
+  },
+  "/keywords/FRAC/example": {
+   "de": "print frac(-2.75)",
+   "en": "print frac(-2.75)",
+   "status": "unverändert"
+  },
+  "/keywords/TIME$/syntax": {
+   "de": "time$",
+   "en": "time$",
+   "status": "unverändert"
+  },
+  "/keywords/TIME$/text": {
+   "de": "Turbo BASIC XL: die Uhrzeit als Text `hhmmss`.",
+   "en": "Turbo BASIC XL: the time as text `hhmmss`.",
+   "status": "maschinell"
+  },
+  "/keywords/TIME$/example": {
+   "de": "print time$",
+   "en": "print time$",
+   "status": "unverändert"
+  },
+  "/keywords/RAND/syntax": {
+   "de": "rand(grenze)",
+   "en": "rand(limit)",
+   "status": "maschinell"
+  },
+  "/keywords/RAND/text": {
+   "de": "Turbo BASIC XL: ganze Zufallszahl von 0 bis unter die Grenze.",
+   "en": "Turbo BASIC XL: random whole number from 0 up to, but not including, the limit.",
+   "status": "maschinell"
+  },
+  "/keywords/RAND/example": {
+   "de": "w = rand(6) + 1",
+   "en": "w = rand(6) + 1",
+   "status": "unverändert"
+  },
+  "/keywords/TRUNC/syntax": {
+   "de": "trunc(zahl)",
+   "en": "trunc(number)",
+   "status": "maschinell"
+  },
+  "/keywords/TRUNC/text": {
+   "de": "Turbo BASIC XL: schneidet die Nachkommastellen ab, rundet also gegen null (anders als `int`).",
+   "en": "Turbo BASIC XL: cuts off the decimals, that is rounds towards zero (unlike `int`).",
+   "status": "maschinell"
+  },
+  "/keywords/TRUNC/example": {
+   "de": "print trunc(-2.7)",
+   "en": "print trunc(-2.7)",
+   "status": "unverändert"
+  },
+  "/keywords/UINSTR/syntax": {
+   "de": "uinstr(text, suchtext [, ab])",
+   "en": "uinstr(text, search [, from])",
+   "status": "maschinell"
+  },
+  "/keywords/UINSTR/text": {
+   "de": "Turbo BASIC XL: wie `instr`, aber ohne Rücksicht auf Groß- und Kleinschreibung.",
+   "en": "Turbo BASIC XL: like `instr`, but ignoring upper and lower case.",
+   "status": "maschinell"
+  },
+  "/keywords/UINSTR/example": {
+   "de": "p = uinstr(a$, \"b\")",
+   "en": "p = uinstr(a$, \"b\")",
+   "status": "unverändert"
+  },
+  "/keywords/ERR/syntax": {
+   "de": "err",
+   "en": "err",
+   "status": "unverändert"
+  },
+  "/keywords/ERR/text": {
+   "de": "Turbo BASIC XL: Nummer des letzten Fehlers, zum Auswerten nach `trap`.",
+   "en": "Turbo BASIC XL: number of the last error, for use after `trap`.",
+   "status": "maschinell"
+  },
+  "/keywords/ERR/example": {
+   "de": "print err",
+   "en": "print err",
+   "status": "unverändert"
+  },
+  "/keywords/ERL/syntax": {
+   "de": "erl",
+   "en": "erl",
+   "status": "unverändert"
+  },
+  "/keywords/ERL/text": {
+   "de": "Turbo BASIC XL: Zeilennummer, in der der letzte Fehler auftrat.",
+   "en": "Turbo BASIC XL: line number where the last error occurred.",
+   "status": "maschinell"
+  },
+  "/keywords/ERL/example": {
+   "de": "print erl",
+   "en": "print erl",
+   "status": "unverändert"
+  },
+  "/keywords/DIV/syntax": {
+   "de": "a div b",
+   "en": "a div b",
+   "status": "unverändert"
+  },
+  "/keywords/DIV/text": {
+   "de": "Turbo BASIC XL: ganzzahlige Division ohne Nachkommastellen.",
+   "en": "Turbo BASIC XL: integer division without decimals.",
+   "status": "maschinell"
+  },
+  "/keywords/DIV/example": {
+   "de": "q = 17 div 5",
+   "en": "q = 17 div 5",
+   "status": "unverändert"
+  },
+  "/keywords/EXOR/syntax": {
+   "de": "a exor b",
+   "en": "a exor b",
+   "status": "unverändert"
+  },
+  "/keywords/EXOR/text": {
+   "de": "Turbo BASIC XL: bitweises Exklusiv-Oder.",
+   "en": "Turbo BASIC XL: bitwise exclusive or.",
+   "status": "maschinell"
+  },
+  "/keywords/EXOR/example": {
+   "de": "x = 12 exor 10",
+   "en": "x = 12 exor 10",
+   "status": "unverändert"
+  },
+  "/keywords/DECBIN/syntax": {
+   "de": "decbin(text)",
+   "en": "decbin(text)",
+   "status": "maschinell"
+  },
+  "/keywords/DECBIN/text": {
+   "de": "Wandelt eine Zeichenkette mit Binärziffern in eine Zahl um; alles ab der ersten Nicht-Binärziffer (oder nach 32 Zeichen) wird übergangen.",
+   "en": "Converts a string of binary digits to a number; everything after the first non-binary digit (or after 32 characters) is ignored.",
+   "status": "maschinell"
+  },
+  "/keywords/DECBIN/example": {
+   "de": "a = decbin(\"1101\")",
+   "en": "a = decbin(\"1101\")",
+   "status": "unverändert"
+  },
+  "/keywords/STRBIN$/syntax": {
+   "de": "strbin$(zahl)",
+   "en": "strbin$(number)",
+   "status": "maschinell"
+  },
+  "/keywords/STRBIN$/text": {
+   "de": "Liefert die Zahl als Zeichenkette in Binärschreibweise; Nachkommastellen werden ignoriert. Gegenstück zu `decbin`.",
+   "en": "Returns the number as a string in binary notation; fractional parts are ignored. Counterpart to `decbin`.",
+   "status": "maschinell"
+  },
+  "/keywords/STRBIN$/example": {
+   "de": "a$ = strbin$(245)",
+   "en": "a$ = strbin$(245)",
+   "status": "unverändert"
+  },
+  "/keywords/HASBIT/syntax": {
+   "de": "hasbit(adresse, bit)",
+   "en": "hasbit(address, bit)",
+   "status": "maschinell"
+  },
+  "/keywords/HASBIT/text": {
+   "de": "Liefert -1 (wahr), wenn in dem Byte an der Adresse das Bit (0 bis 7) gesetzt ist, sonst 0. Gegenstück zu `setbit` und `clrbit`; erst ab ROM 920414.",
+   "en": "Returns -1 (true) if the bit (0 to 7) is set in the byte at the address, otherwise 0. Counterpart to `setbit` and `clrbit`; only from ROM 920414.",
+   "status": "maschinell"
+  },
+  "/keywords/HASBIT/example": {
+   "de": "if hasbit($d020, 0) then print \"gesetzt\"",
+   "en": "if hasbit($d020, 0) then print \"gesetzt\"",
+   "status": "unverändert"
+  },
+  "/keywords/RPT$/syntax": {
+   "de": "rpt$(text, anzahl)",
+   "en": "rpt$(text, count)",
+   "status": "maschinell"
+  },
+  "/keywords/RPT$/text": {
+   "de": "Liefert den Text so oft hintereinander, wie die Anzahl sagt (höchstens 255 Zeichen); bei leerem Text oder Anzahl 0 die leere Zeichenkette. Erst ab ROM 920414.",
+   "en": "Returns the text repeated as often as the count says (at most 255 characters); the empty string for an empty text or count 0. Only from ROM 920414.",
+   "status": "maschinell"
+  },
+  "/keywords/RPT$/example": {
+   "de": "print rpt$(\"=\", 30)",
+   "en": "print rpt$(\"=\", 30)",
+   "status": "unverändert"
+  },
+  "/keywords/RDISK/syntax": {
+   "de": "rdisk(eigenschaft)",
+   "en": "rdisk(property)",
+   "status": "maschinell"
+  },
+  "/keywords/RDISK/text": {
+   "de": "Liefert eine Eigenschaft der letzten Laufwerksaktion: 0 gelesene oder geschriebene Bytes, 1 Gerätenummer, 2 Laufwerksnummer bei Mehrfachlaufwerken. Erst ab ROM 920414.",
+   "en": "Returns a property of the most recent disk action: 0 bytes read or written, 1 unit number, 2 drive number of multi-drive devices. Only from ROM 920414.",
+   "status": "maschinell"
+  },
+  "/keywords/RDISK/example": {
+   "de": "print rdisk(0)",
+   "en": "print rdisk(0)",
+   "status": "unverändert"
+  },
+  "/keywords/LOG2/syntax": {
+   "de": "log2(ausdruck)",
+   "en": "log2(expression)",
+   "status": "maschinell"
+  },
+  "/keywords/LOG2/text": {
+   "de": "Liefert den Logarithmus zur Basis 2. `log2(0)` ist ein Fehler (ILLEGAL QUANTITY). Erst ab ROM 920414.",
+   "en": "Returns the base-2 logarithm. `log2(0)` is an error (ILLEGAL QUANTITY). Only from ROM 920414.",
+   "status": "maschinell"
+  },
+  "/keywords/LOG2/example": {
+   "de": "print log2(8)",
+   "en": "print log2(8)",
+   "status": "unverändert"
+  },
+  "/keywords/RSPRSYS/syntax": {
+   "de": "rsprsys(n)",
+   "en": "rsprsys(n)",
+   "status": "maschinell"
+  },
+  "/keywords/RSPRSYS/text": {
+   "de": "Liefert einen Parameter des Sprite-Systems; `rsprsys(0)` ist 1, wenn der Hires-Sprite-Modus eingeschaltet ist, sonst 0. Gegenstück zu `sprite sys`. Erst ab ROM 920414.",
+   "en": "Returns a parameter of the sprite system; `rsprsys(0)` is 1 if the hires sprite mode is on, otherwise 0. Counterpart to `sprite sys`. Only from ROM 920414.",
+   "status": "maschinell"
+  },
+  "/keywords/RSPRSYS/example": {
+   "de": "print rsprsys(0)",
+   "en": "print rsprsys(0)",
+   "status": "unverändert"
+  },
+  "/keywords/TURBO/syntax": {
+   "de": "turbo …",
+   "en": "turbo …",
+   "status": "maschinell"
+  },
+  "/keywords/TURBO/text": {
+   "de": "Befehl der ROM-Tabelle (Token `$FE38`); in der Referenz zum MEGA65 nicht beschrieben.",
+   "en": "Command in the ROM table (token `$FE38`); not described in the MEGA65 reference.",
+   "status": "maschinell"
+  },
+  "/keywords/TURBO/example": {
+   "de": "turbo",
+   "en": "turbo",
+   "status": "unverändert"
   }
  }
 }

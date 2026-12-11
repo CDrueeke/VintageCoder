@@ -6,8 +6,9 @@ stufe: Beginner
 zeit: 30 minutes
 siehe_auch: [assembler, editor, bauen-starten]
 referenz: [basic, basic-labels, basic-names, basic-dialects, basic-directives, basic-tools, turbo-disk]
+teil: Part II: Programming
 i18n_status: maschinell
-i18n_quelle: 2ec2c3ce55e6
+i18n_quelle: 8c13276b7c2d
 ---
 
 # BASIC in the IDE
@@ -19,7 +20,9 @@ i18n_quelle: 2ec2c3ce55e6
 - A project with the **BASIC** template, see [Your first project](kapitel:erstes-projekt), or a new file with the extension `.bas` in an existing project (right-click in the project tree or the button **New file** above the tree, in the dialog "New file" the type **BASIC (.bas)**).
 - A BASIC project has no dialect of its own to set: The BASIC automatically follows the **target system** of your project.
 
-## BASIC stays BASIC
+## Overview
+
+### BASIC stays BASIC
 
 In VintageCoder, you write BASIC **in the original dialect of the target system**: BASIC V2 on the C64 and VIC-20, BASIC 7.0 on the C128, BASIC 3.5 on the Plus/4, BASIC 65 on the MEGA65, Atari BASIC (or Turbo BASIC XL) on the Atari. There is no language of its own and there are no new commands. What the computer understands, you may write, and the built program is what the computer itself would have made of your text.
 
@@ -33,18 +36,18 @@ The conveniences concern only the **surroundings**:
 
 ## Step by step: my first BASIC program
 
-1. In your project, open the BASIC file (with the template, `src/c64/main.bas`). Replace the content with:
+1. In your project, open the BASIC file (with the template, `main.bas`). Replace the content with:
 
 ```basic
 ; My first program
 print "{clr}hello world"
-summe = 0
+sum = 0
 for i = 1 to 10
-  summe = summe + i
+  sum = sum + i
 next i
-print "sum ="; summe
-@ende:
-goto @ende
+print "sum ="; sum
+@done:
+goto @done
 ```
 
 2. Press **F5** (Run start program; this applies if the BASIC file is the start program of the project, as with the template). VintageCoder builds the program and runs it in the emulator. On the C64, "HELLO WORLD" and "SUM = 55" appear.
@@ -53,22 +56,24 @@ Line by line:
 
 - `; My first program` is a **comment** for you. A semicolon at the start of a line makes the line a comment. It does not go into the program and costs neither memory nor time.
 - `print "{clr}hello world"` prints text. In curly brackets are **control characters**: `{clr}` clears the screen. Text written in lowercase appears as uppercase on the C64; this is the normal display.
-- `summe = 0` assigns the value 0 to a **variable** (a named place in memory for a number).
+- `sum = 0` assigns the value 0 to a **variable** (a named place in memory for a number).
 - `for i = 1 to 10` ... `next i` is a counting loop: `i` runs from 1 to 10. You may indent the lines in between; the translator removes the indentation.
-- `print "sum ="; summe` prints text and number together.
-- `@ende:` is a **jump label**. `goto @ende` jumps there; here the program jumps to itself and stops, so that the output stays on the screen.
+- `print "sum ="; sum` prints text and number together.
+- `@done:` is a **jump label**. `goto @done` jumps there; here the program jumps to itself and stops, so that the output stays on the screen.
 
 > **Info:** In the source texts of this chapter, the lines have **no number**. When building, each line automatically gets the next number (10, 20, 30 ...); comment lines and empty lines get none. The built program looks like this:
 
 ```text
 10 print "{clr}hello world"
-20 summe = 0
+20 su = 0
 30 for i = 1 to 10
-40 summe = summe + i
+40 su = su + i
 50 next i
-60 print "sum ="; summe
+60 print "sum ="; su
 70 goto 70
 ```
+
+The variable `sum` has become `su`: the C64 tells names apart only by their first two characters, so VintageCoder converts long names to short names (see the section "Long variable names"). The text in quotation marks stays as it is.
 
 > **Caution:** The translator does **not check syntax**. It turns your text into the commands of the dialect, but it does not understand the sentences. A typing error like `x = 5 +` builds without a message, and the computer reports the error only when running (`?SYNTAX ERROR IN 10`). So always try your program in the emulator.
 
@@ -80,17 +85,17 @@ In classic BASIC, you jump with `GOTO 100`. Then you have to remember line numbe
 ; Counts from 1 to 5, with a jump label instead of a line number
 print "{clr}"
 n = 1
-@schleife:
+@loop:
 print "number"; n
 n = n + 1
-if n <= 5 then goto @schleife
-@ende:
-goto @ende
+if n <= 5 then goto @loop
+@done:
+goto @done
 ```
 
-- A label begins with `@` and, in its definition, ends with a **colon** (`@schleife:`). The line contains nothing else; the label applies to the next statement.
-- `goto @schleife` (and likewise `gosub @name`, `then @name`) jumps to the label.
-- When building, VintageCoder replaces `@schleife` with the line number. The built program looks like this:
+- A label begins with `@` and, in its definition, ends with a **colon** (`@loop:`). The line contains nothing else; the label applies to the next statement.
+- `goto @loop` (and likewise `gosub @name`, `then @name`) jumps to the label.
+- When building, VintageCoder replaces `@loop` with the line number. The built program looks like this:
 
 ```text
 10 print "{clr}"
@@ -101,27 +106,26 @@ goto @ende
 60 goto 60
 ```
 
-Which line a label got (`@schleife = line 30`), you can see in the built program; it is stored as text in `build/<name>.classic.txt`. If you do want to number a line yourself, write the number in front as usual; you can mix both.
+Which line a label got (`@loop = line 30`), you can see in the built program; it is stored as text in `build/<name>.classic.txt`. If you do want to number a line yourself, write the number in front as usual; you can mix both.
 
-<!-- Bild offen: basic-marken -->
+![The BASIC source hello_basic.bas without line numbers: explanatory comments at the top, the lines #numbering, #longnames and #define, and further down the label @neu.](bild:basic-marken "Labels (@name) in the source; the build assigns the line numbers.")
 
 If you already have a program with line numbers, or want line numbers again to pass the program on, you convert it. How this works is described further down in the section "Converting: labels, numbers, renumbering".
 
 ## Long variable names
 
-On the C64, VIC-20, C128, Plus/4 and MEGA65, the BASIC tells variable names apart only by the **first two characters**. There, `punkte` and `punkt` are the **same** variable, namely `PU`. This error is sneaky, because the program runs and only calculates wrongly. In addition: The BASIC recognizes commands in the middle of a word. In `total` there is `TO`, in `score` there is `OR`, in `form` there is `FOR`; the device then reports `?SYNTAX ERROR`.
+On the C64, VIC-20, C128, Plus/4 and MEGA65, the BASIC tells variable names apart only by the **first two characters**. There, `punkte` and `punkt` would be the **same** variable, namely `PU`. This error is sneaky, because the program runs and only calculates wrongly. In addition: The BASIC recognizes commands in the middle of a word. In `total` there is `TO`, in `score` there is `OR`, in `form` there is `FOR`; the device then reports `?SYNTAX ERROR`.
 
-With the line `#longnames` at the start of the file, you get long, meaningful names. The translator converts them to short names when building and makes sure that no names collide and no keywords appear:
+VintageCoder takes care of both: long, meaningful names work **by themselves**. When building, the translator converts them to short names and makes sure that no names collide and no keywords appear:
 
 ```basic
-#longnames
 ; Two different variables, although they begin the same
 punkte = 10
 punkt = 5
 print "{clr}punkte ="; punkte
 print "punkt ="; punkt
-@ende:
-goto @ende
+@done:
+goto @done
 ```
 
 When building, VintageCoder reports a warning (in the **Problems** tab of the tray below the editor) and stores the assignment:
@@ -132,17 +136,30 @@ Long names -> short names:
   punkt                      ->  PN         (number)
 ```
 
-The warning (W313) only says: The two names differ only after the first two characters, and VintageCoder has separated them for you. The built program uses `PU` and `PN`.
+The warning (W313) only says: The two names differ only after the first two characters, and VintageCoder has separated them for you. The built program uses `PU` and `PN`. The assignment table is also stored as a file in the folder `build/` (`....vars.txt`).
 
-<!-- Bild offen: basic-langenamen -->
+![The BASIC source punkte.bas with long variable names such as zaehler% and punkte; the comment at the top explains which short names the build makes of them.](bild:basic-langenamen "Long names in the source; the build creates unique short names.")
 
-The assignment table is also stored as a file in the folder `build/` (`....vars.txt`). A detailed example is in the project `examples/c64/basic_langenamen`. On the **Atari**, you do not need `#longnames`: There, all characters of a name count.
+### When the conversion applies
+
+The conversion applies automatically if both are true:
+
+- At least one name is longer than two characters or contains `_`.
+- No command sticks to a name or a number.
+
+If a command sticks anywhere, as in `FORI=1TO3` or `GOTO100`, VintageCoder takes the program for classic BASIC and leaves **all** names as they are. If such a program contains long names, the build warns with **B169** and names the place. Then put spaces around the commands. Programs with `TIME` or `STATUS` also count as classic.
+
+With the line `#longnames` you force the conversion. Only names that receive a value somewhere are renamed (`name =`, `FOR`, `DIM`, `INPUT`, `READ`, `GET`, `DEF FN`). A name without such a place stays, and the build warns with **B179**; often a typing error is behind it. On the **Atari**, all characters of a name count; there, only the underscore is replaced. All details are in the help page [BASIC: long variable names](hilfe:basic-names).
 
 ## Hex and binary numbers
 
 You may write numbers in the source text in hexadecimal (`$D020`) and binary (`%00001110`): `poke $d020,%00001110`. When building, this becomes what the dialect understands (`poke 53280,14`); the notation does not change the program. In strings and after `rem`, everything stays as it is; in `data` lines, complete numbers are converted. `a$` and `a%` are still variable names. As a jump target (`goto $0100`), they are not allowed: use a label.
 
-In the editor, hex, binary and decimal have their own colors. If you rest the mouse over a number for a moment, a card shows all notations and, for addresses, the chip register with name, access and meaning of the bits. If the number stands after `poke`, the card also splits the value into its bit fields. The number tools (a dialog for converting, with a bit editor) and the hex suggestions for imported programs are not yet available in this version. The help page [BASIC](hilfe:basic) describes the BASIC as a whole.
+In the editor, hex, binary and decimal have their own colors. If you rest the mouse over a number for a moment, a card shows all notations and, for addresses, the chip register with name, access and meaning of the bits. If the number stands after `poke`, the card also splits the value into its bit fields. The menu **Edit** also has the **number tools** (conversion with a bit editor) and the **hex suggestions**: they list decimal addresses of known registers in the open BASIC file and write the ticked ones as `$D020`. The help page [BASIC](hilfe:basic) describes the BASIC as a whole.
+
+## Help for a command
+
+Rest the mouse briefly on a BASIC word and a card shows syntax, explanation, example and the dialects that know the word. It follows the dialect of the file; a command of another dialect is named as such. **F1** looks up the word under the cursor in the help.
 
 ## Directives in BASIC
 
@@ -151,12 +168,12 @@ A **directive** is an instruction to the translator, not to the device. It stand
 | Line | Effect |
 |---|---|
 | `#include "path"` | inserts a file or a medium at this place (see below) |
-| `#longnames` | allows long variable names |
+| `#longnames` | forces the conversion of long variable names (otherwise it applies by itself, see above) |
 | `#define NAME value` | from there on, replaces every whole word `NAME` with `value` (a constant without a variable, without parameters) |
 | `#if SYSTEM_C64` ... `#else` ... `#endif` | conditional translation by target system (`SYSTEM_` and the identifier in capital letters), by a defined name or negated with `!` |
 | `#dialect identifier` | chooses the dialect of this file |
 | `#numbering start=10 step=10` | start and step of the line numbers for this file |
-| `#asm "file.asm"` | includes machine code (see below) |
+| `#asm "file.asm"` or `#asm name` ... `#endasm` | includes machine code (see below) |
 
 ```basic
 #define RAHMEN 53280
@@ -186,11 +203,11 @@ You find the commands in the menu **Edit > Numbers and BASIC**, in the right-cli
 5. Under **Messages** are warnings and errors of the converter with code and line. The **Preview** lists each changed line with its old and new version and sums up: "n lines change, k new labels", or "Nothing to change."
 6. Click **Apply**. The change is a single step for Undo (Cmd/Ctrl+Z) in this file. With **Cancel**, you close the dialog without changing anything.
 
-![The 'Code' tab with test.bas and above it the dialog 'In Nummern umwandeln'. It explains the step, shows mode 'Labels', start 10 and step 10, and a preview of seven lines, old on the left and new on the right. At the bottom the buttons 'Abbrechen' and 'Anwenden'.](bild:basic-umwandeln-dialog "The 'In Nummern umwandeln' dialog with a preview of the changed lines.")
+![The 'Code' tab with test.bas and above it the dialog 'Convert to line numbers'. It explains the step, shows mode 'labels', start 10 and step 10, and a preview of seven lines, old on the left and new on the right. At the bottom the buttons 'Cancel' and 'Apply'.](bild:basic-umwandeln-dialog "The 'Convert to line numbers' dialog with a preview of the changed lines.")
 
 > **Caution:** If an included file that is converted too has unsaved changes, VintageCoder stops and names the file: Save it first, or switch off **Convert included files too**. VintageCoder writes included files directly; their Undo then does not apply across tabs. If the text changes while the dialog is open, it calculates the preview again.
 
-You set start and step for building on the page **Sources** in the area **Project**, in the card **BASIC** (section **Line numbers**, button **Save**). There you also find **Build compact**, the **Syntax check when building** and the **Disabled messages**. A line `#numbering start=... step=...` in the file takes precedence over these values.
+You set start and step for building on the page **Settings** in the area **Project**, in the card **BASIC** (section **Line numbers**, button **Save**). There you also find **Build compact**, the **Syntax check when building** and the **Disabled messages**. A line `#numbering start=... step=...` in the file takes precedence over these values.
 
 ## Dialects: which BASIC is it?
 
@@ -205,15 +222,15 @@ The target system of the project decides the dialect:
 | MEGA65 | BASIC 65 | `$2001` | `.prg` |
 | Atari 8-bit | Atari BASIC or Turbo BASIC XL | in SAVE format | `.bas` |
 
-You can change the dialect for each **source group**. It is in the project file (`.vcprj`), for a group in the entry `dialect`; without an entry, the default of the target system applies. This way, on the Atari you choose Turbo BASIC XL, for example:
+You choose the dialect of your start program on the page **Settings** in the area **Project**, in the card **System and start**, field **Dialect** (**Automatic** or a dialect that fits the target system). It is stored in the project file (`.vcprj`) in the entry `dialect`; without an entry, the default of the target system applies. This is what choosing Turbo BASIC XL on the Atari looks like:
 
 ```text
 { "targets": ["atari8"], "kind": "basic", "dialect": "turbo_basic_xl", "files": ["balken.tur"] }
 ```
 
-The page **Sources** in the area **Project** shows the dialect of each BASIC group in its heading; there is no choice to change it there in this version, you edit the project file as text. For a single file, a line `#dialect <identifier>` at the start of the file also applies.
+For a single file, including another program with a different dialect, a line `#dialect <identifier>` at the start of the file applies.
 
-> **Caution:** If you choose the wrong dialect, the build stays **without a message**. A command that the dialect does not know is simply translated as a string of letters, that is, like a variable name. An example: `GRAPHIC 1,1` builds in a C64 project, because `GRAPHIC` is not a command for BASIC V2 (other dialects like BASIC 7.0 know it). You notice it only in the emulator. So check whether the source group has the right dialect (page **Sources** in the area **Project**).
+> **Caution:** If you choose the wrong dialect, the build stays **without a message**. A command that the dialect does not know is simply translated as a string of letters, that is, like a variable name. An example: `GRAPHIC 1,1` builds in a C64 project, because `GRAPHIC` is not a command for BASIC V2 (other dialects like BASIC 7.0 know it). You notice it only in the emulator. So check that the right dialect is set (area **Project**, page **Settings**, card **System and start**, field **Dialect**).
 
 Some rules that you should remember:
 
@@ -229,17 +246,17 @@ Turbo BASIC XL runs on the Atari from a **disk** that you must own yourself. Tur
 
 ### Step by step: provide the disk and run
 
-1. Open a project with the BASIC dialect **Turbo BASIC XL** (for example the sample `examples/atari/turbo_basic`).
-2. Press **F5**. Without a disk, the banner "This project needs a Turbo BASIC XL disk. It is not part of VintageCoder." appears above the editor. Click **Provide ...**. You get the same through **Project > Provide Turbo BASIC XL disk ...**, through the card **Turbo BASIC XL** on the page **Disk** in the area **Project** or through the command palette.
+1. Open a project with the BASIC dialect **Turbo BASIC XL**.
+2. Press **F5**. Without a disk, the banner "This project needs a Turbo BASIC XL disk. It is not part of VintageCoder." appears above the editor. Click **Provide ...**. You get the same through **Project > Provide Turbo BASIC XL disk ...**, through the card **Turbo BASIC XL** on the page **Output** in the area **Project** or through the command palette.
 3. In the assistant, at step **1 · Choose file**, click **Choose file ...** and look for your disk (a disk image, `.atr`). It is best to work with a **copy**; the original stays unchanged in any case.
 4. Step **2 · Check** shows, for example, "Turbo BASIC XL 1.5 recognized" and the free sectors. If the file does not look like Turbo BASIC XL, the assistant asks "This does not look like Turbo BASIC XL. Use it anyway?" You choose **Yes, use it anyway** or **No, choose another file**.
 5. At step **3 · Copy**, you decide about **reducing**: **Yes, reduce in the project copy** or **Do not reduce**. On the original disk only about 12.9 KB are free; reduced (only the copy in the project, to `DOS.SYS`, `DUP.SYS`, `AUTORUN.SYS`) it is about 60 KB. If you do not reduce, programs that are too large report the error only when building.
 6. Click **Copy**. The copy is then in `turbo/`, the project tree marks it as "Disk (user)", and `turbo/*.atr` is listed in the `.gitignore`. The window reports "Done" with the number of free sectors.
 7. Press **F5**. VintageCoder builds `build/<name>.atr` (your program as `AUTORUN.BAS`) and boots it in the atari800 emulator. At the end of the program, Turbo BASIC XL shows `READY` and waits for input.
 
-<!-- Bild offen: turbo-diskette-assistent -->
+![The dialog 'Provide Turbo BASIC disk' with a note on where the disk comes from, the step '1 - Choose file' with the button 'Choose file ...' and the buttons 'Cancel' and 'Copy'.](bild:turbo-diskette-assistent "The dialog provides the Turbo BASIC XL disk for the project.")
 
-The card **Turbo BASIC XL** (area **Project**, page **Disk**) shows the state ("Disk ready" or "Disk missing"), the copy in the project, the free sectors and the files on the disk. With the buttons **Replace ...**, **Check**, **Reduce ...** and **Open in the Disk Editor**, you maintain the copy. The field **Program name on the disk** is a name like `AUTORUN.BAS`; Turbo BASIC XL starts only this name by itself. Under **Additional files on the disk**, you enter one source from the project per line, optionally with a name on the disk (`daten/hallo.dat:HALLO.DAT`). **Save** applies the changes. The status bar shows "Turbo disk: ..." with the free sectors.
+The card **Turbo BASIC XL** (area **Project**, page **Output**) shows the state ("Disk ready" or "Disk missing"), the copy in the project, the free sectors and the files on the disk. With the buttons **Replace ...**, **Check**, **Reduce ...** and **Open in the Disk Editor**, you maintain the copy. The field **Program name on the disk** is a name like `AUTORUN.BAS`; Turbo BASIC XL starts only this name by itself. Under **Additional files on the disk**, you enter one source from the project per line, optionally with a name on the disk (`daten/hallo.dat:HALLO.DAT`). **Save** applies the changes. The status bar shows "Turbo disk: ..." with the free sectors.
 
 > **Info:** **Debugging** is not yet possible for Turbo BASIC programs; the command reports this. More, including space, additional files and error messages, is on the help page [Turbo BASIC XL: disk](hilfe:turbo-disk).
 
@@ -262,19 +279,224 @@ A complete example with a sprite is in the help page [BASIC: directives, files a
 
 ## Machine code in BASIC: `#asm`
 
-If you want to write the fast part of a program in assembler, you include it with `#asm`. The assembler translates the file when building, and you call the code through its labels:
-
-```basic
-#asm "player.asm"
-sys asm.start
-```
-
-- `#asm "file.asm"` names the assembler file, optionally with `with "song.asm"` for a song as well (a medium like `music/tune.vcsong` is also possible).
-- Every label of the code is available in BASIC as `asm.name`. When building, VintageCoder replaces it with the address, for example `sys asm.start`. In addition, there are `asm.base_addr` (start of the code) and `asm.base_page` (the page, for `POKE 106`).
-- On **Commodore systems**, the code is **behind the BASIC text** in the program; it begins with `.org asm_base`. On **MEGA65 and Atari**, VintageCoder delivers the code as `DATA` lines from the label `@asm_data`, which the program itself loads to the fixed address; on the Atari it is below `$A000` at a page boundary.
-- The earlier spelling `#blob` does not exist any more. The translator reports **B177** with the note that it is now called `#asm`.
+BASIC is convenient, but in some places it is too slow: when moving large blocks of memory, when playing music or when something has to happen in step with the screen. With `#asm` you write exactly that part in assembler (VCASM), and the rest stays BASIC. VintageCoder translates the assembler when building, puts the machine code in a suitable place and inserts the addresses into your BASIC. You calculate no address and type no `DATA` numbers.
 
 This way is meant for a program that stays BASIC at its core. If you want the whole program as machine code, you convert it (next section).
+
+### The two forms: file or block
+
+You give the assembler in one of two ways. Both lead to the same result, and you may mix them in one program.
+
+| Form | Spelling | Meant for |
+|---|---|---|
+| **File** | `#asm "file.asm" [with "song.asm"] [as name] [data]` | longer routines that you maintain separately or use in several programs |
+| **Block** | `#asm name [data]` ... `#endasm` | short routines that you want to see next to the BASIC (inline assembler) |
+
+The square brackets mean "may be left out"; you do not type them.
+
+- **Name:** letters, digits and underscore, no digit at the start. Upper and lower case do not matter, and each name may occur only once. A block always has a name; for a file you assign it with `as`.
+- **Start of the code:** An assembler file must begin with `.org asm_base`. `asm_base` is the address that VintageCoder assigns to this program. In a block, the build puts this line in front by itself.
+- **`with "song.asm"`** (file form only) gives the program a second source, for example a song for a player; a medium like `music/tune.vcsong` is also possible. The assembler file includes it with `.include "{song_file}"`.
+- **`data`** states that the code goes into the program as `DATA` lines (see below).
+- Inside a block, the coloring, the formatter, the folding and the cards of the assembler apply. Errors in the block appear while you type, with the line number of the BASIC file. The converting and renumbering commands leave the block unchanged.
+
+### Calling labels
+
+Every label of the machine code is available in BASIC as a number. When building, VintageCoder replaces the expression with the address, so the finished program contains only the number.
+
+| In BASIC | Meaning |
+|---|---|
+| `asm.name.label` | address of a label in the program `name` |
+| `asm.label` | address of a label in a program without a name (if a label occurs more than once, the first one counts) |
+| `asm.name.base_addr` | the address where the code starts (the assigned one, or that of your fixed `.org`) |
+| `asm.name.base_page` | its page (address divided by 256), for `POKE 106` on the Atari |
+
+Without a name, the middle part is dropped (`asm.base_addr`). Nothing is replaced in strings, in `rem` and in `data` lines.
+
+You call the routine like any machine code: on Commodore systems with `SYS asm.name.label`, on the Atari with `X=USR(asm.name.label)`. For every named program the build also creates a **loader**. You call it once at the start of your program with `GOSUB @asm_name`. It brings the code to its place; where the code is already there after loading, it returns immediately.
+
+### Step by step: changing colors with two routines
+
+This program for the C64 runs the border and the background through all 16 colors. Two small routines set the colors; BASIC passes the color value with `POKE` into a data byte of the routine. It is the supplied example `examples/en/c64/asm_block`, here without the explanatory header comment.
+
+1. Create a BASIC project for the C64 and replace the content of `main.bas` with:
+
+```basic
+#asm rahmen data
+; routine "rahmen": color value from the data byte to $D020
+setzen: lda farbe
+        sta $D020
+        rts
+farbe:  .byte 0
+#endasm
+#asm grund data
+; routine "grund": color value from the data byte to $D021
+setzen: lda farbe
+        sta $D021
+        rts
+farbe:  .byte 0
+#endasm
+GOSUB @asm_rahmen
+GOSUB @asm_grund
+@neu:
+FOR F = 0 TO 15
+  POKE asm.rahmen.farbe, F
+  SYS asm.rahmen.setzen
+  POKE asm.grund.farbe, 15 - F
+  SYS asm.grund.setzen
+  FOR W = 1 TO 150 : NEXT W
+NEXT F
+GOTO @neu
+```
+
+2. Press **F7** (build). *Expected:* The output names address and size of each program: `rahmen` lies at `$9F00` (8 bytes), `grund` right behind it at `$9F08`.
+3. Press **F5**. *Expected:* Border and background keep changing color.
+
+The built program is stored as text in `build/<name>.classic.txt`. It looks like this:
+
+```text
+10 gosub 120
+20 gosub 210
+30 for f = 0 to 15
+40 poke 40711, f
+50 sys 40704
+60 poke 40719, 15 - f
+70 sys 40712
+80 for w = 1 to 150 : next w
+90 next f
+100 goto 30
+110 end
+120 if peek(56)>159 then poke 56,159: poke 52,159: poke 55,0: poke 51,0
+130 restore
+140 read zs$: if zs$<>"@asm_rahmen" then goto 140
+150 read za: if za=0 then restore: return
+160 read zn: for zi=0 to zn-1: read zb: poke za+zi,zb: next zi: goto 150
+170 data "@asm_rahmen"
+180 data 40704,8
+190 data 173,7,159,141,32,208,96,0
+200 data 0
+210 if peek(56)>159 then poke 56,159: poke 52,159: poke 55,0: poke 51,0
+220 restore
+230 read zs$: if zs$<>"@asm_grund" then goto 230
+240 read za: if za=0 then restore: return
+250 read zn: for zi=0 to zn-1: read zb: poke za+zi,zb: next zi: goto 240
+260 data "@asm_grund"
+270 data 40712,8
+280 data 173,15,159,141,33,208,96,0
+290 data 0
+```
+
+| Lines | What is there |
+|---|---|
+| 10 to 100 | your BASIC; `asm.rahmen.farbe` has become `40711`, `asm.rahmen.setzen` has become `40704` |
+| 110 | an `END` that the build inserts so that the program does not run into the loaders |
+| 120 to 160 | the loader of `rahmen`: it lowers the top of BASIC memory below the code, looks for its data and writes them into memory |
+| 170 to 200 | the code of `rahmen`: first address and count, then the bytes (at most 16 per line), a `0` at the end |
+| 210 to 290 | the same for `grund` |
+
+### The same task with files
+
+The second example, `examples/en/c64/asm_im_basic`, solves the same task with two assembler files. The file `rahmen.asm` (here without the header comment) begins with `.org asm_base`:
+
+```asm
+.org asm_base
+
+setzen:                  ; called from BASIC with SYS
+        lda farbe
+        sta $D020            ; VIC-II: border color
+        rts
+
+farbe:  .byte 0          ; data byte: BASIC writes it with POKE asm.rahmen.farbe,value
+```
+
+`grund.asm` looks the same and writes to `$D021`. In BASIC, two lines replace the two blocks; everything from `GOSUB @asm_rahmen` on stays the same:
+
+```basic
+#asm "rahmen.asm" as rahmen
+#asm "grund.asm" as grund
+```
+
+This example does without `data`. On the C64, the machine code then lies invisibly **behind the BASIC text** in the `.prg` file and is in its place as soon as the program is loaded. Both loaders consist only of `RETURN`.
+
+### Atari: `pla` first
+
+On the Atari, BASIC calls machine code with `USR` and puts the **number of arguments on the stack**, even if you give none. Every routine called this way must first fetch this value with `pla`. Without the `pla`, `rts` returns to a wrong address and the computer crashes.
+
+In addition, you protect the code from screen memory with `POKE 106`, and you do it **before** `GRAPHICS 0`. This is how it looks in `examples/en/atari/asm_block` (the second routine `grund` has the same structure):
+
+```basic
+#asm rahmen
+; routine "rahmen": color value from the data byte to $02C8
+; pla: BASIC pushes the argument count onto the stack, pull it before the rts
+setzen: pla
+        lda farbe
+        sta $02C8
+        rts
+farbe:  .byte 0
+#endasm
+```
+
+```basic
+; set the top of memory below the code (before GRAPHICS 0)
+POKE 106, asm.rahmen.base_page
+GRAPHICS 0
+GOSUB @asm_rahmen
+```
+
+The call in the loop reads `X = USR(asm.rahmen.setzen)`. For `POKE 106` you take the page of the **first** `#asm` program, because the others lie behind it.
+
+### Where the code goes: `data` per system
+
+VintageCoder places several programs one after the other in the order of the `#asm` lines. Where they go depends on the target system:
+
+| System | Without `data` | With `data` | Your own fixed `.org` |
+|---|---|---|---|
+| C64 | behind the BASIC text in the `.prg` file | as `DATA` lines; the loader writes the code below `$A000` on a page boundary | only with `data`: `$0334`-`$03FF`, `$0801`-`$9FFF`, `$C000`-`$CFFF` |
+| VIC-20, C128, Plus/4, C16 | behind the BASIC text in the `.prg` file | not supported yet (**B177**) | not possible: the code begins at `asm_base` |
+| MEGA65 | always as `DATA` lines, target `$1800` | same as without | `$1800`-`$1EFF`, `$8000`-`$BFFF` |
+| Atari | always as `DATA` lines, below `$A000` on a page boundary | same as without | `$0600`-`$06FF`, `$4000`-`$9FFF` |
+
+And the special points:
+
+- **C64 with `data`:** You can change the code later on the real computer in the `DATA` lines. If even one `#asm` has the word `data`, all programs go into the program as `DATA` lines. Call the loaders right at the start, before the program creates strings, because they lower the top of BASIC memory.
+- **MEGA65:** From `$1800`, 1792 bytes are free. If your code does not fit there, set a fixed `.org` in the range `$8000`-`$BFFF`; this range is free only as long as the BASIC text does not reach that far. The loader switches to `BANK 0`, and this setting stays afterwards.
+- **MEGA65 and Atari:** The loaders set the `DATA` pointer to their own data. If your program reads its own `DATA` lines, put `RESTORE @label` on them afterwards.
+- **Program without a name:** No loader is created. The `DATA` lines begin at the label `@asm_data`, and your program has to read them itself. So better give the program a name.
+- **Variables:** The loaders use `ZA`, `ZN`, `ZI` and `ZB`, on the C64 also `ZS$`. Do not use these names yourself.
+
+### The supplied examples
+
+There is a pair each for the C64, the MEGA65 and the Atari. The English versions with the same code are under `examples/en/`, the German ones directly under `examples/`.
+
+| Folder | Form | Content |
+|---|---|---|
+| `examples/en/c64/asm_block`, `examples/en/mega65/asm_block`, `examples/en/atari/asm_block` | block | two routines in the BASIC text; on the C64 with `data` |
+| `examples/en/c64/asm_im_basic`, `examples/en/mega65/asm_im_basic`, `examples/en/atari/asm_im_basic` | file | the same task with `rahmen.asm`, `grund.asm` and `as name` |
+
+### Error messages
+
+The build checks whether the code lies in allowed memory and whether programs overlap.
+
+| Code | Message (shortened) | Cause and remedy |
+|---|---|---|
+| B114 | `file '...' not found` | Check path and spelling; the path is relative to the BASIC file. |
+| B114 | `... produces no code` | The file or block contains no instructions and no data. |
+| B114 | `code '...' must start with .org asm_base` | The code starts somewhere other than assigned. Behind the BASIC text (Commodore without `data`) it has to start at `asm_base`. |
+| E300 | `label before .org` or `code before .org` | The assembler file lacks `.org asm_base` at its start. |
+| B114 | `the code (...) is not within the allowed RAM of the system` | The fixed `.org` points into a used area; the message lists the allowed ones. |
+| B114 | `the code (...) overlaps the program '...'` | Two programs claim the same addresses. |
+| B114 | `overlapping segments` | Within one program, two `.org` sections write to the same place. |
+| B177 | `The name "..." is already taken` | Each program needs its own name. |
+| B177 | `the name is missing or invalid` or `without #endasm` | Check the first line of the block and close the block with `#endasm`. |
+| B177 | `the machine code does not define a symbol '...'` | Typing error in `asm.name.label`, or the program name is missing in the expression. |
+| B177 | `data after #asm is not supported for this target yet` | Leave out `data` on VIC-20, C128, Plus/4 or C16. |
+| B177 | `the BASIC text reaches $... and overlaps the machine code` | On C64 (with `data`) and MEGA65: make the BASIC program smaller or place the code differently. This check does not take place on the Atari. |
+| B177 | `does not fit below $A000` | The machine code is too large for the space below `$A000`. |
+| B177 | `#blob is now called #asm` | Replace the earlier spelling. |
+| B173 | `line numbers are not enough for the DATA lines` | Choose a smaller step (see `#numbering`). |
+| B195 | `it does not fit in memory` (warning) | The program with its data is larger than the free BASIC memory. |
+
+Errors of the assembler itself (codes with `E`, for example E203 for a value out of range) appear with the line of the BASIC file or of the assembler file in which they are. For looking things up, see the help page [BASIC: directives, files and assets](hilfe:basic-directives).
 
 ## Turning BASIC into assembler
 
@@ -282,24 +504,24 @@ BASIC is convenient but slow. VintageCoder can translate a BASIC program into re
 
 The command **File > Convert BASIC to assembler** is not yet available in the user interface in this version. You have two other ways:
 
-- **When building.** In the project file (`.vcprj`), you enter an entry `convert` for the BASIC source group. VintageCoder then translates the source to assembler first at every build and builds the result; the `.bas` file stays the source:
+- **When building.** In the project file (`.vcprj`), you enter an entry `convert` in the section `sources` at the entry of the BASIC file. VintageCoder then translates the source to assembler first at every build and builds the result; the `.bas` file stays the source:
 
-```text
-{ "targets": ["c64"], "kind": "basic", "convert": { "target": "c64" }, "files": ["main.bas"] }
-```
+  ```text
+  { "targets": ["c64"], "kind": "basic", "convert": { "target": "c64" }, "files": ["main.bas"] }
+  ```
 
   Without further settings, the translator stores the file `<name>_asm.asm` next to the source.
-- **On the command line.** `vcc basic2asm programm.bas --target c64 -o programm.asm` creates the assembler file, which you then build like any source text. All options are in the help page [BASIC: tools and debugging](hilfe:basic-tools).
+- **On the command line.** `vcc basic2asm program.bas --target c64 -o program.asm` creates the assembler file, which you then build like any source text. All options are in the help page [BASIC: tools and debugging](hilfe:basic-tools).
 
 The converter chooses the needed precision itself. If your program needs only whole numbers, it calculates with 16-bit numbers (stage 1); the converter points this out (note I110: *variable A is a floating-point number in the original; stage 1 uses 16-bit integers*). This is a note and not an error. Fractions, decimal numbers and functions like `SIN` lead to the floating-point stage automatically.
 
 > **Info:** The converter does not translate everything, above all no commands that a dialect has in addition (for example sprite commands of the C128). It then reports an error.
 
-## Common stumbling blocks
+## Common problems
 
-- **The build reports nothing, but the program does nonsense or reports `?SYNTAX ERROR`.** The translator does not check syntax. Check for typing errors and the dialect of the source group.
-- **A `print` with an umlaut in the text stops with an error.** Umlauts do not exist in the character set of the C64; write `groesse` instead of the word with the umlaut.
-- **The variable has the wrong value.** On the C64, only the first two characters of the name count. Put `#longnames` at the start of the file.
+- **The build reports nothing, but the program does nonsense or reports `?SYNTAX ERROR`.** The translator does not check syntax. Check for typing errors and the dialect that is set.
+- **A `print` with an umlaut in the text stops with an error.** Umlauts do not exist in the character set of the C64; write `ae`, `oe` or `ue` instead of the umlaut.
+- **The variable has the wrong value.** On the C64, only the first two characters of the name count. If the build warns with **B169**, a command sticks to a name or number somewhere: add spaces, and long names apply by themselves again.
 - **The text appears in graphics characters.** In quotation marks, **uppercase letters** become graphics characters. Write text in lowercase.
 - **An unknown `#` line.** The translator knows only the directives from the table further up. It treats everything else (for example `#blob`, `#ifdef`) as an ordinary BASIC line, and the device reports a syntax error when running.
 - **The dialog "Convert" refuses.** Check whether the tab shows a BASIC file of the project and whether included files have unsaved changes.

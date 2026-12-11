@@ -64,3 +64,17 @@ projfile-rolle-werkzeuge = Tools
 projfile-diskette-nicht-erstellt-nicht-alle-programme = Disk not created: not all programs of the project were built
 
 projfile-pfad-unzulaessig = Invalid path '{ $pfad }' in the project file: only relative paths inside the project folder are allowed (no '..', no absolute path, no drive, no link pointing outside)
+projfile-disk-eintrag-unklar = Disk: an entry needs exactly one source (program or project file).
+projfile-disk-datei-fehlt = Disk: missing file: { $f }
+projfile-disk-typ = Disk: { $f } has the unknown type “{ $t }” (prg, seq or usr).
+projfile-disk-name-ungueltig = Disk: “{ $n }” is not a valid file name ({ $f }).
+projfile-disk-name-doppelt = Disk: the name “{ $n }” is used more than once.
+projfile-disk-kein-programm = Disk: there is no built program for { $f }.
+projfile-disk-datei-doppelt = Disk: the output file { $f } would be written more than once. Each disk needs its own file.
+projfile-disk-datei-eingabe = Disk: the output file { $f } is an input of the project and would be overwritten.
+projfile-disk-voll = Disk is full: { $need } of { $total } blocks.
+projfile-disk-laufwerk-unbekannt = Disk { $f }: there is no drive { $n } (9, 10 or 11).
+projfile-disk-laufwerk-doppelt = Disk { $f }: drive { $n } (Atari: D{ $d }:) is already taken by another disk.
+projfile-disk-keine-editordatei = Disk: { $f } is not an editor file; only character sets, sprites, screens, tiles, palettes and songs have a load address.
+projfile-disk-adresse = Disk: { $f } has the invalid load address “{ $a }” (for example $3000).
+projfile-editor-unbekannt = Editor “{ $id }” is unknown; you can turn off sprite, char, tiles, screen, palette, tracker, disk, hex and memmap.

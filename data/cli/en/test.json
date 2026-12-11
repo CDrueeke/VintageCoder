@@ -1,5 +1,5 @@
 {
-  "i18n": { "status": "maschinell", "source_hash": "0a148cc41212" },
+  "i18n": { "status": "maschinell", "source_hash": "6b36a69e5e0f" },
   "command": "test",
   "group": "testen",
   "summary": "Check tests from *.vctest and run them in an emulator or on hardware",
@@ -139,11 +139,11 @@
       "examples": [
         {
           "title": "static checks of a project",
-          "cmd": "vcc test examples/c64/tests_demo"
+          "cmd": "vcc test examples/c64/programmtest"
         },
         {
           "title": "also run in VICE",
-          "cmd": "vcc test examples/c64/tests_demo --backend vice"
+          "cmd": "vcc test examples/c64/programmtest --backend vice"
         },
         {
           "title": "only matching tests in atari800",

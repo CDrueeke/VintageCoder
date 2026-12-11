@@ -1,0 +1,38 @@
+{
+  "command": "unpack",
+  "group": "projekte",
+  "summary": "Paket (.vcpack) prüfen und in einen neuen Ordner entpacken",
+  "description": [
+    "Prüft das Paket vollständig, zeigt Angaben und alle Dateien und entpackt nach Bestätigung in einen neuen Ordner. Vorhandenes wird nie überschrieben; es werden keine Dateien ausgeführt.",
+    "Bekommt der Ordner einen anderen Namen als im Paket, erhalten auch Projektname und Projektdatei diesen Namen. Enthält das Paket Dateien von außerhalb des Projektordners, bleibt die Ordnerstruktur erhalten; das Projekt liegt dann in einem Unterordner und behält seinen Namen."
+  ],
+  "aliases": [],
+  "forms": [
+    {
+      "id": "",
+      "usage": "vcc unpack <datei> [zielordner] [optionen]",
+      "args": [
+        { "name": "datei", "required": true, "repeat": false, "help": "Paketdatei (.vcpack)." },
+        { "name": "zielordner", "required": false, "repeat": false, "help": "Neuer Ordner, der angelegt wird. Standard: der Ordnername aus dem Paket im Arbeitsordner, bei Belegung mit -2, -3, …" }
+      ],
+      "option_groups": [],
+      "options": [
+        { "flag": "--yes", "short": "-y", "value": "", "group": "",
+          "help": "Ohne Rückfrage entpacken; die Prüfungen bleiben. Ohne Terminal ist --yes nötig.",
+          "default": "", "default_text": "Rückfrage im Terminal", "repeat": false, "required": false },
+        { "flag": "--json", "short": "", "value": "", "group": "",
+          "help": "Ergebnis als JSON auf der Standardausgabe, Meldungen als JSON-Zeilen auf der Fehlerausgabe.",
+          "default": "", "default_text": "", "repeat": false, "required": false }
+      ],
+      "examples": [
+        { "title": "ansehen und nach Rückfrage entpacken", "cmd": "vcc unpack spiel.vcpack" },
+        { "title": "in einen bestimmten neuen Ordner, ohne Rückfrage", "cmd": "vcc unpack spiel.vcpack spiel-test --yes" }
+      ],
+      "notes": [
+        "Pakete mit ausführbaren Dateien, Verknüpfungen oder unzulässigen Pfaden werden abgelehnt."
+      ],
+      "exit": { "0": "fehlerfrei oder abgebrochen", "1": "Paket ungültig, Zielordner belegt oder fehlende Bestätigung ohne Terminal", "2": "falscher Aufruf" },
+      "see_also": ["pack"]
+    }
+  ]
+}

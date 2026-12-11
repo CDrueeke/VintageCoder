@@ -7,7 +7,7 @@ use vc_disk::Atr;
 
 fn vcc(args: &[&str], dir: &Path) -> Output {
     let mut a = vec!["--lang", "en"]; a.extend_from_slice(args);
-    Command::new(env!("CARGO_BIN_EXE_vcc")).args(a).current_dir(dir).env("VC_DATA", Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data")).env("VC_LANG", "en").stdin(std::process::Stdio::null()).output().unwrap()
+    Command::new(env!("CARGO_BIN_EXE_vcc")).env("VC_TEST_ISOLATION", "1").args(a).current_dir(dir).env("VC_DATA", Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data")).env("VC_LANG", "en").stdin(std::process::Stdio::null()).output().unwrap()
 }
 fn out(o: &Output) -> String { format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr)) }
 fn tmp(name: &str) -> PathBuf { let d = std::env::temp_dir().join(format!("vcc-turbo-{}-{name}", std::process::id())); let _ = std::fs::remove_dir_all(&d); std::fs::create_dir_all(&d).unwrap(); d }

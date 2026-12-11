@@ -252,3 +252,5 @@ setup-eingerichtet = eingerichtet
 
 # Kontext: manuell
 setup-ausgeblendet = ausgeblendet
+
+setup-bereich-projekte = PROJEKTE

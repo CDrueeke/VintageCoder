@@ -6,8 +6,9 @@ import { isolateHistory } from "@codemirror/commands";
 import { closeSearchPanel } from "@codemirror/search";
 import { forEachDiagnostic, lintGutter, linter, nextDiagnostic, previousDiagnostic, type Diagnostic } from "@codemirror/lint";
 import type { Extension } from "@codemirror/state";
-import { closeHoverTooltips, EditorView, hoverTooltip, keymap, type Tooltip } from "@codemirror/view";
-import { call, type LspFix, type LspHover, type LspItem, type TextLang } from "./api";
+import { closeHoverTooltips, EditorView, hoverTooltip, keymap, tooltips, type Tooltip } from "@codemirror/view";
+import { deprecatedField } from "./cm-deprecated";
+import { call, type LspFix,type LspHover, type LspItem, type TextLang } from "./api";
 import { t } from "./i18n.svelte";
 import { lspFlush } from "./lsp.svelte";
 import { hoverKarte, renderMd, zerlegeHover } from "./md";
@@ -189,7 +190,10 @@ export function lspExtensions(hooks: LspHooks): Extension[] {
     // Die Diagnosen kommen vom Kern; CodeMirror zeichnet nur Wellenlinie und Rand, die Karte macht `hover`
     linter(null, { tooltipFilter: () => [] }),
     lintGutter({ tooltipFilter: () => [], hoverTime: 1e9 }),
+    deprecatedField,
     hover(hooks),
+    // Der Editor schneidet an seinem Rand ab: Karten und Vorschläge richten sich nach seiner Fläche und klappen nach unten, wenn oben der Platz fehlt
+    tooltips({ tooltipSpace: (view) => { const r = view.scrollDOM.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; } }),
     autocompletion({ override: [completionSource(hooks)], activateOnTyping: true, activateOnTypingDelay: 120, icons: true, maxRenderedOptions: 60 }),
     EditorView.domEventHandlers({
       contextmenu: (e, view) => {

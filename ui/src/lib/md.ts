@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Kleiner, sicherer Markdown-Teil für Hover-Karten der Sprachdienste: Absätze, **fett**, `Code`, Tabellen, Listen. Nur DOM-Knoten und Text, nie innerHTML.
+// Kleiner, sicherer Markdown-Teil für Hover-Karten der Sprachdienste: Absätze, **fett**, `Code`, Codeblöcke, Tabellen, Listen. Nur DOM-Knoten und Text, nie innerHTML.
 
 function inline(parent: Node, s: string): void {
   const re = /(\*\*[^*]+\*\*|`[^`]+`)/g; let last = 0; let m: RegExpExecArray | null;
@@ -20,6 +20,13 @@ export function renderMd(text: string): HTMLElement {
   while (i < lines.length) {
     const l = lines[i]!;
     if (!l.trim()) { i++; continue; }
+    if (l.trim().startsWith("```")) {
+      const buf: string[] = []; i++;
+      while (i < lines.length && !lines[i]!.trim().startsWith("```")) buf.push(lines[i++]!);
+      i++;
+      const pre = document.createElement("pre"); const code = document.createElement("code"); code.textContent = buf.join("\n"); pre.appendChild(code);
+      root.appendChild(pre); continue;
+    }
     if (l.trim().startsWith("|")) {
       const rows: string[] = []; while (i < lines.length && lines[i]!.trim().startsWith("|")) rows.push(lines[i++]!);
       const tb = document.createElement("table"); let head = true;
@@ -37,7 +44,7 @@ export function renderMd(text: string): HTMLElement {
       root.appendChild(ul); continue;
     }
     const p = document.createElement("p"); const buf: string[] = [];
-    while (i < lines.length && lines[i]!.trim() && !lines[i]!.trim().startsWith("|") && !/^\s*[-*] /.test(lines[i]!)) buf.push(lines[i++]!);
+    while (i < lines.length && lines[i]!.trim() && !lines[i]!.trim().startsWith("|") && !lines[i]!.trim().startsWith("```") && !/^\s*[-*] /.test(lines[i]!)) buf.push(lines[i++]!);
     buf.forEach((b, k) => { if (k) p.appendChild(document.createElement("br")); inline(p, b); });
     root.appendChild(p);
   }

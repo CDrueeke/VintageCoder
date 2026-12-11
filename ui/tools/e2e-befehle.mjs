@@ -19,8 +19,34 @@ await page.evaluate(async ([p]) => { await window.__vc.setLanguage("de"); await 
 
 // 1) Ausgeblendete Befehle: nicht in der Tabelle für Menü und Palette; eingeblendete schon
 const ids = await page.evaluate(async () => (await window.__vc.call("commands_table")).map((z) => z.id));
-for (const id of ["kodierung", "basic_nach_asm", "hex_vorschlaege", "std_zeichensatz", "zeichensatz_rom", "zeichensatz_png", "studio_zwiebel", "studio_raster"]) ok(!ids.includes(id), `Befehl „${id}“ ohne Funktion ist aus Menü und Palette verschwunden`);
-for (const id of ["zahlenwerkzeuge", "als_include", "projekt_ordner_oeffnen", "kopieren", "ausschneiden", "einfuegen"]) ok(ids.includes(id), `Befehl „${id}“ ist da`);
+for (const id of ["kodierung", "basic_nach_asm"]) ok(!ids.includes(id), `Befehl „${id}“ ohne Funktion ist aus Menü und Palette verschwunden`);
+for (const id of ["hex_vorschlaege", "std_zeichensatz", "zeichensatz_rom", "zeichensatz_png", "zahlenwerkzeuge", "als_include", "projekt_ordner_oeffnen", "kopieren", "ausschneiden", "einfuegen", "studio_vergroessern", "studio_verkleinern", "studio_einpassen", "studio_raster", "studio_zwiebel"]) ok(ids.includes(id), `Befehl „${id}“ ist da`);
+
+// Zeichensatz hinzufügen: der Dialog öffnet mit dem passenden Reiter, der VC-Standardsatz landet im Projekt
+await page.evaluate(() => { void window.__vc.runCommand("zeichensatz_png"); }); await page.waitForSelector("[data-zs=dialog]"); await w(400);
+ok(/PNG/.test(await page.locator("[data-zs=problem]").innerText()) && (await page.locator("[data-zs=ok]").isDisabled()), "PNG-Reiter verlangt zuerst ein Bild");
+ok(await page.evaluate(() => document.activeElement?.getAttribute("aria-checked") === "true" && /PNG/.test(document.activeElement.textContent)), "Der Fokus steht auf dem gewählten Reiter, nicht auf dem ersten");
+await page.keyboard.press("Escape"); await w(200);
+await page.evaluate(() => { void window.__vc.runCommand("zeichensatz_rom"); }); await page.waitForSelector("[data-zs=dialog]"); await w(300);
+ok(/ROM/.test(await page.locator("[data-zs=problem]").innerText()), "ROM-Reiter verlangt zuerst eine Datei");
+await page.keyboard.press("Escape"); await w(200);
+await page.evaluate(() => { void window.__vc.runCommand("std_zeichensatz"); }); await page.waitForSelector("[data-zs=liste]"); await w(500);
+const eigen = await page.locator("[data-zs=liste] option").evaluateAll((l) => l.findIndex((o) => /VC-Standard/.test(o.textContent)));
+ok(eigen >= 0, "Die Liste nennt die eigenen Sätze VC-Standard");
+await page.locator("[data-zs=liste]").selectOption({ index: Math.max(eigen, 0) }); await page.locator("[data-zs=ok]").click(); await w(900);
+ok(await page.evaluate(() => window.__vc.sp.view?.kind === "charset"), "Der hinzugefügte Zeichensatz öffnet im Zeichensatz-Editor");
+await page.evaluate(async () => { await window.__vc.openFile("jumprun.asm"); await window.__vc.runCommand("nav:code"); }); await w(400);
+
+// Hex-Vorschläge: nur in BASIC; geändert wird nur Angekreuztes, ein Rückgängig-Schritt
+await klar(); await page.evaluate(() => window.__vc.runCommand("hex_vorschlaege")); await w(300);
+ok(/BASIC-Datei/.test(await toasts()), "Hex-Vorschläge in Assembler: Hinweis, zuerst eine BASIC-Datei zu öffnen");
+await page.evaluate(async () => { await window.__vc.call("file_write", { rel: "hex.bas", text: "10 poke 53280,0\n20 poke 53281,1\n" }).catch(async () => { await window.__vc.call("file_create", { rel: "hex.bas" }); await window.__vc.call("file_write", { rel: "hex.bas", text: "10 poke 53280,0\n20 poke 53281,1\n" }); }); await window.__vc.openFile("hex.bas"); await window.__vc.runCommand("nav:code"); }); await w(900);
+await page.evaluate(() => { void window.__vc.runCommand("hex_vorschlaege"); }); await page.waitForSelector("[data-hx=dialog]"); await w(300);
+ok((await page.locator("[data-hx=row]").count()) === 2 && (await page.locator("[data-hx=ok]").isDisabled()), "Zwei Vorschläge, ohne Haken ändert sich nichts");
+await page.locator("[data-hx=row] input").first().check(); await page.locator("[data-hx=ok]").click(); await w(600);
+ok(/\$D020/.test(await text()) && /53281/.test(await text()), "Nur die angekreuzte Adresse wird als Hex geschrieben");
+await page.keyboard.press(MOD + "+z"); await w(400); ok(/53280/.test(await text()), "Rückgängig stellt die Zeile in einem Schritt wieder her");
+await page.evaluate(async () => { await window.__vc.openFile("jumprun.asm"); await window.__vc.runCommand("nav:code"); }); await w(400);
 
 // 2) Zahlenwerkzeuge
 await klar(); await page.evaluate(() => { void window.__vc.runCommand("zahlenwerkzeuge"); }); await page.waitForSelector("[data-zw=dialog]"); await w(500);
@@ -77,4 +103,16 @@ const t0 = await text(); await page.keyboard.press("ArrowRight"); await page.loc
 ok(!/noch nicht/.test(await toasts()) , "Befehl „ausschneiden“: keine Meldung „noch nicht gebaut“");
 await page.keyboard.press(`${MOD}+z`); await w(400); ok((await text()) === t0 || (await text()).length > 0, "Ausschneiden lässt sich zurücknehmen");
 
+// 5) Ansicht ▸ Editor: Zoom, Raster, Onion Skin wirken in den Grafik-Editoren; anderswo ein Hinweis
+const tu = async (id) => { await klar(); await page.evaluate((i) => window.__vc.runCommand(i), id); await w(400); };
+await tu("studio_raster"); ok(/Sprite-, Zeichensatz- und Karten-Editor/.test(await toasts()), "Im Code-Editor: Hinweis, wo der Befehl wirkt");
+await page.evaluate(async () => { await window.__vc.openFile("graphics/hero_base.vcsprite"); }); await w(1200);
+const gedrueckt = (s) => page.locator(s).first().getAttribute("aria-pressed");
+const g0 = await gedrueckt("[data-act=grid]"); await tu("studio_raster"); ok((await gedrueckt("[data-act=grid]")) !== g0, "Sprite-Editor: Raster umgeschaltet"); await tu("studio_raster");
+const zt = () => page.locator("[data-sp=zoom]").innerText(); const p0 = await zt();
+await tu("studio_vergroessern"); const p1 = await zt(); await tu("studio_verkleinern"); await tu("studio_verkleinern"); const p2 = await zt();
+ok(parseInt(p1.replace(/\D/g, "")) > parseInt(p2.replace(/\D/g, "")), `Sprite-Editor: vergrößern und verkleinern (${p0} / ${p1} / ${p2})`);
+await tu("studio_einpassen"); ok((await zt()) === p0, "Sprite-Editor: einpassen");
+const o0 = await gedrueckt("[data-act=onion]"); const moeglich = !(await page.locator("[data-act=onion]").isDisabled()); await tu("studio_zwiebel");
+ok(moeglich ? (await gedrueckt("[data-act=onion]")) !== o0 : (await gedrueckt("[data-act=onion]")) === o0, "Onion Skin: wie der Knopf (im ersten Bild ohne Wirkung)");
 console.log(`\n${n} Prüfungen, ${fails.length} Fehler`); await browser.close(); process.exit(fails.length ? 1 : 0);

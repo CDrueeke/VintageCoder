@@ -25,11 +25,32 @@
 ;   Zeropage:   $10-$43 Spiellogik (core.asm), $50-$56 HAL, $58-$5F Kachel-Bibliothek, $F7-$FA Musik
 ;   Bildspeicher (Bildschirm $0400, Sprite-Zeiger $07F8, Farb-RAM $D800) und VIC-Bank 0: siehe hal_c64.asm.
 ; =====================================================================================================================
+;
+; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Bauen):
+;   .target      für welches System übersetzt wird
+;   .cpu         Prozessor; illegals = deny/warn/allow regelt undokumentierte Befehle
+;   .org         ab dieser Adresse liegt der folgende Code im Speicher
+;   .basicstub   erzeugt die BASIC-Zeile mit SYS, damit RUN das Programm startet
+;   .const       benannte Konstante; sie belegt keinen Speicher
+;   .byte        Bytes ablegen
+;   .word        16-Bit-Werte ablegen (niedriges Byte zuerst)
+;   .fill        mehrere Bytes füllen oder eine berechnete Tabelle erzeugen
+;   .macro       Makro: Befehlsfolge mit Namen, die bei jedem Aufruf eingesetzt wird
+;   .repeat      Block mehrmals einsetzen
+;   .ifdef       Code nur, wenn der Name bekannt ist
+;   .ifndef      Code nur, wenn der Name noch unbekannt ist
+;   .assert      Prüfung beim Bauen mit eigener Meldung
+;   .include     Quell- oder Mediendatei einbinden (Medien werden dabei umgewandelt)
+;   .branchlong  Sprung, der auch weiter als 127 Byte reicht
+;   #include     Datei der Systembibliothek oder eigene Datei einbinden
+; Mehr dazu: Hilfe, Seite "Assembler: Direktiven". Systembibliotheken stehen in spitzen Klammern.
+;
 .target c64                             ; Zielsystem: Commodore 64
 .cpu 6510 { illegals = deny }           ; CPU 6510; undokumentierte Befehle sind verboten
 .branchlong auto                        ; zu weite bedingte Spruenge verlaengert der Assembler selbst (Warnung W203)
 
 .const ZP   = $10                       ; Zeropage-Variablen der Spiellogik beginnen bei $10
+.const RND_PORT = $dc04                 ; Hardware-Zufall fuer core.asm: CIA 1 Zeitgeber A (laeuft staendig)
 .const LMAP = $c000              ; Bildkarte im RAM (240 Byte), Muenzen werden daraus geloescht
 
 ; Kachel-Bibliothek: zeichnet die Kacheln (tile_put) und die Bilder (screen_select_a, screen_draw_all); die Daten kommen aus dem Export
@@ -63,7 +84,9 @@ main:   lda #0
         jsr show_title
         lda #0
         sta cur
-.next:  lda cur
+.next:  lda #0
+        sta ncatch                      ; noch nie erwischt in diesem Bild
+        lda cur
         jsr play_level
         inc cur
         lda cur
@@ -216,6 +239,15 @@ play_level:
         jsr hal_update_sprites
         lda lvl_done
         beq .f
+        cmp #2                          ; 2 = erwischt: Gumbo hat Hugo gefangen
+        bne .won
+        lda #5
+        jsr hal_sfx
+        ldx #60                         ; kurz stehen lassen, dann dasselbe Bild nochmal (neuer Zufall)
+        jsr wait_x
+        lda cur
+        jmp play_level
+.won:
         ; Tuer erreicht: kurz warten, Jingle, naechstes Bild
         lda cur
         cmp #3

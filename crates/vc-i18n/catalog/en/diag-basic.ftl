@@ -218,6 +218,8 @@ diag-basic-b140-classic-literal = { $t } is not converted in the classic path, t
 
 diag-basic-b131-no-short-name = no free short name is left for the name '{ $key }' (too many variables)
 
+diag-basic-b169-long-names-off = long variable names stay off: in '{ $word }' a command sticks to a name or number (only the first 2 characters of a name count). With spaces around the commands they apply by themselves
+
 diag-basic-w313-names-collide = { $names } differ only after the first { $sig } characters ('{ $nat }'); they are kept apart here ({ $shorts }). A BASIC without this conversion would see only one variable
 
 diag-basic-w312-same-variable = { $a } and { $b } are the same variable in BASIC (only the first 2 characters count)
@@ -528,7 +530,8 @@ diag-basic-b175-if-not-closed = #if without #endif
 
 diag-basic-b176-define-cycle = #define: '{ $name }' refers to itself (cyclic or more than eight levels)
 
-diag-basic-b177-blob-syntax = #asm expects: #asm "file.asm" [with "song.asm"]
+diag-basic-b177-blob-syntax = #asm expects: #asm "file.asm" [with "song.asm"] [as name] [data]  or  #asm name [data] ... #endasm
+diag-basic-b177-blob-name-twice = #asm: The name "{ $name }" is already taken. Each program needs its own name.
 
 diag-basic-b177-symbol-missing = asm.{ $name }: the machine code does not define a symbol '{ $name }'
 
@@ -558,3 +561,9 @@ diag-basic-b194-legacy-path = #include "{ $name }": outdated path; better includ
 diag-basic-b195-program-too-big = The program takes { $size } bytes, { $free } bytes are free ({ $system }); it does not fit in memory. Use machine code with #asm or fewer DATA lines
 
 diag-basic-b196-media-restore-order = { $count } media included, but { $dialect } has no RESTORE to a line: READ reads strictly in order; include the media in reading order
+diag-basic-unset-kept = '{ $word }' is never given a value and stays unchanged (typo or a command of another dialect?)
+diag-basic-unset-same = '{ $word }' is never given a value; in the built program it is the same variable as '{ $long }'
+diag-basic-b177-data-unsupported = `data` after `#asm` is not supported for this target yet (currently C64; MEGA65 and Atari store the code as DATA lines anyway)
+diag-basic-b177-overlap = the BASIC text reaches ${ $text_end } and overlaps the machine code at ${ $code }
+diag-basic-b177-block-syntax = block `#asm name [data]`: the name is missing or invalid (letters, digits and underscore, not starting with a digit), or something other than `data` follows it
+diag-basic-b177-block-unclosed = block `#asm name` without `#endasm`

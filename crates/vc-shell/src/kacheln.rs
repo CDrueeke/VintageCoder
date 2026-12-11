@@ -123,7 +123,7 @@ mod tests {
     fn kopie(name: &str) -> (std::path::PathBuf, KachelDok) {
         let w = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let d = std::env::temp_dir().join(format!("vc_kach_{name}_{}", std::process::id())); let _ = std::fs::remove_dir_all(&d); std::fs::create_dir_all(d.join("graphics")).unwrap();
-        for f in ["font.vcchar", "level_tiles.vctiles", "level.vcscreen", "title.vcscreen"] { std::fs::copy(w.join("examples/c64/gfx_demo/graphics").join(f), d.join("graphics").join(f)).unwrap(); }
+        for f in ["font.vcchar", "level_tiles.vctiles", "level.vcscreen", "title.vcscreen"] { std::fs::copy(w.join("testdata/beispiele/c64/gfx_demo/graphics").join(f), d.join("graphics").join(f)).unwrap(); }
         let k = KachelDok::oeffnen(&d, "graphics/level_tiles.vctiles", &w.join("data")).unwrap(); (d, k)
     }
     #[test] fn ansicht_hat_kacheln_bilder_zellen_tafel_und_fuellstand() {

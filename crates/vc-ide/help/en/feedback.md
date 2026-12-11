@@ -6,7 +6,7 @@ Send errors, wishes and questions by email to **vintagecoder@drueeke.de**. Vinta
 
 1. Menu **Help > Send feedback ...** or the command palette (Cmd/Ctrl+K, word "Feedback"). You can also reach the dialog through **Settings > Info and update** (button **Feedback**).
 
-![The dialog 'Feedback senden' on top of the 'Info und Update' page. It shows a notice, the 'Betreff' field with version information, the 'Text' field with technical installation details, a switch for the debug log and the buttons 'Abbrechen', 'In die Zwischenablage' and 'Mail vorbereiten'.](bild:feedback-dialog "The 'Feedback senden' dialog with subject, text and the mail button.")
+![The dialog 'Send feedback' on top of the 'Info and update' page. It shows a notice, the 'Subject' field with version information, the 'Text' field with technical installation details, a switch for the debug log and the buttons 'Cancel', 'To the clipboard' and 'Prepare mail'.](bild:feedback-dialog "The 'Send feedback' dialog with subject, text and the mail button.")
 
 2. The dialog **Send feedback** shows the **Subject** and **Text** of the mail as they will appear later in the mail program. Read them through.
 3. **Prepare mail** starts your default mail program with a new message. Write the description of the error on the **empty line above the details block**: what you did, what you expected and what happened instead.
@@ -19,7 +19,7 @@ If you have no mail program set up (for example only webmail), use **To the clip
 
 In the subject: version, commit of the build, operating system with version and architecture, and the type of installation. Example:
 
-`VintageCoder 0.3.1 (Commit abc1234) · macOS 27.2 arm64 · Package: macOS app package`
+`VintageCoder 0.4.0 (Commit abc1234) · macOS 27.2 arm64 · Package: macOS app package`
 
 In the text under **Details about the installation**: version, commit, system, type of installation (Windows installer, macOS app package, Linux package, source build or unknown), installation folder, data folder, configuration folder, the target system of the open project and the release selection of this installation (which editors, connections and target systems are included).
 

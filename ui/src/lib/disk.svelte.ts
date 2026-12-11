@@ -38,6 +38,8 @@ export const follow = (): Promise<boolean> => diskOp({ kind: "follow" });
 export const back = (): Promise<boolean> => diskOp({ kind: "back" });
 /** Verzeichniseintrag `from` an die Stelle `to` setzen (ein Zug = ein Rückgängig-Schritt) */
 export const fileMove = (from: number, to: number): Promise<boolean> => diskOp({ kind: "file_move", from, to });
+/** Datei von der Diskette löschen (rückgängig zu machen; die Abbilddatei ändert sich erst beim Speichern) */
+export const fileDelete = (i: number): Promise<boolean> => diskOp({ kind: "file_delete", i });
 export const diskUndo = (): Promise<boolean> => diskOp({ kind: "undo" });
 export const diskRedo = (): Promise<boolean> => diskOp({ kind: "redo" });
 /** Ist der Disk-Editor der aktive Bereich mit geöffneter Diskette? (Rückgängig/Wiederholen gehen dann an die Diskette) */
@@ -45,9 +47,9 @@ export const aktiv = (): boolean => !!dk.view && ui.mode === "daten" && ui.sub.d
 export const setChain = (on: boolean): Promise<boolean> => diskOp({ kind: "chain", on });
 
 /** Neue, leere Diskette anlegen (noch nicht gespeichert) */
-export async function newDisk(format: string, name: string, id: string): Promise<void> {
-  if (dk.view?.dirty) { dk.ask = () => newDisk(format, name, id); return; }
-  try { const r = await call("disk_new", { format, name, id }); await closeDisk(); dk.docId = r.docId; dk.view = r.view; setMode("daten"); setSub("daten", "disk"); } catch (e) { fail(e); }
+export async function newDisk(format: string, name: string, id: string, atr?: string): Promise<void> {
+  if (dk.view?.dirty) { dk.ask = () => newDisk(format, name, id, atr); return; }
+  try { const r = await call("disk_new", { format, name, id, atr }); await closeDisk(); dk.docId = r.docId; dk.view = r.view; setMode("daten"); setSub("daten", "disk"); } catch (e) { fail(e); }
 }
 export const validate = (): Promise<boolean> => diskOp({ kind: "validate" });
 export async function addFiles(): Promise<void> {

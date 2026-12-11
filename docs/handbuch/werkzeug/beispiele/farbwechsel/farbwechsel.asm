@@ -13,7 +13,7 @@ schleife:
         jsr naechste_farbe
         jmp schleife
 
-; erhöht den Zähler und zeigt dessen unteres Halbbyte als Rahmenfarbe
+; erhöht den Zähler und zeigt dessen unteres Nibble als Rahmenfarbe
 naechste_farbe:
         inc ZAEHLER
         lda ZAEHLER

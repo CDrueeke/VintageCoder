@@ -48,7 +48,8 @@
 <style>
   .bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
   .play { width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; } .play.on { background: var(--accentbg); color: var(--accent2); }
-  .stage { overflow: auto; overscroll-behavior: contain; border-radius: 10px; border: 1px solid var(--line2); margin-bottom: 8px; }
-  .chk { background: repeating-conic-gradient(var(--check1) 0 25%, var(--check2) 0 50%) 0 0 / 16px 16px; display: flex; align-items: center; justify-content: center; }
+  /* Zentriert über `margin: auto` statt über die Ausrichtung des globalen `.stage`: sonst ist beim Vergrößern der obere Rand nicht erreichbar */
+  .stage { overflow: auto; overscroll-behavior: contain; border-radius: 10px; border: 1px solid var(--line2); margin-bottom: 8px; align-items: flex-start; justify-content: flex-start; }
+  .chk { margin: auto; flex: none;background: repeating-conic-gradient(var(--check1) 0 25%, var(--check2) 0 50%) 0 0 / 16px 16px; display: flex; align-items: center; justify-content: center; }
   .small { font-size: 12px; } .dim { color: var(--dim); }
 </style>

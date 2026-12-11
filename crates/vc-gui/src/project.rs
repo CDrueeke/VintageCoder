@@ -42,7 +42,7 @@ pub fn ziel_fuer(p: &Path) -> Option<Ziel> {
     let name = p.file_name()?.to_string_lossy().into_owned();
     if name.ends_with(".vcprj") { return Some(Ziel { root: ordner.to_path_buf(), vcprj: Some(name), datei: None }); }
     for a in ordner.ancestors() {
-        if let Some(f) = erste_projektdatei(a) { let rel = p.strip_prefix(a).ok()?.to_string_lossy().into_owned(); return Some(Ziel { root: a.to_path_buf(), vcprj: Some(f), datei: Some(rel) }); }
+        if let Some(f) = erste_projektdatei(a) { let rel = p.strip_prefix(a).ok()?.to_string_lossy().into_owned(); let rel = if cfg!(windows) { rel.replace('\\', "/") } else { rel }; return Some(Ziel { root: a.to_path_buf(), vcprj: Some(f), datei: Some(rel) }); }
     }
     None
 }

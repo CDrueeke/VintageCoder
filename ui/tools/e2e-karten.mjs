@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ablauftest Karten-Editor (E10): Playwright (WebKit) gegen die Prüfbrücke des echten Kerns.
-// Aufruf: node tools/e2e-karten.mjs <Projektordner (Kopie von examples/c64/gfx_demo; wird verändert!)> [Bilderordner]   (Ports: VC_E2E_VITE, VC_E2E_BRIDGE; Vorgabe 1420 und 17420)
+// Aufruf: node tools/e2e-karten.mjs <Projektordner (Kopie von testdata/beispiele/c64/gfx_demo; wird verändert!)> [Bilderordner]   (Ports: VC_E2E_VITE, VC_E2E_BRIDGE; Vorgabe 1420 und 17420)
 import { webkit } from "playwright";
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";

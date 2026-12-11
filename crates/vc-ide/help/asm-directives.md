@@ -37,7 +37,7 @@ Zeilen der Form `;= 01 02` in den Beispielen zeigen die vom Assembler erzeugten 
 *= adresse          ; gleichbedeutend (auch  * = adresse)
 ```
 
-Setzt den **Programmzähler** (die Adresse, an der der nächste Befehl oder das nächste Datenbyte liegt) und beginnt ein neues **Segment**. Ein Segment ist ein zusammenhängender Block Bytes mit fester Startadresse.
+Setzt den **Program Counter** (die Adresse, an der der nächste Befehl oder das nächste Datenbyte liegt) und beginnt ein neues **Segment**. Ein Segment ist ein zusammenhängender Block Bytes mit fester Startadresse.
 
 - Vor dem ersten `.org` darf **kein Code und kein Label** stehen, sonst **E300** („Code vor .org“).
 - Du darfst `.org` mehrfach benutzen. Bei der Ausgabe sortiert der Assembler die Segmente nach Adresse.
@@ -80,7 +80,7 @@ Zwei getrennte Bereiche:
 .align n, skip         ; ohne Füllbytes springen, neues Segment
 ```
 
-Alle drei Formen bringen den Programmzähler auf das nächste Vielfache von `n`. Ist die Adresse schon passend, bleibt sie.
+Alle drei Formen bringen den Program Counter auf das nächste Vielfache von `n`. Ist die Adresse schon passend, bleibt sie.
 
 Eine **Seite** (Page) sind 256 Bytes, also die Adressen `$xx00`–`$xxFF`. Der 6502 ist an Seitengrenzen empfindlich: ein Sprung oder ein indizierter Zugriff über die Grenze kostet einen Zyklus mehr. Tabellen und Schleifen, die das nicht dürfen, legst du deshalb auf den Seitenanfang: `.align 256, skip`.
 
@@ -155,7 +155,7 @@ zeilen:  .lohitable 25, $0400 + 40 * i    ; Startadressen der 25 Bildschirmzeile
 
 ### `.relocate` / `.endrelocate` – Code für eine andere Adresse
 
-Der **Pseudo-PC** ist ein „falscher“ Programmzähler: Der Assembler legt die Bytes dort ab, wo sie in der Datei stehen, rechnet aber alle Adressen und Labels so, als lägen sie woanders. Das braucht man, wenn Code zur Laufzeit an eine andere Stelle **kopiert** wird – etwa eine Routine aus einem Steckmodul (ROM) ins RAM, ein Programm in die Zeropage oder ein Overlay.
+Der **Pseudo-PC** ist ein „falscher“ Program Counter: Der Assembler legt die Bytes dort ab, wo sie in der Datei stehen, rechnet aber alle Adressen und Labels so, als lägen sie woanders. Das braucht man, wenn Code zur Laufzeit an eine andere Stelle **kopiert** wird – etwa eine Routine aus einem Steckmodul (ROM) ins RAM, ein Programm in die Zeropage oder ein Overlay.
 
 ```
 .relocate adresse
@@ -283,7 +283,7 @@ Fügt den Inhalt einer Datei unverändert ein. `offset` überspringt Bytes am An
 
 - Datei nicht gefunden: **E212**. Bereich größer als die Datei: **E203**.
 - Eine `.prg`-Datei beginnt mit der **Ladeadresse** (2 Bytes). Willst du nur die Daten, schreibe `.incbin "bild.prg", 2`.
-- Sprites, Zeichensätze, Bildschirme und Songs aus dem Projekt bindest du mit ihrer Datei ein (`.include "graphics/hero.vcsprite"`); der Assembler wandelt sie dabei in Assembler-Text um, nicht in eine Binärdatei (siehe unten: Mediendateien einbinden). Mit `as name` liegen die Marken in einem eigenen Namensraum.
+- Sprites, Zeichensätze, Bildschirme und Songs aus dem Projekt bindest du mit ihrer Datei ein (`.include "graphics/hero.vcsprite"`); der Assembler wandelt sie dabei in Assembler-Text um, nicht in eine Binärdatei (siehe unten: Mediendateien einbinden). Mit `as name` liegen die Labels in einem eigenen Namensraum.
 
 Beispiel mit einer Datei `daten.bin` (16 Bytes: 00 01 … 0f):
 
@@ -566,7 +566,7 @@ Setzt den Inhalt einer anderen Quelldatei an dieser Stelle ein, als stünde er h
 
 `#include` verhält sich wie `#pragma once`; so dürfen Bibliotheken einander einbinden, ohne dass ihre Namen doppelt definiert werden. Wird dieselbe Datei zweimal mit `.include` geholt, meldet der Assembler die Namen als doppelt (**E204**).
 
-**Eingebundene Dateien im Editor:** Eine Datei, die irgendwo im Projekt eingebunden wird, prüft der Editor nicht allein, sondern im Kontext der einbindenden Datei – mit deren Marken, Konstanten, Makros, `.target` und `.org`, und mit dem **ungespeicherten** Text aller offenen Dateien. So erscheinen keine Folgefehler wie „unbekanntes Symbol“ mehr, nur weil die Marke erst in der Hauptdatei steht. Welche Datei der Kontext ist:
+**Eingebundene Dateien im Editor:** Eine Datei, die irgendwo im Projekt eingebunden wird, prüft der Editor nicht allein, sondern im Kontext der einbindenden Datei – mit deren Labels, Konstanten, Makros, `.target` und `.org`, und mit dem **ungespeicherten** Text aller offenen Dateien. So erscheinen keine Folgefehler wie „unbekanntes Symbol“ mehr, nur weil das Label erst in der Hauptdatei steht. Welche Datei der Kontext ist:
 
 | Fall | Kontext |
 |---|---|
@@ -618,14 +618,14 @@ Eine Mediendatei aus den Editoren (Endung `.vcsprite`, `.vcpmg`, `.vcchar`, `.vc
 .include "graphics/hero.vcsprite"
 ```
 
-Du musst nichts exportieren. Beim Bauen wandelt der Assembler das Medium selbst in Assembler-Text um (Daten, Marken und Konstanten wie `hero_sprite`; bei Sprites mit Animationen stehen die Tabellen im selben Text) und setzt ihn an die Stelle der Zeile. `#include` und `as name` funktionieren ebenso. Mit `.org` davor legst du fest, wohin die Daten kommen (zum Beispiel ein Vielfaches von 64 für ein C64-Sprite).
+Du musst nichts exportieren. Beim Bauen wandelt der Assembler das Medium selbst in Assembler-Text um (Daten, Labels und Konstanten wie `hero_sprite`; bei Sprites mit Animationen stehen die Tabellen im selben Text) und setzt ihn an die Stelle der Zeile. `#include` und `as name` funktionieren ebenso. Mit `.org` davor legst du fest, wohin die Daten kommen (zum Beispiel ein Vielfaches von 64 für ein C64-Sprite).
 
 - Das Ergebnis liegt zur Beschleunigung im Zwischenspeicher `build/.media-cache/`; dort steht auch eine lesbare Kopie `<name>.asm`. Der Ordner darf jederzeit gelöscht werden.
 - Gehört das Medium zu einem anderen Zielsystem als dem des Baus, ist die Datei kein Medium oder lässt sich nicht umwandeln, meldet der Assembler **E219** mit dem Grund. Fehlt die Datei, meldet er **E212**.
 - Der **alte Weg** über `build/export/hero.asm` (und `hero.anim.asm`) funktioniert noch, warnt aber mit **W208** und nennt die Mediendatei, die du stattdessen einbinden sollst. Eine Zeile mit `hero.anim.asm` hinter dem Include entfällt: Die Mediendatei liefert Daten und Tabellen zusammen. `vcc migrate includes` stellt alte Projekte um (ohne `--apply` zeigt es nur, was sich ändern würde).
 - Im Export-Dialog (Cmd/Strg+Umschalt+E) fügt **Als Include einfügen** die Zeile in den geöffneten Quelltext ein (siehe [Export](help:export)).
 
-<!-- Bild offen: include-eingefuegt -->
+![Nach dem Einfügen steht eine Include-Zeile im Quelltext; unten rechts meldet ein Hinweis die eingefügte Zeile und dass Cmd/Strg+Z sie zurücknimmt.](bild:include-eingefuegt "Die eingefügte Zeile und der Hinweis zum Zurücknehmen.")
 
 ## Programm starten
 
@@ -890,7 +890,7 @@ warning[W203]: Sprung zu weit für BEQ: lange Form (5 Bytes) verwendet
 .target c64
 ```
 
-Schreibt das Zielsystem in den Quelltext (`c64`, `c128`, `plus4`, `vic20`, `atari8`, `mega65`). Der **Assembler selbst ignoriert die Zeile**; sie wird von den Werkzeugen gelesen: Steht in der IDE das Ziel auf „automatisch“, nimmt der Bau dieses Ziel (im Bauprotokoll: „aus .target“). In einem Projekt (`.vcprj`) bestimmt die Projektdatei das Ziel; auf der Kommandozeile gilt `--target`, und **ohne diesen Schalter nimmt `vcc asm` die erste `.target`-Zeile des Quelltextes**. Widerspricht `--target` der Zeile, meldet `vcc asm` die Warnung **W215** (unbekanntes Ziel: **W217**) und baut für das Ziel der Befehlszeile.
+Schreibt das Zielsystem in den Quelltext (`c64`, `c128`, `plus4`, `c16`, `vic20`, `pet`, `atari8`, `mega65`). `vcc asm` ohne `--target` nimmt dieses Ziel; widerspricht es `--target`, warnt **W215**, ein unbekanntes Ziel meldet **W217**. Auch die Oberfläche liest die Zeile: Steht in der IDE das Ziel auf „automatisch“, nimmt der Bau dieses Ziel (im Bauprotokoll: „aus .target“). In einem Projekt (`.vcprj`) bestimmt die Projektdatei das Ziel; auf der Kommandozeile gilt `--target`, und **ohne diesen Schalter nimmt `vcc asm` die erste `.target`-Zeile des Quelltextes**. Widerspricht `--target` der Zeile, meldet `vcc asm` die Warnung **W215** (unbekanntes Ziel: **W217**) und baut für das Ziel der Befehlszeile.
 
 ### `.cpu`
 
@@ -910,9 +910,9 @@ error[E201]: undokumentierter Opcode LAX (illegals=deny)
 
 ## Alte Namen
 
-Frühere Schreibweisen bleiben **gleichwertig und stumm**: sie liefern dieselben Bytes und dieselben Meldungen, der Assembler warnt nicht davor. Im Editor bietet ein Quick-Fix an, sie durch den neuen Namen zu ersetzen. Neue Namen brauchen eine Version ab 0.3.0; ältere Versionen melden bei ihnen **E208**.
+Alle früheren Schreibweisen **bleiben gültig**: sie liefern dieselben Bytes und dieselben Meldungen. Ein Teil davon ist **veraltet**: diese Namen sollten nicht mehr benutzt werden und können frühestens mit einer neuen Major-Version der Sprache VCASM entfallen. Der Editor streicht sie durch, zeigt beim Daraufzeigen „Veraltet, nimm …“ und bietet den Quick-Fix „Kanonischen Namen verwenden“ an; auf der Kommandozeile nennt sie `vcc help directives`. Beim Bauen meldet der Assembler sie **nur auf Wunsch** mit der Warnung **W222** (`--warn-deprecated` oder im Projekt `"assembler": { "warn_deprecated": true }` im Target). Neue Namen brauchen eine Version ab 0.3.0; ältere Versionen melden bei ihnen **E208**.
 
-| Neuer Name | Alter Name (gleichwertig) |
+| Neuer Name | Veralteter Name |
 |---|---|
 | `.relocate` … `.endrelocate` | `.pseudopc` … `.endpseudopc` oder `.realpc` |
 | `.retaddr` | `.rta` |
@@ -920,9 +920,14 @@ Frühere Schreibweisen bleiben **gleichwertig und stumm**: sie liefern dieselben
 | `.screencode` | `.screen` |
 | `.textnull`, `.textlen`, `.textshift` | `.null`, `.ptext`, `.shift` |
 | `.align n, skip` | `.page` (= `.align 256, skip`), `.page n` |
-| `.endfor` | `.next` |
 | `.be16` | `.dbyt` |
 | `.dword` | `.long` (**vier** Byte; in anderen Assemblern oft 3 Byte) |
+
+Gleichwertige Schreibweisen, **nicht** veraltet:
+
+| Kanonischer Name | Ebenso gültig |
+|---|---|
+| `.endfor` | `.next` |
 | `.byte`, `.word`, `.const` | `.db`, `.dw` und `.addr`, `.equ` |
 
 Direktivennamen werden nie übersetzt; sie sind in jeder Sprache gleich.

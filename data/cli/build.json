@@ -98,6 +98,30 @@
           "default_text": "",
           "repeat": false,
           "required": false
+        },
+        {
+          "flag": "--no-warn",
+          "short": "",
+          "value": "W218[,W219…]",
+          "group": "bau",
+          "help": "Schaltet Assembler-Warnungen ab (zusätzlich zu \"assembler\": { \"no_warn\" } im Target der Projektdatei); Codes mit Komma oder mehrfach. Fehler lassen sich nie abschalten.",
+          "choices": [],
+          "default": "",
+          "default_text": "",
+          "repeat": true,
+          "required": false
+        },
+        {
+          "flag": "--warn-deprecated",
+          "short": "",
+          "value": "",
+          "group": "bau",
+          "help": "Meldet veraltete Direktiven-Namen mit der Warnung W222 (zusätzlich zu \"assembler\": { \"warn_deprecated\": true } im Target der Projektdatei).",
+          "choices": [],
+          "default": "",
+          "default_text": "",
+          "repeat": false,
+          "required": false
         }
       ],
       "examples": [
@@ -107,11 +131,11 @@
         },
         {
           "title": "Projektordner bauen",
-          "cmd": "vcc build examples/c64/cart_demo"
+          "cmd": "vcc build examples/c64/hello"
         },
         {
           "title": "Lizenzen der Quelltexte auflisten",
-          "cmd": "vcc build examples/atari/music_demo --license-report"
+          "cmd": "vcc build examples/atari/musik --license-report"
         },
         {
           "title": "nur das Startprogramm",

@@ -275,6 +275,21 @@
    "de": "Erweiterungsbank 3 (Zugriff der CPU, Bit 4 = 0)",
    "en": "Extended bank 3 (CPU access, bit 4 = 0)",
    "status": "maschinell"
+  },
+  "/target/asmRam/0/note": {
+   "de": "Seite 6, für Anwendungen frei",
+   "en": "Page 6, free for applications",
+   "status": "maschinell"
+  },
+  "/target/asmRam/1/note": {
+   "de": "RAM unter dem BASIC-ROM (Obergrenze mit POKE 106 schützen)",
+   "en": "RAM below the BASIC ROM (protect the top of memory with POKE 106)",
+   "status": "maschinell"
+  },
+  "/banking/register/name": {
+   "de": "PORTB",
+   "en": "PORTB",
+   "status": "unverändert"
   }
  }
 }

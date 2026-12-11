@@ -8,7 +8,7 @@ export const pj = $state({ info: null as ProjektInfo | null, root: "" as string,
 
 export async function loadProjekt(): Promise<void> {
   if (!ui.project) { pj.info = null; pj.root = ""; return; }
-  try { pj.info = await call("projekt_info"); pj.root = ui.project.root; } catch (e) { pj.info = null; fail(e); }
+  try { pj.info = await call("projekt_info"); pj.root = ui.project.root; ui.editorsOff = pj.info.editorsOff; } catch (e) { pj.info = null; fail(e); }
 }
 onLangChange(() => { if (pj.info) void loadProjekt(); });
 /** Felder ändern; true, wenn gespeichert (sonst Meldung, Anzeige zeigt wieder die Datei) */
@@ -16,6 +16,7 @@ export async function setzeProjekt(a: Parameters<typeof call<"projekt_set">>[1])
   pj.busy = true;
   try {
     pj.info = await call("projekt_set", a);
+    ui.editorsOff = pj.info.editorsOff;
     if (ui.project && a?.name !== undefined) ui.project.name = pj.info.name;
     return true;
   } catch (e) { fail(e); await loadProjekt(); return false; }

@@ -14,7 +14,7 @@ Zwei Arten von Werten gibt es:
 ## Allgemein
 Die Seite besteht aus Karten:
 
-- **Sprache:** *Automatisch*, *Deutsch* oder *English*. Die Wahl gilt sofort. Englisch ist maschinell übersetzt und noch nicht geprüft.
+- **Sprache:** *Automatisch*, *Deutsch* oder *English*. Die Wahl gilt sofort.
 - **Updates:** ob VintageCoder nach einer neuen Version sucht (*Noch nicht gefragt*, *Nur auf Wunsch*, *Täglich*, *Wöchentlich*) und die **Adresse der Versionsliste** (leer = Standard). Es wird nichts ohne deine Zustimmung gesendet. Siehe [Nach Updates suchen](help:updates).
 - **Startbild:** **Startbild beim Programmstart zeigen** (An oder Aus).
 - **Hilfe:** **Handbuchbilder online laden** (*Fragen*, *Immer laden*, *Nie laden*) und der **Ort der Handbuchbilder** (leer = Standardadresse). Die Bilder des Handbuchs liegen im Internet, nicht in der Programmdatei. Beim Laden wird nur die Adresse des Bildes abgerufen; die Bilder bleiben im Zwischenspeicher. Ein Ordner statt einer Webadresse wird gelesen statt geladen. Die Umgebungsvariable `VC_HELP_IMAGES` hat Vorrang.
@@ -55,7 +55,7 @@ Ohne Emulator lässt sich ein System nur bauen, und es startet nur auf einer Mas
 Unter **Echte Hardware** stehen die Maschinen des Systems. Mit **… anbinden** trägst du eine ein. Welche es gibt, hängt vom System und vom Paket ab:
 
 - **Ultimate 64 / II+** (C64): **Adresse** (`192.168.1.50` oder `host:port`) und, falls in der Firmware eingestellt, das **Netzwerkpasswort** (verdeckt, **Zeigen** blendet es ein). Der Schalter **Maschine vor der Übertragung zurücksetzen** setzt die Maschine zurück, bevor das Programm kommt. Gestartet werden `.prg`-Dateien über die REST-Schnittstelle (Reset, Laden, RUN). Beim Debuggen sind Speicherzugriff, Pause und Weiter möglich, aber keine Register, kein Einzelschritt und keine Haltepunkte.
-- **MEGA65** (Hardware; in den Paketen dieser Version ausgeblendet, im Quelltext vorhanden): Die **Verbindung** ist **USB** (**Serielle Schnittstelle**, Liste der gefundenen, **Baudrate**; leer: 2000000; das Programm wird über den Monitor geladen und gestartet) oder **Ethernet** (`etherload`, `mega65_ftp`, **Netzwerkschnittstelle des Rechners**, **Ordner auf der SD-Karte**; ungeprüft: noch nicht an einem Gerät getestet). Siehe die Hilfeseite „MEGA65 am Gerät“.
+- **MEGA65** (Hardware; für **USB** muss ein JTAG-Adapter im Gerät verbaut sein, wie bei den offiziellen mega65-tools): Die **Verbindung** ist **Automatisch (empfohlen)**, **USB** oder **Ethernet**. Bei **Automatisch** schaltest du mit **Ethernet nutzen (Starten und Disketten)** das Netz dazu; die IDE startet dann über Ethernet und debuggt über USB. **Serielle Schnittstelle** (Liste der gefundenen) und **Baudrate** (leer: 2000000) gelten für USB; **Netzwerkschnittstelle des Rechners**, `etherload`, `mega65_ftp` und **Ordner auf der SD-Karte** erscheinen mit Ethernet, die letzten drei bleiben für die eigene Übertragung leer. Disketten über Ethernet sind mit einer Zweitkarte am Gerät geprüft; sichere vor dem ersten Versuch die SD-Karte. Siehe die Hilfeseite [MEGA65 am Gerät](help:mega65-hardware).
 
 Der Schalter **Nach der Übertragung RUN ausführen** gilt für jede Maschine. **Verbindung testen** prüft, ob die Maschine antwortet; die Meldung zeigt das Ergebnis. Beim Start der Anwendung findet kein Netzwerkzugriff statt, die Verbindung wird nur auf Klick geprüft. Für die übrigen Systeme gibt es keine anbindbare Hardware.
 
@@ -78,9 +78,9 @@ Markdown hat keine eigenen Einstellungen; die Markdown-Befehle stehen im Menü *
 Die Seite zeigt, was eingebaut ist:
 - **Assembler:** der eingebaute `vcasm` („Eingebaut (vc-asm). Kein weiteres Programm nötig.“). Die Karte **Assembler-Optionen beim Bauen** nimmt zusätzliche Optionen auf, zum Beispiel `-I` für Suchordner.
 - **Include-Suche:** zuerst der Ordner des Projekts, dann zusätzliche Ordner (`-I`), zuletzt die Systemdateien von VintageCoder.
-- **BASIC-Dialekt je Zielsystem:** das BASIC eines Projekts folgt dem Dialekt seines Zielsystems. Zeilennummern sind optional (Bereich Projekt, Seite Quellen).
+- **BASIC-Dialekt je Zielsystem:** das BASIC eines Projekts folgt dem Dialekt seines Zielsystems. Zeilennummern sind optional (Bereich Projekt, Seite Einstellungen).
 
-Ob ein Projekt beim Öffnen die Reiter der letzten Sitzung wiederherstellt, stellst du in den Einstellungen des Projekts ein (Bereich Projekt, Seite Allgemein), nicht hier.
+Ob ein Projekt beim Öffnen die Reiter der letzten Sitzung wiederherstellt, stellst du in den Einstellungen des Projekts ein (Bereich Projekt, Seite Einstellungen, Erweitert), nicht hier.
 
 ## Tastenkürzel
 - **Einzeltasten der Editoren:** Buchstaben und Ziffern wählen Werkzeuge und tragen Noten ein. Aus: nur Kürzel mit Cmd/Strg oder Alt wirken.

@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "project": {
+    "name": "hello_basic",
+    "description": "Hello world in BASIC V2: greeting and starry sky; jump labels instead of line numbers, long variable names, constants"
+  },
+  "targets": [
+    {
+      "id": "c64",
+      "system": "c64",
+      "variant": "pal",
+      "cpu": "6510",
+      "illegals": "warn",
+      "emulator": "vice"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "c64"
+      ],
+      "kind": "basic",
+      "files": [
+        "hello_basic.bas"
+      ]
+    }
+  ],
+  "main": "hello_basic.bas"
+}

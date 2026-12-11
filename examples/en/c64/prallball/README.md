@@ -12,7 +12,7 @@ The source is deliberately commented in detail.
 - **Tests:** `python3 tools/gen_tests.py` creates `prallball.vctest` (55 tests: BCD points, random, direction table, paddle bounce, brick collision, all 24 levels, high-score list incl. CRC); `vcc build . && vcc test . --backend vice`. The test found an error in `hs_check` (equal score).
 - **Not yet:** paddle controller in the game (query prepared, untested), input tests (joystick/keyboard cannot be set in the emulator).
 - **Test versions:** `-D AUTOPLAY=1` (computer plays endlessly), `-D TESTLOSE=1` (loses on purpose: game over/high-score list), `-D TESTCAP=1` (every brick drops a capsule), `-D TESTMULTI=1` (multiball at once), `-D TESTLASER=1` (laser always on), `-D STARTLEVEL=n` (start with level n+1), `-D TESTFPS=1` (frame counter in row 24: shows skipped frames), `-D NOTICKER=1` (demo without ticker in the header line).
-- **Libraries:** `examples/c64/prallball/lib/input.asm`, `hiscore.asm`, `rand.asm`, `sound.asm` (contract: see the header comments of the files).
+- **Libraries:** `data/sys/c64/input.asm` (per `#include <c64/input.asm>`), `hiscore.asm`, `rand.asm`, `sound.asm` (contract: see the header comments of the files).
 - **Levels:** drafts in `levels/levels.txt`; `python3 tools/make_levels.py` creates drafts 4-24 (`levels/levels.txt`), `python3 tools/gen.py` creates from them `lib/levels.inc`, `lib/dirtable.inc` and the graphics data `lib/gfx.inc.*`; `python3 tools/compose.py` the title music `lib/music.inc`.
 
 ## Settings and demo player (new)

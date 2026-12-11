@@ -74,7 +74,7 @@ impl NeuProj {
         if !self.start_on.is_empty() && einst.machines_for(&self.system).all(|m| m.id != self.start_on) { self.start_on.clear() }
         if self.system == "vic20" && self.speicher.is_empty() { self.speicher = self.vic20_speicher().first().map(|m| m.0.clone()).unwrap_or_default() }
     }
-    pub fn name_ok(&self) -> bool { !self.name.is_empty() && self.name.len() <= 48 && self.name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-') }
+    pub fn name_ok(&self) -> bool { vc_core::projname::gueltig(&self.name) }
     pub fn systeme(&self) -> Vec<String> { let mut v = vec![self.system.clone()]; v.extend(self.extra.iter().cloned()); v }
     /// Dateistruktur-Vorschau
     pub fn vorschau(&self) -> Vec<String> {

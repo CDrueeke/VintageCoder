@@ -9,15 +9,15 @@ Zeichenfläche für C64-Sprites (hires 24×21, multicolor 12×21) und Atari Play
 | Mitte | die Werkzeugleiste, die **Zeichenfläche** mit dem gewählten Bild, darunter die Zeitleiste der Animation und die Fußzeile |
 | Rechts | die Karten **Farben**, **Palette**, bei Atari **Player/Missile**, **Sprite**, **Vorschau im Spiel** und **Verschieben** |
 
-![Der Reiter Grafik mit der Seite „Sprites“ und der Datei hero.vcsprite: links die Sprite-Dateien und zwei Bilder, in der Mitte das 12x21 Pixel große Multicolor-Sprite einer Figur in Gelb, Rotbraun und Blau, rechts die Karten „Farben“, „Sprite“ (Mehrfarbig an), „Vorschau im Spiel“ und „Verschieben“. Unter der Zeichenfläche steht der Hinweis „Keine Animation“.](bild:sprite-c64 "Der Sprite-Editor mit einem Multicolor-Sprite.")
+![Der Reiter Grafik mit der Seite „Sprites“ und der Datei bit.vcsprite: links die Sprite-Dateien und vier Bilder, in der Mitte das 12x21 Pixel große Multicolor-Sprite einer Roboterfigur in Blau und Weiß, rechts die Karten „Farben“, „Sprite“ (Mehrfarbig an), „Vorschau im Spiel“ und „Verschieben“. Unter der Zeichenfläche steht der Hinweis „Keine Animation“.](bild:sprite-c64 "Der Sprite-Editor mit einem Multicolor-Sprite.")
 
 - **Werkzeuge:** **Stift** (D), **Radierer** (E), **Pipette** (I), **Füllen** (F), **Linie** (L), **Rechteck** (R) und **Auswahl** (S: aufziehen, Cmd/Strg+C/X/V, Entf). Dazu **Waagerecht spiegeln** (X), **Senkrecht spiegeln** (Y), Rückgängig, Wiederholen, **Onion Skin** (O), **Raster** (G) und der Zoom (Verkleinern, Einpassen, Vergrößern).
 - **Rechte Maustaste** löscht.
 - **Farben:** Die Karte zeigt je Wert (zum Beispiel durchsichtig, Sprite-Farbe, Multicolor 1 und 2; beim Atari je Spieler die Farbe) die Farbe und, wo es sie gibt, das Register (zum Beispiel `$D025` für Multicolor 1 oder `$D027+n` für die Sprite-Farbe; beim Atari `COLPM0` bis `COLPM3`). Ein Klick wählt den Wert, den der Stift setzt, die Tasten 1 bis 4 auch. Darunter ordnet das Farbraster dem Wert eine Palettenfarbe zu. Beim Atari stellst du die **Palettenansicht** zwischen **Projekt**, **PAL** und **NTSC** um.
 - **Frames (Bilder):** Reiter **Bilder** links mit **Neu**, **Duplizieren** und **Löschen**; **Onion Skin** zeigt das vorige Bild als Schatten.
 - **Verschieben:** vier Pfeilknöpfe schieben das Bild um einen Punkt; **Bild leeren** löscht alle Punkte.
-- **Export:** **Exportieren …** (Werkzeugleiste, Cmd/Strg+Umschalt+E), siehe [Export](help:export): 64 Bytes je Sprite-Frame; im Programm den Zeiger auf `adresse / 64` setzen (siehe `examples/c64/sprite_demo/sprite_demo.asm`).
-- Alle Werkzeuge, Zoom, Raster und Onion Skin erreichst du auch über die Befehlspalette (Cmd/Strg+K). Die Einzeltasten stehen unter [Tastenkürzel](help:shortcuts).
+- **Export:** **Exportieren …** (Werkzeugleiste, Cmd/Strg+Umschalt+E), siehe [Export](help:export): 64 Bytes je Sprite-Frame; im Programm den Zeiger auf `adresse / 64` setzen.
+- Alle Werkzeuge, Zoom, Raster und Onion Skin erreichst du auch über die Befehlspalette (Cmd/Strg+K), Zoom, Raster und Onion Skin außerdem im Menü **Ansicht ▸ Editor**. Die Einzeltasten stehen unter [Tastenkürzel](help:shortcuts).
 
 ## Neue Sprite-Datei
 **Neue Sprite-Datei …** (links unter der Dateiliste, auch auf der leeren Seite des Editors) öffnet einen Dialog: Unter **Art und System** wählst du das Profil, gibst den **Namen** ein (Buchstaben, Ziffern, `_` und `-`), prüfst den **Ordner im Projekt** (Vorgabe `graphics`) und klickst auf **Anlegen**. Die Profile gibt es nur für die Zielsysteme des Projekts.

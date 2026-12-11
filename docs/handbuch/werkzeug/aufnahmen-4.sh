@@ -61,22 +61,22 @@ BAS
 $S $O/basic-marken.png /tmp/demo/Retro/zaehler src/c64/zaehler.bas build 150
 VC_WAIT=240 $S $O/basic-langenamen.png c64/basic_langenamen punkte.bas build 300
 # Willkommensseite mit Projektbildern (Projektbild entsteht beim Bauen in der IDE)
-cp -R $R/examples/c64/rasterbars bild-a; cp -R $R/examples/c64/music_demo bild-b
+cp -R $R/examples/c64/rasterbars bild-a; cp -R $R/examples/c64/musik bild-b
 VC_KEEP_IMG=1 $S $O/_b1.png /tmp/demo/Retro/bild-a rasterbars.asm build 200
-VC_KEEP_IMG=1 $S $O/_b2.png /tmp/demo/Retro/bild-b music_demo.asm build 200; rm -f $O/_b?.png
+VC_KEEP_IMG=1 $S $O/_b2.png /tmp/demo/Retro/bild-b musik.asm build 200; rm -f $O/_b?.png
 python3 - <<PY
 import json,time; n=int(time.time())
-json.dump([{"path":"/tmp/demo/Retro/bild-a","name":"C64: rasterbars","pinned":False,"last":n-3600},{"path":"/tmp/demo/Retro/bild-b","name":"C64: music_demo","pinned":False,"last":n-86400}],open("/tmp/demo/recent_bild.json","w"))
+json.dump([{"path":"/tmp/demo/Retro/bild-a","name":"C64: rasterbars","pinned":False,"last":n-3600},{"path":"/tmp/demo/Retro/bild-b","name":"C64: musik","pinned":False,"last":n-86400}],open("/tmp/demo/recent_bild.json","w"))
 PY
 VC_RECENT=/tmp/demo/recent_bild.json VC_KEEP_IMG=1 $S $O/projektbild-willkommen.png - "" "" 90
 # Systeme (Kapitel 19)
-VC_BP_LINE=11 VC_DBG_TAB=emulator $S $O/system-vergleich-c64.png c64/border border.asm bp,debug,dbgtab 960
+VC_BP_LINE=11 VC_DBG_TAB=emulator $S $O/system-vergleich-c64.png c64/hello hello.asm bp,debug,dbgtab 960
 $S $O/system-vergleich-atari.png atari/colorbars colorbars.asm build 450
 $S $O/system-vergleich-mega65.png mega65/hello hello.asm build 450
 # Einstellungen: Hardware-Bereich (nichts eingetragen)
-VC_SET_SCROLL=900 $S $O/ultimate-start.png c64/rasterbars rasterbars.asm settings 60
+VC_SET_SCROLL=900 $S $O/ultimate-start.png c64/hello hello.asm settings 60
 # Dialoge (Selbsttest-Werte dlgstd, dlgsheet, dlgb2a)
 cp $O/editor-syntax.png /tmp/demo/raster.png
-$S $O/zeichensatz-standard.png c64/standard_charsets "" dlgstd 60
-VC_SHEET=/tmp/demo/raster.png $S $O/zeichensatz-png-import.png c64/rasterbars rasterbars.asm dlgsheet 60
+$S $O/zeichensatz-standard.png c64/hello "" dlgstd 60
+VC_SHEET=/tmp/demo/raster.png $S $O/zeichensatz-png-import.png c64/hello hello.asm dlgsheet 60
 $S $O/basic-nach-asm.png /tmp/demo/Retro/zaehler src/c64/zaehler.bas dlgb2a 60

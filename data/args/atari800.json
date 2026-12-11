@@ -433,7 +433,7 @@
    "type": "text",
    "flag": "-bpc",
    "label": "Haltepunkt bei Adresse",
-   "hint": "Hält den Monitor an, wenn der Programmzähler diese Adresse (hexadezimal) erreicht.",
+   "hint": "Hält den Monitor an, wenn der Program Counter diese Adresse (hexadezimal) erreicht.",
    "example": "{start}"
   },
   {

@@ -316,7 +316,7 @@ mod tests {
     fn codes(c: &[Cell]) -> Vec<u8> { c.iter().map(|x| x.code).collect() }
     fn kopie(tag: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("vc-tilesetdoc-{tag}-{}", std::process::id())); let _ = std::fs::remove_dir_all(&dir); std::fs::create_dir_all(dir.join("graphics")).unwrap();
-        for f in ["font.vcchar", "level_tiles.vctiles", "level.vcscreen", "title.vcscreen"] { std::fs::copy(repo().join("examples/c64/gfx_demo/graphics").join(f), dir.join("graphics").join(f)).unwrap(); }
+        for f in ["font.vcchar", "level_tiles.vctiles", "level.vcscreen", "title.vcscreen"] { std::fs::copy(repo().join("testdata/beispiele/c64/gfx_demo/graphics").join(f), dir.join("graphics").join(f)).unwrap(); }
         dir
     }
 

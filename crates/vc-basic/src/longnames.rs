@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Lange Variablennamen im nativen BASIC (`.bas`).
 //!
-//! Diese Funktion ist Birko vom N3rdroom gewidmet.
+//! Diese Funktion ist Birko und MaBa vom N3rdroom gewidmet.
 //!
-//! Steht in der Quelle eine Zeile `#longnames`, sind Namen aus Buchstaben, Ziffern und `_` beliebig lang. Beim Bauen werden sie
+//! Lange Namen gelten von selbst, sobald ein Name mehr als zwei Zeichen hat und die Quelle mit getrennten Wörtern geschrieben ist
+//! ([`detect`]). Klebt ein Befehl an einem Namen oder einer Zahl (`FORI=1TO10`), bleibt alles klassisch (Warnung B169). Die Zeile
+//! `#longnames` erzwingt lange Namen (Bestandsschutz). Namen aus Buchstaben, Ziffern und `_` sind dann beliebig lang. Beim Bauen werden sie
 //! je Dialekt auf Kurznamen abgebildet, wenn der Dialekt nur die ersten Zeichen unterscheidet (CBM: 2 Zeichen, `varSigChars`):
 //!
 //! - Ein Wort ist immer ein ganzer Name: entweder genau ein Schlüsselwort des Dialekts (`TOTAL`, `FORM`, `SCORE` sind Namen,
@@ -32,6 +34,84 @@ pub fn is_directive(line: &str) -> bool { line.trim().eq_ignore_ascii_case(DIREC
 /// Schaltet die Quelle lange Namen ein?
 pub fn has_directive(src: &str) -> bool { src.lines().any(is_directive) }
 
+/// Was ohne `#longnames` aus dem Text folgt
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Detected {
+    /// lange Namen gelten
+    Long,
+    /// kein langer Name: klassisch
+    Classic,
+    /// lange Namen, aber in Zeile `line` klebt `word`: klassisch
+    Glued { line: usize, word: String },
+}
+
+/// Gelten in diesen Quelltexten (eine Datei samt Einbindungen) lange Namen?
+pub fn active(texts: &[&str], t: Target) -> bool { texts.iter().any(|s| has_directive(s)) || detect(texts, t) == Detected::Long }
+
+/// Erkennt lange Namen am Text. Atari-BASIC kennt sie selbst: dort zählt nur `_`, das ohne diese Umsetzung ein Fehler wäre.
+pub fn detect(texts: &[&str], t: Target) -> Detected {
+    let defined: HashSet<String> = texts.iter().flat_map(|s| s.lines()).filter_map(|l| l.trim().strip_prefix("#define"))
+        .filter_map(|r| r.split(|c: char| !is_word(c)).find(|w| !w.is_empty())).map(str::to_ascii_uppercase).collect();
+    let (mut long, mut glued) = (false, None);
+    for text in texts {
+        for (ln, line) in text.lines().enumerate() {
+            let tr = line.trim_start();
+            if tr.starts_with(';') || tr.starts_with('#') { continue; }
+            let ch: Vec<char> = tr.trim_start_matches(|c: char| c.is_ascii_digit()).chars().collect();
+            let (mut i, mut quote, mut data) = (0usize, false, false);
+            let mut stick = |w: String| { if glued.is_none() { glued = Some((ln + 1, w)); } };
+            while i < ch.len() {
+                let c = ch[i];
+                if c == '"' { quote = !quote; i += 1; continue; }
+                if quote { i += 1; continue; }
+                if c == '{' { while i < ch.len() && ch[i] != '}' { i += 1; } i += 1; continue; }
+                if data { if c == ':' { data = false; } i += 1; continue; }
+                if c == '@' { i += 1; while i < ch.len() && is_word(ch[i]) { i += 1; } continue; }
+                if c == '$' || c == '%' { i += 1; if i < ch.len() && ch[i].is_ascii_hexdigit() && (i < 2 || !is_word(ch[i - 2])) { while i < ch.len() && is_word(ch[i]) { i += 1; } } continue; }
+                if c.is_ascii_digit() {
+                    let st = i;
+                    while i < ch.len() && (ch[i].is_ascii_digit() || ch[i] == '.' || ch[i] == '_') { i += 1; }
+                    // Exponent
+                    if matches!(ch.get(i), Some('e' | 'E')) && ch.get(i + 1).map_or(false, |x| x.is_ascii_digit() || *x == '+' || *x == '-') { i += 2; while i < ch.len() && ch[i].is_ascii_digit() { i += 1; } }
+                    if ch.get(i).map_or(false, char::is_ascii_alphabetic) { stick(ch[st..=i].iter().collect()); }
+                    continue;
+                }
+                if !c.is_ascii_alphabetic() && c != '_' { i += 1; continue; }
+                let st = i;
+                while i < ch.len() && is_word(ch[i]) { i += 1; }
+                let word: String = ch[st..i].iter().collect();
+                let up = word.to_ascii_uppercase();
+                if up == "REM" || (up == "DATA" && t.data_to_eol()) { break; }
+                if up == "DATA" { data = true; continue; }
+                if defined.contains(&up) || up.ends_with("_LINE") { continue; }
+                let d = match t { Target::Atari(_) => { long |= word.contains('_'); continue; } Target::Cbm(d) => d };
+                if t.keyword(&up, ch.get(i).copied()) { if ch.get(i) == Some(&'$') { i += 1; } continue; }
+                if up.starts_with("REM") { stick(word); break; }
+                // `TIME`, `STATUS`: klassische Schreibweise von TI und ST
+                if up == "TIME" || up == "STATUS" || sticks(&up, d) { stick(word); continue; }
+                long |= word.len() > d.var_sig_chars || word.contains('_');
+            }
+        }
+    }
+    match (long, glued) { (false, _) => Detected::Classic, (true, None) => Detected::Long, (true, Some((line, word))) => Detected::Glued { line, word } }
+}
+
+/// Klebt in dem Wort (groß) ein Befehl an einem Namen oder einer Zahl? Nur die Befehle, an denen wirklich geklebt wird, zählen:
+/// `FORI`, `IFA`, `GOTO100`, `PRINTA`, `BTHEN` ja; `RUNDE`, `ENDE`, `TOTAL`, `SCORE` sind Namen.
+fn sticks(up: &str, d: &Dialect) -> bool {
+    let kw = |s: &str| s != "FN" && d.token_bytes(s).is_some();
+    let begins_kw = |s: &str| (2..=s.len()).any(|n| kw(&s[..n]));
+    let after = |k: &str| if up.len() > k.len() && up.starts_with(k) && kw(k) { Some(&up[k.len()..]) } else { None };
+    // vor einer Variablen: kurzer Name oder gleich der nächste Befehl
+    let variable = ["FOR", "IF", "DIM"].iter().filter_map(|k| after(k)).any(|r| r.len() <= 2 || (r.len() > 3 && begins_kw(r)));
+    let number = ["FOR", "TO", "THEN", "STEP", "ON", "SYS"].iter().filter_map(|k| after(k)).any(|r| r.starts_with(|c: char| c.is_ascii_digit()));
+    // diese Befehle stehen auch vor langen Namen (`PRINTSUMME`, `NEXTZEILE`)
+    let command = ["PRINT", "INPUT", "GOTO", "GOSUB", "POKE", "NEXT", "READ"].iter().any(|k| after(k).is_some())
+        || after("THEN").map_or(false, begins_kw);
+    let back = (1..=2).any(|n| up.len() > n && up.get(n..).map_or(false, |r| matches!(r, "THEN" | "STEP" | "GOTO" | "GOSUB") || (n == 1 && r == "TO")));
+    variable || number || command || back
+}
+
 /// Für welchen Dialekt wird umgesetzt
 #[derive(Clone, Copy)]
 pub enum Target<'a> { Cbm(&'a Dialect), Atari(&'a AtariDialect) }
@@ -43,6 +123,7 @@ impl Target<'_> {
     fn keyword(&self, up: &str, next: Option<char>) -> bool {
         match self {
             Target::Cbm(d) => d.token_bytes(up).is_some()
+                || d.compound_word(up)
                 || next.map_or(false, |n| matches!(n, '$' | '(' | '#') && d.token_bytes(&format!("{up}{n}")).is_some()),
             Target::Atari(_) => false,
         }
@@ -108,8 +189,71 @@ enum Seg { Lit(String), Name { func: bool, key: String, suffix: String } }
 
 fn is_word(c: char) -> bool { c.is_ascii_alphanumeric() || c == '_' }
 
-/// Setzt alle langen Namen im nummerierten (oder rohen) Text um.
-pub fn rename(text: &str, t: Target, file: &str) -> Result<Renamed, Vec<Diagnostic>> {
+/// Namen (klein, ohne Typzeichen; `true` = Funktion), die irgendwo einen Wert bekommen: `name=`, `FOR`, `DIM`, `INPUT`, `READ`, `GET`,
+/// `GETKEY`, `SSHAPE`, `DEF FN`.
+fn assigned(text: &str, t: Target) -> HashSet<(bool, String)> {
+    let mut out = HashSet::new();
+    for line in text.split('\n') {
+        let tr = line.trim_start();
+        if tr.starts_with(';') || tr.starts_with('#') { continue; }
+        let ch: Vec<char> = tr.trim_start_matches(|c: char| c.is_ascii_digit()).chars().collect();
+        // `start`: Anweisungsanfang; `list`: in dieser Anweisung wird jeder Name belegt
+        let (mut i, mut quote, mut data, mut start, mut list, mut func, mut depth) = (0usize, false, false, true, false, false, 0i32);
+        while i < ch.len() {
+            let c = ch[i];
+            if c == '"' { quote = !quote; i += 1; continue; }
+            if quote { i += 1; continue; }
+            if c == ':' { start = true; list = false; data = false; func = false; depth = 0; i += 1; continue; }
+            if data || c.is_whitespace() { i += 1; continue; }
+            if c == '(' { depth += 1; } else if c == ')' { depth -= 1; }
+            if c == '$' || c.is_ascii_digit() { i += 1; while i < ch.len() && ch[i].is_ascii_alphanumeric() { i += 1; } start = false; continue; }
+            if !c.is_ascii_alphabetic() { i += 1; start = false; continue; }
+            let st = i;
+            while i < ch.len() && is_word(ch[i]) { i += 1; }
+            let up = ch[st..i].iter().collect::<String>().to_ascii_uppercase();
+            if up == "REM" { break; }
+            if up == "DATA" { data = true; continue; }
+            if t.keyword(&up, ch.get(i).copied()) {
+                if matches!(ch.get(i), Some('$')) { i += 1; }
+                start = matches!(up.as_str(), "THEN" | "ELSE" | "LET");
+                func |= up == "FN";
+                list |= matches!(up.as_str(), "FOR" | "INPUT" | "READ" | "GET" | "GETKEY" | "DIM" | "SSHAPE");
+                // nach `FOR` nur die Laufvariable
+                if matches!(up.as_str(), "TO") { list = false; }
+                continue;
+            }
+            let (name, is_fn) = if up.len() > 2 && up.starts_with("FN") && t.has_fn() { (up[2..].to_string(), true) } else { (up, func) };
+            let mut k = i;
+            while k < ch.len() && matches!(ch[k], '$' | '%' | ' ') { k += 1; }
+            if ch.get(k) == Some(&'(') {
+                let mut open = 0;
+                while k < ch.len() { if ch[k] == '(' { open += 1; } else if ch[k] == ')' { open -= 1; if open == 0 { k += 1; break; } } k += 1; }
+                while k < ch.len() && ch[k] == ' ' { k += 1; }
+            }
+            if (start && ch.get(k) == Some(&'=')) || (list && depth == 0) || is_fn { out.insert((is_fn, name.to_ascii_lowercase())); }
+            // Parameter von `DEF FN name(x)`
+            if func && ch.get(k) == Some(&'=') {
+                let rest: String = ch[i..k].iter().filter(|c| c.is_ascii_alphanumeric() || **c == '_').collect();
+                out.insert((false, rest.to_ascii_lowercase()));
+            }
+            start = false;
+            func = false;
+        }
+    }
+    out
+}
+
+/// Setzt alle langen Namen im nummerierten (oder rohen) Text um (`#longnames`: jeder Name zählt).
+pub fn rename(text: &str, t: Target, file: &str) -> Result<Renamed, Vec<Diagnostic>> { rename_with(text, t, file, false) }
+
+/// Wie [`rename`] für von selbst erkannte lange Namen: Beim CBM-BASIC werden nur Namen umgesetzt, die irgendwo einen Wert bekommen.
+/// Andere Wörter (Tippfehler, Befehle anderer Dialekte) bleiben, wie sie dastehen (Warnung B179).
+pub fn rename_auto(text: &str, t: Target, file: &str) -> Result<Renamed, Vec<Diagnostic>> { rename_with(text, t, file, true) }
+
+fn rename_with(text: &str, t: Target, file: &str, auto: bool) -> Result<Renamed, Vec<Diagnostic>> {
+    let set = (auto && matches!(t, Target::Cbm(_))).then(|| assigned(text, t));
+    // nie belegte Wörter: (Wort klein, erste Zeile)
+    let mut unset: Vec<(String, usize)> = vec![];
     let sig = t.sig();
     let mut segs: Vec<Seg> = vec![];
     // Reihenfolge des ersten Auftretens: (Funktion?, Name klein) → erste Zeile
@@ -183,7 +327,14 @@ pub fn rename(text: &str, t: Target, file: &str) -> Result<Renamed, Vec<Diagnost
             if let Some(&s) = ch.get(i) { if s == '$' || s == '%' { suffix.push(s); i += 1; } }
             let mut k = i; while k < ch.len() && ch[k] == ' ' { k += 1; }
             let array = !func && ch.get(k) == Some(&'(');
-            if name.len() <= sig && !name.contains('_') {
+            let short = name.len() <= sig && !name.contains('_');
+            if set.as_ref().map_or(false, |s| !s.contains(&(func, name.to_ascii_lowercase()))) {
+                let low = name.to_ascii_lowercase();
+                if !unset.iter().any(|(n, _)| *n == low) { unset.push((low, ln + 1)); }
+                lit.push_str(&name); lit.push_str(&suffix);
+                continue;
+            }
+            if short {
                 (if func { &mut lit_fn } else { &mut lit_var }).insert(name.to_ascii_uppercase());
                 lit.push_str(&name); lit.push_str(&suffix);
                 continue;
@@ -222,6 +373,16 @@ pub fn rename(text: &str, t: Target, file: &str) -> Result<Renamed, Vec<Diagnost
         if sig <= 8 {
             warns.push(Diagnostic::warning("W313", file, first_line, msg!("diag-basic-w313-names-collide",
                 names = keys.iter().map(|k| format!("'{k}'")).collect::<Vec<_>>().join(", "), sig = sig, nat = nat.as_str(), shorts = shorts.join(", "))));
+        }
+    }
+    for (word, line) in &unset {
+        if word.len() > sig || word.contains('_') {
+            warns.push(Diagnostic::warning("B179", file, *line, msg!("diag-basic-unset-kept", word = word.as_str())));
+            continue;
+        }
+        let up = word.to_ascii_uppercase();
+        if let Some((_, long)) = order.iter().map(|(k, _)| k).find(|k| !k.0 && map[*k].eq_ignore_ascii_case(&up) && k.1 != *word) {
+            warns.push(Diagnostic::warning("B179", file, *line, msg!("diag-basic-unset-same", word = word.as_str(), long = long.as_str())));
         }
     }
     let mut out = String::new();
@@ -265,9 +426,50 @@ fn candidates(key: &str, sig: usize) -> Vec<String> {
 
 /// Zuordnungen zu einem Wort (für den Hover im Editor): Einträge zum Namen `word` (mit oder ohne `$`/`%`)
 pub fn lookup(text: &str, t: Target, word: &str) -> Vec<NameEntry> {
-    if !has_directive(text) { return vec![]; }
+    if !active(&[text], t) { return vec![]; }
     let base = word.trim_end_matches(['$', '%']).to_ascii_lowercase();
-    match rename(text, t, "") { Ok(r) => r.names.into_iter().filter(|n| n.long.trim_end_matches(['$', '%']) == base).collect(), Err(_) => vec![] }
+    match rename_with(text, t, "", !has_directive(text)) { Ok(r) => r.names.into_iter().filter(|n| n.long.trim_end_matches(['$', '%']) == base).collect(), Err(_) => vec![] }
+}
+
+#[cfg(test)]
+mod detect_tests {
+    use super::*;
+    fn d() -> Dialect { Dialect::load(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data"), "cbm_v2").unwrap() }
+    fn erkannt(src: &str) -> Detected { detect(&[src], Target::Cbm(&d())) }
+
+    #[test] fn getrennt_geschriebene_lange_namen_gelten() {
+        for s in ["punkte=0", "10 score = 0 : total = score + 1", "for zaehler = 1 to 10 : next", "if leben>0 then 10", "a_1 = 2", "x = 1e5 : leben = $ff + %101", "forest = 1", "runde = 1 : ende = runde", "ton = 1 : top = 2 : andy = 3 : wert = 4"] {
+            assert_eq!(erkannt(s), Detected::Long, "{s}");
+        }
+    }
+    #[test] fn kurze_namen_strings_rem_data_zaehlen_nicht() {
+        for s in ["10 fori=1to10:printi:next", "a=1:b$=\"punkte\"", "10 rem punkte und leben", "data hallo,welt", ";punkte\n10 goto @anfang", "#define BILDSCHIRM 1024\npoke BILDSCHIRM,1", "print tab(3);chr$(65)"] {
+            assert_eq!(erkannt(s), Detected::Classic, "{s}");
+        }
+    }
+    #[test] fn nie_belegte_woerter_bleiben_stehen() {
+        let d = d();
+        let t = Target::Cbm(&d);
+        let r = rename_auto("10 count = 1 : print co : pirnt 5 : sprite 1,1", t, "x").unwrap();
+        assert_eq!(r.text, "10 CO = 1 : print co : pirnt 5 : sprite 1,1");
+        assert_eq!(r.warnings.iter().filter(|w| w.code == "B179").count(), 3, "{:?}", r.warnings);
+        let r = rename_auto("10 for zaehler=1 to 3:dim feld(9),wert$:input \"a\";name$:get taste$:read daten\n20 if zahl=1 then summe=2:let rest=1:def fnhalb(wert)=wert/2", t, "x").unwrap();
+        for n in ["zaehler", "feld", "wert", "name", "taste", "daten", "summe", "rest", "halb"] { assert!(r.names.iter().any(|e| e.long.trim_end_matches('$') == n), "{n}: {:?}", r.names); }
+        assert!(!r.names.iter().any(|e| e.long == "zahl"), "ein Vergleich belegt nichts");
+        assert_eq!(rename("10 print punkte", t, "x").unwrap().text, "10 print PU", "mit #longnames zählt jeder Name");
+    }
+    #[test] fn getkey_belegt_den_namen() {
+        let d = Dialect::load(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data"), "basic7").unwrap();
+        let r = rename_auto("10 punkte = 1 : getkey taste$ : print punkte;taste$", Target::Cbm(&d), "x").unwrap();
+        assert!(r.names.iter().any(|e| e.long == "taste$"), "{:?}", r.names);
+        assert!(!r.warnings.iter().any(|w| w.code == "B179"), "{:?}", r.warnings);
+    }
+    #[test] fn geklebtes_laesst_alles_klassisch() {
+        for (s, w) in [("punkte=0:fori=1to10", "fori"), ("10 punkte=0\n20 goto100", "goto100"), ("zahl=1:ifa=bthen10", "ifa"), ("summe=0:printsumme", "printsumme"), ("punkte=time", "time"), ("leben=3:if x>5then 10", "5t"), ("punkte=1:fori=1tox", "fori"), ("punkte=1:ifpeek(1)then10", "ifpeek")] {
+            assert!(matches!(erkannt(s), Detected::Glued { ref word, .. } if word == w), "{s}: {:?}", erkannt(s));
+        }
+        assert!(active(&["#longnames\nfori=1:punkte=2"], Target::Cbm(&d())), "die Direktive erzwingt");
+    }
 }
 
 #[cfg(test)]

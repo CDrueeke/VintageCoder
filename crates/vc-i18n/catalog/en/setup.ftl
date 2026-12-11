@@ -168,3 +168,5 @@ setup-nein = no
 setup-eingerichtet = set up
 
 setup-ausgeblendet = hidden
+
+setup-bereich-projekte = PROJECTS

@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Hinweis (i18n I6): Von den erzeugten Dateien gibt es eine englische Kopie unter examples/en/<system>/<projekt>/ (Kommentare übersetzt).
 # Nach dem Neuerzeugen die englische Kopie anpassen; `python3 tools/examples_en.py pruefen` meldet jede Abweichung im Code.
-"""Erzeugt examples/{c64,mega65}/music_demo/lib/music.inc aus der Vorlage music.inc.in (die Vorlage ist die C64-Fassung mit drei Stimmen; die MEGA65-Fassung mit vier SIDs entsteht daraus durch Textersetzung). Die Frequenztabellen kommen aus <c64/notes.inc> bzw. <mega65/notes.inc> (tools/gen_notes.py).
+"""Erzeugt examples/{c64,mega65}/musik/lib/music.inc aus der Vorlage music.inc.in (die Vorlage ist die C64-Fassung mit drei Stimmen; die MEGA65-Fassung mit vier SIDs entsteht daraus durch Textersetzung). Die Frequenztabellen kommen aus <c64/notes.inc> bzw. <mega65/notes.inc> (tools/gen_notes.py).
 Aufruf: gen_music.py  (schreibt beide music.inc neu)"""
 import argparse, os
 _ap = argparse.ArgumentParser(
-    description="""Erzeugt examples/c64/music_demo/lib/music.inc und examples/mega65/music_demo/lib/music.inc aus der Vorlage examples/c64/music_demo/lib/music.inc.in.
+    description="""Erzeugt examples/c64/musik/lib/music.inc und examples/mega65/musik/lib/music.inc aus der Vorlage examples/c64/musik/lib/music.inc.in.
 
 Die Vorlage ist die C64-Fassung mit drei Stimmen; die MEGA65-Fassung mit vier SIDs (12 Stimmen) entsteht daraus durch Textersetzung. Die Frequenztabellen
 kommen aus <c64/notes.inc> bzw. <mega65/notes.inc> (erzeugt von tools/gen_notes.py). Beide music.inc werden neu geschrieben (UTF-8; das vorhandene
@@ -38,9 +38,9 @@ def mega65_variant(t):
     return t
 for src in ("c64", "mega65"):
     # UTF-8 explizit (unabhaengig von der Windows-Standardcodierung); Zeilenenden werden beim Lesen zu \n
-    t = open(os.path.join(root, "examples/c64/music_demo/lib/music.inc.in"), encoding="utf-8").read()
+    t = open(os.path.join(root, "examples/c64/musik/lib/music.inc.in"), encoding="utf-8").read()
     if src == "mega65": t = mega65_variant(t)
-    out = os.path.join(root, f"examples/{src}/music_demo/lib/music.inc")
+    out = os.path.join(root, f"examples/{src}/musik/lib/music.inc")
     crlf = os.path.exists(out) and b"\r\n" in open(out, "rb").read()   # Zeilenende der vorhandenen Datei beibehalten
     open(out, "w", encoding="utf-8", newline="\r\n" if crlf else "\n").write(t)
 print("music.inc erzeugt")

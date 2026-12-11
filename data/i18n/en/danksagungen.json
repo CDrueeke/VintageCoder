@@ -1,0 +1,145 @@
+{
+ "source": "danksagungen.json",
+ "entries": {
+  "/0/name": {
+   "de": "Raster Music Tracker (RMT-Player)",
+   "en": "Raster Music Tracker (RMT-Player)",
+   "status": "unverändert"
+  },
+  "/0/lizenz": {
+   "de": "GPL v3",
+   "en": "GPL v3",
+   "status": "unverändert"
+  },
+  "/1/name": {
+   "de": "JetBrains Mono (Schrift)",
+   "en": "JetBrains Mono (font)",
+   "status": "geprüft"
+  },
+  "/1/lizenz": {
+   "de": "SIL Open Font License 1.1",
+   "en": "SIL Open Font License 1.1",
+   "status": "unverändert"
+  },
+  "/2/name": {
+   "de": "CodeMirror",
+   "en": "CodeMirror",
+   "status": "unverändert"
+  },
+  "/2/lizenz": {
+   "de": "MIT",
+   "en": "MIT",
+   "status": "unverändert"
+  },
+  "/3/name": {
+   "de": "Project Fluent (@fluent/bundle)",
+   "en": "Project Fluent (@fluent/bundle)",
+   "status": "unverändert"
+  },
+  "/3/lizenz": {
+   "de": "Apache-2.0",
+   "en": "Apache-2.0",
+   "status": "unverändert"
+  },
+  "/4/name": {
+   "de": "Tauri",
+   "en": "Tauri",
+   "status": "unverändert"
+  },
+  "/4/lizenz": {
+   "de": "MIT oder Apache-2.0",
+   "en": "MIT or Apache-2.0",
+   "status": "geprüft"
+  },
+  "/5/name": {
+   "de": "Rust-Bibliotheken",
+   "en": "Rust libraries",
+   "status": "geprüft"
+  },
+  "/5/lizenz": {
+   "de": "überwiegend MIT oder Apache-2.0",
+   "en": "mostly MIT or Apache-2.0",
+   "status": "geprüft"
+  },
+  "/6/name": {
+   "de": "Xemu",
+   "en": "Xemu",
+   "status": "unverändert"
+  },
+  "/6/lizenz": {
+   "de": "GPL-2.0-or-later",
+   "en": "GPL-2.0-or-later",
+   "status": "unverändert"
+  },
+  "/7/name": {
+   "de": "MEGA65 core",
+   "en": "MEGA65 core",
+   "status": "unverändert"
+  },
+  "/7/lizenz": {
+   "de": "GPL-3.0",
+   "en": "GPL-3.0",
+   "status": "unverändert"
+  },
+  "/8/name": {
+   "de": "VICE",
+   "en": "VICE",
+   "status": "unverändert"
+  },
+  "/8/lizenz": {
+   "de": "GPL-2.0-or-later",
+   "en": "GPL-2.0-or-later",
+   "status": "unverändert"
+  },
+  "/9/name": {
+   "de": "atari800",
+   "en": "atari800",
+   "status": "unverändert"
+  },
+  "/9/lizenz": {
+   "de": "GPL-2.0-or-later",
+   "en": "GPL-2.0-or-later",
+   "status": "unverändert"
+  },
+  "/10/name": {
+   "de": "Altirra",
+   "en": "Altirra",
+   "status": "unverändert"
+  },
+  "/10/lizenz": {
+   "de": "GPL-2.0-or-later",
+   "en": "GPL-2.0-or-later",
+   "status": "unverändert"
+  },
+  "/11/name": {
+   "de": "Fujisan",
+   "en": "Fujisan",
+   "status": "unverändert"
+  },
+  "/11/lizenz": {
+   "de": "MIT",
+   "en": "MIT",
+   "status": "unverändert"
+  },
+  "/12/name": {
+   "de": "GoatTracker 2",
+   "en": "GoatTracker 2",
+   "status": "unverändert"
+  },
+  "/12/lizenz": {
+   "de": "GPL",
+   "en": "GPL",
+   "status": "unverändert"
+  },
+  "/13/name": {
+   "de": "SID-Dateiformat (PSID/RSID) und High Voltage SID Collection",
+   "en": "SID file format (PSID/RSID) and High Voltage SID Collection",
+   "status": "geprüft"
+  },
+  "/14/name": {
+   "de": "SpritePad",
+   "en": "SpritePad",
+   "status": "unverändert"
+  }
+ }
+}

@@ -293,7 +293,7 @@ setui-startbild = Startbild
 setui-takt-in-der-statusleiste = Takt in der Statusleiste
 
 # Kontext: setui.rs, klein
-setui-zeigt-unten-takt-norm-pal-ntsc = Zeigt unten Takt, Norm (PAL/NTSC), Zeilen je Bild und Zyklen je Zeile des Zielsystems, beim Debuggen auch den Programmzähler. Nur eine Anzeige aus den Systemdaten: nichts wird erhoben oder gesendet.
+setui-zeigt-unten-takt-norm-pal-ntsc = Zeigt unten Takt, Norm (PAL/NTSC), Zeilen je Bild und Zyklen je Zeile des Zielsystems, beim Debuggen auch den Program Counter. Nur eine Anzeige aus den Systemdaten: nichts wird erhoben oder gesendet.
 
 # Kontext: setui.rs, zeile
 setui-sicherung = Sicherung

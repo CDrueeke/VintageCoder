@@ -17,7 +17,7 @@ exec(open(os.path.join(sys_path, 'gen_sprites16.py')).read().split("d = pack(bal
 
 
 def pack16(rows):
-    """16 Zeilen * 16 Spalten -> 128 Byte (4 Bit je Punkt, erstes Pixel = hohes Halbbyte)"""
+    """16 Zeilen * 16 Spalten -> 128 Byte (4 Bit je Punkt, erstes Pixel = hohes Nibble)"""
     data = []
     for y in range(16):
         row = rows[y] if y < len(rows) else []
@@ -117,7 +117,7 @@ for label, const, rows, comment in blocks:
 # Palette der Sprites 6 und 7 in der hohen Aufloesung: Schlaegerrampe (Eintraege 0-10), Schuss 11 weiss, 12 gelb, 13 orange
 HP = list(PADP)
 HP[11], HP[12], HP[13] = (255, 255, 255), (255, 232, 60), (255, 150, 30)
-out.append('; Palette der Sprites 6 und 7 in 640 x 400 (Halbbytes vertauscht): Schlaegerrampe und Schussfarben')
+out.append('; Palette der Sprites 6 und 7 in 640 x 400 (Nibbles vertauscht): Schlaegerrampe und Schussfarben')
 out.append('hpal_r: .byte ' + ', '.join('$%02x' % sw(c[0]) for c in HP))
 out.append('hpal_g: .byte ' + ', '.join('$%02x' % sw(c[1]) for c in HP))
 out.append('hpal_b: .byte ' + ', '.join('$%02x' % sw(c[2]) for c in HP))

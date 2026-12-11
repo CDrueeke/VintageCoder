@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "project": {
+    "name": "figur",
+    "description": "Bit, the little robot: a smoothly moving shape of redefined characters, for C16 and Plus/4"
+  },
+  "targets": [
+    {
+      "id": "c16",
+      "system": "c16",
+      "variant": "pal",
+      "cpu": "7501",
+      "illegals": "deny",
+      "emulator": "vice"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "c16"
+      ],
+      "kind": "asm",
+      "files": [
+        "figur.asm"
+      ]
+    }
+  ],
+  "main": "figur.asm"
+}

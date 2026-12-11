@@ -36,14 +36,8 @@ const CP1252: [char; 32] = [
 pub fn decode(bytes: &[u8]) -> Option<Decoded> {
     if bytes.contains(&0) { return None; }
     let mut d = Decoded::default();
-    let body = match bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]) { Some(b) => { d.had_bom = true; b } None => bytes };
-    let raw = match std::str::from_utf8(body) {
-        Ok(s) => s.to_string(),
-        Err(_) => {
-            d.was_legacy = true;
-            body.iter().map(|&b| match b { 0x80..=0x9F => CP1252[(b - 0x80) as usize], _ => b as char }).collect()
-        }
-    };
+    let (raw, had_bom, was_legacy) = zeichen(bytes);
+    (d.had_bom, d.was_legacy) = (had_bom, was_legacy);
     if raw.contains('\r') {
         d.had_crlf = true;
         d.text = raw.replace("\r\n", "\n").replace('\r', "\n");
@@ -51,6 +45,15 @@ pub fn decode(bytes: &[u8]) -> Option<Decoded> {
         d.text = raw;
     }
     Some(d)
+}
+
+/// Bytes → Zeichen, **Zeilenenden unverändert**: `(Text, hatte BOM, war Windows-1252)`.
+pub fn zeichen(bytes: &[u8]) -> (String, bool, bool) {
+    let (body, bom) = match bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]) { Some(b) => (b, true), None => (bytes, false) };
+    match std::str::from_utf8(body) {
+        Ok(s) => (s.to_string(), bom, false),
+        Err(_) => (body.iter().map(|&b| match b { 0x80..=0x9F => CP1252[(b - 0x80) as usize], _ => b as char }).collect(), bom, true),
+    }
 }
 
 /// Text für die Datei: UTF-8 ohne BOM, Zeilenende LF.

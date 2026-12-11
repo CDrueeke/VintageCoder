@@ -17,8 +17,8 @@
 .const MMU_RCR                 = $D506   // RAM-Konfiguration (gemeinsamer Bereich, VIC-Bank)
 .const MMU_P0L                 = $D507   // Zeropage-Zeiger niedrig
 .const MMU_P0H                 = $D508   // Zeropage-Zeiger hoch (Bank)
-.const MMU_P1L                 = $D509   // Stapelseiten-Zeiger niedrig
-.const MMU_P1H                 = $D50A   // Stapelseiten-Zeiger hoch (Bank)
+.const MMU_P1L                 = $D509   // Stackseiten-Zeiger niedrig
+.const MMU_P1H                 = $D50A   // Stackseiten-Zeiger hoch (Bank)
 .const MMU_VR                  = $D50B   // MMU-Version
 
 // ---- MMU-Spiegel ($FF00, immer sichtbar)

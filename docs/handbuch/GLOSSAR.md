@@ -16,7 +16,7 @@ Kurze Erklärungen der Begriffe, die im Handbuch vorkommen. Alphabetisch, in ein
 
 **ATASCII** – der Zeichencode der Atari-8-Bit-Computer, Gegenstück zu PETSCII beim Commodore.
 
-**ATR** – Dateiformat für Diskettenabbilder der Atari-8-Bit-Computer. → [Disk-Editor, Segmente, ROMs](kapitel:disk-studio)
+**ATR** – Dateiformat für Diskettenabbilder der Atari-8-Bit-Computer. → [Disketten](kapitel:disketten)
 
 **AUTORUN** – Name einer Datei, die der Atari (`AUTORUN.SYS`) oder Turbo BASIC XL (`AUTORUN.BAS`) nach dem Start einer Diskette selbst lädt und ausführt. VintageCoder schreibt dein Turbo-BASIC-Programm als `AUTORUN.BAS` auf die Diskette. → [Turbo BASIC XL starten](kapitel:basic)
 
@@ -34,6 +34,10 @@ Kurze Erklärungen der Begriffe, die im Handbuch vorkommen. Alphabetisch, in ein
 
 **Byte** – ein Speicherplatz für eine Zahl von 0 bis 255 (acht Bit).
 
+## C
+
+**Carry** (deutsch: Übertrag) – das Flag C des Prozessors. Es nimmt den Übertrag von Addition und Schieben auf; vor `adc` löscht man es mit `clc`, vor `sbc` setzt man es mit `sec`.
+
 ## D
 
 **Debugger** – ein Werkzeug, mit dem man ein laufendes Programm anhält, Schritt für Schritt verfolgt und seine Register und seinen Speicher ansieht.
@@ -42,7 +46,9 @@ Kurze Erklärungen der Begriffe, die im Handbuch vorkommen. Alphabetisch, in ein
 
 **Direktive** – eine Anweisung an den Assembler (oder den BASIC-Übersetzer), keine an den Prozessor. Im Assembler beginnt sie mit einem Punkt (`.org`), im BASIC mit `#` (`#include`).
 
-**Diskettenabbild (D64, D71, D81, ATR)** – Datei, die den Inhalt einer Diskette Sektor für Sektor enthält. → [Disk-Editor, Segmente, ROMs](kapitel:disk-studio)
+**Diskettenabbild (D64, D71, D81, ATR)** – Datei, die den Inhalt einer Diskette Sektor für Sektor enthält. → [Disketten](kapitel:disketten)
+
+**Display List** (deutsch: Anzeigeliste) – die Befehlsliste, aus der der Grafikchip ANTIC des Atari das Bild Zeile für Zeile aufbaut.
 
 **DOS 2** – das Dateisystem der Atari-Disketten (Atari DOS 2, auch Turbo-BASIC-XL-Diskette). VintageCoder liest und schreibt es im ATR-Abbild.
 
@@ -62,7 +68,7 @@ Kurze Erklärungen der Begriffe, die im Handbuch vorkommen. Alphabetisch, in ein
 
 ## H
 
-**Hauptbereich** – einer der sechs Bereiche, die in der Kopfzeile nebeneinander stehen: Projekt, Code, Grafik, Musik, Daten und Debug. Bei Projekt, Grafik und Daten gibt es darunter eine zweite Reihe mit Unterbereichen. → [Die Oberfläche im Überblick](kapitel:oberflaeche)
+**Hauptbereich** – einer der sieben Bereiche, die in der Kopfzeile nebeneinander stehen: Startseite, Projekt, Code, Grafik, Musik, Daten und Debug. Bei Projekt, Grafik und Daten gibt es darunter eine zweite Reihe mit Unterbereichen. → [Die Oberfläche im Überblick](kapitel:oberflaeche)
 
 **Hexadezimal** – eine Schreibweise von Zahlen zur Basis 16 mit den Ziffern 0 bis 9 und a bis f. In Quelltexten steht ein `$` davor: `$ff` ist 255. Binär schreibt man mit `%`: `%1010` ist 10.
 
@@ -76,7 +82,11 @@ Kurze Erklärungen der Begriffe, die im Handbuch vorkommen. Alphabetisch, in ein
 
 **Instrument / Hüllkurve (ADSR)** – Klangfarbe eines Tons; die Hüllkurve beschreibt den Lautstärkeverlauf: Attack (Anstieg), Decay (Abfall), Sustain (Haltepegel), Release (Ausklingen).
 
-**Interleave** – der Abstand, mit dem aufeinanderfolgende Sektoren einer Datei auf der Diskette liegen; er bestimmt die Ladezeit. → [Disk-Editor](kapitel:disk-studio)
+**Interleave** – der Abstand, mit dem aufeinanderfolgende Sektoren einer Datei auf der Diskette liegen; er bestimmt die Ladezeit. → [Disketten](kapitel:disketten)
+
+**Interrupt** (deutsch: Unterbrechung) – der Prozessor unterbricht das laufende Programm, führt eine eigene Routine aus und macht dann an der alten Stelle weiter. Auslöser sind zum Beispiel der Grafikchip oder ein Zeitgeber.
+
+**Interrupt Disable** (deutsch: Interruptsperre) – das Flag I des Prozessors. `sei` setzt es und sperrt damit den IRQ, `cli` gibt ihn wieder frei.
 
 ## K
 
@@ -84,7 +94,7 @@ Kurze Erklärungen der Begriffe, die im Handbuch vorkommen. Alphabetisch, in ein
 
 **KERNAL** – das Betriebssystem der Commodore-Computer, fest im ROM. Es bietet Routinen wie `CHROUT` (ein Zeichen ausgeben), die man mit `jsr` aufruft.
 
-**Kette** (Diskette) – eine Datei besteht aus Sektoren; jeder Sektor verrät, wo der nächste liegt. → [Disk-Editor](kapitel:disk-studio)
+**Kette** (Diskette) – eine Datei besteht aus Sektoren; jeder Sektor verrät, wo der nächste liegt. → [Disketten](kapitel:disketten)
 
 **Kommentar** – Text im Quelltext, den der Übersetzer überliest. Im Assembler beginnt er mit `;` (oder `//`), im BASIC am Zeilenanfang mit `;`.
 
@@ -92,7 +102,7 @@ Kurze Erklärungen der Begriffe, die im Handbuch vorkommen. Alphabetisch, in ein
 
 ## L
 
-**Label** – ein Name für eine Adresse im Assembler, mit Doppelpunkt am Ende (`start:`). Lokale Labels beginnen mit einem Punkt (`.loop:`).
+**Label** (deutsch: Sprungmarke) – ein Name für eine Stelle im Programm. Im Assembler steht er für eine Adresse und endet mit einem Doppelpunkt (`start:`), lokale Labels beginnen mit einem Punkt (`.loop:`). Im BASIC ersetzt er eine Zeilennummer: `@schleife:` und `goto @schleife`.
 
 **Listing** – die Datei `.lst`, die zu jeder Zeile des Quelltexts die Adresse und die erzeugten Bytes zeigt.
 
@@ -100,19 +110,23 @@ Kurze Erklärungen der Begriffe, die im Handbuch vorkommen. Alphabetisch, in ein
 
 **Makro** – eine benannte Abkürzung für mehrere Zeilen. Der Assembler setzt bei jedem Aufruf den Text des Makros ein. Ein Makro ist kein Unterprogramm.
 
-**Marke** (BASIC) – ein Name für eine Zeile, den man statt einer Zeilennummer benutzt: `@schleife:` und `goto @schleife`.
-
 **Maschinencode** – die Zahlen, die der Prozessor ausführt. Ein Assembler erzeugt sie aus deinem Quelltext.
 
 **Modul (Cartridge) / Bank** – Steckmodul mit ROM, das beim Einschalten startet; Bänke sind umschaltbare Teile des Moduls, die an derselben Adresse erscheinen.
 
 **Muster (Pattern) / Reihenfolge (Order)** – Ein Muster ist eine Tabelle mit fester Zeilenzahl; die Reihenfolge bestimmt, in welcher Abfolge die Muster gespielt werden.
 
+## N
+
+**Nibble** (deutsch: Halbbyte) – vier Bit, also genau eine Hexadezimalziffer. Ein Byte besteht aus zwei Nibbles.
+
 ## O
 
 **Onion Skin** – (englisch, wird nicht übersetzt) Anzeige des vorigen Frames als blasser Schatten unter dem aktuellen, damit man Bewegungen sauber zeichnet.
 
 **Opcode** – die Zahl, die einen Prozessorbefehl bezeichnet. Das Listing zeigt sie vor dem Operanden: bei `a9 02` ist `a9` der Opcode von `lda #`.
+
+**Overflow** (deutsch: Überlauf) – das Flag V des Prozessors. Es zeigt, dass ein Ergebnis beim Rechnen mit Vorzeichen nicht mehr in ein Byte passt.
 
 ## P
 
@@ -130,17 +144,17 @@ Kurze Erklärungen der Begriffe, die im Handbuch vorkommen. Alphabetisch, in ein
 
 **Profil** – legt fest, welches System und welche Art von Datei ein Zeichensatz, Sprite oder Bildschirm ist (zum Beispiel `c64.char.hires`). → [Zeichensatz-Editor](kapitel:zeichensatz)
 
+**Program Counter** (deutsch: Programmzähler) – das Register PC mit der Adresse des nächsten Befehls.
+
 **Projekt** – ein Ordner mit einer Projektdatei (`.vcprj`), deinen Quelltexten und den gebauten Programmen.
 
-**Projekt-Bereich** – der Hauptbereich **Projekt** (Cmd/Strg+Alt+0) mit den Unterbereichen Übersicht, Allgemein, Ziele, Quellen, Bauen und Starten, Diskette und Weitergeben. Hier stellst du ein, was für das ganze Projekt gilt. → [Projekte und Dateien](kapitel:projekte)
+**Projekt-Bereich** – der Hauptbereich **Projekt** (Cmd/Strg+Alt+0) mit den Unterbereichen Übersicht, Einstellungen, Ausgabe und Export. Hier stellst du ein, was für das ganze Projekt gilt. → [Projekte und Dateien](kapitel:projekte)
 
-## Q
+## Q, R
 
 **Quelltext** – die Textdatei, die du schreibst (`.asm` für Assembler, `.bas` für BASIC).
 
-## R
-
-**Raster-Interrupt** – Unterbrechung, die der Grafikchip in einer bestimmten Bildschirmzeile auslöst; ideal, um eine Spielroutine genau einmal je Bild aufzurufen.
+**Raster-Interrupt** – Interrupt, den der Grafikchip in einer bestimmten Bildschirmzeile auslöst; ideal, um eine Spielroutine genau einmal je Bild aufzurufen.
 
 **Register** – eine winzige Speicherzelle im Prozessor (A, X, Y) oder in einem Chip (zum Beispiel das Register der Rahmenfarbe bei `$d020`).
 
@@ -152,15 +166,17 @@ Kurze Erklärungen der Begriffe, die im Handbuch vorkommen. Alphabetisch, in ein
 
 **Segment** – Zusammenhängender Block erzeugter Bytes an fester Adresse; `.segment` gibt ihm Namen und erlaubten Bereich (Fehler E301 bei Verletzung).
 
-**Seitenleiste** – die Spalte links im Hauptbereich Code mit dem Dateibaum des Projekts (Cmd/Strg+B). → [Die Oberfläche im Überblick](kapitel:oberflaeche)
+**Seitenleiste** – die Spalte links in den Hauptbereichen Code, Grafik, Musik und Daten mit dem Dateibaum des Projekts (Cmd/Strg+B). → [Die Oberfläche im Überblick](kapitel:oberflaeche)
 
-**Sektor** – ein Stück einer Diskette (meist 256 Byte); Spur und Sektor geben seine Lage an. → [Disk-Editor](kapitel:disk-studio)
+**Sektor** – ein Stück einer Diskette (meist 256 Byte); Spur und Sektor geben seine Lage an. → [Disketten](kapitel:disketten)
 
 **SID / POKEY** – Klangchips des C64 (3 Stimmen) bzw. Atari (4 Stimmen).
 
+**Snapshot** (deutsch: Momentaufnahme) – Im Bereich Debug liest er aus dem angehaltenen Rechner Bildschirm, Zeichensatz und Sprites und legt sie als Dateien ab.
+
 **Sprite-Zeiger** – Ein Byte (beim C64 `$07F8`+n), das dem Grafikchip sagt, in welchem 64-Byte-Block die Daten eines Sprites liegen (Adresse geteilt durch 64).
 
-**Startprogramm** – das Programm eines Projekts, das F5 startet. Du legst es im Projekt-Bereich fest (Unterbereiche Allgemein und Quellen, dort trägt es einen Stern ★).
+**Startprogramm** – das Programm eines Projekts, das F5 startet. Du legst es im Projekt-Bereich fest (Unterbereich **Einstellungen**, Feld **Start-Programm**).
 
 **Steuerzeichen** – ein Zeichen, das etwas bewirkt statt etwas anzuzeigen, zum Beispiel „Bildschirm löschen“. In Quelltexten schreibt man sie in geschweiften Klammern: `{clr}`.
 

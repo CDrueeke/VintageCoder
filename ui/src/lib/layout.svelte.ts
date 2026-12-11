@@ -43,7 +43,7 @@ export function startLayout(): void {
 }
 
 /** Breitenklasse der Dokumentenfläche, gerechnet so, als verdrängten Seitenleiste und Panel sie (so entsteht kein Hin und Her beim Umschalten) */
-export const cls = (): Klasse => klasse(docBreiteVerdraengt(lay.mainW, ui.sidebar, lay.sideW, ui.panel, lay.panelW));
+export const cls = (): Klasse => klasse(docBreiteVerdraengt(lay.mainW, ui.sidebar, lay.sideW, ui.mode === "code" && ui.panel, lay.panelW));
 /** Schmal: Seitenleiste und Panel liegen über der Dokumentenfläche statt sie zu verdrängen */
 export const overlay = (): boolean => cls() === "schmal" && lay.max === null;
 /** Geteilte Ansicht: unter dieser Breite stehen die Hälften untereinander */

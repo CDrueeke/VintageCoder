@@ -31,7 +31,7 @@ Bei **einem Joystick** und zwei Spielern erscheint vor jedem Zug „PASS JOYSTIC
 
 ### Was der Atari zusätzlich ausreizt (Leistungsstufe L2)
 
-- **ANTIC-Anzeigeliste 40 × 24**, Zeichensatz im RAM (`CHARSET`, über `CHBASE`/`CHBAS`). Gitter, Seitenleiste und Logo im **Modus 4** (vier Farben je Zeichen: Hintergrund, `COLPF0` unberührte Linie, `COLPF1` abgefahrene Linie, `COLPF2` Zeilenfarbe, mit Bit 7 im Zeichencode `COLPF3`), Kopfzeile, Meldungszeile und die Texte des Titelbilds im **Modus 2** (ROM-Schrift, ins RAM kopiert); beide Modi teilen einen Zeichensatz.
+- **ANTIC-Display-List 40 × 24**, Zeichensatz im RAM (`CHARSET`, über `CHBASE`/`CHBAS`). Gitter, Seitenleiste und Logo im **Modus 4** (vier Farben je Zeichen: Hintergrund, `COLPF0` unberührte Linie, `COLPF1` abgefahrene Linie, `COLPF2` Zeilenfarbe, mit Bit 7 im Zeichencode `COLPF3`), Kopfzeile, Meldungszeile und die Texte des Titelbilds im **Modus 2** (ROM-Schrift, ins RAM kopiert); beide Modi teilen einen Zeichensatz.
 - **Display-List-Interrupts** (`dli.asm`): am Ende jeder Textzeile schaltet der Interrupt `COLBK`, `COLPF1` und `COLPF2` für die folgende Zeile um. Daraus entstehen der Farbverlauf des Hintergrunds, **je Rechteckzeile ein Farbton mit Helligkeitsverlauf innerhalb der Füllung** und die bunte Seitenschrift. Im Leerzeilenblock oben und unter dem Bild fahren **animierte Farbbalken** (je Rasterzeile ein neuer `COLBK`-Wert) durch den Rand.
 - **Player/Missile-Grafik** (`pmg.asm`, Einzelzeilen-Auflösung, `PMBASE`): Figur = Spieler 0, Gegner 1–3 = Spieler 1–3 (Farbe nach Typ), Gegner 4 = die vier Missiles als „fünfter Spieler“ (`PRIOR` Bit 4, Farbe `COLPF3`), alle sechs Pixel breit und acht Zeilen hoch, zwei Bilder je Figur. Die Figuren gleiten pixelweise zwischen den Zellen (acht Zeilen senkrecht, vier Farbtakte waagerecht je Zeichen); die Spiellogik rechnet weiter in Zeichenzellen. Breite (`PM_WIDTH_P`, `PM_WIDTH_M`) und Priorität (`PM_PRIOR`) stehen am Kopf von `main.asm`.
 - **Füllungen:** Rahmen mit Abschrägung (hell oben und links, dunkel unten und rechts) und ein Muster in der Mitte (Schraffur, Punkte, Mauer, Schachbrett nach Rechteck), Farbe nach Zeilenverlauf; **animiert** Zeile für Zeile mit Aufblitzen der neuesten Zeile.
@@ -78,7 +78,7 @@ Namenseingabe: hoch/runter Buchstabe (A–Z, Leerzeichen), links/rechts Stelle, 
 | `$7000`–`$73FF` | Zeichensatz-RAM: Codes 0–63 Kopie der ROM-Schrift (Modus 2), Codes 64–127 eigene Grafik und Seitenschrift (Modus 4, `gfx.inc`) |
 | `$7800`–`$7FFF` | Player/Missile-Speicher (`PMBASE` `$78`, Einzelzeilen: Missiles `$7B00`, Spieler 0–3 `$7C00`–`$7F00`) |
 | `$8000`–`$83EF` | Bildschirm 40 × 24 (960 Byte) und Lauftextpuffer |
-| `$8400`–`$84FF` | Anzeigelisten (Spiel, Titel) und Farbtabellen je Zeile |
+| `$8400`–`$84FF` | Display Lists (Spiel, Titel) und Farbtabellen je Zeile |
 | `$8500`–`$86FF` | Spielvariablen, Klang, Bestenliste |
 | `$8700`–`$89B4` | Spielfeldzustand `GRIDST` (33 × 21 Byte, der Atari hat keinen Farbspeicher) |
 | `$8A00`–`$94D3` | gesicherte Gitter der beiden Spieler; `$9600` Farbbalken-Tabelle |
@@ -91,7 +91,7 @@ Das Betriebssystem bleibt eingeschaltet (Zeitgeber `RTCLOK`, Schattenregister, C
 |---|---|
 | `main.asm` | Schalter, Konstanten, Speicherplan, Start, Zustandsautomat (Titelbild, Spielerwechsel, Spielende) |
 | `hw.inc` | Registeradressen von ANTIC, GTIA, POKEY, PIA und Betriebssystem-Schatten |
-| `antic.asm` | Anzeigelisten, Zeichensatz, Farbvorlagen, Norm, `wait_frame` |
+| `antic.asm` | Display Lists, Zeichensatz, Farbvorlagen, Norm, `wait_frame` |
 | `dli.asm` | Display-List-Interrupt, Bildrücklauf-Interrupt, Farbbalken |
 | `pmg.asm` | Player/Missile-Grafik: Position mit Pixelbewegung, Bilder, Farben; Figurenvorlagen |
 | `grid.asm` | Datenmodell, Zeichnen, Segmente, Rechtecke, Füllen, Gitter sichern und laden |

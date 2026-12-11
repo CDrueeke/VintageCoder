@@ -11,7 +11,9 @@ pub struct RawLine { pub file: Rc<str>, pub line: usize, pub text: String }
 
 pub enum Cond { Expr(String), Defined(String), NotDefined(String), Else }
 
-pub struct IfNode { pub line: usize, pub file: Rc<str>, pub arms: Vec<(Cond, Vec<Node>)> }
+pub struct IfNode { pub line: usize, pub file: Rc<str>, pub arms: Vec<(Cond, Vec<Node>)>,
+    /// Zeilen eines zweiten `.else` oder eines `.elseif` nach `.else` (Warnung W221); `true` = `.elseif`
+    pub nach_else: Vec<(usize, bool)> }
 pub struct RepeatNode { pub line: usize, pub file: Rc<str>, pub count: String, pub var: Option<String>, pub body: Vec<Node> }
 pub enum ForSpec { C { init: String, cond: String, step: String }, In { var: String, expr: String } }
 pub struct ForNode { pub line: usize, pub file: Rc<str>, pub spec: ForSpec, pub body: Vec<Node> }
@@ -208,17 +210,19 @@ fn block(lines: &[RawLine], i: &mut usize, macros: &mut Macros, errs: &mut Vec<D
                 ".if" | ".ifdef" | ".ifndef" => {
                     let mut cond = match d.as_str() { ".if" => Cond::Expr(a), ".ifdef" => Cond::Defined(a.trim().to_string()), _ => Cond::NotDefined(a.trim().to_string()) };
                     let mut arms = vec![];
+                    let mut nach_else = vec![];
+                    let mut else_gesehen = false;
                     loop {
                         let (body, stop) = block(lines, i, macros, errs, &[".elseif", ".else", ".endif"]);
                         arms.push((cond, body));
                         match stop {
-                            Some((s, a, _)) if s == ".elseif" => cond = Cond::Expr(a),
-                            Some((s, _, _)) if s == ".else" => cond = Cond::Else,
+                            Some((s, a, l)) if s == ".elseif" => { if else_gesehen { nach_else.push((l, true)); } cond = Cond::Expr(a) }
+                            Some((s, _, l)) if s == ".else" => { if else_gesehen { nach_else.push((l, false)); } else_gesehen = true; cond = Cond::Else }
                             Some((s, _, _)) if s == ".endif" => break,
                             _ => { errs.push(Diagnostic::error("E210", &rl.file, rl.line, msg!("diag-asm-e210-if-unclosed"))); break }
                         }
                     }
-                    nodes.push(Node::If(IfNode { line: rl.line, file: rl.file.clone(), arms }));
+                    nodes.push(Node::If(IfNode { line: rl.line, file: rl.file.clone(), arms, nach_else }));
                     continue;
                 }
                 ".repeat" => {

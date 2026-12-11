@@ -265,7 +265,7 @@ mod tests {
     fn wurzel() -> PathBuf { PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..") }
     fn kopie(name: &str) -> (PathBuf, PixelDok) {
         let dir = std::env::temp_dir().join(format!("vc_pixel_{}_{}", name, std::process::id())); let _ = std::fs::remove_dir_all(&dir); std::fs::create_dir_all(&dir).unwrap();
-        std::fs::copy(wurzel().join("examples/c64/sprite_demo/graphics/hero.vcsprite"), dir.join("hero.vcsprite")).unwrap();
+        std::fs::copy(wurzel().join("testdata/beispiele/c64/sprite_demo/graphics/hero.vcsprite"), dir.join("hero.vcsprite")).unwrap();
         let d = PixelDok::oeffnen(&dir, "hero.vcsprite", &wurzel().join("data"), None).unwrap(); (dir, d)
     }
     #[test] fn ansicht_hat_pixel_farben_und_palette() {
@@ -278,7 +278,7 @@ mod tests {
     }
     #[test] fn zeichensatz_vorlage_laden_vergleichen_und_zuruecksetzen() {
         let dir = std::env::temp_dir().join(format!("vc_pixel_vorlage_{}", std::process::id())); let _ = std::fs::remove_dir_all(&dir); std::fs::create_dir_all(&dir).unwrap();
-        std::fs::copy(wurzel().join("examples/c64/gfx_demo/graphics/font.vcchar"), dir.join("font.vcchar")).unwrap();
+        std::fs::copy(wurzel().join("testdata/beispiele/c64/gfx_demo/graphics/font.vcchar"), dir.join("font.vcchar")).unwrap();
         let mut d = PixelDok::oeffnen(&dir, "font.vcchar", &wurzel().join("data"), None).unwrap();
         let v = d.view(); assert_eq!(v["kind"], "charset"); let vl = v["charset"]["vorlagen"].as_array().unwrap().clone();
         let eigen = vl.iter().find(|x| x["ref"].as_str().is_some_and(|r| r.starts_with("std:")) && x["missing"] == false).expect("ein eigener Satz steht zur Wahl")["ref"].as_str().unwrap().to_string();
@@ -363,7 +363,7 @@ mod tests {
     }
     #[test] fn pmg_hat_feste_bilder_und_keine_flags() {
         let dir = std::env::temp_dir().join(format!("vc_pixel_pmg_{}", std::process::id())); let _ = std::fs::remove_dir_all(&dir); std::fs::create_dir_all(&dir).unwrap();
-        std::fs::copy(wurzel().join("examples/atari/pmg_ship/graphics/ship.vcpmg"), dir.join("ship.vcpmg")).unwrap();
+        std::fs::copy(wurzel().join("testdata/beispiele/atari/pmg_ship/graphics/ship.vcpmg"), dir.join("ship.vcpmg")).unwrap();
         let mut d = PixelDok::oeffnen(&dir, "ship.vcpmg", &wurzel().join("data"), None).unwrap(); let v = d.view();
         assert_eq!(v["fixedFrames"], true); assert!(v["flags"].is_null() && v["modes"].is_null());
         assert_eq!(d.apply(&json!({ "kind": "frame_new" })).unwrap_err().code, "op-ungueltig");
@@ -417,7 +417,7 @@ mod tests {
     }
     #[test] fn atari_breite_prioritaet_und_export() {
         let dir = std::env::temp_dir().join(format!("vc_pixel_pmg2_{}", std::process::id())); let _ = std::fs::remove_dir_all(&dir); std::fs::create_dir_all(&dir).unwrap();
-        std::fs::copy(wurzel().join("examples/atari/pmg_ship/graphics/ship.vcpmg"), dir.join("ship.vcpmg")).unwrap();
+        std::fs::copy(wurzel().join("testdata/beispiele/atari/pmg_ship/graphics/ship.vcpmg"), dir.join("ship.vcpmg")).unwrap();
         let mut d = PixelDok::oeffnen(&dir, "ship.vcpmg", &wurzel().join("data"), None).unwrap();
         let v = d.view(); assert_eq!(v["pmg"]["sizes"], json!([0, 0, 0, 0])); assert_eq!(v["pmg"]["prior"], 0);
         let q0 = d.export_quelle().unwrap(); let vorher = vorschau_asm(&dir, &q0); for k in ["ship_sizep0 = 0", "ship_sizep1 = 0", "ship_sizep2 = 0", "ship_sizep3 = 0", "ship_prior = 1"] { assert!(vorher.contains(k), "auch ohne Werte alle Konstanten: {k} in {vorher}"); }

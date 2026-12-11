@@ -1,7 +1,7 @@
 {
   "format": 1,
   "project": {
-    "name": "C128: PRALLBALL (VDC, 80 columns)",
+    "name": "prallball_vdc",
     "description": "Ball-and-paddle game for the C128 in 80-column mode (VDC, character sprites), 24 levels, joystick/keyboard, high score list"
   },
   "targets": [

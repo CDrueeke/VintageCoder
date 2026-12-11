@@ -27,3 +27,35 @@ help-none = I have no entry for "{ $word }". The search finds topics, instructio
 help-sym-address = Address `{ $addr }`
 help-sym-same-address = Same address: { $names }
 help-sym-include = Include: `#include <{ $file }>`
+help-mn-target = target
+help-mn-target16 = target (16 bit)
+help-opref-generated = This page is generated from the instruction tables of the assembler. It therefore shows exactly what VCASM assembles.
+help-opref-legend = Column "Cycles": `+1` on crossing a page, `+1/+2` on a taken branch (+2 if the target is in another page), `–` without a fixed value. Column "Flags" lists the affected flags: N negative, V overflow, B break, D decimal mode, I interrupt disable, Z zero, C carry, E stack extension (45GS02 only).
+help-opref-overview = Overview
+help-opref-col-command = Instruction
+help-opref-col-meaning = Meaning
+help-opref-forms = The forms in detail
+help-opref-see = More pages: [6502 family](help:asm-op-6502), [undocumented instructions](help:asm-op-illegal), [45GS02](help:asm-op-45gs02), [opcode matrices](help:asm-op-matrix) and [Assembler](help:assembler).
+help-opref-6502-title = Instructions of the 6502 family
+help-opref-6502-intro = The { $n } documented instructions of the 6502 family. They apply to 6502, 6510 (C64), 8502 (C128), 7501/8501 (Plus/4, C16) and Sally (Atari) with the same opcodes, lengths and cycles.
+help-opref-illegal-title = Undocumented instructions (6502 family)
+help-opref-illegal-intro = The manufacturer did not describe these instructions, but the NMOS processors execute them anyway. With `illegals = allow` in the `.cpu` header VCASM assembles them without a message, with `illegals = warn`, and also without a `.cpu` header, with the warning **W104**, with `illegals = deny` not at all. The 45GS02 does not have them.
+help-opref-stable = Behaves the same on the usual chips.
+help-opref-unstable = **Unstable:** result or effect depend on the chip and the circumstances, or the instruction halts the processor.
+help-opref-45-title = Instructions of the 45GS02 (MEGA65)
+help-opref-45-intro = All instructions of the 45GS02. The cycle counts apply to the MEGA65 at 40 MHz and come from the tables of the Xemu project. Instructions that share a name with the 6502 family partly have other cycle counts and additional addressing modes here.
+help-opref-q = Q instructions (32 bit)
+help-opref-q-intro = Q instructions work on the 32-bit register Q made of A, X, Y and Z. The machine code is that of the base instruction with the prefix `$42 $42` in front. With `[$nn],z` the prefix `$EA` is added as well. The cycles column gives the value of the base instruction.
+help-opref-matrix-title = Opcode matrices and comparison
+help-opref-matrix-intro = Row = high nibble of the opcode, column = low nibble. The abbreviation after the instruction is the addressing mode.
+help-opref-matrix-6502 = Matrix of the 6502 family
+help-opref-matrix-6502-note = Fields marked with `*` are undocumented.
+help-opref-matrix-45 = Matrix of the 45GS02
+help-opref-compare = Extensions of the 65C02 compared
+help-opref-compare-intro = VCASM has no 65C02 mode of its own. Many extensions of the 65C02 exist on the 45GS02 of the MEGA65, but not on the other systems.
+help-opref-compare-head = | 65C02 | 6502 family | 45GS02 | Note |
+help-opref-yes = yes
+help-opref-no = no
+help-opref-note-stz = On the 45GS02 it stores register Z, not a fixed zero. The same only while Z = 0.
+help-opref-note-izz = On the 45GS02 the form is `($nn),z`; with Z = 0 it works like `($nn)`.
+help-opref-note-stp = Exists on neither of the two CPUs.

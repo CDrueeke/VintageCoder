@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! VintageCoder-Assembler (Phase 1): Mehrpass-Assembler für die 6502-Familie.
 mod cart;
+/// Version der Assemblersprache VCASM (nicht die Programmversion): die EINZIGE Quelle der Nummer. `vcc --version`, der Über-Dialog und die Hilfe leiten
+/// sie von hier ab; das Handbuch und `docs/vcasm-aenderungen.md` nennen sie im Text und werden vom Test `vcasm_version_stimmt_in_allen_texten` geprüft.
+/// Die Nummer vergibt der Projektinhaber beim Release; jede Änderung der Sprache steht in `docs/vcasm-aenderungen.md`.
+pub const VCASM_VERSION: &str = "1.0";
 pub mod directives;
 mod disasm;
 mod expr;
@@ -50,11 +54,16 @@ pub struct Options {
     pub include_provider: Option<IncludeProvider>,
     /// Hinweis W208 für alte Pfade `build/export/…`: das Medium, aus dem die Datei stammt
     pub legacy_hint: Option<LegacyHint>,
+    /// Warnungsfilter (`--no-warn W218,W219`, im Projekt `"assembler": { "no_warn": [...] }`): diese Warnungscodes werden nicht gemeldet. Fehler lassen sich nie abschalten;
+    /// ein unbekannter Code ergibt die Warnung W220.
+    pub no_warn: Vec<String>,
+    /// Warnung W222 für veraltete Direktiven-Namen (`--warn-deprecated`, im Projekt `"assembler": { "warn_deprecated": true }`); ohne den Wunsch meldet der Assembler nichts
+    pub warn_deprecated: bool,
 }
 
 impl Options {
     pub fn new(file: impl Into<String>, illegals: Policy) -> Self {
-        Options { illegals, file: file.into(), include_dirs: vec![], defines: vec![], predefined: vec![], atari_text: false, branch_long: false, basic_start: None, overrides: HashMap::new(), include_provider: None, legacy_hint: None }
+        Options { illegals, file: file.into(), include_dirs: vec![], defines: vec![], predefined: vec![], atari_text: false, branch_long: false, basic_start: None, overrides: HashMap::new(), include_provider: None, legacy_hint: None, no_warn: vec![], warn_deprecated: false }
     }
 }
 
@@ -159,6 +168,8 @@ struct Pass<'a> {
     file: Rc<str>,
     trace: Vec<u8>,
     last_cycles: Option<(u8, u8)>,
+    /// W219 (Q-Lint): nach `ldq` noch nicht neu gesetzte Register (Bits X=1, Y=2, Z=4) und Zeile des `ldq`; `None` außerhalb eines Blocks nach `ldq`
+    qlint: Option<(u8, usize)>,
     macro_counter: usize,
     structs: HashMap<String, StructDef>,
     branch_auto: bool,
@@ -186,6 +197,12 @@ impl<'a> Pass<'a> {
     }
     fn warn(&mut self, code: &'static str, msg: Msg) {
         if self.strict { self.diags.push(Diagnostic::warning(code, &self.file, self.line, msg)); }
+    }
+    /// W222 (nur mit `warn_deprecated`): veraltete Schreibweise an der aktuellen Zeile, je Zeile und Datei einmal (Schleifen und Makros laufen mehrfach)
+    fn warn_veraltet(&mut self, (alt, neu): (&str, &str)) {
+        if !self.strict || !self.opts.warn_deprecated { return; }
+        if self.diags.iter().any(|d| d.code == "W222" && d.line == self.line && *d.file == *self.file) { return; }
+        self.warn("W222", msg!("diag-asm-w222", name = alt, instead = neu));
     }
     /// Anonymes Label als Operand: `-` / `--` … = das (n-te) vorige `-`-Label, `+` / `++` … = das (n-te) nächste `+`-Label.
     fn anon_ref(&mut self, t: &str) -> Val {
@@ -619,6 +636,30 @@ impl<'a> Pass<'a> {
         }
     }
 
+    /// W219 (Q-Lint): `ldq` überschreibt A, X, Y und Z. Wird X, Y oder Z danach als Index oder Zähler benutzt (`,x`, `(zp),y`, `inx`, `cpz` …), bevor es neu gesetzt wurde,
+    /// warnt der Assembler. Konservativ: nur innerhalb des Blocks hinter dem `ldq` (bis zum nächsten Label, Sprung, Aufruf, Rücksprung, zu einer Direktive oder einem
+    /// Makroaufruf); lesende Zugriffe zum Herausholen der geladenen Bytes (`stx`, `txa`, `sta`) warnen nicht.
+    fn q_lint(&mut self, mn: &str, quad: bool, operand: &Operand, mode: Mode) {
+        if quad {
+            if mn == "LDA" { self.qlint = Some((0b111, self.line)); }       // LDQ: X, Y und Z gelten als überschrieben
+            return;
+        }
+        let Some((mut regs, ldq_line)) = self.qlint else { return };
+        let mut used = match operand {
+            Operand::Direct(_, Some('x')) | Operand::IndX(_) => 1u8,
+            Operand::Direct(_, Some('y')) | Operand::IndY(_) => 2,
+            Operand::IndZ(_) | Operand::Ind32(_) => 4,
+            _ => 0,
+        };
+        used |= match mn { "INX" | "DEX" | "CPX" => 1, "INY" | "DEY" | "CPY" => 2, "INZ" | "DEZ" | "CPZ" => 4, _ => 0 };
+        for (bit, name) in [(1u8, "X"), (2, "Y"), (4, "Z")] {
+            if used & regs & bit != 0 { self.warn("W219", msg!("diag-asm-w219", reg = name, line = ldq_line)); regs &= !bit; }
+        }
+        regs &= !match mn { "LDX" | "TAX" | "TSX" | "PLX" => 1u8, "LDY" | "TAY" | "PLY" => 2, "LDZ" | "TAZ" | "PLZ" => 4, _ => 0 };
+        let ende = matches!(mode, Mode::Rel | Mode::Rl | Mode::Zpr) || matches!(mn, "JMP" | "JSR" | "BSR" | "RTS" | "RTI" | "RTN" | "BRK");
+        self.qlint = if regs == 0 || ende { None } else { Some((regs, ldq_line)) };
+    }
+
     fn instruction(&mut self, mn: &str, args: &str) {
         let mn = if self.cpu.has_mnemonic(mn) { mn } else { ALIASES.iter().find(|(a, _)| *a == mn).map(|(_, r)| *r).unwrap_or(mn) };
         let mn = if mn == "CMPQ" { "CPQ" } else { mn };
@@ -680,7 +721,9 @@ impl<'a> Pass<'a> {
             }
         };
         let Some(op) = self.cpu.lookup(mn, mode).cloned() else {
-            self.err("E206", msg!("diag-asm-e206-mode-unsupported", mn = mn, mode = format!("{mode:?}"))); return
+            if mode == Mode::Acc && matches!(operand, Operand::Acc) { self.err("E206", msg!("diag-asm-e206-name-register", name = args.trim(), mn = mn)); return }
+            let anzeige = if quad { self.cpu.quad_name(mn) } else { mn.to_string() };   // Q-Befehle heißen in der Meldung wie geschrieben (STQ, nicht STA)
+            self.err("E206", msg!("diag-asm-e206-mode-unsupported", mn = anzeige.as_str(), mode = format!("{mode:?}"))); return
         };
         if mode == Mode::Rel && self.branch_auto && !quad && !prefix32 {
             let idx = self.branch_idx;
@@ -696,9 +739,10 @@ impl<'a> Pass<'a> {
             else if unstable { self.warn("W105", msg!("diag-asm-w105", mn = mn)); }
             else if self.policy == Policy::Warn { self.warn("W104", msg!("diag-asm-w104", mn = mn)); }
         }
-        if quad && !matches!(mode, Mode::Imp | Mode::Acc | Mode::Zp | Mode::Zpx | Mode::Abs | Mode::Abx | Mode::Izz) { self.err("E206", msg!("diag-asm-e206-quad-mode", mn = format!("{mn}Q"), mode = format!("{mode:?}"))); return; }
-        if quad && !self.cpu.has_group("mega65.ce02") { self.err("E201", msg!("diag-asm-e201-cpu", mn = format!("{mn}Q"), cpu = self.cpu.id.as_str())); return; }
+        if quad && !matches!(mode, Mode::Imp | Mode::Acc | Mode::Zp | Mode::Zpx | Mode::Abs | Mode::Abx | Mode::Izz) { self.err("E206", msg!("diag-asm-e206-quad-mode", mn = self.cpu.quad_name(mn), mode = format!("{mode:?}"))); return; }
+        if quad && !self.cpu.has_group("mega65.ce02") { self.err("E201", msg!("diag-asm-e201-cpu", mn = self.cpu.quad_name(mn), cpu = self.cpu.id.as_str())); return; }
         if prefix32 && self.cpu.nop32.is_none() { self.err("E206", msg!("diag-asm-e206-ptr32-cpu")); return; }
+        self.q_lint(mn, quad, &operand, mode);
         let mut bytes: Vec<u8> = vec![];
         if quad { bytes.extend(&self.cpu.quad_prefix); }
         if prefix32 { bytes.push(self.cpu.nop32.unwrap()); }
@@ -801,6 +845,7 @@ impl<'a> Pass<'a> {
         self.trace.clear();
         self.last_cycles = None;
         let start_pc = self.pc;
+        if let Some(v) = s.veraltet { self.warn_veraltet(v); }
         if let Some(l) = s.label.as_deref().filter(|l| *l == "+" || *l == "-") {
             match self.pc {
                 Some(pc) => {
@@ -820,6 +865,8 @@ impl<'a> Pass<'a> {
                 None => self.err("E300", msg!("diag-asm-e300-label-before-org")),
             }
         }
+        // Q-Lint: ein Label, eine Direktive, eine Zuweisung oder ein Makroaufruf beendet den Block nach `ldq`
+        if s.label.is_some() || !matches!(&s.body, Body::Empty | Body::Ins(..)) { self.qlint = None; }
         match &s.body {
             Body::Empty => {}
             Body::Assign(n, e) => {
@@ -835,6 +882,7 @@ impl<'a> Pass<'a> {
             Body::Dir(n, a) => self.directive(n, a),
             Body::Ins(m, a) => {
                 if self.macros.contains_key(m) {
+                    self.qlint = None;
                     self.macro_call(m, a);
                     if s.label.is_some() {
                         self.lines.push(LineInfo { file: s.file.to_string(), line: s.line, addr: start_pc.unwrap_or(0) as u16, bytes: vec![], cycles: None });
@@ -933,6 +981,7 @@ impl<'a> Pass<'a> {
             let count = if count_text.is_empty() { 1 } else { self.ev(count_text).v };
             if !valid_name(field) { self.err("E208", msg!("diag-asm-e208-struct-field-name", field = field)); continue; }
             if count < 0 || count > 65536 { self.err("E203", msg!("diag-asm-e203-struct-count", field = field)); continue; }
+            if let Some(v) = directives::deprecation(&ty.to_ascii_lowercase()) { self.warn_veraltet(v); }
             let (size, sub): (i64, Option<StructDef>) = match ty.to_ascii_lowercase().as_str() {
                 ".byte" | ".db" => (1, None),
                 ".word" | ".dw" | ".addr" => (2, None),
@@ -976,6 +1025,13 @@ impl<'a> Pass<'a> {
                 Node::If(f) => {
                     self.line = f.line;
                     self.file = f.file.clone();
+                    for (zeile, elseif) in &f.nach_else {
+                        let (alt, dat) = (self.line, self.file.clone());
+                        self.line = *zeile;
+                        let doppelt = self.diags.iter().any(|d| d.code == "W221" && d.line == *zeile && *d.file == *dat);
+                        if !doppelt { self.warn("W221", if *elseif { msg!("diag-asm-w221-elseif") } else { msg!("diag-asm-w221-else") }); }
+                        self.line = alt;
+                    }
                     for (cond, body) in &f.arms {
                         let take = match cond {
                             Cond::Expr(e) => self.ev(e).v != 0,
@@ -1014,7 +1070,34 @@ impl<'a> Pass<'a> {
     }
 }
 
+/// Alle Warnungscodes des Assemblers (für den Warnungsfilter `--no-warn`): ein Code, der hier fehlt, ergibt W220. Der Test `warnungscodes_sind_vollstaendig` hält die Liste
+/// mit dem Quelltext zusammen.
+pub const WARNING_CODES: &[&str] = &["W104", "W105", "W200", "W201", "W202", "W203", "W204", "W205", "W206", "W207", "W208", "W215", "W216", "W217", "W218", "W219", "W220", "W221", "W222"];
+
+/// Warnungen ohne die abgeschalteten Codes (Fehler bleiben immer stehen). `no_warn` darf Kleinbuchstaben und Leerraum enthalten.
+pub fn filter_warnings(diags: Vec<Diagnostic>, no_warn: &[String]) -> Vec<Diagnostic> {
+    if no_warn.is_empty() { return diags; }
+    let aus: Vec<String> = no_warn.iter().map(|c| c.trim().to_ascii_uppercase()).collect();
+    diags.into_iter().filter(|d| d.is_error() || !aus.iter().any(|c| *c == d.code)).collect()
+}
+
+/// Je unbekanntem Code in `no_warn` eine Warnung W220 (Tippfehler im Filter fallen so auf)
+pub fn unknown_warning_codes(no_warn: &[String], file: &str) -> Vec<Diagnostic> {
+    no_warn.iter().map(|c| c.trim().to_string()).filter(|c| !c.is_empty() && !WARNING_CODES.contains(&c.to_ascii_uppercase().as_str()))
+        .map(|c| Diagnostic::warning("W220", file, 0, msg!("diag-asm-w220", code = c.as_str()))).collect()
+}
+
 pub fn assemble(src: &str, cpu: &Cpu, opts: &Options) -> Result<Output, Vec<Diagnostic>> {
+    let r = assemble_ungefiltert(src, cpu, opts);
+    if opts.no_warn.is_empty() { return r; }
+    let unbekannt = unknown_warning_codes(&opts.no_warn, &opts.file);
+    match r {
+        Ok(mut out) => { out.warnings = filter_warnings(std::mem::take(&mut out.warnings), &opts.no_warn); out.warnings.splice(0..0, unbekannt); Ok(out) }
+        Err(d) => { let mut d = filter_warnings(d, &opts.no_warn); d.splice(0..0, unbekannt); Err(d) }
+    }
+}
+
+fn assemble_ungefiltert(src: &str, cpu: &Cpu, opts: &Options) -> Result<Output, Vec<Diagnostic>> {
     let mut raw = vec![];
     let mut files = vec![];
     let mut ctx = LoadCtx { overrides: &opts.overrides, provider: opts.include_provider.as_ref(), legacy: opts.legacy_hint.as_ref(), warnings: vec![] };
@@ -1081,7 +1164,7 @@ fn new_pass<'a>(cpu: &'a Cpu, opts: &'a Options, macros: &'a Macros, syms: &'a H
                 base: &HashMap<String, i64>, strict: bool) -> Pass<'a> {
     Pass { real: None, run: None, open_cycles: vec![], cycle_reports: vec![], cpu, opts, macros, strict, syms, new_syms: base.clone(), defs: HashMap::new(), locals: HashMap::new(), segments: vec![], bank: 0, bank_pos: HashMap::new(), seg_name: String::new(), seg_range: None, cart: None, lines: vec![], diags: vec![],
            pc: None, scope: String::new(), path: vec![], path_str: String::new(), scope_stack: vec![], anon: 0, enc: Enc::Ascii, blocks: vec![], policy: opts.illegals, line: 0, file: Rc::from(opts.file.as_str()), trace: vec![],
-           last_cycles: None, macro_counter: 0, structs: HashMap::new(), branch_auto: opts.branch_long, branch_jmp: false, branch_idx: 0, long: Default::default(), vars: HashMap::new(), funcs: HashMap::new(), loop_ctl: None, loop_depth: 0, exit_macro: false, depth: 0, anon_minus: 0, anon_plus: 0, first_run: None, first_ins: None }
+           last_cycles: None, qlint: None, macro_counter: 0, structs: HashMap::new(), branch_auto: opts.branch_long, branch_jmp: false, branch_idx: 0, long: Default::default(), vars: HashMap::new(), funcs: HashMap::new(), loop_ctl: None, loop_depth: 0, exit_macro: false, depth: 0, anon_minus: 0, anon_plus: 0, first_run: None, first_ins: None }
 }
 
 /// Schwelle der Lückenwarnung W218 in Byte (fest; eine Einstellung im Quelltext gibt es nicht).
@@ -1166,6 +1249,21 @@ pub fn vice_labels(out: &Output) -> String {
     let mut s = String::new();
     for (name, v) in &out.symbols {
         if (0..=0xFFFF).contains(v) { s.push_str(&format!("al C:{:04x} .{}\n", v, name.replace('.', "_"))); }
+    }
+    s
+}
+
+/// `vcc asm --export-symbols`: die Symbole des Programms als einbindbare Datei (nur `.const`-Zeilen), damit getrennt gebaute Blöcke Einsprünge und
+/// Tabellenadressen des Hauptprogramms kennen (`#include "block.inc"`). Nur Namen ohne Punkt (lokale Labels `eltern.name` sind außerhalb nicht einbindbar);
+/// Werte von `$0000` bis `$FFFF` mit vier Hexstellen, größere Werte mit so vielen Stellen wie nötig, negative dezimal. Die Zeilen stehen nach Namen sortiert,
+/// die Datei ist byte-genau wiederholbar (kein Datum, kein Pfad: nur der Dateiname der Quelle).
+pub fn export_symbols(out: &Output, quelle: &str) -> String {
+    let name = |n: &str| { let mut c = n.chars(); c.next().map_or(false, |f| f.is_ascii_alphabetic() || f == '_') && c.all(|x| x.is_ascii_alphanumeric() || x == '_') };
+    let mut s = format!("; {}\n", vc_i18n::t!("asm-export-symbols-header", source = quelle));
+    for (n, v) in &out.symbols {
+        if !name(n) { continue; }
+        let wert = if (0..=0xFFFF).contains(v) { format!("${:04X}", v) } else if *v >= 0 { format!("${:X}", v) } else { v.to_string() };
+        s.push_str(&format!(".const {n} = {wert}\n"));
     }
     s
 }

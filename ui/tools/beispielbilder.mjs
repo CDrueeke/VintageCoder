@@ -9,7 +9,7 @@ const [out, arbeit, ...nur] = process.argv.slice(2);
 if (!out || !arbeit) { console.error("Aufruf: node tools/beispielbilder.mjs <Ausgabeordner> <Arbeitsordner> [system/name …]"); process.exit(2); }
 const EX = resolve(import.meta.dirname, "../../examples");
 mkdirSync(out, { recursive: true }); if (existsSync(arbeit)) rmSync(arbeit, { recursive: true, force: true }); mkdirSync(arbeit, { recursive: true });
-const alle = []; for (const s of readdirSync(EX)) { const sd = join(EX, s); if (!statSync(sd).isDirectory() || s === "en") continue; for (const n of readdirSync(sd)) if (existsSync(join(sd, n, n + ".vcprj"))) alle.push(`${s}/${n}`); }
+const alle = []; for (const s of readdirSync(EX)) { const sd = join(EX, s); if (!statSync(sd).isDirectory() || s === "en") continue; for (const n of readdirSync(sd)) if (statSync(join(sd, n)).isDirectory() && readdirSync(join(sd, n)).some((x) => x.endsWith(".vcprj"))) alle.push(`${s}/${n}`); }
 const liste = nur.length ? alle.filter((x) => nur.includes(x)) : alle;
 const dateien = (d, rel = "") => readdirSync(join(d, rel), { withFileTypes: true }).flatMap((e) => e.name === "build" || e.name.startsWith(".") ? [] : e.isDirectory() ? dateien(d, join(rel, e.name)) : [join(rel, e.name)]);
 // Szene je Projekt: [Art, Datei]
@@ -17,17 +17,17 @@ const szene = (proj, name) => {
   const f = dateien(proj); const erste = (re, bevor) => { const t = f.filter((x) => re.test(x)); return (bevor && t.find((x) => bevor.test(x))) || t[0]; };
   let d;
   if ((d = erste(/\.vcscreen$/, /title/))) return ["bildschirm", d];
-  if ((d = erste(/\.vcsprite$/, /hero/) ?? erste(/\.vcpmg$/))) return ["sprite", d];
+  if ((d = erste(/\.vcsprite$/, /hero/) ?? (name === "figur" ? undefined : erste(/\.vcpmg$/)))) return ["sprite", d];   // ein einzelner Player ergäbe kein Bild der Figur
   if ((d = erste(/\.vcsong$/) ?? erste(/\.vcplay$/))) return ["musik", d];
   if ((d = erste(/\.vcpal$/))) return ["palette", d];
   if ((d = erste(/\.vcchar$/))) return ["zeichensatz", d];
-  d = f.find((x) => x === name + ".asm") ?? f.find((x) => /\.(bas|tur)$/.test(x)) ?? f.find((x) => /\.asm$/.test(x));
+  d = f.find((x) => x === name + ".asm") ?? f.find((x) => x === basename(f.find((p) => p.endsWith(".vcprj")) ?? "", ".vcprj") + ".asm") ?? f.find((x) => /\.(bas|tur)$/.test(x)) ?? f.find((x) => /\.asm$/.test(x));
   return d ? ["code", d] : null;
 };
 const browser = await webkit.launch(); const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
 const w = (ms) => page.waitForTimeout(ms); const fehler = [];
 page.on("pageerror", (e) => fehler.push("Seitenfehler " + e.message));
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.HB_PORT ?? 1420}/?bridge=${process.env.HB_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await page.evaluate(async () => { await window.__vc.setLanguage("de"); window.__vc.setTheme("dark"); });
 // Ausschnitt je Art (Bildschirmkoordinaten bei 1280×720): der Inhalt, nicht die Bedienelemente
 const bereich = async (art) => {
@@ -48,6 +48,7 @@ for (const id of liste) {
   const s = szene(proj, name); if (!s) { ergebnis.push([id, "keine Szene"]); continue; }
   try {
     await page.evaluate(async ([p, f]) => { await window.__vc.openProject(p); await window.__vc.openFile(f); }, [proj, s[1]]); await w(1400);
+    if (s[0] === "code") await page.waitForSelector(".cm-line", { timeout: 30000 });   // kalter Vite-Start: der Editor braucht beim ersten Mal länger
     await page.evaluate(() => { window.__vc.ui.toasts.splice(0); }); await page.keyboard.press("Escape").catch(() => {}); await w(150);
     const clip = await bereich(s[0]); if (!clip) throw new Error("kein Bereich für " + s[0]);
     const roh = (await page.screenshot({ clip })).toString("base64");
@@ -58,7 +59,7 @@ for (const id of liste) {
       const bw = img.width * f, bh = img.height * f; g.imageSmoothingQuality = "high"; g.drawImage(img, art === "code" ? 0 : (640 - bw) / 2, art === "code" ? 0 : (360 - bh) / 2, bw, bh);
       return c.toDataURL("image/png").split(",")[1];
     }, [roh, s[0]]);
-    const buf = Buffer.from(png, "base64"); if (buf.length > 600_000) throw new Error("Bild zu groß: " + buf.length);
+    const buf = Buffer.from(png, "base64"); if (buf.length < 3000) throw new Error("Bild leer: " + buf.length); if (buf.length > 600_000) throw new Error("Bild zu groß: " + buf.length);
     writeFileSync(join(out, `${sys}-${name}.png`), buf); ergebnis.push([id, s[0] + " " + s[1] + " " + Math.round(buf.length / 1024) + " KB"]);
   } catch (e) { ergebnis.push([id, "FEHLER " + String(e.message).split("\n")[0]]); }
 }

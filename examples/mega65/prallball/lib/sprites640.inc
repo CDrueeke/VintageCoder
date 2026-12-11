@@ -100,7 +100,7 @@ hs_shot:   ; Laserschuss 4 x 16
         .byte $dc, $cd, $00, $00, $00, $00, $00, $00, $dc, $cd, $00, $00, $00, $00, $00, $00
         .byte $dc, $cd, $00, $00, $00, $00, $00, $00, $dc, $cd, $00, $00, $00, $00, $00, $00
         .byte $0d, $d0, $00, $00, $00, $00, $00, $00, $0d, $d0, $00, $00, $00, $00, $00, $00
-; Palette der Sprites 6 und 7 in 640 x 400 (Halbbytes vertauscht): Schlaegerrampe und Schussfarben
+; Palette der Sprites 6 und 7 in 640 x 400 (Nibbles vertauscht): Schlaegerrampe und Schussfarben
 hpal_r: .byte $00, $ff, $6d, $8a, $87, $05, $43, $22, $61, $e0, $80, $ff, $ff, $ff, $8c, $ff
 hpal_g: .byte $00, $ff, $6e, $8c, $4a, $08, $c5, $04, $c2, $e1, $41, $ff, $8e, $69, $8c, $ff
 hpal_b: .byte $00, $ff, $ff, $ff, $af, $ce, $cc, $4a, $c7, $a5, $c3, $ff, $c3, $e1, $2d, $ff

@@ -10,7 +10,6 @@ A short version for looking things up. The detailed explanation is on the pages 
 statement                            ; without a number: numbered when building
 ; comment                            ; comment, does not go into the program
 #include "datei.bas"                 ; insert a file or media file
-#longnames                           ; long variable names
 #define NAME wert                    ; constant
 #if SYSTEM_C64 ... #endif            ; conditional translation
 #numbering start=10 step=10          ; numbering of this file
@@ -31,7 +30,6 @@ The part after `;` in this box is only explanation; in the program, a `;` in the
 | Include a medium | `#include "graphics/hero.vcsprite"` (DATA lines with label `@hero:`, line number in `hero_line`) |
 | Constant | `#define RAHMEN 53280`, then `poke RAHMEN, 0` |
 | Machine code | `#asm "player.asm"`, then `sys asm.start` |
-| Long names | `#longnames`, `#LONGNAMES` |
 | Comment | `; text` (start of line, does not go into the program), `rem text` (stays in the program), Turbo BASIC XL: `' text` |
 | Output | `print`, `?` |
 | Clear the screen (C64) | `print "{clr}"`, `print "{$93}"`, `print chr$(147)` |
@@ -43,7 +41,6 @@ The part after `;` in this box is only explanation; in the program, a `;` in the
 | Line | Effect | Page |
 |---|---|---|
 | `#include "path"` | insert a file or media file (relative to the including file, up to 8 levels) | [Directives](help:basic-directives) |
-| `#longnames` | allow long names | [Long names](help:basic-names) |
 | `#define NAME wert` | constant, replaces `NAME` before numbering | [Directives](help:basic-directives) |
 | `#if CONDITION`, `#else`, `#endif` | conditional translation (`SYSTEM_C64`, a `#define` name, `!` in front) | [Directives](help:basic-directives) |
 | `#numbering start=N step=N` | start and step of the line numbers | [Directives](help:basic-directives), [Labels](help:basic-labels) |
@@ -103,13 +100,15 @@ Messages have the form `datei.bas:LINE: error CODE: text`. For included files, `
 | B112 | `label @x is at the end with no statement after it` | label has no following line |
 | B120 | `#include "x": file not found ...` | wrong path or old export path without a file |
 | B121 | `#include "x": nested too deeply or circular` | files include each other in a circle, more than 8 levels |
-| B131 | `no free short name is left for the name 'x' (too many variables)` | only with `#longnames` |
+| B131 | `no free short name is left for the name 'x' (too many variables)` | only with long names |
 | B150 to B159 | warnings of the syntax check | suspicious places, see [BASIC](help:basic) (section syntax check); can be switched off |
-| B160, B161, B162, B166 | line numbers and labels mixed; conversion not possible; computed jump target; mode of an included file does not fit | when converting, see [Labels](help:basic-labels) |
+| B160, B161, B162, B166 | line numbers and labels mixed; conversion not possible; computed jump target; mode of an included file does not fit | when building and converting, see [Labels](help:basic-labels) |
 | B167, B168 | `'` is not a comment character; invalid marker line `;@name` | warning |
+| B169 | long variable names stay off because a command sticks | Warning: separate the commands, see [Long names](help:basic-names) |
 | B170, B178 | dialect does not fit the target system; unknown dialect | `#dialect` or project setting |
 | B172, B174, B175, B176 | `#define` with a keyword, wrong spelling, `#if` built wrongly, `#define` circular | see [Directives](help:basic-directives) |
 | B173, B177 | `#asm`: line numbers not enough for the DATA lines; spelling, missing label, code too large, old name `#blob` | see [Directives](help:basic-directives) |
+| B179 | word is never given a value | Warning: check the spelling, see [Long names](help:basic-names) |
 | B190, B191, B192 | `#numbering` written wrongly; value range; numbers not enough (with a suggestion for the step) | see [Labels](help:basic-labels) |
 | B193, B194, B195, B196 | medium cannot be included; old path `build/export/...`; program larger than the free memory; several media and `RESTORE @label` in BASIC V2 | see [Directives](help:basic-directives) |
 | W313 | `'a', 'b' differ only after the first 2 characters ...` | warning: long names with the same beginning, mapped separately |
@@ -124,6 +123,6 @@ The codes **E...** and **I...** belong to [basic2asm](help:basic-tools) (E3xx: c
 | `#if SYSTEM_C64 ... #endif` selects code per system | It does exist: the translator leaves out the lines of the other branch. |
 | `restore @name` works everywhere | Not on C64 and VIC-20 (BASIC V2). |
 | `@name:` may stand in the middle of a line | Only at the start of a line (otherwise B110). |
-| Long names are always on | Only with `#longnames`. |
+| Long names are always on | No: if a command sticks somewhere, everything stays classic (B169). |
 | `'` is a comment | Only in Turbo BASIC XL. Otherwise `;` at the start of a line or `rem`. |
 | Lowercase letters in C64 text are lowercase | They appear as uppercase; uppercase letters become graphics characters. |

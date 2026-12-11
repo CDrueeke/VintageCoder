@@ -1,6 +1,6 @@
 .\" Erzeugt von "vcc man"; nicht von Hand ändern (Quelle: data/cli/*.json).
 .\" -*- coding: UTF-8 -*-
-.TH VCC\-BASIC2ASM 1 "" "VintageCoder 0.3.1" "VintageCoder Handbuch"
+.TH VCC\-BASIC2ASM 1 "" "VintageCoder 0.4.0" "VintageCoder Handbuch"
 .SH NAME
 vcc\-basic2asm \- BASIC\-Programm in Assembler\-Quelltext umwandeln
 .SH ÜBERSICHT
@@ -66,28 +66,28 @@ einfach umwandeln:
 .PP
 .RS 8
 .nf
-vcc basic2asm examples/c64/basic_native/sterne.bas \-o sterne.asm
+vcc basic2asm mein_programm.bas \-o mein_programm.asm
 .fi
 .RE
 für den Atari umwandeln:
 .PP
 .RS 8
 .nf
-vcc basic2asm examples/atari/basic_native/farben.bas \-\-target atari8 \-o farben.asm
+vcc basic2asm examples/atari/hello_basic/hello_basic.bas \-\-target atari8 \-o farben.asm
 .fi
 .RE
 Turbo BASIC XL mit Stufenobergrenze:
 .PP
 .RS 8
 .nf
-vcc basic2asm examples/atari/turbo_basic/balken.tur \-\-target atari8 \-\-turbo \-\-stage 2 \-o balken.asm
+vcc basic2asm balken.tur \-\-target atari8 \-\-turbo \-\-stage 2 \-o balken.asm
 .fi
 .RE
 nur prüfen:
 .PP
 .RS 8
 .nf
-vcc basic2asm examples/c64/basic_native/sterne.bas \-\-check
+vcc basic2asm examples/c64/hello_basic/hello_basic.bas \-\-check
 .fi
 .RE
 .SH HINWEISE

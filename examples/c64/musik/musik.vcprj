@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "project": {
+    "name": "musik",
+    "description": "SID-Musik aus dem Tracker mit Raster-IRQ"
+  },
+  "targets": [
+    {
+      "id": "c64",
+      "system": "c64",
+      "variant": "pal",
+      "cpu": "6510",
+      "illegals": "warn",
+      "emulator": "vice"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "c64"
+      ],
+      "kind": "asm",
+      "files": [
+        "musik.asm"
+      ]
+    }
+  ],
+  "main": "musik.asm"
+}

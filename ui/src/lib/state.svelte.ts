@@ -2,7 +2,7 @@
 // Anzeigezustand der Oberfläche (Auswahl, Zoom, Fokus). Dokumente und Verlauf bleiben in Rust.
 import { call, on, CoreError, type CommandInfo, type LangChoice, type OpenedProject } from "./api";
 import { errorText, loadLanguage, t } from "./i18n.svelte";
-import { MODES, SUBS, type Mode, type ModeDef, type Section } from "./nav";
+import { MODES, SUBS, subId, type Mode, type ModeDef, type Section } from "./nav";
 
 export type Theme = "system" | "light" | "dark" | "contrast";
 export type ExtraView = null | "gallery" | "measure" | "settings" | "wizard" | "help";
@@ -26,13 +26,18 @@ export const ui = $state({
   selected: null as string | null,
   commands: [] as CommandInfo[],
   /** Release-Auswahl der Editoren: fehlt eine Kennung, gilt „an“ */ features: { all: true, on: {} as Record<string, boolean> },
+  /** Editoren, die das offene Projekt abgeschaltet hat (Projektdatei, Feld `editors_off`); ohne Projekt leer */ editorsOff: [] as string[],
   toasts: [] as Toast[],
   choice: "auto" as LangChoice,
   ready: false,
 });
 
 /** Ist der Editor im Release enthalten? (ohne Angabe: immer) */
-export const featureOn = (f?: string): boolean => !f || ui.features.on[f] !== false;
+export const imRelease = (f?: string): boolean => !f || ui.features.on[f] !== false;
+/** Hat das offene Projekt den Editor abgeschaltet? */
+export const imProjektAus = (f?: string): boolean => !!f && ui.editorsOff.includes(f);
+/** Ist der Editor sichtbar: im Release enthalten und im Projekt nicht abgeschaltet? (ohne Angabe: immer) */
+export const featureOn = (f?: string): boolean => imRelease(f) && !imProjektAus(f);
 /** Hauptbereiche und zweite Reihe nach der Release-Auswahl: abgewählte Editoren fehlen, ein Bereich ohne Rest auch */
 export const visibleSubs = (m: Mode): Section[] => (SUBS[m] ?? []).filter((s) => !s.spaeter && featureOn(s.feature));
 export const visibleModes = (): ModeDef[] => MODES.filter((m) => featureOn(m.feature) && (!SUBS[m.id] || visibleSubs(m.id).length > 0));
@@ -54,9 +59,10 @@ export function fail(e: unknown): void {
   else toast(errorText("unbekannt", { code: String(e) }), true);
 }
 
-export function setMode(m: Mode): void { ui.mode = m; ui.extra = null; store("mode", m); }
-export function setSub(m: Mode, id: string): void {
-  if (SUBS[m]?.some((s) => s.id === id)) { ui.sub[m] = id; ui.mode = m; ui.extra = null; store(`sub-${m}`, id); }
+export function setMode(m: Mode): void { if (m !== "code" && !visibleModes().some((x) => x.id === m)) m = "code"; ui.mode = m; ui.extra = null; store("mode", m); }
+export function setSub(m: Mode, alt: string): void {
+  const id = subId(m, alt);
+  if (SUBS[m]?.some((s) => s.id === id && featureOn(s.feature))) { ui.sub[m] = id; ui.mode = m; ui.extra = null; store(`sub-${m}`, id); }
 }
 
 export function applyTheme(): void {
@@ -82,6 +88,7 @@ export async function setLanguage(choice: LangChoice): Promise<void> {
 export async function openProject(path: string): Promise<void> {
   try {
     ui.project = await call("project_open", { path });
+    ui.editorsOff = ui.project.editorsOff ?? [];
     ui.selected = null;
     ui.mode = "code";
     ui.extra = null;
@@ -92,7 +99,7 @@ export async function pickProject(): Promise<void> {
   try { const p = await call("project_pick"); if (p) await openProject(p); } catch (e) { fail(e); }
 }
 export async function closeProject(): Promise<void> {
-  try { await call("project_close"); ui.project = null; ui.selected = null; } catch (e) { fail(e); }
+  try { await call("project_close"); ui.project = null; ui.editorsOff = []; ui.selected = null; } catch (e) { fail(e); }
 }
 
 /** Start: gespeicherte Wahl lesen, Sprache und Befehlstabelle laden, auf Ereignisse hören */
@@ -100,7 +107,7 @@ export async function init(): Promise<void> {
   const th = store("theme"); if (th === "light" || th === "dark" || th === "system" || th === "contrast") ui.theme = th;
   initZoom(); initPrefs();
   // Der zuletzt benutzte Bereich wird beim Start NICHT zurückgeholt: ohne Projekt gehört die Startseite („Code“) hin, mit Projekt setzt das Öffnen den Bereich selbst
-  for (const k of ["projekt", "grafik", "daten"] as const) { const s = store(`sub-${k}`); if (s && SUBS[k]?.some((x) => x.id === s)) ui.sub[k] = s; }
+  for (const k of ["projekt", "grafik", "daten"] as const) { const g = store(`sub-${k}`); const s = g && subId(k, g); if (s && SUBS[k]?.some((x) => x.id === s)) ui.sub[k] = s; }
   applyTheme();
   try {
     const info = await call("app_info");

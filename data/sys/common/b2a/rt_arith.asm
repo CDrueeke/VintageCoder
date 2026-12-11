@@ -256,7 +256,7 @@ rt_peek:  sta rt_t0
           lda (rt_t0),y
           rts
 
-// POKE: Adresse auf dem Stapel, Wert in A/Y
+// POKE: Adresse auf dem Stack, Wert in A/Y
 rt_poke:  cpy #0
           bne rt_e_illegal
           sta rt_tmp
@@ -270,7 +270,7 @@ rt_sys:   sta rt_t0
           sty rt_t0+1
           jmp (rt_t0)
 
-// WAIT: Adresse und Maske auf dem Stapel, Xor-Wert in A
+// WAIT: Adresse und Maske auf dem Stack, Xor-Wert in A
 rt_wait:  sta rt_tmp
           jsr rt_pop0
           lda rt_t0

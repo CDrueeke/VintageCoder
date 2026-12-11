@@ -10,7 +10,7 @@ python3 tools/release.py stage --os windows|macos|linux --out build/stage-<os> -
 
 Die Kommandozeile `vcc` mit Assembler, BASIC, Bau, Test und dem Sprachserver `vc-lsp` ist **immer** dabei. Entwicklungsstände, Release-Kriterien und Lücken stehen in `STATUS.md`; die Technik (Abhängigkeiten, Dateien je Zeile) in `release/registry.json`. Eine Auswahl gilt für alle drei Betriebssysteme. Die Versionsnummer vergibt nur der Projektinhaber (`CHANGELOG.md`).
 
-**Stand 2026-11-17:** Gewählt (`[x]`) ist der Umfang des nächsten Releases: C64, Atari 8 Bit, MEGA65, Plus/4 mit C16/116, C128 und VC-20, jeweils mit Studios, Anbindungen und Beispielen. Abgewählt sind PET/CBM, die echte MEGA65 (serieller Monitor) und der Extraktor; sie sind im Quelltext vorhanden, aber in den Paketen ausgeblendet. Die Stände sind keine vollständige manuelle Abnahme; was je Paket geprüft wurde, steht in `STATUS.md`.
+**Stand 2026-12-07 (Auswahl für 0.4.0, mit dem Inhaber durchgegangen):** Gewählt (`[x]`) sind C64, Atari 8 Bit, MEGA65, Plus/4 mit C16/116, C128 und VC-20 mit Editoren, Anbindungen und Beispielen, neu auch der echte MEGA65 (in der Oberfläche als „experimentell“ gekennzeichnet; USB-Start vor dem Release am Gerät prüfen). Abgewählt bleiben PET/CBM, der Extraktor und Troxx (0.5.0). Vor dem Release Hugo & Gumbo auf Atari und MEGA65 ansehen. Die Stände sind keine vollständige manuelle Abnahme; was je Paket geprüft wurde, steht in `STATUS.md`. **Am 2026-12-10 erneut in vier Blöcken durchgegangen und unverändert bestätigt** (41 Beispiele; der echte MEGA65 bleibt „experimentell“).
 
 Ausführlich: IDE-Hilfe „Release-Auswahl“ und `docs/release-auswahl.md`; Vorlage für die Release-Notiz: `release/notes-template.md`.
 
@@ -35,6 +35,17 @@ Muster einer Zeile (Kommentare werden vom Skript ignoriert):
 |---|---|---|---|
 | `IDE-APP` | **Entwicklungsumgebung** `vintagecoder` (Editor, Projektbaum, Debugger, Einstellungen). Ohne sie entsteht ein reines Kommandozeilenpaket. | Stabil | [x] |
 | `IDE-UPDATE` | **Update-Prüfung**: sucht auf Wunsch nach einer neuen Version, zeigt die Änderungen und einen Link zur Releaseseite (Einstellungen ▸ Updates, `vcc update`). Kein Laden, kein Installieren. Ohne sie enthält das Paket keinerlei Update-Funktion und baut nie eine solche Verbindung auf. | Beta | [x] |
+
+### Sprachen (immer dabei, nicht wählbar)
+
+Diese Tabelle hat keine Kennungen und keine Häkchen: Beide Sprachen sind in jedem Paket enthalten.
+
+| Sprache | Oberfläche und `vcc` | Hilfe und Handbücher | Beispielprojekte |
+|---|---|---|---|
+| Deutsch | vollständig | Original | Original |
+| Englisch | vollständig | übersetzt, Handbuchbilder in Englisch | englische Fassung unter `examples/en` |
+
+„Automatisch“ folgt der Sprache des Betriebssystems: bei Deutsch erscheint Deutsch, sonst Englisch. Umschalten lässt sich über das Sprachmenü, die Befehlspalette und die Einstellungen; die Umgebungsvariable `VC_LANG` (`de`, `en`) überstimmt die Wahl. Die Pseudo-Sprache zum Prüfen gibt es nur in Entwicklungsbauten, nicht im Menü der ausgelieferten Anwendung.
 
 ## 2. Studios (nur wirksam mit `IDE-APP`)
 
@@ -63,7 +74,7 @@ Gemeint ist die **Anbindung im Programm** (Erkennung, Parameterkatalog, Einstell
 | `EMU-FUJISAN` | Fujisan | Beta | [x] |
 | `EMU-XEMU` | Xemu (MEGA65) | Beta | [x] |
 | `HW-ULTIMATE` | Ultimate 64/II+ (REST, Datenströme) | Beta | [x] |
-| `HW-MEGA65` | MEGA65 echtes Gerät (serieller Monitor) und Netz | In Arbeit | [ ] |
+| `HW-MEGA65` | MEGA65 echtes Gerät (serieller Monitor) und Netz | Beta | [x] |
 
 ## 4. Zielsysteme
 
@@ -84,8 +95,8 @@ Ein Beispiel wird nur ausgeliefert, wenn sein Paket **und** das Zielsystem seine
 
 | Kennung | Beispiele | Stand | Release |
 |---|---|---|---|
-| `EX-HELLO` | Kleinstbeispiele je System (`hello`, `basic_hello`, `basic_native`, `border` …) | Stabil | [x] |
+| `EX-HELLO` | Hello ASM und Hello BASIC je System (`hello`, `hello_basic`) | Stabil | [x] |
 | `EX-JUMPRUN` | Hugo & Gumbo | Stabil | [x] |
 | `EX-PRALLBALL` | Prallball für alle sechs Systeme | Stabil | [x] |
-| `EX-TROXX` | Troxx für VC-20, C64, Plus/4, Atari und MEGA65 (erst 0.3.1) | Stabil | [ ] |
-| `EX-DEMOS` | Rasterbalken, Sprites, Musik, Kacheln, Module, Tests | Stabil | [x] |
+| `EX-TROXX` | Troxx für VC-20, C64, Plus/4, Atari und MEGA65 (erst 0.5.0) | Stabil | [ ] |
+| `EX-DEMOS` | Bewegbare Figur, Tracker-Musik, Programmtests, Assembler im BASIC (`figur`, `musik`, `programmtest`, `asm_block`, `asm_im_basic`) | Stabil | [x] |

@@ -25,7 +25,7 @@
   },
   "regions": [
     { "name": "zeropage",    "start": "$0000", "end": "$00FF", "kind": "ram", "note": "KERNAL- und BASIC-Zeiger" },
-    { "name": "ram_system",  "start": "$0100", "end": "$03FF", "kind": "ram", "note": "Stapel, KERNAL-Variablen, Kassettenpuffer" },
+    { "name": "ram_system",  "start": "$0100", "end": "$03FF", "kind": "ram", "note": "Stack, KERNAL-Variablen, Kassettenpuffer" },
     { "name": "ram_3k",      "start": "$0400", "end": "$0FFF", "kind": "ram", "note": "nur mit 3-KB-Erweiterung" },
     { "name": "ram_user",    "start": "$1000", "end": "$1FFF", "kind": "ram", "note": "Grundgerät: BASIC ab $1001, Bildschirm $1E00" },
     { "name": "ram_block1",  "start": "$2000", "end": "$3FFF", "kind": "ram", "note": "Erweiterung Block 1 (8 KB)" },

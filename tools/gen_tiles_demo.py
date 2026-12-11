@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Hinweis (i18n I6): Von den erzeugten Dateien gibt es eine englische Kopie unter examples/en/<system>/<projekt>/ (Kommentare übersetzt).
 # Nach dem Neuerzeugen die englische Kopie anpassen; `python3 tools/examples_en.py pruefen` meldet jede Abweichung im Code.
-"""Erzeugt die Daten und Testdateien der Beispiele examples/<system>/tiles_demo (C64, Atari 8 Bit, Plus/4, VC-20, C128, MEGA65).
+"""Erzeugt die Daten und Testdateien der Beispiele testdata/beispiele/<system>/tiles_demo (C64, Atari 8 Bit, Plus/4, VC-20, C128, MEGA65).
 
 Die Kacheldaten (data_3x2.inc, data_2x2.inc) haben das Exportformat des Kachel-Editors (Konzept, Anhang A). Der Python-Teil
 unten ist die unabhängige Referenz: er "zeichnet" die Screens selbst in ein Abbild (Zeichen und, wo vorhanden, Farb-RAM)
@@ -494,7 +494,7 @@ def main(which):
 
 
 def gen(key, Y):
-    OUT = os.path.join(ROOT, 'examples', Y['dir'], 'tiles_demo')
+    OUT = os.path.join(ROOT, 'testdata', 'beispiele', Y['dir'], 'tiles_demo')
     os.makedirs(OUT, exist_ok=True)
     COLS, ROWS, SCREEN, COLORRAM = Y['cols'], Y['rows'], Y['screen'], Y['colorram']
     color = COLORRAM is not None
@@ -659,9 +659,9 @@ def gen(key, Y):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(
-        description="""Erzeugt die Daten und Testdateien der Beispiele examples/<system>/tiles_demo (C64, Atari 8 Bit, Plus/4, VC-20, C128, MEGA65).
+        description="""Erzeugt die Daten und Testdateien der Beispiele testdata/beispiele/<system>/tiles_demo (C64, Atari 8 Bit, Plus/4, VC-20, C128, MEGA65).
 
-Je System werden in examples/<system>/tiles_demo geschrieben (UTF-8, vorhandene Dateien werden überschrieben, der Ordner wird bei Bedarf angelegt):
+Je System werden in testdata/beispiele/<system>/tiles_demo geschrieben (UTF-8, vorhandene Dateien werden überschrieben, der Ordner wird bei Bedarf angelegt):
 die Kacheldaten data_3x2.inc und data_2x2.inc (Exportformat des Kachel-Editors), die Testbeschreibungen tiles_demo_<größe>_<variante>.vctest und - außer beim
 C64, wo sie von Hand geschrieben sind - demo.inc und die tiles_demo_*.asm. Der Python-Teil ist die unabhängige Referenz: er zeichnet die Screens selbst in ein Abbild
 und rechnet die CRC-16 (XMODEM) darüber. ACHTUNG: Ein Lauf erzeugt viele Dateien. Pfade gelten relativ zum Repository (aus dem Ort des Skripts bestimmt);

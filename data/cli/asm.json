@@ -216,6 +216,42 @@
           "required": false
         },
         {
+          "flag": "--export-symbols",
+          "short": "",
+          "value": "datei.inc",
+          "group": "zusatz",
+          "help": "Schreibt die Symbole als einbindbare Datei (nur .const-Zeilen), damit getrennt gebaute Blöcke Einsprünge und Tabellenadressen dieses Programms kennen.",
+          "choices": [],
+          "default": "",
+          "default_text": "",
+          "repeat": false,
+          "required": false
+        },
+        {
+          "flag": "--no-warn",
+          "short": "",
+          "value": "W218[,W219…]",
+          "group": "quelle",
+          "help": "Schaltet Assembler-Warnungen ab (Codes mit Komma oder mehrfach, z. B. W218,W219). Fehler lassen sich nie abschalten; ein unbekannter Code ergibt die Warnung W220. Im Projekt: \"assembler\": { \"no_warn\": [\"W218\"] } im Target der .vcprj.",
+          "choices": [],
+          "default": "",
+          "default_text": "",
+          "repeat": true,
+          "required": false
+        },
+        {
+          "flag": "--warn-deprecated",
+          "short": "",
+          "value": "",
+          "group": "quelle",
+          "help": "Meldet veraltete Direktiven-Namen (zum Beispiel .rta, .pseudopc) mit der Warnung W222; ohne diesen Schalter kommt dazu nichts. Die Namen bleiben gültig. Im Projekt: \"assembler\": { \"warn_deprecated\": true } im Target der .vcprj. Liste: vcc help directives.",
+          "choices": [],
+          "default": "",
+          "default_text": "",
+          "repeat": false,
+          "required": false
+        },
+        {
           "flag": "--debug",
           "short": "",
           "value": "datei.vcdbg",
@@ -255,7 +291,7 @@
       "examples": [
         {
           "title": "übersetzen (Ziel C64)",
-          "cmd": "vcc asm examples/c64/border/border.asm -o border.prg"
+          "cmd": "vcc asm examples/c64/hello/hello.asm -o hello.prg"
         },
         {
           "title": "MEGA65-Programm mit Testkonstante",
@@ -263,11 +299,11 @@
         },
         {
           "title": "Atari-Programm als XEX",
-          "cmd": "vcc asm examples/atari/colorbars/colorbars.asm -o colorbars.xex --target atari8 --format xex"
+          "cmd": "vcc asm examples/atari/hello/hello.asm -o hello.xex --target atari8 --format xex"
         },
         {
           "title": "C64-Modul mit mehreren Bänken",
-          "cmd": "vcc asm examples/c64/cart_demo/cart_demo.asm -o cart_oc.crt --format crt --cart ocean -D OCEAN=1 --labels cart_oc.vs"
+          "cmd": "vcc asm mein_modul.asm -o modul.crt --format crt --cart ocean --labels modul.vs"
         }
       ],
       "notes": [

@@ -109,7 +109,7 @@ When building, the translator goes through the file from top to bottom:
 
 - A line **without a number** gets the next number. It starts at **10**, the step is **10** (10, 20, 30, ...).
 - A line **with a number of its own** keeps it. After that it continues with this number plus the step. You can mix numbered and unnumbered lines.
-- Empty lines, comment lines (`;` at the start), lines with only a label and all directive lines (`#include`, `#longnames`, `#define`, `#if` ...) get **no** number and cost nothing. `REM` lines, however, are real lines and are numbered.
+- Empty lines, comment lines (`;` at the start), lines with only a label and all directive lines (`#include`, `#define`, `#if` ...) get **no** number and cost nothing. `REM` lines, however, are real lines and are numbered.
 - The numbers must **ascend**. A number of your own that is not greater than the previous one is reported by the build as error **B100**.
 - The highest line number is 63999 (Commodore) or 32767 (Atari). If it is exceeded, the build reports B100 (Atari: B185).
 
@@ -145,7 +145,7 @@ A number that coincides with an automatically assigned one is also an error: if 
 The default is start 10 and step 10. You change it in three places. The most specific one applies: a line `#numbering start=N step=N` in the file takes precedence over the values of the project, and these take precedence over the default.
 
 - **In the file:** `#numbering start=100 step=5` (see [Directives](help:basic-directives)). If you write only `start=` or only `step=`, only that value changes.
-- **In the project:** area **Project**, page **Sources**, card "BASIC", section "Line numbers" with the fields "Start" and "Step" (in the project this is the object `basic` of the `.vcprj`). There it applies to all BASIC files of the project.
+- **In the project:** area **Project**, page **Settings**, card "BASIC", section "Line numbers" with the fields "Start" and "Step" (in the project this is the object `basic` of the `.vcprj`). There it applies to all BASIC files of the project.
 - **On the command line:** `vcc basic` knows the switches `--start` and `--step`; they replace the default of the project.
 
 ```bash
@@ -159,7 +159,7 @@ hallo.prg: 24 bytes
 
 The step must be at least 1, the start at most the highest number of the dialect (63999, Atari 32767); otherwise the build reports **B191**. If the numbers are not enough for all lines, it reports **B192** and names a smaller step.
 
-<!-- Bild offen: basic-karte-nummerierung -->
+![The BASIC card of the project settings: under Line numbers the fields Start and Step, below them Build compact, Syntax check when building, Disabled messages and Save.](bild:basic-karte-nummerierung "The BASIC card with start and step of the line numbers.")
 
 Use a number of your own to get a different start in the project: `1000 print "start"` continues the count from 1000. This is also useful if a routine must have a **fixed line number**, for example because machine code or another program knows it:
 
@@ -193,7 +193,7 @@ A BASIC file is either in **number mode** (the lines have numbers, you jump with
 
 Each command opens a dialog (title **Convert to labels**, **Convert to line numbers** or **Renumber**) with a short explanation, the **Mode** of the file, the numbering (start and step), a **Preview** of the lines that change (old > new) and messages. Only **Apply** changes the text, in a single step that **Undo** takes back. **Cancel** changes nothing.
 
-![The 'Code' tab with test.bas and above it the dialog 'In Nummern umwandeln'. It explains the step, shows mode 'Labels', start 10 and step 10, and a preview of seven lines, old on the left and new on the right. At the bottom the buttons 'Abbrechen' and 'Anwenden'.](bild:basic-umwandeln-dialog "The 'In Nummern umwandeln' dialog with a preview of the changed lines.")
+![The 'Code' tab with test.bas and above it the dialog 'Convert to line numbers'. It explains the step, shows mode 'labels', start 10 and step 10, and a preview of seven lines, old on the left and new on the right. At the bottom the buttons 'Cancel' and 'Apply'.](bild:basic-umwandeln-dialog "The 'Convert to line numbers' dialog with a preview of the changed lines.")
 
 - **Included files:** If the program has `#include` lines with BASIC files, the dialog offers "Convert included files too"; otherwise it converts only the open file. If included files have unsaved changes, the dialog asks you to save first. Media files (`.vcsprite` and others) are read but never changed.
 - **Not possible** is the conversion to labels for computed jump targets such as `GOTO A*10` (**B162**, summary **B161**); the dialog names the places. A range can be renumbered only in number mode and must not change the order of the lines (**B161**).

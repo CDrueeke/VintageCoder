@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import { flaecheAnmelden } from "../lib/ansicht";
   import { openExport } from "../lib/export.svelte";
   import { answerAsk, askName, askNo, askReplace, askYes, brushColor, kt, kartenRedo, kartenUndo, pointer, saveKarten, screenColor, screenDelete, screenDup, screenMove, screenNew, screenOrder, screenRename, screenSize, selChar, selScreen, selTile,
     selectionClear, selectionCopy, selectionMove, selectionNone, setBit7, setFilled, setLayers, setNorm, setMode2, setTab, setTileSet, setTool, showProp, textBack, textNewline, tileFromSelection, typeText } from "../lib/karten.svelte";
@@ -114,7 +115,7 @@
     if (!v?.map) return;
     if (was === "c" || was === "x") { if (!v.selection || v.mode !== "tile") return; await selectionCopy(); if (was === "x") await selectionClear(); }
     else if (was === "v") { if (!v.stamp) return; const alt = v.tool; await setTool("stamp"); await pointer([cursor]); if (alt !== "stamp") await setTool(alt); }   // einmal einsetzen, das Werkzeug bleibt
-    else if (was === "a") { await setTool("select"); await pointer([[0, 0], [v.map.cellsW - 1, v.map.cellsH - 1]]); }
+    else if (was === "a") { await setTool("select"); if (v.selection) await selectionNone(); await pointer([[0, 0], [v.map.cellsW - 1, v.map.cellsH - 1]]); }
   }
   function taste(e: KeyboardEvent) {
     if (!v) return; const ctrl = e.metaKey || e.ctrlKey;
@@ -152,6 +153,8 @@
   const normen = $derived([{ id: "project", label: t("sprite-ansicht-projekt") }, { id: "pal", label: "PAL" }, { id: "ntsc", label: "NTSC" }]);
   const zoomStufen = [0.5, 0.75, 1, 1.5, 2, 3];
   const zoomSchritt = (d: number) => { const i = Math.max(0, Math.min(zoomStufen.length - 1, zoomStufen.indexOf(zoom) + d)); zoom = zoomStufen[i]!; };
+  // Menübefehle zu dieser Fläche (dieselben Handlungen wie die Knöpfe der Werkzeugleiste)
+  $effect(() => { if (!v?.map) return; return flaecheAnmelden("karten", { zoom: zoomSchritt, einpassen: () => (zoom = 1), raster: () => (gitter = !gitter) }); });
   let askName_ = $state("");
   $effect(() => { askName_ = v?.ask?.name ?? ""; });
 </script>
@@ -331,7 +334,7 @@
   .ansage { margin: 0; } .leiste { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 12px; flex: none; }
   .lv { flex: none; width: 150px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px; border-radius: 10px; border: 2px solid transparent; background: transparent; color: var(--dim); cursor: pointer; font-size: 12px; } .lv img { width: 100%; border-radius: 6px; image-rendering: pixelated; display: block; }
   .lv.on { border-color: var(--accent); color: var(--text); } .lv:hover { background: var(--hover); } .lv.plus { justify-content: center; min-height: 100px; border: 1px dashed var(--line2); }
-  .foot { margin: 0; margin-top: auto; } .small { font-size: 12px; margin: 0; } .dim { color: var(--dim); } .bad { color: var(--err); } .ok { color: var(--ok, #4ade80); } .warn { color: var(--warn); } .inp { width: 100%; }
+  .foot { margin: 0; margin-top: auto; } .small { font-size: 12px; margin: 0; } .dim { color: var(--dim); } .bad { color: var(--err); } .ok { color: var(--ok); } .warn { color: var(--warn); } .inp { width: 100%; }
   .sw2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; } .ausg { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .feld { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--dim); } .zahlen { display: flex; align-items: center; gap: 6px; } .farbzeile { display: flex; flex-direction: column; gap: 4px; }
   .pruef { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }

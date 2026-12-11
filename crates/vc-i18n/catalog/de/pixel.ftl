@@ -48,6 +48,7 @@ pixel-standard = (Standard)
 
 # Kontext: pixel.rs, Text
 pixel-standard-eigen-p1 = Standard (eigen): { $p1 }
+pixel-frei-p1 = Frei: { $p1 } (LGPL)
 
 # Kontext: pixel.rs, Err
 pixel-der-eigene-satz-passt-nicht-zur = Der eigene Satz passt nicht zur Zeichenzahl dieses Profils

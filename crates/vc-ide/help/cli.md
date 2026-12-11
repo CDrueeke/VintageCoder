@@ -34,6 +34,8 @@ Die Hilfe nennt je Befehl den Aufruf, alle Argumente und Optionen mit Standardwe
 | `vcc migrate` | Projekt vom alten Dateischema auf das neue umstellen |
 | `vcc new` | Neues Projekt aus einer Vorlage anlegen |
 | `vcc organize` | Projektdateien nach der Projektstruktur umsortieren |
+| `vcc pack` | Projekt als Paket (.vcpack) sichern, Paket ansehen und prüfen |
+| `vcc unpack` | Paket (.vcpack) prüfen und in einen neuen Ordner entpacken |
 
 ### Medien und Daten
 
@@ -69,9 +71,9 @@ Mehrere Befehle haben Unterformen, etwa `vcc disk d64`, `vcc roms check` oder `v
 
 ```
 vcc new spiel --target c64
-vcc build examples/c64/cart_demo
-vcc asm examples/c64/border/border.asm -o border.prg
-vcc test examples/c64/tests_demo
+vcc build examples/c64/hello
+vcc asm examples/c64/hello/hello.asm -o hello.prg
+vcc test examples/c64/programmtest
 vcc roms check
 ```
 

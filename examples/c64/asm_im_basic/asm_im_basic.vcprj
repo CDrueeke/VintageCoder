@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "project": {
+    "name": "asm_im_basic",
+    "description": "BASIC V2 mit zwei Maschinencode-Routinen: #asm mit Namen, eigene Namensräume, Farbwechsel von Rand und Hintergrund"
+  },
+  "targets": [
+    {
+      "id": "c64",
+      "system": "c64",
+      "variant": "pal",
+      "cpu": "6510",
+      "illegals": "warn",
+      "emulator": "vice"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "c64"
+      ],
+      "kind": "basic",
+      "files": [
+        "asm_im_basic.bas"
+      ]
+    }
+  ],
+  "main": "asm_im_basic.bas"
+}

@@ -141,10 +141,22 @@ pub fn launch_hardware(hw: &Hardware, target: &str, program: &Path) -> Result<Bo
 }
 
 pub fn launch_program(backend: &str, target: &str, program: &Path) -> Result<Box<dyn Backend>, String> {
+    let variant: Vec<String> = if target == "c16" { vec!["-model".into(), "c16".into()] } else { vec![] };
+    launch_program_with(backend, target, program, &variant)
+}
+
+/// VICE-Argumente der Variante für die Testdatei `file` (C16-Modell, VC-20-Speicherausbau des Projekts), wie beim Starten
+pub fn variant_args(data: &Path, file: &Path, target: &str) -> Vec<String> {
+    let abs = std::fs::canonicalize(file).unwrap_or_else(|_| file.to_path_buf());
+    crate::launch::project_args(data, &crate::launch::project_root_of(&abs), target)
+}
+
+/// Wie [`launch_program`], mit den VICE-Argumenten der Variante ([`variant_args`])
+pub fn launch_program_with(backend: &str, target: &str, program: &Path, variant: &[String]) -> Result<Box<dyn Backend>, String> {
     let file = program.to_string_lossy().into_owned();
     crate::emulators::require(backend)?;
     match backend {
-        "vice" => { let p = vice_program(target).ok_or_else(|| vc_i18n::t!("testrun-launch-vice-target", target = target))?; let args: Vec<String> = if target == "c16" { vec!["-model".into(), "c16".into()] } else { vec![] }; crate::emulators::launch_backend(p, &vc_emu::Launch { kind: p, file: Some(&file), args: &args, ..Default::default() }) }
+        "vice" => { let p = vice_program(target).ok_or_else(|| vc_i18n::t!("testrun-launch-vice-target", target = target))?; crate::emulators::launch_backend(p, &vc_emu::Launch { kind: p, file: Some(&file), args: variant, ..Default::default() }) }
         "atari800" => { if target != "atari8" { return Err(vc_i18n::t!("testrun-launch-atari800-target", target = target)); } crate::emulators::launch_backend("atari800", &vc_emu::Launch { kind: "atari800", file: Some(&file), ..Default::default() }) }
         "fujisan" => {
             if target != "atari8" { return Err(vc_i18n::t!("testrun-launch-fujisan-target", target = target)); }
@@ -374,8 +386,8 @@ pub fn run(req: &RunRequest, cancel: Arc<AtomicBool>, tx: &Sender<Event>) {
                     on_outcome: Some(Arc::new(move |o: &Outcome| { let _ = tx2.send(Event::Outcome { file: f2.clone(), outcome: o.clone() }); })),
                     ..Default::default()
                 };
-                let b = b.clone(); let target = tf.target.clone();
-                let mut launch = move |p: &Path| launch_program(&b, &target, p);
+                let b = b.clone(); let target = tf.target.clone(); let variant = variant_args(&req.data, &f, &tf.target);
+                let mut launch = move |p: &Path| launch_program_with(&b, &target, p, &variant);
                 let _ = mailbox::run_mailbox(&tf, pre, &ro, &mut launch);
             }
             (Some(b), Some(pre)) if b == "vice" => {
@@ -386,9 +398,10 @@ pub fn run(req: &RunRequest, cancel: Arc<AtomicBool>, tx: &Sender<Event>) {
                     on_outcome: Some(Arc::new(move |o: &Outcome| { let _ = tx2.send(Event::Outcome { file: f2.clone(), outcome: o.clone() }); })),
                     ..Default::default()
                 };
+                let variant = variant_args(&req.data, &f, &tf.target);
                 let mut launch = || -> Result<Box<dyn Backend>, String> {
                     let p = prog.ok_or_else(|| vc_i18n::t!("testrun-launch-vice-target", target = &tf.target))?;
-                    vc_emu::Vice::launch_with(p, "", None, &[]).map(|v| Box::new(v) as Box<dyn Backend>)
+                    vc_emu::Vice::launch_with(p, "", None, &variant).map(|v| Box::new(v) as Box<dyn Backend>)
                 };
                 let _ = runner::run_tests(&tf, pre, &ro, &mut launch);
             }
@@ -407,7 +420,7 @@ pub fn prepare_debug(file: &Path, data: &Path, test: &str) -> Result<DebugPlan, 
     if tf.mode == TestMode::Mailbox { return Err(vc_i18n::t!("testrun-debug-mailbox")); }
     let pre = Prepared::load(&tf, data)?;
     let prog = vice_program(&tf.target).ok_or_else(|| vc_i18n::t!("testrun-debug-trap-target", target = &tf.target))?;
-    let mut emu: Box<dyn Backend> = Box::new(vc_emu::Vice::launch_with(prog, "", None, &[])?);
+    let mut emu: Box<dyn Backend> = Box::new(vc_emu::Vice::launch_with(prog, "", None, &variant_args(data, file, &tf.target))?);
     std::thread::sleep(RunOptions::default().boot_wait);
     let info = match arm_test(emu.as_mut(), &tf, &pre, test, &RunOptions::default()) { Ok(i) => i, Err(e) => { emu.stop(); return Err(e); } };
     Ok(DebugPlan { backend: emu, info, target: tf.target.clone(), cpu: pre.cpu.clone(), symbols: pre.dbg.symbols.clone() })

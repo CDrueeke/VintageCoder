@@ -1,7 +1,7 @@
 // BASIC→Assembler, Laufzeit C64: Kern (immer eingebunden)
-// Start, Ende, Fehler, Ausdrucksstapel, Textausgabe.
+// Start, Ende, Fehler, Ausdrucksstack, Textausgabe.
 // Konvention: Werte stehen als 16-Bit-Zahl in A (niedrig) und Y (hoch).
-// Zweistellige Operatoren: linker Operand liegt auf dem Ausdrucksstapel, rechter in A/Y; Ergebnis in A/Y.
+// Zweistellige Operatoren: linker Operand liegt auf dem Ausdrucksstack, rechter in A/Y; Ergebnis in A/Y.
 
 // Fehlernummern für rt_error (Index in die Meldungstabelle in rt_core.asm)
 .const ERR_ILLEGAL = 0
@@ -183,7 +183,7 @@ rt_e_ainput:  ldx #ERR_AINP
           jmp rt_error
 .endif
 
-// ---- Ausdrucksstapel (16 Einträge à 2 Byte)
+// ---- Ausdrucksstack (16 Einträge à 2 Byte)
 rt_push:  ldx rt_esp
           cpx #32
           bcs rt_e_formula

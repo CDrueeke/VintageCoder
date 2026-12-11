@@ -152,7 +152,7 @@ def cr_in_staging(stage, files):
 def is_ide_file(rel):
     """Gehoert die Datei zum Paket 'vintagecoder' (IDE) statt zu 'vintagecoder-cli'?"""
     return (rel == "usr/bin/vintagecoder" or rel == "usr/share/man/man1/vintagecoder.1"
-            or rel.startswith(("usr/share/applications/", "usr/share/icons/", "usr/share/mime/")) or rel in IDE_LICENSE_FILES)
+            or rel.startswith(("usr/share/applications/", "usr/share/icons/", "usr/share/mime/", SHARE + "/data/hilfebilder/")) or rel in IDE_LICENSE_FILES)
 
 
 def split_components(files, ide):

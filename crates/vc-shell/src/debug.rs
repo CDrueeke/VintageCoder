@@ -22,7 +22,7 @@ pub struct CapsInfo { pub registers: bool, pub step: bool, pub breakpoints: bool
 
 #[derive(Clone, Default)]
 pub struct Snap {
-    /// Stapel (ab SP+1 aufwärts bis $01FF, höchstens 16 Bytes), nur im angehaltenen Zustand
+    /// Stack (ab SP+1 aufwärts bis $01FF, höchstens 16 Bytes), nur im angehaltenen Zustand
     pub stack: Vec<u8>,
     pub starting: bool, pub ended: bool, pub error: Option<String>, pub error_seq: u32, pub step_block: Option<String>, pub running: bool, pub backend: String,
     pub pc: u16, pub a: u8, pub x: u8, pub y: u8, pub sp: u8, pub flags: u8, pub extra: Vec<(String, i64)>, pub have_regs: bool,
@@ -33,6 +33,8 @@ pub struct Snap {
     pub error_raw: Option<String>,
     pub notes: Vec<(bool, String)>, pub detected: Option<Result<vc_ide::snapshot::Detected, String>>, pub points: Vec<PointInfo>, pub watch: Vec<(String, Result<i64, String>)>,
     pub caps: CapsInfo,
+    /// Speicher ist auch bei laufendem Programm lesbar (Ultimate); gelesen wird dann nur nach einem Befehl, nicht laufend
+    pub live: bool,
     /// vorheriger Speicherabzug derselben Adresse (für die Änderungsmarkierung)
     pub mem_prev: Vec<u8>,
     /// gelesene Chip-Fenster: (Startadresse, Bytes); nur im angehaltenen Zustand
@@ -50,6 +52,16 @@ fn grab_and_publish(b: &mut dyn vc_emu::Backend, publish: &dyn Fn(&dyn Fn(&mut S
     }
 }
 
+/// Fenster `start..start+len` ohne die Adressen aus `meiden`, als zusammenhängende Stücke
+fn teilfenster(start: u16, len: u16, meiden: &[u16]) -> Vec<(u16, u16)> {
+    let ende = (start as u32 + len as u32).min(0x10000);
+    let (mut out, mut von) = (vec![], start as u32);
+    for a in start as u32..=ende {
+        if a == ende || meiden.contains(&(a as u16)) { if a > von { out.push((von as u16, (a - von) as u16)); } von = a + 1; }
+    }
+    out
+}
+
 /// Ist `t` ein einzelnes Zahlenwort (`$d020`, `0xd020`, `%1101`, `53280`)?
 fn nackte_zahl(t: &str) -> bool {
     let t = t.trim();
@@ -64,21 +76,26 @@ pub fn beobachten_ausdruck(eingabe: &str) -> String { let t = eingabe.trim(); if
 /// Verständlicher Fehlertext zur Beobachten-Eingabe mit Beispielen
 pub fn beobachten_fehler(eingabe: &str, roh: &str) -> String {
     let t = eingabe.trim();
-    if roh.contains("weder Register noch Symbol") {
+    // Kern der Meldung in der aktuellen Sprache (ohne den Namen davor)
+    let kern = vc_i18n::t!("cond-unknown-symbol", name = "");
+    if roh.contains(kern.trim_start_matches('\'').trim()) {
         let hex = t.len() >= 2 && t.chars().all(|c| c.is_ascii_hexdigit()) && t.chars().any(|c| c.is_ascii_alphabetic());
         let rat = if hex { format!(" {}", vc_i18n::t!("debug-meinst-du-t", t = &t)) } else { String::new() };
         return vc_i18n::t!("debug-t-ist-weder-register-noch-symbol", t = &t, rat = &rat);
     }
-    if roh.contains("nicht erlaubt") || roh.contains("Anführungszeichen") || roh.contains("erwartet") { return vc_i18n::t!("debug-t-ist-kein-gueltiger-ausdruck-roh", t = &t, roh = &roh) }
+    let verboten = vc_i18n::t!("cond-char", ch = "");
+    if roh.contains(verboten.rsplit('\'').next().unwrap_or("").trim()) || ["Anführungszeichen", "erwartet", "quotation", "expects"].iter().any(|k| roh.contains(k)) { return vc_i18n::t!("debug-t-ist-kein-gueltiger-ausdruck-roh", t = &t, roh = &roh) }
     roh.to_string()
 }
-/// Adresse aus dem Adressfeld des Speicher-Reiters: Hex mit oder ohne `$`/`0x` (`D020`, `$d020`, `0x0400`) oder ein Symbol der gebauten Datei.
+/// Adresse aus einem Adressfeld (Speicher-Reiter, Haltepunkte): Hex mit oder ohne `$`/`0x` (`D020`, `$d020`, `0x0400`) oder ein Symbol der gebauten Datei.
+/// Ein gleichnamiges Symbol hat Vorrang vor Hex ohne Vorzeichen (Label `add`); `$add` meint immer die Adresse.
 /// Anders als im Beobachten-Feld ist hier **reiner Hex ausdrücklich erlaubt** (das Feld nimmt nur Adressen).
 pub fn speicher_adresse(eingabe: &str, symbole: &HashMap<String, i64>) -> Result<u16, String> {
     let t = eingabe.trim();
+    let symbol = || symbole.get(t).filter(|v| (0..0x10000).contains(*v)).map(|v| *v as u16);
+    if let Some(a) = symbol() { return Ok(a) }
     let h = t.strip_prefix('$').or_else(|| t.strip_prefix("0x")).or_else(|| t.strip_prefix("0X")).unwrap_or(t);
     if let Ok(a) = u16::from_str_radix(h, 16) { return Ok(a) }
-    if let Some(v) = symbole.get(t).filter(|v| (0..0x10000).contains(*v)) { return Ok(*v as u16) }
     Err(vc_i18n::t!("debug-t-ist-keine-adresse-beispiele-d020", t = &t))
 }
 
@@ -129,6 +146,8 @@ impl Debugger {
             let mut sess = Session::new(backend, cpu, target, symbols);
             let caps = sess.backend.caps();
             let step_block = sess.backend.step_blocked();
+            let (live, meiden) = (sess.backend.reads_while_running(), sess.backend.destructive_reads());
+            publish(&|s| s.live = live);
             let (can_frame, can_text, sources) = (sess.backend.can_grab_frame(), sess.backend.can_type_text(), sess.backend.frame_sources());
             publish(&|s| { s.can_frame = can_frame; s.can_text = can_text; s.frame_sources = sources.iter().map(|x| x.to_string()).collect(); });
             let (mut frame_on, mut slow) = (false, false);
@@ -136,10 +155,10 @@ impl Debugger {
             let mut chip_wins: Vec<(u16, u16)> = vec![];
             for a in bps { let _ = sess.set_breakpoint(a, true, None, 0); }
             if let Some(a) = halt_bp { let _ = sess.set_breakpoint(a, true, None, 0); }
-            if autorun { let _ = sess.cont(); }   // der Emulator wartet nach dem Verbinden; das Programm läuft los (Testfall: angehalten an der Falle)
+            if autorun { if let Err(e) = sess.cont() { meld(&e); } }   // der Emulator wartet nach dem Verbinden; das Programm läuft los (Testfall: angehalten an der Falle)
             publish(&|s| s.starting = false);
             let mut watches: Vec<String> = vec![];
-            let mut mem_addr = 0x0400u16; let mut last: (bool, u16) = (true, 0xFFFF); let mut dirty = true;
+            let mut mem_addr = 0x0400u16; let mut last: (bool, u16) = (true, 0xFFFF); let mut dirty = true; let mut gemeldet: Option<String> = None;
             loop {
                 match rx.recv_timeout(Duration::from_millis(if slow { 20 } else { 100 })) {
                     Ok(cmd) => { dirty = true; match cmd {
@@ -182,24 +201,27 @@ impl Debugger {
                     Err(RecvTimeoutError::Disconnected) => break,
                 }
                 let st = sess.state();
-                if let Some(e) = st["error"].as_str() { let e = e.to_string(); if verbindung_verloren(&e) { meld(&e) } }
+                // ein Fehler beim Abfragen (z. B. Register nicht lesbar) wird angezeigt, jeder neue einmal, statt die Anzeige still stehen zu lassen
+                match st["error"].as_str() { Some(e) => { let e = e.to_string(); if verbindung_verloren(&e) || gemeldet.as_ref() != Some(&e) { meld(&e); gemeldet = Some(e) } } None => gemeldet = None }
                 if verloren.get() { publish(&|s| { s.running = false; }); break }
                 let running = st["state"] == "running";
                 let pc = st["regs"]["pc"].as_u64().unwrap_or(0xFFFF) as u16;
                 if slow && running { grab_and_publish(&mut *sess.backend, &publish); }         // Zeitlupen-Live: kurz anhalten, Bild holen, fortsetzen
                 if !dirty && (running, pc) == last { continue; }
                 last = (running, pc); dirty = false;
-                let (dis, mem) = if running { (None, None) } else {
-                    (sess.disasm(pc, 18).ok().map(|v| v["lines"].as_array().map(|a| a.iter().map(|l| DisLine { addr: l["addr"].as_u64().unwrap_or(0) as u16, bytes: l["bytes"].as_array().map(|b| b.iter().map(|x| x.as_u64().unwrap_or(0) as u8).collect()).unwrap_or_default(), text: l["text"].as_str().unwrap_or("").into(), illegal: l["illegal"].as_bool().unwrap_or(false), cycles: 0, extra: false }).map(|mut d| { if let Some(o) = d.bytes.first().and_then(|b| cpu_t.by_opcode(*b)) { d.cycles = o.cycles; d.extra = o.page_cross || o.branch; } d }).collect::<Vec<_>>()).unwrap_or_default()),
-                     { let r = sess.backend.read_mem(mem_addr, 256); if let Err(e) = &r { if verbindung_verloren(e) { meld(e) } } r.ok() })
+                let lesbar = !running || live;
+                let (dis, mem) = if !lesbar { (None, None) } else {
+                    (if running || !caps.registers { None } else { sess.disasm(pc, 18).ok() }.map(|v| v["lines"].as_array().map(|a| a.iter().map(|l| DisLine { addr: l["addr"].as_u64().unwrap_or(0) as u16, bytes: l["bytes"].as_array().map(|b| b.iter().map(|x| x.as_u64().unwrap_or(0) as u8).collect()).unwrap_or_default(), text: l["text"].as_str().unwrap_or("").into(), illegal: l["illegal"].as_bool().unwrap_or(false), cycles: 0, extra: false }).map(|mut d| { if let Some(o) = d.bytes.first().and_then(|b| cpu_t.by_opcode(*b)) { d.cycles = o.cycles; d.extra = o.page_cross || o.branch; } d }).collect::<Vec<_>>()).unwrap_or_default()),
+                     // Hardware über das Netz: ein gescheiterter Lesezugriff wird gemeldet, nicht verschluckt
+                     { let r = sess.backend.read_mem(mem_addr, 256); if let Err(e) = &r { if live || verbindung_verloren(e) { meld(e) } } r.ok() })
                 };
-                let chips: Vec<(u16, Vec<u8>)> = if running || !caps.registers { vec![] } else { chip_wins.iter().filter_map(|(a, n)| sess.backend.read_mem(*a, *n as usize).ok().map(|b| (*a, b))).collect() };
+                let chips: Vec<(u16, Vec<u8>)> = if !lesbar { vec![] } else { chip_wins.iter().flat_map(|(a, n)| teilfenster(*a, *n, meiden)).filter_map(|(a, n)| sess.backend.read_mem(a, n as usize).ok().map(|b| (a, b))).collect() };
                 let regs = &st["regs"];
                 let stack: Vec<u8> = if running || !regs.is_object() { vec![] } else { let sp = regs["sp"].as_u64().unwrap_or(0xFF) as usize; let n = (0xFF - sp).min(16); if n == 0 { vec![] } else { sess.backend.read_mem((0x100 + sp + 1) as u16, n).unwrap_or_default() } };
                 let points: Vec<PointInfo> = sess.points_json().iter().map(|p| PointInfo { id: p["id"].as_u64().unwrap_or(0) as u32, kind: p["kind"].as_str().unwrap_or("").into(), start: p["start"].as_u64().unwrap_or(0) as u16, end: p["end"].as_u64().unwrap_or(0) as u16, cond: p["cond"].as_str().map(String::from), ignore: p["ignore"].as_u64().unwrap_or(0) as u32, hits: p["hits"].as_u64().unwrap_or(0) as u32 }).collect();
-                let wv: Vec<(String, Result<i64, String>)> = if running { vec![] } else { watches.iter().map(|w| (w.clone(), sess.eval(&beobachten_ausdruck(w)).map_err(|e| beobachten_fehler(w, &e)))).collect() };
+                let wv: Vec<(String, Result<i64, String>)> = if !lesbar { vec![] } else { watches.iter().map(|w| (w.clone(), sess.eval(&beobachten_ausdruck(w)).map_err(|e| beobachten_fehler(w, &e)))).collect() };
                 publish(&|s| {
-                    s.points = points.clone(); if !running { s.watch = wv.clone(); }
+                    s.points = points.clone(); if lesbar { s.watch = wv.clone(); }
                     s.running = running; s.backend = st["backend"].as_str().unwrap_or("").into(); s.can_pause = st["canPause"].as_bool().unwrap_or(false);
                     s.breakpoints = st["breakpoints"].as_array().map(|a| a.iter().filter_map(|x| x.as_u64().map(|v| v as u16)).collect()).unwrap_or_default();
                     s.stopped_at = st["stoppedAt"].as_u64().map(|v| v as u32); s.cond_error = st["condError"].as_str().map(String::from);
@@ -207,7 +229,7 @@ impl Debugger {
                         s.extra = regs["extra"].as_array().map(|a| a.iter().map(|e| (e["name"].as_str().unwrap_or("").to_string(), e["value"].as_i64().unwrap_or(0))).collect()).unwrap_or_default(); }
                     if let Some(d) = &dis { s.disasm = d.clone(); }
                     if let Some(m) = &mem { s.mem_prev = if s.mem_addr == mem_addr && s.mem.len() == m.len() { std::mem::take(&mut s.mem) } else { vec![] }; s.mem = m.clone(); s.mem_addr = mem_addr; }
-                    if !running { s.chips = chips.clone(); s.stack = stack.clone(); }
+                    if lesbar { s.chips = chips.clone(); s.stack = stack.clone(); }
                 });
                 if !running && frame_on && !slow { grab_and_publish(&mut *sess.backend, &publish); }       // Bild beim Halt
             }
@@ -244,6 +266,94 @@ mod tests {
         // Speicherfeld: Hex ohne Präfix ausdrücklich erlaubt, Präfixe, Symbole, Fehler mit Beispielen
         let sym: HashMap<String, i64> = [("start".to_string(), 0x0801i64)].into();
         for (e, a) in [("D020", 0xD020u16), ("$d020", 0xD020), ("0x0400", 0x0400), ("0400", 0x0400), (" $0801 ", 0x0801), ("start", 0x0801)] { assert_eq!(speicher_adresse(e, &sym), Ok(a), "{e}") }
+        let mut zwei = sym.clone(); zwei.insert("add".into(), 0x1000); assert_eq!(speicher_adresse("add", &zwei), Ok(0x1000)); assert_eq!(speicher_adresse("$add", &zwei), Ok(0x0ADD));
         let f = speicher_adresse("xyz", &sym).unwrap_err(); assert!(f.contains("keine Adresse") && f.contains("Beispiele"), "{f}"); assert!(speicher_adresse("10000", &sym).is_err(), "über 16 Bit");
+    }
+
+    /// Attrappe der Ultimate (REST): Speicher = niederes Adressbyte; jede Anfragezeile wird mitgeschrieben
+    fn ultimate_attrappe() -> (String, Arc<Mutex<Vec<String>>>) {
+        use std::io::{Read, Write};
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap(); let host = format!("127.0.0.1:{}", l.local_addr().unwrap().port());
+        let log = Arc::new(Mutex::new(Vec::new())); let lg = log.clone();
+        std::thread::spawn(move || for c in l.incoming() {
+            let Ok(mut c) = c else { break }; let (mut buf, mut tmp) = (vec![], [0u8; 1024]);
+            while !buf.windows(4).any(|w| w == b"\r\n\r\n") { match c.read(&mut tmp) { Ok(0) | Err(_) => break, Ok(n) => buf.extend_from_slice(&tmp[..n]) } }
+            let zeile = String::from_utf8_lossy(&buf).lines().next().unwrap_or("").trim_end_matches(" HTTP/1.1").to_string();
+            lg.lock().unwrap().push(zeile.clone());
+            let body: Vec<u8> = match zeile.split_once("readmem?address=") {
+                Some((_, q)) => { let (a, n) = q.split_once("&length=").unwrap(); let a = usize::from_str_radix(a, 16).unwrap(); (0..n.parse::<usize>().unwrap()).map(|i| (a + i) as u8).collect() }
+                None => vec![],
+            };
+            let _ = c.write_all(format!("HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len()).as_bytes()); let _ = c.write_all(&body);
+        });
+        (host, log)
+    }
+
+    fn warte(d: &Debugger, bis: impl Fn(&Snap) -> bool) -> Snap {
+        for _ in 0..500 { let s = d.snapshot(); if bis(&s) { return s } std::thread::sleep(Duration::from_millis(10)); }
+        let s = d.snapshot(); panic!("Zustand nicht erreicht: running={} error={:?} watch={:?}", s.running, s.error, s.watch)
+    }
+
+    #[test] fn ultimate_zeigt_speicher_beobachtungen_und_chips_ohne_register() {
+        let (host, log) = ultimate_attrappe();
+        let u = vc_emu::Ultimate64::connect(&host, None).unwrap();
+        let cpu = vc_target::load_cpu(std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data")), "6510").unwrap();
+        // Haltepunkt aus dem Editor: darf die Maschine nicht anhalten
+        let d = Debugger::start_backend(Box::new(u), cpu, "c64".into(), Default::default(), vec![0x0810], true);
+        d.send(Cmd::Watches(vec!["$d020".into(), "[$0400] + 1".into(), "a".into()]));
+        d.send(Cmd::Chips(vec![(0xDC00, 16)]));
+        let s = warte(&d, |s| !s.starting && s.watch.len() == 3 && !s.chips.is_empty() && s.mem.len() == 256);
+        assert!(s.running && s.live && !s.caps.registers && !s.caps.breakpoints && s.can_pause);
+        assert!(!s.have_regs && s.disasm.is_empty() && s.stack.is_empty() && s.points.is_empty());
+        assert_eq!((s.mem_addr, s.mem[1]), (0x0400, 1));
+        assert_eq!(s.watch[0].1, Ok(0x20)); assert_eq!(s.watch[1].1, Ok(1));
+        assert!(s.watch[2].1.as_ref().unwrap_err().contains("Register"), "{:?}", s.watch[2].1);
+        // CIA-Fenster ohne das Interruptregister $DC0D
+        assert_eq!(s.chips.iter().map(|(a, b)| (*a, b.len())).collect::<Vec<_>>(), vec![(0xDC00, 13), (0xDC0E, 2)]);
+        // Editor-Haltepunkt während der Sitzung: Meldung, aber kein Anhalten
+        d.send(Cmd::Bp(0x0810, true));
+        let s = warte(&d, |s| s.error_seq > 0);
+        assert!(s.running);
+        assert!(!log.lock().unwrap().iter().any(|z| z.contains("machine:pause")));
+        d.send(Cmd::Mem(0xC000));
+        let s = warte(&d, |s| s.mem_addr == 0xC000);
+        assert!(s.running);
+        d.send(Cmd::Pause);
+        let s = warte(&d, |s| !s.running);
+        assert!(s.disasm.is_empty() && !s.have_regs && s.mem.len() == 256);
+    }
+
+    /// Angehalten, aber die Register sind nicht lesbar: Die Sitzung meldet das, statt still bei „Wartet auf den Emulator“ zu bleiben
+    #[test] fn fehler_beim_lesen_der_register_wird_gemeldet() {
+        struct Stumm;
+        impl vc_emu::Backend for Stumm {
+            fn name(&self) -> &str { "Stumm" }
+            fn caps(&self) -> vc_emu::Caps { vc_emu::Caps { registers: true, step: true, breakpoints: true, watch: false } }
+            fn state(&mut self) -> vc_emu::RunState { vc_emu::RunState::Stopped }
+            fn registers(&mut self) -> Result<vc_emu::Regs, String> { Err("keine Antwort auf r".into()) }
+            fn read_mem(&mut self, _a: u16, len: usize) -> Result<Vec<u8>, String> { Ok(vec![0; len]) }
+            fn write_mem(&mut self, _a: u16, _d: &[u8]) -> Result<(), String> { Ok(()) }
+            fn cont(&mut self) -> Result<(), String> { Ok(()) }
+            fn pause(&mut self) -> Result<(), String> { Ok(()) }
+            fn can_pause(&self) -> bool { true }
+            fn step(&mut self) -> Result<(), String> { Ok(()) }
+            fn set_breakpoint(&mut self, _a: u16) -> Result<(), String> { Ok(()) }
+            fn clear_breakpoint(&mut self, _a: u16) -> Result<(), String> { Ok(()) }
+            fn breakpoints(&self) -> Vec<u16> { vec![] }
+            fn stop(&mut self) {}
+        }
+        let cpu = vc_target::load_cpu(std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data")), "45gs02").unwrap();
+        let d = Debugger::start_backend(Box::new(Stumm), cpu, "mega65".into(), Default::default(), vec![], true);
+        let s = warte(&d, |s| s.error_seq > 0);
+        assert!(s.error.as_deref().unwrap().contains("keine Antwort"), "{:?}", s.error);
+        std::thread::sleep(Duration::from_millis(400));
+        assert_eq!(d.snapshot().error_seq, 1, "derselbe Fehler nur einmal");
+    }
+
+    #[test] fn fenster_ohne_zerstoerende_register() {
+        assert_eq!(teilfenster(0xD000, 4, &[]), vec![(0xD000, 4)]);
+        assert_eq!(teilfenster(0xD01D, 4, &[0xD01E, 0xD01F]), vec![(0xD01D, 1), (0xD020, 1)]);
+        assert_eq!(teilfenster(0xDC0D, 1, &[0xDC0D]), vec![]);
+        assert_eq!(teilfenster(0xFFFE, 8, &[]), vec![(0xFFFE, 2)]);
     }
 }

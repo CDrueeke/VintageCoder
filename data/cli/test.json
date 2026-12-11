@@ -138,11 +138,11 @@
       "examples": [
         {
           "title": "statische Prüfungen eines Projekts",
-          "cmd": "vcc test examples/c64/tests_demo"
+          "cmd": "vcc test examples/c64/programmtest"
         },
         {
           "title": "zusätzlich in VICE ausführen",
-          "cmd": "vcc test examples/c64/tests_demo --backend vice"
+          "cmd": "vcc test examples/c64/programmtest --backend vice"
         },
         {
           "title": "nur passende Tests im atari800",

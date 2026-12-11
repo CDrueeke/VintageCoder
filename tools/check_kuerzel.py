@@ -6,7 +6,7 @@
     python3 tools/check_kuerzel.py --tabelle  alle Kürzel der Befehlstabelle als Markdown-Tabelle ausgeben
 
 Prüft in beide Richtungen:
-  * Jedes Kürzel der Befehlstabelle steht in `docs/handbuch/kapitel/20-kuerzel-faq.md` und in `crates/vc-ide/help/shortcuts.md`.
+  * Jedes Kürzel der Befehlstabelle steht in `docs/handbuch/kapitel/23-kuerzel-faq.md` und in `crates/vc-ide/help/shortcuts.md`.
   * Jedes Kürzel, das Handbuch oder Hilfe nennen (Cmd/Strg-Kombinationen, F-Tasten mit Alt/Umschalt), kommt in der Befehlstabelle vor
     oder steht in der kurzen Liste fester Editor- und Studio-Tasten unten.
   * Menüwege im Text („Bearbeiten ▸ Markdown ▸ Fett“) gibt es in der Menüleiste: Menü, Untermenü und Eintrag müssen in der Befehlstabelle stehen.
@@ -15,7 +15,7 @@ import pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BEFEHLE = ROOT / "crates" / "vc-commands" / "src" / "lib.rs"
-VOLL = [ROOT / "docs" / "handbuch" / "kapitel" / "20-kuerzel-faq.md", ROOT / "crates" / "vc-ide" / "help" / "shortcuts.md"]
+VOLL = [ROOT / "docs" / "handbuch" / "kapitel" / "23-kuerzel-faq.md", ROOT / "crates" / "vc-ide" / "help" / "shortcuts.md"]
 GESAMT = sorted((ROOT / "docs" / "handbuch" / "kapitel").glob("*.md")) + sorted((ROOT / "crates" / "vc-ide" / "help").glob("*.md"))
 # feste Tasten, die nicht in der Befehlstabelle stehen (Editor, Studios, Suchleiste, Tracker): dürfen im Text vorkommen
 FEST = {"Cmd+A", "Cmd+C", "Cmd+X", "Cmd+V", "Cmd+Umschalt+Z", "Cmd+Y", "Cmd+D", "Cmd+Rechts", "Cmd+Links", "Cmd+Oben", "Cmd+Unten", "Cmd+Alt+Oben", "Cmd+Alt+Unten", "Cmd+Mausrad", "Cmd+Klick", "Umschalt+F10",
@@ -61,6 +61,10 @@ def menuepfade():
     unter = {}
     for m in re.finditer(r'((?:[A-Z]\w+\s*\|?\s*)+)=> "([^"]+)",', t[t.index("pub fn untermenue"):]):
         for c in re.findall(r"[A-Z]\w+", m.group(1)): unter[c] = m.group(2)
+    # Angezeigt wird der Titel aus submenu.ftl, nicht die Kennung der Tabelle (Kennung „Studio“, Titel „Editor“)
+    titel = dict(re.findall(r"^submenu-([a-z0-9-]+) = (.*)$", (KATALOG.parent / "submenu.ftl").read_text(encoding="utf-8"), re.M))
+    def schluessel(u): return "-".join(w for w in re.split(r"[^a-z0-9]+", u.lower().replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")) if w)
+    unter = {c: titel.get(schluessel(u), u).strip() for c, u in unter.items()}
     pfade = set()
     nm = namen()
     for m in re.finditer(TABELLE_RX, t):

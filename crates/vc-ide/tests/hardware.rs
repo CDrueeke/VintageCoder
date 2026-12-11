@@ -67,17 +67,17 @@ fn fake_u64_with(password: &'static str, script: Vec<[u8; 8]>, dev: Option<Dev>)
     (format!("127.0.0.1:{port}"), log)
 }
 
-const MB_ASM: &str = include_str!("../../../examples/c64/tests_demo/tests_mailbox.asm");
-const MB_TESTS: &str = include_str!("../../../examples/c64/tests_demo/tests_mailbox.vctest");
-const TRAP_ASM: &str = include_str!("../../../examples/c64/tests_demo/tests_demo.asm");
-const TRAP_TESTS: &str = include_str!("../../../examples/c64/tests_demo/tests_demo.vctest");
+const MB_ASM: &str = include_str!("../../../examples/c64/programmtest/programmtest_postfach.asm");
+const MB_TESTS: &str = include_str!("../../../examples/c64/programmtest/programmtest_postfach.vctest");
+const TRAP_ASM: &str = include_str!("../../../examples/c64/programmtest/programmtest.asm");
+const TRAP_TESTS: &str = include_str!("../../../examples/c64/programmtest/programmtest.vctest");
 
 fn project(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("vc-hw-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    for (n, c) in [("tests_mailbox.asm", MB_ASM), ("tests_mailbox.vctest", MB_TESTS), ("tests_demo.asm", TRAP_ASM), ("tests_demo.vctest", TRAP_TESTS)] { std::fs::write(dir.join(n), c).unwrap(); }
-    for a in ["tests_mailbox.asm", "tests_demo.asm"] { assert_eq!(build(&Ctx { root: &dir, data: &data() }, a, Some("c64")).unwrap()["ok"], true); }
+    for (n, c) in [("programmtest_postfach.asm", MB_ASM), ("programmtest_postfach.vctest", MB_TESTS), ("programmtest.asm", TRAP_ASM), ("programmtest.vctest", TRAP_TESTS)] { std::fs::write(dir.join(n), c).unwrap(); }
+    for a in ["programmtest_postfach.asm", "programmtest.asm"] { assert_eq!(build(&Ctx { root: &dir, data: &data() }, a, Some("c64")).unwrap()["ok"], true); }
     dir
 }
 
@@ -99,10 +99,10 @@ fn mailbox_test_runs_on_the_device_and_trap_tests_are_skipped() {
     let dir = project("ok");
     let (host, log) = fake_u64("geheim", vec![[0; 8], [1, 1, 0, 0, 0, 0, 0, 0], [2, 4, 0, 0, 0, 0, 0, 0]]);
     let s = go(&dir, ultimate(&host, "geheim"));
-    let m = group(&s, "tests_mailbox.vctest");
+    let m = group(&s, "programmtest_postfach.vctest");
     assert_eq!(m.backend.as_deref(), Some(format!("Ultimate 64 „Testgerät“ ({host}) · Postfach").as_str()));
     assert_eq!((m.items[0].outcome.state, m.items[0].outcome.measured.as_deref()), (State::Passed, Some("4 Prüfungen")), "{:?}", m.items[0]);
-    let t = group(&s, "tests_demo.vctest");
+    let t = group(&s, "programmtest.vctest");
     assert!(t.items.len() == 4 && t.items.iter().all(|i| i.outcome.state == State::Skipped && i.outcome.detail.contains("keine CPU-Register")), "{:?}", t.items);
     let log = log.lock().unwrap().clone();
     // genau ein Programmstart, Passwort immer mitgeschickt, nie Reset oder Pause, am Ende fortgesetzt (Gerät nicht angehalten zurücklassen)
@@ -120,7 +120,7 @@ fn ultimate_64_reports_the_result_through_the_debug_register() {
     // Register meldet erst „läuft“, dann „bestanden“; das Postfach wird nur einmal gelesen, wenn das Register fertig meldet
     let (host, log) = fake_u64_with("geheim", vec![[2, 4, 0, 0, 0, 0, 0, 0]], Some(("Ultimate 64-II", Some(vec![0, 1, 1, 2]))));
     let s = go(&dir, ultimate(&host, "geheim"));
-    let o = &group(&s, "tests_mailbox.vctest").items[0].outcome;
+    let o = &group(&s, "programmtest_postfach.vctest").items[0].outcome;
     assert_eq!((o.state, o.measured.as_deref()), (State::Passed, Some("4 Prüfungen")), "{o:?}");
     let log = log.lock().unwrap().clone();
     assert!(log.iter().filter(|l| l.contains("debugreg")).count() >= 4, "{log:?}");
@@ -129,12 +129,12 @@ fn ultimate_64_reports_the_result_through_the_debug_register() {
     // Fehlschlag über das Register: Einzelheiten kommen weiterhin aus dem Postfach
     let (host, _) = fake_u64_with("geheim", vec![[3, 5, 2, 0x11, 0x22, 1, 0, 0]], Some(("Ultimate 64-II", Some(vec![3]))));
     let s = go(&dir, ultimate(&host, "geheim"));
-    let o = &group(&s, "tests_mailbox.vctest").items[0].outcome;
+    let o = &group(&s, "programmtest_postfach.vctest").items[0].outcome;
     assert!(o.is_error() && o.detail.contains("Nr. 2 von 5"), "{o:?}");
     // veralteter Registerwert (2 von einem früheren Lauf), Postfach sagt noch „läuft“: weiter warten, dann bestanden
     let (host, _) = fake_u64_with("geheim", vec![[1, 1, 0, 0, 0, 0, 0, 0], [2, 4, 0, 0, 0, 0, 0, 0]], Some(("Ultimate 64-II", Some(vec![2]))));
     let s = go(&dir, ultimate(&host, "geheim"));
-    assert_eq!(group(&s, "tests_mailbox.vctest").items[0].outcome.state, State::Passed);
+    assert_eq!(group(&s, "programmtest_postfach.vctest").items[0].outcome.state, State::Passed);
     std::fs::remove_dir_all(&dir).ok();
 }
 
@@ -144,12 +144,12 @@ fn without_a_debug_register_the_runner_polls_the_mailbox() {
     // Ultimate II+ (kein „Ultimate 64“): debugreg wird nicht einmal angefragt
     let (host, log) = fake_u64_with("geheim", vec![[1, 1, 0, 0, 0, 0, 0, 0], [2, 4, 0, 0, 0, 0, 0, 0]], Some(("Ultimate II+", None)));
     let s = go(&dir, ultimate(&host, "geheim"));
-    assert_eq!(group(&s, "tests_mailbox.vctest").items[0].outcome.state, State::Passed);
+    assert_eq!(group(&s, "programmtest_postfach.vctest").items[0].outcome.state, State::Passed);
     assert!(!log.lock().unwrap().iter().any(|l| l.contains("debugreg")));
     // Ultimate 64, aber die Firmware antwortet auf debugreg mit 501: Rückfall auf das Postfach
     let (host, log) = fake_u64_with("geheim", vec![[2, 4, 0, 0, 0, 0, 0, 0]], Some(("Ultimate 64-II", None)));
     let s = go(&dir, ultimate(&host, "geheim"));
-    assert_eq!(group(&s, "tests_mailbox.vctest").items[0].outcome.state, State::Passed);
+    assert_eq!(group(&s, "programmtest_postfach.vctest").items[0].outcome.state, State::Passed);
     assert_eq!(log.lock().unwrap().iter().filter(|l| l.contains("debugreg")).count(), 1);
     std::fs::remove_dir_all(&dir).ok();
 }
@@ -160,24 +160,24 @@ fn failure_timeout_and_wrong_password_on_the_device() {
     // fehlgeschlagene Prüfung auf dem Gerät
     let (host, _) = fake_u64("geheim", vec![[3, 5, 2, 0x11, 0x22, 1, 0, 0]]);
     let s = go(&dir, ultimate(&host, "geheim"));
-    let o = &group(&s, "tests_mailbox.vctest").items[0].outcome;
+    let o = &group(&s, "programmtest_postfach.vctest").items[0].outcome;
     assert!(o.is_error() && o.detail.contains("Nr. 2 von 5") && o.detail.contains("Ist-Wert 17"), "{o:?}");
     // das Programm endet nie: Zeitüberschreitung, Gerät danach fortgesetzt
     let (host, log) = fake_u64("geheim", vec![[1, 1, 0, 0, 0, 0, 0, 0]]);
-    std::fs::write(dir.join("tests_mailbox.vctest"), MB_TESTS.replace("20000", "300")).unwrap();
+    std::fs::write(dir.join("programmtest_postfach.vctest"), MB_TESTS.replace("20000", "300")).unwrap();
     let s = go(&dir, ultimate(&host, "geheim"));
-    let o = &group(&s, "tests_mailbox.vctest").items[0].outcome;
+    let o = &group(&s, "programmtest_postfach.vctest").items[0].outcome;
     assert_eq!(o.state, State::TimedOut, "{o:?}");
     assert!(log.lock().unwrap().last().unwrap().contains("machine:resume"));
     // falsches Passwort: übersprungen mit Grund, kein Programmstart
     let (host, log) = fake_u64("geheim", vec![[2, 1, 0, 0, 0, 0, 0, 0]]);
     let s = go(&dir, ultimate(&host, "falsch"));
-    let o = &group(&s, "tests_mailbox.vctest").items[0].outcome;
+    let o = &group(&s, "programmtest_postfach.vctest").items[0].outcome;
     assert!(o.state == State::Skipped && o.detail.contains("403"), "{o:?}");
     assert!(!log.lock().unwrap().iter().any(|l| l.contains("run_prg")));
     // Gerät nicht erreichbar
     let s = go(&dir, ultimate("127.0.0.1:1", "x"));
-    let o = &group(&s, "tests_mailbox.vctest").items[0].outcome;
+    let o = &group(&s, "programmtest_postfach.vctest").items[0].outcome;
     assert!(o.state == State::Skipped && o.detail.contains("Emulator nicht startbar"), "{o:?}");
     // Zeitlimit zählt in echter Zeit: 300 ms
     std::fs::remove_dir_all(&dir).ok();
@@ -191,7 +191,7 @@ fn real_ultimate_runs_the_mailbox_example() {
     let pw = std::env::var("U64_PASSWORD").ok().filter(|p| !p.is_empty());
     let dir = project("real");
     let s = go(&dir, Hardware::Ultimate { host, password: pw, name: "Hardware".into() });
-    let o = &group(&s, "tests_mailbox.vctest").items[0].outcome;
+    let o = &group(&s, "programmtest_postfach.vctest").items[0].outcome;
     eprintln!("{o:?}");
     assert_eq!(o.state, State::Passed, "{o:?}");
     std::fs::remove_dir_all(&dir).ok();

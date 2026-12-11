@@ -5,6 +5,7 @@ rest-cond-anfuehrungszeichen = Unclosed quotation mark
 rest-cond-size-segmentname = size() expects the segment name in quotation marks
 rest-debug-mega65-rom = MEGA65 ROM not found
 rest-debug-speicher-nicht-lesbar = Memory cannot be read
+rest-debug-keine-register = These values need registers, which this device does not provide
 rest-debug-kein-einzelschritt = This adapter does not support single stepping
 rest-debug-emulator-laeuft = The emulator is running – pause it first
 rest-debug-kein-ruecksprung-5s = The subroutine does not return (within 5 s)

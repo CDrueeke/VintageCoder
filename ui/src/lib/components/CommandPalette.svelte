@@ -5,7 +5,7 @@
   import { places, runCommand } from "../commands";
   import { ed } from "../editor.svelte";
   import { aktiv as spriteAktiv } from "../sprite.svelte";
-  import { ui } from "../state.svelte";
+  import { featureOn, ui } from "../state.svelte";
   import { call, type RecentProject, type TreeNode } from "../api";
   const files = (ns: TreeNode[]): string[] => ns.flatMap((n) => (n.kind === "dir" ? files(n.children ?? []) : [n.rel]));
   import { isTurbo } from "../turbo.svelte";
@@ -23,7 +23,7 @@
   const entries = $derived.by<Entry[]>(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     const all: Entry[] = [
-      ...ui.commands.map((c) => {
+      ...ui.commands.filter((c) => featureOn(c.editor ?? undefined)).map((c) => {
         const base = c.needs === "none" || (c.needs === "project" && !!ui.project) || (c.needs === "editor" && (ed.active !== null || spriteAktiv()));
         // Turbo BASIC XL: Debuggen ist ausgegraut (T7), die Diskettenbefehle gehören nur zu Turbo-Projekten
         const noDebug = isTurbo() && DEBUG_IDS.includes(c.id), noTurbo = c.id.startsWith("turbo_") && !isTurbo();
@@ -35,7 +35,7 @@
       { id: "ui:gallery", name: t("gallery-title"), group: "palette-group-places", keys: "", enabled: true },
       { id: "ui:measure", name: t("measure-title"), group: "palette-group-places", keys: "", enabled: true },
       ...(["auto", "de", "en"] as const).map((l) => ({ id: `lang:${l}`, name: t("lang-entry", { name: l === "auto" ? t("lang-choice-auto") : l === "de" ? "Deutsch" : "English" }), group: "palette-group-places" as const, keys: "", enabled: true })),
-      { id: "lang:xx", name: t("lang-entry", { name: t("lang-choice-pseudo") }), group: "palette-group-places", keys: "", enabled: true },
+      ...(import.meta.env.DEV ? [{ id: "lang:xx", name: t("lang-entry", { name: t("lang-choice-pseudo") }), group: "palette-group-places" as const, keys: "", enabled: true }] : []),
     ];
     const hit = all.filter((e) => words.every((w) => e.name.toLowerCase().includes(w)));
     const rank = (e: Entry) => (e.enabled ? 0 : 2) + (words.length === 0 || e.name.toLowerCase().startsWith(words[0]!) ? 0 : 1);

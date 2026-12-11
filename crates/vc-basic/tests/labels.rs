@@ -192,9 +192,9 @@ fn roundtrip(src: &str, id: &str) {
 
 #[test]
 fn examples_run_identically_after_conversion() {
-    let ex = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
-    let cases = [("c64/basic_native/sterne.bas", "cbm_v2"), ("c64/basic_langenamen/punkte.bas", "cbm_v2"), ("pet/basic_hello/hello.bas", "cbm_v2"),
-                 ("atari/basic_native/farben.bas", "atari_basic"), ("atari/turbo_basic/balken.tur", "turbo_basic_xl")];
+    let ex = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let cases = [("examples/c64/hello_basic/hello_basic.bas", "cbm_v2"), ("testdata/beispiele/c64/basic_langenamen/punkte.bas", "cbm_v2"), ("examples/pet/basic_hello/hello.bas", "cbm_v2"),
+                 ("examples/atari/hello_basic/hello_basic.bas", "atari_basic"), ("testdata/beispiele/atari/turbo_basic/balken.tur", "turbo_basic_xl")];
     for (f, id) in cases {
         let Ok(src) = std::fs::read_to_string(ex.join(f)) else { continue };
         roundtrip(&src, id);

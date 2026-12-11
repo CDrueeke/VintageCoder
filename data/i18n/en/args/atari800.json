@@ -452,7 +452,7 @@
    "status": "maschinell"
   },
   "/params/27/hint": {
-   "de": "Hält den Monitor an, wenn der Programmzähler diese Adresse (hexadezimal) erreicht.",
+   "de": "Hält den Monitor an, wenn der Program Counter diese Adresse (hexadezimal) erreicht.",
    "en": "Stops the monitor when the program counter reaches this address (hexadecimal).",
    "status": "maschinell"
   },

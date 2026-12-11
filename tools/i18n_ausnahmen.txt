@@ -163,6 +163,9 @@ ui/src/views/ProjektView.svelte	projekt
 ui/src/views/ProjektView.svelte	leer
 ui/src/views/projekt/Uebersicht.svelte	projekt
 ui/src/views/projekt/Ziele.svelte	projekt
+# Importpfad bzw. CSS-Klassen, kein Anzeigetext
+ui/src/views/projekt/Editoren.svelte	projekt
+ui/src/lib/components/MachinePanel.svelte	none leer
 ui/src/views/projekt/Allgemein.svelte	projekt
 ui/src/views/ProjektView.svelte	projekt
 ui/src/views/projekt/Bauen.svelte	projekt
@@ -173,3 +176,30 @@ ui/src/views/ProjektView.svelte	bauen
 ui/src/lib/palette.svelte.ts	fertig
 ui/src/lib/components/ArgsEditor.svelte	nicht geprüft
 ui/src/views/SpeicherView.svelte	bauen
+
+# Bereich Projekt (neue Seiten): Modulpfade, Bereichs- und Seitenkennungen, CSS-Klassen und data-Attribute, keine Anzeigetexte
+ui/src/lib/umbenennen.svelte.ts	projekt
+ui/src/views/projekt/Ausgabe.svelte	projekt
+ui/src/views/projekt/Ausgabe.svelte	dateien
+ui/src/views/projekt/Ausgabe.svelte	mono datei
+ui/src/views/projekt/Diskliste.svelte	projekt
+ui/src/views/projekt/Einstellungen.svelte	projekt
+ui/src/views/projekt/Erweitert.svelte	projekt
+ui/src/views/projekt/Programme.svelte	projekt
+ui/src/views/projekt/Uebersicht.svelte	hinweis
+
+# vcc pack/unpack: Name eines Katalogparameters, Ersatzname eines Ordners (wie in der Oberfläche) und die Bezeichnung des Prüfsummenverfahrens
+crates/vc-cli/src/paket.rs	von
+crates/vc-cli/src/paket.rs	projekt
+crates/vc-cli/src/paket.rs	SHA-256
+
+# m65pruef.rs: Prüfschritte des Entwicklerprogramms examples/m65probe.rs (Gerätetest am MEGA65), nie Teil der Oberfläche
+crates/vc-emu/src/m65pruef.rs	*
+# vc-emu: MEGA65-Mitschnitt (VC_M65_LOG), Entwicklerausgabe nur bei Fehlersuche
+crates/vc-emu/src/mega65.rs	{zeile}
+crates/vc-emu/src/mega65.rs	{ms:>8} {zeile}
+crates/vc-emu/src/mega65.rs	!! keine Antwort auf
+crates/vc-emu/src/mega65.rs	== Beenden: angehalten
+
+# Importpfad eines Moduls, kein Anzeigetext
+ui/src/views/DiskView.svelte	../lib/projekt.svelte

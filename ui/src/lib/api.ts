@@ -14,16 +14,17 @@ export const COMMANDS = [
   "doc_open", "doc_change", "doc_close", "lsp_hover", "lsp_complete", "lsp_definition", "lsp_outline", "lsp_fixes", "format_lines", "search_start", "search_cancel", "text_hover", "char_names",
   "build_start", "run_start", "run_stop", "build_info", "run_targets", "run_target_set", "build_cycles",
   "tests_start", "tests_stop", "tests_state",
-  "disk_pick", "disk_open", "disk_view", "disk_apply", "disk_close", "disk_import", "disk_add_pick", "disk_save_pick", "disk_new", "palette_open", "kacheln_open", "karten_open", "bildschirm_open", "tracker_open", "audio_poll", "help_topics", "help_search", "help_open", "help_image", "wiz_stand", "wiz_fragen", "wiz_start", "wiz_set", "wiz_system", "wiz_apply", "wiz_undo", "wiz_later", "wiz_news", "wiz_end", "info_about", "info_update_state", "info_update_check", "info_update_later", "info_update_skip", "info_feedback", "info_mail", "info_open", "settings_get", "args_info", "args_migrate", "settings_op", "ziele_info", "ziele_probe", "roms_info", "roms_open", "md_render", "md_edit", "md_url_open", "chips_info", "emu_pakete", "emu_install", "roms_pick", "roms_import_plan", "roms_import_run", "roms_pin", "settings_save", "settings_export", "settings_import_pick", "settings_import_apply", "settings_reset", "settings_reveal", "hex_list", "hex_page", "hex_find", "speicher_info", "debug_start", "debug_start_test", "debug_state", "debug_cmd", "debug_frame", "debug_stop", "song_quelle_pick", "song_import_run", "pixel_open", "pixel_view", "pixel_apply", "pixel_close", "export_info", "export_preview", "export_run", "png_pick", "media_profiles", "media_new", "recent_pin", "recent_remove", "recent_reveal", "examples_list", "tools_list", "vcprj_pick", "copy_suggest", "copy_check", "copy_plan", "copy_run",
+  "disk_pick", "disk_open", "disk_view", "disk_apply", "disk_close", "disk_import", "disk_add_pick", "disk_save_pick", "disk_new", "zeichensatz_info", "zeichensatz_pick", "zeichensatz_erkennen", "zeichensatz_add", "palette_open", "kacheln_open", "karten_open", "bildschirm_open", "tracker_open", "audio_poll", "help_topics", "help_search", "help_open", "help_image", "wiz_stand", "wiz_fragen", "wiz_start", "wiz_set", "wiz_system", "wiz_apply", "wiz_undo", "wiz_later", "wiz_news", "wiz_end", "info_about", "info_update_state", "info_update_check", "info_update_later", "info_update_skip", "info_feedback", "info_mail", "info_open", "settings_get", "args_info", "args_migrate", "settings_op", "ziele_info", "ziele_probe", "roms_info", "roms_open", "md_render", "md_edit", "md_url_open", "chips_info", "emu_pakete", "emu_install", "roms_pick", "roms_import_plan", "roms_import_run", "roms_pin", "settings_save", "settings_export", "settings_import_pick", "settings_import_apply", "settings_reset", "settings_reveal", "hex_list", "hex_page", "hex_find", "speicher_info", "debug_start", "debug_start_test", "debug_state", "debug_cmd", "debug_frame", "debug_stop", "song_quelle_pick", "song_import_run", "pixel_open", "pixel_view", "pixel_apply", "pixel_close", "export_info", "export_preview", "export_run", "png_pick", "media_profiles", "media_new", "recent_pin", "recent_remove", "recent_reveal", "examples_list", "tools_list", "vcprj_pick", "copy_dir", "copy_suggest", "copy_check", "copy_plan", "copy_run",
   "drop_plan", "drop_copy", "include_resolve", "start_args", "newproj_info", "newproj_system", "newproj_preview", "newproj_create", "dir_pick",
-  "projekt_info", "projekt_set", "basic_get", "basic_set", "turbo_state", "turbo_pick", "turbo_check", "turbo_provide", "turbo_reduce", "turbo_set",
+  "paket_plan", "paket_speichern", "paket_pick", "paket_pruefen", "paket_ziel", "paket_entpacken", "paket_schliessen", "projroms_list", "projroms_add", "projroms_remove",
+  "projekt_info", "projekt_set", "projekt_umbenennen_plan", "projekt_umbenennen", "basic_get", "basic_set", "turbo_state", "turbo_pick", "turbo_check", "turbo_provide", "turbo_reduce", "turbo_set",
   "session_get", "session_set", "restore_tabs_set", "scratch_get", "scratch_set", "scratch_pref",
-  "basic_convert", "basic_info", "basic_codes",
+  "basic_convert", "basic_info", "basic_codes", "basic_hex",
 ] as const;
 export type Command = (typeof COMMANDS)[number];
 
 /** Ereignisse des Kerns (Quelle: `crates/vc-shell/src/events.rs`, `EREIGNISSE`) */
-export const EVENTS = ["app:oeffnen", "lang:changed", "menu:cmd", "project:changed", "lsp:diagnostics", "search:hits", "search:done", "build:started", "build:done", "run:started", "run:failed", "run:stopped", "run:ended", "tests:update"] as const;
+export const EVENTS = ["app:oeffnen", "lang:changed", "menu:cmd", "project:changed", "lsp:diagnostics", "search:hits", "search:done", "build:started", "build:done", "run:started", "run:progress", "run:failed", "run:ersetzen", "run:stopped", "run:ended", "tests:update"] as const;
 export type CoreEvent = (typeof EVENTS)[number];
 
 export type LangCode = "de" | "en" | "xx";
@@ -41,7 +42,7 @@ export interface LangState { choice: LangChoice; lang: LangCode; available: Lang
 /** Marke einer Datei: Zeile (ab 1) und Zeilentext zum Wiederfinden nach Änderungen */
 export interface MarkEntry { line: number; text: string }
 export interface FileMarks { breakpoints: MarkEntry[]; bookmarks: MarkEntry[] }
-export interface CommandInfo { id: string; menu: string; submenu: string; keys: string; keysDisplay: string; needs: "none" | "project" | "editor"; /** Paket, aus dem ein Befehl kommt (fest eingebaute: leer) */ source?: string | null; /** Titel dynamischer Befehle (Erweiterungen) */ title?: string | null }
+export interface CommandInfo { id: string; /** Editor, zu dem der Befehl gehört (fehlt er im Projekt oder Release, entfällt der Befehl) */ editor?: string | null; menu: string; submenu: string; keys: string; keysDisplay: string; needs: "none" | "project" | "editor"; /** Paket, aus dem ein Befehl kommt (fest eingebaute: leer) */ source?: string | null; /** Titel dynamischer Befehle (Erweiterungen) */ title?: string | null }
 /** Auskunft der Registry (Quellen, Pakete, Befehle, Meldungen) */
 export interface RegistryInfo { sources: { kind: string; origin: string; path: string }[]; packages: { id: string; version: string; name: string; kind: string }[]; commands: { id: string; origin: string; feature: string | null }[]; problems: { origin: string; file: string; text: string }[]; hasExtensions: boolean }
 /** Release-Auswahl der Editoren */
@@ -52,6 +53,8 @@ export interface DiskHexRow { off: number; bytes: [number, boolean][]; text: str
 /** Anzeige-DTO des Disk-Editors (`vc-shell::disk::ansicht`); Zellen: −1 frei, −2 Kopf/BAM, −3 Verzeichnis, −4 verwaist, −5 Konflikt, ≥0 Datei */
 /** Antwort von `zahlen_werte` (Zahlenwerkzeuge): bei `ok` alle Schreibweisen, sonst `error` */
 export interface ZahlenWerte { ok: boolean; text: string; error?: string; value?: number; dec?: string; hex?: string; bin?: string; signed?: number; bits?: number; lo?: number; hi?: number; char?: string | null; bitList?: number[] }
+/** Vorschlag, eine Dezimaladresse als Hexzahl zu schreiben (Zeile ab 0, `source`: die Quellzeile) */
+export interface HexVorschlag { line: number; from: string; to: string; source: string }
 export interface DiskView {
   format: string; atari: boolean; title: string; path: string | null; dirty: boolean; geometry: string; size: string | null;
   files: DiskFile[]; cells: number[][]; free: number; used: number; total: number; interleave: number | null; problems: string[]; report: string[] | null;
@@ -91,7 +94,7 @@ export interface WizData {
 /** Stand der Update-Anzeige (`info_update_*`): letzte Prüfung, Hinweis für die Statusleiste, gemerkte Bewertung */
 export interface UpdateStand { lastCheck: string | null; lastResult: string; badge: string | null; enabled: boolean; source: string; eval: null | { latest: string; yanked: boolean; update: null | { version: string; url: string; notes: string; formatWarning: boolean; published: string } } }
 export interface Danksagung { id: string; name: string; license: string; links: { url: string; label: string }[] }
-export interface AboutInfo { name: string; version: string; license: string; website: string; repository: string; notices: string; credits: Danksagung[]; update: UpdateStand }
+export interface AboutInfo { name: string; version: string; vcasm: string; license: string; website: string; repository: string; notices: string; credits: Danksagung[]; update: UpdateStand }
 export interface FeedbackMail { subject: string; body: string; bodyFull: string; url: string; dropped: string[]; tooLong: boolean; clipboard: string }
 /** Einstellungsdatei der IDE (`settings_get`): Werte, Ort, persönlicher Ordner, wirksamer Projektordner; BASIC-Dialekte je System */
 export interface SettingsReply { settings: Record<string, any>; file: string | null; home: string | null; effectiveProjects: string; mac: boolean; dialects?: { id: string; name: string; dialect: string | null }[] } // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -122,7 +125,7 @@ export interface SpeicherInfo {
 export interface DebugDis { addr: number; bytes: number[]; text: string; illegal: boolean; cycles: number; extra: boolean; label: string | null; line: { file: string; line: number } | null; bp: boolean }
 export interface DebugPoint { id: number; kind: "exec" | "read" | "write" | "access"; start: number; end: number; cond: string | null; ignore: number; hits: number }
 export interface DebugState {
-  active: boolean; starting?: boolean; ended?: boolean; running?: boolean; haveRegs?: boolean; backend?: string; canPause?: boolean; stepBlock?: string | null; error?: string | null; condError?: string | null;
+  active: boolean; starting?: boolean; ended?: boolean; running?: boolean; haveRegs?: boolean; backend?: string; canPause?: boolean; /** Speicher auch bei laufendem Programm lesbar (Ultimate) */ live?: boolean; stepBlock?: string | null; error?: string | null; condError?: string | null;
   caps?: { registers: boolean; step: boolean; breakpoints: boolean; watch: boolean };
   regs?: { pc: number; a: number; x: number; y: number; sp: number; flags: number; extra: { name: string; value: number }[]; prev: number[] | null };
   ort?: { file: string; line: number } | null; disasm?: DebugDis[]; stack?: number[]; points?: DebugPoint[]; mem?: { addr: number; bytes: number[]; prev: number[] };
@@ -169,16 +172,21 @@ export interface PaletteView {
   uses: { file: string; kind: string }[]; bytes: number; dirty: boolean; canUndo: boolean; canRedo: boolean; status: string;
 }
 /** Zustand der Projektdatei für den Bereich Projekt */
+/** Eintrag der Diskettenliste: `source` = gebautes Programm, `file` = Projektdatei (eines von beiden ist leer) */
+export interface DiskEintrag { source: string; file: string; name: string; type: string; /** Editor-Daten: Ladeadresse (leer: Datei unverändert) und Teil */ address: string; part: string; editor: boolean; defaultName: string; defaultType: string; missing: boolean; /** belegte Blöcke/Sektoren, sofern die Datei schon da ist */ blocks?: number | null }
+/** Eine Diskette: `file` = eigene Angabe (leer = Vorgabe), `output` = beim Bauen geschriebene Datei */
+export interface DiskInfo { format: string; name: string; file: string; output: string; files: string[]; entries: DiskEintrag[]; /** Laufwerk beim Start (9–11), 0 = nicht */ drive: number; total: number; /** belegt im Abbild des letzten Baus */ used: number | null; problem: string | null }
 export interface ProjektInfo {
   file: string; name: string; description: string; main: string | null; mainEffective: string | null; sources: { file: string; kind: string }[]; groups: number; missing: string[];
-  targets: { id: string; system: string; variant: string; variants: string[]; emulator: string; startOn: string; illegals: string; defaultEmulator: string }[]; sourceGroups: { kind: string; targets: string[]; dialect: string; files: { file: string; missing: boolean }[] }[]; disk: { format: string; name: string; file: string; files: string[] } | null; turbo: boolean; restoreTabs: boolean; errors: string[]; warnings: string[];
+  targets: { id: string; system: string; name: string; variant: string; variants: string[]; emulator: string; startOn: string; illegals: string; defaultEmulator: string; emulators: { id: string; name: string }[]; globalEmulator: string; machines: { id: string; name: string }[]; globalStart: string }[];
+  /** Name des Projektordners */ dir: string; noPreview: boolean; /** abgeschaltete Editoren des Projekts */ editorsOff: string[]; /** Kann beim Bauen ein Projektbild entstehen (Commodore mit VICE)? */ previewPossible: boolean; outputs: { file: string; kind: "program" | "listing" | "symbols" | "disk"; size: number; time: number }[]; sourceGroups: { kind: string; targets: string[]; dialect: string; files: { file: string; missing: boolean }[] }[]; disk: DiskInfo | null; /** weitere Disketten */ disks: DiskInfo[]; turbo: boolean; restoreTabs: boolean; errors: string[]; warnings: string[];
 }
 export interface TreeNode { kind: "dir" | "file"; name: string; rel: string; tag?: string; /** Art-Marke, z. B. `turbo-disk` für die Diskette des Anwenders */ mark?: string; children?: TreeNode[] }
 /** BASIC-Einstellungen des Projekts (Abschnitt `basic` der Projektdatei) */
 export interface BasicState { present: boolean; start: number; step: number; compact: boolean; check: boolean; disabled: string[]; maxLine: number; error: string | null }
 /** Umwandlung von BASIC im Editor (Kern: `vc_ide::basicconv`): `mode` fragt nur den Modus ab */
 /** Sprachdienste für natives BASIC (Kern: `vc_ide::basicinfo`) */
-export interface BasicInfo { dialect: { id: string; name: string; family: string } | null; system: string; defines: { name: string; value: string; line: number }[]; excluded: number[]; outline: { name: string; line: number; kind: "label" | "const" }[] }
+export interface BasicInfo { dialect: { id: string; name: string; family: string } | null; system: string; defines: { name: string; value: string; line: number }[]; excluded: number[]; outline: { name: string; line: number; kind: "label" | "const" }[]; diagnostics?: LspDiag[] }
 export type BasicConvKind = "labels" | "numbers" | "renumber" | "mode";
 export interface BasicConvDiag { file: string; line: number; severity: "error" | "warning"; code: string; message: string; key?: string; args?: Record<string, string | number> }
 export interface BasicConvResult {
@@ -186,10 +194,19 @@ export interface BasicConvResult {
   changes?: { file: string; line: number; old: string; new: string }[]; newLabels?: { name: string; file: string; line: number }[]; kept?: number;
   warnings?: BasicConvDiag[]; diagnostics?: BasicConvDiag[]; files?: { file: string; changed: boolean }[]; text?: string; written?: string[]; error?: string;
 }
-export interface OpenedProject { root: string; pretty: string; name: string; systems: string[]; tree: TreeNode[]; /** Turbo-BASIC-XL-Projekt (Atari) */ turbo?: boolean }
+export interface OpenedProject { root: string; pretty: string; name: string; systems: string[]; tree: TreeNode[]; /** Turbo-BASIC-XL-Projekt (Atari) */ turbo?: boolean; /** vom Projekt abgeschaltete Editoren (Kennungen wie `sprite`, `tracker`, `hex`) */ editorsOff?: string[] }
 export interface NewProjCard { i: number; name: string; description: string; basic: boolean; systems: string[]; files: string[] }
 /** Plan für eine auf das Fenster gezogene Datei: was damit geschieht */
-export interface DropItem { path: string; name: string; action: "project" | "open" | "disk" | "copy" | "none"; rel?: string; reason?: "no-project" | "type" | "folder" | "missing" }
+export interface DropItem { path: string; name: string; action: "project" | "pack" | "open" | "disk" | "copy" | "none"; rel?: string; reason?: "no-project" | "type" | "folder" | "missing" }
+/** VintageCoder-Paket (Kern: `vc_ide::pack`): Umfang, Vorschau mit Prüfliste und Angaben eines geprüften Pakets */
+export interface PaketOptionen { build: boolean; disks: boolean; roms: boolean; description: string; license: string; report: string; reproducible: boolean }
+export interface PaketPlan { name: string; systems: string[]; projectFile: string; description: string; file: string; files: [string, number][]; total: number; findings: { error: boolean; kind: string; file: string; line: number; from: string; /** `file` liegt außerhalb des Projektordners */ extern: boolean }[]; roms: { n: number; bytes: number }; disks: number; /** Dateien von außerhalb (stehen in `files` zuerst, unter `extern/`) */ externals: number; projectDir: string }
+export interface PaketAngaben {
+  file: string; name: string; systems: { name: string; installed: boolean; emulator: boolean }[]; version: string; created: string; license: string; description: string; format: number; id: string;
+  files: [string, number][]; total: number; romDirs: string[]; externals: string[]; projectDir: string; dir: string;dirPretty: string; suggested: string; /** Name, den es im Zielordner schon gibt */ occupied: string | null;
+}
+/** ROMs unter `roms/` im Projekt; `system`/`dir` = null, wenn das Zielsystem keine ROMs kennt */
+export interface ProjRoms { system: string | null; dir: string | null; roms: { rel: string; file: string; role: string | null; revision: string | null; size: number; sha256: string; used: boolean }[] }
 export interface NewProjInfo { systems: { id: string; name: string; cpu: string }[]; default: string; cards: NewProjCard[]; structures: { id: string; name: string; description: string }[]; dir: string; dirPretty: string }
 export interface NewProjSystem {
   valid: boolean; cpu: string; chips: string; dialects: { id: string; label: string }[]; disks: string[]; norm: boolean; memory: { id: string; label: string }[];
@@ -202,7 +219,7 @@ export interface NewProjForm {
 export interface RasterDelta { cells: [number, number, number][]; undoDepth: number }
 export type Eol = "lf" | "crlf" | "gemischt";
 export type TextLang = "asm" | "basic" | "markdown" | "plain";
-export interface FileContent { rel: string; text: string; eol: Eol; lang: TextLang; bytes: number }
+export interface FileContent { rel: string; text: string; eol: Eol; lang: TextLang; bytes: number; kodierung: "utf8" | "utf8-bom" | "windows-1252" }
 /** Färbung: je Zeile (ab 0) Liste `[von, bis, Art]` in UTF-16-Einheiten */
 export type ColorLines = [number, [number, number, string][]][];
 export interface TreeResult { rel?: string; tree: TreeNode[]; moved?: [string, string][]; rewritten?: [string, number][]; trashed?: boolean }
@@ -210,7 +227,7 @@ export interface MoveResult { moved: [string, string][]; rewritten: [string, num
 export interface UndoResult { moves: [string, string][]; n: number; tree: TreeNode[] }
 /** Meldung der Sprachdienste: Katalogschlüssel und Parameter (I2); `line`/`endLine` ab 0, Spalten in UTF-16-Einheiten, `from` 0 und `to` am Zeilenende = ganze Zeile */
 export interface LspDiag { line: number; endLine: number; from: number; to: number; severity: 1 | 2 | 3 | 4; code: string; key: string; args: Record<string, unknown>; message: string }
-export interface LspDiagEvent { rel: string; version: number | null; items: LspDiag[] }
+export interface LspDiagEvent { rel: string; version: number | null; items: LspDiag[]; deprecated?: { line: number; from: number; to: number }[] }
 export interface LspHover { line: number; endLine: number; from: number; to: number; markdown: string; lineMode?: Record<string, unknown> }
 export interface LspItem { label: string; kind?: number; detail?: string; documentation?: string; sortText?: string }
 export interface LspFix { title: string; edits: { line: number; endLine: number; from: number; to: number; text: string }[] }
@@ -219,7 +236,7 @@ export interface SearchHit { rel: string; line: number; text: string; from: numb
 export interface SearchDone { id: number; files: number; truncated: boolean; cancelled: boolean; limit: number }
 export interface BuildDiag { file: string; line: number; severity: "error" | "warning" | "info"; code: string; message: string }
 export interface BuildStage { title: string; status: string; ms: number; lines: string[] }
-export interface BuildResult { ok: boolean; file?: string; target?: string; artifact?: string; size?: number; error?: string; diagnostics: BuildDiag[]; segments?: { start: number; length: number }[]; log?: { ms: number; status: string; stages: BuildStage[] }; disk?: { file: string; size: number; programs: string[] }; disk_error?: string; disk_skipped?: string }
+export interface BuildResult { ok: boolean; file?: string; target?: string; artifact?: string; size?: number; error?: string; diagnostics: BuildDiag[]; segments?: { start: number; length: number }[]; log?: { ms: number; status: string; stages: BuildStage[] }; disk?: { file: string; size: number; programs: string[] }; disks?: { file: string; size: number; programs: string[] }[]; disk_error?: string; disk_skipped?: string }
 export interface BuildDone { ok: boolean; rel: string; result: BuildResult; then: string; /** Nur bei Turbo-BASIC-XL-Projekten: `ok`, `missing` (nur die Diskette fehlt) oder `error` */ turbo?: "ok" | "missing" | "error" }
 export interface BuildInfo { rel: string; target: string; artifact: string; size: number; run: number | null; segments: [number, number][] }
 export interface RunTargets { system: string; current: string; name: string; targets: { id: string; name: string }[] }
@@ -250,7 +267,7 @@ interface CommandMap {
   commands_table: [undefined, CommandInfo[]];
   registry_info: [undefined, RegistryInfo];
   features_get: [undefined, FeaturesInfo];
-  menu_context: [{ project: boolean; editor: boolean; turbo?: boolean }, null];
+  menu_context: [{ project: boolean; editor: boolean; turbo?: boolean; editorsOff?: string[] }, null];
   recent_list: [undefined, RecentProject[]];
   project_pick: [undefined, string | null];
   project_open: [{ path: string }, OpenedProject];
@@ -292,7 +309,7 @@ interface CommandMap {
   text_hover: [{ rel: string; lang: TextLang; text: string; line: number; col: number }, LspHover | null];
   char_names: [{ rel: string; lang: TextLang; line_text: string; col: number }, [string, string][]];
   build_start: [{ active?: string | null; onlyActive?: boolean; then?: "none" | "run" }, { rel: string }];
-  run_start: [undefined, null];
+  run_start: [{ replace?: string }, null];
   run_stop: [undefined, boolean];
   build_info: [undefined, BuildInfo | null];
   build_cycles: [{ rel: string }, [number, number, number][]];
@@ -308,11 +325,16 @@ interface CommandMap {
   disk_import: [{ docId: number }, DiskView];
   disk_add_pick: [undefined, string[]];
   disk_save_pick: [{ name?: string }, string | null];
-  disk_new: [{ format: string; name: string; id: string }, { docId: number; kind: "disk"; view: DiskView }];
+  disk_new: [{ format: string; name: string; id: string; atr?: string }, { docId: number; kind: "disk"; view: DiskView }];
+  basic_hex: [{ rel: string; text: string; chosen?: boolean[] }, { suggestions: HexVorschlag[]; text?: string }];
+  zeichensatz_info: [undefined, { standard: { kind: "rom" | "eigen"; key: string; profile: string; label: string; present: boolean }[]; profile: { id: string; name: string }[] }];
+  zeichensatz_pick: [{ art: "rom" | "png" }, string | null];
+  zeichensatz_erkennen: [{ file: string }, { label: string | null; sets: { label: string; profile: string; offset: number }[] }];
+  zeichensatz_add: [{ art: "standard" | "rom" | "png"; kind?: string; key?: string; embed?: boolean; file?: string; profile?: string; offset?: number; name?: string; invert?: boolean }, { path: string; warning: string | null }];
   disk_apply: [{ docId: number; op: Record<string, unknown> }, DiskView];
   disk_close: [{ docId: number }, boolean];
   audio_poll: [undefined, AudioStand];
-  help_topics: [undefined, { topics: { id: string; group: string; title: string }[] }];
+  help_topics: [undefined, { topics: { id: string; group: string; title: string; /** Editoren des Projekts, zu denen das Thema gehört (leer: immer sichtbar) */ editors?: string[] }[] }];
   help_search: [{ q: string; target?: string }, { id: string; title: string; snippet: string }[]];
   help_open: [{ key: string; target?: string; lang?: string }, null | { title: string; markdown: string; id: string }];
   help_image: [{ id: string; fetch?: boolean }, { state: string; img?: string; error?: string }];
@@ -338,7 +360,7 @@ interface CommandMap {
   args_info: [{ kind: string; opts: Record<string, string>; free: string; target?: string }, ArgsInfo];
   args_migrate: [{ kind: string; opts: Record<string, string>; free: string }, { opts: Record<string, string>; free: string }];
   settings_op: [{ settings: Record<string, unknown>; op: Record<string, unknown> }, { settings: Record<string, any> }]; // eslint-disable-line @typescript-eslint/no-explicit-any
-  ziele_info: [undefined, { systems: { id: string; name: string; group: string; cpu: string; kinds: { id: string; label: string }[]; hardware: { id: string; label: string }[] }[] }];
+  ziele_info: [undefined, { dialects: { id: string; name: string; systems: string[] | null }[]; systems: { id: string; name: string; group: string; cpu: string; kinds: { id: string; label: string }[]; hardware: { id: string; label: string }[]; fujisan: boolean }[] }];
   ziele_probe: [Record<string, unknown>, any]; // eslint-disable-line @typescript-eslint/no-explicit-any
   roms_info: [{ useForeign?: boolean } | undefined, RomsInfo];
   md_render: [{ rel: string; text: string; from?: number; count?: number }, MdRender];
@@ -388,6 +410,7 @@ interface CommandMap {
   examples_list: [undefined, { name: string; system: string; title: string; description: string; path: string; readonly: boolean; featured: boolean; source?: string | null }[]];
   tools_list: [undefined, { id: string; label: string; found: boolean; text: string }[]];
   vcprj_pick: [undefined, string | null];
+  copy_dir: [{ src: string }, string];
   copy_suggest: [{ src: string; dir: string }, string];
   copy_check: [{ src: string; dir: string; name: string }, string | null];
   copy_plan: [{ src: string; withBuild: boolean; withGit: boolean }, { files: number; bytes: number } | null];
@@ -401,6 +424,16 @@ interface CommandMap {
   newproj_preview: [NewProjForm, string[]];
   newproj_create: [NewProjForm, OpenedProject & { notes: string[] }];
   dir_pick: [{ start?: string }, string | null];
+  paket_plan: [PaketOptionen, PaketPlan];
+  paket_speichern: [PaketOptionen & { accepted: boolean }, { path: string; files: number; bytes: number; turboDisk: boolean } | null];
+  paket_pick: [undefined, string | null];
+  paket_pruefen: [{ path: string }, PaketAngaben];
+  paket_ziel: [{ dir: string; name: string }, string | null];
+  paket_entpacken: [{ dir: string; name: string }, { root: string }];
+  paket_schliessen: [undefined, null];
+  projroms_list: [undefined, ProjRoms];
+  projroms_add: [undefined, { added: number; present: string[]; rejected: string[]; stand: ProjRoms } | null];
+  projroms_remove: [{ file: string }, ProjRoms];
   session_get: [undefined, { enabled: boolean; open: string[]; active: string | null; marks: Record<string, FileMarks> }];
   session_set: [{ open: string[]; active: string | null; marks?: Record<string, FileMarks> }, null];
   restore_tabs_set: [{ on: boolean }, null];
@@ -413,7 +446,9 @@ interface CommandMap {
   basic_get: [undefined, BasicState];
   basic_set: [{ start: number; step: number; compact: boolean; check: boolean; disabled: string[] }, BasicState];
   projekt_info: [undefined, ProjektInfo];
-  projekt_set: [{ name?: string; description?: string; main?: string | null; restoreTabs?: boolean; variant?: { id: string; variant: string }; move?: { file: string; dir: number }; addTarget?: string; removeTarget?: string; groupAdd?: { kind: string }; groupRemove?: number; groupSet?: { i: number; kind?: string; dialect?: string; targets?: string[] }; fileAdd?: { group: number; file: string }; fileRemove?: string; targetSet?: { id: string; illegals?: string; startOn?: string; defaultEmulator?: string }; disk?: { format?: string; name?: string; files?: string[] } | null }, ProjektInfo];
+  projekt_set: [{ editorsOff?: string[]; noPreview?: boolean; programAdd?: string; programSwap?: { a: string; b: string }; name?: string; description?: string; main?: string | null; restoreTabs?: boolean; variant?: { id: string; variant: string }; addTarget?: string; removeTarget?: string; groupSet?: { i: number; dialect?: string }; fileRemove?: string; targetSet?: { id: string; illegals?: string; startOn?: string; defaultEmulator?: string }; diskNr?: number; diskStart?: number; disk?: { format?: string; name?: string; file?: string; drive?: number; files?: string[]; entries?: { source?: string; file?: string; name?: string; type?: string; address?: string; part?: string }[] } | null }, ProjektInfo];
+  projekt_umbenennen_plan: [{ name: string }, { name: string; oldDir: string; newDir: string; oldFile: string; newFile: string }];
+  projekt_umbenennen: [{ name: string }, { path: string }];
   turbo_state: [undefined, TurboState];
   turbo_pick: [undefined, string | null];
   turbo_check: [{ path?: string }, TurboReport | TurboState];

@@ -28,6 +28,8 @@ const FILES: &[(&str, &str)] = &[
     ("migrate", include_str!("../../../data/cli/migrate.json")),
     ("new", include_str!("../../../data/cli/new.json")),
     ("organize", include_str!("../../../data/cli/organize.json")),
+    ("pack", include_str!("../../../data/cli/pack.json")),
+    ("unpack", include_str!("../../../data/cli/unpack.json")),
     ("roms", include_str!("../../../data/cli/roms.json")),
     ("streams", include_str!("../../../data/cli/streams.json")),
     ("test", include_str!("../../../data/cli/test.json")),
@@ -54,6 +56,8 @@ const FILES_EN: &[(&str, &str)] = &[
     ("migrate", include_str!("../../../data/cli/en/migrate.json")),
     ("new", include_str!("../../../data/cli/en/new.json")),
     ("organize", include_str!("../../../data/cli/en/organize.json")),
+    ("pack", include_str!("../../../data/cli/en/pack.json")),
+    ("unpack", include_str!("../../../data/cli/en/unpack.json")),
     ("roms", include_str!("../../../data/cli/en/roms.json")),
     ("streams", include_str!("../../../data/cli/en/streams.json")),
     ("test", include_str!("../../../data/cli/en/test.json")),
@@ -297,6 +301,24 @@ pub fn exit_help() -> String {
     out
 }
 
+/// `vcc help directives`: alle VCASM-Direktiven mit ihren weiteren Schreibweisen; veraltete Namen sind gekennzeichnet (Quelle `data/asm/directives.json`)
+pub fn directives_help() -> String {
+    let st = Style { on: color() };
+    let mut out = format!("{}\n", st.bold(&vc_i18n::t!("cli-help-directives")));
+    let table = vc_asm::directives::table();
+    let lw = table.iter().map(|d| d.name.len()).max().unwrap_or(10) + 2;
+    for d in table {
+        let _ = writeln!(out, "  {}{}", pad(&d.name, lw), if d.end.is_some() { format!("{}  … {}", d.args, d.end.as_deref().unwrap_or("")) } else { d.args.clone() });
+        for a in d.aliases.iter().chain(&d.end_aliases) {
+            // `.endscope` teilen sich zwei Einträge: dessen Alias `}` nur beim ersten nennen
+            if a == "}" && d.name != ".scope" { continue; }
+            let mark = match d.deprecated.get(a) { Some(instead) => vc_i18n::t!("cli-help-directives-deprecated", instead = instead.as_str()), None => vc_i18n::t!("cli-help-directives-same", name = if d.end_aliases.contains(a) { d.end.as_deref().unwrap_or("") } else { d.name.as_str() }) };
+            let _ = writeln!(out, "  {}{a}  {}", " ".repeat(lw), st.dim(&mark));
+        }
+    }
+    out
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 // Fehler mit Vorschlag
 // ---------------------------------------------------------------------------------------------------------------------
@@ -382,6 +404,7 @@ pub fn dispatch(args: &[String]) -> Option<ExitCode> {
                 Some("--all") | Some("all") => out(&help_all()),
                 Some("--markdown") => out(&crate::markdown::render()),
                 Some("env") => out(&env_help()),
+                Some("directives") => out(&directives_help()),
                 Some("exit-codes") => out(&exit_help()),
                 Some(name) => match find(name) {
                     Some(c) => out(&command_help(c, form_of(c, &rest[1..]).as_deref())),
@@ -412,6 +435,7 @@ mod tests {
     const ROMS: &str = include_str!("roms.rs");
     const EMULATOR: &str = include_str!("emulator.rs");
     const TURBO: &str = include_str!("turbo.rs");
+    const PAKET: &str = include_str!("paket.rs");
 
     /// Befehle, die `main` verteilt (`Some("asm") =>`)
     fn dispatched() -> BTreeSet<String> {
@@ -469,7 +493,7 @@ mod tests {
     /// Alle Optionen, die der Quelltext der Befehle als Zeichenfolge kennt (`"--target"`, `"-D"`)
     fn flags_in_source() -> BTreeSet<String> {
         let mut v = BTreeSet::new();
-        for src in [MAIN, ROMS, EMULATOR, TURBO] {
+        for src in [MAIN, ROMS, EMULATOR, TURBO, PAKET] {
             for lit in string_literals(&without_tests(src)) { if is_flag(&lit) { v.insert(lit); } }
         }
         v

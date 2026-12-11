@@ -26,11 +26,28 @@
 ; COLORS: TED color value = luminance * 16 + hue.  In color RAM bit 3 (+8) is added for "multicolor" (hue then only 0..7).
 ;   All color values of the tables in lib/levels.inc are produced in the generator tools/gen_jumprun_plus4.py by this formula.
 ; =====================================================================================================================
+;
+; VCASM DIRECTIVES IN THIS PROJECT (the assembler's own instructions; they act while building):
+;   .target      which system the code is assembled for
+;   .cpu         processor; illegals = deny/warn/allow controls undocumented instructions
+;   .org         the following code is placed from this address
+;   .basicstub   creates the BASIC line with SYS so that RUN starts the program
+;   .const       named constant; it takes no memory
+;   .byte        store bytes
+;   .word        store 16-bit values (low byte first)
+;   .repeat      insert a block several times
+;   .ifndef      code only if the name is not yet known
+;   .assert      check while building with a message of your own
+;   .include     include a source or media file (media are converted)
+;   .branchlong  branch that also reaches farther than 127 bytes
+; More: help page "Assembler: directives". System libraries are written in angle brackets.
+;
 .target plus4                           ; target system: Commodore Plus/4 (BASIC start at $1001)
 .cpu 7501                               ; CPU 7501 (like 6502, in the TED computer; nothing special here)
 .branchlong auto                        ; the assembler lengthens conditional branches that are too far itself (warning W203)
 
 .const ZP   = $80                       ; zero page variables of the game logic start at $80 (core.asm places them from here, up to $B3)
+.const RND_PORT = $ff1e                 ; hardware randomness for core.asm: TED: raster column (changes extremely fast)
 .const LMAP = $9000                     ; level map in RAM (240 bytes = 20 x 12 tiles); coins are deleted from it
 
 .org $1001                              ; BASIC start address of the Plus/4
@@ -55,7 +72,9 @@ main:   lda #0
         jsr show_title
         lda #0
         sta cur
-.next:  lda cur
+.next:  lda #0
+        sta ncatch                      ; not caught yet in this scene
+        lda cur
         jsr play_level
         inc cur
         lda cur
@@ -204,6 +223,15 @@ play_level:
         jsr hal_update_sprites          ; compose the character sprites anew if something has moved
         lda lvl_done
         beq .f
+        cmp #2                          ; 2 = caught: Gumbo has caught Hugo
+        bne .won
+        lda #5
+        jsr hal_sfx
+        ldx #60                         ; leave the picture for a moment, then play the same scene again (new random numbers)
+        jsr wait_x
+        lda cur
+        jmp play_level
+.won:
         lda cur                         ; door reached: jingle (not after the last level), wait briefly
         cmp #3
         beq +

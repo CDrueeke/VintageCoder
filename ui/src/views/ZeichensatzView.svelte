@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import { flaecheAnmelden } from "../lib/ansicht";
   import { openExport } from "../lib/export.svelte";
   import { answerAsk, clearImage, flip, loadPng, loadTemplate, openSprite, pickSprite, resetChar, saveSprite, selectFrame, setColor, setNorm, setTool, setValue, shift, sp, spriteRedo, spriteUndo, zeichenBereiche, zeichensatzDateien, zoomFit, zoomStep } from "../lib/sprite.svelte";
   import NewSpriteDialog from "../lib/components/NewSpriteDialog.svelte";
@@ -16,6 +17,8 @@
   const v = $derived(sp.view?.kind === "charset" ? sp.view : null);
   const dateien = $derived(zeichensatzDateien(ui.project?.tree));
   let fit = $state(8);
+  // Menübefehle zu dieser Fläche (dieselben Handlungen wie die Knöpfe der Werkzeugleiste)
+  $effect(() => { if (!v) return; return flaecheAnmelden("zeichensatz", { zoom: (d) => zoomStep(d, fit), einpassen: zoomFit, raster: () => (sp.grid = !sp.grid) }); });
   const zoomPct = $derived((sp.zoom ?? fit) * 100);
   let askOpen = $state(false);
   $effect(() => { askOpen = sp.ask !== null; });
@@ -66,7 +69,7 @@
       <p>{t("zeichensatz-leer-text")}</p>
       {#if dateien.length}<ul class="files" aria-label={t("zeichensatz-dateien")}>{#each dateien as f (f)}<li><button type="button" class="btn" data-cs="open" onclick={() => void openSprite(f)}>{f}</button></li>{/each}</ul>
       {:else}<p class="dim small">{t("zeichensatz-keine-dateien")}</p>{/if}
-      <div class="row"><button type="button" class="btn pri" onclick={() => void pickSprite(true)}>{t("sprite-oeffnen")}</button><button type="button" class="btn" data-act="new" onclick={() => (neu = true)}>{t("zeichensatz-neu")}</button></div>
+      <div class="row"><button type="button" class="btn pri" onclick={() => void pickSprite(true)}>{t("zeichensatz-leer-oeffnen")}</button><button type="button" class="btn" data-act="new" onclick={() => (neu = true)}>{t("zeichensatz-neu")}</button></div>
     {/if}
   </div>
 {:else}

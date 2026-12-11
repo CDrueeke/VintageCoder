@@ -147,7 +147,7 @@ impl Dokument for KartenDok {
 mod tests {
     use super::*;
     fn kopie(name: &str) -> (std::path::PathBuf, KartenDok) {
-        let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/c64/gfx_demo"); let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
+        let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdata/beispiele/c64/gfx_demo"); let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
         let d = std::env::temp_dir().join(format!("vc-karten-{name}-{}", std::process::id())); let _ = std::fs::remove_dir_all(&d);
         fn kopiere(a: &Path, b: &Path) { std::fs::create_dir_all(b).unwrap(); for e in std::fs::read_dir(a).unwrap().flatten() { let p = e.path(); let z = b.join(e.file_name()); if p.is_dir() { kopiere(&p, &z) } else { std::fs::copy(&p, &z).unwrap(); } } }
         kopiere(&src, &d);

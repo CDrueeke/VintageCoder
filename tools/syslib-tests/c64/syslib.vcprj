@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "project": {
+    "name": "Systembibliothek c64: Prüfprogramm",
+    "description": "Prüft input.asm, timing.asm und random.asm der Systembibliothek (vcc test)"
+  },
+  "targets": [
+    {
+      "id": "c64",
+      "system": "c64",
+      "variant": "pal",
+      "cpu": "6510",
+      "illegals": "deny",
+      "emulator": "vice"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "c64"
+      ],
+      "kind": "asm",
+      "files": [
+        "syslib.asm"
+      ]
+    }
+  ],
+  "main": "syslib.asm"
+}

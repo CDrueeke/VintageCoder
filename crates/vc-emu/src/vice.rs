@@ -39,10 +39,14 @@ pub struct Vice {
     /// Wahrheit über den Zustand der Maschine: nur die Ereignisse 0x62 (angehalten) und 0x63 (fortgesetzt) des Monitors ändern es.
     /// Nach dem Verbinden wartet VICE im Monitor (Startwert `true`).
     vice_stopped: Arc<AtomicBool>,
+    /// Zahl der Ereignisse 0x63: Bestätigung des Fortsetzens, auch wenn die Maschine gleich danach wieder steht
+    resumes: Arc<AtomicU32>,
     /// Palette des Bildabrufs, gemerkt (Befehl 0x91 hält VICE jedes Mal an); wird alle `PALETTE_MAX_AGE` und bei Quellwechsel neu geholt
     palette: Option<(bool, Instant, Vec<[u8; 3]>)>,
     /// Mindest-Standzeit der Maschine je Bildabruf (siehe [`TEMPO_HOLD`])
     hold: Duration,
+    /// ASCII-Pfade unter Windows (siehe [`crate::asciipfad`]); fällt nach `drop` weg, also nach dem Ende von VICE
+    _ablage: crate::asciipfad::Ablage,
 }
 
 /// Mindest-Standzeit je Bildabruf bei laufender Maschine. Gemessen (VICE 3.10, x64sc, macOS): jedes Anhalten und Fortsetzen über den
@@ -78,36 +82,16 @@ impl Vice {
         // wird das Programm dort über die Kommandozeile (`-autostart`) geladen; der Monitor ist schon vor dem Programmstart verbunden.
         let cli_autostart: Vec<String> = if cfg!(windows) && !prg.is_empty() { vec!["-autostart".into(), prg.strip_prefix(r"\\?\").filter(|r| !r.starts_with("UNC\\")).unwrap_or(prg).to_string()] } else { vec![] };
         let marker = format!("ip4://127.0.0.1:{port}");
-        let child = Command::new(&exe).args(["-binarymonitor", "-binarymonitoraddress", &marker, "+confirmonexit"]).args(&cli_autostart).args(extra)
+        let mut dateien = cli_autostart.clone(); dateien.extend_from_slice(extra);
+        let (dateien, ablage) = crate::asciipfad::fuer_vice(&dateien);
+        let mut cmd = Command::new(&exe);
+        vc_core::userdirs::kind_isolieren(&mut cmd);
+        let child = cmd.args(["-binarymonitor", "-binarymonitoraddress", &marker, "+confirmonexit"]).args(&dateien)
             .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().map_err(|e| format!("{exe}: {e}"))?;
         let mut stream = None;
         for _ in 0..80 { if let Ok(s) = TcpStream::connect(("127.0.0.1", port)) { stream = Some(s); break; } std::thread::sleep(Duration::from_millis(250)); }
         let Some(stream) = stream else { let mut c = child; terminate(&mut c, &marker); return Err(vc_i18n::t!("emu-vice-monitor-nicht-erreichbar").into()) };
-        let pending: Arc<Mutex<HashMap<u32, Sender<Reply>>>> = Arc::new(Mutex::new(HashMap::new()));
-        let running = Arc::new(AtomicBool::new(true));
-        let stop_pc = Arc::new(AtomicU32::new(0));
-        let last_cp = Arc::new(AtomicU32::new(0));
-        let vice_stopped = Arc::new(AtomicBool::new(true));
-        let mut rs = stream.try_clone().map_err(|e| e.to_string())?;
-        let (p2, r2, s2, c2, vs2) = (pending.clone(), running.clone(), stop_pc.clone(), last_cp.clone(), vice_stopped.clone());
-        let trace = std::env::var("VC_VICE_TRACE").is_ok();   // Diagnose: alle Antworten und Ereignisse des Monitors auf stderr
-        std::thread::spawn(move || {
-            let mut h = [0u8; MON_SIZE];
-            while rs.read_exact(&mut h).is_ok() {
-                let len = u32::from_le_bytes([h[2], h[3], h[4], h[5]]) as usize;
-                let (rtype, err, id) = (h[6], h[7], u32::from_le_bytes([h[8], h[9], h[10], h[11]]));
-                let mut body = vec![0u8; len];
-                if rs.read_exact(&mut body).is_err() { break; }
-                if trace { eprintln!("VICE <- Typ 0x{rtype:02X} Fehler 0x{err:02X} Id {id:#X} ({len} Bytes)"); }
-                if id == 0xFFFF_FFFF {
-                    match rtype { 0x62 if body.len() >= 2 => { s2.store(u16::from_le_bytes([body[0], body[1]]) as u32, Ordering::SeqCst); r2.store(false, Ordering::SeqCst); vs2.store(true, Ordering::SeqCst); } 0x63 => { c2.store(0, Ordering::SeqCst); r2.store(true, Ordering::SeqCst); vs2.store(false, Ordering::SeqCst); }
-                        0x11 if body.len() >= 5 && body[4] == 1 => c2.store(u32::from_le_bytes([body[0], body[1], body[2], body[3]]), Ordering::SeqCst),   // Haltepunkt getroffen
-                        _ => {} }
-                } else if let Some(tx) = p2.lock().unwrap().remove(&id) { let _ = tx.send((rtype, err, body)); }
-            }
-            r2.store(false, Ordering::SeqCst);
-        });
-        let mut v = Vice { child, marker, stream, pending, running, stop_pc, last_cp, watches: vec![], next_id: 1, reg_names: HashMap::new(), bps: vec![], banks: None, version: None, system: name.to_string(), video: None, vic_source: true, frame_no: 0, vice_stopped, palette: None, hold: TEMPO_HOLD };
+        let mut v = Self::attach(child, marker, stream, name, ablage)?;
         v.ping()?;
         // Version erfragen (VICE-Info 0x85: Länge, Versionsbytes Haupt/Neben/Bau/…); ohne Antwort bleibt sie unbekannt
         if let Ok(b) = v.cmd(0x85, &[], Duration::from_secs(5)) { if b.len() >= 3 && b[0] >= 2 { v.version = Some((b[1], b[2])); } }
@@ -121,6 +105,36 @@ impl Vice {
             v.await_autostart_resume()?;
         }
         Ok(v)
+    }
+
+    /// Verbindung zum Monitor übernehmen: Lesefaden für Antworten und Ereignisse starten (noch kein Befehl gesendet)
+    fn attach(child: Child, marker: String, stream: TcpStream, name: &str, ablage: crate::asciipfad::Ablage) -> Result<Vice, String> {
+        let pending: Arc<Mutex<HashMap<u32, Sender<Reply>>>> = Arc::new(Mutex::new(HashMap::new()));
+        let running = Arc::new(AtomicBool::new(true));
+        let stop_pc = Arc::new(AtomicU32::new(0));
+        let last_cp = Arc::new(AtomicU32::new(0));
+        let vice_stopped = Arc::new(AtomicBool::new(true));
+        let resumes = Arc::new(AtomicU32::new(0));
+        let mut rs = stream.try_clone().map_err(|e| e.to_string())?;
+        let (p2, r2, s2, c2, vs2, n2) = (pending.clone(), running.clone(), stop_pc.clone(), last_cp.clone(), vice_stopped.clone(), resumes.clone());
+        let trace = std::env::var("VC_VICE_TRACE").is_ok();   // Diagnose: alle Antworten und Ereignisse des Monitors auf stderr
+        std::thread::spawn(move || {
+            let mut h = [0u8; MON_SIZE];
+            while rs.read_exact(&mut h).is_ok() {
+                let len = u32::from_le_bytes([h[2], h[3], h[4], h[5]]) as usize;
+                let (rtype, err, id) = (h[6], h[7], u32::from_le_bytes([h[8], h[9], h[10], h[11]]));
+                let mut body = vec![0u8; len];
+                if rs.read_exact(&mut body).is_err() { break; }
+                if trace { eprintln!("VICE <- Typ 0x{rtype:02X} Fehler 0x{err:02X} Id {id:#X} ({len} Bytes)"); }
+                if id == 0xFFFF_FFFF {
+                    match rtype { 0x62 if body.len() >= 2 => { s2.store(u16::from_le_bytes([body[0], body[1]]) as u32, Ordering::SeqCst); r2.store(false, Ordering::SeqCst); vs2.store(true, Ordering::SeqCst); } 0x63 => { c2.store(0, Ordering::SeqCst); r2.store(true, Ordering::SeqCst); vs2.store(false, Ordering::SeqCst); n2.fetch_add(1, Ordering::SeqCst); }      // Zähler zuletzt: der Zustand steht dann schon
+                        0x11 if body.len() >= 5 && body[4] == 1 => c2.store(u32::from_le_bytes([body[0], body[1], body[2], body[3]]), Ordering::SeqCst),   // Haltepunkt getroffen
+                        _ => {} }
+                } else if let Some(tx) = p2.lock().unwrap().remove(&id) { let _ = tx.send((rtype, err, body)); }
+            }
+            r2.store(false, Ordering::SeqCst);
+        });
+        Ok(Vice { child, marker, stream, pending, running, stop_pc, last_cp, watches: vec![], next_id: 1, reg_names: HashMap::new(), bps: vec![], banks: None, version: None, system: name.to_string(), video: None, vic_source: true, frame_no: 0, vice_stopped, resumes, palette: None, hold: TEMPO_HOLD, _ablage: ablage })
     }
 
     fn cmd(&mut self, code: u8, body: &[u8], timeout: Duration) -> Result<Vec<u8>, String> {
@@ -186,18 +200,26 @@ impl Vice {
     /// Bestätigung; ein Befehl, den VICE noch während des Anlaufs (Reset, Autostart) abarbeitete, ließ die Maschine im Monitor stehen,
     /// und alle späteren Abfragen („lief schon“) übersprangen das Fortsetzen. Jetzt gilt nur, was VICE meldet; bleibt die Bestätigung
     /// aus, wird 0xAA einmal wiederholt und danach ein Fehler gemeldet.
+    /// Gezählt wird das Ereignis, nicht der Zustand abgefragt: bei kurzen Läufen folgt auf 0x63 sofort wieder 0x62 (Haltepunkt),
+    /// „läuft“ ist dann nur Mikrosekunden lang zu sehen.
     fn resume(&mut self) -> Result<(), String> {
         let was_stopped = self.vice_stopped.load(Ordering::SeqCst);
+        let before = self.resumes.load(Ordering::SeqCst);
         for attempt in 0..2 {
             self.cmd(0xAA, &[], Duration::from_secs(5))?;
             if !was_stopped { return Ok(()); }                       // lief schon: es kommt kein Ereignis
-            if self.wait_event(false, Duration::from_millis(if attempt == 0 { 400 } else { 1500 })) { return Ok(()); }
+            let end = Instant::now() + Duration::from_millis(if attempt == 0 { 400 } else { 1500 });
+            loop {
+                if self.resumes.load(Ordering::SeqCst) != before { return Ok(()); }
+                if Instant::now() >= end { break; }
+                std::thread::sleep(Duration::from_micros(200));
+            }
         }
         Err(vc_i18n::t!("diag-emu-vice-resume-lost"))
     }
 
-    /// Wartet, bis VICE gemeldet hat, dass die Maschine angehalten (`stopped`) oder fortgesetzt ist
-    fn wait_event(&self, stopped: bool, max: Duration) -> bool {
+    /// Wartet, bis die Maschine laut VICE angehalten (`stopped`) oder fortgesetzt ist (Zustand, kein einzelnes Ereignis)
+    fn wait_state(&self, stopped: bool, max: Duration) -> bool {
         let end = Instant::now() + max;
         loop {
             if self.vice_stopped.load(Ordering::SeqCst) == stopped { return true; }
@@ -209,7 +231,7 @@ impl Vice {
     /// Nach dem Autostart-Befehl (0xDD) setzt VICE die Maschine selbst fort (Ereignis 0x63, kurz nach der Antwort). Erst wenn das
     /// gemeldet ist, stimmt `state()`; kommt es nicht, wird einmal selbst fortgesetzt.
     fn await_autostart_resume(&mut self) -> Result<(), String> {
-        if self.wait_event(false, Duration::from_secs(3)) { return Ok(()); }
+        if self.wait_state(false, Duration::from_secs(3)) { return Ok(()); }
         self.resume()
     }
 
@@ -449,6 +471,62 @@ mod tests {
         terminate(&mut child, &marker);
         std::thread::sleep(Duration::from_millis(200));
         assert!(!alive(&marker), "Kindprozess des Startskripts läuft noch");
+    }
+}
+
+/// Nachgebildeter Monitor: prüft die Fortsetzen-Bestätigung ohne Emulator
+#[cfg(all(test, unix))]
+mod resume_tests {
+    use super::*;
+    use std::net::TcpListener;
+    use std::sync::atomic::AtomicUsize;
+
+    fn packet(rtype: u8, id: u32, body: &[u8]) -> Vec<u8> {
+        let mut m = vec![2, 2];
+        m.extend((body.len() as u32).to_le_bytes()); m.extend([rtype, 0]); m.extend(id.to_le_bytes()); m.extend_from_slice(body); m
+    }
+
+    /// Monitor, der auf jedes 0xAA mit `events` (Ereignistypen) und danach der Antwort reagiert, alles in einem Stück gesendet.
+    /// Die Ereignisse stehen vor der Antwort, damit der Test nicht vom Takt der Fäden abhängt.
+    fn fake(events: &'static [u8]) -> (Vice, Arc<AtomicUsize>) {
+        let l = TcpListener::bind("127.0.0.1:0").unwrap();
+        let stream = TcpStream::connect(l.local_addr().unwrap()).unwrap();
+        let (mut s, _) = l.accept().unwrap();
+        let exits = Arc::new(AtomicUsize::new(0));
+        let n = exits.clone();
+        std::thread::spawn(move || {
+            let mut h = [0u8; 11];
+            while s.read_exact(&mut h).is_ok() {
+                let mut body = vec![0u8; u32::from_le_bytes([h[2], h[3], h[4], h[5]]) as usize];
+                if s.read_exact(&mut body).is_err() { break; }
+                let id = u32::from_le_bytes([h[6], h[7], h[8], h[9]]);
+                let mut out = vec![];
+                if h[10] == 0xAA {
+                    n.fetch_add(1, Ordering::SeqCst);
+                    for &e in events { out.extend(packet(e, 0xFFFF_FFFF, &[0x03, 0xC0])); }
+                }
+                out.extend(packet(h[10], id, &[]));
+                if s.write_all(&out).is_err() { break; }
+            }
+        });
+        let child = Command::new("true").spawn().unwrap();
+        (Vice::attach(child, String::new(), stream, "x64sc", Default::default()).unwrap(), exits)
+    }
+
+    /// Kurzer Testlauf: der Haltepunkt trifft sofort nach dem Fortsetzen, 0x63 und 0x62 kommen unmittelbar hintereinander
+    #[test]
+    fn resume_followed_by_immediate_stop_counts_as_confirmed() {
+        let (mut v, exits) = fake(&[0x63, 0x62]);
+        assert_eq!(v.cont(), Ok(()));
+        assert_eq!(exits.load(Ordering::SeqCst), 1);      // kein zweites 0xAA: das setzte vom Haltepunkt aus erneut fort
+        assert_eq!(v.state(), RunState::Stopped);
+    }
+
+    #[test]
+    fn missing_confirmation_is_still_an_error_after_one_retry() {
+        let (mut v, exits) = fake(&[]);
+        assert!(v.cont().is_err());
+        assert_eq!(exits.load(Ordering::SeqCst), 2);
     }
 }
 

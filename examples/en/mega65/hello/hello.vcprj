@@ -1,8 +1,8 @@
 {
   "format": 1,
   "project": {
-    "name": "MEGA65: hello",
-    "description": "Introduction to 45GS02/VIC-IV: red border, 32-bit pointer and Q instruction"
+    "name": "hello",
+    "description": "Hello world in assembler: greeting, all 256 colors in the border and the 32-bit pointer"
   },
   "targets": [
     {

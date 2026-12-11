@@ -60,7 +60,7 @@ pub fn run(src: &str, o: &PreOptions) -> Result<Preprocessed, Vec<Diagnostic>> {
     let mut list: Vec<Define> = vec![];
     let mut errs: Vec<Diagnostic> = vec![];
     let mut excluded = vec![];
-    // Stapel der offenen `#if`: (Zeile, Eltern aktiv, Zweig gewählt, jetzt aktiv, `#else` schon gesehen)
+    // Stack der offenen `#if`: (Zeile, Eltern aktiv, Zweig gewählt, jetzt aktiv, `#else` schon gesehen)
     let mut stack: Vec<(usize, bool, bool, bool, bool)> = vec![];
     let mut out: Vec<String> = vec![];
     let system = o.system.as_ref().map(|s| s.to_ascii_uppercase());
@@ -151,6 +151,8 @@ fn substitute(line: &str, defs: &HashMap<String, String>, active: &mut Vec<Strin
         if up == "ASM" && ch.get(j) == Some(&'.') && ch.get(j + 1).map_or(false, |c| is_ident_start(*c)) {          // Marke des Maschinencodes (`#asm`)
             let mut k = j + 1;
             while k < ch.len() && is_ident(ch[k]) { k += 1; }
+            // `asm.programm.label` (Programm mit `as programm`)
+            if ch.get(k) == Some(&'.') && ch.get(k + 1).map_or(false, |c| is_ident_start(*c)) { k += 1; while k < ch.len() && is_ident(ch[k]) { k += 1; } }
             let key = format!("asm.{}", ch[j + 1..k].iter().collect::<String>().to_ascii_lowercase());
             match defs.get(&key) { Some(v) => out.push_str(v), None => out.extend(&ch[i..k]) }
             i = k; continue;

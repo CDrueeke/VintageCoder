@@ -1,7 +1,7 @@
 {
   "format": 1,
   "project": {
-    "name": "MEGA65: jumprun",
+    "name": "jumprun",
     "description": "Hugo & Gumbo: selbstlaufende Jump-and-Run-Demo (Assembler, VIC-II-Modus des MEGA65, zwei SIDs)"
   },
   "targets": [

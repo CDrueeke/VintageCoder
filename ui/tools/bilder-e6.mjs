@@ -15,7 +15,7 @@ await V(async (p) => { await window.__vc.openProject(p); }, proj); await page.wa
 await V(() => window.__vc.runCommand("nav:debug")); await w();
 await bild("e6-01-leer", "E6-1", "Keine Sitzung: Hinweis und Knopf „Debuggen starten“");
 await page.locator("[data-dbg=start]").click(); await page.waitForSelector("[data-dbg=register]", { timeout: 60000 }); await w(800);
-await bild("e6-02-halt-dunkel-breit", "E6-2", "Sitzung angehalten: links Haltepunkte, Beobachten, Momentaufnahme; Mitte Symbolleiste, Disassembler (aktuelle Zeile hervorgehoben, Bytes, Zyklen), Speicher; rechts Register, Flags, Stapel, Bildschirm");
+await bild("e6-02-halt-dunkel-breit", "E6-2", "Sitzung angehalten: links Haltepunkte, Beobachten, Momentaufnahme; Mitte Symbolleiste, Disassembler (aktuelle Zeile hervorgehoben, Bytes, Zyklen), Speicher; rechts Register, Flags, Stack, Bildschirm");
 await page.locator("[data-dbg=hinein]").click(); await w(600);
 await bild("e6-03-schritt", "E6-3", "Nach einem Schritt: geänderte Register umrandet, geänderte Flags markiert");
 const s = await st(); const k = s.disasm.filter((d) => d.addr > s.regs.pc && d.line && /\.asm$/.test(d.line.file))[2] ?? s.disasm[4];

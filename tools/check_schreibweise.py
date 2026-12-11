@@ -28,11 +28,19 @@ SPRACHREGELN = [
     (DE, re.compile("zero" + "[ -]" + "page", re.I), "deutsch: Zeropage, nicht zero page"),
     (DE, re.compile("onion" + "[- ]" + "skin"), "deutsch und englisch: Onion Skin"),
     (DE, re.compile(r"\bVIC-20\b"), "deutsch: VC-20 (nicht VIC-20)"),
+    # Der Stack und der Stackpointer werden nicht übersetzt (Entscheidung des Inhabers 2026-12-08)
+    ((("crates/", "data/", "docs/handbuch/", "examples/", "testdata/"), ("crates/vc-gui/", "crates/vc-emu/src/fat32.rs")), re.compile("st" + "apel(?:zeiger)|st" + "ackzeiger", re.I), "Stackpointer (nie übersetzt)"),
+    ((("crates/vc-i18n/catalog/de/", "crates/vc-ide/help/", "docs/handbuch/", "data/help/"), ()), re.compile(r"\bSt" + r"apel\b"), "Stack, nicht übersetzt"),
+    ((("crates/vc-i18n/catalog/de/", "crates/vc-ide/help/", "docs/handbuch/kapitel/", "docs/handbuch/GLOSSAR.md", "data/help/", "data/cli/"), ("crates/vc-ide/help/en/", "data/cli/en/", "crates/vc-ide/help/pet.md")),
+     re.compile("Programm" + "zähler|Halb" + "byte|Anzeige" + "liste|Sprung" + "marke|Moment" + "aufnahme|Interrupt" + "sperre"), "Fachbegriff nicht übersetzen (Glossar)"),
     # „Studio“ entfällt: überall „Editor“ (nur im Wert eines Katalogeintrags; Schlüssel wie `diskstudio-…` bleiben)
     ((("crates/vc-i18n/catalog/",), ()), re.compile(r"^(?!\s*#).*stud" + "io", re.I), "nie „Studio“, immer „Editor“ (Glossar)"),
 ]
 # Erklaerungen, die die Schreibweise der anderen Sprache ausdruecklich nennen (Glossar, Tabelle der Systeme): "(Zeropage)", "VC-20 (VIC-20)", "In Germany ... "VC-20""
-ERKLAERT = re.compile(r"\(Zero" + r"page\)|VC-20 \(VIC-20\)|[\"\u201e]VC-20[\"\u201c]|hie\u00df der VIC-20|called \"VC-20\"")
+# ebenso das Schluesselwort der Testdatei in Codebloecken (JSON)
+ERKLAERT = re.compile(r"\(Zero" + r"page\)|VC-20 \(VIC-20\)|[\"\u201e]VC-20[\"\u201c]|hie\u00df der VIC-20|called \"VC-20\"|\"check\": \"zero" + r"page\"|size, zero" + r"page, overlap|zero" + r"page needs \"forbid\"")
+# "(deutsch: …)" nennt an passender Stelle die deutsche Übersetzung eines englischen Fachbegriffs (Entscheidung des Inhabers 2026-12-08)
+DEUTSCH = re.compile(r"deutsch: [A-ZÄÖÜ]\w+")
 BINAER_ENDUNGEN = {".png", ".icns", ".ico", ".otf", ".ttf", ".prg", ".d64", ".atr", ".bin", ".rom", ".zip", ".gz"}
 
 
@@ -73,8 +81,9 @@ def scan(root, git=False):
             zt = z.split(" = ", 1)[1] if rel.endswith(".ftl") and " = " in z else z
             if rel.endswith(".md"): zt = re.sub(r"`[^`]*`", "", zt)  # Code (Schluessel, Befehle) bleibt unberuehrt
             if rel.startswith("data/i18n/en/") and '"en":' not in z: zt = ""  # in den Ueberlagerungen zaehlt nur das englische Feld, "de" ist das Original
+            zt = DEUTSCH.sub("", zt)
             for m, w in regeln:
-                if m.search(zt) and not (rel.startswith("docs/") and ERKLAERT.search(z)):
+                if m.search(zt) and not ((rel.startswith("docs/") or rel.endswith("/testchk.ftl")) and ERKLAERT.search(z)):   # testchk: Schluesselwort der Testdatei
                     funde.append((rel, i, "%s: %s" % (w, z.strip()[:100])))
     return funde
 

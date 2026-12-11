@@ -69,7 +69,7 @@ pub fn default_launcher() -> Launcher {
                 crate::emulators::require(&vice.kind)?;
                 let user = vice.debug_args(&ctx)?;
                 let mut a = crate::roms::plan(&vice.kind, &crate::roms::store(Some(&root), Some(&vice)), &user).args;
-                a.extend(user);
+                a.extend(s.extra_args.clone()); a.extend(user);      // wie beim Starten: erst die Argumente des Projekts (C16: `-model c16`), dann die des Nutzers
                 crate::emulators::launch_backend(&vice.kind, &vc_emu::Launch { kind: &vice.kind, file: Some(&s.artifact), exe: vice.path.as_deref(), args: &a, ..Default::default() })
             }
             "vic20" => {
@@ -105,6 +105,16 @@ pub fn default_launcher() -> Launcher {
 
 fn regs_json(r: &Regs) -> Value {
     json!({ "pc": r.pc, "a": r.a, "x": r.x, "y": r.y, "sp": r.sp, "flags": r.flags, "extra": r.extra.iter().map(|(n, v)| json!({ "name": n, "value": v })).collect::<Vec<_>>() })
+}
+
+/// Namen, die ein Ausdruck als Register liest
+fn ist_register(name: &str) -> bool { ["a", "x", "y", "sp", "s", "pc", "p", "flags", "fn", "fv", "fb", "fd", "fi", "fz", "fc"].contains(&name) }
+
+/// Auswertung ohne Register (Ultimate): nur Speicher und Symbole; `gefragt` merkt sich, dass ein Register verlangt war
+struct NurSpeicher<'a> { gefragt: std::cell::Cell<bool>, backend: &'a mut dyn Backend }
+impl Ctx for NurSpeicher<'_> {
+    fn reg(&self, name: &str) -> Option<i64> { if ist_register(name) { self.gefragt.set(true); } None }
+    fn peek(&mut self, addr: u16) -> Result<u8, String> { self.backend.read_mem(addr, 1)?.first().copied().ok_or_else(|| vc_i18n::t!("rest-debug-speicher-nicht-lesbar").to_string()) }
 }
 
 struct EvalCtx<'a> { regs: &'a Regs, backend: &'a mut dyn Backend }
@@ -152,6 +162,8 @@ impl Session {
 
     /// Ausführungs-Haltepunkt setzen/entfernen (ein Punkt je Adresse; erneutes Setzen aktualisiert Bedingung und Ignorieren).
     pub fn set_breakpoint(&mut self, addr: u16, on: bool, cond: Option<&str>, ignore: u32) -> Result<(), String> {
+        // Adapter ohne Haltepunkte: die Maschine nicht anhalten, nur die Meldung des Adapters weitergeben
+        if !self.backend.caps().breakpoints { return if on { self.backend.set_breakpoint(addr) } else { Ok(()) }; }
         let cond = if on { self.parse_cond(cond)? } else { None };
         self.pause_for_edit()?;
         if on {
@@ -160,7 +172,7 @@ impl Session {
                 Some(p) => { p.cond = cond; p.ignore = ignore; }
                 None => { let id = self.next_point; self.next_point += 1; self.points.push(Point { id, kind: "exec".into(), start: addr, end: addr, cond, ignore, hits: 0, watch_id: None }); }
             }
-        } else { self.backend.clear_breakpoint(addr)?; self.points.retain(|p| !(p.kind == "exec" && p.start == addr)); }
+        } else { self.backend.clear_breakpoint(addr)?; self.points.retain(|p| !(p.kind == "exec" && p.start == addr)); self.rearm()?; }
         Ok(())
     }
 
@@ -179,12 +191,26 @@ impl Session {
         let p = self.points.iter().find(|p| p.id == id).cloned().ok_or("Haltepunkt unbekannt")?;
         self.pause_for_edit()?;
         match p.watch_id { Some(w) => self.backend.clear_watch(w)?, None => self.backend.clear_breakpoint(p.start)? }
-        self.points.retain(|q| q.id != id); Ok(())
+        self.points.retain(|q| q.id != id); self.rearm()
+    }
+
+    /// Adapter mit nur einem Haltepunkt (MEGA65): ein weiterer verdrängt den vorigen. Nach dem Entfernen die verbliebenen erneut setzen,
+    /// der zuletzt angelegte gilt. Adapter mit mehreren Haltepunkten führen sie noch, dort wird nichts gesendet.
+    fn rearm(&mut self) -> Result<(), String> {
+        let adressen: Vec<u16> = self.points.iter().filter(|p| p.kind == "exec").map(|p| p.start).collect();
+        for a in adressen { if !self.backend.breakpoints().contains(&a) { self.backend.set_breakpoint(a)?; } }
+        Ok(())
     }
 
     /// Wertet einen Ausdruck (Register, Symbole, `[adresse]`, Operatoren) im angehaltenen Zustand aus
     pub fn eval(&mut self, src: &str) -> Result<i64, String> {
-        let e = Expr::parse(src, &self.symbols)?; let regs = self.backend.registers()?;
+        let e = Expr::parse(src, &self.symbols)?;
+        if !self.backend.caps().registers {
+            let mut c = NurSpeicher { gefragt: Default::default(), backend: &mut *self.backend };
+            let r = e.eval(&mut c);
+            return if c.gefragt.get() { Err(vc_i18n::t!("rest-debug-keine-register").into()) } else { r };
+        }
+        let regs = self.backend.registers()?;
         e.eval(&mut EvalCtx { regs: &regs, backend: &mut *self.backend })
     }
 
@@ -237,7 +263,7 @@ impl Session {
                 if temp { self.backend.set_breakpoint(ret)?; }
                 self.backend.cont()?;
                 let ok = self.wait_stopped(5000);
-                if temp { if !ok { self.backend.pause().ok(); } self.backend.clear_breakpoint(ret).ok(); }
+                if temp { if !ok { self.backend.pause().ok(); } self.backend.clear_breakpoint(ret).ok(); self.rearm()?; }
                 return if ok { Ok(()) } else { Err(vc_i18n::t!("rest-debug-kein-ruecksprung-5s").into()) };
             }
         }
@@ -262,5 +288,42 @@ impl Session {
         let lines: Vec<Value> = disassemble(&self.cpu, &bytes, addr).into_iter().take(count)
             .map(|l| json!({ "addr": l.addr, "bytes": l.bytes, "text": l.text, "illegal": l.illegal })).collect();
         Ok(json!({ "lines": lines }))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::{Arc, Mutex};
+
+    /// Adapter mit nur einem Haltepunkt, wie der MEGA65-Monitor
+    struct Einer { bp: Arc<Mutex<Option<u16>>> }
+    impl Backend for Einer {
+        fn name(&self) -> &str { "Einer" }
+        fn state(&mut self) -> RunState { RunState::Stopped }
+        fn registers(&mut self) -> Result<Regs, String> { Ok(Regs { pc: 0x1800, ..Default::default() }) }
+        fn read_mem(&mut self, _a: u16, len: usize) -> Result<Vec<u8>, String> { Ok(vec![0x20; len]) }
+        fn write_mem(&mut self, _a: u16, _d: &[u8]) -> Result<(), String> { Ok(()) }
+        fn step(&mut self) -> Result<(), String> { Ok(()) }
+        fn cont(&mut self) -> Result<(), String> { Ok(()) }
+        fn can_pause(&self) -> bool { true }
+        fn pause(&mut self) -> Result<(), String> { Ok(()) }
+        fn set_breakpoint(&mut self, a: u16) -> Result<(), String> { *self.bp.lock().unwrap() = Some(a); Ok(()) }
+        fn clear_breakpoint(&mut self, a: u16) -> Result<(), String> { let mut b = self.bp.lock().unwrap(); if *b == Some(a) { *b = None; } Ok(()) }
+        fn breakpoints(&self) -> Vec<u16> { self.bp.lock().unwrap().iter().copied().collect() }
+        fn stop(&mut self) {}
+    }
+
+    #[test]
+    fn einzelner_haltepunkt_ueberlebt_schritt_ueber_und_hilfspunkt() {
+        let bp = Arc::new(Mutex::new(None));
+        let cpu = vc_target::load_cpu(std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data")), "45gs02").unwrap();
+        let mut s = Session::new(Box::new(Einer { bp: bp.clone() }), cpu, "mega65".into(), Default::default());
+        s.set_breakpoint(0x2000, true, None, 0).unwrap();
+        s.step("over").unwrap();                                   // Hilfspunkt $1803
+        assert_eq!(*bp.lock().unwrap(), Some(0x2000));
+        s.set_breakpoint(0x3000, true, None, 0).unwrap();          // „bis hierher“
+        s.set_breakpoint(0x3000, false, None, 0).unwrap();
+        assert_eq!(*bp.lock().unwrap(), Some(0x2000));
     }
 }

@@ -6,6 +6,7 @@ stufe: Einsteiger
 zeit: 25 Minuten
 siehe_auch: [assembler, basic, projekte, debugger]
 referenz: [editor, shortcuts, asm-text]
+teil: Teil II: Programmieren
 ---
 
 # Der Code-Editor
@@ -29,9 +30,9 @@ start:  lda #FARBE
         rts
 ```
 
-## Der Editor im Überblick
+## Überblick
 
-Den Editor findest du im Hauptbereich **Code**. Oben liegt die **Reiterleiste** mit einem Reiter je geöffneter Datei, darunter der Text mit den Zeilennummern. Links steht die Seitenleiste mit dem Projektbaum, unter dem Text die **Ablage** mit den Seiten Probleme, Ausgabe, Tests, Suche und Gliederung. Die Statuszeile unten nennt die Art der Datei (Assembler, BASIC, Text oder Markdown), das Zeilenende (LF oder CRLF), den Zustand der Probleme sowie Zeile und Spalte des Cursors. Bei laufender Debug-Sitzung steht dort auch der Programmzähler.
+Den Editor findest du im Hauptbereich **Code**. Oben liegt die **Reiterleiste** mit einem Reiter je geöffneter Datei, darunter der Text mit den Zeilennummern. Links steht die Seitenleiste mit dem Projektbaum, unter dem Text die **Ablage** mit den Seiten Probleme, Ausgabe, Tests, Suche und Gliederung. Die Statuszeile unten nennt die Art der Datei (Assembler, BASIC, Text oder Markdown), das Zeilenende (LF oder CRLF), den Zustand der Probleme sowie Zeile und Spalte des Cursors. Bei laufender Debug-Sitzung steht dort auch der Program Counter.
 
 ![Der Code-Bereich mit der Datei jumprun.asm: links die Seitenleiste mit dem Projektbaum, in der Mitte der Assembler-Quelltext mit Zeilennummern und farbiger Hervorhebung für Kommentare, Befehle, Zahlen und Namen. Unten die Statusleiste mit Zeile und Spalte.](bild:editor-syntax "Der Editor färbt Befehle, Zahlen, Namen und Kommentare unterschiedlich.")
 
@@ -84,7 +85,7 @@ Lange Quelltexte werden unübersichtlich. Mit dem **Falten** blendest du Abschni
 2. Klicke auf den Pfeil neben dem Blockanfang, um den Abschnitt einzuklappen. Seine Zeilen sind dann versteckt, und an der Stelle steht ein Platzhalter. Ein Klick auf den Pfeil oder den Platzhalter klappt ihn wieder auf.
 3. **Alles falten** und **Alles entfalten** (Menü **Bearbeiten ▸ Falten**, Befehlspalette und Rechtsklick im Editor) klappen alle Abschnitte auf einmal zu oder auf; sie haben kein Tastenkürzel.
 
-<!-- Bild offen: editor-falten -->
+![Der Editor mit einem eingeklappten Abschnitt: In der Rinne neben den Zeilennummern steht ein Pfeil, die versteckten Zeilen fehlen.](bild:editor-falten "Ein gefalteter Abschnitt: Der Pfeil in der Rinne klappt ihn wieder auf.")
 
 ## Schritt für Schritt: Suchen und Ersetzen
 
@@ -107,7 +108,9 @@ Eine Fehlermeldung nennt oft eine Zeilennummer, zum Beispiel „Zeile 42“.
 
 Zu einer **Definition** springst du mit **F12** (Rechtsklick ▸ **Gehe zu Definition**), wenn der Cursor auf einem Symbol steht, zum Beispiel einem Label oder einer Konstante; die Definition darf auch in einer anderen Datei liegen. Das gilt nur für Assembler-Dateien. Eine eingebundene Datei öffnest du im Projektbaum.
 
-Die Ablage hat außerdem die Seite **Gliederung**: Sie listet Marken, Konstanten und Makros der Assembler-Datei im Reiter, ein Klick springt zur Stelle. Der Befehl **Zur passenden Klammer springen** (Menü **Bearbeiten ▸ Suchen und Ersetzen**) hat kein Kürzel.
+> **Kürzel:** **Cmd/Strg+K** findet jeden Befehl und jede Datei des Projekts.
+
+Die Ablage hat außerdem die Seite **Gliederung**: Sie listet Labels, Konstanten und Makros der Assembler-Datei im Reiter, ein Klick springt zur Stelle. Der Befehl **Zur passenden Klammer springen** (Menü **Bearbeiten ▸ Suchen und Ersetzen**) hat kein Kürzel.
 
 ## Lesezeichen und Haltepunkte
 
@@ -133,7 +136,7 @@ Formatieren geht nur in Assembler- und BASIC-Reitern; sonst meldet VintageCoder,
 
 ## Art, Zeilenende und Umbruch
 
-Welche Sprache ein Reiter hat, bestimmt die Dateiendung. Willst du sie ändern (zum Beispiel bei einem unbenannten Reiter), wähle **Bearbeiten ▸ Art und Kodierung ▸ Art: Text**, **Art: Assembler** oder **Art: BASIC**. Im selben Untermenü schaltet **Zeilenende umschalten (LF/CRLF)** das Zeilenende der Datei um; die Statuszeile zeigt, welches gilt. Den Befehl **Kodierung umschalten (UTF-8/ISO-8859-1)** gibt es in dieser Version noch nicht.
+Welche Sprache ein Reiter hat, bestimmt die Dateiendung. Willst du sie ändern (zum Beispiel bei einem unbenannten Reiter), wähle **Bearbeiten ▸ Art und Kodierung ▸ Art: Text**, **Art: Assembler** oder **Art: BASIC**. Im selben Untermenü schaltet **Zeilenende umschalten (LF/CRLF)** das Zeilenende der Datei um; die Statuszeile zeigt, welches gilt. Die Zeichenkodierung stellst du nicht ein: VintageCoder erkennt sie beim Öffnen selbst und speichert als UTF-8 (Kapitel [Projekte und Dateien](kapitel:projekte)).
 
 Lange Zeilen bricht der Editor um (Voreinstellung: an). Mit **Ansicht ▸ Zeilenumbruch im Editor** schaltest du das ab und wieder an. Die Schriftgröße änderst du mit **Editor-Schrift größer** und **Editor-Schrift kleiner** im Menü **Ansicht ▸ Zoom und Schrift**.
 
@@ -143,7 +146,7 @@ Du musst nicht bauen, um Fehler zu finden. Nach jeder Änderung prüft VintageCo
 
 Probiere es: Ändere `sta vic2.border` in `sta vic2.bordr`. Die Stelle wird unterstrichen, und die Karte meldet ein unbekanntes Symbol. Stelle den alten Text mit Cmd/Strg+Z wieder her.
 
-![Die Code-Ansicht mit jumprun.asm, gescrollt bis Zeile 269. In den Zeilen 267 und 268 stehen „lda #$zz“ und „xyz 5“, beide rot unterstrichen und mit einem roten Punkt am Rand. Die Statusleiste unten zeigt „2 Fehler · 2 Meldungen in anderen Dateien“.](bild:editor-fehlerzeile "Fehlerhafte Zeilen sind rot unterstrichen und am Rand markiert, die Statusleiste zählt die Fehler.")
+![Die Code-Ansicht mit jumprun.asm, gescrollt bis Zeile 301. In den Zeilen 299 und 300 stehen „lda #$zz“ und „xyz 5“, beide rot unterstrichen und mit einem roten Punkt am Rand. Die Statusleiste unten zeigt „2 Fehler · 2 Meldungen in anderen Dateien“.](bild:editor-fehlerzeile "Fehlerhafte Zeilen sind rot unterstrichen und am Rand markiert, die Statusleiste zählt die Fehler.")
 
 Für manche Meldungen gibt es einen Vorschlag zur Korrektur. Stelle den Cursor in die Zeile und drücke **Cmd/Strg+Punkt** (**Korrigieren (Quick-Fix) …**): Ein kleines Menü bietet die Korrekturen an, **Enter** wendet eine an. Gibt es keine, sagt VintageCoder das.
 
@@ -160,7 +163,7 @@ Ein **Rechtsklick** im Editor setzt den Cursor an die Klickstelle und öffnet ei
 - **Alles falten** und **Alles entfalten**,
 - in einer BASIC-Datei zusätzlich die drei Umwandlungen **BASIC: In Labels umwandeln …**, **BASIC: In Nummern umwandeln …** und **BASIC: Neu nummerieren …** (siehe [BASIC in der IDE](kapitel:basic)).
 
-![Der Code-Editor mit der BASIC-Datei sterne.bas und geöffnetem Kontextmenü an Zeile 4. Die Einträge sind Ausschneiden und Kopieren (ausgegraut), Einfügen (markiert), Alles auswählen, Gehe zu Definition, Korrigieren (Quick-Fix) (ausgegraut), Kommentar umschalten, Gehe zu Zeile, Lesezeichen umschalten, Alles falten, Alles entfalten, Haltepunkt umschalten und die drei BASIC-Einträge zum Umwandeln und Neu nummerieren.](bild:editor-kontextmenue "Das Kontextmenü des Editors in einer BASIC-Datei mit den drei BASIC-Einträgen am Ende.")
+![Der Code-Editor mit der BASIC-Datei hello_basic.bas und geöffnetem Kontextmenü, der Cursor steht in Zeile 31. Die Einträge sind Ausschneiden und Kopieren (ausgegraut), Einfügen (markiert), Alles auswählen, Gehe zu Definition und Korrigieren (Quick-Fix) (beide ausgegraut), Kommentar umschalten, Gehe zu Zeile, Lesezeichen umschalten, Alles falten, Alles entfalten, Haltepunkt umschalten und die drei BASIC-Einträge zum Umwandeln und Neu nummerieren.](bild:editor-kontextmenue "Das Kontextmenü des Editors in einer BASIC-Datei mit den drei BASIC-Einträgen am Ende.")
 
 ## Der zweite Editorbereich
 
@@ -171,7 +174,7 @@ Manchmal möchtest du zwei Dateien nebeneinander sehen, zum Beispiel einen Quell
 3. Schicke einen Reiter in die andere Hälfte: Menü **Ansicht ▸ Reiter und Teilen ▸ Reiter in die andere Hälfte schicken**, oder ziehe den Reiter hinüber.
 4. Derselbe Befehl **Editor teilen / Teilung aufheben** hebt die Teilung wieder auf. Teilen kannst du den Editor nur einmal.
 
-<!-- Bild offen: editor-zweiter-bereich -->
+![Der geteilte Editor: links jumprun.asm, rechts music.inc, jeder Bereich mit eigener Reiterleiste.](bild:editor-zweiter-bereich "Der zweite Editorbereich: zwei Dateien nebeneinander.")
 
 Ist das Fenster schmal, liegen die beiden Hälften untereinander statt nebeneinander.
 
@@ -218,7 +221,7 @@ Dateien mit der Endung `.md` (oder `.markdown`) zeigt der Editor als **Vorschau*
 
 Eine vollständige Tabelle steht in der Hilfeseite [Tastenkürzel](hilfe:shortcuts); die Einzelheiten zum Editor in der Hilfeseite [Editor](hilfe:editor).
 
-## Häufige Stolpersteine
+## Fehlerfälle
 
 - **Die Vervollständigung erscheint nicht.** Sie arbeitet in Assembler-Dateien und öffnet sich beim Tippen. Tippe weiter oder öffne sie mit dem Befehl **Vervollständigung öffnen**.
 - **Enter fügt einen Vorschlag ein, obwohl ich eine neue Zeile wollte.** Solange die Liste offen ist, übernimmt Enter den Eintrag. Drücke vorher **Esc**.

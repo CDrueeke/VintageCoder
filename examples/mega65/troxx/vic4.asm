@@ -13,7 +13,7 @@
 ;   Zeichen   Zeichennummer = 16 Bit (niedriges Byte zuerst).  Nummern ab $0100 sind Vollfarb-Kacheln (FCM): Daten bei Nummer * 64 im Chip-RAM,
 ;             8 x 8 Punkte, ein Byte je Punkt = Palettenindex; 0 = durchsichtig, 255 = Farbe aus dem Farb-RAM (zweites Byte der Zelle, ganzer Wert
 ;             als Palettenindex).  Kacheln liegen ab $12000 (Nummer $0480), die Schrift (4 Themen zu 64 Zeichen) ab $14000 (Nummer $0500).
-;   Palette   Register $D100 (rot), $D200 (gruen), $D300 (blau) mit vertauschten Halbbytes; $D070: Bits 7-6 waehlen die Palettenbank in $D100..$D3FF,
+;   Palette   Register $D100 (rot), $D200 (gruen), $D300 (blau) mit vertauschten Nibbles; $D070: Bits 7-6 waehlen die Palettenbank in $D100..$D3FF,
 ;             Bits 3-2 die der Sprites.  Sprite n benutzt die Eintraege 16 n bis 16 n + 15 der Sprite-Bank (Bank 1: $D070 = $44 zum Schreiben, danach $04).
 ;   Sprites   16 x 16 Punkte mit 16 Farben ($D06B = $FF, Hoehe 16 in $D055/$D056, V400 in $D076); Zeiger bei SPR_PTR (VIC-Bank 2), Daten ab SPR_DATA.
 ;             Koordinaten in 640 x 400: X' = x + 79, Y' = y + 107.
@@ -30,7 +30,7 @@ init:
         tay
         taz
         map
-        eom                             ; Speicherumblendung aufheben, Interruptsperre des map beenden
+        eom                             ; Speicherumblendung aufheben, Interrupt-Sperre des map beenden
         lda #$35
         sta $01                         ; RAM ueberall, Ein-/Ausgabe bei $D000
         mega65_enable_vic4

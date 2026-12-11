@@ -38,5 +38,5 @@
   .inp { height: 30px; padding: 0 8px; border-radius: var(--r-ctl); border: 1px solid var(--line2); background: var(--raise); color: var(--text); font: inherit; }
   .row { display: flex; align-items: center; gap: 8px; } .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .chk { display: flex; gap: 8px; align-items: center; margin: 4px 0; font-size: 13px; }
-  .small { font-size: 11.5px; margin: 0 0 8px; } .dim { color: var(--dim); } .err { color: var(--err, #c33); margin: 6px 0 0; }
+  .small { font-size: 11.5px; margin: 0 0 8px; } .dim { color: var(--dim); } .err { color: var(--err); margin: 6px 0 0; }
 </style>

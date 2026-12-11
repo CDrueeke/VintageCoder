@@ -36,3 +36,6 @@ memmap-facts-zeichensatz = Character set
 memmap-facts-zeropage = Zero page
 
 memmap-facts-zeropage-p1-byte-belegt = Zero page: { $p1 } bytes used
+
+# Kontext: memmap_facts.rs, Art und Kategorie einer Speicherseite
+memmap-facts-ea = I/O

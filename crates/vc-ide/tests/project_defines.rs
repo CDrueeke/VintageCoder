@@ -6,11 +6,21 @@ use vc_media::wizard;
 
 fn data() -> PathBuf { PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data") }
 
+fn altes_layout(root: &std::path::Path, datei: &str) {
+    // Die Vorlage legt die Hauptdatei flach in den Projektordner; dieser Test prüft den alten Stil (Quelltext in src/c64/)
+    std::fs::create_dir_all(root.join("src/c64")).unwrap();
+    std::fs::rename(root.join(datei), root.join("src/c64").join(datei)).unwrap();
+    let f = std::fs::read_dir(root).unwrap().flatten().map(|e| e.path()).find(|p| p.extension().map_or(false, |x| x == "vcprj")).unwrap();
+    let t = std::fs::read_to_string(&f).unwrap().replace(&format!("\"{datei}\""), &format!("\"src/c64/{datei}\""));
+    std::fs::write(&f, t).unwrap();
+}
+
 #[test]
 fn defines_of_the_project_target_reach_the_assembler() {
     let dir = std::env::temp_dir().join(format!("vc-defs-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     wizard::create(&data(), &dir, "probe", &["c64".to_string()], "asm-hello").unwrap();
+    altes_layout(&dir, "main.asm");
     let src = dir.join("src/c64/main.asm");
     let text = std::fs::read_to_string(&src).unwrap();
     std::fs::write(&src, text.replace("start:", ".if DEBUG\n        lda #1\n.endif\nstart:")).unwrap();

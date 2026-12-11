@@ -11,7 +11,7 @@ If the program contains source code under a **copyleft license** (GPL, LGPL, AGP
 
 > Note (L001): The program contains source code under GPL-3.0-only (lib/rmtplayr.asm, ...). If you pass the program on, you must comply with the terms of this license (among other things, provide the source code). With --license-report you get the list.
 
-The notice is **not an error**; the build succeeds as usual. The well-known example is the RMT player in the Atari example `music_demo`; the example `prallball` (only MIT-0) triggers nothing.
+The notice is **not an error**; the build succeeds as usual. The well-known example is the RMT player in the Atari example `musik`; the example `prallball` (only MIT-0) triggers nothing.
 
 ## Report
 `vcc build --license-report` lists all contributing files with license, author and source of the information (header line or folder note), also those under MIT-0, CC0 or their own license, and writes the same list to `build/LICENSES.txt`. With `--json` the report comes as JSON. The system files of the target systems appear as `data/sys/...`.

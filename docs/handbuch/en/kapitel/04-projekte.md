@@ -6,19 +6,22 @@ stufe: Beginner
 zeit: 20 minutes
 siehe_auch: [oberflaeche, editor, bauen-starten]
 referenz: [overview, editor, wizard, layout]
+teil: Part I: Getting started
 i18n_status: maschinell
-i18n_quelle: 4637d82f3a38
+i18n_quelle: 4d7b4542b188
 ---
 
 # Projects and files
 
-**Goal:** You understand what a VintageCoder project is and how the file tree is built. You create a new project, open examples, create files and folders, rename them, drag files from outside into the project, set the start program and the sources in the main area **Project** and copy a whole project.
+**Goal:** You understand what a VintageCoder project is and how the file tree is built. You create a new project, open examples, create files and folders, rename them, drag files from outside into the project, set the start program and other programs in the main area **Project**, rename a project and copy a whole project.
 
 ## What you need
 
 - An open project, for example the one from [Your first project](kapitel:erstes-projekt). For exercises with several files, an example also works: on the start page, **Open example** opens a list of all examples from the folder `examples/` of the installation.
 
-## What is a project?
+## Overview
+
+### What is a project?
 
 A **project** is a folder on your hard disk. The most important content is the **project file** with the extension `.vcprj`. It says which target system you program for, which source files belong to the project, which of them is the **start program** and whether a disk should be created. Next to it are your source files, graphics and songs. When you build, a subfolder `build/` is created with the finished programs.
 
@@ -29,21 +32,21 @@ A fresh project from the wizard typically looks like this (here for the C64 with
 ```
 hallo/
   hallo.vcprj          the project file
-  src/c64/main.asm     your source code
+  main.asm             your source code
   build/               created when building (program, listing, ...)
 ```
 
-> **Info:** If a target system has several file structures to choose from, the dialog **New project** offers them. On the command line you do this with `vcc new ... --structure <id>` (`vcc new --list` names the structures).
+> **Info:** The dialog **New project** always creates flat projects. Additional folders are available on the command line with `vcc new ... --structure <id>` (`vcc new --list` names the structures).
 
 ## The start page
 
-If no project is open, the main area **Code** shows the **start page**. You can also reach it at any time through **File > Start page** (this closes the current project; if there are unsaved changes, VintageCoder asks first).
+If no project is open, VintageCoder shows the **start page** (main area **Home**). You can also reach it at any time through **File > Start page** (this closes the current project; if there are unsaved changes, VintageCoder asks first).
 
-![The start page with no project open: the title VintageCoder, the cards Neues Projekt, Projekt oeffnen, and Beispiel oeffnen, the link Projektdatei (.vcprj) waehlen, the section Zuletzt geoeffnete Projekte (still empty), and the sample projects with filters per system and cards with Oeffnen and Kopieren.](bild:willkommen-seite "The start page appears as long as no project is open.")
+![The start page with no project open: the title VintageCoder, the cards 'New project', 'Open project', 'Open example' and 'Open package', the link 'Choose project file (.vcprj) ...', the section 'Recently opened projects' (still empty), and the 'Example projects' with filters per system and cards with 'Open' and 'Copy ...'.](bild:willkommen-seite "The start page appears as long as no project is open.")
 
-On the left are:
+The page has:
 
-- the buttons **New project**, **Open project**, **Choose project file (.vcprj) ...** and **Open example**,
+- the buttons **New project**, **Open project**, **Choose project file (.vcprj) ...**, **Open example** and **Open package**,
 - the list **Recently opened projects**. Each row shows the system, the name, the shortened path and when you last opened the project. The star pins a project (pinned ones are at the top), the menu **...** offers **Open**, **Copy ...**, **Show in folder** and **Remove from list**. If the folder of a project is missing, "Folder missing" is shown next to it,
 - the **Example projects**: a selection of recommended examples, each with **Open** and **Copy ...**. **All examples ...** opens a dialog with a search field in which the examples are sorted by target system.
 
@@ -53,23 +56,24 @@ On the right are the detected emulators ("ready" or "not found") and a **Quick r
 
 ## Step by step: Create a new project
 
-1. Choose **File > New project ...** (**Cmd/Ctrl+Alt+N**) or click **New project** on the start page. The dialog **Create new project** opens with three columns.
-2. On the left, choose the **target system**. Below it you see whether the hardware profile is valid.
-3. In the middle, choose the **language** (**Assembler** or **BASIC**) and a **template**. Below each template are the files that will be created.
-4. On the right, type a name at **Project name** (letters, digits, `_` and `-` only) and choose the **Location** with **Choose ...**. Depending on the system, **BASIC dialect**, **Video standard**, **Memory expansion**, **Default emulator**, **Run target (F5)** and **Disk** are added. Further down you decide which **Character set of the project** you want (**Automatic**, **Standard only (own)** or **None**), whether a **README.md** and a **Git repository** are created and whether **More target systems** are added. The **File structure** shows what will be created.
-5. At the bottom, click **Create and open project**. *Expected:* VintageCoder creates the project and opens it in the main area **Code**.
+1. Choose **File > New project ...** (**Cmd/Ctrl+Alt+N**) or click **New project** on the start page. The dialog **Create new project** opens. You only need four entries.
+2. **Target system:** choose the computer you program for.
+3. **Language and template:** choose **Assembler** or **BASIC** and a template. If the system has several BASIC dialects, you also choose the **BASIC dialect** here.
+4. **Name** (letters, including German umlauts and the sharp s, digits, `_` and `-`) and **Location** (with **Choose ...**). Below you see which files will be created.
+5. If you like, open **More settings**: **Video standard**, **Disk**, on the VIC-20 the **memory expansion**, **Emulator**, **README.md** and **Git repository**. Without these entries the defaults named in that line apply. VintageCoder creates the character set of the project by itself (your ROM as a reference, otherwise the own set, see [Character sets](kapitel:zeichensatz)).
+6. At the bottom, click **Create and open project**. *Expected:* VintageCoder creates a flat project (all files of the template in the project folder) and opens it in the main section **Code**.
 
-![The dialog 'Neues Projekt erstellen' above the start page. On the left is the list 'ZIELSYSTEM' from Commodore 64 (selected) to MEGA65 with the hardware profile 'gueltig'. In the middle is the 'VORLAGE' with 'Assembler-Programm' (selected), 'Steckmodul' and 'Leeres Projekt'. On the right are the 'PROJEKT-DETAILS' with project name, location, video standard, default emulator, start target, disk and character set. At the bottom are the buttons 'Abbrechen' and 'Projekt erstellen und oeffnen'.](bild:neues-projekt-dialog "The dialog 'Neues Projekt erstellen' with target system, template and project details.")
+![The dialog Create new project with the four sections target system, language and template, name and location, the collapsed line More settings and the file tree. At the bottom the target and the buttons Cancel and Create and open project.](bild:neues-projekt-dialog "The dialog Create new project.")
 
 ## The file tree
 
-The **file tree** is in the sidebar of the main area **Code** (heading "Project"). It shows the folders and files of the project as they are on the disk. For some files, a tag after the name says their type. You show and hide the sidebar with **Cmd/Ctrl+B**.
+The **file tree** is in the sidebar (heading "Project") of the main areas **Code**, **Graphics**, **Music** and **Data**. It shows the folders and files of the project as they are on the disk. For some files, a tag after the name says their type. You show and hide the sidebar with **Cmd/Ctrl+B**. You can also drag a file from the tree onto the editor area: it opens in the matching editor. Dropped on an open disk it is put on the disk, and in the hex view it is shown as bytes.
 
-<!-- Bild offen: projektbaum -->
+![The sidebar in the Code area with the project tree: the folders graphics, lib (expanded) and music, below them the files, with jumprun.asm highlighted; the buttons of the sidebar are at the top.](bild:projektbaum "The project tree in the sidebar.")
 
 A click on a file opens it as a tab in the editor, a click on a folder expands or collapses it. With the arrow keys, the **Right arrow** and **Left arrow** keys, **Enter**, **F2** (rename) and **Del** (delete) you can also use the tree without a mouse. If you drag a file or a folder onto another folder in the tree, it is moved there; if you drag it onto the empty area, it goes into the project folder.
 
-At the top of the sidebar are four buttons: **Filter files** (shows a search field that filters the tree by name), **New file**, **New folder** and **Close project**.
+At the top of the sidebar are five buttons: **Filter files** (shows a search field that filters the tree by name), **New file**, **New folder**, **Close project** and **Maximize area**.
 
 Which file belongs to the project and which is the start program is not shown in the tree, but in the main area **Project** (see below).
 
@@ -126,8 +130,8 @@ How to use a dropped binary file in the assembler is shown by the example in the
 You need a copy when you want to try a variant without touching the original, or when you want to use a project or an example as the starting point for a new one.
 
 1. Open the project that you want to copy, or choose **Copy ...** for a project or example on the start page. When copying an open project, VintageCoder saves all open files, so that the copy has the current state.
-2. Choose **File > Copy project ...** (or, in the main area **Project**, the subarea **Share** > **Copy project ...**).
-3. Enter the **Name of the copy**. The suggestion is "<name> copy". The name becomes both the folder name and the name of the project file, so characters such as `/ \ : * ? " < > |` are not allowed.
+2. Choose **File > Copy project ...** (or, in the main area **Project**, the subarea **Export** > **Copy project ...**).
+3. Enter the **Name of the copy**. The suggestion is "`<name>` copy". The name becomes both the folder name and the name of the project file, so characters such as `/ \ : * ? " < > |` are not allowed.
 4. Use **Choose ...** to pick the **Location**. The suggestion is the folder where the original is.
 5. Decide what is copied too. By default, the build folder `build/` (the build results can be created again) and the folder `.git/` (the version history; the copy starts as a new project) are left behind. With **Also copy build folder (build/)** and **Also copy version history (.git/)** you take them along. The dialog says how many files and how much space it is.
 6. Click **Copy**. With the check mark **Open the copy afterwards**, VintageCoder switches to the copy right away.
@@ -136,64 +140,74 @@ The copy is an independent project with a name of its own; all other settings st
 
 ## Text files: character encoding and line endings
 
-All text files in the project (source files, notes, project files) are saved as **UTF-8 without BOM** with **LF** as the line ending, the same on every system. If you open a file that is built differently, VintageCoder still reads it and shows a note:
+VintageCoder saves text files in the project (source files, notes) as **UTF-8 without BOM**; new files get **LF** as the line ending. If you open a file that is built differently, VintageCoder detects this by itself and shows a short note:
 
-- **BOM removed**: a UTF-8 mark at the start of the file is no longer written.
-- **Line endings CRLF to LF**: Windows line endings are converted.
-- **Read as Windows-1252**: files that are not valid UTF-8 (for example older texts with umlauts) are read as Windows-1252 and saved as UTF-8 when you save.
+- **UTF-8 byte order mark (BOM)**: the mark at the start of the file is no longer written when you save.
+- **Read as Windows-1252**: files that are not valid UTF-8 (for example older texts with umlauts, ISO-8859-1 as well) are read as Windows-1252 and saved as UTF-8 when you save.
 
-The file on the disk changes only when you save. Files with null bytes count as binary files and are not shown in the editor. The assembler and the BASIC translator also build source files with BOM or CRLF without errors.
+The file on the disk changes only when you save. Windows line endings (CRLF) are kept; you can switch them yourself (see [The code editor](kapitel:editor)). Binary files and UTF-16 are not opened as text. The assembler and the BASIC translator also build source files with BOM or CRLF without errors.
 
 ## The main area Project
 
-Everything that applies to **this** project is in the main area **Project**. You reach it with the button **Project** in the header bar, with **Cmd/Ctrl+Alt+0** or through **View > Areas > Project area**. In the second row below it are seven subareas. Without an open project, the page asks you to open one first.
+Everything that applies to **this** project is in the main area **Project**. You reach it with the button **Project** in the header bar, with **Cmd/Ctrl+Alt+0** or through **View > Areas > Project area**. In the second row below it are four subareas: **Overview**, **Settings**, **Output** and **Export**. Without an open project, the page asks you to open one first.
 
-![The Projekt area with the Uebersicht subpage. Four cards with a green or gray dot: Allgemein, Ziele (C64, PAL), Quellen (Programme: 1, Quellgruppen: 1), and Diskette (not switched on), each with the button Aendern.](bild:projekt-uebersicht "The project overview shows Allgemein, Ziele, Quellen, and Diskette as cards.")
+![The project overview: a card with project name, system, the buttons 'Build' and 'Run', location, start program and emulator, below it the card 'Last build succeeded' with the table of generated files.](bild:projekt-uebersicht "The project overview with the last build.")
 
 Changes are **checked and saved at once**; there is no Save button for this. If a value is rejected, the page says so.
 
 ### Overview
 
-For each subarea there is a card (**General**, **Targets**, **Sources**, **Disk**) with a state in words and color (fine, note, entry missing, not switched on) and a short entry: name and start program, the target systems, the number of programs and source groups, whether a disk is set up. **Change >** jumps to the matching subarea. Problems of the project file are listed below.
+The overview shows the project at a glance and has up to three cards:
 
-### General
+| Card | Content |
+|---|---|
+| Project card | name, system and variant, the buttons **Build** and **Run**, description, location, start program (with ★) and emulator |
+| **Last build** | the result of the last build and a table of the generated files with size and time |
+| **Notes** | appears only if something is wrong, for example a missing file or a problem of the project file; the buttons in each row lead to **Output** or to **Settings** |
 
-- **Name** and **Description** of the project. The name must not be empty.
-- **Start program:** the program that **F5** runs and that is built first when building. "Automatic" means: the first program of the sources.
-- **Restore the most recently opened files when opening:** switch; **Apply** saves it.
+### Settings
 
-### Targets
+The card **Project** has **Name**, **Description** and **Start program** (the program that **F5** runs; "Automatic" means: the first program). The card **System and start** shows the **Target system**; it is set when the project is created and is only displayed here. It also has **Video standard**, **Emulator**, **Run target (F5)** and, for BASIC projects, the **Dialect**. BASIC projects also have the card **BASIC** with **Start** and **Step** of the line numbers, **Build compact** and **Syntax check when building**.
 
-The target systems of the project, each with its **variant** (for example PAL or NTSC), which determines clock and number of lines for the emulator, the preview and timing. If the system has no variants, it says so. Adding or removing target systems is not yet possible here.
+**Other programs** lists the remaining programs of the project in **build order**. They are built along if the project has a disk (or with `vcc build`). With **+ Add program …** you pick a file from the project, the arrows change the order, and you can take a file out again (the file itself stays).
 
-### Sources
+**Each file in the list is a program of its own.** They are not joined into one program. Include the parts of a program with `#include "file"` (path relative to the including file); such parts do not belong in the list.
 
-The programs of the project **in build order**, sorted into **source groups** (each with type, target system and, for BASIC, the dialect). A click on a file name opens the file in the code editor. The start program has a star (★); **As start program** makes another file the start program. With the arrows up and down you change the order within a group. If a file is missing on the disk, it is shown in red with the word "missing". If the project contains BASIC sources, there is also the card **BASIC** here with **Start** and **Step** of the line numbers, **Build compact** and **Syntax check when building**.
+The card **ROMs in the project** shows ROM files under `roms/<system>/` with role, revision and checksum. **Copy ROM files into the project ...** takes only files recognized as a ROM of the target system and adds `roms/` to `.gitignore`; **Remove** deletes the copy in the project after asking. These ROMs take precedence over the ROM directory at start (see [ROM files](hilfe:roms)).
 
-### Build and run
+The **Editors** card has a checkbox for each editor: sprite editor, character set, tile and map editor, screen, palette, tracker, disk, hex and memory. If you only write code, untick them all and you see just the code editor plus Project, Debug, Settings and Help, which always stay visible. An editor you untick is missing from the navigation, the command palette, the keyboard shortcuts and the help topics. If you open a file of its type (for example a `.vcsprite`), it appears as text in the code editor and a message gives the reason. If you turn off the area you are working in, VintageCoder switches to Code. The choice applies per project and is stored in the project file (field `editors_off`); the files themselves stay unchanged, and projects without this field show all editors as before.
 
-The card **Last build** shows the result of the last build in this session (time, without errors or number of errors) with the buttons **Build** and **Run**. The card **Emulator per target** names the emulator and the run target for each target system, as far as this project defines them. The card **Packages (registry)** lists the loaded packages with their origin. More about building is in the chapter [Build and run](kapitel:bauen-starten).
+**Advanced** is collapsed. It contains the handling of illegal opcodes, **Restore session** (the tabs that were open last) and **Use project picture (projektbild.png)** for the start page. If an older project has several target systems, you also manage them here; new projects have one target system, and no further ones can be added.
 
-### Disk
+### Rename the project
 
-If the project has a Turbo BASIC XL disk (Atari, BASIC dialect "Turbo BASIC XL"), the card **Turbo BASIC XL** appears here with the state of the disk and the buttons **Provide ...**, **Check**, **Shrink ...** and **Open in the Disk editor**. For other projects, a note says that there are no special settings. Having a disk created when building is not set in this user interface in this version; the **Overview** shows whether one is set up. More about disks is in the chapter [Disk editor, segments, ROMs](kapitel:disk-studio).
+Change the name in the field **Name** and confirm. VintageCoder asks and then renames the **folder and the project file** as well. Allowed are letters (including German umlauts and the sharp s), digits, `-` and `_`, at most 48 characters. An existing folder or file is never overwritten. VintageCoder saves the open files first; during a build or a debug session it is not possible. Old build results keep their names.
 
-### Share
+### Output
 
-Here you copy the project (**Copy project ...**, procedure see above), for example for passing it on or as a backup. Below it, a note says that the export of graphics, character sets and music is in the respective editor (button **Export ...**; the files created may be used freely). The list **Recently opened** shows the last projects with a button **Open**.
+The page **Output** shows what building produces and defines what goes onto the disks. More about building itself is in the chapter [Build and run](kapitel:bauen-starten).
+
+The card **Generated files** lists programs, listing, symbols and disk images with **Type**, **File**, **Size** and **Time**. For the first program and for every disk image, **Show in folder** opens the folder in the file manager.
+
+The card **Disks** defines which disk images are created when building and what is on them. Setting up, the content list, several disks and the disk editor are described in the chapter [Disks](kapitel:disketten).
+
+If the project has a Turbo BASIC XL disk (Atari), the page also has the card **Turbo BASIC XL** with the buttons **Provide ...**, **Check**, **Shrink ...** and **Open in the Disk editor**. How to open and edit images is described in the chapter [Disks](kapitel:disketten).
+
+### Export
+
+Here you save the project as a package (**Save as package ...**), open a package (**Open package ...**) or copy the project (**Copy project ...**, procedure see above). What goes along and how you check a package is described in the chapter [Passing on a project](kapitel:weitergeben). The export of graphics, character sets and music is in the respective editor (button **Export ...**).
 
 ### Step by step: Change the start program
 
-1. Open the main area **Project** and choose **Sources**.
-2. For the file that F5 should run, click **As start program**. *Expected:* The star ★ moves to this file.
-3. Alternatively, in the subarea **General**, choose the file from the list in the field **Start program**.
+1. Open the main area **Project** and choose **Settings**.
+2. Choose the file from the list in the field **Start program**. *Expected:* F5 now runs this file.
 
-## Common stumbling blocks
+## Common problems
 
 - **The file does not appear in the file tree.** If you created it outside VintageCoder, right-click the empty area > **Reload**.
-- **F5 runs the wrong file.** The start program is in the main area **Project**, subarea **Sources** (star ★) and in the subarea **General**.
+- **F5 runs the wrong file.** The start program is in the main area **Project**, subarea **Settings** (field **Start program**).
 - **After renaming, the assembler does not find a file any more.** Check the `.include` and `.incbin` lines; if files changed outside VintageCoder, you have to correct them by hand.
-- **A file in the sources is red with "missing".** The project file points to a file that is no longer on the disk. Create it again or change the start program.
+- **The overview reports "Missing file".** The project file points to a file that is no longer on the disk. Create it again, or take it out in the settings or from the disk.
 - **Renaming or moving does not work.** Save all changed files first (**Cmd/Ctrl+Alt+S**).
 
 ## What next?

@@ -26,7 +26,7 @@
 ;   PLAYING/FILL -> LEVELCLEAR -> LEVELINIT.   Hauptschleife: tick (wait_frame, sprites.update, fx_fill, sound.update) -> Zustandsprozedur (STATES).
 ;
 ; WAS DER CODE AUF DER HARDWARE TUT
-;   ANTIC: Anzeigelisten fuer Spiel- und Titelbild (antic.asm), Zeichensatz-RAM an CHARSET, Bildschirm SCR; DLI und Bildruecklauf-Interrupt (dli.asm) setzen
+;   ANTIC: Display Lists fuer Spiel- und Titelbild (antic.asm), Zeichensatz-RAM an CHARSET, Bildschirm SCR; DLI und Bildruecklauf-Interrupt (dli.asm) setzen
 ;   Farben je Textzeile und Farbbalken im Rand; Player/Missiles an PM_BASE (pmg.asm); POKEY (sound.asm); PIA und TRIG fuer die Joysticks (input.asm).
 ;   Das Betriebssystem bleibt eingeschaltet (Zeitgeber, Schatten, CIO fuer die Bestenliste); BASIC ist aus.
 ;
@@ -35,7 +35,7 @@
 ;   $2000-$6FFF  Programm (Segment PROGRAM): Code, Tabellen, Grafik- und Figurenvorlagen
 ;   $7000-$73FF  Zeichensatz-RAM (128 Zeichen: 0..63 Kopie der ROM-Schrift fuer Modus 2, 64..127 eigene Grafik und Seitenschrift fuer Modus 4)
 ;   $7800-$7FFF  Player/Missile-Speicher (PMBASE $78, Einzelzeilen: Missiles +$300, Spieler 0..3 ab +$400)
-;   $8000-$83BF  Bildschirm (40 x 24), $83C0-$83EF Lauftextpuffer, $8400 Anzeigelisten, $8480 Farbtabellen je Zeile
+;   $8000-$83BF  Bildschirm (40 x 24), $83C0-$83EF Lauftextpuffer, $8400 Display Lists, $8480 Farbtabellen je Zeile
 ;   $8500-$86FF  Spielvariablen, Klang, Bestenliste;  $8700-$89B4 Spielfeldzustand GRIDST;  $8A00-$94D3 gesicherte Gitter der Spieler
 ;
 ; SPEICHERPLAN DER ZEROPAGE (wie die C64-Fassung, um $7E nach oben verschoben)

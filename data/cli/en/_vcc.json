@@ -1,8 +1,8 @@
 {
-  "i18n": { "status": "geprüft", "source_hash": "38b5046fdd5e" },
+  "i18n": { "status": "geprüft", "source_hash": "4b6df5dcab06" },
   "program": "vcc",
   "summary": "Assembler, BASIC, media and tests for retro systems",
-  "intro": "vcc is the command-line tool of VintageCoder. It translates assembler and BASIC for C64, C128, Plus/4, VIC-20, Atari 8-bit and MEGA65, creates projects, builds disks and runs tests.",
+  "intro": "vcc is the command-line tool of VintageCoder. It translates assembler and BASIC for C64, C128, Plus/4, VIC-20, Atari 8-bit and MEGA65, creates projects, builds disks and runs tests. `vcc --version` shows the program version and, on a line of its own, the version of the assembler language (VCASM 1.0).",
   "groups": [
     { "id": "bauen", "label": "Build programs" },
     { "id": "projekte", "label": "Projects" },

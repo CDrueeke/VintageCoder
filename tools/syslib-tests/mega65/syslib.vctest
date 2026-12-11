@@ -1,0 +1,147 @@
+{
+ "kind": "test",
+ "target": "mega65",
+ "program": "build/syslib.prg",
+ "static": [
+  {
+   "check": "overlap"
+  }
+ ],
+ "tests": [
+  {
+   "name": "input: joy_read ohne Eingabe = 0",
+   "call": "t_joy_read",
+   "expect": [
+    "a == 0"
+   ],
+   "timeoutMs": 20000
+  },
+  {
+   "name": "input: fire_pressed ohne Eingabe = kein Feuer",
+   "call": "t_fire_none",
+   "expect": [
+    "a == 0"
+   ],
+   "timeoutMs": 20000
+  },
+  {
+   "name": "timing: wait_frame kehrt zurück",
+   "call": "t_wait_frame",
+   "expect": [
+    "a == 0"
+   ],
+   "timeoutMs": 20000
+  },
+  {
+   "name": "timing: wait_raster 100 endet auf dieser Zeile",
+   "call": "t_wait_raster",
+   "expect": [
+    "a == 100"
+   ],
+   "timeoutMs": 20000
+  },
+  {
+   "name": "timing: delay_frames 3 kehrt zurück",
+   "call": "t_delay_frames",
+   "expect": [
+    "a == 0",
+    "x == 0"
+   ],
+   "timeoutMs": 20000
+  },
+  {
+   "name": "random: rnd8 aus 1 gibt 2",
+   "setup": {
+    "mem": {
+     "rnd_state8": 1
+    }
+   },
+   "call": "rnd8",
+   "expect": [
+    "a == 2"
+   ],
+   "timeoutMs": 20000
+  },
+  {
+   "name": "random: rnd8 aus $80 gibt $1d (Rückkopplung)",
+   "setup": {
+    "mem": {
+     "rnd_state8": 128
+    }
+   },
+   "call": "rnd8",
+   "expect": [
+    "a == $1d"
+   ],
+   "timeoutMs": 20000
+  },
+  {
+   "name": "random: rnd8 aus $81 gibt $1f",
+   "setup": {
+    "mem": {
+     "rnd_state8": 129
+    }
+   },
+   "call": "rnd8",
+   "expect": [
+    "a == $1f"
+   ],
+   "timeoutMs": 20000
+  },
+  {
+   "name": "random: rnd8 hat die Länge 255",
+   "call": "t_rnd8_periode",
+   "expect": [
+    "x == 255"
+   ],
+   "timeoutMs": 20000
+  },
+  {
+   "name": "random: rnd16 aus 1 gibt $b400 (A niedrig, X hoch)",
+   "setup": {
+    "mem": {
+     "rnd_state16": 1,
+     "rnd_state16+1": 0
+    }
+   },
+   "call": "rnd16",
+   "expect": [
+    "a == 0",
+    "x == $b4"
+   ],
+   "timeoutMs": 20000
+  },
+  {
+   "name": "random: rnd16 aus 2 gibt 1",
+   "setup": {
+    "mem": {
+     "rnd_state16": 2,
+     "rnd_state16+1": 0
+    }
+   },
+   "call": "rnd16",
+   "expect": [
+    "a == 1",
+    "x == 0"
+   ],
+   "timeoutMs": 20000
+  },
+  {
+   "name": "random: rnd16 hat die Länge 65535 ($ffff)",
+   "call": "t_rnd16_periode",
+   "expect": [
+    "a == $ff",
+    "x == $ff"
+   ],
+   "timeoutMs": 120000
+  },
+  {
+   "name": "random: rnd_seed_frame setzt Zustände ungleich 0",
+   "call": "t_seed",
+   "expect": [
+    "a == 0"
+   ],
+   "timeoutMs": 20000
+  }
+ ]
+}

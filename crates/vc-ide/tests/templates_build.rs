@@ -43,7 +43,7 @@ fn cartridge_is_a_variant_of_asm_hello() {
     let a = wizard::create(&data, &d1, "probe", &[sid.clone()], "cartridge").unwrap();
     let b = wizard::create_with(&data, &d2, "probe", &[sid.clone()], "asm-hello", Some("cartridge")).unwrap();
     assert_eq!(a["files"], b["files"]);
-    assert!(std::fs::read_to_string(d1.join("src/c64/module.asm")).unwrap().contains(".cartridge"));
+    assert!(std::fs::read_to_string(d1.join("module.asm")).unwrap().contains(".cartridge"));
     let (p1, p2): (serde_json::Value, serde_json::Value) = (serde_json::from_str(&std::fs::read_to_string(d1.join("probe.vcprj")).unwrap()).unwrap(), serde_json::from_str(&std::fs::read_to_string(d2.join("probe.vcprj")).unwrap()).unwrap());
     assert_eq!(p1["sources"][0]["kind"], "asm"); assert_eq!(p1["sources"], p2["sources"]);
     // nicht für jedes System, unbekannte Variante

@@ -16,14 +16,17 @@ fn read_json(p: &Path) -> Result<Value, String> {
 }
 
 /// Verfügbare Vorlagen und Systeme (für Auswahldialoge)
+/// Entfernt bei einem einzelnen Zielsystem den Ordner `src/<system>/` vor dem Dateinamen (flache Projekte wie die Beispiele)
+pub fn flacher_pfad(pfad: &str, system: &str) -> String {
+    let vor = format!("src/{system}/"); pfad.strip_prefix(&vor).unwrap_or(pfad).to_string()
+}
+
 pub fn templates(data: &Path) -> Result<Value, String> {
     let idx = read_json(&data.join("templates/index.json"))?;
     let sys = read_json(&data.join("templates/systems.json"))?;
     let systems: Vec<Value> = sys["systems"].as_object().ok_or(vc_i18n::t!("media-systems-fehlt"))?.iter().filter(|(k, _)| vc_target::target_available(data, k)).map(|(k, v)| json!({ "id": k, "label": v["label"] })).collect();
     Ok(json!({ "templates": idx["templates"], "systems": systems }))
 }
-
-fn valid_name(n: &str) -> bool { !n.is_empty() && n.len() <= 48 && n.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-') }
 
 /// Projekt in `dir` anlegen (der Ordner wird bei Bedarf erzeugt, darf aber noch keine `.vcprj` enthalten).
 /// `cartridge` gilt weiter als Kurzform für die Vorlage `asm-hello` in der Variante `cartridge` (Steckmodul).
@@ -34,7 +37,8 @@ pub fn create(data: &Path, dir: &Path, name: &str, systems: &[String], template:
 /// Wie `create`, mit einer Variante der Vorlage (`variants` in `index.json`, z. B. `cartridge` bei `asm-hello`): Die Variante ersetzt
 /// Dateien und Quellen der Vorlage und hat eigene Systeme.
 pub fn create_with(data: &Path, dir: &Path, name: &str, systems: &[String], template: &str, variant: Option<&str>) -> Result<Value, String> {
-    if !valid_name(name) { return Err(vc_i18n::t!("media-projektname-nur-buchstaben-ziffern-und").into()); }
+    let name = &vc_core::projname::nfc(name);
+    if !vc_core::projname::gueltig(name) { return Err(vc_i18n::t!("media-projektname-nur-buchstaben-ziffern-und").into()); }
     if systems.is_empty() { return Err(vc_i18n::t!("media-mindestens-ein-zielsystem-waehlen").into()); }
     let idx = read_json(&data.join("templates/index.json"))?;
     let sys = read_json(&data.join("templates/systems.json"))?;
@@ -53,8 +57,12 @@ pub fn create_with(data: &Path, dir: &Path, name: &str, systems: &[String], temp
     if let Ok(rd) = std::fs::read_dir(dir) {
         if rd.flatten().any(|e| e.path().extension().map_or(false, |x| x == "vcprj")) { return Err(vc_i18n::t!("media-p1-enthaelt-schon-ein-projekt", p1 = dir.display())); }
     }
-    std::fs::create_dir_all(dir.join("src")).map_err(|e| e.to_string())?;
-    let subst = |s: &str, sy: &str| s.replace("{system}", sy).replace("{{name}}", name);
+    // Ein Zielsystem: flach wie die Beispiele (die Hauptdatei liegt im Projektordner); mehrere Systeme (nur Kommandozeile): `src/<system>/`
+    let flach = systems.len() == 1;
+    std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    if !flach { std::fs::create_dir_all(dir.join("src")).map_err(|e| e.to_string())?; }
+    let subst = |s: &str, sy: &str| { // im Inhalt der Vorlagen (Bildschirmtext, Modulname) Umlaute ersetzen: BASIC und die Zeichensätze der Rechner kennen sie nicht
+        let s = s.replace("{system}", sy).replace("{{name}}", &vc_core::projname::ascii(name)); if flach { flacher_pfad(&s, sy) } else { s } };
     let (mut written, mut sources) = (vec![], vec![]);
     for s in systems {
         let mut files = vec![];

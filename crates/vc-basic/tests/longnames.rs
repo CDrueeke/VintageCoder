@@ -40,11 +40,19 @@ fn long_program_gives_the_same_bytes_as_the_hand_shortened_one() {
 }
 
 #[test]
+fn long_names_apply_by_themselves() {
+    let auto = cbm("cbm_v2", "punkte = 1 : score = punkte\nfor zaehler = 1 to 3 : next zaehler\n");
+    assert_eq!(auto.prg, cbm("cbm_v2", "#longnames\npunkte = 1 : score = punkte\nfor zaehler = 1 to 3 : next zaehler\n").prg);
+    assert_eq!(auto.names.len(), 3);
+}
+
+#[test]
 fn without_directive_nothing_changes() {
-    let src = "print punkte + total\n";
+    // gedrängt geschrieben bleibt alles klassisch
+    let src = "print punkte + total : fori=1to2\n";
     let c = cbm("cbm_v2", src);
     assert!(c.names.is_empty());
-    assert_eq!(c.prg, cbm("cbm_v2", "10 print punkte + total\n").prg);
+    assert_eq!(c.prg, cbm("cbm_v2", "10 print punkte + total : fori=1to2\n").prg);
 }
 
 #[test]
@@ -167,7 +175,7 @@ fn lookup_and_table_text() {
     let src = "#longnames\nfeld(3) = 1 : punkte = 2 : punkte$ = \"a\"\n";
     let e = longnames::lookup(src, Target::Cbm(&d), "punkte");
     assert_eq!(e.iter().map(|n| n.short.as_str()).collect::<Vec<_>>(), vec!["PU", "PU$"]);
-    assert!(longnames::lookup("feld = 1\n", Target::Cbm(&d), "feld").is_empty(), "ohne #longnames keine Umsetzung");
+    assert!(longnames::lookup("feld = 1 : fori=1to2\n", Target::Cbm(&d), "feld").is_empty(), "ohne #longnames keine Umsetzung");
     let t = longnames::table_text(&cbm("cbm_v2", src).names);
     assert!(t.contains("feld(…)") && t.contains("FE(…)") && t.contains("punkte$"), "{t}");
 }
@@ -187,16 +195,16 @@ fn basic2asm_accepts_long_names() {
 #[test]
 fn help_and_example_programs_build() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-    // Die Seite `basic-names.md`: jeder ```basic-Block mit `#longnames` (außer Fehler-, Atari- und Hilfsdateien) muss bauen
+    // Die Seite `basic-names.md`: jeder ```basic-Block (außer Fehler-, Atari- und Hilfsdateien) muss bauen
     let help = std::fs::read_to_string(root.join("crates/vc-ide/help/basic-names.md")).unwrap();
     let mut with_names = 0;
     for b in help.split("```").skip(1).step_by(2) {
         let (info, body) = b.split_once('\n').unwrap_or((b, ""));
-        if !info.starts_with("basic") || info.contains("fehler") || info.contains("system=") || info.contains("datei=") || !body.contains("#longnames") { continue; }
+        if !info.starts_with("basic") || info.contains("fehler") || info.contains("system=") || info.contains("datei=") { continue; }
         if !cbm("cbm_v2", body).names.is_empty() { with_names += 1; }
     }
     assert!(with_names >= 4, "zu wenige Beispiele mit langen Namen: {with_names}");
-    let ex = std::fs::read_to_string(root.join("examples/c64/basic_langenamen/punkte.bas")).unwrap();
+    let ex = std::fs::read_to_string(root.join("testdata/beispiele/c64/basic_langenamen/punkte.bas")).unwrap();
     for id in DIALECTS { assert!(cbm(id, &ex).names.len() >= 7, "{id}"); }
 }
 

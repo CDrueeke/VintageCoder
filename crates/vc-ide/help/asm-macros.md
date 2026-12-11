@@ -192,7 +192,7 @@ Beendet das laufende Makro, den Rest des Rumpfs übersetzt der Assembler nicht. 
 ;= a2 01 ea a2 02
 ```
 
-Marken mit `@` hinter der `.exitmacro`-Stelle sind dann nicht definiert; springe also nicht dorthin. `.break` und `.continue` wirken nicht über ein Makro hinweg (**E210**, wenn sie im Makro stehen, das in einer Schleife aufgerufen wird).
+Labels mit `@` hinter der `.exitmacro`-Stelle sind dann nicht definiert; springe also nicht dorthin. `.break` und `.continue` wirken nicht über ein Makro hinweg (**E210**, wenn sie im Makro stehen, das in einer Schleife aufgerufen wird).
 
 ### Beispiele
 

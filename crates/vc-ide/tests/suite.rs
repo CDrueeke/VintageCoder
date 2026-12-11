@@ -88,16 +88,16 @@ fn events_replace_and_extend_results() {
     assert!(!s.running && s.error.as_deref() == Some("kaputt"));
 }
 
-const ASM: &str = include_str!("../../../examples/c64/tests_demo/tests_demo.asm");
-const TESTS: &str = include_str!("../../../examples/c64/tests_demo/tests_demo.vctest");
+const ASM: &str = include_str!("../../../examples/c64/programmtest/programmtest.asm");
+const TESTS: &str = include_str!("../../../examples/c64/programmtest/programmtest.vctest");
 
 fn project(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("vc-suite-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("tests_demo.asm"), ASM).unwrap();
-    std::fs::write(dir.join("tests_demo.vctest"), TESTS).unwrap();
-    assert_eq!(build(&Ctx { root: &dir, data: &data() }, "tests_demo.asm", Some("c64")).unwrap()["ok"], true);
+    std::fs::write(dir.join("programmtest.asm"), ASM).unwrap();
+    std::fs::write(dir.join("programmtest.vctest"), TESTS).unwrap();
+    assert_eq!(build(&Ctx { root: &dir, data: &data() }, "programmtest.asm", Some("c64")).unwrap()["ok"], true);
     dir
 }
 
@@ -121,17 +121,17 @@ fn run_without_emulator_reports_static_checks_and_skips_the_rest_with_reason() {
     assert_eq!(st.title, STATIC_TITLE);
     assert!(st.items.iter().any(|i| i.outcome.name == "Zyklen irq_handler ≤ 24" && i.outcome.measured.as_deref() == Some("20")));
     let g = &s.groups[1];
-    assert_eq!((g.title.as_str(), g.backend.clone(), g.items.len()), ("tests_demo.vctest", None, 4));
+    assert_eq!((g.title.as_str(), g.backend.clone(), g.items.len()), ("programmtest.vctest", None, 4));
     assert!(g.items.iter().all(|i| i.outcome.state == State::Skipped && i.outcome.detail.contains("kein Emulator gewählt")), "{:?}", g.items);
     assert_eq!(s.failed_count(), 0);
     // Marke an der Zeile des Labels irq_handler
-    let m = s.marks_for(&dir, "tests_demo.asm");
-    assert!(m.iter().any(|x| x.line == 49 && x.text.starts_with("OK")), "{m:?}");
+    let m = s.marks_for(&dir, "programmtest.asm");
+    assert!(m.iter().any(|x| x.line == 60 && x.text.starts_with("OK")), "{m:?}");
     // abgebrochen: keine Emulator-Gruppen, aber die statischen Prüfungen stehen
     let (ev, s) = collect(&req, true);
     assert!(s.groups.len() == 1 && matches!(ev.last(), Some(Event::Done { .. })), "{ev:?}");
     // Einzeltest: nur die Datei, übrige Ergebnisse bleiben
-    let one = RunRequest { only: Only::Test(dir.join("tests_demo.vctest"), "next_color: 3 wird 4".into()), ..req.clone() };
+    let one = RunRequest { only: Only::Test(dir.join("programmtest.vctest"), "next_color: 3 wird 4".into()), ..req.clone() };
     let (_, s1) = collect(&one, false);
     assert_eq!(s1.groups[1].items.len(), 1);
     assert_eq!(s1.groups[1].items[0].outcome.name, "next_color: 3 wird 4");
@@ -143,7 +143,7 @@ fn run_with_missing_build_marks_tests_skipped_and_static_failed() {
     let dir = std::env::temp_dir().join(format!("vc-suite-nobuild-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("tests_demo.vctest"), TESTS).unwrap();
+    std::fs::write(dir.join("programmtest.vctest"), TESTS).unwrap();
     let req = RunRequest { root: dir.clone(), data: data(), backend: Some("vice".into()), strict: false, only: Only::All, hardware: None };
     let (_, s) = collect(&req, false);
     assert!(s.groups[0].items.iter().any(|i| i.outcome.is_error() && i.outcome.detail.contains("zuerst bauen")), "{:?}", s.groups[0]);
@@ -157,7 +157,7 @@ fn run_with_missing_build_marks_tests_skipped_and_static_failed() {
 fn run_with_vice() {
     if std::env::var("VC_EMU_TESTS").is_err() { eprintln!("übersprungen (VC_EMU_TESTS=1 setzen)"); return; }
     let dir = project("vice");
-    let f = dir.join("tests_demo.vctest");
+    let f = dir.join("programmtest.vctest");
     let req = RunRequest { root: dir.clone(), data: data(), backend: Some("vice".into()), strict: false, only: Only::Test(f.clone(), "next_color: 3 wird 4".into()), hardware: None };
     let (_, s) = collect(&req, false);
     let g = &s.groups[1];
@@ -173,7 +173,7 @@ fn run_with_vice() {
 fn prepare_debug_arms_the_trap_with_vice() {
     if std::env::var("VC_EMU_TESTS").is_err() { eprintln!("übersprungen (VC_EMU_TESTS=1 setzen)"); return; }
     let dir = project("debug");
-    let mut plan = vc_ide::tests::suite::prepare_debug(&dir.join("tests_demo.vctest"), &data(), "next_color: 15 wird 0").unwrap();
+    let mut plan = vc_ide::tests::suite::prepare_debug(&dir.join("programmtest.vctest"), &data(), "next_color: 15 wird 0").unwrap();
     assert_eq!(plan.target, "c64");
     assert!(plan.symbols.contains_key("next_color"));
     assert_eq!((plan.info.trap, plan.info.call, plan.info.halt, plan.info.prologue), (0xC000, 0xC000, 0xC003, false));
@@ -182,21 +182,21 @@ fn prepare_debug_arms_the_trap_with_vice() {
     assert_eq!(plan.backend.read_mem(0xFB, 1).unwrap(), vec![15], "Setup geschrieben");
     assert!(plan.backend.run_until(plan.info.halt, std::time::Duration::from_secs(3)).unwrap());
     assert_eq!(plan.backend.read_mem(0xFB, 1).unwrap(), vec![0], "next_color hat 15 auf 0 gesetzt");
-    assert!(vc_ide::tests::suite::prepare_debug(&dir.join("tests_demo.vctest"), &data(), "gibt es nicht").is_err());
+    assert!(vc_ide::tests::suite::prepare_debug(&dir.join("programmtest.vctest"), &data(), "gibt es nicht").is_err());
     plan.backend.stop();
     std::fs::remove_dir_all(&dir).ok();
 }
 
-const MB_ASM: &str = include_str!("../../../examples/c64/tests_demo/tests_mailbox.asm");
-const MB_TESTS: &str = include_str!("../../../examples/c64/tests_demo/tests_mailbox.vctest");
+const MB_ASM: &str = include_str!("../../../examples/c64/programmtest/programmtest_postfach.asm");
+const MB_TESTS: &str = include_str!("../../../examples/c64/programmtest/programmtest_postfach.vctest");
 
 fn mailbox_project(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("vc-suite-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("tests_mailbox.asm"), MB_ASM).unwrap();
-    std::fs::write(dir.join("tests_mailbox.vctest"), MB_TESTS).unwrap();
-    assert_eq!(build(&Ctx { root: &dir, data: &data() }, "tests_mailbox.asm", Some("c64")).unwrap()["ok"], true);
+    std::fs::write(dir.join("programmtest_postfach.asm"), MB_ASM).unwrap();
+    std::fs::write(dir.join("programmtest_postfach.vctest"), MB_TESTS).unwrap();
+    assert_eq!(build(&Ctx { root: &dir, data: &data() }, "programmtest_postfach.asm", Some("c64")).unwrap()["ok"], true);
     dir
 }
 
@@ -209,12 +209,12 @@ fn mailbox_files_form_their_own_group_and_cannot_be_debugged_with_a_trap() {
     assert!(g.mailbox && g.file.is_some(), "{g:?}");
     assert_eq!(g.items.len(), 1);
     assert!(g.items[0].outcome.state == State::Skipped && g.items[0].outcome.detail.contains("kein Emulator"), "{:?}", g.items[0]);
-    let e = vc_ide::tests::suite::prepare_debug(&dir.join("tests_mailbox.vctest"), &data(), "double, plus3 und Speicher (Selbsttest)").err().expect("Fehler erwartet");
+    let e = vc_ide::tests::suite::prepare_debug(&dir.join("programmtest_postfach.vctest"), &data(), "double, plus3 und Speicher (Selbsttest)").err().expect("Fehler erwartet");
     assert!(e.contains("Postfach-Modus"), "{e}");
     std::fs::remove_dir_all(&dir).ok();
 }
 
-/// Mit echtem VICE: das Beispiel „tests_mailbox“ bestätigt sein Postfach-Ergebnis
+/// Mit echtem VICE: das Beispiel „programmtest_postfach“ bestätigt sein Postfach-Ergebnis
 #[test]
 fn mailbox_example_with_vice() {
     if std::env::var("VC_EMU_TESTS").is_err() { eprintln!("übersprungen (VC_EMU_TESTS=1 setzen)"); return; }

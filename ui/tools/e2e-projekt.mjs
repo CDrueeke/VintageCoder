@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Ablauftest Bereich „Projekt“ (P1): erster Hauptbereich, zweite Reihe mit sieben Seiten, Befehl „Projekt-Einstellungen“, Befehlspalette, Englisch, ohne Projekt.
+// Ablauftest Bereich „Projekt“ (P1): erster Hauptbereich, zweite Reihe mit vier Seiten, Befehl „Projekt-Einstellungen“, Befehlspalette, Englisch, ohne Projekt.
+// Projekt: frisch angelegt mit `vcc new <ordner>/hello` (wird verändert).
 // Aufruf: node tools/e2e-projekt.mjs <Projektordner> [Bilderordner]
 import { webkit } from "playwright";
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
 
 const [proj, shots] = process.argv.slice(2);
 if (!proj) { console.error("Aufruf: node tools/e2e-projekt.mjs <Projektordner> [Bilder]"); process.exit(2); }
@@ -24,7 +25,7 @@ const titel = () => page.locator("[data-projekt-titel]").innerText();
 ok((await hauptNav())[0]?.trim() === "Startseite" && (await hauptNav())[1]?.trim() === "Projekt" && (await hauptNav()).length === 7, "Hauptnavigation: „Startseite“ steht ganz links, danach „Projekt“ und die sechs Bereiche: " + (await hauptNav()).map((x) => x.trim()).join(" | "));
 await page.evaluate(() => window.__vc.runCommand("nav:projekt")); await page.waitForTimeout(300);
 ok((await page.locator("[data-projekt=leer]").count()) === 1 && /Öffne zuerst ein Projekt/.test(await page.locator("[data-projekt=leer]").innerText()), "Ohne Projekt erklärt die Seite, was zu tun ist (nichts bleibt leer)");
-ok((await subNav()).length === 7, "Zweite Reihe: sieben Seiten: " + (await subNav()).map((x) => x.trim()).join(" | "));
+ok((await subNav()).length === 4, "Zweite Reihe: vier Seiten: " + (await subNav()).map((x) => x.trim()).join(" | "));
 
 // 2) Mit Projekt: Seiten wechseln
 await page.evaluate(async (p) => { await window.__vc.openProject(p); }, proj); await page.waitForTimeout(900);
@@ -32,123 +33,230 @@ await page.evaluate(() => window.__vc.runCommand("nav:projekt")); await page.wai
 ok(await page.evaluate(() => window.__vc.ui.mode === "projekt"), "Bereich Projekt ist aktiv");
 ok(/Übersicht/.test(await titel()), "Erste Seite: Übersicht (" + (await titel()) + ")");
 ok((await page.locator("[role=group][aria-label='Unterbereiche'] button[aria-current=page]").innerText()).trim() === "Übersicht", "Die Übersicht ist in der zweiten Reihe als aktuelle Seite gekennzeichnet");
-for (const [id, text] of [["allgemein", "Allgemein"], ["ziele", "Ziele"], ["quellen", "Quellen"], ["bauen", "Bauen und Starten"], ["diskette", "Diskette"], ["weitergeben", "Weitergeben"]]) {
+for (const [id, text] of [["einstellungen", "Einstellungen"], ["ausgabe", "Ausgabe"], ["export", "Export"], ["uebersicht", "Übersicht"]]) {
   await page.locator("[role=group][aria-label='Unterbereiche'] button", { hasText: new RegExp("^\\s*" + text + "\\s*$") }).click(); await page.waitForTimeout(250);
   ok((await page.locator("[data-projekt]").first().getAttribute("data-projekt")) === id && (await titel()).includes(text), "Seite „" + text + "“ öffnet (" + (await titel()) + ")");
 }
-await page.evaluate(() => window.__vc.runCommand("nav:projekt:diskette")); await page.waitForTimeout(400);
-ok(/ohne Turbo|Turbo/i.test(await page.locator("[data-projekt=diskette]").innerText()), "Seite Diskette: Platz der Turbo-Karte (Hinweis oder Karte)");
+// Klick auf die Projektdatei im Baum öffnet die Einstellungen, nicht den JSON-Text
+await page.evaluate(() => window.__vc.runCommand("nav:code")); await page.waitForTimeout(300);
+await page.getByText(/\.vcprj$/).first().click(); await page.waitForTimeout(400);
+ok(await page.evaluate(() => window.__vc.ui.mode === "projekt" && window.__vc.ui.sub.projekt === "einstellungen"), "Klick auf die .vcprj öffnet die Projekteinstellungen");
+for (const [alt, neu] of [["allgemein", "einstellungen"], ["ziele", "einstellungen"], ["quellen", "einstellungen"], ["bauen", "ausgabe"], ["diskette", "ausgabe"], ["weitergeben", "export"]]) {
+  await page.evaluate((a) => window.__vc.runCommand("nav:projekt:" + a), alt); await page.waitForTimeout(150);
+  ok(await page.evaluate(() => window.__vc.ui.sub.projekt) === neu, `Früherer Seitenname „${alt}“ führt zu „${neu}“`);
+}
 
-// 2b) Übersicht, Allgemein, Ziele mit echten Angaben (P2)
 const info = () => page.evaluate(() => window.__vc.call("projekt_info"));
-await page.evaluate(() => window.__vc.runCommand("nav:projekt:uebersicht")); await page.waitForSelector("[data-pj=uebersicht]"); await page.waitForTimeout(300);
-const i0 = await info();
-ok((await page.locator("[data-pj-karte]").count()) === 4, "Übersicht: vier Karten (Allgemein, Ziele, Quellen, Diskette)");
-ok((await page.locator("[data-pj-karte=allgemein]").innerText()).includes(i0.name) && /C64/.test(await page.locator("[data-pj-karte=ziele]").innerText()), "Karten nennen Projektname und Zielsystem: " + i0.name);
-ok(/in Ordnung|Hinweis|Angabe fehlt|nicht eingeschaltet/.test(await page.locator("[data-pj-karte=quellen] h3").innerText()), "Der Zustand steht als Wort in der Kartenüberschrift: " + (await page.locator("[data-pj-karte=quellen] h3").innerText()).replace(/\n/g, " "));
-await page.locator("[data-pj-aendern=ziele]").click(); await page.waitForTimeout(300);
-ok(await page.evaluate(() => window.__vc.ui.sub.projekt === "ziele"), "„Ändern ›“ springt zur Seite Ziele");
-const z0 = i0.targets[0];
-await page.locator(`[data-pj-ziel='${z0.id}'] button`, { hasText: /^\s*NTSC\s*$/ }).click(); await page.waitForTimeout(500);
-ok((await info()).targets[0].variant === "ntsc", "Variante NTSC gewählt und in der Projektdatei gespeichert");
-await page.locator(`[data-pj-ziel='${z0.id}'] button`, { hasText: /^\s*PAL\s*$/ }).click(); await page.waitForTimeout(500);
-ok((await info()).targets[0].variant === "pal", "Variante PAL zurück gespeichert");
-ok(await page.locator("[data-pj=ziel-weg]").first().isDisabled(), "Das einzige Ziel lässt sich nicht entfernen");
-await page.locator("[data-pj=ziel-neu]").selectOption("atari8"); await page.locator("[data-pj=ziel-hinzu]").click(); await page.waitForTimeout(600);
-ok((await info()).targets.length === 2 && (await page.locator("[data-pj-ziel='atari8']").count()) === 1, "Zielsystem Atari hinzufügen: steht in der Projektdatei und auf der Seite");
-await page.locator("[data-pj-ziel='atari8'] [data-pj=ziel-weg]").click(); await page.waitForTimeout(600);
-ok((await info()).targets.length === 1 && (await page.locator("[data-pj-ziel='atari8']").count()) === 0, "Zielsystem wieder entfernen");
-await page.evaluate(() => window.__vc.runCommand("nav:projekt:allgemein")); await page.waitForSelector("[data-pj=allgemein]"); await page.waitForTimeout(300);
-await page.locator("[data-pj-feld=name]").fill("Probe Projekt"); await page.locator("[data-pj-feld=name]").blur(); await page.waitForTimeout(600);
-ok((await info()).name === "Probe Projekt" && /Gespeichert/.test(await page.locator("[data-pj=status]").innerText()), "Name geändert: gespeichert, Statuszeile meldet es");
-ok((await page.locator(".pname b").innerText()).includes("Probe Projekt"), "Der Projektname in der Kopfzeile folgt sofort");
-await page.locator("[data-pj-feld=name]").fill("   "); await page.locator("[data-pj-feld=name]").blur(); await page.waitForTimeout(700);
-ok((await info()).name === "Probe Projekt" && (await page.locator("[data-pj-feld=name]").inputValue()) === "Probe Projekt", "Leerer Name wird abgelehnt: Datei und Anzeige behalten den alten Namen");
-await page.locator("[data-pj-feld=beschreibung]").fill("Eine Beschreibung"); await page.locator("[data-pj-feld=beschreibung]").blur(); await page.waitForTimeout(500);
-ok((await info()).description === "Eine Beschreibung", "Beschreibung gespeichert");
-const progs = (await info()).sources.map((q) => q.file);
-await page.locator("[data-pj-feld=main]").selectOption(progs[progs.length - 1]); await page.waitForTimeout(500);
-ok((await info()).main === progs[progs.length - 1], "Start-Programm gewählt und gespeichert: " + progs[progs.length - 1]);
-await page.locator("[data-pj-feld=main]").selectOption(""); await page.waitForTimeout(400); ok((await info()).main === null, "Wieder „Automatisch“: kein main in der Datei");
-await page.locator("[data-pj-feld=name]").fill(i0.name); await page.locator("[data-pj-feld=name]").blur(); await page.waitForTimeout(400);
-await page.locator("[data-pj-feld=beschreibung]").fill(i0.description); await page.locator("[data-pj-feld=beschreibung]").blur(); await page.waitForTimeout(400);
-await snap("projekt-2-allgemein");
+const pfile = () => JSON.parse(readFileSync(join(proj, readdirSync(proj).find((f) => f.endsWith(".vcprj"))), "utf8"));
+const seite = async (s) => { await page.evaluate((x) => window.__vc.runCommand("nav:projekt:" + x), s); await page.waitForSelector(`[data-pj=${s}]`); await page.waitForTimeout(400); };
 
-// 2c) Quellen, Bauen und Starten, Weitergeben (P3)
-await page.evaluate(() => window.__vc.runCommand("nav:projekt:quellen")); await page.waitForSelector("[data-pj=quellen]"); await page.waitForTimeout(400);
-const i1 = await info(); const start = i1.mainEffective;
-ok((await page.locator("[data-pj-gruppe]").count()) >= 1 && (await page.locator("[data-pj-quelle]").count()) === i1.sources.length, "Quellen: Gruppen und alle Programme stehen in Baureihenfolge (" + i1.sources.length + ")");
-ok(/★/.test(await page.locator(`[data-pj-quelle='${start}']`).innerText()), "Das Start-Programm trägt den Stern: " + start);
-ok((await page.locator(".mw").count()) === 0, "Keine fehlenden Dateien gemeldet");
-await page.locator(`[data-pj-quelle='${start}'] button.nm`).click(); await page.waitForTimeout(600);
-ok(await page.evaluate(() => window.__vc.ui.mode === "code"), "Klick auf den Dateinamen öffnet die Datei im Code-Editor");
-await page.evaluate(() => window.__vc.runCommand("nav:projekt:bauen")); await page.waitForSelector("[data-pj=bauen]"); await page.waitForTimeout(500);
-ok((await page.locator("[data-pj-karte]").count()) === 4 && /C64/.test(await page.locator("[data-pj-ziel-emu]").first().innerText()), "Bauen und Starten: Karten Letzter Bau, Emulator je Ziel, Diskettenabbild, Pakete; das Ziel steht da");
-ok(/Pakete/.test(await page.locator("[data-pj-karte=pakete]").innerText()), "Karte Pakete (Registry) ist da");
-await page.locator("[data-pj=bauen-knopf]").click(); await page.waitForFunction(() => /Gebaut um/.test(document.querySelector("[data-pj=bau-ergebnis]")?.textContent ?? ""), null, { timeout: 60000 }).catch(() => {});
-ok(/Gebaut um/.test(await page.locator("[data-pj=bau-ergebnis]").innerText()), "Bauen aus der Seite: das Ergebnis steht da: " + (await page.locator("[data-pj=bau-ergebnis]").innerText()));
-await page.evaluate(() => window.__vc.runCommand("nav:projekt:weitergeben")); await page.waitForSelector("[data-pj=weitergeben]"); await page.waitForTimeout(400);
-ok((await page.locator("[data-pj-karte]").count()) === 3, "Weitergeben: Karten Projekt kopieren, Export, Zuletzt geöffnet");
+// 3) Übersicht
+await seite("uebersicht");
+const i0 = await info();
+ok((await page.locator("[data-pj=name]").innerText()) === i0.name && /C64 · PAL/.test(await page.locator("[data-pj-karte=projekt]").innerText()), "Übersicht: Name und Zielsystem: " + i0.name);
+ok((await page.locator("[data-pj=start]").innerText()).includes("★ " + i0.mainEffective) && (await page.locator("[data-pj=emulator]").innerText()).includes("aus den Einstellungen"), "Start-Programm mit Stern und Emulator aus den Einstellungen");
+await page.locator("[data-pj=bauen-knopf]").click(); await page.waitForFunction(() => /Letzter Bau erfolgreich/.test(document.querySelector("[data-pj=bau-ergebnis]")?.textContent ?? ""), null, { timeout: 60000 }).catch(() => {});
+await page.waitForTimeout(600);
+ok(/Letzter Bau erfolgreich · heute/.test(await page.locator("[data-pj=bau-ergebnis]").innerText()) && (await page.locator("[data-pj-karte=bau] [data-pj-ausgabe$='.prg']").count()) === 1, "Bauen aus der Übersicht: Ergebnis mit Zeit und erzeugter PRG-Datei");
+await snap("projekt-uebersicht");
+writeFileSync(join(proj, "weg.asm"), "rts\n");
+await page.evaluate(() => window.__vc.call("projekt_set", { programAdd: "weg.asm" })); unlinkSync(join(proj, "weg.asm"));
+await seite("export"); await seite("uebersicht");
+ok(/Datei fehlt: weg\.asm/.test(await page.locator("[data-pj-karte=hinweise]").innerText()), "Hinweise nennen die fehlende Datei");
+await page.locator("[data-pj-zur=einstellungen]").first().click(); await page.waitForTimeout(500);
+ok(await page.evaluate(() => window.__vc.ui.sub.projekt) === "einstellungen" && (await page.locator("[data-pj-quelle='weg.asm'] .mw").count()) === 1, "Sprung zu den Einstellungen; die Datei steht dort als „fehlt“");
+await page.locator("[data-pj-weg='weg.asm']").click(); await page.waitForTimeout(500);
+ok(!(await info()).sources.some((q) => q.file === "weg.asm"), "Programm entfernt");
+
+// 4) Einstellungen
+await seite("einstellungen");
+ok((await page.locator("[data-pj=zielsystem]").innerText()).includes("Commodore 64"), "Zielsystem steht als Text da");
+ok((await page.locator("[data-testid=basic-card]").count()) === 0 && (await page.locator("[data-pj=dialekt]").count()) === 0, "Assembler-Projekt: keine BASIC-Karte, kein Dialekt");
+const sys = page.locator("[data-pj-karte=system]");
+await sys.locator("button", { hasText: /^\s*NTSC\s*$/ }).click(); await page.waitForTimeout(500);
+ok((await info()).targets[0].variant === "ntsc", "Videonorm NTSC gespeichert");
+await sys.locator("button", { hasText: /^\s*PAL\s*$/ }).click(); await page.waitForTimeout(500);
+ok((await info()).targets[0].variant === "pal", "Videonorm PAL zurück");
+await page.locator("[data-pj=startziel]").selectOption("@emulator"); await page.waitForTimeout(500);
+ok(pfile().targets[0].start_on === "@emulator", "Startziel des Projekts: Emulator");
+await page.locator("[data-pj=startziel]").selectOption(""); await page.waitForTimeout(500);
+ok(!pfile().targets[0].start_on, "Zurück auf die Einstellungen entfernt den Eintrag");
+await page.locator("[data-pj-feld=name]").fill("   "); await page.locator("[data-pj-feld=name]").blur(); await page.waitForTimeout(700);
+ok((await info()).name === i0.name && (await page.locator("[data-pj-feld=name]").inputValue()) === i0.name, "Leerer Name wird abgelehnt");
+// Umbenennen mit Ordner und Projektdatei (Wegwerfkopie): Rückfrage, Abbrechen ändert nichts, danach hin und zurück
+const alterOrdner = basename(proj), neuerName = alterOrdner + "-neu", neuPfad = join(dirname(proj), neuerName);
+const benenne = async (n) => { await page.locator("[data-pj-feld=name]").fill(n); await page.locator("[data-pj-feld=name]").blur(); await page.waitForTimeout(700); };
+await benenne("mit leerzeichen");
+ok((await page.locator("dialog[open]").count()) === 0 && (await page.locator("[data-pj-feld=name]").inputValue()) === i0.name, "Unzulässiger Name: Meldung, keine Rückfrage, alter Name");
+await benenne(neuerName);
+ok((await page.locator("[data-pj=umbenennen]").count()) === 1 && (await page.locator("[data-pj=umbenennen]").innerText()).includes(neuerName + ".vcprj"), "Rückfrage nennt Ordner und Projektdatei");
+await snap("projekt-umbenennen");
+await page.locator("[data-pj=umbenennen-abbrechen]").click(); await page.waitForTimeout(500);
+ok(existsSync(proj) && !existsSync(neuPfad) && (await page.locator("[data-pj-feld=name]").inputValue()) === i0.name, "Abbrechen ändert nichts");
+await benenne(neuerName); await page.locator("[data-pj=umbenennen-ok]").click(); await page.waitForTimeout(1500);
+ok(!existsSync(proj) && existsSync(join(neuPfad, neuerName + ".vcprj")) && (await info()).name === neuerName, "Umbenannt: Ordner, Projektdatei und Name");
+ok(await page.evaluate(() => window.__vc.ui.mode === "projekt" && window.__vc.ui.sub.projekt === "einstellungen") && (await page.locator("[data-pj-feld=name]").inputValue()) === neuerName, "Das Projekt ist am neuen Ort offen, Seite Einstellungen");
+await benenne(alterOrdner); await page.locator("[data-pj=umbenennen-ok]").click(); await page.waitForTimeout(1500);
+ok(existsSync(join(proj, alterOrdner + ".vcprj")) && !existsSync(neuPfad), "Zurück umbenannt");
+i0.name = alterOrdner;
+await page.locator("[data-pj-feld=beschreibung]").fill("Eine Beschreibung"); await page.locator("[data-pj-feld=beschreibung]").blur(); await page.waitForTimeout(500);
+ok((await info()).description === "Eine Beschreibung" && /Gespeichert/.test(await page.locator("[data-pj=status]").innerText()), "Beschreibung gespeichert und gemeldet");
+await page.locator("[data-pj-feld=beschreibung]").fill(i0.description); await page.locator("[data-pj-feld=beschreibung]").blur(); await page.waitForTimeout(500);
+// Weitere Programme
+writeFileSync(join(proj, "zwei.asm"), "rts\n"); writeFileSync(join(proj, "drei.bas"), "10 END\n"); await page.evaluate(async () => { await window.__vc.call("tree_reload").catch(() => {}); });
+const hinzu = async (f) => { await page.locator("[data-pj=programm-hinzu]").click(); await page.locator("[data-pj=programm-feld]").fill(f); await page.locator("[data-pj=programm-ok]").click(); await page.waitForTimeout(600); };
+await hinzu("fehlt.asm");
+ok(await page.locator(".toasts").innerText().then((x) => /fehlt/.test(x)), "Fehlende Datei wird abgelehnt (Meldung)");
+await page.keyboard.press("Escape"); await page.waitForTimeout(200);
+if (await page.locator("[data-pj=programm-feld]").count()) await page.locator("[data-pj=programm-feld]").press("Escape");
+await hinzu("zwei.asm"); await hinzu("drei.bas");
+const zeilen = () => page.locator("[data-pj-karte=programme] [data-pj-quelle]").evaluateAll((l) => l.map((e) => e.getAttribute("data-pj-quelle")));
+const z1 = await zeilen();
+ok(z1.slice(-2).join() === "zwei.asm,drei.bas" && !z1.includes(i0.mainEffective), "Weitere Programme: ohne Start-Programm, in Baureihenfolge: " + z1.join(" | "));
+ok((await page.locator("[data-testid=basic-card]").count()) === 1 && (await page.locator("[data-pj=dialekt]").count()) === 1, "Mit BASIC-Quelle: BASIC-Karte und Dialekt erscheinen");
+await page.locator("[data-pj-hoch='drei.bas']").click(); await page.waitForTimeout(600);
+ok((await zeilen()).slice(-2).join() === "drei.bas,zwei.asm" && (await info()).mainEffective === i0.mainEffective, "Reihenfolge über Gruppen hinweg getauscht, Start-Programm bleibt");
+await page.locator("[data-pj-start='zwei.asm']").click(); await page.waitForTimeout(600);
+ok((await info()).main === "zwei.asm" && (await zeilen()).includes(i0.mainEffective), "„Als Start“ tauscht die Rollen");
+await page.locator("[data-pj-feld=main]").selectOption(i0.mainEffective); await page.waitForTimeout(600);
+await snap("projekt-einstellungen");
+await page.locator("[data-pj-weg='drei.bas']").click(); await page.waitForTimeout(500); await page.locator("[data-pj-weg='zwei.asm']").click(); await page.waitForTimeout(500);
+await page.evaluate((m) => window.__vc.call("projekt_set", { main: m }), i0.main); await page.waitForTimeout(300);
+await seite("export"); await seite("einstellungen");
+// Erweitert
+ok((await page.locator("[data-pj=illegale]").count()) === 0, "„Erweitert“ ist zugeklappt");
+await page.locator("[data-pj=erweitert]").click(); await page.waitForTimeout(400);
+ok((await page.locator("[data-pj=ziel-weg]").count()) === 0, "Ein Ziel: kein „Ziel entfernen“");
+await page.locator("[data-pj=illegale]").first().selectOption("deny"); await page.waitForTimeout(500);
+ok(pfile().targets[0].illegals === "deny", "Illegale Opcodes: Fehler");
+await page.locator("[data-pj=illegale]").first().selectOption(""); await page.waitForTimeout(500);
+await page.locator("[data-pj=reiter] [role=switch]").click(); await page.waitForTimeout(500);
+ok(pfile().restore_tabs === true, "Sitzung wiederherstellen gespeichert");
+await page.locator("[data-pj=reiter] [role=switch]").click(); await page.waitForTimeout(500);
+await page.locator("[data-pj=projektbild] [role=switch]").click(); await page.waitForTimeout(500);
+ok(pfile().no_preview === true, "Projektbild abgeschaltet gespeichert");
+await page.locator("[data-pj=projektbild] [role=switch]").click(); await page.waitForTimeout(500);
+ok(!pfile().no_preview, "Projektbild wieder an");
+ok((await page.locator("[data-pj-gruppe]").count()) === 0 && !/Quellgruppe/.test(await page.locator("[data-pj-karte=erweitert]").innerText()), "Keine Quellgruppen mehr unter „Erweitert“");
+await snap("projekt-erweitert");
+// Altes Projekt mit zwei Zielen: beide unter „Erweitert“, entfernbar
+await page.evaluate(() => window.__vc.call("projekt_set", { addTarget: "atari8" })); await seite("export"); await seite("einstellungen");
+await page.locator("[data-pj=erweitert]").click(); await page.waitForTimeout(400);
+ok((await page.locator("[data-pj-ziel]").count()) === 2 && (await page.locator("[data-pj=ziel-weg]").count()) === 2, "Zwei Ziele: beide mit „Ziel entfernen“");
+await page.locator("[data-pj-ziel=atari8] [data-pj=ziel-weg]").click(); await page.waitForTimeout(500);
+ok((await info()).targets.length === 1, "Ziel entfernt");
+
+// 5) Ausgabe
+await seite("ausgabe");
+const arten = await page.locator("[data-pj-karte=dateien] tbody tr td:first-child").allInnerTexts();
+ok(["Programm", "Listing", "Symbole"].every((a) => arten.includes(a)), "Erzeugte Dateien: " + arten.join(" | "));
+ok((await page.locator("[data-pj-zeigen]").count()) >= 1, "„Im Ordner zeigen“ steht bei der Programmdatei");
+if (await page.locator("[data-pj=abbild-weg]").count()) { await page.locator("[data-pj=abbild-weg]").click(); await page.waitForTimeout(400); }
+await page.locator("[data-pj=abbild-neu][data-f=d81]").click(); await page.waitForTimeout(500);
+ok(pfile().disk?.format === "d81" && /build\/.*\.d81/.test(await page.locator("[data-pj=abbild-datei]").inputValue()), "Diskettenabbild D81 einrichten, Abbilddatei genannt");
+await page.locator("[data-pj=abbild-name]").fill("MEINE"); await page.locator("[data-pj=abbild-name]").blur(); await page.waitForTimeout(500);
+ok(pfile().disk?.name === "MEINE", "Diskettenname gespeichert");
+// Diskettenliste
+writeFileSync(join(proj, "level1.bin"), "daten"); await page.evaluate(async () => { await window.__vc.call("tree_reload").catch(() => {}); });
+ok((await page.locator("[data-pj-eintrag]").count()) === 1 && !pfile().disk.entries, "Ohne Liste stehen die Programme da, die Datei bleibt unverändert");
+await page.locator("[data-pj=eintrag-datei-hinzu]").click(); await page.locator("[data-pj=eintrag-datei-feld]").fill("level1.bin"); await page.locator("[data-pj=eintrag-datei-ok]").click(); await page.waitForTimeout(600);
+ok(pfile().disk.entries?.length === 2 && pfile().disk.files.length === 1, "Projektdatei hinzugefügt; `files` nennt weiter nur das Programm");
+const datei = page.locator("[data-pj-eintrag='level1.bin']");
+ok((await datei.locator("[data-pj=diskname]").inputValue()) === "LEVEL1" && (await datei.locator("[data-pj=disktyp]").inputValue()) === "seq", "Vorgaben: Name LEVEL1, Typ SEQ");
+await datei.locator("[data-pj=disktyp]").selectOption("usr"); await page.waitForTimeout(500);
+await datei.locator("[data-pj=diskname]").fill("karte"); await datei.locator("[data-pj=diskname]").blur(); await page.waitForTimeout(500);
+await datei.locator("[data-pj=eintrag-hoch]").click(); await page.waitForTimeout(500);
+ok(pfile().disk.entries[0].name === "KARTE" && pfile().disk.entries[0].type === "usr", "Name, Typ und Reihenfolge gespeichert");
+// Editor-Daten: kommen mit Vorgabeadresse als Binärdatei auf die Diskette; leere Adresse heißt unverändert
+mkdirSync(join(proj, "graphics"), { recursive: true }); writeFileSync(join(proj, "graphics/daten.vcchar"), readFileSync(new URL("../../examples/c64/jumprun/graphics/chars.vcchar", import.meta.url))); await page.evaluate(async () => { await window.__vc.call("tree_reload").catch(() => {}); });
+await page.locator("[data-pj=eintrag-datei-hinzu]").click(); await page.locator("[data-pj=eintrag-datei-feld]").fill("graphics/daten.vcchar"); await page.locator("[data-pj=eintrag-datei-ok]").click(); await page.waitForTimeout(600);
+const daten = page.locator("[data-pj-eintrag='graphics/daten.vcchar']"), eintrag = () => pfile().disk.entries.find((e) => e.file === "graphics/daten.vcchar");
+ok(eintrag()?.address === "$2000" && (await daten.locator("[data-pj=disktyp]").inputValue()) === "prg" && (await daten.locator("[data-pj=bloecke]").innerText()) === "9", "Editor-Datei: Vorgabeadresse, PRG, Blöcke der erzeugten Daten");
+await daten.locator("[data-pj=diskadresse]").fill("$3000"); await daten.locator("[data-pj=diskadresse]").blur(); await page.waitForTimeout(500);
+ok(eintrag()?.address === "$3000", "Ladeadresse geändert und gespeichert");
+await daten.locator("[data-pj=eintrag-weg]").click(); await page.waitForTimeout(500);
+ok(!eintrag(), "Editor-Datei wieder entfernt");
+// Reihenfolge durch Ziehen am Griff (echte Mausfolge); Esc bricht ab
+const folge = () => pfile().disk.entries.map((e) => e.file || e.source).join("|");
+const ziehe = async (esc) => {
+  const g = await page.locator("[data-pj-eintrag] [data-pj=griff]").nth(0).boundingBox(), z = await page.locator("[data-pj-eintrag]").nth(1).boundingBox();
+  await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2); await page.mouse.down(); await page.mouse.move(z.x + 60, z.y + z.height / 2, { steps: 8 });
+  const marke = await page.locator("[data-pj-eintrag].ueber-unten").count();
+  if (esc) await page.keyboard.press("Escape");
+  await page.mouse.up(); await page.waitForTimeout(500); return marke;
+};
+const vorher = folge();
+ok((await ziehe(true)) === 1 && folge() === vorher, "Ziehen zeigt die Einfügemarke; Esc bricht ab");
+await ziehe(false);
+ok(folge() === vorher.split("|").reverse().join("|"), "Ziehen ändert die Reihenfolge: " + folge());
+await ziehe(false);
+ok(folge() === vorher, "Zurückgezogen");
+await snap("projekt-diskette");
+await page.evaluate(() => window.__vc.runCommand("bauen")); await page.waitForTimeout(3000);
+ok((await page.locator("[data-pj-karte=dateien] [data-pj-ausgabe$='.d81']").count()) === 1, "Bauen schreibt das Abbild");
+const inhalt = await page.evaluate(async () => (await window.__vc.call("disk_open", { rel: "build/" + (await window.__vc.call("projekt_info")).dir + ".d81" }).catch((e) => String(e))));
+ok(/KARTE/.test(JSON.stringify(inhalt)), "Das Abbild enthält die Datei unter ihrem Namen");
+unlinkSync(join(proj, "level1.bin")); await seite("uebersicht");
+ok(/Datei fehlt: level1\.bin \(Eintrag der Diskette\)/.test(await page.locator("[data-pj-karte=hinweise]").innerText()), "Fehlende Datei der Diskette steht in den Hinweisen");
+await page.locator("[data-pj-zur=ausgabe]").click(); await page.waitForTimeout(500);
+await page.locator("[data-pj-eintrag='level1.bin'] [data-pj=eintrag-weg]").click(); await page.waitForTimeout(500);
+await page.locator("[data-pj=eintrag-weg]").click(); await page.waitForTimeout(500);
+ok(pfile().disk.entries.length === 1 && /mindestens einen Eintrag/.test(await page.locator(".toasts").innerText()), "Der letzte Eintrag bleibt");
+await page.locator("[data-pj=abbild-format]").selectOption("atr"); await page.waitForTimeout(500);
+ok((await page.locator("[data-pj=disktyp]").count()) === 0, "Atari: keine Spalte „Typ“");
+await snap("projekt-diskette-atari");
+await snap("projekt-ausgabe");
+// mehrere Disketten: Reiter je Diskette
+await page.locator("[data-pj=diskette-hinzu]").click(); await page.waitForTimeout(600);
+const datfeld = page.locator("[data-pj=abbild-datei]");
+ok(pfile().disks?.length === 1 && (await page.locator("[data-pj-reiter]").count()) === 2 && (await page.locator("[data-pj-disk='2']").count()) === 1 && /-2\.atr$/.test(await datfeld.inputValue()), "Zweite Diskette: eigener Reiter, gewählt, eigene Vorgabe für die Datei");
+await page.locator("[data-pj-reiter='1']").click(); await page.waitForTimeout(250);
+const erste = await datfeld.inputValue();
+await page.locator("[data-pj-reiter='2']").click(); await page.waitForTimeout(250);
+await datfeld.fill(erste.toUpperCase().replace("BUILD/", "build/")); await datfeld.blur(); await page.waitForTimeout(600);
+ok(!pfile().disks[0].file && /mehrfach/.test(await page.locator(".toasts").innerText()), "Dieselbe Ausgabedatei wird abgelehnt");
+await datfeld.fill("build/daten"); await datfeld.blur(); await page.waitForTimeout(600);
+ok(pfile().disks[0].file === "build/daten.atr", "Eigene Abbilddatei, Endung ergänzt");
+await page.evaluate(() => window.__vc.runCommand("bauen")); await page.waitForTimeout(3000);
+ok((await page.locator("[data-pj-karte=dateien] [data-pj-ausgabe='build/daten.atr']").count()) === 1, "Bauen schreibt auch die zweite Diskette");
+ok(/\d+ von 707 Sektoren/.test(await page.locator("[data-pj=belegung]").innerText()) && /^\d+$/.test((await page.locator("[data-pj=bloecke]").first().innerText()).trim()), "Belegung nach dem Bau und Sektoren je Eintrag");
+await page.locator("[data-pj=disk-laufwerk]").selectOption("9"); await page.waitForTimeout(600);
+ok(pfile().disks[0].drive === 9 && /D1:/.test(await page.locator("[data-pj=disk-laufwerk-hinweis]").innerText()), "„Beim Start einlegen“: D2: gespeichert, Hinweis zur Startdiskette");
+await snap("projekt-zwei-disketten-laufwerk");
+await page.locator("[data-pj=diskette-start]").click(); await page.waitForTimeout(600);
+ok(pfile().disk.file === "build/daten.atr" && pfile().disks.length === 1 && (await page.locator("[data-pj-disk='1']").count()) === 1, "„Als Startdiskette“ tauscht mit der ersten");
+await snap("projekt-zwei-disketten");
+await page.locator("[data-pj=abbild-weg]").click(); await page.waitForTimeout(600);
+ok(pfile().disk && !pfile().disks && (await page.locator("[data-pj-reiter]").count()) === 1, "Ohne die erste rückt die nächste nach");
+await page.locator("[data-pj=abbild-weg]").click(); await page.waitForTimeout(500);
+ok(!pfile().disk, "„Diskette entfernen“ entfernt den Abschnitt");
+
+// 6) Export
+await seite("export");
+ok((await page.locator("[data-pj-karte]").count()) === 3 && (await page.locator("[data-pj-karte=kopieren]").count()) === 1 && /in den jeweiligen Editoren/.test(await page.locator("[data-pj=export]").innerText()), "Export: Karten „Als Paket sichern“, „Paket öffnen“, „Projekt kopieren“ und Hinweis");
 await page.locator("[data-pj=kopieren-knopf]").click(); await page.waitForTimeout(600);
 ok((await page.locator("dialog[open]").count()) === 1, "„Projekt kopieren …“ öffnet den Kopieren-Dialog");
 await page.keyboard.press("Escape"); await page.waitForTimeout(300);
 
-// 3) Befehl „Projekt-Einstellungen …“ und Befehlspalette, Start mit --view
+// 7) Befehl „Projekt-Einstellungen …“, Befehlspalette, Kürzel
 await page.evaluate(() => window.__vc.runCommand("nav:code")); await page.waitForTimeout(250);
 await page.evaluate(() => { void window.__vc.runCommand("projekt_einstellungen"); }); await page.waitForTimeout(300);
-ok(await page.evaluate(() => window.__vc.ui.mode === "projekt" && window.__vc.ui.sub.projekt === "weitergeben"), "Befehl „Projekt-Einstellungen …“ öffnet den Bereich bei der zuletzt benutzten Seite (Weitergeben)");
-await page.evaluate(() => window.__vc.runCommand("nav:projekt:quellen")); await page.waitForTimeout(250);
-ok((await page.locator("[data-projekt]").first().getAttribute("data-projekt")) === "quellen", "nav:projekt:quellen (wie --view projekt:quellen) öffnet die Seite Quellen");
+ok(await page.evaluate(() => window.__vc.ui.mode === "projekt" && window.__vc.ui.sub.projekt === "einstellungen"), "Befehl „Projekt-Einstellungen …“ öffnet die Seite Einstellungen");
 await page.evaluate(() => window.__vc.runCommand("nav:code")); await page.waitForTimeout(250);
 await page.keyboard.press("Control+Alt+0"); await page.keyboard.press("Meta+Alt+0"); await page.waitForTimeout(350);
 ok(await page.evaluate(() => window.__vc.ui.mode === "projekt"), "Kürzel Cmd/Strg+Alt+0 öffnet den Bereich Projekt");
 await page.keyboard.press("Control+k"); await page.keyboard.press("Meta+k"); await page.waitForTimeout(300);
 await page.keyboard.type("Projekt"); await page.waitForTimeout(300);
-ok(/Weitergeben/.test(await page.locator("body").innerText()), "Befehlspalette findet die Seiten des Bereichs Projekt");
+ok(/Ausgabe/.test(await page.locator("body").innerText()), "Befehlspalette findet die Seiten des Bereichs Projekt");
 await page.keyboard.press("Escape"); await page.waitForTimeout(200);
 
-// 4) Tastatur: Pfeile in der zweiten Reihe, Englisch
-await page.evaluate(() => window.__vc.runCommand("nav:projekt:uebersicht")); await page.waitForTimeout(300);
-await page.locator("[role=group][aria-label='Unterbereiche'] button[aria-current=page]").click(); await page.keyboard.press("ArrowRight"); await page.waitForTimeout(300);   // nach einem Klick (WebKit fokussiert Knöpfe dabei nicht) wechseln die Pfeiltasten die Seite
-ok(await page.evaluate(() => window.__vc.ui.sub.projekt) === "allgemein", "Pfeil rechts nach Klick auf einen Reiter wechselt zur nächsten Seite");
-await page.keyboard.press("ArrowLeft"); await page.waitForTimeout(300);
-await snap("projekt-1");
+// 8) Tastatur und Englisch
+await seite("uebersicht");
+await page.locator("[role=group][aria-label='Unterbereiche'] button[aria-current=page]").click(); await page.keyboard.press("ArrowRight"); await page.waitForTimeout(300);
+ok(await page.evaluate(() => window.__vc.ui.sub.projekt) === "einstellungen", "Pfeil rechts wechselt zur nächsten Seite");
 await page.evaluate(async () => { await window.__vc.setLanguage("en"); }); await page.waitForTimeout(400);
-ok((await hauptNav())[0]?.trim() === "Home" && (await hauptNav())[1]?.trim() === "Project" && (await subNav()).map((x) => x.trim()).includes("Build and run"), "Englisch: Project, Build and run: " + (await subNav()).map((x) => x.trim()).join(" | "));
-ok(!(await page.locator("body").innerText()).includes("projekt-"), "Keine Schlüssel im Text");
-// P4: Quellgruppen, Ziele und Diskettenabbild bearbeiten (gespeichert wird sofort; der Kern prüft Pfade)
-const pfile = () => JSON.parse(readFileSync(join(proj, readdirSync(proj).find((f) => f.endsWith(".vcprj"))), "utf8"));
-await page.evaluate(() => window.__vc.runCommand("nav:projekt:quellen")); await page.waitForSelector("[data-pj=quellen]"); await page.waitForTimeout(400);
-const gruppen0 = await page.locator("[data-pj-gruppe]").count();
-await page.locator("[data-pj=gruppe-neu-asm]").click(); await page.waitForTimeout(500);
-ok(await page.locator("[data-pj-gruppe]").count() === gruppen0 + 1 && pfile().sources.length === gruppen0 + 1, "Neue Gruppe (Assembler) erscheint und steht in der Projektdatei");
-writeFileSync(join(proj, "p4_neu.asm"), "rts\n"); await page.evaluate(async () => { await window.__vc.call("tree_reload").catch(() => {}); });
-const letzte = page.locator("[data-pj-gruppe]").last();
-await letzte.locator("[data-pj=datei-neu]").fill("fehlt.asm"); await letzte.locator("[data-pj=datei-hinzu]").click(); await page.waitForTimeout(500);
-ok(await page.locator(".toasts").innerText().then((x) => /fehlt/.test(x)), "Fehlende Datei wird abgelehnt (Meldung)");
-await letzte.locator("[data-pj=datei-neu]").fill("p4_neu.asm"); await letzte.locator("[data-pj=datei-hinzu]").click(); await page.waitForTimeout(500);
-ok(await page.locator("[data-pj-quelle='p4_neu.asm']").count() === 1 && pfile().sources.at(-1).files.includes("p4_neu.asm"), "Datei wird der Gruppe hinzugefügt und gespeichert");
-await page.locator("[data-pj-weg='p4_neu.asm']").click(); await page.waitForTimeout(400);
-ok(await page.locator("[data-pj-quelle='p4_neu.asm']").count() === 0, "Datei lässt sich aus den Quellen entfernen");
-await letzte.locator("[data-pj=gruppe-art]").selectOption("basic"); await page.waitForTimeout(400);
-ok(pfile().sources.at(-1).kind === "basic", "Art der Gruppe auf BASIC gestellt");
-await letzte.locator("[data-pj=gruppe-weg]").click(); await page.waitForTimeout(400);
-ok(await page.locator("[data-pj-gruppe]").count() === gruppen0, "Gruppe lässt sich entfernen");
-await page.evaluate(() => window.__vc.runCommand("nav:projekt:ziele")); await page.waitForSelector("[data-pj=ziele]"); await page.waitForTimeout(400);
-await page.locator("[data-pj=illegale]").first().selectOption("deny"); await page.waitForTimeout(400);
-ok(pfile().targets[0].illegals === "deny", "Undokumentierte Befehle: Fehler eingestellt");
-await page.locator("[data-pj=startziel]").first().selectOption("@emulator"); await page.waitForTimeout(400);
-ok(pfile().targets[0].start_on === "@emulator", "Startziel des Projekts: Emulator");
-await page.locator("[data-pj=illegale]").first().selectOption(""); await page.locator("[data-pj=startziel]").first().selectOption(""); await page.waitForTimeout(400);
-ok(!pfile().targets[0].illegals && !pfile().targets[0].start_on, "Zurück auf Standard entfernt die Einträge");
-await page.evaluate(() => window.__vc.runCommand("nav:projekt:bauen")); await page.waitForSelector("[data-pj=bauen]"); await page.waitForTimeout(400);
-if (await page.locator("[data-pj=abbild-weg]").count()) { await page.locator("[data-pj=abbild-weg]").click(); await page.waitForTimeout(300); }
-await page.locator("[data-pj=abbild-neu][data-f=d81]").click(); await page.waitForTimeout(500);
-ok(pfile().disk?.format === "d81", "Diskettenabbild D81 einrichten");
-await page.locator("[data-pj=abbild-name]").fill("MEINE"); await page.locator("[data-pj=abbild-name]").blur(); await page.waitForTimeout(400);
-ok(pfile().disk?.name === "MEINE", "Name auf der Diskette gespeichert");
-await page.locator("[data-pj=abbild-weg]").click(); await page.waitForTimeout(400);
-ok(!pfile().disk, "„Kein Abbild“ entfernt den Abschnitt");
+ok((await hauptNav())[1]?.trim() === "Project" && (await subNav()).map((x) => x.trim()).join("|") === "Overview|Settings|Output|Export", "Englisch: " + (await subNav()).map((x) => x.trim()).join(" | "));
+for (const s of ["uebersicht", "einstellungen", "ausgabe", "export"]) { await seite(s); ok(!/projekt-[a-z]/.test(await page.locator(".ps").innerText()), "Englisch ohne Schlüssel im Text: " + s); await snap("projekt-en-" + s); }
 // Zoom größer auch mit „+“ und „=“ (deutsche Tastatur)
 { const z0 = await page.evaluate(() => window.__vc.ui.zoom); await page.evaluate(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "+", code: "BracketRight", metaKey: true, bubbles: true, cancelable: true }))); await page.waitForTimeout(250);
   const z1 = await page.evaluate(() => window.__vc.ui.zoom); ok(z1 > z0, "Cmd und „+“ vergrößern den Zoom (" + z0 + " → " + z1 + ")"); await page.evaluate(() => window.__vc.runCommand("zoom_null")); }

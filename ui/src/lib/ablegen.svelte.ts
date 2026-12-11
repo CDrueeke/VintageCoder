@@ -5,6 +5,7 @@ import { call, type DropItem } from "./api";
 import { dk, diskOp, openDisk } from "./disk.svelte";
 import { confirmLeave, openFile, reloadTree } from "./editor.svelte";
 import { flushSession } from "./sitzung.svelte";
+import { openImportPaket } from "./paket.svelte";
 import { t } from "./i18n.svelte";
 import { fail, openProject, toast, ui } from "./state.svelte";
 import { cfg } from "./settings.svelte";
@@ -22,6 +23,8 @@ export const handleDrop = (paths: string[]): Promise<void> => nacheinander(() =>
 async function handleDropEcht(paths: string[]): Promise<void> {
   drop.over = false; if (!paths.length) return;
   if (drop.ask) { wartend.push(paths); return; }
+  const paket = paths.find((p) => /\.vcpack$/i.test(p));
+  if (paket) { await openImportPaket(paket); return; }   // VintageCoder-Paket: erst prüfen und anzeigen, auch auf der ROM-Seite (dort ist es kein ROM-Archiv)
   if (ui.extra === "settings" && cfg.page === "roms") { const { romsAbgelegt } = await import("./settings.svelte"); await romsAbgelegt(paths); return; }   // ROM-Seite der Einstellungen: ROM-Import statt Projektablage
   const imDisk = ui.mode === "daten" && ui.sub.daten === "disk";
   if (imDisk && dk.view?.fs && !paths.some((p) => /\.(d64|d71|d81|atr)$/i.test(p))) { await diskOp({ kind: "add_files", paths }); return; }   // Dateien auf eine offene Diskette ziehen: als Einträge hinzufügen

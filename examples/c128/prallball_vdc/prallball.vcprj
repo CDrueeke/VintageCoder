@@ -1,8 +1,8 @@
 {
   "format": 1,
   "project": {
-    "name": "C128: PRALLBALL (VDC, 80 Spalten)",
-    "description": "Ball-und-Schlaeger-Spiel fuer den C128 im 80-Spalten-Modus (VDC, Zeichen-Sprites), 24 Levels, Joystick/Tastatur, Bestenliste"
+    "name": "prallball_vdc",
+    "description": "Ball-und-Schläger-Spiel für den C128 im 80-Spalten-Modus (VDC, Zeichen-Sprites), 24 Levels, Joystick/Tastatur, Bestenliste"
   },
   "targets": [
     {

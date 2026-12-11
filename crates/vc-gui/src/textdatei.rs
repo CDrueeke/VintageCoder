@@ -43,7 +43,7 @@ pub fn schreiben(path: &Path, text: &str, meta: &Meta) -> Result<(), String> { s
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[test] fn utf8_lf_wird_unveraendert_gelesen_und_geschrieben() { let b = "a\nb ä\n".as_bytes(); let (t, m) = dekodieren(b); assert_eq!((t.as_str(), m), ("a\nb ä\n", Meta::default())); assert_eq!(kodieren(&t, &m).unwrap(), b); }
+    #[test] fn utf8_lf_wird_unveraendert_gelesen_und_geschrieben() { let b = "a\nb ä\n".as_bytes(); let (t, m) = dekodieren(b); assert_eq!((t.as_str(), m), ("a\nb ä\n", Meta { crlf: false, latin1: false, bom: false })); assert_eq!(kodieren(&t, &m).unwrap(), b); }
     #[test] fn crlf_und_bom_bleiben_erhalten() { let mut b = vec![0xEF, 0xBB, 0xBF]; b.extend_from_slice(b"x\r\ny\r\n"); let (t, m) = dekodieren(&b); assert_eq!(t, "x\ny\n"); assert!(m.crlf && m.bom && !m.latin1); assert_eq!(kodieren(&t, &m).unwrap(), b); }
     #[test] fn latin1_wird_verlustfrei_gelesen_und_geschrieben() { let b = vec![b'a', 0xE4, 0xFC, b'\n']; let (t, m) = dekodieren(&b); assert!(m.latin1); assert_eq!(t, "aäü\n"); assert_eq!(kodieren(&t, &m).unwrap(), b); assert!(kodieren("€", &m).is_err(), "Euro gibt es in Latin-1 nicht"); }
     #[test] fn umschalten_der_kodierung_schreibt_neu() { let m = Meta { latin1: false, ..Default::default() }; assert_eq!(kodieren("ä", &m).unwrap(), "ä".as_bytes()); assert_eq!(kodieren("ä", &Meta { latin1: true, ..m }).unwrap(), vec![0xE4]); }

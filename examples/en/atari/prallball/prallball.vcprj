@@ -1,7 +1,7 @@
 {
   "format": 1,
   "project": {
-    "name": "Atari: PRALLBALL",
+    "name": "prallball",
     "description": "Ball-and-paddle game for the Atari 8 bit (display list colors per line, player-missile graphics, POKEY music)"
   },
   "targets": [

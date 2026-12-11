@@ -73,7 +73,7 @@ mod tests {
     fn quelle() -> (std::path::PathBuf, std::path::PathBuf, ExportQuelle) {
         let wurzel = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let dir = std::env::temp_dir().join(format!("vc_export_{}", std::process::id())); let _ = std::fs::remove_dir_all(&dir); std::fs::create_dir_all(dir.join("graphics")).unwrap();
-        std::fs::copy(wurzel.join("examples/c64/sprite_demo/graphics/hero.vcsprite"), dir.join("graphics/hero.vcsprite")).unwrap();
+        std::fs::copy(wurzel.join("testdata/beispiele/c64/sprite_demo/graphics/hero.vcsprite"), dir.join("graphics/hero.vcsprite")).unwrap();
         let text = std::fs::read_to_string(dir.join("graphics/hero.vcsprite")).unwrap();
         (dir, wurzel.join("data"), ExportQuelle { rel: "graphics/hero.vcsprite".into(), kind: "sprite".into(), name: "hero".into(), media_text: text })
     }
@@ -91,6 +91,18 @@ mod tests {
         let (zeile, _) = einbinden(&dir, &data, &q.rel, "main.asm", "", "hero").unwrap(); assert!(zeile.starts_with(".include") && zeile.contains("build/export"), "{zeile}");
         let (zeile, _) = einbinden(&dir, &data, &q.rel, "main.bas", "", "hero").unwrap(); assert!(zeile.starts_with("#include"), "{zeile}");
         assert_eq!(einbinden(&dir, &data, &q.rel, "daten.txt", "", "hero").unwrap_err().code, "export-abgelehnt");
+        std::fs::remove_dir_all(dir).ok();
+    }
+    #[test] fn play_song_nur_als_basic_programm() {
+        let wurzel = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let dir = std::env::temp_dir().join(format!("vc_export_play_{}", std::process::id())); let _ = std::fs::remove_dir_all(&dir); std::fs::create_dir_all(dir.join("music")).unwrap();
+        std::fs::copy(wurzel.join("testdata/beispiele/mega65/play_demo/music/tune_play.vcplay"), dir.join("music/tune_play.vcplay")).unwrap();
+        let text = std::fs::read_to_string(dir.join("music/tune_play.vcplay")).unwrap();
+        let q = ExportQuelle { rel: "music/tune_play.vcplay".into(), kind: "play".into(), name: "tune_play".into(), media_text: text };
+        // der Dialog bietet für PLAY nur „data“ (BASIC-Programm); der Kern liefert dafür die BASIC-Zeilen
+        let v = vorschau(&dir, &wurzel.join("data"), &q, "data", "tune_play", "", false); assert!(v["error"].is_null(), "{v}");
+        let t = v["text"].as_str().unwrap(); assert!(t.contains("VOL") && t.contains("TEMPO") && t.contains("ENVELOPE") && t.contains("PLAY"), "{t}");
+        let f = speichern(&dir, &wurzel.join("data"), &q.rel, "data", "tune_play", "").unwrap(); assert!(f[0].ends_with("tune_play.bas") && dir.join(&f[0]).is_file(), "{f:?}");
         std::fs::remove_dir_all(dir).ok();
     }
 }

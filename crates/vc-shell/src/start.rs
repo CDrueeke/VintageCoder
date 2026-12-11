@@ -21,7 +21,7 @@ pub fn recent_json() -> Value {
     Value::Array(recent::load(None).iter().map(|r| json!({
         "path": r.path.to_string_lossy(), "pretty": recent::pretty(&r.path), "name": r.name, "pinned": r.pinned, "missing": r.missing,
         "systems": r.info.systems.iter().map(|(s, v)| json!([recent::short_name(s), v])).collect::<Vec<_>>(),
-        "langs": r.info.langs, "emulator": r.info.emulator, "ago": recent::ago(r.last, now), "image": if r.missing { Value::Null } else { projektbild(&r.path) },
+        "langs": r.info.langs, "emulator": r.info.emulator, "ago": recent::ago(r.last, now), "image": if r.missing || r.info.no_preview { Value::Null } else { projektbild(&r.path) },
     })).collect())
 }
 fn index_of(v: &[recent::Recent], path: &str) -> Option<usize> { let k = recent::schluessel(std::path::Path::new(path)); v.iter().position(|r| recent::schluessel(&r.path) == k) }
@@ -33,7 +33,7 @@ fn system_name(dir: &str) -> String {
     match dir { "c64" => "C64", "c128" => "C128", "c16" => "C16", "plus4" => "Plus/4", "vic20" => return vc_i18n::t!("system-name-vic20").to_string(), "pet" => "PET", "mega65" => "MEGA65", "atari" => "Atari 8-Bit", x => x }.to_string()
 }
 /// Empfohlene Einsteigerbeispiele (stehen auf der Startseite; der Rest im Dialog „Alle Beispiele“)
-const EMPFOHLEN: [&str; 4] = ["c64/jumprun", "c64/basic_native", "mega65/hello", "atari/jumprun"];
+const EMPFOHLEN: [&str; 4] = ["c64/jumprun", "c64/hello_basic", "mega65/hello", "atari/jumprun"];
 
 /// Beispielprojekte aus allen Quellen der Registry (`examples/<System>/<Projekt>` mit einer `.vcprj`), mit Titel und Beschreibung aus der Projektdatei.
 /// Die Beispiele des Programms stehen neben dem Datenordner; jede weitere Quelle (Erweiterung) bringt ihre eigenen mit, gekennzeichnet in `source`.
@@ -109,6 +109,18 @@ pub fn kopie_vorschlag(quelle: &Path, ort: &Path) -> String {
     let erst = vc_i18n::t!("kopierdlg-basis-kopie", basis = &basis); if !ort.join(&erst).exists() { return erst; }
     (2..1000).map(|i| vc_i18n::t!("kopierdlg-erst-i", erst = &erst, i = &i)).find(|n| !ort.join(n).exists()).unwrap_or(erst)
 }
+/// Ordner, die zum Programm gehören (Beispiele des Programms und der Erweiterungen)
+pub fn programmordner(r: &vc_ide::registry::Registry) -> Vec<PathBuf> { r.suchpfade("examples").into_iter().map(|(_, d)| d).collect() }
+/// Liegt `ort` im Programm (macOS: im `.app`-Paket) oder in einem seiner Beispielordner? Dorthin wird nie kopiert.
+pub fn im_programm(ort: &Path, programm: &[PathBuf]) -> bool {
+    let echt = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
+    let o = echt(ort);
+    o.to_string_lossy().replace('\\', "/").contains(".app/Contents") || programm.iter().any(|d| o.starts_with(echt(d)))
+}
+/// Vorgeschlagener Zielort einer Kopie: neben der Quelle; bei Beispielen des Programms der Projektordner des Anwenders
+pub fn kopie_ort(quelle: &Path, programm: &[PathBuf], projekte: &Path) -> PathBuf {
+    match quelle.parent() { Some(p) if !im_programm(p, programm) => p.to_path_buf(), _ => projekte.to_path_buf() }
+}
 /// Warum das Kopieren noch nicht geht (`None`: es geht)
 pub fn kopie_problem(quelle: &Path, ort: &Path, name: &str) -> Option<String> {
     if let Err(e) = vc_ide::copyproject::validate_name(name) { return Some(e); }
@@ -121,6 +133,19 @@ pub fn kopie_problem(quelle: &Path, ort: &Path, name: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test] fn beispiele_werden_nie_ins_programm_kopiert() {
+        let tmp = std::env::temp_dir().join(format!("vc_kopieort_{}", std::process::id())); let _ = std::fs::remove_dir_all(&tmp);
+        let (beispiele, projekte) = (tmp.join("share/examples"), tmp.join("VintageCoder"));
+        let (quelle, eigenes) = (beispiele.join("c64/hello"), projekte.join("demo"));
+        for d in [&quelle, &eigenes] { std::fs::create_dir_all(d).unwrap(); }
+        let programm = vec![beispiele.clone()];
+        assert_eq!(kopie_ort(&quelle, &programm, &projekte), projekte, "Beispiel: Kopie in den Projektordner");
+        assert_eq!(kopie_ort(&eigenes, &programm, &tmp.join("anders")), projekte, "eigenes Projekt: Kopie daneben");
+        let paket = tmp.join("VintageCoder.app/Contents/Resources/examples/c64/hello"); std::fs::create_dir_all(&paket).unwrap();
+        assert_eq!(kopie_ort(&paket, &[], &projekte), projekte, "im .app-Paket auch ohne bekannten Beispielordner");
+        assert!(im_programm(&beispiele.join("c64"), &programm) && !im_programm(&projekte, &programm));
+        let _ = std::fs::remove_dir_all(&tmp);
+    }
     #[test] fn kopie_vorschlag_zaehlt_hoch_und_prueft_ziel() {
         let tmp = std::env::temp_dir().join(format!("vc_start_{}", std::process::id())); let _ = std::fs::remove_dir_all(&tmp);
         let quelle = tmp.join("demo"); std::fs::create_dir_all(&quelle).unwrap();

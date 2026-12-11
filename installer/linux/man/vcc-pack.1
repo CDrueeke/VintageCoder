@@ -1,0 +1,142 @@
+.\" Erzeugt von "vcc man"; nicht von Hand ändern (Quelle: data/cli/*.json).
+.\" -*- coding: UTF-8 -*-
+.TH VCC\-PACK 1 "" "VintageCoder 0.4.0" "VintageCoder Handbuch"
+.SH NAME
+vcc\-pack \- Projekt als Paket (.vcpack) sichern, Paket ansehen und prüfen
+.SH ÜBERSICHT
+.B vcc pack [projekt] [optionen]
+.br
+.B vcc pack \-\-list <datei> [\-\-json]
+.br
+.B vcc pack \-\-verify <datei> [\-\-sha256 <hex>] [\-\-json]
+.br
+.SH BESCHREIBUNG
+Projekt als Paket (.vcpack) sichern, Paket ansehen und prüfen
+.PP
+Schreibt ein Projekt in eine Datei .vcpack (ZIP mit Manifest und Prüfsummen). Es gelten dieselben Regeln und Prüfungen wie in der Oberfläche; es wird nichts gesendet und nichts überschrieben.
+.PP
+Vor dem Schreiben erscheinen die Dateiliste und die Prüfliste. Fehler verhindern das Speichern, Warnungen müssen bestätigt werden.
+.PP
+Vom Projekt eingebundene Dateien außerhalb des Projektordners kommen unter extern/ mit und stehen in Dateiliste und Prüfliste. ROMs, Kopien von Standardzeichensätzen, versteckte und ausführbare Dateien werden von außerhalb nie mitgenommen. ROMs unter roms/ im Projekt sind enthalten, außer mit \-\-no\-roms.
+.SH OPTIONEN
+.SS Grundform
+Paket erzeugen
+.PP
+.TP
+\fIprojekt\fR
+Projektordner oder .vcprj\-Datei; Standard ist der Arbeitsordner. (optional)
+.PP
+\fBAblauf\fR
+.TP
+\fB\-o\fR \fIdatei\fR
+Paketdatei; die Endung .vcpack wird ergänzt. Eine vorhandene Datei wird nicht überschrieben. Standard: <Projektordner>.vcpack im Arbeitsordner, aus dem Projekt heraus daneben.
+.PP
+\fBUmfang\fR
+.TP
+\fB\-\-preset\fR \fIname\fR
+Voreinstellung: share (Weitergabe), report (Fehlerbericht, mit build/), archive (mit build/ und Disketten, reproduzierbar). Werte: share, report, archive. Standard: share.
+.TP
+\fB\-\-build\-results\fR
+Bauergebnisse aus build/ mitnehmen.
+.TP
+\fB\-\-include\-disks\fR
+Disketten\-Abbilder außerhalb von build/ mitnehmen.
+.TP
+\fB\-\-no\-disks\fR
+Disketten\-Abbilder weglassen, auch bei \-\-preset archive.
+.TP
+\fB\-\-no\-roms\fR
+ROMs unter roms/ weglassen. Standard: ROMs im Projekt sind enthalten.
+.PP
+\fBAngaben\fR
+.TP
+\fB\-\-description\fR \fItext\fR
+Beschreibung im Manifest.
+.TP
+\fB\-\-license\fR \fItext\fR
+Lizenzangabe im Manifest.
+.TP
+\fB\-\-report\fR \fItext\fR
+Fehlerbeschreibung, wird als BERICHT.md beigelegt. Nur mit \-\-preset report.
+.TP
+\fB\-\-reproducible\fR
+Gleicher Inhalt ergibt dieselbe Datei; das Datum kommt aus SOURCE_DATE_EPOCH, sonst 1980\-01\-01.
+.TP
+\fB\-\-check\-only\fR
+Nur Dateiliste und Prüfliste zeigen, nichts schreiben.
+.TP
+\fB\-y\fR, \fB\-\-yes\fR
+Warnungen der Prüfliste bestätigen. Ohne Terminal ist \-\-yes bei Warnungen nötig. Standard: Rückfrage im Terminal.
+.TP
+\fB\-\-json\fR
+Ergebnis als JSON auf der Standardausgabe, Meldungen als JSON\-Zeilen auf der Fehlerausgabe.
+.SS Form list
+Inhalt eines Pakets zeigen
+.PP
+.TP
+\fIdatei\fR
+Paketdatei (.vcpack).
+.TP
+\fB\-\-list\fR
+Angaben und alle Dateien zeigen; nichts entpacken. Das Paket wird dabei vollständig geprüft. Erforderlich.
+.TP
+\fB\-\-json\fR
+Manifest und Dateiliste als JSON.
+.SS Form verify
+Paket prüfen
+.PP
+.TP
+\fIdatei\fR
+Paketdatei (.vcpack).
+.TP
+\fB\-\-verify\fR
+Format, Pfade, Grenzen, Prüfsummen und Kennung prüfen; nichts entpacken. Erforderlich.
+.TP
+\fB\-\-sha256\fR \fIhex\fR
+Prüfsumme der Paketdatei, die vor dem Öffnen verglichen wird.
+.TP
+\fB\-\-json\fR
+Ergebnis als JSON.
+.SH BEISPIELE
+erst ansehen, was hineinkäme:
+.PP
+.RS 8
+.nf
+vcc pack spiel \-\-check\-only
+.fi
+.RE
+Paket zur Weitergabe:
+.PP
+.RS 8
+.nf
+vcc pack spiel \-o spiel.vcpack
+.fi
+.RE
+Fehlerbericht mit Beschreibung:
+.PP
+.RS 8
+.nf
+vcc pack spiel \-\-preset report \-\-report "Bild bleibt schwarz"
+.fi
+.RE
+Inhalt ansehen:
+.PP
+.RS 8
+.nf
+vcc pack \-\-list spiel.vcpack
+.fi
+.RE
+Paket prüfen:
+.PP
+.RS 8
+.nf
+vcc pack \-\-verify spiel.vcpack
+.fi
+.RE
+.SH HINWEISE
+Die Suche der Prüfliste ist ein Netz, kein Beweis. Sie ersetzt keine eigene Durchsicht.
+.PP
+.SH RÜCKGABEWERT
+0 = fehlerfrei oder abgebrochen, 1 = Fehler oder fehlende Bestätigung ohne Terminal, 2 = falscher Aufruf
+.SH SIEHE AUCH
+vcc(1), vcc\-unpack(1), vcc\-organize(1), vcc\-build(1)

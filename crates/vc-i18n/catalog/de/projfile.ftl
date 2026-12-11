@@ -96,3 +96,17 @@ projfile-diskette-nicht-erstellt-nicht-alle-programme = Diskette nicht erstellt:
 
 # Kontext: safepath.rs, Text (Pfad aus der Projektdatei liegt nicht im Projektordner)
 projfile-pfad-unzulaessig = Unzulässiger Pfad '{ $pfad }' in der Projektdatei: erlaubt sind nur relative Pfade innerhalb des Projektordners (kein '..', kein absoluter Pfad, kein Laufwerk, kein Link nach draußen)
+projfile-disk-eintrag-unklar = Diskette: Ein Eintrag braucht genau eine Quelle (Programm oder Projektdatei).
+projfile-disk-datei-fehlt = Diskette: Datei fehlt: { $f }
+projfile-disk-typ = Diskette: { $f } hat den unbekannten Typ „{ $t }“ (prg, seq oder usr).
+projfile-disk-name-ungueltig = Diskette: „{ $n }“ ist kein zulässiger Dateiname ({ $f }).
+projfile-disk-name-doppelt = Diskette: Der Name „{ $n }“ kommt mehrfach vor.
+projfile-disk-kein-programm = Diskette: Zu { $f } gibt es kein gebautes Programm.
+projfile-disk-datei-doppelt = Diskette: Die Ausgabedatei { $f } wird mehrfach geschrieben. Jede Diskette braucht eine eigene Datei.
+projfile-disk-datei-eingabe = Diskette: Die Ausgabedatei { $f } gehört zu den Eingaben des Projekts und würde überschrieben.
+projfile-disk-voll = Diskette ist voll: { $need } von { $total } Blöcken.
+projfile-disk-laufwerk-unbekannt = Diskette { $f }: Laufwerk { $n } gibt es nicht (9, 10 oder 11).
+projfile-disk-laufwerk-doppelt = Diskette { $f }: Laufwerk { $n } (Atari: D{ $d }:) ist schon an eine andere Diskette vergeben.
+projfile-disk-keine-editordatei = Diskette: { $f } ist keine Editor-Datei; eine Ladeadresse gibt es nur für Zeichensätze, Sprites, Bildschirme, Kacheln, Paletten und Songs.
+projfile-disk-adresse = Diskette: { $f } hat die ungültige Ladeadresse „{ $a }“ (zum Beispiel $3000).
+projfile-editor-unbekannt = Editor „{ $id }“ ist unbekannt; abschaltbar sind sprite, char, tiles, screen, palette, tracker, disk, hex und memmap.

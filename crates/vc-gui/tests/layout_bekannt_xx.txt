@@ -189,6 +189,7 @@ projekt-einstellungen | 900x700 | unsichtbar (Breite 0): „[áúš~~]“
 projekt-einstellungen-diskette | 1280x800 | Kopfzeilenknöpfe gequetscht (Starten, Debuggen, Bauen, Suchfeld)
 projekt-einstellungen-diskette | 1280x800 | kurzer Text bricht um: „d64 · [áļļé Þŕóĝŕáɱɱé~~~~~~]“
 projekt-einstellungen-diskette | 720x800 | kurzer Text bricht um: „d64 · [áļļé Þŕóĝŕáɱɱé~~~~~~]“
+projekt-einstellungen-diskette | 900x700 | kurzer Text bricht um: „d64 · [áļļé Þŕóĝŕáɱɱé~~~~~~]“
 projekt-einstellungen-diskette | 900x700 | unsichtbar (Breite 0): „d64 · [áļļé Þŕóĝŕáɱɱé~~~~~~]“
 startseite | 1280x800 | Kopfzeilenknöpfe gequetscht (Starten, Debuggen, Bauen, Suchfeld)
 startseite-leer | 1280x800 | Kopfzeilenknöpfe gequetscht (Starten, Debuggen, Bauen, Suchfeld)

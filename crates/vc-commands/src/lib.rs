@@ -10,7 +10,7 @@ pub use dynamisch::{Befehl, Zeile};
 pub enum Cmd {
     ProjektOeffnen, NeuerReiter, NeueNotiz, DateiOeffnen, Speichern, AlleSpeichern, DateiSchliessen,
     Rueckgaengig, Wiederholen, Suchen, Ersetzen, GeheZuZeile, InProjektSuchen,
-    Palette, ProjektBereich, StudioVergroessern, StudioVerkleinern, StudioEinpassen, StudioRaster, StudioZwiebel, TrackerNoten, TrackerInstrumente, TrackerAblauf, Seitenleiste, Schublade, Panel, Zen, MdUmschalten, BasicNachAsm, Zahlenwerkzeuge, ZoomPlus, ZoomMinus, ZoomNull, AlsInclude, AlleAuswaehlen, AllesFalten, AllesEntfalten, Vervollstaendigen, LesezeichenUmschalten, NaechstesLesezeichen, VorigesLesezeichen, Korrigieren, ZurKlammer, LeerzeichenEntfernen, ZeilenSortieren, KommentarUmschalten, ProblemSpringen, ProblemKopieren, ProblemeAlleKopieren, ProtokollKopieren, ProtokollLeeren, ZeileFormatieren, DateiFormatieren, EditorSchriftGroesser, EditorSchriftKleiner, DarstellungZuruecksetzen, HellDunkel, HoherKontrast, Umbruch, Einstellungen, Startseite, ProjektSchliessen, Zeilenende, Kodierung, Beenden, ProjektNeu, Assistent, Ueber, Feedback, UpdatePruefen, ProjektOrdnerOeffnen, ProjektKopieren,  ProjektEinstellungen, DiskOeffnen, TurboBereitstellen, TurboImDiskEditor, TurboPruefen,
+    Palette, ProjektBereich, StudioVergroessern, StudioVerkleinern, StudioEinpassen, StudioRaster, StudioZwiebel, TrackerNoten, TrackerInstrumente, TrackerAblauf, Seitenleiste, Schublade, Panel, Zen, MdUmschalten, BasicNachAsm, Zahlenwerkzeuge, ZoomPlus, ZoomMinus, ZoomNull, AlsInclude, AlleAuswaehlen, AllesFalten, AllesEntfalten, Vervollstaendigen, LesezeichenUmschalten, NaechstesLesezeichen, VorigesLesezeichen, Korrigieren, ZurKlammer, LeerzeichenEntfernen, ZeilenSortieren, KommentarUmschalten, ProblemSpringen, ProblemKopieren, ProblemeAlleKopieren, ProtokollKopieren, ProtokollLeeren, ZeileFormatieren, DateiFormatieren, EditorSchriftGroesser, EditorSchriftKleiner, DarstellungZuruecksetzen, HellDunkel, HoherKontrast, Umbruch, Einstellungen, Startseite, ProjektSchliessen, Zeilenende, Kodierung, Beenden, ProjektNeu, Assistent, Ueber, Feedback, UpdatePruefen, ProjektOrdnerOeffnen, ProjektKopieren,  PaketSichern, PaketOeffnen, ProjektEinstellungen, DiskOeffnen, TurboBereitstellen, TurboImDiskEditor, TurboPruefen,
     Bauen, Starten, Debuggen, BauenAktiv, StartenAktiv, DebuggenAktiv, MdFett, MdKursiv, MdCode, MdDurchgestrichen, MdLink, MdBild, MdUeberschriftTiefer, MdUeberschriftHoeher, MdAufzaehlung, MdNummerierung, MdAufgaben, MdZitat, MdAufgabeUmschalten, MdTabelleNeu, MdTabelleAusrichten, MdAlsMarkdown, HilfeImReiter, ArtText, ArtAsm, ArtBasic, HexVorschlaege, StdZeichensatz, ZeichensatzAusRom, ZeichensatzAusPng, AssistentRoms, AssistentEmulatoren, AssistentHardware, AssistentDesign, AssistentNeues, DebugWeiter, DebugPause, DebugUeber, DebugHinein, DebugRaus, DebugEnde, DebugHierher, TestsAusfuehren, Exportieren, PngLaden, NaechstesProblem, VorigesProblem,
     NaechsterReiter, VorigerReiter, NeueDatei, NeuerOrdner, NeueNotizDialog, ZielOeffnen, DateiUmbenennen, DateiLoeschen, PfadKopieren, ImOrdnerZeigen, HexAnsicht, BaumRueckgaengig, Ausschneiden, Kopieren, Einfuegen, GeheZuDefinition, HaltepunktUmschalten, ReiterAndereHaelfte, Teilen, ReiterLinks, ReiterRechts, MaximiereFokus, SpalteMax, DokumentMax, SchubladeMax, PanelMax, LayoutZuruecksetzen, Hilfe,
     BasicInLabels, BasicInNummern, BasicNeuNummerieren,
@@ -69,6 +69,8 @@ pub const BEFEHLE: &[Info] = &[
     i(Cmd::TurboPruefen, "turbo_pruefen", "Projekt", "", Projekt),
     i(Cmd::TurboImDiskEditor, "turbo_im_disk_editor", "Projekt", "", Projekt),
     i(Cmd::ProjektKopieren, "projekt_kopieren", "Datei", "", Projekt),
+    i(Cmd::PaketSichern, "paket_sichern", "Datei", "", Projekt),
+    i(Cmd::PaketOeffnen, "paket_oeffnen", "Datei", "", Nichts),
     i(Cmd::DiskOeffnen, "disk_oeffnen", "Baum", "", Nichts),
     i(Cmd::ProjektOrdnerOeffnen, "projekt_ordner_oeffnen", "Datei", "", Nichts),
     i(Cmd::ProjektOeffnen, "projekt_oeffnen", "Datei", "Cmd+Umschalt+O", Nichts),
@@ -195,14 +197,21 @@ pub const UNTERMENUES: &[(&str, &[&str])] = &[
 ];
 /// Befehle der Tabelle, die in dieser Version noch keine Funktion haben: Menü und Befehlspalette zeigen sie nicht (die Tabelle bleibt vollständig, damit Kennungen
 /// und Katalogtexte stehen). Liste und Begründung: docs/befehle-ohne-funktion.md. Ein Befehl kommt hier heraus, sobald `ui/src/lib/commands.ts` ihn ausführt.
-pub const NOCH_NICHT_GEBAUT: &[&str] = &["hex_vorschlaege", "std_zeichensatz", "zeichensatz_rom", "zeichensatz_png", "studio_vergroessern", "studio_verkleinern", "studio_einpassen",
-    "studio_raster", "studio_zwiebel", "basic_nach_asm", "kodierung"];
+pub const NOCH_NICHT_GEBAUT: &[&str] = &["basic_nach_asm", "kodierung"];
 
 /// Editor, ohne den der Befehl keinen Sinn hat (Kennung der Release-Auswahl: `sprite`, `tracker`, `disk` …); `None` = immer da
 pub fn feature_von(c: Cmd) -> Option<&'static str> {
     use Cmd::*;
     match c { PngLaden => Some("sprite"), TrackerNoten | TrackerInstrumente | TrackerAblauf => Some("tracker"), _ => None }
 }
+/// Editor eines Projekts (Kennung wie `ProjectFile::editors_off`: `sprite`, `char`, `tracker`, `disk`, `hex` …), zu dem der Befehl gehört; `None` = gehört zu keinem.
+/// Anders als [`feature_von`] (Release-Auswahl) kennt es auch `hex`, das nicht zur Release-Auswahl gehört.
+pub fn editor_von(c: Cmd) -> Option<&'static str> {
+    use Cmd::*;
+    match c { HexAnsicht => Some("hex"), DiskOeffnen | TurboImDiskEditor => Some("disk"), StdZeichensatz | ZeichensatzAusRom | ZeichensatzAusPng => Some("char"), _ => feature_von(c) }
+}
+/// [`editor_von`] für die Kennung eines festen Befehls (unbekannte und dynamische Kennungen: `None`)
+pub fn editor_von_id(id: &str) -> Option<&'static str> { BEFEHLE.iter().find(|i| i.id == id).and_then(|i| editor_von(i.cmd)) }
 /// Untermenü eines Befehls (leer: steht oben im Menü)
 pub fn untermenue(c: Cmd) -> &'static str {
     use Cmd::*;
@@ -306,6 +315,10 @@ pub fn test_sperre() -> std::sync::MutexGuard<'static, ()> { SPERRE.lock().unwra
 mod tests {
     use super::*;
     use std::collections::HashMap;
+    #[test] fn befehle_gehoeren_zu_editoren() {
+        assert_eq!((editor_von_id("hex_ansicht"), editor_von_id("png_laden"), editor_von_id("disk_oeffnen"), editor_von_id("tracker_noten")), (Some("hex"), Some("sprite"), Some("disk"), Some("tracker")));
+        assert_eq!((editor_von_id("bauen"), editor_von_id("speichern"), editor_von_id("gibt_es_nicht")), (None, None, None), "Code, Projekt, Debug bleiben immer");
+    }
     #[test] fn mac_kuerzel_der_debug_schritte() {
         for (id, mac_k) in [("debug_ueber", "Cmd+Alt+O"), ("debug_hinein", "Cmd+Alt+I"), ("debug_raus", "Cmd+Alt+U")] {
             let i = BEFEHLE.iter().find(|i| i.id == id).unwrap();
@@ -322,7 +335,7 @@ mod tests {
         for m in MENUES { let n = menue_eintraege(m, "").count() + untermenues(m).iter().map(|u| menue_eintraege(m, u).count()).sum::<usize>(); assert_eq!(n, BEFEHLE.iter().filter(|i| i.menue == *m).count(), "{m}: jeder Befehl genau einmal") }
         for m in ["Bearbeiten", "Ansicht", "Projekt"] { assert!(menue_eintraege(m, "").count() + untermenues(m).len() <= 18, "{m}: oberste Ebene zu lang") }
         // Menü „Datei“ bleibt übersichtlich; die Baum-Befehle stehen im Kontextmenü des Dateibaums
-        assert!(BEFEHLE.iter().filter(|i| i.menue == "Datei").count() <= 18, "Menü Datei zu lang");
+        assert!(BEFEHLE.iter().filter(|i| i.menue == "Datei").count() <= 20, "Menü Datei zu lang");   // 20: dazu „Als Paket sichern“ und „Paket öffnen“
         for c in [Cmd::DateiUmbenennen, Cmd::DateiLoeschen, Cmd::PfadKopieren, Cmd::ImOrdnerZeigen, Cmd::HexAnsicht, Cmd::AlsInclude, Cmd::ZielOeffnen, Cmd::NeuerOrdner, Cmd::NeueNotizDialog] { assert_eq!(info(c).menue, "Baum", "{:?}", c) }
         for m in MENUES { assert!(BEFEHLE.iter().any(|i| i.menue == *m), "leeres Menü {m}") }
     }

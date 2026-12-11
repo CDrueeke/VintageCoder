@@ -2,7 +2,7 @@
 <script lang="ts">
   import { dropTarget } from "../dnd.svelte";
   import type { TreeNode } from "../api";
-  import { copyPath, deleteAsk, findNode, moveInto, newDirIn, newFileIn, newNoteIn, openFile, parentOf, reloadTree, renameAsk, revealIn, treeUndo } from "../editor.svelte";
+  import { copyPath, deleteAsk, findNode, moveInto, newDirIn, newFileIn, newNoteIn, oeffneAusBaum, parentOf, reloadTree, renameAsk, revealIn, treeUndo } from "../editor.svelte";
   import { runCommand } from "../commands";
   import { t } from "../i18n.svelte";
   import { ui } from "../state.svelte";
@@ -55,6 +55,10 @@
     if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length]?.focus(); } else if (e.key === "ArrowUp") { e.preventDefault(); items[(i - 1 + items.length) % items.length]?.focus(); }
     else if (e.key === "Escape") { e.preventDefault(); menu = null; }
   }
+  // Die Projektdatei im Projektordner öffnet die Projekteinstellungen, nicht ihren JSON-Text
+  function oeffnen(rel: string): void {
+    if (/^[^/\\]+\.vcprj$/i.test(rel)) void runCommand("projekt_einstellungen"); else void oeffneAusBaum(rel);
+  }
 </script>
 
 <svelte:window onpointerdown={(e) => { if (menu && !menuEl?.contains(e.target as Node)) menu = null; }} />
@@ -72,7 +76,7 @@
   oncontextmenu={(e) => { if (e.target === e.currentTarget) { e.preventDefault(); show(null, e.clientX, e.clientY); } }}>
   {#if ui.project}
     {#if shown.length}
-      <FileTree nodes={shown} selected={ui.selected} onselect={(rel) => { ui.selected = rel; void openFile(rel); }} open={effOpen}
+      <FileTree nodes={shown} selected={ui.selected} onselect={(rel) => { ui.selected = rel; oeffnen(rel); }} open={effOpen}
         oncontext={(n, x, y) => show(n, x, y)} onrename={(n) => renameAsk(n.rel, n.kind)} ondelete={(n) => { if (n.kind === "file") void deleteAsk(n.rel); }}
         onmove={(n, folder) => void moveInto(n.rel, n.kind, folder)} />
     {:else}<p style="padding:8px 14px;color:var(--faint)">{filter.trim() ? t("tree-filter-keine") : t("tree-empty")}</p>{/if}
@@ -83,7 +87,7 @@
   {@const node = menu?.node ?? null}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <div class="ctx" role="menu" tabindex="-1" aria-label={t("tree-menu")} bind:this={menuEl} oncontextmenu={(e) => { e.preventDefault(); e.stopPropagation(); }} style={`left:${Math.min(menu?.x ?? 0, window.innerWidth - 230)}px;top:${Math.min(menu?.y ?? 0, window.innerHeight - 190)}px`} onkeydown={key}>
-    {#if node?.kind === "file"}<button type="button" role="menuitem" onclick={() => run(() => void openFile(node!.rel))}>{t("tree-oeffnen")}</button>{/if}
+    {#if node?.kind === "file"}<button type="button" role="menuitem" onclick={() => run(() => oeffnen(node!.rel))}>{t("tree-oeffnen")}</button>{/if}
     <button type="button" role="menuitem" onclick={() => run(() => newFileIn(folderOf(node)))}>{t("tree-neue-datei")}</button>
     <button type="button" role="menuitem" onclick={() => run(() => newNoteIn(folderOf(node)))}>{t("tree-neue-notiz")}</button>
     <button type="button" role="menuitem" onclick={() => run(() => newDirIn(folderOf(node)))}>{t("tree-neuer-ordner")}</button>

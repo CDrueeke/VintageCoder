@@ -44,9 +44,20 @@ pub fn dialect_family(data_dir: &std::path::Path, id: &str) -> Result<String, St
 pub struct PlainCbm { pub prg: Vec<u8>, pub labels: Vec<(String, u32)>, pub listing: String, pub names: Vec<longnames::NameEntry>, pub warnings: Vec<vc_core::Diagnostic>, pub numbers_converted: usize }
 pub struct PlainAtari { pub file: Vec<u8>, pub labels: Vec<(String, u32)>, pub listing: String, pub names: Vec<longnames::NameEntry>, pub warnings: Vec<vc_core::Diagnostic>, pub numbers_converted: usize }
 
-/// Setzt bei `#longnames` die langen Namen um (nach Nummerierung und Label-Auflösung); sonst bleibt der Text unverändert.
+/// Schaltet die langen Namen ein, wenn der Text sie verlangt (siehe [`longnames::detect`]); liefert die Warnung B169,
+/// wenn sie nur deshalb aus bleiben, weil ein Befehl klebt
+pub(crate) fn detect_long_names(n: &mut Numbered, t: longnames::Target, file: &str) -> Option<vc_core::Diagnostic> {
+    if n.long_names { return None; }
+    match longnames::detect(&[&n.text], t) {
+        longnames::Detected::Long => { n.long_names = true; n.auto_long = true; None }
+        longnames::Detected::Glued { line, word } => Some(vc_core::Diagnostic::warning("B169", file, line, vc_core::msg!("diag-basic-b169-long-names-off", word = word.as_str()))),
+        longnames::Detected::Classic => None,
+    }
+}
+
+/// Setzt bei langen Namen (nach Nummerierung und Label-Auflösung); sonst bleibt der Text unverändert.
 pub fn apply_long_names(n: Numbered, t: longnames::Target, file: &str) -> Result<longnames::Renamed, Vec<vc_core::Diagnostic>> {
-    if n.long_names { longnames::rename(&n.text, t, file) } else { Ok(longnames::Renamed { text: n.text, names: vec![], warnings: vec![] }) }
+    if n.auto_long { longnames::rename_auto(&n.text, t, file) } else if n.long_names { longnames::rename(&n.text, t, file) } else { Ok(longnames::Renamed { text: n.text, names: vec![], warnings: vec![] }) }
 }
 
 /// Natives CBM-BASIC (Zeilennummern und/oder `@label`) → PRG
@@ -56,12 +67,15 @@ pub fn compile_plain_cbm(src: &str, d: &Dialect, o: &PlainOptions, load: u16) ->
     let src = pre.text.as_str();
     let o = &o.with_numbering(src)?;
     let mut n = number_lines(src, o)?;
+    let glued = detect_long_names(&mut n, longnames::Target::Cbm(d), &o.file);
     let conv = numbers::convert_numbers(&n.text, &numbers::Lexicon::Cbm(d), &numbers::NumberOptions { whole_words: n.long_names, ..o.numbers.clone() }, &o.file)?;
     n.text = conv.text;
     let labels = n.labels.clone();
     let mut r = apply_long_names(n, longnames::Target::Cbm(d), &o.file)?;
     r.warnings.extend(conv.warnings);
     r.warnings.extend(check::check_cbm(src, &o.file, d, &o.check));
+    r.warnings.extend(glued);
+    r.warnings.retain(|w| !o.check.disabled.iter().any(|c| *c == w.code));
     if o.compact { r.text = compact::compact_text(&r.text, d); }
     let lines = tokenize_text(&r.text, d, &o.file)?;
     let prg = build_prg(&lines, load);
@@ -78,6 +92,7 @@ pub fn compile_plain_atari(src: &str, d: &atari::AtariDialect, o: &PlainOptions)
     let src = pre.text.as_str();
     let o = &o.with_numbering(src)?;
     let mut n = number_lines(src, o)?;
+    detect_long_names(&mut n, longnames::Target::Atari(d), &o.file);
     let conv = numbers::convert_numbers(&n.text, &numbers::Lexicon::Atari(d), &numbers::NumberOptions { whole_words: n.long_names, ..o.numbers.clone() }, &o.file)?;
     n.text = conv.text;
     let labels = n.labels.clone();

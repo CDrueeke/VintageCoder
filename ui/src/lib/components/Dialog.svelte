@@ -6,7 +6,12 @@
   let el: HTMLDialogElement;
   const id = `dlg-${Math.random().toString(36).slice(2, 8)}`;
   $effect(() => {
-    if (open && !el.open) el.showModal();
+    if (open && !el.open) {
+      el.showModal();
+      // showModal nimmt das erste Element, bei Reitern also immer den ersten: der Fokus gehört auf den gewählten
+      const a = document.activeElement;
+      if (a?.getAttribute("aria-checked") === "false") a.closest("[role=radiogroup]")?.querySelector<HTMLElement>("[aria-checked=true]")?.focus();
+    }
     if (!open && el.open) el.close();
   });
 </script>

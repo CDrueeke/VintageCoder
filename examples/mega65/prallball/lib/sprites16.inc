@@ -154,7 +154,7 @@ gfx_shot16:   ; Laserschuss 2 x 8 Bildpunkte (Zeiger $E3)
         .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
         .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
 .org $b9c0
-; Palette der Schlaegersprites 1 und 2 (Eintraege 16-47, Halbbytes vertauscht)
+; Palette der Schlaegersprites 1 und 2 (Eintraege 16-47, Nibbles vertauscht)
 ppal_r: .byte $00, $ff, $6d, $8a, $87, $05, $43, $22, $61, $e0, $80, $c3, $46, $69, $8c, $ff
 ppal_g: .byte $00, $ff, $6e, $8c, $4a, $08, $c5, $04, $c2, $e1, $41, $c3, $46, $69, $8c, $ff
 ppal_b: .byte $00, $ff, $ff, $ff, $af, $ce, $cc, $4a, $c7, $a5, $c3, $64, $e6, $0a, $2d, $ff
@@ -199,7 +199,7 @@ cap_pb:
         .byte $00, $4f, $af, $3e, $cc, $5b, $e9, $78, $07, $a5, $83, $42, $8c, $8c, $8c, $8c
         .byte $00, $9e, $4b, $3a, $39, $28, $27, $16, $15, $14, $82, $42, $09, $09, $09, $09
         .byte $00, $6e, $0a, $19, $38, $47, $56, $65, $84, $a3, $42, $42, $08, $08, $08, $08
-; Paletten der Kugel (Halbbytes vertauscht): blau (spal) und gold (spalg, bei Durchschlag)
+; Paletten der Kugel (Nibbles vertauscht): blau (spal) und gold (spalg, bei Durchschlag)
 spal_r: .byte $00, $ff, $1e, $eb, $69, $07, $05, $a3, $a2, $e1, $41, $d0, $90, $82, $8c, $ff
 spal_g: .byte $00, $ff, $ee, $ad, $eb, $0a, $28, $86, $25, $e3, $e2, $02, $61, $c3, $ed, $ff
 spal_b: .byte $00, $ff, $ff, $ff, $ff, $cf, $0f, $ed, $6c, $aa, $c8, $c6, $e4, $87, $ff, $ff

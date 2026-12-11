@@ -78,6 +78,12 @@ lsp-completion-directive = Direktive
 # $name: kanonischer Name | Beispiel: .relocate
 lsp-completion-alias = Alter Name von { $name }
 
+# Hover und Completion: veralteter Name einer Direktive
+# $instead: Ersatz | Beispiel: .retaddr
+lsp-hover-deprecated = **Veraltet**, nimm `{ $instead }`.
+# $instead: Ersatz | Beispiel: .retaddr
+lsp-completion-deprecated = Veraltet, nimm { $instead }
+
 # Quick-Fix: Direktivennamen vereinheitlichen
 # $old: bisheriger Name | Beispiel: .pseudopc
 # $new: kanonischer Text | Beispiel: .relocate
@@ -120,23 +126,23 @@ lsp-value-row-highbyte = | High-Byte (`>`) | `{ $hex }` = { $dec } |
 
 # Hover- und Completion-Texte des Sprachservers: Mnemonics und Direktiven (Namen bleiben unübersetzt)
 
-lsp-mnemonic-adc = Addition mit Übertrag
+lsp-mnemonic-adc = Addition mit Carry
 lsp-mnemonic-and = UND mit Akkumulator
 lsp-mnemonic-asl = Arithmetisch links schieben
-lsp-mnemonic-bcc = Verzweigen, wenn Übertrag gelöscht
-lsp-mnemonic-bcs = Verzweigen, wenn Übertrag gesetzt
+lsp-mnemonic-bcc = Verzweigen, wenn Carry gelöscht
+lsp-mnemonic-bcs = Verzweigen, wenn Carry gesetzt
 lsp-mnemonic-beq = Verzweigen, wenn gleich (Z=1)
 lsp-mnemonic-bit = Bits testen
 lsp-mnemonic-bmi = Verzweigen, wenn negativ
 lsp-mnemonic-bne = Verzweigen, wenn ungleich (Z=0)
 lsp-mnemonic-bpl = Verzweigen, wenn positiv
 lsp-mnemonic-brk = Software-Interrupt
-lsp-mnemonic-bvc = Verzweigen, wenn kein Überlauf
-lsp-mnemonic-bvs = Verzweigen bei Überlauf
-lsp-mnemonic-clc = Übertrag löschen
+lsp-mnemonic-bvc = Verzweigen, wenn kein Overflow
+lsp-mnemonic-bvs = Verzweigen bei Overflow
+lsp-mnemonic-clc = Carry löschen
 lsp-mnemonic-cld = Dezimalmodus aus
 lsp-mnemonic-cli = Interrupts freigeben
-lsp-mnemonic-clv = Überlauf löschen
+lsp-mnemonic-clv = Overflow löschen
 lsp-mnemonic-cmp = Akkumulator vergleichen
 lsp-mnemonic-cpx = X-Register vergleichen
 lsp-mnemonic-cpy = Y-Register vergleichen
@@ -164,7 +170,7 @@ lsp-mnemonic-ror = Rotieren rechts
 lsp-mnemonic-rti = Rückkehr vom Interrupt
 lsp-mnemonic-rts = Rückkehr vom Unterprogramm
 lsp-mnemonic-sbc = Subtraktion mit Borgen
-lsp-mnemonic-sec = Übertrag setzen
+lsp-mnemonic-sec = Carry setzen
 lsp-mnemonic-sed = Dezimalmodus an
 lsp-mnemonic-sei = Interrupts sperren
 lsp-mnemonic-sta = Akkumulator speichern
@@ -172,9 +178,9 @@ lsp-mnemonic-stx = X-Register speichern
 lsp-mnemonic-sty = Y-Register speichern
 lsp-mnemonic-tax = A nach X
 lsp-mnemonic-tay = A nach Y
-lsp-mnemonic-tsx = Stackzeiger nach X
+lsp-mnemonic-tsx = Stackpointer nach X
 lsp-mnemonic-txa = X nach A
-lsp-mnemonic-txs = X nach Stackzeiger
+lsp-mnemonic-txs = X nach Stackpointer
 lsp-mnemonic-tya = Y nach A
 lsp-mnemonic-asr = Arithmetisch rechts schieben, Vorzeichen bleibt (45GS02)
 lsp-mnemonic-asw = 16-Bit-Wert im Speicher links schieben (45GS02)
@@ -216,17 +222,17 @@ lsp-mnemonic-smb6 = Bit 6 im Zeropage-Byte setzen (45GS02)
 lsp-mnemonic-smb7 = Bit 7 im Zeropage-Byte setzen (45GS02)
 lsp-mnemonic-bra = Immer verzweigen (45GS02)
 lsp-mnemonic-bsr = Unterprogramm per 16-Bit-Sprung relativ aufrufen (45GS02)
-lsp-mnemonic-lbcc = Lange Verzweigung (16 Bit), wenn Übertrag gelöscht (45GS02)
-lsp-mnemonic-lbcs = Lange Verzweigung (16 Bit), wenn Übertrag gesetzt (45GS02)
+lsp-mnemonic-lbcc = Lange Verzweigung (16 Bit), wenn Carry gelöscht (45GS02)
+lsp-mnemonic-lbcs = Lange Verzweigung (16 Bit), wenn Carry gesetzt (45GS02)
 lsp-mnemonic-lbeq = Lange Verzweigung (16 Bit), wenn gleich (45GS02)
 lsp-mnemonic-lbne = Lange Verzweigung (16 Bit), wenn ungleich (45GS02)
 lsp-mnemonic-lbmi = Lange Verzweigung (16 Bit), wenn negativ (45GS02)
 lsp-mnemonic-lbpl = Lange Verzweigung (16 Bit), wenn positiv (45GS02)
-lsp-mnemonic-lbvc = Lange Verzweigung (16 Bit), wenn kein Überlauf (45GS02)
-lsp-mnemonic-lbvs = Lange Verzweigung (16 Bit), bei Überlauf (45GS02)
+lsp-mnemonic-lbvc = Lange Verzweigung (16 Bit), wenn kein Overflow (45GS02)
+lsp-mnemonic-lbvs = Lange Verzweigung (16 Bit), bei Overflow (45GS02)
 lsp-mnemonic-lbra = Lange Verzweigung (16 Bit), immer (45GS02)
-lsp-mnemonic-cle = Erweitertes Stack-Flag löschen: 16-Bit-Stackzeiger (45GS02)
-lsp-mnemonic-see = Erweitertes Stack-Flag setzen: 8-Bit-Stackzeiger (45GS02)
+lsp-mnemonic-cle = Erweitertes Stack-Flag löschen: 16-Bit-Stackpointer (45GS02)
+lsp-mnemonic-see = Erweitertes Stack-Flag setzen: 8-Bit-Stackpointer (45GS02)
 lsp-mnemonic-cpz = Z-Register vergleichen (45GS02)
 lsp-mnemonic-ldz = Z-Register laden (45GS02)
 lsp-mnemonic-stz = Z-Register speichern (45GS02)
@@ -242,8 +248,8 @@ lsp-mnemonic-taz = A nach Z (45GS02)
 lsp-mnemonic-tza = Z nach A (45GS02)
 lsp-mnemonic-tab = A nach B, dem Basisseitenregister (45GS02)
 lsp-mnemonic-tba = B (Basisseitenregister) nach A (45GS02)
-lsp-mnemonic-tsy = High-Byte des Stackzeigers nach Y (45GS02)
-lsp-mnemonic-tys = Y in das High-Byte des Stackzeigers (45GS02)
+lsp-mnemonic-tsy = High-Byte des Stackpointers nach Y (45GS02)
+lsp-mnemonic-tys = Y in das High-Byte des Stackpointers (45GS02)
 lsp-mnemonic-trb = Bits des Akkumulators im Speicher löschen und testen (45GS02)
 lsp-mnemonic-tsb = Bits des Akkumulators im Speicher setzen und testen (45GS02)
 lsp-mnemonic-neg = Akkumulator negieren, Zweierkomplement (45GS02)
@@ -251,7 +257,7 @@ lsp-mnemonic-eom = Keine Operation ($EA); auch Präfix für 32-Bit-Zeiger (45GS0
 lsp-mnemonic-map = Speicherabbild aus A, X, Y, Z setzen (45GS02)
 lsp-mnemonic-ldq = 32-Bit-Wert Q (Z:Y:X:A) laden (45GS02)
 lsp-mnemonic-stq = 32-Bit-Wert Q speichern (45GS02)
-lsp-mnemonic-adcq = Q mit Übertrag addieren (45GS02)
+lsp-mnemonic-adcq = Q mit Carry addieren (45GS02)
 lsp-mnemonic-sbcq = Q mit Borgen subtrahieren (45GS02)
 lsp-mnemonic-andq = Q UND Speicher (45GS02)
 lsp-mnemonic-orq = Q ODER Speicher (45GS02)
@@ -274,11 +280,11 @@ lsp-mnemonic-slo = ASL, dann ORA (undokumentiert)
 lsp-mnemonic-rla = ROL, dann AND (undokumentiert)
 lsp-mnemonic-sre = LSR, dann EOR (undokumentiert)
 lsp-mnemonic-rra = ROR, dann ADC (undokumentiert)
-lsp-mnemonic-anc = AND, Bit 7 nach Übertrag (undokumentiert)
+lsp-mnemonic-anc = AND, Bit 7 nach Carry (undokumentiert)
 lsp-mnemonic-alr = AND, dann LSR (undokumentiert)
 lsp-mnemonic-arr = AND, dann ROR (undokumentiert)
 lsp-mnemonic-axs = (A AND X) minus Operand nach X (undokumentiert)
-lsp-mnemonic-las = Speicher AND Stackzeiger nach A, X, SP (undokumentiert)
+lsp-mnemonic-las = Speicher AND Stackpointer nach A, X, SP (undokumentiert)
 lsp-mnemonic-xaa = instabil: X nach A, AND Operand (undokumentiert)
 lsp-mnemonic-lxa = instabil: A und X laden (undokumentiert)
 lsp-mnemonic-sha = instabil: A AND X AND (H+1) speichern (undokumentiert)
@@ -310,7 +316,7 @@ lsp-directive-cartridge =
 
     - VC-20: `a0`, `20`, `40`, `60` (Speicherblock; rohes Abbild mit Endung .a0/.20/.40/.60)
 lsp-directive-org =
-    Programmzähler setzen und neues Segment beginnen. Schreibweisen:
+    Program Counter setzen und neues Segment beginnen. Schreibweisen:
 
     - `.org $0801`
 

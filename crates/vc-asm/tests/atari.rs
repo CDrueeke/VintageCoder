@@ -47,7 +47,7 @@ fn chip_files_have_no_duplicate_names() {
 
 #[test]
 fn committed_includes_are_up_to_date() {
-    for (target, file) in [("atari8", "examples/atari/regs_test/lib/atari.inc"), ("c64", "examples/c64/lib/c64.inc")] {
+    for (target, file) in [("atari8", "testdata/beispiele/atari/regs_test/lib/atari.inc"), ("c64", "testdata/beispiele/c64/lib/c64.inc")] {
         let fresh = generate_include(&data(), &load_target(&data(), target).unwrap()).unwrap();
         assert_eq!(std::fs::read_to_string(root().join(file)).unwrap(), fresh, "{file} veraltet: `vcc inc --target {target} -o {file}`");
     }
@@ -55,7 +55,7 @@ fn committed_includes_are_up_to_date() {
 
 #[test]
 fn colorbars_example_assembles_to_known_xex() {
-    let path = root().join("examples/atari/colorbars/colorbars.asm");
+    let path = root().join("testdata/beispiele/atari/colorbars/colorbars.asm");
     let src = std::fs::read_to_string(&path).unwrap();
     let cpu = load_cpu(&data(), "sally").unwrap();
     let mut o = Options::new(path.to_string_lossy(), Policy::Deny);

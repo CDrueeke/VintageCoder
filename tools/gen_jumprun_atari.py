@@ -209,7 +209,7 @@ def inc():
     L.append("; Start je Bild: Held x (16 Bit), Fuss-y, Blickrichtung; Gegner x, y, Richtung")
     xs, ys, ds, exs, eys, eds = [], [], [], [], [], []
     for f in A.PATHS:
-        p = f(); x, y, d, ex, ey, ed = p.start; xs.append(x); ys.append(y); ds.append(d); exs.append(ex); eys.append(ey); eds.append(ed)
+        p = f(); x, y, d, ex, ey, ed = p.start; xs.append(x); ys.append(y); ds.append(d); exs.extend(ex); eys.append(ey); eds.append(ed)
     L.append("lvl_hx:\n        .word " + ",".join(map(str, xs))); L.append("lvl_hy:\n        .byte " + ",".join(map(str, ys))); L.append("lvl_hd:\n        .byte " + ",".join(map(str, ds)))
     L.append("lvl_ex:\n        .word " + ",".join(map(str, exs))); L.append("lvl_ey:\n        .byte " + ",".join(map(str, eys))); L.append("lvl_ed:\n        .byte " + ",".join(map(str, eds)))
     for i, f in enumerate(A.PATHS):

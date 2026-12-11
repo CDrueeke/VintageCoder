@@ -129,6 +129,9 @@ pub enum Msg {
 /// Empfänger der Sprachdienst-Antworten (die Subscription holt ihn einmal ab)
 static LSP_EMPFAENGER: std::sync::Mutex<Option<std::sync::mpsc::Receiver<lsp::Antwort>>> = std::sync::Mutex::new(None);
 
+/// Höhe der Menüleiste im Fenster
+const MENUE_HOEHE: f32 = 26.0;
+
 struct Palette { offen: bool, frage: String, auswahl: usize }
 struct FindLeiste { offen: bool, ersetzen: bool, frage: String, mit: String, gross_klein: bool, info: String }
 /// Art der neuen Datei im Dialog „Neue Datei …“
@@ -721,7 +724,7 @@ impl App {
         let mut r = row![].spacing(0).align_y(Alignment::Center);
         if self.menue_schmal() { r = r.push(titel("*".into(), vc_i18n::t!("gui-menue").into(), 86.0)) }
         else { for (i, m) in befehle::MENUES.iter().enumerate() { let anz = befehle::menue_titel(m); let _ = i; r = r.push(titel(m.to_string(), anz, 86.0)) } }
-        container(r.push(space::horizontal())).padding([2, 8]).width(Length::Fill).height(26).style(move |_| container::Style { background: Some(pal.panel.into()), border: Border { color: pal.line, width: 1.0, radius: 0.0.into() }, ..Default::default() }).into()
+        container(r.push(space::horizontal())).padding([2, 8]).width(Length::Fill).height(MENUE_HOEHE).style(move |_| container::Style { background: Some(pal.panel.into()), border: Border { color: pal.line, width: 1.0, radius: 0.0.into() }, ..Default::default() }).into()
     }
     fn kontext_sel_setzen(&mut self) { let Some(k) = &self.kontext else { return }; let (z, _) = self.kontext_zeilen(k); let sel = kontext::naechste(&z, z.len().saturating_sub(1), 1); if let Some(k) = &mut self.kontext { k.sel = sel } }
     fn kontext_pfeil(&mut self, d: i32) { let Some(k) = &self.kontext else { return }; let (z, _) = self.kontext_zeilen(k); let sel = kontext::naechste(&z, k.sel, d); if let Some(k) = &mut self.kontext { k.sel = sel } }
@@ -1662,7 +1665,8 @@ impl App {
         };
         let suche: Element<Msg> = if stufe >= 2 || self.dbg.is_some() && stufe >= 1 {
             tipp(knopf(pal, "⌕", Some(Msg::Befehl(Cmd::Palette)), pal.text, false), &t::suchfeld(), Cmd::Palette)
-        } else if stufe == 1 {
+        } else if stufe == 1 || !(cfg!(target_os = "macos") && !self.kuerzel_windows) && self.fenster.width / self.einst.zoom < 1360.0 {
+            // Windows/Linux: „Strg+K“ ist breiter als „⌘K“; neben Debug-Leiste oder langem Projektnamen passt dann nur die kurze Beschriftung
             button(text(format!("{}   {}", vc_i18n::t!("gui-suchen"), befehle::fuer_anzeige("Cmd+K", cfg!(target_os = "macos") && !self.kuerzel_windows))).size(12).color(pal.mute)).on_press(Msg::Befehl(Cmd::Palette)).style(move |_, _| button::Style { background: Some(pal.editor.into()), border: Border { color: pal.line, width: 1.0, radius: 15.0.into() }, text_color: pal.mute, ..Default::default() }).into()
         } else {
             button(text(format!("{}        {}", t::suchfeld(), befehle::fuer_anzeige("Cmd+K", cfg!(target_os = "macos") && !self.kuerzel_windows))).size(12).color(pal.mute)).on_press(Msg::Befehl(Cmd::Palette)).style(move |_, _| button::Style { background: Some(pal.editor.into()), border: Border { color: pal.line, width: 1.0, radius: 15.0.into() }, text_color: pal.mute, ..Default::default() }).into()
@@ -2354,7 +2358,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root); let _ = std::fs::remove_dir_all(&tmp0);
     }
     #[test] fn abgelegte_dateien_kommen_in_den_gewaehlten_baumordner_sonst_in_den_projektordner() {
-        let tmp = kopie_von_beispiel("examples/c64/sprite_demo"); einstellungen::test_konfig(tmp.join("konf"));
+        let tmp = kopie_von_beispiel("testdata/beispiele/c64/sprite_demo"); einstellungen::test_konfig(tmp.join("konf"));
         let (mut app, _) = App::neu(); app.einst = Einstellungen::default(); app.layout = Layout::vorgabe(); assert!(app.projekt_oeffnen(tmp.clone()));
         let ext = std::env::temp_dir().join(format!("vcgui-ablage-baum-{}", std::process::id())); let _ = std::fs::remove_dir_all(&ext); std::fs::create_dir_all(&ext).unwrap(); std::fs::write(ext.join("musik.sid"), b"x").unwrap(); std::fs::write(ext.join("bild.png"), b"y").unwrap();
         // nichts gewählt: Projektordner, keine Regel nach Dateiart
@@ -2369,7 +2373,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&tmp); let _ = std::fs::remove_dir_all(&ext);
     }
     #[test] fn keine_vorgegebene_projektstruktur_mehr_in_der_oberflaeche() {
-        let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("examples/c64/sprite_demo"); app.root = tmp.clone(); app.projekt_neu_laden();
+        let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("testdata/beispiele/c64/sprite_demo"); app.root = tmp.clone(); app.projekt_neu_laden();
         let alle = |app: &mut App| -> Vec<String> { knoten_sammeln(app, 1280, 800).into_iter().filter(|k| k.art == "text").map(|k| k.text).collect() };
         let _ = app.befehl(Cmd::ProjektEinstellungen); let t = alle(&mut app); assert!(!t.iter().any(|x| x == "Projektstruktur" || x.starts_with("Wohin kommen abgelegte")), "Reiter Projekt ohne Projektstruktur: {t:?}");
         let _ = app.befehl(Cmd::ProjektNeu); let t = alle(&mut app); assert!(!t.iter().any(|x| x == "Projektstruktur"), "Neues Projekt ohne Strukturwahl: {t:?}"); assert!(t.iter().any(|x| x == "Dateistruktur"), "die Vorschau bleibt");
@@ -2538,6 +2542,9 @@ mod tests {
         CACHE.with(|c| *c.borrow_mut() = Some(cache));
         alle
     }
+    /// Verschiebung fester Mauskoordinaten: unter Windows und Linux liegt die Menüleiste im Fenster über allem, unter macOS nicht
+    /// (mit `VC_MENUE_IM_FENSTER=1` lässt sich der Fall auch dort prüfen)
+    fn menue_dy(app: &App) -> f32 { if app.menue_sichtbar() { MENUE_HOEHE } else { 0.0 } }
     #[test] fn reiter_ziehen_mit_echten_mausereignissen() {
         use iced::{mouse, Event, Point};
         let (mut app, _) = App::neu(); app.einst = Einstellungen::default(); app.layout = Layout::vorgabe(); let tmp = std::env::temp_dir().join(format!("vcgui-zieh-{}", std::process::id())); let _ = std::fs::remove_dir_all(&tmp); std::fs::create_dir_all(&tmp).unwrap();
@@ -2547,19 +2554,20 @@ mod tests {
         let namen = |a: &App| a.tabs.iter().map(|t| match t { Tab::Datei(n) => n.clone(), _ => String::new() }).collect::<Vec<_>>();
         assert_eq!(namen(&app), ["a.asm", "b.asm", "c.asm"]);
         let p = |x: f32, y: f32| Point::new(x, y);
+        let dy = menue_dy(&app);
         // Tab „a.asm“ (ganz links in der Reiterleiste) greifen und hinter „c.asm“ ziehen
-        let sch = [(Event::Mouse(mouse::Event::CursorMoved { position: p(300.0, 72.0) }), p(300.0, 72.0)),
-            (Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)), p(300.0, 72.0)),
-            (Event::Mouse(mouse::Event::CursorMoved { position: p(340.0, 72.0) }), p(340.0, 72.0)),
-            (Event::Mouse(mouse::Event::CursorMoved { position: p(480.0, 72.0) }), p(480.0, 72.0)),
-            (Event::Mouse(mouse::Event::CursorMoved { position: p(560.0, 72.0) }), p(560.0, 72.0)),
-            (Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left)), p(560.0, 72.0))];
+        let sch = [(Event::Mouse(mouse::Event::CursorMoved { position: p(300.0, 72.0 + dy) }), p(300.0, 72.0 + dy)),
+            (Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)), p(300.0, 72.0 + dy)),
+            (Event::Mouse(mouse::Event::CursorMoved { position: p(340.0, 72.0 + dy) }), p(340.0, 72.0 + dy)),
+            (Event::Mouse(mouse::Event::CursorMoved { position: p(480.0, 72.0 + dy) }), p(480.0, 72.0 + dy)),
+            (Event::Mouse(mouse::Event::CursorMoved { position: p(560.0, 72.0 + dy) }), p(560.0, 72.0 + dy)),
+            (Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left)), p(560.0, 72.0 + dy))];
         let msgs = simuliere(&mut app, &sch);
         eprintln!("Nachrichten: {msgs:?}\nReiter: {:?}", namen(&app));
         assert!(msgs.iter().any(|m| matches!(m, Msg::TabDruck(..))), "Druck auf den Reiter kommt an");
         assert_eq!(namen(&app).last().map(String::as_str), Some("a.asm"), "a.asm steht jetzt hinten: {:?}", namen(&app));
         // Reiter an den rechten Rand des Editors ziehen: der Editor teilt sich
-        let p0 = p(300.0, 72.0); let sch = [(Event::Mouse(mouse::Event::CursorMoved { position: p0 }), p0), (Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)), p0),
+        let p0 = p(300.0, 72.0 + dy); let sch = [(Event::Mouse(mouse::Event::CursorMoved { position: p0 }), p0), (Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)), p0),
             (Event::Mouse(mouse::Event::CursorMoved { position: p(500.0, 300.0) }), p(500.0, 300.0)), (Event::Mouse(mouse::Event::CursorMoved { position: p(1100.0, 300.0) }), p(1100.0, 300.0)), (Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left)), p(1100.0, 300.0))];
         let _ = simuliere(&mut app, &sch); assert!(app.andere.is_some(), "Editor ist geteilt"); assert_eq!(app.tabs.len() + app.andere.as_ref().unwrap().0.len(), 3);
         let _ = std::fs::remove_dir_all(&tmp);
@@ -2585,19 +2593,20 @@ mod tests {
         for f in ["a.asm", "b.asm"] { std::fs::write(tmp.join(f), "start:\n  lda #1\n  jmp start\n").unwrap() }
         app.root = tmp.clone(); app.projekt_neu_laden(); app.tabs.clear(); app.andere = None; app.editoren.clear(); app.lsp_gesendet.clear(); einstellungen::test_konfig(tmp.join("konf"));
         app.oeffne("a.asm"); app.oeffne("b.asm");
+        let dy = menue_dy(&app);
         let rechts = |app: &mut App, x: f32, y: f32| { let p = Point::new(x, y); simuliere(app, &[(Event::Mouse(mouse::Event::CursorMoved { position: p }), p), (Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Right)), p)]) };
         let taste = |app: &mut App, n: Named| { let _ = app.update(Msg::Taste(Key::Named(n), Modifiers::empty())); };
         let kontext_art = |app: &App| app.kontext.as_ref().map(|k| k.art);
         // Reiter: Rechtsklick auf „a.asm“ wählt ihn und öffnet das Reitermenü
-        rechts(&mut app, 300.0, 72.0); assert_eq!(kontext_art(&app), Some(Art::Reiter), "Reitermenü"); assert_eq!(app.name().as_deref(), Some("a.asm"));
+        rechts(&mut app, 300.0, 72.0 + dy); assert_eq!(kontext_art(&app), Some(Art::Reiter), "Reitermenü"); assert_eq!(app.name().as_deref(), Some("a.asm"));
         let (z, _) = app.kontext_zeilen(app.kontext.as_ref().unwrap()); let namen: Vec<_> = z.iter().filter(|x| !x.name.is_empty()).map(|x| (x.name.as_str(), x.aktiv)).collect();
         assert!(namen.contains(&("Datei schließen", true)) && namen.contains(&("Reiter nach links verschieben", false)) && namen.contains(&("Reiter nach rechts verschieben", true)), "{namen:?}");
         taste(&mut app, Named::Escape); assert!(app.kontext.is_none(), "Esc schließt");
         // Reiter nach rechts verschieben über das Menü (Pfeil nach unten bis zum Eintrag, Enter)
-        rechts(&mut app, 300.0, 72.0); loop { let k = app.kontext.as_ref().unwrap(); let (_, c) = app.kontext_zeilen(k); if c.get(k.sel).copied().flatten() == Some(Cmd::ReiterRechts) { break } taste(&mut app, Named::ArrowDown) }
+        rechts(&mut app, 300.0, 72.0 + dy); loop { let k = app.kontext.as_ref().unwrap(); let (_, c) = app.kontext_zeilen(k); if c.get(k.sel).copied().flatten() == Some(Cmd::ReiterRechts) { break } taste(&mut app, Named::ArrowDown) }
         taste(&mut app, Named::Enter); assert!(app.kontext.is_none() && app.tabs == [Tab::Datei("b.asm".into()), Tab::Datei("a.asm".into())], "{:?}", app.tabs);
         // Editor: Rechtsklick setzt den Cursor, Haltepunkt über das Menü
-        rechts(&mut app, 600.0, 190.0); assert_eq!(kontext_art(&app), Some(Art::Editor), "Editormenü"); let zeile = app.ed().unwrap().cursor.line;
+        rechts(&mut app, 600.0, 190.0 + dy); assert_eq!(kontext_art(&app), Some(Art::Editor), "Editormenü"); let zeile = app.ed().unwrap().cursor.line;
         loop { let k = app.kontext.as_ref().unwrap(); let (_, c) = app.kontext_zeilen(k); if c.get(k.sel).copied().flatten() == Some(Cmd::HaltepunktUmschalten) { break } taste(&mut app, Named::ArrowDown) }
         taste(&mut app, Named::Enter); assert!(app.ed().unwrap().breakpoints.contains(&zeile), "Haltepunkt gesetzt");
         // Dateibaum: Rechtsklick auf eine Datei, „Löschen …“ zielt auf diese Datei (nicht auf die aktive)
@@ -2803,7 +2812,7 @@ mod tests {
         let rx = LSP_EMPFAENGER.lock().unwrap().take().expect("Empfänger"); // eigener Sprachdienst für diesen Test
         let (lsp_neu, rx2) = lsp::Lsp::start(&tmp, &app.data); drop(rx); app.lsp = lsp_neu;
         app.oeffne("a.asm"); app.ed().unwrap().set_cursor(Pos { line: 0, col: 3 }, false);
-        let cw = 7.8_f32; let (x0, y0, lh) = (330.0_f32, 94.0_f32, 19.0_f32); let ort = |zeile: usize, spalte: f32| Point::new(x0 + (spalte + 0.5) * cw, y0 + zeile as f32 * lh);
+        let cw = 7.8_f32; let (x0, y0, lh) = (330.0_f32, 94.0_f32 + menue_dy(&app), 19.0_f32); let ort = |zeile: usize, spalte: f32| Point::new(x0 + (spalte + 0.5) * cw, y0 + zeile as f32 * lh);
         let bewege = |app: &mut App, p: Point| simuliere(app, &[(Event::Mouse(mouse::Event::CursorMoved { position: p }), p)]);
         let warte_und_zeichne = |app: &mut App, p: Point| { std::thread::sleep(std::time::Duration::from_millis(520)); simuliere(app, &[(Event::Window(iced::window::Event::RedrawRequested(std::time::Instant::now())), p)]) };
         let antwort = |app: &mut App| { let t0 = std::time::Instant::now(); while t0.elapsed().as_secs() < 20 { if let Ok(a) = rx2.recv_timeout(std::time::Duration::from_millis(200)) { if matches!(a, lsp::Antwort::Hover { .. }) { let _ = app.update(Msg::Lsp(a)); return } else { let _ = app.update(Msg::Lsp(a)); } } } panic!("keine Hover-Antwort (hover_req={}, gesendet={:?})", app.hover_req, app.lsp_gesendet.keys().collect::<Vec<_>>()) };
@@ -2907,14 +2916,19 @@ mod tests {
     }
     /// i18n I1: In der Pseudo-Sprache `xx` ist jeder übersetzte Text verfremdet (`[…]`). Was ohne Klammer bleibt und Buchstabenwörter enthält,
     /// ist ein fester deutscher Rest (oder ein Eigenname aus `XX_ERLAUBT`).
-    const XX_ERLAUBT: &[&str] = &["VintageCoder", "VCASM", "BASIC", "Assembler", "Markdown", "Tracker", "Sprite", "Sprites", "Studio", "MEGA65", "Commodore", "Atari", "VICE", "Xemu", "Ultimate", "PETSCII", "ASCII", "Hex", "Hires", "Multicolor", "Text", "Code", "Frame", "Screen", "PAL", "NTSC", "PRG", "Tool", "Cmd", "Ctrl", "Alt", "Shift", "Enter", "Esc", "Tab", "Space", "Doppelklick", "Inter", "POKEY", "SID", "TED", "VDC", "MOS", "ANTIC", "GTIA", "Plus", "Mono", "Debug", "Hardware", "sprite", "vcasm"];
+    const XX_ERLAUBT: &[&str] = &["VintageCoder", "VCASM", "BASIC", "Assembler", "Markdown", "Tracker", "Sprite", "Sprites", "Studio", "MEGA65", "Commodore", "Atari", "VICE", "Xemu", "Ultimate", "PETSCII", "ASCII", "Hex", "Hires", "Multicolor", "Text", "Code", "Frame", "Screen", "PAL", "NTSC", "PRG", "Tool", "Cmd", "Ctrl", "Alt", "Shift", "Enter", "Esc", "Tab", "Space", "Doppelklick", "Inter", "POKEY", "SID", "TED", "VDC", "MOS", "ANTIC", "GTIA", "Plus", "Mono", "Debug", "Hardware", "sprite", "vcasm", "macOS", "arm"];
     /// Ausnahme „Bereit“: die erste Protokollzeile ist Verlauf und bleibt in der Sprache, in der sie entstand.
     /// Texte aus Datendateien (Vorlagen, Emulator-Katalog): kommen mit den Daten in Etappe I3 in den Katalog
-    const XX_DATEN: &[&str] = &["VICE x", "Xemu", "atari800", "Altirra", "Assembler-Programm", "Assemblerprogramm", "Steckmodul", "Leeres Projekt", "8-KB-Modul", "Deutsch", "English", "Ordner mit"];
+    const XX_DATEN: &[&str] = &["VICE x", "Xemu", "atari800", "Altirra", "Assembler-Programm", "Assemblerprogramm", "Steckmodul", "Leeres Projekt", "8-KB-Modul", "Deutsch", "English", "Ordner mit", "Nur die Projektdatei"];
     /// Namen aus den Beispielprojekten (Nutzerdaten, nicht Oberfläche) und Protokollverlauf
-    const XX_NUTZER: &[&str] = &["Puls", "Bass", "Snare", "leer", "stein", "gras", "kiste", "solid", ".vcchar", "gfx_demo", "music_demo", "Projekt geöffnet"];
+    const XX_NUTZER: &[&str] = &["Puls", "Bass", "Snare", "leer", "stein", "gras", "kiste", "solid", ".vcchar", "gfx_demo", "musik", "prallball", "Projekt geöffnet"];
     /// Das Feedback-Fenster zeigt die Systemzeile, die unverändert (deutsch) in die Mail an den Entwickler geht
     const XX_MAIL: &[&str] = &["Paket:"];
+    /// Ein Text, der als Ganzes ein Windows-Pfad ist (`C:\…`, `\\?\…`, `~\…`). Pfade mit `/` fängt die Regel darunter ab.
+    fn xx_windows_pfad(t: &str) -> bool {
+        let b = t.as_bytes();
+        !t.contains('\n') && (t.starts_with("\\\\") || t.starts_with("~\\") || b.len() > 2 && b[0].is_ascii_alphabetic() && b[1] == b':' && b[2] == b'\\')
+    }
     fn xx_reste(knoten: &[Knoten]) -> Vec<String> {
         let wort = |t: &str| t.split(|c: char| !c.is_alphabetic()).filter(|w| w.chars().count() >= 3 && w.chars().all(|c| c.is_alphabetic())).map(|w| w.to_string()).collect::<Vec<_>>();
         let mut out: Vec<String> = vec![];
@@ -2922,12 +2936,18 @@ mod tests {
             // übersetzte Teile stehen in `[…]` (und sind mit `~` verlängert): übrig bleibt, was nicht durch den Katalog lief
             let mut t0 = String::new(); let mut tiefe = 0; for c in k.text.chars() { match c { '[' => tiefe += 1, ']' if tiefe > 0 => tiefe -= 1, _ if tiefe == 0 => t0.push(c), _ => {} } }
             let t = t0.trim(); if t.is_empty() { continue }
-            if t.contains('.') && !t.contains(' ') || t.contains('/') || t.starts_with('$') || t.chars().any(|c| c.is_ascii_digit()) && t.contains('-') && !t.contains(' ') { continue } // Dateinamen, Pfade, Adressen, Kennungen
+            if t.contains('.') && !t.contains(' ') || t.contains('/') || xx_windows_pfad(t) || t.starts_with('$') || t.chars().any(|c| c.is_ascii_digit()) && t.contains('-') && !t.contains(' ') { continue } // Dateinamen, Pfade, Adressen, Kennungen
             if t == "Bereit" || t.contains(".byte") || XX_DATEN.iter().chain(XX_NUTZER).chain(XX_MAIL).any(|d| t.contains(d)) { continue }
             let w: Vec<String> = wort(t).into_iter().filter(|w| !XX_ERLAUBT.contains(&w.as_str()) && !w.chars().all(|c| c.is_uppercase())).collect();
             if !w.is_empty() && !out.contains(&t.to_string()) { out.push(t.to_string()) }
         }
         out
+    }
+    /// Windows-Pfade zählen wie Pfade mit `/` nicht als Rest; ein deutscher Satz mit Rückstrich schon
+    #[test] fn xx_reste_erkennt_windows_pfade() {
+        let knoten = |t: &str| Knoten { art: "text", grenzen: iced::Rectangle::with_size(iced::Size::new(10.0, 10.0)), text: t.into(), in_scroll: false, clip: None, versatz: iced::Vector::ZERO, tiefe: 0 };
+        for pfad in [r"C:\Users\name\AppData\Local\Temp\vcgui-neuprojekt", r"\\?\C:\Ordner\out", r"~\AppData\Local\Temp"] { assert!(xx_reste(&[knoten(pfad)]).is_empty(), "{pfad}") }
+        for rest in [r"Ordner wählen mit \ trennen", "Angaben zur Installation\nOrdner: C:\\x"] { assert_eq!(xx_reste(&[knoten(rest)]).len(), 1, "{rest}") }
     }
     #[test] fn xx_zeigt_in_den_kernansichten_keine_deutschen_reste() {
         type Fabrik = fn() -> (App, std::path::PathBuf);
@@ -2947,7 +2967,9 @@ mod tests {
         let mut alle = vec![];
         for (name, fabrik, f) in &ansichten {
             let (mut app, tmp) = fabrik(); vc_i18n::set_thread_language(Some(vc_i18n::Lang::Xx)); f(&mut app); // Befehle und Hinweise entstehen in der gewählten Sprache
-            let k = knoten_sammeln(&mut app, 1280, 800); vc_i18n::set_thread_language(Some(vc_i18n::Lang::De));
+            let mut k = knoten_sammeln(&mut app, 1280, 800); vc_i18n::set_thread_language(Some(vc_i18n::Lang::De));
+            // Der Text der Mail an den Entwickler bleibt deutsch (er geht unverändert ab, siehe `XX_MAIL`); ausgenommen ist genau dieser Knoten
+            if let Some((mail, _)) = &app.upd.feedback { let vorher = k.len(); k.retain(|n| n.text.trim() != mail.body_full.trim() && n.text.trim() != mail.body.trim()); assert!(k.len() < vorher, "{name}: der Mailtext wird nicht mehr angezeigt, Ausnahme prüfen"); }
             for r in xx_reste(&k) { alle.push(format!("{name}: {r}")) }
             let _ = std::fs::remove_dir_all(tmp);
         }
@@ -3085,7 +3107,7 @@ mod tests {
         }
     }
     #[test] fn projekt_oeffnen_ordner_projektdatei_und_asm_darin() {
-        let repo = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.."); let sd = repo.join("examples/c64/sprite_demo").canonicalize().unwrap();
+        let repo = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.."); let sd = repo.join("testdata/beispiele/c64/sprite_demo").canonicalize().unwrap();
         for weg in [sd.clone(), sd.join("sprite_demo.vcprj"), sd.join("sprite_demo.asm"), sd.join("graphics/hero.vcsprite")] {
             let (mut app, _) = App::neu(); app.einst = Einstellungen::default(); einstellungen::test_konfig(std::env::temp_dir().join(format!("vcgui-konf-open-{}", std::process::id())));
             assert!(app.projekt_oeffnen(weg.clone()), "{}", weg.display());
@@ -3115,7 +3137,7 @@ mod tests {
         static Z: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
         let repo = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let tmp = std::env::temp_dir().join(format!("vcgui-studio-{}-{}", std::process::id(), Z.fetch_add(1, std::sync::atomic::Ordering::SeqCst))); let _ = std::fs::remove_dir_all(&tmp); std::fs::create_dir_all(&tmp).unwrap();
-        std::fs::copy(repo.join("examples/c64/sprite_demo/graphics/hero.vcsprite"), tmp.join("hero.vcsprite")).unwrap();
+        std::fs::copy(repo.join("testdata/beispiele/c64/sprite_demo/graphics/hero.vcsprite"), tmp.join("hero.vcsprite")).unwrap();
         let (mut app, _) = App::neu(); app.einst = Einstellungen::default(); app.layout = Layout::vorgabe(); app.root = tmp.clone(); app.projekt_neu_laden(); app.tabs.clear(); app.andere = None; app.editoren.clear(); app.lsp_gesendet.clear(); einstellungen::test_konfig(tmp.join("konf"));
         app.oeffne("hero.vcsprite"); (app, tmp)
     }
@@ -3228,7 +3250,7 @@ mod tests {
         let _ = simuliere(&mut app, &[]); let _ = app.befehl(Cmd::Speichern);
         assert!(std::fs::read_to_string(tmp.join(rel)).unwrap().contains("lauf"), "Animation gespeichert"); akt(&mut app, studio::Aktion::Anim(AnimOp::Delete)); assert!(app.studios[rel].doc.animationen().unwrap().is_empty());
         // Zeichensatz: dasselbe Studio, Zeichenraster statt Frame-Liste
-        let repo = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.."); std::fs::copy(repo.join("examples/atari/gfx_demo/graphics/afont.vcchar"), tmp.join("afont.vcchar")).unwrap();
+        let repo = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.."); std::fs::copy(repo.join("testdata/beispiele/atari/gfx_demo/graphics/afont.vcchar"), tmp.join("afont.vcchar")).unwrap();
         app.oeffne("afont.vcchar"); assert_eq!(app.name().as_deref(), Some("afont.vcchar")); assert_eq!(app.studios["afont.vcchar"].doc.kind, "charset"); let _ = simuliere(&mut app, &[]);
         akt_c(&mut app, "afont.vcchar", studio::Aktion::Frame(5)); assert_eq!(app.studios["afont.vcchar"].doc.fi, 5);
         let _ = std::fs::remove_dir_all(&tmp);
@@ -3302,7 +3324,7 @@ mod tests {
         kopiere(&quelle, &ziel); ziel
     }
     #[test] fn export_in_aktiven_code_einfuegen_im_beispielprojekt_sprite_demo_mit_allen_ablehnungen() {
-        let tmp = kopie_von_beispiel("examples/c64/sprite_demo"); einstellungen::test_konfig(tmp.join("konf"));
+        let tmp = kopie_von_beispiel("testdata/beispiele/c64/sprite_demo"); einstellungen::test_konfig(tmp.join("konf"));
         let (mut app, _) = App::neu(); app.einst = Einstellungen::default(); app.layout = Layout::vorgabe();
         // Bedienung wie in der Handprüfung: Projekt öffnen, sprite_demo.asm ist offen, Studio öffnen, Export, Knopf
         assert!(app.projekt_oeffnen(tmp.clone())); assert_eq!(app.name().as_deref(), Some("sprite_demo.asm"));
@@ -3324,7 +3346,7 @@ mod tests {
         app.oeffne("graphics/hero.vcsprite"); let _ = app.befehl(Cmd::Exportieren); let _ = app.update(Msg::ExportAus(exportdlg::ExportAus::Einfuegen));
         assert_eq!(app.editoren["sprite_demo.asm"].text(), nachher, "nicht doppelt eingefügt"); assert!(app.export.is_some() && app.log.last().is_some_and(|l| l.contains("schon eingebunden")), "{:?}", app.log.last());
         // Kein Quelltext offen: verständliche Meldung statt Stille
-        let tmp2 = kopie_von_beispiel("examples/c64/sprite_demo"); let (mut app2, _) = App::neu(); app2.einst = Einstellungen::default();
+        let tmp2 = kopie_von_beispiel("testdata/beispiele/c64/sprite_demo"); let (mut app2, _) = App::neu(); app2.einst = Einstellungen::default();
         assert!(app2.projekt_oeffnen(tmp2.join("graphics/hero.vcsprite"))); app2.editoren.clear(); app2.tabs.retain(|t| matches!(t, Tab::Datei(n) if n.ends_with(".vcsprite"))); app2.letzte_asm = None; app2.oeffne("graphics/hero.vcsprite");
         let _ = app2.befehl(Cmd::Exportieren); let _ = app2.update(Msg::ExportAus(exportdlg::ExportAus::Einfuegen));
         assert!(app2.log.last().is_some_and(|l| l.contains("Kein Quelltext")), "{:?}", app2.log.last()); assert!(app2.export.as_ref().is_some_and(|d| d.meldung.contains("Kein Quelltext")), "auch im Dialog");
@@ -3351,7 +3373,7 @@ mod tests {
     }
     #[test] fn import_zustandsmatrix_vorgaben_zaehler_und_nichts_tun_bei_gleichem_inhalt() {
         use vc_ide::importfiles::{Conflict, Target};
-        let tmp = kopie_von_beispiel("examples/c64/sprite_demo"); einstellungen::test_konfig(tmp.join("konf"));
+        let tmp = kopie_von_beispiel("testdata/beispiele/c64/sprite_demo"); einstellungen::test_konfig(tmp.join("konf"));
         let (mut app, _) = App::neu(); app.einst = Einstellungen::default(); app.layout = Layout::vorgabe(); assert!(app.projekt_oeffnen(tmp.clone()));
         let ext = std::env::temp_dir().join(format!("vcgui-matrix-{}", std::process::id())); let _ = std::fs::remove_dir_all(&ext); std::fs::create_dir_all(ext.join("mix")).unwrap();
         std::fs::create_dir_all(tmp.join("doc")).unwrap(); std::fs::write(tmp.join("doc/cli.md"), "# Kommandozeile\n\nBeispieltext für den Import-Test (liegt nur in der Kopie, nicht im Beispielprojekt).\n").unwrap(); let cli = std::fs::read(tmp.join("doc/cli.md")).unwrap(); assert!(!cli.is_empty());
@@ -3393,6 +3415,7 @@ mod tests {
     #[test] fn fokus_folgt_dem_klick_im_geteilten_dokumentenfeld() {
         use iced::{mouse, Event, Point};
         let (mut app, tmp) = geteilt_app(); let _ = app.befehl(Cmd::Teilen); let _ = simuliere(&mut app, &[]);
+        let dy = menue_dy(&app);
         let klick = |app: &mut App, x: f32, y: f32| { let p = Point::new(x, y); simuliere(app, &[(Event::Mouse(mouse::Event::CursorMoved { position: p }), p), (Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)), p), (Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left)), p)]) };
         // Fokus im Quelltext (links), dann „Exportieren …“ im Studio rechts: der Dialog gehört zu DIESEM Studio
         let _ = klick(&mut app, 500.0, 300.0); assert_eq!(app.name().as_deref(), Some("main.asm"), "Fokus im Quelltext");
@@ -3400,7 +3423,7 @@ mod tests {
         assert_eq!(app.export.as_ref().map(|d| d.rel.clone()).as_deref(), Some("zwei.vcsprite"), "Export für das angeklickte Studio; Protokoll: {:?}", app.log.last()); assert_eq!(app.name().as_deref(), Some("zwei.vcsprite"), "Fokus folgt dem Klick");
         let _ = app.update(Msg::ExportAus(exportdlg::ExportAus::Schliessen));
         // zwei Studios nebeneinander: Klick auf die Fläche des rechten wirkt dort, Cmd+Z/Cmd+S auf die aktive Gruppe
-        let _ = klick(&mut app, 316.0, 68.0); assert_eq!(app.name().as_deref(), Some("hero.vcsprite"), "Reiter hero links aktiv");
+        let _ = klick(&mut app, 316.0, 68.0 + dy); assert_eq!(app.name().as_deref(), Some("hero.vcsprite"), "Reiter hero links aktiv");
         let _ = simuliere(&mut app, &[]);
         let zp = zelle_punkt(&mut app, "zwei.vcsprite", 700.0, 1240.0, 200.0, 600.0); let _ = klick(&mut app, zp.x, zp.y); assert!(app.studios["zwei.vcsprite"].doc.dirty() && !app.studios["hero.vcsprite"].doc.dirty(), "Zeichnen wirkt auf das rechte Studio"); assert_eq!(app.name().as_deref(), Some("zwei.vcsprite"));
         let _ = app.befehl(Cmd::Rueckgaengig); assert!(!app.studios["zwei.vcsprite"].doc.dirty(), "Cmd+Z wirkt auf die aktive Gruppe");
@@ -3472,7 +3495,7 @@ mod tests {
     }
     #[test] fn palette_folgt_der_videonorm_des_projekts_umschalter_nur_ansicht() {
         use studio::Ansicht;
-        let tmp = kopie_von_beispiel("examples/atari/pmg_ship"); einstellungen::test_konfig(tmp.join("konf"));
+        let tmp = kopie_von_beispiel("testdata/beispiele/atari/pmg_ship"); einstellungen::test_konfig(tmp.join("konf"));
         let vcprj = tmp.join("pmg_ship.vcprj"); let text = std::fs::read_to_string(&vcprj).unwrap(); assert!(text.contains("\"variant\": \"pal\"")); std::fs::write(&vcprj, text.replace("\"variant\": \"pal\"", "\"variant\": \"ntsc\"")).unwrap();
         let (mut app, _) = App::neu(); app.einst = Einstellungen::default(); app.layout = Layout::vorgabe(); assert!(app.projekt_oeffnen(tmp.clone())); let rel = "graphics/ship.vcpmg"; app.oeffne(rel);
         let ziel = app.studios[rel].doc.target.clone(); assert_eq!(ziel, "atari8");
@@ -3494,12 +3517,12 @@ mod tests {
         assert!(app.farben.hat_varianten("atari8") && !app.farben.hat_varianten("c64") && !app.farben.hat_varianten("vic20"));
         assert_eq!(app.palettenzeile("c64", Ansicht::Ntsc), "Palette: C64"); assert_eq!(studio::projektnorm(None, "atari8"), "pal");
         // Zeichensatz-Studio folgt derselben Regel (Atari-Zeichensatz im ntsc-Projekt)
-        let tmp2 = kopie_von_beispiel("examples/atari/gfx_demo"); let v2 = tmp2.join("gfx_demo.vcprj"); if let Ok(t) = std::fs::read_to_string(&v2) { std::fs::write(&v2, t.replace("\"variant\": \"pal\"", "\"variant\": \"ntsc\"")).unwrap() }
+        let tmp2 = kopie_von_beispiel("testdata/beispiele/atari/gfx_demo"); let v2 = tmp2.join("gfx_demo.vcprj"); if let Ok(t) = std::fs::read_to_string(&v2) { std::fs::write(&v2, t.replace("\"variant\": \"pal\"", "\"variant\": \"ntsc\"")).unwrap() }
         let (mut app2, _) = App::neu(); app2.einst = Einstellungen::default(); assert!(app2.projekt_oeffnen(tmp2.clone())); app2.oeffne("graphics/afont.vcchar"); assert_eq!(app2.studios["graphics/afont.vcchar"].doc.target, "atari8"); assert_eq!(app2.norm_fuer("atari8", Ansicht::Projekt), "ntsc");
         let _ = (std::fs::remove_dir_all(&tmp), std::fs::remove_dir_all(&tmp2));
     }
     fn screen_app() -> (App, std::path::PathBuf) {
-        let tmp = kopie_von_beispiel("examples/c64/gfx_demo"); einstellungen::test_konfig(tmp.join("konf"));
+        let tmp = kopie_von_beispiel("testdata/beispiele/c64/gfx_demo"); einstellungen::test_konfig(tmp.join("konf"));
         let (mut app, _) = App::neu(); app.einst = Einstellungen::default(); app.layout = Layout::vorgabe(); assert!(app.projekt_oeffnen(tmp.clone())); app.oeffne("graphics/title.vcscreen"); (app, tmp)
     }
     #[test] #[ignore] fn bild_screen_studio() { let (mut app, tmp) = screen_app(); foto(&mut app, &[], "/tmp/vc-screen.png"); let _ = std::fs::remove_dir_all(&tmp); }
@@ -3586,7 +3609,7 @@ mod tests {
     }
     #[test] fn bank_per_dateipfad_oeffnen_kachelsatz_aendern_speichern_und_exportieren_findet_den_kachelsatz() {
         use bankstudio::BAkt;
-        let tmp = kopie_von_beispiel("examples/c64/gfx_demo"); einstellungen::test_konfig(tmp.join("konf"));
+        let tmp = kopie_von_beispiel("testdata/beispiele/c64/gfx_demo"); einstellungen::test_konfig(tmp.join("konf"));
         let z = project::ziel_fuer(&tmp.join("graphics/level.vcscreen")).expect("Ziel"); assert_eq!(z.root, tmp, "Wurzel = Ordner mit der .vcprj");
         let (mut app, _) = App::neu(); app.einst = Einstellungen::default(); app.layout = Layout::vorgabe(); assert!(app.projekt_oeffnen(z.root.clone())); let rel = z.datei.clone().unwrap(); app.oeffne(&rel);
         assert!(app.banken.contains_key(&rel), "Bank offen");
@@ -3612,7 +3635,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir); let _ = std::fs::remove_dir_all(&tmp);
     }
     #[test] fn jedes_geoeffnete_projekt_kommt_in_die_zuletzt_liste_auch_per_startargument_und_dateipfad() {
-        let tmp = kopie_von_beispiel("examples/c64/gfx_demo"); let liste = tmp.join("zuletzt.json");
+        let tmp = kopie_von_beispiel("testdata/beispiele/c64/gfx_demo"); let liste = tmp.join("zuletzt.json");
         let (mut app, _) = App::neu(); vc_ide_model::recent::umleiten(Some(liste.clone())); app.einst = Einstellungen::default();
         // Öffnen über eine Datei in einem anderen Projekt (wie Startargument/Finder „Öffnen mit“)
         assert!(app.projekt_oeffnen(tmp.join("graphics/level.vcscreen")));
@@ -3702,7 +3725,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&tmp);
     }
     fn song_app() -> (App, std::path::PathBuf) {
-        let tmp = kopie_von_beispiel("examples/c64/music_demo"); einstellungen::test_konfig(tmp.join("konf"));
+        let tmp = kopie_von_beispiel("examples/c64/musik"); einstellungen::test_konfig(tmp.join("konf"));
         let (mut app, _) = App::neu(); app.einst = Einstellungen::default(); app.layout = Layout::vorgabe(); assert!(app.projekt_oeffnen(tmp.clone())); app.oeffne("music/tune.vcsong"); (app, tmp)
     }
     #[test] #[ignore] fn bild_song_studio() { let (mut app, tmp) = song_app(); foto(&mut app, &[], "/tmp/vc-song.png"); let _ = app.befehl(Cmd::TrackerInstrumente); foto(&mut app, &[], "/tmp/vc-song-ins.png"); let _ = app.befehl(Cmd::TrackerAblauf); foto(&mut app, &[], "/tmp/vc-song-ablauf.png"); let _ = std::fs::remove_dir_all(&tmp); }
@@ -3713,7 +3736,7 @@ mod tests {
         std::fs::write(tmp.join("a.asm"), ".target c64\n.org $0801\nstart: lda #$20\n  jmp start\n").unwrap(); std::fs::write(tmp.join("lib/b.inc"), "x = 1\n").unwrap(); std::fs::write(tmp.join("lib/d.bin"), [1u8, 2, 3]).unwrap(); std::fs::write(tmp.join("n.bas"), "10 end\n").unwrap();
         let (mut app, _) = App::neu(); app.einst = Einstellungen::default(); app.layout = Layout::vorgabe(); app.root = tmp.clone(); app.projekt_neu_laden(); app.tabs.clear(); app.andere = None; app.editoren.clear(); app.lsp_gesendet.clear(); einstellungen::test_konfig(tmp.join("konf"));
         app.oeffne("a.asm");
-        let cw = 7.8_f32; let (x0, y0, lh) = (330.0_f32, 94.0_f32, 19.0_f32); let ort = |zeile: usize, spalte: f32| Point::new(x0 + (spalte + 0.5) * cw, y0 + zeile as f32 * lh + 3.0);
+        let cw = 7.8_f32; let (x0, y0, lh) = (330.0_f32, 94.0_f32 + menue_dy(&app), 19.0_f32); let ort = |zeile: usize, spalte: f32| Point::new(x0 + (spalte + 0.5) * cw, y0 + zeile as f32 * lh + 3.0);
         let bewege = |app: &mut App, p: Point| simuliere(app, &[(Event::Mouse(mouse::Event::CursorMoved { position: p }), p)]);
         let loslassen = |app: &mut App, p: Point| simuliere(app, &[(Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left)), p)]);
         // Ziehen beginnt (Datei, kein Ordner); Zeiger über dem Editor: Einfügemarke vor der Zeile unter dem Zeiger
@@ -3907,7 +3930,7 @@ mod tests {
     }
     #[test] fn aktive_datei_bauen_starten_debuggen_haben_eigene_befehle_und_kuerzel() {
         for (c, k) in [(Cmd::BauenAktiv, "Alt+Umschalt+F7"), (Cmd::StartenAktiv, "Alt+Umschalt+F5"), (Cmd::DebuggenAktiv, "Alt+Umschalt+F6")] { assert_eq!(befehle::info(c).tasten, k); let (_, key, mods) = kuerzel_ev(k); assert!(trifft(k, &key, mods)); assert_eq!(befehle::BEFEHLE.iter().filter(|i| i.tasten == k).count(), 1, "{k} nur einmal vergeben"); }
-        let (mut app, _) = studio_app(); let tmp = kopie_von_beispiel("examples/c64/sprite_demo"); app.root = tmp.clone(); app.projekt_neu_laden(); app.oeffne("sprite_demo.asm");
+        let (mut app, _) = studio_app(); let tmp = kopie_von_beispiel("testdata/beispiele/c64/sprite_demo"); app.root = tmp.clone(); app.projekt_neu_laden(); app.oeffne("sprite_demo.asm");
         let _ = app.befehl(Cmd::StartenAktiv); assert_eq!(app.danach, Danach::Start); assert!(app.baut, "baut die aktive Datei"); app.baut = false;
         let _ = app.befehl(Cmd::BauenAktiv); assert_eq!(app.danach, Danach::Nichts); app.baut = false;
         let _ = std::fs::remove_dir_all(&tmp);
@@ -3938,7 +3961,7 @@ mod tests {
     /// V2: Dialog „Zeichensatz hinzufügen“ – eigener Satz als Kopie, ROM-Import (eigene Datei) und PNG-Raster, nur im Temp-Projekt
     #[test] fn zeichensatz_hinzufuegen_dialog_standard_rom_und_png_legen_dateien_an() {
         use zeichendlg::{ZAkt, ZTab};
-        let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("examples/c64/gfx_demo"); einstellungen::test_konfig(tmp.join("konf")); app.root = tmp.clone(); app.projekt_neu_laden();
+        let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("testdata/beispiele/c64/gfx_demo"); einstellungen::test_konfig(tmp.join("konf")); app.root = tmp.clone(); app.projekt_neu_laden();
         let akt = |app: &mut App, a: ZAkt| { let _ = app.update(Msg::Zeichen(a)); };
         let _ = app.befehl(Cmd::StdZeichensatz); assert!(app.zeichen.is_some()); let k = knoten_sammeln(&mut app, 1280, 900); assert!(k.iter().any(|k| k.text == "Zeichensatz hinzufügen") && k.iter().any(|k| k.text == "Aus PNG-Raster"), "Dialog mit drei Reitern");
         let i = app.zeichen.as_ref().unwrap().liste.iter().position(|e| e.eigen.as_deref() == Some("vc-c64-upper")).expect("eigener C64-Satz in der Liste"); akt(&mut app, ZAkt::Std(i)); akt(&mut app, ZAkt::Ok);
@@ -4267,7 +4290,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&tmp);
     }
     #[test] fn basic_wird_in_assembler_umgewandelt_ohne_etwas_zu_ueberschreiben() {
-        let tmp = kopie_von_beispiel("examples/c64/basic_native"); let (mut app, _) = App::neu(); app.einst = Einstellungen::default(); app.root = tmp.clone(); app.projekt_neu_laden(); app.tabs.clear(); app.editoren.clear(); einstellungen::test_konfig(tmp.join("konf"));
+        let tmp = kopie_von_beispiel("testdata/beispiele/c64/basic_sterne"); let (mut app, _) = App::neu(); app.einst = Einstellungen::default(); app.root = tmp.clone(); app.projekt_neu_laden(); app.tabs.clear(); app.editoren.clear(); einstellungen::test_konfig(tmp.join("konf"));
         let bas = std::fs::read_dir(&tmp).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).find(|n| n.ends_with(".bas")).expect("Beispiel hat eine .bas-Datei");
         let _ = app.befehl(Cmd::BasicNachAsm); assert!(app.log.last().is_some_and(|l| l.contains("erst eine BASIC-Datei")), "ohne geöffnete BASIC-Datei: Hinweis");
         app.oeffne(&bas); let _ = app.befehl(Cmd::BasicNachAsm);
@@ -4280,15 +4303,15 @@ mod tests {
     }
     #[test] fn zahlenwerkzeuge_rechnen_zeigen_alle_schreibweisen_schalten_bits_und_setzen_in_den_editor_ein() {
         use zahlen::ZAkt;
-        let (mut app, tmp) = song_app(); app.oeffne("music_demo.asm"); let _ = simuliere(&mut app, &[]);
+        let (mut app, tmp) = song_app(); app.oeffne("musik.asm"); let _ = simuliere(&mut app, &[]);
         let texte = |app: &mut App| -> Vec<String> { knoten_sammeln(app, 1280, 800).into_iter().filter(|k| k.art == "text").map(|k| k.text).collect() };
         let _ = app.befehl(Cmd::Zahlenwerkzeuge); assert!(app.zahlen.is_some()); let t = texte(&mut app); assert!(t.iter().any(|x| x == "Zahlenwerkzeuge") && t.iter().any(|x| x == "$D020") && t.iter().any(|x| x == "53280"), "Vorgabe $D020 in allen Schreibweisen: {t:?}");
         let _ = app.update(Msg::Zahl(ZAkt::Text("$D000+$20".into()))); let t = texte(&mut app); assert!(t.iter().any(|x| x == "$D020"), "Ausdruck gerechnet");
         let _ = app.update(Msg::Zahl(ZAkt::Text("%00000101".into()))); let _ = app.update(Msg::Zahl(ZAkt::Bit(1))); assert_eq!(zahlen::werte(&app.zahlen.as_ref().unwrap().text), Ok(7), "Bit 1 geschaltet: 5 → 7");
         let t = texte(&mut app); assert!(t.iter().any(|x| x == "%00000111") && t.iter().any(|x| x == "Bit-Editor"), "{t:?}");
         let _ = app.update(Msg::Zahl(ZAkt::Text("1+".into()))); let t = texte(&mut app); assert!(t.iter().any(|x| x.contains("Zahl erwartet")), "Fehler sichtbar, kein Absturz");
-        let _ = app.update(Msg::Zahl(ZAkt::Text("$A9".into()))); let vor = app.editoren["music_demo.asm"].text(); let _ = app.update(Msg::Zahl(ZAkt::Einsetzen("hex")));
-        assert!(app.zahlen.is_none() && app.editoren["music_demo.asm"].text().len() == vor.len() + 3 && app.editoren["music_demo.asm"].text().contains("$A9"), "Einsetzen schreibt „$A9“ an die Schreibmarke und schließt");
+        let _ = app.update(Msg::Zahl(ZAkt::Text("$A9".into()))); let vor = app.editoren["musik.asm"].text(); let _ = app.update(Msg::Zahl(ZAkt::Einsetzen("hex")));
+        assert!(app.zahlen.is_none() && app.editoren["musik.asm"].text().len() == vor.len() + 3 && app.editoren["musik.asm"].text().contains("$A9"), "Einsetzen schreibt „$A9“ an die Schreibmarke und schließt");
         let _ = std::fs::remove_dir_all(&tmp);
     }
     #[test] fn startbild_ist_standard_an_zeigt_logo_und_version_und_schliesst_per_klick_taste_und_einstellung() {
@@ -4323,7 +4346,7 @@ mod tests {
     #[test] fn eigene_standardzeichensaetze_sind_vorlage_mit_herkunftskarte_und_werden_als_kopie_geladen() {
         use studio::Aktion;
         let (mut app, tmp) = studio_app(); let repo = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        std::fs::copy(repo.join("examples/c64/gfx_demo/graphics/font.vcchar"), tmp.join("schrift.vcchar")).unwrap(); app.projekt_neu_laden(); app.oeffne("schrift.vcchar"); let _ = simuliere(&mut app, &[]); let rel = "schrift.vcchar";
+        std::fs::copy(repo.join("testdata/beispiele/c64/gfx_demo/graphics/font.vcchar"), tmp.join("schrift.vcchar")).unwrap(); app.projekt_neu_laden(); app.oeffne("schrift.vcchar"); let _ = simuliere(&mut app, &[]); let rel = "schrift.vcchar";
         let texte = |app: &mut App| -> Vec<String> { knoten_sammeln(app, 1280, 800).into_iter().filter(|k| k.art == "text").map(|k| k.text).collect() };
         let v = app.studios[rel].doc.vorlagen(&app.data); assert!(v.iter().any(|(r, l, fehlt)| r == "std:vc-c64-upper" && l.starts_with("Standard (eigen):") && !fehlt), "eigene Sätze in der Vorlagenliste: {v:?}");
         // laden: Kopie, kein Verweis in der Datei, origin da
@@ -4400,7 +4423,7 @@ mod tests {
     }
     #[test] fn play_tracker_oeffnet_im_tracker_studio_mit_tempo_lautstaerke_wiedergabe_und_basic_export() {
         use songstudio::GAkt; use iced::keyboard::{key::Named, Key, Modifiers};
-        let tmp = kopie_von_beispiel("examples/mega65/play_demo"); einstellungen::test_konfig(tmp.join("konf")); let _ = aussen::aufgezeichnet();
+        let tmp = kopie_von_beispiel("testdata/beispiele/mega65/play_demo"); einstellungen::test_konfig(tmp.join("konf")); let _ = aussen::aufgezeichnet();
         let (mut app, _) = App::neu(); app.einst = Einstellungen::default(); app.layout = Layout::vorgabe(); assert!(app.projekt_oeffnen(tmp.clone())); let rel = "music/tune_play.vcplay"; app.oeffne(rel);
         assert!(app.songs.contains_key(rel) && app.songs[rel].doc.ist_play() && app.name().as_deref() == Some(rel), "PLAY-Datei öffnet im Tracker-Studio"); let _ = simuliere(&mut app, &[]);
         let (v0, t0) = (app.songs[rel].doc.lautstaerke(), app.songs[rel].doc.tempo()); let _ = app.update(Msg::SongAkt(rel.into(), GAkt::Lautstaerke(-3))); let _ = app.update(Msg::SongAkt(rel.into(), GAkt::Tempo(5)));
@@ -4473,14 +4496,14 @@ mod tests {
         v.push(("dialog-wiederherstellung", Box::new(|| { let (mut app, tmp) = studio_app(); app.scratch_rest = Some(vec![vc_ide_model::scratchsave::Entry { name: "Unbenannt 2".into(), text: "lda #1\nsta $d020".into(), note: false, saved_at: vc_ide_model::scratchsave::now_secs() - 600 }, vc_ide_model::scratchsave::Entry { name: "Notiz 3".into(), text: "# Idee".into(), note: true, saved_at: vc_ide_model::scratchsave::now_secs() - 7200 }]); (app, tmp) })));
         v.push(("dialog-beenden", Box::new(|| { let (mut app, tmp) = studio_app(); std::fs::write(tmp.join("a.asm"), "nop\n").unwrap(); app.projekt_neu_laden(); app.oeffne("a.asm"); app.ed().unwrap().insert("x"); let _ = app.befehl(Cmd::NeuerReiter); app.ed().unwrap().insert("lda #1"); let _ = app.befehl(Cmd::Beenden); (app, tmp) })));
         v.push(("dialog-neues-projekt", Box::new(|| { let (mut app, tmp) = studio_app(); let _ = app.befehl(Cmd::ProjektNeu); (app, tmp) })));
-        v.push(("dialog-projekt-kopieren", Box::new(|| { let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("examples/c64/sprite_demo"); app.root = tmp.clone(); app.projekt_neu_laden(); let _ = app.befehl(Cmd::ProjektKopieren); (app, tmp) })));
-        v.push(("projekt-einstellungen", Box::new(|| { let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("examples/c64/sprite_demo"); app.root = tmp.clone(); app.projekt_neu_laden(); let _ = app.befehl(Cmd::ProjektEinstellungen); (app, tmp) })));
-        v.push(("projekt-einstellungen-diskette", Box::new(|| { let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("examples/c64/sprite_demo"); app.root = tmp.clone(); app.projekt_neu_laden(); let _ = app.befehl(Cmd::ProjektEinstellungen); let _ = app.update(Msg::ProjEinst(projeinst::PeAkt::DiskAn(true))); let _ = app.update(Msg::ProjEinst(projeinst::PeAkt::Reiter(projeinst::PeReiter::Diskette))); (app, tmp) })));
+        v.push(("dialog-projekt-kopieren", Box::new(|| { let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("testdata/beispiele/c64/sprite_demo"); app.root = tmp.clone(); app.projekt_neu_laden(); let _ = app.befehl(Cmd::ProjektKopieren); (app, tmp) })));
+        v.push(("projekt-einstellungen", Box::new(|| { let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("testdata/beispiele/c64/sprite_demo"); app.root = tmp.clone(); app.projekt_neu_laden(); let _ = app.befehl(Cmd::ProjektEinstellungen); (app, tmp) })));
+        v.push(("projekt-einstellungen-diskette", Box::new(|| { let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("testdata/beispiele/c64/sprite_demo"); app.root = tmp.clone(); app.projekt_neu_laden(); let _ = app.befehl(Cmd::ProjektEinstellungen); let _ = app.update(Msg::ProjEinst(projeinst::PeAkt::DiskAn(true))); let _ = app.update(Msg::ProjEinst(projeinst::PeAkt::Reiter(projeinst::PeReiter::Diskette))); (app, tmp) })));
         v.push(("baum-markierungen", Box::new(|| { let (mut app, tmp) = screen_app(); for f in ["gfx_demo.asm", "lib/gfx.inc", "graphics/level.vcscreen"] { app.oeffne(f) } let _ = app.update(Msg::BaumKlapp("lib".into())); app.editoren.get_mut("gfx_demo.asm").map(|e| e.dirty = true); let _ = app.update(Msg::OeffneDatei("graphics/title.vcscreen".into())); (app, tmp) })));
         v.push(("assistent-willkommen", Box::new(|| { let (mut app, tmp) = studio_app(); let _ = app.befehl(Cmd::Assistent); (app, tmp) })));
         v.push(("assistent-zusammenfassung", Box::new(|| { let (mut app, tmp) = studio_app(); let _ = app.befehl(Cmd::Assistent); let _ = app.update(Msg::Wiz(assistent::WizAkt::Weg(vc_ide::setup::Mode::Quick))); let _ = app.update(Msg::Wiz(assistent::WizAkt::System("mega65".into(), true))); let _ = app.update(Msg::Wiz(assistent::WizAkt::Springe(1))); for _ in 0..4 { let _ = app.update(Msg::Wiz(assistent::WizAkt::Weiter)); } (app, tmp) })));
-        v.push(("studio-tracker-12-kanaele", Box::new(|| { let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("examples/mega65/music_demo"); einstellungen::test_konfig(tmp.join("konf")); app.root = tmp.clone(); app.projekt_neu_laden(); app.oeffne("music/tune4.vcsong"); (app, tmp) })));
-        v.push(("studio-tracker-12-kanaele-ausgeblendet", Box::new(|| { let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("examples/mega65/music_demo"); einstellungen::test_konfig(tmp.join("konf")); app.root = tmp.clone(); app.projekt_neu_laden(); app.oeffne("music/tune4.vcsong"); for c in 6..12 { let _ = app.update(Msg::SongAkt("music/tune4.vcsong".into(), songstudio::GAkt::Sichtbar(c))); } (app, tmp) })));
+        v.push(("studio-tracker-12-kanaele", Box::new(|| { let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("examples/mega65/musik"); einstellungen::test_konfig(tmp.join("konf")); app.root = tmp.clone(); app.projekt_neu_laden(); app.oeffne("music/tune4.vcsong"); (app, tmp) })));
+        v.push(("studio-tracker-12-kanaele-ausgeblendet", Box::new(|| { let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("examples/mega65/musik"); einstellungen::test_konfig(tmp.join("konf")); app.root = tmp.clone(); app.projekt_neu_laden(); app.oeffne("music/tune4.vcsong"); for c in 6..12 { let _ = app.update(Msg::SongAkt("music/tune4.vcsong".into(), songstudio::GAkt::Sichtbar(c))); } (app, tmp) })));
         v.push(("dialog-ueber", Box::new(|| { let (mut app, tmp) = studio_app(); let _ = app.befehl(Cmd::Ueber); (app, tmp) })));
         v.push(("dialog-feedback", Box::new(|| { let (mut app, tmp) = studio_app(); let _ = app.befehl(Cmd::Feedback); (app, tmp) })));
         v.push(("einstellungen-ziele", Box::new(|| { let (mut app, tmp) = ziele_app(); app.einst.zoom = 1.0; (app, tmp) })));
@@ -4490,7 +4513,7 @@ mod tests {
         v.push(("debug-angehalten", Box::new(|| debug_app())));
         v.push(("debug-panel", Box::new(|| { let (mut app, tmp) = debug_app(); let _ = app.update(Msg::DebugTick); app.panel_seite = PanelSeite::Debug; app.layout.aufklappen(Bereich::Panel); (app, tmp) })));
         v.push(("studio-sprite", Box::new(|| studio_app())));
-        v.push(("studio-pmg", Box::new(|| { let tmp = kopie_von_beispiel("examples/atari/pmg_ship"); einstellungen::test_konfig(tmp.join("konf")); let (mut app, _) = App::neu(); app.einst = Einstellungen::default(); app.layout = Layout::vorgabe(); assert!(app.projekt_oeffnen(tmp.clone())); app.oeffne("graphics/ship.vcpmg"); (app, tmp) })));
+        v.push(("studio-pmg", Box::new(|| { let tmp = kopie_von_beispiel("testdata/beispiele/atari/pmg_ship"); einstellungen::test_konfig(tmp.join("konf")); let (mut app, _) = App::neu(); app.einst = Einstellungen::default(); app.layout = Layout::vorgabe(); assert!(app.projekt_oeffnen(tmp.clone())); app.oeffne("graphics/ship.vcpmg"); (app, tmp) })));
         v.push(("studio-zeichensatz", Box::new(|| { let (mut app, tmp) = screen_app(); app.oeffne("graphics/font.vcchar"); (app, tmp) })));
         v.push(("studio-palette", Box::new(|| palette_app())));
         v.push(("studio-disk", Box::new(|| disk_app())));
@@ -4500,7 +4523,7 @@ mod tests {
         v.push(("studio-tracker", Box::new(|| song_app())));
         v.push(("studio-disk-kette", Box::new(|| { let (mut app, tmp) = disk_app(); let mut d = vc_disk::D64::blank("KETTE", "01").unwrap(); d.add_prg("GROSS", &vec![7u8; 6000]).unwrap(); d.add_prg("KLEIN", &vec![1u8; 900]).unwrap(); std::fs::write(tmp.join("kette.d64"), d.to_bytes()).unwrap(); app.projekt_neu_laden(); app.oeffne("kette.d64"); let _ = app.update(Msg::DiskAkt("kette.d64".into(), diskstudio::DAkt::Datei(0))); (app, tmp) })));
         v.push(("studio-tracker-klaviatur-spielt", Box::new(|| { let (mut app, t) = song_app(); let rel = app.name().unwrap(); app.songs.get_mut(&rel).unwrap().klingt = vec![49, 53, 56, 70]; app.einst.tastaturlayout = einstellungen::Tastaturlayout::Qwertz; (app, t) })));
-        v.push(("studio-play", Box::new(|| { let tmp = kopie_von_beispiel("examples/mega65/play_demo"); einstellungen::test_konfig(tmp.join("konf")); let (mut app, _) = App::neu(); app.einst = Einstellungen::default(); app.layout = Layout::vorgabe(); assert!(app.projekt_oeffnen(tmp.clone())); app.oeffne("music/tune_play.vcplay"); (app, tmp) })));
+        v.push(("studio-play", Box::new(|| { let tmp = kopie_von_beispiel("testdata/beispiele/mega65/play_demo"); einstellungen::test_konfig(tmp.join("konf")); let (mut app, _) = App::neu(); app.einst = Einstellungen::default(); app.layout = Layout::vorgabe(); assert!(app.projekt_oeffnen(tmp.clone())); app.oeffne("music/tune_play.vcplay"); (app, tmp) })));
         v.push(("dialog-export", Box::new(|| { let (mut app, tmp) = studio_app(); let _ = app.befehl(Cmd::Exportieren); (app, tmp) })));
         v.push(("dialog-import", Box::new(|| { let (mut app, tmp) = studio_app(); let ext = tmp.join("ext"); std::fs::create_dir_all(&ext).unwrap(); std::fs::write(ext.join("neu.asm"), "nop\n").unwrap(); std::fs::write(ext.join("hero.vcsprite"), "{}").unwrap(); let _ = app.update(Msg::Abgelegt(ext.join("neu.asm"))); let _ = app.update(Msg::Abgelegt(ext.join("hero.vcsprite"))); (app, tmp) })));
         v.push(("dialog-neue-datei", Box::new(|| { let (mut app, tmp) = debug_app(); app.dbg = None; let _ = app.update(Msg::BaumNeu(String::new(), NeuArt::Asm)); (app, tmp) })));
@@ -4892,7 +4915,7 @@ mod tests {
     }
     #[test] fn projekt_kopieren_dialog_prueft_kopiert_im_hintergrund_und_oeffnet_nur_im_tempordner() {
         use kopierdlg::KopAkt;
-        let (mut app, _tmp0) = studio_app(); let tmp = kopie_von_beispiel("examples/c64/sprite_demo"); app.root = tmp.clone(); app.projekt_neu_laden(); assert!(app.proj.pf.is_some(), "Beispiel hat Projektdatei"); let ort = tmp.parent().unwrap().join(format!("vcgui-kopien-{}", std::process::id())); let _ = std::fs::remove_dir_all(&ort); std::fs::create_dir_all(&ort).unwrap();
+        let (mut app, _tmp0) = studio_app(); let tmp = kopie_von_beispiel("testdata/beispiele/c64/sprite_demo"); app.root = tmp.clone(); app.projekt_neu_laden(); assert!(app.proj.pf.is_some(), "Beispiel hat Projektdatei"); let ort = tmp.parent().unwrap().join(format!("vcgui-kopien-{}", std::process::id())); let _ = std::fs::remove_dir_all(&ort); std::fs::create_dir_all(&ort).unwrap();
         let _ = app.befehl(Cmd::ProjektKopieren); assert!(app.kopier.is_some()); let k = knoten_sammeln(&mut app, 1280, 800); assert!(k.iter().any(|k| k.text == "Projekt kopieren") && k.iter().any(|k| k.text == "Kopieren"));
         let d = app.kopier.as_mut().unwrap(); assert!(d.name.ends_with("Kopie") && d.info.is_some_and(|(n, _)| n > 0)); d.ort = ort.clone();
         let akt = |app: &mut App, a: KopAkt| { let _ = app.update(Msg::Kopieren(a)); };
@@ -4909,7 +4932,7 @@ mod tests {
     }
     #[test] fn quellgruppen_reihenfolge_gruppe_ab_folgt_in_projektdatei_und_baureihenfolge_leere_gruppe_hat_hinweis() {
         use projeinst::PeAkt;
-        let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("examples/c64/sprite_demo"); app.root = tmp.clone();
+        let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("testdata/beispiele/c64/sprite_demo"); app.root = tmp.clone();
         std::fs::write(tmp.join("zweite.asm"), "  * = $0801\n  rts\n").unwrap();
         { let datei = tmp.join("sprite_demo.vcprj"); let mut pf = vc_ide::projfile::ProjectFile::load(&datei).unwrap(); pf.sources.push(vc_ide::projfile::Source { targets: vec!["c64".into()], kind: "asm".into(), files: vec!["zweite.asm".into()], ..Default::default() }); pf.save(&datei).unwrap(); }
         app.projekt_neu_laden(); let _ = app.befehl(Cmd::ProjektEinstellungen);
@@ -4926,7 +4949,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&tmp);
     }
     #[test] fn bauen_aus_der_oberflaeche_erzeugt_die_diskette_wie_vcc_und_meldet_fehler_sichtbar() {
-        let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("examples/c64/sprite_demo"); app.root = tmp.clone();
+        let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("testdata/beispiele/c64/sprite_demo"); app.root = tmp.clone();
         let datei = tmp.join("sprite_demo.vcprj"); let mut pf = vc_ide::projfile::ProjectFile::load(&datei).unwrap();
         pf.disk = Some(vc_ide::projfile::DiskSpec { format: "d64".into(), name: "huibuh".into(), file: "build/Diskette.d64".into(), files: vec!["sprite_demo.asm".into()], ..Default::default() }); pf.save(&datei).unwrap();
         app.projekt_neu_laden(); assert!(app.proj.pf.as_ref().unwrap().disk.is_some());
@@ -4939,7 +4962,7 @@ mod tests {
     }
     #[test] fn projekt_einstellungen_pflichtfelder_leerer_name_ohne_target_sperren_speichern_fehlende_dateien_nur_hinweis() {
         use projeinst::PeAkt;
-        let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("examples/c64/sprite_demo"); app.root = tmp.clone(); app.projekt_neu_laden(); let _ = app.befehl(Cmd::ProjektEinstellungen);
+        let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("testdata/beispiele/c64/sprite_demo"); app.root = tmp.clone(); app.projekt_neu_laden(); let _ = app.befehl(Cmd::ProjektEinstellungen);
         let datei = tmp.join("sprite_demo.vcprj"); let vorher = std::fs::read(&datei).unwrap();
         let akt = |app: &mut App, a: PeAkt| { let _ = app.update(Msg::ProjEinst(a)); };
         for leer in ["", "   "] {
@@ -4958,7 +4981,7 @@ mod tests {
     }
     #[test] fn projekt_einstellungen_haben_unterreiter_mit_zaehlern_und_uebersicht_die_diskette_ist_nicht_versteckt() {
         use projeinst::{PeAkt, PeReiter};
-        let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("examples/c64/sprite_demo"); app.root = tmp.clone(); app.projekt_neu_laden(); let _ = app.befehl(Cmd::ProjektEinstellungen);
+        let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("testdata/beispiele/c64/sprite_demo"); app.root = tmp.clone(); app.projekt_neu_laden(); let _ = app.befehl(Cmd::ProjektEinstellungen);
         let texte = |app: &mut App| -> Vec<String> { knoten_sammeln(app, 1280, 800).into_iter().filter(|k| k.art == "text").map(|k| k.text).collect() };
         let t = texte(&mut app); for n in ["Allgemein", "Targets 1", "Quellen 1", "Diskette aus", "Übersicht"] { assert!(t.iter().any(|x| x == n), "{n} sichtbar: {t:?}") }
         assert!(t.iter().any(|x| x == "Projektname") || t.iter().any(|x| x == "Name"), "Reiter Allgemein zeigt seine Felder"); assert!(!t.iter().any(|x| x.starts_with("Beim Projektbau ein Diskettenabbild")), "Diskette steht nicht mehr unten auf derselben Seite");
@@ -4969,7 +4992,7 @@ mod tests {
     }
     #[test] fn projekt_einstellungen_entwurf_bearbeiten_speichern_zuruecksetzen_nur_in_der_kopie() {
         use projeinst::PeAkt;
-        let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("examples/c64/sprite_demo"); app.root = tmp.clone(); app.projekt_neu_laden(); assert!(app.proj.pf.is_some());
+        let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("testdata/beispiele/c64/sprite_demo"); app.root = tmp.clone(); app.projekt_neu_laden(); assert!(app.proj.pf.is_some());
         let _ = app.befehl(Cmd::ProjektEinstellungen); assert_eq!(app.tabs.get(app.aktiv), Some(&Tab::Projekt)); let k = knoten_sammeln(&mut app, 1280, 800); assert!(k.iter().any(|k| k.text == "Projekt-Einstellungen") && k.iter().any(|k| k.text.starts_with("Targets")) && k.iter().any(|k| k.text.starts_with("Quellen")));
         let _ = knoten_sammeln(&mut app, 720, 800);
         let akt = |app: &mut App, a: PeAkt| { let _ = app.update(Msg::ProjEinst(a)); };
@@ -5040,7 +5063,7 @@ mod tests {
         for f in [&paths.settings, &paths.view, &paths.wizard] { let _ = std::fs::remove_file(f); let _ = std::fs::remove_file(f.with_extension("json.bak")); }
         let _ = std::fs::remove_dir_all(&tmp);
     }
-    fn song12_app() -> (App, std::path::PathBuf) { let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("examples/mega65/music_demo"); einstellungen::test_konfig(tmp.join("konf")); app.root = tmp.clone(); app.projekt_neu_laden(); app.oeffne("music/tune4.vcsong"); (app, tmp) }
+    fn song12_app() -> (App, std::path::PathBuf) { let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("examples/mega65/musik"); einstellungen::test_konfig(tmp.join("konf")); app.root = tmp.clone(); app.projekt_neu_laden(); app.oeffne("music/tune4.vcsong"); (app, tmp) }
     #[test] fn tracker_raster_mit_12_kanaelen_scrollt_per_rad_horizontal_und_vertikal() {
         use iced::{mouse, Event, Point}; use iced::keyboard::{key::Named, Key, Modifiers};
         let (mut app, tmp) = song12_app(); let rel = "music/tune4.vcsong"; assert_eq!(app.songs[rel].doc.kanaele, 12); let _ = simuliere(&mut app, &[]);
@@ -5065,7 +5088,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&tmp);
     }
     #[test] fn projekt_oeffnen_per_projektdatei_wechselt_genau_einmal_und_der_dialog_nimmt_dateien_an() {
-        let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("examples/c64/sprite_demo"); let vcprj = tmp.join("sprite_demo.vcprj"); assert!(vcprj.is_file());
+        let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("testdata/beispiele/c64/sprite_demo"); let vcprj = tmp.join("sprite_demo.vcprj"); assert!(vcprj.is_file());
         // der Öffnen-Befehl ist ein Dateidialog (pick_file mit Filter .vcprj), der Ordner-Dialog ein eigener Befehl
         assert!(befehle::BEFEHLE.iter().any(|i| i.cmd == Cmd::ProjektOrdnerOeffnen && i.name().contains("Projektordner")));
         let alt = app.root.clone(); let _ = app.update(Msg::Geoeffnet(Some(vcprj.clone()))); assert_eq!(app.root, tmp, "Projektdatei öffnet das Projekt"); assert_ne!(app.root, alt); assert_eq!(app.proj.file.as_deref(), Some("sprite_demo.vcprj"));
@@ -5131,7 +5154,7 @@ mod tests {
         let _ = app.update(Msg::StudioAkt(rel.into(), Aktion::Farbe("sprite".into(), 5))); assert_eq!(app.studios[rel].doc.farbe("sprite", 99), 5); let _ = app.befehl(Cmd::Rueckgaengig); assert_eq!(app.studios[rel].doc.farbe("sprite", 99), k0, "Sprite-Farbe rückgängig");
         let _ = std::fs::remove_dir_all(&tmp);
     }
-    fn kachel_app() -> (App, std::path::PathBuf) { let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("examples/c64/gfx_demo"); einstellungen::test_konfig(tmp.join("konf")); app.root = tmp.clone(); app.projekt_neu_laden(); app.oeffne("graphics/level_tiles.vctiles"); assert!(app.tilesets.contains_key("graphics/level_tiles.vctiles")); (app, tmp) }
+    fn kachel_app() -> (App, std::path::PathBuf) { let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("testdata/beispiele/c64/gfx_demo"); einstellungen::test_konfig(tmp.join("konf")); app.root = tmp.clone(); app.projekt_neu_laden(); app.oeffne("graphics/level_tiles.vctiles"); assert!(app.tilesets.contains_key("graphics/level_tiles.vctiles")); (app, tmp) }
     #[test] fn kachelsatz_farbmodus_je_zelle_trennt_zeichen_und_farbpinsel_und_fuellstand_steht_oben() {
         use tilestudio::{TAkt, TMaus}; use vc_ide_model::tilesetdoc::PinselModus as PM; use vc_media::tiles::ColorMode;
         let (mut app, tmp) = kachel_app(); let rel = "graphics/level_tiles.vctiles"; let akt = |app: &mut App, a: TAkt| { let _ = app.update(Msg::TileAkt(rel.into(), a)); }; let _ = simuliere(&mut app, &[]);
@@ -5370,7 +5393,7 @@ mod tests {
     /// Tracker mit vielen Kanälen (MEGA65, 12 Stimmen): waagerecht scrollen, Cursor bleibt sichtbar; Kanäle im Raster ausblenden (nur Ansicht)
     #[test] fn tracker_12_kanaele_scrollt_waagerecht_und_blendet_kanaele_aus() {
         use iced::keyboard::{key::Named, Key, Modifiers}; use songstudio::GAkt;
-        let tmp = kopie_von_beispiel("examples/mega65/music_demo"); einstellungen::test_konfig(tmp.join("konf"));
+        let tmp = kopie_von_beispiel("examples/mega65/musik"); einstellungen::test_konfig(tmp.join("konf"));
         let (mut app, _) = App::neu(); app.einst = Einstellungen::default(); app.layout = Layout::vorgabe(); assert!(app.projekt_oeffnen(tmp.clone())); app.oeffne("music/tune4.vcsong"); let rel = "music/tune4.vcsong";
         let _ = knoten_sammeln(&mut app, 1280, 800); assert_eq!(app.songs[rel].doc.kanaele, 12);
         // waagerechtes Scrollen: Cursor in Kanal 12 → der Ausschnitt rückt nach rechts, Kanal 1 in den Cursor zurück → wieder nach links
@@ -5406,12 +5429,12 @@ mod tests {
         let _ = std::fs::remove_dir_all(&tmp);
     }
     #[test] #[ignore] fn bild_export_baum() {
-        let tmp = kopie_von_beispiel("examples/c64/sprite_demo"); einstellungen::test_konfig(tmp.join("konf")); let (mut app, _) = App::neu(); app.einst = Einstellungen::default(); app.layout = Layout::vorgabe();
+        let tmp = kopie_von_beispiel("testdata/beispiele/c64/sprite_demo"); einstellungen::test_konfig(tmp.join("konf")); let (mut app, _) = App::neu(); app.einst = Einstellungen::default(); app.layout = Layout::vorgabe();
         assert!(app.projekt_oeffnen(tmp.clone())); app.oeffne("graphics/hero.vcsprite"); let _ = app.befehl(Cmd::Exportieren); let _ = app.update(Msg::ExportAus(exportdlg::ExportAus::Speichern)); foto(&mut app, &[], "/tmp/vc-export-baum.png");
     }
     #[test] #[ignore] fn bild_pmg_ship() {
         let repo = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.."); let (mut app, _) = App::neu(); app.einst = Einstellungen::default(); app.layout = Layout::vorgabe();
-        einstellungen::test_konfig(std::env::temp_dir().join("vcgui-konf-pmg")); assert!(app.projekt_oeffnen(repo.join("examples/atari/pmg_ship")));
+        einstellungen::test_konfig(std::env::temp_dir().join("vcgui-konf-pmg")); assert!(app.projekt_oeffnen(repo.join("testdata/beispiele/atari/pmg_ship")));
         app.oeffne("graphics/ship.vcpmg"); foto(&mut app, &[], "/tmp/vc-pmg.png");
     }
     #[test] fn atari_farben_im_studio_folgen_der_gtia_palette_und_das_ziel_der_datei() {
@@ -5425,11 +5448,11 @@ mod tests {
         assert_eq!(farben.eintraege("atari8", "pal").len(), 128, "alle 128 GTIA-Farben wählbar"); assert_eq!(farben.eintraege("atari8", "pal")[29].0, 58);
         // Spielerfarben der Datei kommen aus dem Modell, je Frame (Spieler) die eigene; Ziel der Datei ist Atari
         let (mut app, _) = App::neu(); app.einst = Einstellungen::default(); einstellungen::test_konfig(std::env::temp_dir().join("vcgui-konf-atari"));
-        assert!(app.projekt_oeffnen(repo.join("examples/atari/pmg_ship"))); app.oeffne("graphics/ship.vcpmg");
+        assert!(app.projekt_oeffnen(repo.join("testdata/beispiele/atari/pmg_ship"))); app.oeffne("graphics/ship.vcpmg");
         assert_eq!(app.studios["graphics/ship.vcpmg"].doc.target, "atari8");
         for (i, w) in [58usize, 134, 196, 14].into_iter().enumerate() { let d = &mut app.studios.get_mut("graphics/ship.vcpmg").unwrap().doc; d.frame_waehlen(i); assert_eq!(d.farb_index(1), Some(w), "Spieler P{i}"); assert_eq!(d.farb_index(0), None); }
         // Zeichensatz-Studio (Atari): Ziel atari8, Vorder-/Hintergrund aus der Palette des Ziels
-        let (mut app2, _) = App::neu(); app2.einst = Einstellungen::default(); assert!(app2.projekt_oeffnen(repo.join("examples/atari/gfx_demo"))); app2.oeffne("graphics/afont.vcchar");
+        let (mut app2, _) = App::neu(); app2.einst = Einstellungen::default(); assert!(app2.projekt_oeffnen(repo.join("testdata/beispiele/atari/gfx_demo"))); app2.oeffne("graphics/afont.vcchar");
         let dz = &app2.studios["graphics/afont.vcchar"].doc; assert_eq!(dz.target, "atari8"); let (fg, bg) = (dz.farb_index(1).unwrap(), dz.farb_index(0).unwrap());
         assert_eq!(farben.farbe("atari8", "pal", fg), farben.farbe("atari8", "pal", fg)); assert_ne!(farben.farbe("atari8", "pal", fg), farben.farbe("c64", "pal", fg), "Atari-Wert ${fg:02X} nicht als C64-Farbe gezeigt (sonst falscher Pfad)"); let _ = bg;
         assert_eq!(app.system_id(), "atari8", "Startziel zeigt das System der Datei, nicht C64");
@@ -5482,7 +5505,7 @@ mod tests {
     #[test] fn frame_vorschau_behaelt_eigene_farbe_unabhaengig_vom_aktiven_frame() {
         let repo = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.."); einstellungen::test_konfig(std::env::temp_dir().join("vcgui-konf-vorschau"));
         // Player/Missile: je Frame (Spieler) die eigene Farbe, egal welches Frame gewählt ist
-        let (mut app, _) = App::neu(); app.einst = Einstellungen::default(); assert!(app.projekt_oeffnen(repo.join("examples/atari/pmg_ship"))); app.oeffne("graphics/ship.vcpmg");
+        let (mut app, _) = App::neu(); app.einst = Einstellungen::default(); assert!(app.projekt_oeffnen(repo.join("testdata/beispiele/atari/pmg_ship"))); app.oeffne("graphics/ship.vcpmg");
         let erwartet = [58usize, 134, 196, 14];
         for aktiv in 0..4 { let d = &mut app.studios.get_mut("graphics/ship.vcpmg").unwrap().doc; d.frame_waehlen(aktiv); for (i, w) in erwartet.iter().enumerate() { assert_eq!(d.farb_index_frame(i, 1), Some(*w), "Vorschau Frame {i}, aktiv {aktiv}"); assert_eq!(d.farb_index_frame(i, 0), None) } }
         // Die gezeichneten Vorschau- und Onion-Skin-Farben im Bild: Frame P1 sieht bei aktivem P0 und P3 gleich aus (Bildvergleich der Vorschau-Pixel)
@@ -5516,7 +5539,7 @@ mod tests {
         std::fs::write(tmp.join("bild.png"), vc_media::png::encode_rgba(bw, bh, &rgba)).unwrap(); let f0 = app.studios[rel].doc.frames[0].clone(); app.png_laden(rel, &tmp.join("bild.png"));
         assert!(app.log.last().unwrap().contains("PNG importiert"), "{:?}", app.log.last()); assert!(app.studios[rel].doc.frames[0] != f0); akt(&mut app, A::Undo); assert_eq!(app.studios[rel].doc.frames[0], f0);
         // Zeichensatz-Vorlage (Verweis auf ROM-Zeichensatz; fehlt das ROM, ist der Knopf ausgegraut, nie ein Absturz)
-        let repo = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.."); std::fs::copy(repo.join("examples/atari/gfx_demo/graphics/afont.vcchar"), tmp.join("afont.vcchar")).unwrap(); app.oeffne("afont.vcchar");
+        let repo = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.."); std::fs::copy(repo.join("testdata/beispiele/atari/gfx_demo/graphics/afont.vcchar"), tmp.join("afont.vcchar")).unwrap(); app.oeffne("afont.vcchar");
         let _ = simuliere(&mut app, &[]); let vl = app.studios["afont.vcchar"].doc.vorlagen(&app.data); if let Some((r_, _, fehlt)) = vl.first() { if !fehlt { let _ = app.update(Msg::StudioAkt("afont.vcchar".into(), A::Vorlage(r_.clone()))); assert_eq!(app.studios["afont.vcchar"].doc.vorlage_aktuell(), *r_) } }
         let _ = std::fs::remove_dir_all(&tmp);
     }

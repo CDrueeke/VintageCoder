@@ -85,8 +85,8 @@ fn wizard_creates_buildable_projects_for_every_template_and_system() {
 #[test]
 fn example_tune_exists_as_song_and_as_play_media() {
     // Das Beispiel-Musikstück des Trackers (tune4, vier SIDs) gibt es im MEGA65-Beispielprojekt auch für den PLAY-Tracker: sechs Stimmen, gleiche Hüllkurven
-    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/mega65/play_demo/music");
-    let song: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(dir.join("../../music_demo/music/tune4.vcsong")).unwrap()).unwrap();
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../testdata/beispiele/mega65/play_demo/music");
+    let song: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/mega65/musik/music/tune4.vcsong")).unwrap()).unwrap();
     let play: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(dir.join("tune_play.vcplay")).unwrap()).unwrap();
     assert_eq!(play["voices"], 6);
     assert_eq!(play["instruments"], song["instruments"]);

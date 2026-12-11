@@ -50,3 +50,9 @@ basichover-or-v-setzt-bits-der-felder = `or { $v }` setzt Bits der Felder:
 
 # Kontext: manuell
 basichover-and-v-loescht-bits-der-felder = `and { $v }` löscht Bits der Felder:
+
+# Kontext: Karte zu einem BASIC-Wort, Fußzeile mit den Dialekten, die es kennen
+basichover-dialekte = Dialekte: { $liste }
+
+# Kontext: Karte zu einem BASIC-Wort, das der aktive Dialekt nicht kennt
+basichover-nicht-in-dialekt = Gibt es in { $dialekt } nicht, aber in: { $liste }.

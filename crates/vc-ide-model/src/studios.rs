@@ -41,7 +41,7 @@ pub const STUDIOS: &[StudioDef] = &[
     StudioDef { id: "palette", title0: "Paletten", group: Some(Group::Palette), kinds: &["palette"], help: &["paletten"] },
     StudioDef { id: "tracker", title0: "Tracker", group: Some(Group::Song), kinds: &["song"], help: &["tracker", "envelope"] },
     StudioDef { id: "play", title0: "PLAY-Tracker", group: Some(Group::Play), kinds: &["play"], help: &["play", "play-tracker"] },
-    StudioDef { id: "disk", title0: "Disk-Studio", group: None, kinds: &[], help: &["disks", "disk-studio"] },
+    StudioDef { id: "disk", title0: "Disk-Studio", group: None, kinds: &[], help: &["disks", "disketten"] },
     StudioDef { id: "memmap", title0: "Memory Map", group: None, kinds: &[], help: &["memmap"] },
     StudioDef { id: "extract", title0: "Extraktor", group: None, kinds: &[], help: &[] },
 ];

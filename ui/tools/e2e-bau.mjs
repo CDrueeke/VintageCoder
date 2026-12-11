@@ -16,6 +16,8 @@ const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log("FEHLER:", m); 
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message); });
 page.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) csp.push(m.text()); });
 const snap = async (name) => { if (shots) await page.screenshot({ path: join(shots, name + ".png") }); };
+// Auf den NEUEN Bau warten: die Statuszeile zeigt bis dahin noch die Meldung des vorigen („gebaut“), ein Warten auf den Text träfe sofort
+const nachBau = async (ausloesen, timeout = 60000) => { const vor = await page.evaluate(() => window.__vc.bau.last?.at ?? 0); await ausloesen(); await page.waitForFunction((v) => !window.__vc.bau.running && !!window.__vc.bau.last && window.__vc.bau.last.at !== v, vor, { timeout }).catch(() => {}); await page.waitForTimeout(100); };
 const status = () => page.locator("footer.status").innerText().then((s) => s.replace(/\s+/g, " "));
 
 await page.goto("http://127.0.0.1:1420/?bridge=17420");
@@ -24,8 +26,7 @@ await page.evaluate(async ([p]) => { await window.__vc.setLanguage("de"); await 
 await page.waitForSelector(".cm-content");
 
 // Bauen mit dem Knopf
-await page.getByRole("button", { name: "Bauen" }).first().click();
-await page.waitForFunction(() => /gebaut/.test(document.querySelector("footer.status")?.innerText ?? ""), null, { timeout: 60000 }).catch(() => {});
+await nachBau(() => page.getByRole("button", { name: "Bauen" }).first().click());
 ok(/gebaut: [\d.]+ Bytes/.test(await status()), "Bauen mit dem Knopf: Statuszeile meldet die Größe: " + (await status()).slice(0, 80));
 await page.waitForTimeout(1500);
 ok(/Keine Probleme/.test(await status()), "Nach dem Bau ist der Sprachdienst neu abgeglichen (build/export ist da): " + (await status()).slice(0, 60));
@@ -83,8 +84,7 @@ await page.keyboard.press("Escape"); await page.locator("header .chip").click().
 writeFileSync(join(proj, "kaputt.asm"), ".target c64\n.org $0801\n  lda #1\n  lda nirgendwo\n  rts\n");
 await page.evaluate(async () => { const r = await window.__vc.call("tree_reload"); window.__vc.ui.project.tree = r.tree; await window.__vc.openFile("kaputt.asm"); });
 await page.waitForTimeout(400);
-await page.evaluate(() => { void window.__vc.runCommand("bauen_aktiv"); });
-await page.waitForFunction(() => /Bau: \d+ Fehler/.test(document.querySelector("footer.status")?.innerText ?? ""), null, { timeout: 60000 }).catch(() => {});
+await nachBau(() => page.evaluate(() => { void window.__vc.runCommand("bauen_aktiv"); }));
 ok(/Bau: 1 Fehler/.test(await status()), "Fehlgeschlagener Bau: Statuszeile „Bau: 1 Fehler“: " + (await status()).slice(0, 80));
 ok((await page.locator(".toast.err").count()) > 0, "… und eine sichtbare Fehlermeldung");
 await page.waitForSelector(".problems .file"); const heads = await page.locator(".problems .file").allInnerTexts();
@@ -139,15 +139,14 @@ for (let i = 0; i < 8; i++) await page.evaluate(() => { void window.__vc.runComm
 ok((await page.locator(".tab").count()) === 0 && (await page.locator(".empty").count()) === 1, "Alle Reiter sind zu");
 const offen = (await page.locator(".dock").count()) > 0; await page.evaluate(() => { void window.__vc.runCommand("schublade"); }); await page.waitForTimeout(200);
 ok(((await page.locator(".dock").count()) > 0) !== offen, "Ohne Reiter lässt sich die Ablage (⌘J) umschalten");
-await page.evaluate(() => { void window.__vc.runCommand("bauen"); }); await page.waitForFunction(() => /gebaut/.test(document.querySelector("footer.status")?.innerText ?? ""), null, { timeout: 60000 }).catch(() => {});
+await nachBau(() => page.evaluate(() => { void window.__vc.runCommand("bauen"); }));
 await page.evaluate(() => { void window.__vc.runCommand("protokoll_leeren"); });
 await page.locator("footer.status button", { hasText: /gebaut|Bau/ }).first().click(); await page.waitForTimeout(300);
 ok((await page.locator(".dock").count()) > 0 && (await page.locator(".dock [data-tab=output][aria-selected=true]").count()) === 1, "Klick auf das Bauergebnis in der Statuszeile öffnet die Ausgabe auch ohne Reiter");
 await page.evaluate(() => { void window.__vc.runCommand("schublade"); });
 // F7 baut die Hauptquelle
 await page.evaluate(async () => { await window.__vc.openFile("jumprun.asm"); }); await page.waitForTimeout(500);
-await page.locator(".cm-content").click(); await page.keyboard.press("F7");
-await page.waitForFunction(() => /gebaut/.test(document.querySelector("footer.status")?.innerText ?? ""), null, { timeout: 60000 }).catch(() => {});
+await page.locator(".cm-content").click(); await nachBau(() => page.keyboard.press("F7"));
 ok(/gebaut/.test(await status()), "F7 baut die Hauptquelle (jumprun.asm) wieder fehlerfrei");
 // Kopfzeile bei 900 x 600: alle Knöpfe erreichbar, nichts läuft über den Rand
 await page.setViewportSize({ width: 900, height: 600 }); await page.waitForTimeout(400);

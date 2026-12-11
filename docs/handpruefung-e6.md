@@ -10,7 +10,7 @@ Start: `start-debug-c64.command` (jumprun, öffnet den Bereich Debug). Vorausset
 | 4 | Schritt über (F10), hinein (F11), hinaus (Umschalt+F11) | PC folgt; geänderte Register umrandet, „Schritt über“ überspringt JSR | |
 | 5 | Haltepunkt im Disassembler per Klick auf den Kreis links; zweiter Klick löscht | Roter Punkt; Eintrag in der Liste | |
 | 6 | Haltepunkt mit Bedingung (z. B. `a == 5`) und Ignorierzähler; Fehlerhafte Bedingung | Zählt Treffer; fehlerhafte Bedingung: Meldung | |
-| 7 | Wachpunkt (Lesen/Schreiben/Zugriff) auf `$D020` (nur wo der Adapter es kann: Ultimate, MEGA65) | Hält beim Zugriff; bei VICE ist die Auswahl ausgegraut | |
+| 7 | Wachpunkt (Lesen/Schreiben/Zugriff) auf `$D020` (nur wo der Adapter es kann: VICE; MEGA65 nur Schreiben) | Hält beim Zugriff; bei atari800, Fujisan und Ultimate ist die Auswahl nicht wählbar | |
 | 8 | Beobachten: `a`, `$d020`, `d020`, ein Symbol | Wert hex · dezimal im Halt; `d020` → „Meinst du $d020?“ | |
 | 9 | Speicher: Adresse `D020`, `$0400`, ein Symbol; ungültig `xyz` | 256 Bytes mit ASCII; geänderte Bytes hervorgehoben; Meldung mit Beispielen | |
 | 10 | Bis hierher ausführen (Cursorzeile im Code-Bereich, Befehl „Debuggen: Bis hierher ausführen“) | Läuft bis dorthin und hält | |

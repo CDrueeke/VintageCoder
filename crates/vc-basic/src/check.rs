@@ -121,13 +121,15 @@ pub fn check_cbm(src: &str, file: &str, d: &Dialect, o: &CheckOptions) -> Vec<Di
 /// Prüft die Dateien einer Einbindung zusammen (Wurzel zuerst, Einbindungen an ihrer Stelle wie beim Bauen)
 pub fn check_units(units: &[Unit], d: &Dialect, o: &CheckOptions) -> Vec<Diagnostic> {
     if o.off || units.is_empty() { return vec![]; }
-    let whole = units.iter().any(|u| crate::longnames::has_directive(&u.text));
+    let whole = crate::longnames::active(&units.iter().map(|u| u.text.as_str()).collect::<Vec<_>>(), crate::longnames::Target::Cbm(d));
     // Zeilen in Programmreihenfolge (Einbindungen an ihrer Stelle)
     let mut lines: Vec<(usize, usize, String)> = vec![];                     // (Datei, Zeile, Text)
     fn go(u: usize, units: &[Unit], lines: &mut Vec<(usize, usize, String)>, seen: &mut Vec<usize>) {
         seen.push(u);
+        let mask = crate::blob::block_mask(units[u].text.lines());
         for (i, raw) in units[u].text.lines().enumerate() {
-            lines.push((u, i, raw.to_string()));
+            // Zeilen in `#asm`-Blöcken sind Assembler: als Direktive führen, nicht als BASIC prüfen
+            lines.push((u, i, if mask[i] { "#asm".to_string() } else { raw.to_string() }));
             if let K::Include(p) = parse_line(raw) {
                 let key = std::path::Path::new(&units[u].file).parent().map(|x| x.to_path_buf()).unwrap_or_default().join(p).to_string_lossy().into_owned();
                 if let Some(v) = units.iter().position(|x| x.file == key) { if !seen.contains(&v) { go(v, units, lines, seen); } }

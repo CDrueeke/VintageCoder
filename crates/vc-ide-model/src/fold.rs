@@ -21,7 +21,11 @@ pub fn ranges_q(text: &str, lang: Lang, quote: bool) -> BTreeMap<usize, usize> {
     let (opens, closes): (Vec<&str>, Vec<&str>) = if lang == Lang::Basic { (vec!["while", "repeat", "for", "do", "proc"], vec!["wend", "until", "next", "endif", "loop", "endproc"]) } else { vc_asm::directives::block_words() };
     let (opens, closes) = (&opens[..], &closes[..]);
     let (mut stack, mut secs, mut cm): (Vec<usize>, Vec<usize>, Option<usize>) = (vec![], vec![], None);
+    // BASIC: Assembler-Blöcke (`#asm name` … `#endasm`) falten als Ganzes; ihre Zeilen sind kein BASIC
+    let in_block = if lang == Lang::Basic { crate::blockasm::mask(text) } else { vec![] };
+    if lang == Lang::Basic { for (a, b) in crate::blockasm::fold_ranges(text) { out.insert(a, b); } }
     for (i, raw) in lines.iter().enumerate() {
+        if in_block.get(i).copied().unwrap_or(false) { cm = None; continue; }
         let c = code(raw, lang, quote); let w = word(&c);
         let is_open = opens.contains(&w) || (lang == Lang::Asm && c.ends_with('{')) || (lang == Lang::Basic && w == "if" && c.ends_with("then")) || (lang == Lang::Basic && c.starts_with("#if"));
         if is_open { stack.push(i); }

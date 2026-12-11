@@ -103,7 +103,7 @@ Rules, levels, extras and controls as on the C64 (joystick port 2 or keyboard: Z
   and interrupt of the system) without `mega_init` having run; e.g. `rand_byte` returns `$43` instead of `$CB` from `$A5/$5A`, `add_score` leaves the digits
   unchanged. A solution needs a setup step in the test runner (start the program and stop only after `mega_init`) or a trap after the initialization; it lies
   in the test runner (`crates/vc-emu`), not in the game. The AUTOPLAY version serves as a functional test (in Xemu the computer plays, also in both resolutions).
-- **Libraries:** `examples/mega65/prallball/lib/input.asm`, `hiscore.asm`, `rand.asm`, `sound.asm` (copies of the C64 version).
+- **Libraries:** `data/sys/mega65/input.asm` (via `#include <mega65/input.asm>`), `hiscore.asm`, `rand.asm`, `sound.asm` (copies of the C64 version).
 
 ## Settings and demo player (new)
 

@@ -28,7 +28,7 @@
         },
         {
           "title": "bestimmtes Projekt umstellen",
-          "cmd": "vcc migrate examples/c64/tests_demo"
+          "cmd": "vcc migrate examples/c64/programmtest"
         }
       ],
       "notes": [

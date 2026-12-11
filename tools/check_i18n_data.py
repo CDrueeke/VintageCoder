@@ -78,11 +78,12 @@ def check_cli(stamp, out):
     for en in en_dir.glob("*.json"):
         if not (de_dir / en.name).exists(): out.append(f"{en.relative_to(ROOT)}: keine deutsche Quelle")
 
-# Übersetzbare Textfelder je Bereich: Schlüsselnamen (letzter Schlüssel ohne Listenindex); (Schlüssel, Ahnenteil) für "nur unterhalb von"
+# Übersetzbare Textfelder je Bereich: Schlüsselnamen (letzter Schlüssel ohne Listenindex); (Schlüssel, Ahnenteil) für "nur unterhalb von", mit "direkt" nur unmittelbar darunter
 TEXT = {
-    "targets": {"note", "hint", "label", "source", "testMailboxNote", "testDebugRegNote", ("name", "presets")},
+    "targets": {"note", "hint", "label", "source", "testMailboxNote", "testDebugRegNote", ("name", "presets"), ("name", "register", "direkt")},
     "profile": {"name", "hint"},
-    "emulators": {"role", "summary", "notes", "windows", "macos", "linux", "label", "hint"},
+    "emulators": {"role", "summary", "notes", "windows", "macos", "linux", "label", "hint", ("x64sc", "labels"), ("x64", "labels")},
+    "danksagungen": {"name", "lizenz"},
     "roms": {"label", "note"},
     "setup": {"note"},
     "args": {"hint", "label"},
@@ -92,7 +93,7 @@ TEXT = {
     "charsets": {("name", "saetze"), ("block", "klassen"), ("balken", "klassen"), ("muster", "klassen"), ("geometrisch", "klassen")},
     "mega65": {("nicht_erreichbar", "hinweise"), ("schnittstelle", "hinweise")},
     "asm": {"args"},
-    "help": {"text"},
+    "help": {"text", "syntax", "example"},
 }
 SKIP_FILE = {("templates", "structures.json"): set()}  # (Platzhalter: alle Dateien des Bereichs gelten)
 WORTLOS = re.compile(r"^[\W\d_]*$|^[\$%]?[0-9A-Fa-f]+$")
@@ -103,7 +104,7 @@ def is_text_key(area, path):
     last = keys[-1]
     for r in TEXT.get(area, ()):
         if isinstance(r, tuple):
-            if last == r[0] and r[1] in keys[:-1]: return True
+            if last == r[0] and (keys[-2:-1] == [r[1]] if "direkt" in r else r[1] in keys[:-1]): return True
         elif last == r: return True
     return False
 
@@ -163,6 +164,7 @@ def sources():
         if area in ("help",): files = [d / "help/basic_keywords.json"]
         elif area == "asm": files = [d / "asm/directives.json"]
         elif area == "mega65": files = [d / "mega65/tools.json"]
+        elif area == "danksagungen": files = [d / "danksagungen.json"]
         elif area == "charsets": files = [d / "charsets/index.json", d / "charsets/ausnahmen.json"]
         else: files = sorted((d / area).glob("*.json"))
         for f in files:

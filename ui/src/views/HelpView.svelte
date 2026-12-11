@@ -4,12 +4,14 @@
   import { renderHilfe } from "../lib/hilfemd";
   import { bildLaden, bilderErlauben, hilfeOeffnen, hp, suchen, thema, zurueck } from "../lib/hilfe.svelte";
   import Icon from "../lib/components/Icon.svelte";
-  import { ui } from "../lib/state.svelte";
+  import { featureOn, ui } from "../lib/state.svelte";
   import { t } from "../lib/i18n.svelte";
   // Hilfe (E13): links Suche und Themen nach Gruppen (Handbuch zuerst), rechts das Thema als lesbarer Text; Links zwischen Themen wirken im selben Fenster, „Zurück“ geht den Weg zurück.
   // Handbuchbilder kommen aus dem Zwischenspeicher; aus dem Netz nur nach deiner Zustimmung.
   let box = $state<HTMLElement | null>(null); let frage = $state(false); let einmal = $state(false);
-  const gruppen = $derived.by(() => { const g: { name: string; items: typeof hp.themen }[] = []; for (const x of hp.themen) { let e = g.find((y) => y.name === x.group); if (!e) { e = { name: x.group, items: [] }; g.push(e); } e.items.push(x); } return g; });
+  /** Treffer der Suche ohne Themen, deren Editoren das Projekt alle abgeschaltet hat */
+  const treffer = $derived(hp.treffer.filter((r) => { const e = hp.themen.find((x) => x.id === r.id)?.editors; return !e?.length || e.some((x) => featureOn(x)); }));
+  const gruppen = $derived.by(() => { const g: { name: string; items: typeof hp.themen }[] = []; for (const x of hp.themen.filter((y) => !y.editors?.length || y.editors.some((ed) => featureOn(ed)))) { let e = g.find((y) => y.name === x.group); if (!e) { e = { name: x.group, items: [] }; g.push(e); } e.items.push(x); } return g; });
   $effect(() => { if (!hp.themen.length) void hilfeOeffnen(); });
   $effect(() => {
     const doc = hp.doc; const b = box; void einmal; if (!b) return; b.replaceChildren(); frage = false; if (!doc) return;
@@ -30,7 +32,7 @@
     <div class="kopf"><Tooltip text={t("hilfe-schliessen")}><button type="button" class="ibtn" data-hp="schliessen" aria-label={t("hilfe-schliessen")} onclick={schliessen}><Icon name="x" size={16} /></button></Tooltip><span class="grow small dim">{t("view-title-hilfe")}</span></div>
     <input class="inp" type="search" data-hp="suche" aria-label={t("hilfe-suche")} placeholder={t("hilfe-suche")} value={hp.suche} oninput={(e) => suchen(e.currentTarget.value)} />
     {#if hp.suche.trim()}
-      <ul class="liste" data-hp="treffer">{#each hp.treffer as r (r.id)}<li><button type="button" class="tb" data-hp="treffer-eintrag" onclick={() => void thema(r.id)}><b>{r.title}</b><span class="small dim">{r.snippet}</span></button></li>{:else}<li class="small dim">{t("hilfe-nichts-gefunden")}</li>{/each}</ul>
+      <ul class="liste" data-hp="treffer">{#each treffer as r (r.id)}<li><button type="button" class="tb" data-hp="treffer-eintrag" onclick={() => void thema(r.id)}><b>{r.title}</b><span class="small dim">{r.snippet}</span></button></li>{:else}<li class="small dim">{t("hilfe-nichts-gefunden")}</li>{/each}</ul>
     {:else}
       {#each gruppen as g (g.name)}<h3>{g.name}</h3><ul class="liste" data-hp="themen">{#each g.items as x (x.id)}<li><button type="button" class="tb" class:on={hp.doc?.id === x.id} aria-current={hp.doc?.id === x.id ? "page" : undefined} data-hp="thema" data-id={x.id} onclick={() => void thema(x.id)}>{x.title}</button></li>{/each}</ul>{/each}
     {/if}

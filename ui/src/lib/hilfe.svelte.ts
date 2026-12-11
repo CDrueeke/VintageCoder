@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Hilfe (E13): Themenliste, Suche, Thema öffnen (mit Zurück), Wort nachschlagen (F1), Handbuchbilder (nur mit Zustimmung aus dem Netz). Der Kern liefert Themen und Markdown.
-import { onLangChange } from "./i18n.svelte";
+import { onLangChange, currentLang } from "./i18n.svelte";
 import { call } from "./api";
 import { ed, getView } from "./editor.svelte";
 import { einzeln } from "./settings.svelte";
 import { fail, ui } from "./state.svelte";
 
-export interface HThema { id: string; group: string; title: string }
+export interface HThema { id: string; group: string; title: string; /** Editoren des Projekts, zu denen das Thema gehört (leer: immer sichtbar) */ editors?: string[] }
 export interface HTreffer { id: string; title: string; snippet: string }
 export const hp = $state({ themen: [] as HThema[], suche: "", treffer: [] as HTreffer[], doc: null as null | { title: string; markdown: string; id: string }, verlauf: [] as string[], busy: false, nichts: "", ask: null as null | (() => void) });
 const ziel = (): string => (ui.project?.systems?.[0] ?? "").toLowerCase();
@@ -41,7 +41,8 @@ export async function hilfeZuWort(): Promise<void> { const w = wortUnterCursor()
 const cache = new Map<string, string>();
 /** Bild nachladen; `ask`: die Zustimmung zum Laden aus dem Netz fehlt (Rückfrage), `never`: abgelehnt */
 export async function bildLaden(id: string, hole = false): Promise<{ state: string; img?: string; error?: string }> {
-  const c = cache.get(id); if (c) return { state: "ok", img: c };
-  try { const r = (await call("help_image", { id, fetch: hole })) as { state: string; img?: string; error?: string }; if (r.state === "ok" && r.img) cache.set(id, r.img); return r; } catch (e) { return { state: "error", error: String((e as Error).message ?? e) }; }
+  const k = `${currentLang()}:${id}`;   // englische Oberfläche hat eigene Bilder
+  const c = cache.get(k); if (c) return { state: "ok", img: c };
+  try { const r = (await call("help_image", { id, fetch: hole })) as { state: string; img?: string; error?: string }; if (r.state === "ok" && r.img) cache.set(k, r.img); return r; } catch (e) { return { state: "error", error: String((e as Error).message ?? e) }; }
 }
 export async function bilderErlauben(immer: boolean): Promise<void> { await einzeln((c) => { c.help = { ...(c.help ?? {}), images: immer ? "always" : "never" }; }); }

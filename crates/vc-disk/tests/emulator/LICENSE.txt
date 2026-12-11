@@ -1,0 +1,4 @@
+SPDX-License-Identifier: GPL-3.0-or-later
+
+Die Dateien in diesem Ordner (Treiber fuer die Emulator-Gegenprobe; driver.hex ist die Hexform des aus driver.asm erzeugten Programms)
+stehen unter der GPL-3.0-or-later. Herkunft: siehe ../atari_emulator.rs.

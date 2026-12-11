@@ -92,7 +92,7 @@ mod tests {
     fn kopie(name: &str) -> (PathBuf, PaletteDok) {
         let w = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let d = std::env::temp_dir().join(format!("vc_pal_{name}_{}", std::process::id())); let _ = std::fs::remove_dir_all(&d); std::fs::create_dir_all(&d).unwrap();
-        std::fs::copy(w.join("examples/mega65/pal_demo/graphics/pal65.vcpal"), d.join("pal65.vcpal")).unwrap();
+        std::fs::copy(w.join("testdata/beispiele/mega65/pal_demo/graphics/pal65.vcpal"), d.join("pal65.vcpal")).unwrap();
         let p = PaletteDok::oeffnen(&d, "pal65.vcpal").unwrap(); (d, p)
     }
     #[test] fn ansicht_hat_eintraege_auswahl_und_bytes() {

@@ -18,5 +18,5 @@
 </Dialog>
 
 <style>
-  .rf { margin: 0; max-width: 460px; line-height: 1.5; } .danger { border-color: var(--err, #c33); color: var(--err, #c33); }
+  .rf { margin: 0; max-width: 460px; line-height: 1.5; } .danger { border-color: var(--err); color: var(--err); }
 </style>

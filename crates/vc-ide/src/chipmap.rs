@@ -39,7 +39,8 @@ impl ChipMap {
     pub fn from_chips(data: &Path, ids: &[String]) -> ChipMap {
         let mut m = ChipMap::default();
         for id in ids {
-            let Some(v) = std::fs::read_to_string(data.join("chips").join(format!("{id}.chip.json"))).ok().and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok()) else { continue };
+            let Some(mut v) = std::fs::read_to_string(data.join("chips").join(format!("{id}.chip.json"))).ok().and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok()) else { continue };
+            vc_i18n::localize_json(&mut v, &format!("chips/{id}.chip.json"));
             let (Some(start), Some(end)) = (v["window"]["start"].as_str().and_then(addr), v["window"]["end"].as_str().and_then(addr)) else { continue };
             let mirror = v["mirror"].as_str().and_then(addr).unwrap_or(0);
             m.windows.push((start, end, mirror));

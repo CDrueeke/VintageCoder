@@ -245,7 +245,7 @@
       "examples": [
         {
           "title": "Turbo-BASIC-Projekt starten",
-          "cmd": "vcc turbo run examples/atari/turbo_basic"
+          "cmd": "vcc turbo run mein_turbo_projekt"
         }
       ],
       "notes": [

@@ -196,6 +196,47 @@ walkseq:
 enemyseq:
         .byte 0,1,2,1
 
+; ---------------------------------------------------------------- Chance, dodging, caught (extension "Gumbo chases Hugo")
+; Gumbo starts every scene at one of four candidate points (picked at random, table lvl_ex) and chases Hugo. Hugo dodges
+; by jumping over him during a walking section ("hop"); the moment is random. If he is too late, Gumbo catches him
+; (lvl_done = 2) and the scene starts again. The variables are NOT in the zero page (no room left there).
+.const HOP_MIN   = 21                   ; smallest distance (points) at which Hugo starts the hop; random HOP_MIN .. HOP_MIN + 15, rarely far too late
+.const HOP_SAFE  = 26                   ; hop distance after having been caught (then it works reliably)
+rng:     .byte 1                        ; random number (8 bit, feedback shift register; never 0)
+hop_d:   .byte 40                       ; distance to Gumbo at which Hugo starts the hop
+hopping: .byte 0                        ; 1 = the running jump is a dodging hop (it replaces 32 walking frames)
+ap_rest: .byte 0                        ; walking frames of the interrupted walk command that are left after the hop
+ncatch:  .byte 0                        ; how often Gumbo has already caught Hugo in this scene (the main program sets it to 0 per scene)
+
+; rnd: next random number into A (rng is shifted on with the polynomial $1D; period 255). Changes A and flags.
+rnd:    lda rng
+        asl a
+        bcc +
+        eor #$1d
++       sta rng
+        rts
+
+; pick_hop: chooses the distance at which Hugo hops the next time: random, fixed after having been caught. Changes A, flags.
+pick_hop:
+        lda ncatch
+        beq .rand
+        lda #HOP_SAFE
+        sta hop_d
+        rts
+.rand:  jsr rnd
+        sta t0
+        and #15
+        clc
+        adc #HOP_MIN
+        sta hop_d
+        lda t0
+        and #$f0
+        cmp #$f0
+        bne +                           ; in one of 16 cases Hugo hops far too late (distance 12): then Gumbo catches him
+        lda #12
+        sta hop_d
++       rts
+
 ; ---------------------------------------------------------------- Start level
 ; Input:    A = level number 0..3
 ; Effect:   sets all hero and enemy variables to the start values of this level (from lib/levels.inc),
@@ -226,10 +267,28 @@ core_level_init:
         sta hx_l
         lda lvl_hx+1,y                  ; ... high byte (x can be above 255)
         sta hx_h
+; Gumbo starts at a random one of four candidate points of this scene (table lvl_ex: 4 words per scene)
+        lda RND_PORT                    ; mix in some hardware randomness (raster position, timer or noise generator)
+        eor rng
+        bne +
+        lda #$5a                        ; 0 would be a stuck state of the shift register
++       sta rng
+        jsr rnd
+        and #3
+        sta t0
+        txa
+        asl a
+        asl a
+        ora t0                          ; scene number * 4 + candidate 0..3
+        asl a
+        tay                             ; Y = index into the .word table
         lda lvl_ex,y
         sta ex_l
         lda lvl_ex+1,y
         sta ex_h
+        lda #0
+        sta hopping
+        jsr pick_hop
         lda lvl_hy,x                    ; foot y of the hero (one byte per level, therefore index X)
         sta hy
         lda lvl_hd,x
@@ -482,6 +541,8 @@ do_coin:
 ;             hy minus sinetab[jt] (see core_prepare_sprites), the base line hy itself moves in a straight line.
 ;   Input: none (state in the variables).  Changes all registers and flags, t0/t1, the hero variables; calls ap_fetch, hero_walk, hal_sfx.
 hero_update:
+        jsr rnd                         ; advance the random number once per frame
+        jsr catch_check                 ; is Gumbo catching Hugo right now?
         lda ap_cnt
         bne +
 .fetch: jsr ap_fetch
@@ -499,7 +560,10 @@ hero_update:
         beq .climb
         dec ap_cnt                      ; stand / wait
         jmp .done
-.walk:  jsr hero_walk
+.walk:  jsr hero_dodge                  ; Gumbo ahead? Then a hop instead of a walking step
+        bcc +
+        jmp .jump
++       jsr hero_walk
         dec ap_cnt
         inc hatim
         ; step sound every 12 frames
@@ -558,6 +622,17 @@ hero_update:
         bne .done
         lda #HM_STAND
         sta hmode
+        lda hopping                     ; was it a dodging hop? Then the interrupted walk command goes on
+        beq .done
+        lda #0
+        sta hopping
+        lda ap_rest
+        sta ap_cnt
+        lda #HM_WALK
+        sta hmode
+        jsr pick_hop                    ; next hop distance
+        lda #1
+        jsr hal_sfx                     ; landing
 .done:  rts
 
 
@@ -590,6 +665,138 @@ hero_walk:
         sbc #0
         sta hx_h
         rts
+
+; ---------------------------------------------------------------- Hugo dodges Gumbo, Gumbo catches Hugo
+; hero_dodge: called before every walking step. If Gumbo is on the same level AHEAD of Hugo (in his facing direction) closer than hop_d
+; points and the walk command has at least 32 frames left, Hugo starts a hop: a 32 frame jump at walking speed
+; (1.5 points per frame, dy = 0). It replaces exactly 32 walking frames: the rest (ap_rest) is walked after landing,
+; so the way afterwards fits the script again. Output: carry = 1 hop started, 0 not. Changes A, X, Y, t0, t1.
+hero_dodge:
+        lda ap_cnt
+        cmp #32
+        bcc .no                         ; too few walking frames left
+        lda hy
+        sec
+        sbc ey
+        bcs +
+        eor #$ff
+        adc #1
++       cmp #8
+        bcs .no                         ; not the same level
+        sec
+        lda ex_l
+        sbc hx_l
+        sta t0
+        lda ex_h
+        sbc hx_h
+        sta t1                          ; t1:t0 = Gumbo - Hugo (signed)
+        lda hdir
+        bne .left
+        lda t1
+        bne .no                         ; Gumbo behind Hugo or farther than 255 points away
+        lda t0
+        jmp .cmp
+.left:  lda t1
+        cmp #$ff
+        bne .no
+        lda t0
+        beq .no
+        sec
+        lda #0
+        sbc t0                          ; distance = 256 - t0
+.cmp:   cmp hop_d
+        bcs .no                         ; not close enough yet
+        lda ap_cnt
+        sec
+        sbc #32
+        sta ap_rest
+        lda #32
+        sta ap_cnt
+        lda #1
+        sta hopping
+        lda #0
+        sta jt
+        sta hy_f
+        sta hvy_l
+        sta hvy_h
+        lda #$80
+        sta hvx_l                       ; +-1.5 points per frame = +-$0180
+        lda hdir
+        bne .hl
+        lda #1
+        bne .hs
+.hl:    lda #$fe
+.hs:    sta hvx_h
+        lda #HM_JUMP
+        sta hmode
+        lda #0
+        jsr hal_sfx                     ; take-off
+        sec
+        rts
+.no:    clc
+        rts
+
+; catch_check: once per frame. Gumbo catches Hugo if the figures overlap horizontally by less than 14 points and Hugo's
+; foot (during a jump: display height) is not at least 10 points above Gumbo's foot. Then: lvl_done = 2, Hugo stands still,
+; sound, ncatch + 1. After the third catch in the same scene (ncatch = 3) nothing is checked any more. Changes A, X, t0, t1.
+catch_check:
+        lda lvl_done
+        bne .no
+        lda ncatch
+        cmp #3
+        bcs .no
+        sec
+        lda hx_l
+        sbc ex_l
+        sta t0
+        lda hx_h
+        sbc ex_h
+        sta t1
+        bpl +
+        sec                             ; take the absolute value
+        lda #0
+        sbc t0
+        sta t0
+        lda #0
+        sbc t1
+        sta t1
++       lda t1
+        bne .no
+        lda t0
+        cmp #14
+        bcs .no
+        lda hy
+        ldx hmode
+        cpx #HM_JUMP
+        bne +
+        ldx jt
+        sec
+        sbc sinetab,x                   ; display height of the foot
++       cmp ey
+        bcc .above
+        sec
+        sbc ey
+        cmp #8
+        bcs .no                         ; clearly lower: another level
+        jmp .hit
+.above: sta t0
+        lda ey
+        sec
+        sbc t0
+        cmp #10
+        bcs .no                         ; at least 10 points above: Hugo is just jumping over Gumbo
+.hit:   lda #2
+        sta lvl_done                    ; 2 = caught (the main program restarts the scene)
+        lda #255
+        sta ap_cnt
+        lda #HM_STAND
+        sta hmode
+        lda #0
+        sta hopping
+        inc ncatch
+        lda #5
+        jmp hal_sfx
+.no:    rts
 
 ; ---------------------------------------------------------------- Enemy "Gumbo": walks, climbs ladders, NEVER jumps
 ;

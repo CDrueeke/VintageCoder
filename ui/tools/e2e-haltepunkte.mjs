@@ -42,7 +42,7 @@ await laden(); await oeffne(rel);
 await page.evaluate(async () => { await window.__vc.runCommand("datei_schliessen"); window.__vc.markierungenLaden({}); }); await page.waitForTimeout(300);   // gemerkte Marken leeren: die Datei öffnet ohne Haltepunkte, wie beim Start mit --open vor dem Lesen der Sitzung
 writeFileSync(pfad, text); await page.evaluate(async (r) => { await window.__vc.openFile(r); }, rel); await page.waitForTimeout(600);
 const vorher = await bps();
-await page.evaluate(() => window.__vc.markierungenLaden({ "jumprun.asm": { breakpoints: [{ line: 29, text: ".cpu 6510 { illegals = deny }           ; CPU 6510; undokumentierte Befehle sind verboten" }], bookmarks: [] } })); await page.waitForTimeout(500);
+await page.evaluate(() => window.__vc.markierungenLaden({ "jumprun.asm": { breakpoints: [{ line: 29, text: "; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Bauen):" }], bookmarks: [] } })); await page.waitForTimeout(500);
 ok(await bps() === vorher + 1, "Ist die Datei schon offen (Start mit --open), setzt das spätere Lesen der Sitzung die Haltepunkte nachträglich ein");
 console.log(`\n${n} Prüfungen, ${fails.length} Fehler`);
 await browser.close(); process.exit(fails.length ? 1 : 0);

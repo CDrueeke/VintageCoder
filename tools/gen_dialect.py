@@ -43,6 +43,7 @@ for w in words:
     code = body.hex()
     if len(body) not in (1, 2) or w in seen: continue
     seen.add(w); rows.append((w.upper(), code))
+# Hinweis: petcat 3.10 kennt DECBIN ($CE11), STRBIN$ ($CE12) und TURBO ($FE38) nicht; sie stehen von Hand in data/basic/basic65.dialect.json (ROM 920413) und gehören nach jedem Neuerzeugen wieder hinein
 # Reihenfolge wie von petcat gelistet (die Suche nimmt den ersten Treffer)
 tokens = ",\n".join(f'    ["{w}", "${c}"]' for w, c in rows)
 ctrl = json.load(open(os.path.join(os.path.dirname(__file__), "..", "data", "basic", "cbm_v2.dialect.json")))["control"]

@@ -8,7 +8,8 @@ use vc_ide_model::recent::{dialect_label, target_dialect};
 use vc_media::wizard::Zeichensatz;
 
 fn strs(v: &Value) -> Vec<String> { v.as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default() }
-fn json_lesen(p: &Path) -> Option<Value> { serde_json::from_str(&std::fs::read_to_string(p).ok()?).ok() }
+/// Datendatei unter `data/` lesen und ihre Anzeigetexte in die Sprache der Oberfläche bringen (`rel`: Pfad unter `data/`)
+fn json_lesen(data: &Path, rel: &str) -> Option<Value> { let mut v = serde_json::from_str(&std::fs::read_to_string(data.join(rel)).ok()?).ok()?; vc_i18n::localize_json(&mut v, rel); Some(v) }
 /// Diskettenformate, die zu einem System passen
 pub fn disk_formate(system: &str) -> &'static [&'static str] { match system { "c128" => &["d64", "d71", "d81"], "atari8" => &["atr"], "mega65" => &["d81"], _ => &["d64"] } }
 
@@ -17,11 +18,11 @@ pub struct Karte { pub vorlage: String, pub variante: Option<String>, pub name: 
 
 /// Vorlagenkarten aus `templates/index.json` (jede Vorlage und jede ihrer Varianten)
 pub fn karten(data: &Path) -> Option<Vec<Karte>> {
-    let idx = json_lesen(&data.join("templates/index.json"))?; let mut out = vec![];
+    let idx = json_lesen(data, "templates/index.json")?; let mut out = vec![];
     for t in idx["templates"].as_array()? {
         let mut add = |name: String, beschr: String, id: Option<String>, node: &Value| {
             let basic = node["sources"].as_array().and_then(|s| s.first()).map_or("asm", |s| s["kind"].as_str().unwrap_or("asm")) == "basic";
-            let dateien = node["files"].as_array().map(|f| f.iter().filter_map(|x| x["to"].as_str().map(String::from)).collect()).unwrap_or_default();
+            let dateien = node["files"].as_array().map(|f| f.iter().filter_map(|x| x["to"].as_str().map(|s| s.strip_prefix("src/{system}/").unwrap_or(s).to_string())).collect()).unwrap_or_default();   // flach wie die Beispiele (ein Zielsystem)
             out.push(Karte { vorlage: t["id"].as_str().unwrap_or("").into(), variante: id, name, beschreibung: beschr, basic, systeme: strs(&node["systems"]), dateien });
         };
         add(t["name"].as_str().unwrap_or("").into(), t["description"].as_str().unwrap_or("").into(), None, t);
@@ -31,7 +32,7 @@ pub fn karten(data: &Path) -> Option<Vec<Karte>> {
 }
 
 fn vic20_speicher(data: &Path) -> Vec<(String, String)> {
-    let Some(t) = json_lesen(&data.join("targets/vic20.target.json")) else { return vec![] };
+    let Some(t) = json_lesen(data, "targets/vic20.target.json") else { return vec![] };
     let vorgabe = t["memory"]["default"].as_str().unwrap_or("").to_string();
     let mut v: Vec<(String, String)> = t["memory"]["configs"].as_object().map(|o| o.iter().map(|(k, c)| (k.clone(), c["label"].as_str().unwrap_or(k).to_string())).collect()).unwrap_or_default();
     if let Some(i) = v.iter().position(|x| x.0 == vorgabe) { let d = v.remove(i); v.insert(0, d); } v
@@ -81,11 +82,11 @@ impl Form {
         let s = |k: &str| a[k].as_str().unwrap_or("").to_string();
         Ok(Form {
             system: s("system"), extra: strs(&a["extra"]), basic: a["basic"].as_bool().unwrap_or(false), karte: a["card"].as_u64().ok_or(vc_i18n::t!("neuprojekt-keine-vorlage-gewaehlt"))? as usize,
-            name: s("name"), ort: PathBuf::from(s("dir")), dialekt: s("dialect"), norm: if s("norm").is_empty() { "pal".into() } else { s("norm") }, speicher: s("memory"), emulator: s("emulator"), start_on: s("startOn"), disk: s("disk"),
+            name: vc_core::projname::nfc(&s("name")), ort: PathBuf::from(s("dir")), dialekt: s("dialect"), norm: if s("norm").is_empty() { "pal".into() } else { s("norm") }, speicher: s("memory"), emulator: s("emulator"), start_on: s("startOn"), disk: s("disk"),
             zeichensatz: Zeichensatz::parse(&s("charset")).unwrap_or(Zeichensatz::Auto), struktur: a["structure"].as_u64().unwrap_or(0) as usize, readme: a["readme"].as_bool().unwrap_or(false), git: a["git"].as_bool().unwrap_or(false),
         })
     }
-    pub fn name_ok(&self) -> bool { !self.name.is_empty() && self.name.len() <= 48 && self.name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-') }
+    pub fn name_ok(&self) -> bool { vc_core::projname::gueltig(&self.name) }
     fn systeme(&self) -> Vec<String> { let mut v = vec![self.system.clone()]; v.extend(self.extra.iter().filter(|e| **e != self.system).cloned()); v }
 }
 
@@ -127,7 +128,7 @@ pub fn anlegen(data: &Path, einst: &vc_ide::settings::Settings, f: &Form) -> Res
     if let Err(e) = vc_media::wizard::zeichensatz_anlegen(data, &dir, &systeme, f.zeichensatz) { notizen.push(vc_i18n::t!("neuprojekt-zeichensatz-nicht-angelegt-e", e = &e)); }
     if f.readme {
         let sys = targets::system(&f.system).map_or(f.system.clone(), |s| s.name());
-        std::fs::write(dir.join("README.md"), format!("# {}\n\nProjekt für {} ({}), angelegt mit VintageCoder.\n\n- Bauen: F7 (oder `vcc build .`)\n- Starten: F5\n- Debuggen: F6\n", f.name, sys, c.name)).map_err(|e| e.to_string())?;
+        std::fs::write(dir.join("README.md"), format!("# {}\n\n{}\n\n- {}\n- {}\n- {}\n", f.name, vc_i18n::t!("neuprojekt-readme-kopf", sys = &sys, vorlage = &c.name), vc_i18n::t!("neuprojekt-readme-bauen"), vc_i18n::t!("neuprojekt-readme-starten"), vc_i18n::t!("neuprojekt-readme-debuggen"))).map_err(|e| e.to_string())?;
     }
     if f.git {
         std::fs::write(dir.join(".gitignore"), "build/\n.vcbackup/\n").map_err(|e| e.to_string())?;
@@ -145,7 +146,25 @@ mod tests {
     }
     #[test] fn namen_werden_geprueft() {
         let mut f = form("c64", 0, "gut_1-x", PathBuf::new()); assert!(f.name_ok());
-        for n in ["", "mit leerzeichen", "ümlaut", &"x".repeat(49)] { f.name = n.into(); assert!(!f.name_ok(), "{n}"); }
+        for n in ["", "mit leerzeichen", "é", &"x".repeat(49)] { f.name = n.into(); assert!(!f.name_ok(), "{n}"); }
+    }
+    /// Umlaute und ß im Namen: Ordner und Projektdatei tragen sie (zusammengesetzt), jede Vorlage bleibt baubar (Bildschirmtext in Ersatzschreibung)
+    #[test] fn umlautname_ist_baubar() {
+        let Some(d) = daten() else { return };
+        let tmp = std::env::temp_dir().join(format!("vc_npu_{}", std::process::id())); let _ = std::fs::remove_dir_all(&tmp); std::fs::create_dir_all(&tmp).unwrap();
+        let k = karten(&d).unwrap();
+        for (i, c) in k.iter().enumerate() {
+            for sys in &c.systeme {
+                let f = Form::aus_json(&json!({ "system": sys, "card": i, "name": "A\u{308}rger_ß", "dir": tmp.join(format!("{i}-{sys}")).to_str().unwrap(), "basic": c.basic })).unwrap();
+                assert!(f.name_ok() && f.name == "Ärger_ß");
+                let (dir, _) = anlegen(&d, &vc_ide::settings::Settings::default(), &f).unwrap_or_else(|e| panic!("{} {sys}: {e}", c.name));
+                assert!(dir.ends_with("Ärger_ß") && dir.join("Ärger_ß.vcprj").is_file());
+                let pf = vc_ide::projfile::ProjectFile::load(&dir.join("Ärger_ß.vcprj")).unwrap();
+                if pf.sources.is_empty() { continue }
+                for s in pf.sources.iter().flat_map(|s| &s.files) { let t = std::fs::read_to_string(dir.join(s)).unwrap(); for z in t.lines().filter(|z| z.starts_with("PRINT") || z.trim_start().starts_with(".cartridge")) { assert!(z.is_ascii(), "{z}") } }
+            }
+        }
+        let _ = std::fs::remove_dir_all(&tmp);
     }
     #[test] fn vorlagen_und_optionen_kommen_aus_den_datendateien() {
         let Some(d) = daten() else { return };
@@ -165,5 +184,14 @@ mod tests {
         assert!(anlegen(&d, &vc_ide::settings::Settings::default(), &f).is_err(), "ein zweites Mal im selben Ordner schlägt sichtbar fehl");
         f.name = "ungültig!".into(); assert!(anlegen(&d, &vc_ide::settings::Settings::default(), &f).is_err());
         let _ = std::fs::remove_dir_all(&tmp);
+    }
+    #[test] fn vorlagen_und_speicher_sind_englisch() {
+        let Some(d) = daten() else { return };
+        vc_i18n::set_thread_language(Some(vc_i18n::Lang::En));
+        assert_eq!(karten(&d).unwrap()[0].name, "Assembler program");
+        assert!(vic20_speicher(&d).iter().all(|(_, l)| !l.contains("Grundgerät")));
+        vc_i18n::set_thread_language(Some(vc_i18n::Lang::De));
+        assert_eq!(karten(&d).unwrap()[0].name, "Assembler-Programm");
+        vc_i18n::set_thread_language(None);
     }
 }

@@ -251,7 +251,8 @@ struct Flat { lines: Vec<Vec<K>>, raws: Vec<Vec<String>>, order: Vec<(usize, usi
 
 fn flatten(units: &[Unit]) -> Flat {
     let raws: Vec<Vec<String>> = units.iter().map(|u| u.text.lines().map(String::from).collect()).collect();
-    let lines: Vec<Vec<K>> = raws.iter().map(|r| r.iter().map(|l| parse_line(l)).collect()).collect();
+    // Zeilen in `#asm`-Blöcken (Assembler) bleiben unberührt: sie zählen als Direktiven
+    let lines: Vec<Vec<K>> = raws.iter().map(|r| { let m = crate::blob::block_mask(r.iter().map(String::as_str)); r.iter().zip(m).map(|(l, b)| if b { K::Directive } else { parse_line(l) }).collect() }).collect();
     let mut order = vec![];
     fn go(u: usize, units: &[Unit], lines: &[Vec<K>], order: &mut Vec<(usize, usize)>, seen: &mut Vec<usize>) {
         seen.push(u);
@@ -268,14 +269,17 @@ fn flatten(units: &[Unit]) -> Flat {
     Flat { lines, raws, order }
 }
 
-fn has_longnames(units: &[Unit]) -> bool { units.iter().any(|u| crate::longnames::has_directive(&u.text)) }
+fn has_longnames(units: &[Unit], cx: &Cx) -> bool {
+    let t = match cx.dialect { AnyDialect::Cbm(d) => crate::longnames::Target::Cbm(d), AnyDialect::Atari(d) => crate::longnames::Target::Atari(d) };
+    crate::longnames::active(&units.iter().map(|u| u.text.as_str()).collect::<Vec<_>>(), t)
+}
 
 // ───────────────────────── Modus ─────────────────────────
 
 /// Zählt Zeilen mit Nummer und Hinweise auf Labels
 fn evidence(units: &[Unit], cx: &Cx) -> (usize, usize) {
     let f = flatten(units);
-    let whole = has_longnames(units);
+    let whole = has_longnames(units, cx);
     let (mut nums, mut labs) = (0, 0);
     for &(u, i) in &f.order {
         if let K::Prog(p) = &f.lines[u][i] {
@@ -298,7 +302,7 @@ pub fn detect_mode_text(src: &str, cx: &Cx) -> Mode { detect_mode(&[Unit { file:
 /// `B165` (Marker ohne folgende Anweisung), `B168` (ungültiger Marker, doppelter Name)
 pub fn check_modes(units: &[Unit], cx: &Cx) -> Vec<Diagnostic> {
     let mut ds = vec![];
-    let whole = has_longnames(units);
+    let whole = has_longnames(units, cx);
     let mut modes: Vec<(String, Mode)> = vec![];
     for u in units {
         let one = std::slice::from_ref(u);
@@ -455,7 +459,7 @@ fn unique(base: &str, used: &mut HashSet<String>) -> String {
 /// Fehler: berechnete Sprungziele (`B162` je Stelle, dazu `B161`), undefinierte oder doppelte Labels (`B110`/`B111`).
 pub fn to_labels(units: &[Unit], cx: &Cx) -> Result<Conversion, Vec<Diagnostic>> {
     let m = build(units);
-    let whole = has_longnames(units);
+    let whole = has_longnames(units, cx);
     let mut errs = m.errors.clone();
     let mut warns: Vec<Diagnostic> = vec![];
     // Verweise sammeln
@@ -550,7 +554,7 @@ pub type RenumRange = Option<(u32, u32)>;
 /// Berechnete Sprungziele bleiben stehen und werden als Warnung `B162` gemeldet (sie können danach falsch zeigen).
 pub fn to_numbers(units: &[Unit], cx: &Cx, range: RenumRange) -> Result<Conversion, Vec<Diagnostic>> {
     let m = build(units);
-    let whole = has_longnames(units);
+    let whole = has_longnames(units, cx);
     let mut errs = m.errors.clone();
     let mut warns: Vec<Diagnostic> = vec![];
     let maxn = cx.info.max_line_number;

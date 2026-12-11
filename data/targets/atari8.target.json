@@ -8,6 +8,10 @@
     "chips": ["antic", "gtia", "pokey", "pia", "os"],
     "testMailbox": "$0600",
     "testMailboxNote": "Postfach der Tests (Postfach-Modus, 8 Byte): Seite 6, für Anwendungen frei",
+    "asmRam": [
+      { "start": "$0600", "end": "$06FF", "note": "Seite 6, für Anwendungen frei" },
+      { "start": "$4000", "end": "$9FFF", "note": "RAM unter dem BASIC-ROM (Obergrenze mit POKE 106 schützen)" }
+    ],
     "verified": "emulator-tested"
   },
   "models": {

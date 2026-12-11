@@ -65,12 +65,12 @@
 
 <style>
   .bcd { display: flex; flex-direction: column; gap: 8px; min-width: min(760px, 86vw); }
-  .dim { color: var(--dim); margin: 0; } .small { font-size: 12px; } .err { color: var(--err, #c33); }
+  .dim { color: var(--dim); margin: 0; } .small { font-size: 12px; } .err { color: var(--err); }
   .meta { display: flex; gap: 16px; flex-wrap: wrap; margin: 0; } h3 { margin: 6px 0 0; font-size: 13px; }
   .opt { display: flex; gap: 8px; align-items: center; }
-  .range { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; border: 1px solid var(--line, #ccc); border-radius: 8px; padding: 8px 10px; } .range label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; } .range .inp { width: 90px; }
+  .range { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; } .range label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; } .range .inp { width: 90px; }
   .diags { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; } .diags li { display: flex; gap: 8px; flex-wrap: wrap; } .code { color: var(--dim); font-size: 11px; } .loc { margin-left: auto; color: var(--dim); font-size: 11px; }
-  .rows { list-style: none; margin: 0; padding: 0; max-height: 36vh; overflow: auto; border: 1px solid var(--line, #ccc); border-radius: 8px; }
+  .rows { list-style: none; margin: 0; padding: 0; max-height: 36vh; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
   .rows li { display: grid; grid-template-columns: 56px 1fr 18px 1fr; gap: 8px; padding: 3px 8px; font-size: 12px; align-items: start; } .rows li:nth-child(odd) { background: color-mix(in srgb, var(--dim) 7%, transparent); }
   .ln { color: var(--dim); } .rows li .fl { grid-column: 1 / -1; color: var(--dim); font-size: 11px; padding-top: 2px; } .old { color: var(--dim); overflow-wrap: anywhere; } .new { overflow-wrap: anywhere; }
   .sum { margin: 0; font-weight: 600; }
