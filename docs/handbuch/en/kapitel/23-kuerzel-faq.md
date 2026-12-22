@@ -8,7 +8,7 @@ siehe_auch: [oberflaeche, editor, debugger, bauen-starten, systeme]
 referenz: [shortcuts, roms, settings]
 teil: Part VI: Reference
 i18n_status: maschinell
-i18n_quelle: bc9251ddc644
+i18n_quelle: 51ac92b8a55d
 ---
 
 # Keyboard shortcuts, FAQ, troubleshooting
@@ -45,13 +45,15 @@ You set the **start program** in the main section **Project** under **Settings**
 |---|---|---|
 | Alt+F5 | Continue to the next breakpoint | Project > Debug > Continue |
 | Alt+F6 | Pause | Project > Debug > Pause |
-| F11 | Step: one instruction, a `JSR` is entered | Project > Debug > Step into |
-| F10 | Over: one instruction, a `JSR` runs through | Project > Debug > Step over |
-| Shift+F11 | Out: until the return of the subroutine | Project > Debug > Step out |
+| F11 (Mac: Cmd+Alt+I) | Step: one instruction, a `JSR` is entered | Project > Debug > Step into |
+| F10 (Mac: Cmd+Alt+O) | Over: one instruction, a `JSR` runs through | Project > Debug > Step over |
+| Shift+F11 (Mac: Cmd+Alt+U) | Out: until the return of the subroutine | Project > Debug > Step out |
 | Shift+F5 | Stop debugging | Project > Debug > Stop debugging |
 | - | Run to here (to the line with the cursor) | Project > Debug > Run to here |
 | F9 | Toggle breakpoint (line with the cursor) | Edit > Toggle breakpoint |
 | Click on the line number | set or delete breakpoint | - |
+
+On the Mac, F10, F11 and Shift+F11 are taken by the system; there the steps use Cmd+Alt+O (over), Cmd+Alt+I (into) and Cmd+Alt+U (out). Depending on your Mac settings, the function keys (F5, F6, F9 …) also need the fn key. **Shift+F5** ends either the running program or the debug session, depending on the state.
 
 With atari800, the program cannot be paused with a button: there you press **F8 in the emulator window**.
 
@@ -65,6 +67,7 @@ On the Mac, the menu bar of the system applies; on Windows and Linux, the menu b
 | Cmd/Ctrl+Shift+O | Open project ... (project file) |
 | Cmd/Ctrl+Shift+W | Close project |
 | Cmd/Ctrl+Alt+0 | Project area (settings and overview of the project) |
+| Cmd/Ctrl+Alt+G | Show project structure (who includes whom) |
 | Cmd/Ctrl+O | Open file ... |
 | Cmd/Ctrl+N | New untitled tab (also without a project); name when saving |
 | Cmd/Ctrl+Shift+T | New note |
@@ -86,9 +89,11 @@ On the Mac, the menu bar of the system applies; on Windows and Linux, the menu b
 | Cmd/Ctrl+L | Go to line ... |
 | Cmd/Ctrl+Shift+F | Find in project ... (opens the page "Search" in the tray) |
 | Cmd/Ctrl+. | Quick fix ... |
+| Cmd/Ctrl+Alt+. | Help for the word at the cursor |
 | Cmd/Ctrl+Alt+C | Toggle comment |
 | Cmd/Ctrl+Alt+K | Toggle bookmark |
 | Cmd/Ctrl+Alt+J / Cmd/Ctrl+Alt+H | next / previous bookmark |
+| Cmd/Ctrl+Alt+L / Cmd/Ctrl+Alt+Shift+L | next / previous ToDo |
 | F1 | Help for the word under the cursor (opens the help and looks up the word) |
 | F12 | Go to definition |
 | Cmd/Ctrl+I | Markdown: Italic |
@@ -107,6 +112,7 @@ In the input fields of the search and of "Go to line", **Enter** runs the search
 | Cmd/Ctrl+K | Search for a command or file ... (command palette) |
 | Cmd/Ctrl+B | Show / hide sidebar |
 | Cmd/Ctrl+Alt+Z | Zen mode: only header and editor (hide sidebar, tray, machine panel and status bar); once more restores the layout |
+| Cmd/Ctrl+Alt+A | Open in own window, or back to the main window (Help, graphics editors, tracker, disk editor) |
 | Cmd/Ctrl+Alt+B | Show / hide machine panel |
 | Cmd/Ctrl+J | Show / hide tray below the editor |
 | Cmd/Ctrl+Shift+Enter | Maximize and restore the area with the focus |
@@ -114,8 +120,9 @@ In the input fields of the search and of "Go to line", **Enter** runs the search
 | Cmd/Ctrl+Plus / Cmd/Ctrl+Minus / Cmd/Ctrl+0 | Make UI larger, smaller, original size (menu View > Zoom and font) |
 | Cmd/Ctrl+Comma | Settings |
 | Cmd/Ctrl+Alt+0 | Project area |
+| Cmd/Ctrl+Alt+G | Show project structure |
 
-In the **View** menu there are also, without a shortcut, **Switch light / dark**, **High contrast on / off**, **Reset layout**, **Editor font larger/smaller**, **Reset appearance (size, font, layout)**, **Word wrap in the editor** and the commands for maximizing single areas (sidebar, document area, tray, machine panel). You also choose the color scheme in the menu **Color scheme** of the header.
+In the **View** menu there are also, without a shortcut, **Switch light / dark**, **High contrast on / off**, **Reset layout**, **Editor font larger/smaller**, **Reset appearance (size, font, layout)**, **Word wrap in the editor**, **Show cycles in the editor** and the commands for maximizing single areas (sidebar, document area, tray, machine panel). You also choose the color scheme in the menu **Color scheme** of the header.
 
 ## Help
 

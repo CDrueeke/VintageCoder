@@ -140,9 +140,9 @@ basic-b2a-what-data-number = DATA-Zahl { $s }
 # Kontext: Kommentar im erzeugten Assembler
 basic-b2a-asm-facexp = Exponent des FAC: 0 = Zahl ist 0
 
-# Kontext: Kommentar im erzeugten Assembler vor jeder BASIC-Zeile; labels = Marken in Klammern oder leer
+# Kontext: Kommentar im erzeugten Assembler vor jeder BASIC-Zeile; labels = Labels in Klammern oder leer
 # $n: Zeilennummer | Beispiel: 10
-# $labels: Marken | Beispiel: (@start)
+# $labels: Labels | Beispiel: (@start)
 # $text: Text der Zeile | Beispiel: PRINT 1
 basic-b2a-asm-line = Zeile { $n }{ $labels }: { $text }
 

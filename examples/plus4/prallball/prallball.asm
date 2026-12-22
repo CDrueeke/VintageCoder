@@ -25,7 +25,7 @@
 ;   game_over  Bestenliste pruefen, Namenseingabe, Speichern  ->  title
 ;   Die Zeit im Spiel richtet sich nach dem Rasterinterrupt (irq): er setzt einmal je Bild (Zeile 204) vblank, wait_frame wartet darauf.
 ;
-; TESTHILFE (Schalter beim Bau: vcc asm prallball.asm --target plus4 --cpu 7501 -D NAME=1 -o x.prg; Voreinstellung: alles aus)
+; TESTHILFE (Schalter beim Build: vcc asm prallball.asm --target plus4 --cpu 7501 -D NAME=1 -o x.prg; Voreinstellung: alles aus)
 ;   AUTOPLAY    der Rechner spielt selbst (Schlaeger folgt dem Ball, Feuer automatisch), ohne Soundeffekte; daraus ist der Demo-Modus entstanden
 ;   STARTLEVEL=n  das Spiel beginnt mit Level n (0-basiert)
 ;   TESTLOSE    es wird nur geschossen, der Schlaeger bleibt stehen: Ball geht verloren (Spielende, Namenseingabe pruefen)
@@ -152,7 +152,7 @@
 ;   2 laser shots, 1 capsule.  In line 24 and below there are no character sprites.  Pool: 64 characters, anything beyond is not drawn.
 ; =====================================================================================================================
 ;
-; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Bauen):
+; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Build):
 ;   .target      für welches System übersetzt wird
 ;   .cpu         Prozessor; illegals = deny/warn/allow regelt undokumentierte Befehle
 ;   .org         ab dieser Adresse liegt der folgende Code im Speicher

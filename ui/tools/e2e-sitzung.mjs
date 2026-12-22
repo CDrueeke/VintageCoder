@@ -18,12 +18,13 @@ const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log("FEHLER:", m); 
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message); });
 page.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) csp.push(m.text()); });
 const snap = async (name) => { if (shots) await page.screenshot({ path: join(shots, name + ".png") }); };
-const start = async () => { await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready); await page.evaluate(async () => { await window.__vc.setLanguage("de"); }); };
+const start = async () => { await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready); await page.evaluate(async () => { await window.__vc.setLanguage("de"); }); };
 const oeffne = async () => { await page.evaluate(async ([p]) => { await window.__vc.openProject(p); }, [proj]); await page.waitForTimeout(900); };
 const tabs = () => page.locator(".tab .nm").allInnerTexts();
 const dateien = await (async () => { await start(); await oeffne(); return page.evaluate(() => { const f = (ns) => ns.flatMap((x) => (x.kind === "dir" ? f(x.children ?? []) : [x])); return f(window.__vc.ui.project.tree).map((x) => x.rel).filter((r) => /\.(asm|inc)$/.test(r)); }); })();
 ok(dateien.length >= 3, "Projekt hat mindestens drei Dateien: " + dateien.slice(0, 3).join(", "));
 const [a, b, c] = dateien;
+await page.evaluate(() => { void window.__vc.runCommand("datei_schliessen"); }); await page.waitForTimeout(500);   // die Startdatei, die das Öffnen zeigt, gehört nicht zum Ablauf
 
 // 1) Sitzung wird gemerkt (auch wenn das Wiederherstellen aus ist)
 for (const r of [a, b, c]) await page.evaluate(async (r) => { await window.__vc.openFile(r); }, r);
@@ -33,7 +34,7 @@ ok(s1 && JSON.stringify(s1.open) === JSON.stringify([a, b, c]) && s1.active === 
 
 // 2) Ohne Schalter wird nichts wiederhergestellt
 await start(); await oeffne();
-ok((await tabs()).length === 0, "Ohne Schalter öffnet das Projekt ohne Reiter");
+ok((await tabs()).length === 1, "Ohne Schalter kommen keine Reiter zurück, nur die Startdatei ist offen: " + (await tabs()).join(", "));
 ok(lies("session.json")?.projects?.[proj]?.open?.length === 3, "… und die gemerkte Sitzung bleibt dabei erhalten (wird nicht mit „leer“ überschrieben)");
 
 // 3) Mit Schalter: Reiter wiederhergestellt

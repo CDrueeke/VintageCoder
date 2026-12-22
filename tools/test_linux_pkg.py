@@ -3,7 +3,7 @@
 """Tests fuer tools/linux_pkg.py und `release.py package` (Metadaten, Dateilisten, Abhaengigkeiten, Versionsabbildung). Ohne Docker.
 
 dpkg-deb und rpmbuild werden nur benutzt, wenn sie auf diesem Rechner vorhanden sind (sonst werden diese Tests uebersprungen); die
-verbindlichen Laeufe machen die Bau-Container (tools/docker/). Nur Standardbibliothek.
+verbindlichen Laeufe machen die Build-Container (tools/docker/). Nur Standardbibliothek.
 
 Aufruf (Arbeitsordner egal):
   python3 tools/test_linux_pkg.py          alle Tests
@@ -123,7 +123,7 @@ def make_fake_bins(tmp):
     os.makedirs(d, exist_ok=True)
     for n in ("vcc", "vc-lsp", "vintagecoder"):
         with open(os.path.join(d, n), "w") as f:
-            f.write("#!/bin/sh\necho %s\n" % n)
+            f.write("#!/bin/sh\necho %s\n" % n + ("# assets/index-test.js\n" if n == "vintagecoder" else ""))   # Tauri-Staging verlangt das eingebettete Frontend
         os.chmod(os.path.join(d, n), 0o755)
     return d
 
@@ -143,15 +143,16 @@ class StagedTests(unittest.TestCase):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     @classmethod
-    def stage(cls, name):
-        if name not in cls.stages:
-            out = os.path.join(cls.tmp, "st-" + name)
+    def stage(cls, name, oberflaeche="egui"):
+        key = name if oberflaeche == "egui" else name + "@" + oberflaeche
+        if key not in cls.stages:
+            out = os.path.join(cls.tmp, "st-" + key.replace("@", "-"))
             buf = io.StringIO()
             with redirect_stdout(buf):
-                rc = release.main(["stage", "--os", "linux", "--out", out, "--bin-dir", cls.bins, "--force", "--reproducible", "--oberflaeche", "egui", "--features", os.path.join(TESTDATA, name + ".md")])
+                rc = release.main(["stage", "--os", "linux", "--out", out, "--bin-dir", cls.bins, "--force", "--reproducible", "--oberflaeche", oberflaeche, "--features", os.path.join(TESTDATA, name + ".md")])
             assert rc == 0, buf.getvalue()
-            cls.stages[name] = out
-        return cls.stages[name]
+            cls.stages[key] = out
+        return cls.stages[key]
 
     # --- Staging-Baum
 
@@ -167,6 +168,11 @@ class StagedTests(unittest.TestCase):
         self.assertFalse([f for f in files if not f.startswith("usr/")])
         self.assertTrue(all(f.startswith(("usr/share/vintagecoder/examples/c64/", "usr/share/vintagecoder/examples/common/", "usr/share/vintagecoder/examples/en/c64/")) for f in files if "/examples/" in f))
         self.assertEqual(lp.read_selection(st)[0], False)
+
+    def test_vcpack_symbol_im_tauri_paket(self):
+        files = lp.stage_files(self.stage("nur-ide-c64-ohne-emulator", "tauri"))
+        for f in ("usr/share/icons/hicolor/48x48/mimetypes/application-x-vintagecoder-pack.png", "usr/share/icons/hicolor/scalable/mimetypes/application-x-vintagecoder-pack.svg"):
+            self.assertIn(f, files)
 
     def test_fhs_baum_mit_ide(self):
         st = self.stage("nur-ide-c64-ohne-emulator")
@@ -402,14 +408,14 @@ class StagedTests(unittest.TestCase):
         nobin = os.path.join(self.tmp, "st-nobin")
         buf = io.StringIO()
         with redirect_stdout(buf):
-            # leerer Programmordner: --no-bin allein stagt ein vorhandenes target/release/vcc trotzdem mit; der Test darf nicht davon abhängen, ob es einen Release-Bau gibt
+            # leerer Programmordner: --no-bin allein stagt ein vorhandenes target/release/vcc trotzdem mit; der Test darf nicht davon abhängen, ob es einen Release-Build gibt
             leer = os.path.join(self.tmp, "leere-programme"); os.makedirs(leer, exist_ok=True)
             release.main(["stage", "--os", "linux", "--out", nobin, "--no-bin", "--bin-dir", leer, "--force", "--features", os.path.join(TESTDATA, "nur-cli-c64.md")])
         with self.assertRaisesRegex(lp.PackageError, "usr/bin/vcc fehlt"):
             lp.package(nobin, out, "tar", None, "0.1.0", cfg=self.cfg, oberflaeche="egui")
 
     def test_cr_im_staging_ist_ein_fehler(self):
-        """Ein CRLF in einer .desktop-Datei (Export aus einem Windows-Arbeitsbaum mit core.autocrlf=true) bricht rpm: der Bau meldet es vorher klar."""
+        """Ein CRLF in einer .desktop-Datei (Export aus einem Windows-Arbeitsbaum mit core.autocrlf=true) bricht rpm: der Build meldet es vorher klar."""
         st = os.path.join(self.tmp, "st-cr")
         shutil.copytree(self.stage("voll"), st, symlinks=True)
         desk = [r for r in lp.stage_files(st) if r.endswith(".desktop")]

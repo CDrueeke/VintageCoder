@@ -1,0 +1,26 @@
+{
+  "system": "c128",
+  "style": "c128",
+  "dialects": ["basic7"],
+  "kinds": ["sprite", "charset", "screen"],
+  "protect": "graphic",
+  "sources": {
+    "measured": "docs/data-loader-s1.md und docs/data-loader-s4.md (VICE 3.10, x128 PAL)",
+    "readUsPerByte": "gemessen mit dem erzeugten Loader: 2048 Byte in 21,3 s (docs/data-loader-s4.md, Ladezeiten)",
+    "sprites": "Sprite-Bereich $0E00-$0FFF, ohne Schutz",
+    "graphic": "GRAPHIC 1 reserviert $1C00-$3FFF, BASIC beginnt dann bei $4001",
+    "buffers": "$1300-$1BFF frei (C128 Programmer's Reference Guide)"
+  },
+  "basicTop": 65280,
+  "relocated": 16385,
+  "graphicsWindow": [8192, 16384],
+  "protectRange": [7168, 16384],
+  "cassette": [3584, 4096],
+  "charsets": [14336, 12288, 10240, 8192],
+  "screen": 1024,
+  "colorRam": 55296,
+  "screenSize": [40, 25],
+  "spritePointers": 2040,
+  "ramAt": [[3584, 4096], [4864, 7168], [8192, 16384]],
+  "readUsPerByte": 10400
+}

@@ -2,7 +2,8 @@
 //! Projekt-Wizard: legt aus einer Vorlage (`data/templates/`) ein Projekt an – `.vcprj`, Quelldateien und Ordner.
 //!
 //! Vorlagen sind Daten: `index.json` beschreibt Vorlagen (Systeme, Dateien, Quellen), `systems.json` die Ziel-Einträge der
-//! Projektdatei. In Dateinamen steht `{system}` für das Zielsystem, in Dateiinhalten `{{name}}` für den Projektnamen.
+//! Projektdatei. In Dateinamen steht `{system}` für das Zielsystem, in Dateiinhalten `{{name}}` für den Projektnamen
+//! (`{{name_lower}}`: klein geschrieben, für Zeichenketten in Commodore-BASIC).
 //! Eine Vorlage kann `variants` haben (Steckmodul statt Programm): gleiche Projektdatei, nur andere Startquelltexte.
 use serde_json::{json, Value};
 use std::path::Path;
@@ -40,6 +41,11 @@ pub fn create_with(data: &Path, dir: &Path, name: &str, systems: &[String], temp
     let name = &vc_core::projname::nfc(name);
     if !vc_core::projname::gueltig(name) { return Err(vc_i18n::t!("media-projektname-nur-buchstaben-ziffern-und").into()); }
     if systems.is_empty() { return Err(vc_i18n::t!("media-mindestens-ein-zielsystem-waehlen").into()); }
+    // `c16` ist `plus4` mit 16 KB: das Projekt bekommt das Ziel `plus4` mit Speicherangabe
+    let c16 = systems.iter().any(|s| s == "c16");
+    if c16 && systems.iter().any(|s| s == "plus4") { return Err(vc_i18n::t!("media-wizard-c16-und-plus4").into()); }
+    let systems: Vec<String> = systems.iter().map(|s| vc_target::canonical_id(s).to_string()).collect();
+    let systems = &systems[..];
     let idx = read_json(&data.join("templates/index.json"))?;
     let sys = read_json(&data.join("templates/systems.json"))?;
     let t = idx["templates"].as_array().and_then(|a| a.iter().find(|x| x["id"] == template)).ok_or_else(|| vc_i18n::t!("media-wizard-vorlage-unbekannt", template = &template))?;
@@ -62,7 +68,7 @@ pub fn create_with(data: &Path, dir: &Path, name: &str, systems: &[String], temp
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     if !flach { std::fs::create_dir_all(dir.join("src")).map_err(|e| e.to_string())?; }
     let subst = |s: &str, sy: &str| { // im Inhalt der Vorlagen (Bildschirmtext, Modulname) Umlaute ersetzen: BASIC und die Zeichensätze der Rechner kennen sie nicht
-        let s = s.replace("{system}", sy).replace("{{name}}", &vc_core::projname::ascii(name)); if flach { flacher_pfad(&s, sy) } else { s } };
+        let s = s.replace("{system}", sy).replace("{{name}}", &vc_core::projname::ascii(name)).replace("{{name_lower}}", &vc_core::projname::ascii(name).to_ascii_lowercase()); if flach { flacher_pfad(&s, sy) } else { s } };
     let (mut written, mut sources) = (vec![], vec![]);
     for s in systems {
         let mut files = vec![];
@@ -87,7 +93,7 @@ pub fn create_with(data: &Path, dir: &Path, name: &str, systems: &[String], temp
         }
     }
     let proj = json!({ "format": 1, "project": { "name": name, "description": vc_i18n::t!("media-wizard-projektbeschreibung", name = t["name"].as_str().unwrap_or(&label), systems = systems.join(", ")) },
-        "targets": systems.iter().map(|s| sys["systems"][s.as_str()]["target"].clone()).collect::<Vec<_>>(), "sources": sources });
+        "targets": systems.iter().map(|s| { let mut t = sys["systems"][s.as_str()]["target"].clone(); if c16 && s == "plus4" { t["memory"] = json!("16k"); } t }).collect::<Vec<_>>(), "sources": sources });
     let pf = format!("{name}.vcprj");
     std::fs::write(dir.join(&pf), serde_json::to_string_pretty(&proj).unwrap() + "\n").map_err(|e| e.to_string())?;
     written.insert(0, pf.clone());

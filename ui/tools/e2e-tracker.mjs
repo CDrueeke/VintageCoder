@@ -2,6 +2,7 @@
 // Ablauftest Tracker (E5.1): Playwright (WebKit) gegen die Prüfbrücke des echten Kerns.
 // Aufruf: node tools/e2e-tracker.mjs <Kopie von examples/c64/musik (wird verändert!)> <Kopie von examples/atari/musik> [Bilderordner]
 import { webkit } from "playwright";
+import { auswahlEintraege, rahmenPruefen } from "./rahmen-pruefen.mjs";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 const MOD = process.platform === "darwin" ? "Meta" : "Control";   // Kürzel: Befehlstaste (macOS) bzw. Strg
@@ -16,7 +17,7 @@ const fails = []; let n = 0;
 const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log("FEHLER:", m); } else console.log("ok:", m); };
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message); });
 const snap = async (name) => { if (shots) await page.screenshot({ path: join(shots, name + ".png") }); };
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await page.evaluate(async (p) => { await window.__vc.setLanguage("de"); await window.__vc.openProject(p); }, proj); await page.waitForTimeout(900);
 const tv = () => page.evaluate(() => window.__vc.tk.view); const warte = () => page.waitForTimeout(450);
 const zelle = (r, c) => page.locator(`[data-tk=zelle][data-r='${r}'][data-c='${c}']`);
@@ -27,6 +28,7 @@ ok(v && v.kind === "song" && v.channels === 3 && !v.dirty && v.grid.length === v
 ok(await page.evaluate(() => window.__vc.ui.mode === "musik"), "Die Ansicht wechselt zu Musik");
 ok((await page.locator("[data-tk=zelle][role=option]").count()) === v.rows * 3 && (await page.locator("[data-tk=eintrag][role=option]").count()) === v.order.length && (await page.locator("[data-tk=instrument][role=option]").count()) === v.instruments.length && (await page.locator("[data-tk=raster] [role=grid], [role=application]").count()) === 0, "Raster, Reihenfolge und Instrumente sind Auswahllisten mit Optionen (keine Raster-/Anwendungsrolle)");
 ok(/^Reihe 00, Stimme 1: /.test(await zelle(0, 0).getAttribute("aria-label")), "Zelle sagt Reihe, Stimme, Note und Instrument an: " + (await zelle(0, 0).getAttribute("aria-label")));
+await rahmenPruefen(page, ok, { datei: "tune.vcsong" });
 await snap("tracker-1-offen");
 
 // 2) Noteneingabe mit Klaviertasten (nach Tastenposition)
@@ -91,7 +93,7 @@ ok((await page.locator("[data-tk=taste]").count()) === 25 && (await page.locator
 // Die Taste leuchtet nur etwa 280 ms (klingt()): ein Beobachter hält fest, ob sie je geleuchtet hat (auf langsamen Rechnern ist der Klick selbst schon länger her)
 await page.evaluate(() => { const t = document.querySelector("[data-tk=taste][data-h='4']"); window.__tasteLeuchtete = t.classList.contains("klingt"); new MutationObserver(() => { if (t.classList.contains("klingt")) window.__tasteLeuchtete = true; }).observe(t, { attributes: true, attributeFilter: ["class"] }); });
 await page.locator("[data-tk=taste][data-h='4']").click(); await page.waitForFunction(() => window.__tasteLeuchtete === true, null, { timeout: 3000 }).catch(() => {}); ok((await page.evaluate(() => window.__tasteLeuchtete === true)) && !(await tv()).dirty, "Klick auf eine Taste lässt sie aufleuchten und ändert den Song nicht");
-await page.locator("[data-act=konvertieren]").click(); await page.waitForSelector("dialog[open] [data-tk=import]"); const zielOpt = await page.locator("[data-tk=imp-ziel] option").allInnerTexts();
+await page.locator("[data-act=konvertieren]").click(); await page.waitForSelector("dialog[open] [data-tk=import]"); const zielOpt = await auswahlEintraege(page, "[data-tk=imp-ziel]");
 ok(zielOpt.length >= 1 && (await page.locator("[data-tk=imp-name]").inputValue()) === "tune_pokey", "Konvertieren-Dialog: Quelle erkannt, Name vorgeschlagen, Zielsysteme: " + zielOpt.join(", "));
 await page.locator("[data-tk=imp-ok]").click(); await page.waitForTimeout(1500); v = await tv(); ok(v.rel === "music/tune_pokey.vcsong" && v.kind === "song" && !v.pokey, "Der übernommene Song liegt im Projekt und ist geöffnet (SID-Profil): " + v.rel);
 await page.locator("[data-act=konvertieren]").click(); await page.waitForSelector("dialog[open] [data-tk=import]"); await page.locator("[data-tk=imp-ok]").click(); await page.waitForSelector("[data-tk=imp-fehler]"); ok(/existiert/i.test(await page.locator("[data-tk=imp-fehler]").innerText()), "Vorhandene Datei wird nicht überschrieben: " + (await page.locator("[data-tk=imp-fehler]").innerText())); await page.getByRole("button", { name: "Abbrechen" }).first().click(); await warte();

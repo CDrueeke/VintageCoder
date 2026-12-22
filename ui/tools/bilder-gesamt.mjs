@@ -11,7 +11,7 @@ const browser = await webkit.launch(); const page = await (await browser.newCont
 const merk = join(out, ".liste.json"); const alt = existsSync(merk) ? JSON.parse(readFileSync(merk, "utf8")) : []; const liste = []; const w = (ms = 500) => page.waitForTimeout(ms);
 const bild = async (name, punkt, soll, voll = false) => { await w(500); await page.screenshot({ path: join(out, name + ".png"), fullPage: voll }); liste.push([punkt, name + ".png", soll]); };
 const V = (js, x) => page.evaluate(js, x);
-const laden = async (q = "") => { await page.goto("http://127.0.0.1:1420/?bridge=17420" + q); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready); await V(async () => { await window.__vc.setLanguage("de"); window.__vc.setTheme("dark"); }); await w(700); };
+const laden = async (q = "") => { await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}` + q); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready); await V(async () => { await window.__vc.setLanguage("de"); window.__vc.setTheme("dark"); }); await w(700); };
 if (modus === "assistent") {
   await laden(); await w(800);
   await bild("g-01-assistent-erststart", "A-1", "Erster Start ohne Einstellungen: der Einrichtungsassistent öffnet sich von selbst; dahinter keine zweite Karte");
@@ -19,7 +19,7 @@ if (modus === "assistent") {
   await page.locator("[data-start=welcome-card]").scrollIntoViewIfNeeded().catch(() => {}); await w(300);
   await bild("g-02-nach-spaeter-willkommen", "A-3", "Nach „Später“: Startseite mit Willkommenskarte als Einstieg (statt der Werkzeugliste), unten links");
 } else {
-  await page.goto("http://127.0.0.1:1420/?bridge=17420&splash=1"); await page.waitForSelector("[data-splash]"); await w(150);
+  await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}&splash=1`); await page.waitForSelector("[data-splash]"); await w(150);
   await page.screenshot({ path: join(out, "g-03-startbild.png") }); liste.push(["A-5", "g-03-startbild.png", "Startbild beim Programmstart (etwa 1 s, Klick oder Taste schließt)"]);
   if (false) await bild("g-03-startbild", "A-5", "Startbild beim Programmstart (etwa 1 s, Klick oder Taste schließt)");
   await w(1800); await laden();

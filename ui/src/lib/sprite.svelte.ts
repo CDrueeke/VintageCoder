@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Sprite-Editor (E3): eine geöffnete Sprite-Datei als Dokument im Kern (`pixel_*`); die Oberfläche hält nur Anzeigezustand (Zoom, Raster, Zellmarke)
 // und sendet Absichten. Absichten laufen nacheinander (ein Strich ist ein Vorgang); solange welche unterwegs sind, bleibt die lokale Vorschau stehen.
+import { externDokument, istExtern } from "./extern";
+import { fensterWirt } from "./fensterwirt";
 import { onLangChange } from "./i18n.svelte";
-import { call, type PixelView } from "./api";
-import { fail, setMode, setSub, toast, ui } from "./state.svelte";
+import { callAny, call, type PixelView } from "./api";
+import { fail, schreibschutzMelden, setMode, setSub, toast, ui } from "./state.svelte";
 import type { TreeNode } from "./api";
 
 export const sp = $state({
@@ -35,6 +37,7 @@ export function askThen(then: () => void | Promise<void>): void { if (sp.view?.d
 
 /** Sprite-Datei des Projekts öffnen; eine andere zuvor geöffnete wird geschlossen (bei Änderungen erst Rückfrage) */
 export async function openSprite(rel: string): Promise<void> {
+  if (await fensterWirt.umleiten(istZeichensatzDatei(rel) ? "zeichensatz" : "sprites", { rel })) return;   // die Datei gehört in ein anderes Fenster (dev#116)
   if (sp.view?.rel === rel) { setMode("grafik"); setSub("grafik", istZeichensatzDatei(rel) ? "zeichensatz" : "sprites"); return; }
   if (sp.view?.dirty) { sp.ask = () => openSprite(rel); return; }
   try {
@@ -59,11 +62,20 @@ export function spriteOp(op: Record<string, unknown>): Promise<boolean> {
   const id = sp.docId; if (id === null) return Promise.resolve(false);
   sp.pending++;
   const r = kette.then(async () => {
+    void schreibschutzMelden();
     try { neueste = await call("pixel_apply", { docId: id, op }); return true; }
-    catch (e) { fail(e); try { neueste = await call("pixel_view", { docId: id }); } catch { /* weg */ } return false; }
+    catch (e) { if (!istExtern(e)) fail(e); try { neueste = await call("pixel_view", { docId: id }); } catch { /* weg */ } return istExtern(e) ? "extern" as const : false; }
   });
   kette = r;
-  return r.finally(() => { sp.pending--; if (sp.pending === 0 && neueste && sp.docId === id) { if (sp.view && sp.view.frames !== neueste.frames) sp.marked = []; sp.view = neueste; const n = neueste.note; if (n) toast(n.text, !n.ok); neueste = null; } });
+  const fertig = r.finally(() => { sp.pending--; if (sp.pending === 0 && neueste && sp.docId === id) { if (sp.view && sp.view.frames !== neueste.frames) sp.marked = []; sp.view = neueste; const n = neueste.note; if (n) toast(n.text, !n.ok); neueste = null; } });
+  return fertig.then((x) => {
+    if (x !== "extern") return x;
+    const rel = sp.view?.rel ?? "";
+    return externDokument(rel, () => spriteOp({ ...op, force: true }), async () => {
+      try { await closeSprite(); const n = await callAny("pixel_open", { rel }) as { docId: number; view: PixelView }; sp.marked = []; sp.zoom = null; sp.cursor = null; sp.docId = n.docId; sp.view = n.view; return true; }
+      catch (e) { fail(e); return false; }
+    });
+  });
 }
 export const setTool = (tool: string): Promise<boolean> => spriteOp({ kind: "tool", tool });
 export const setValue = (v: number): Promise<boolean> => spriteOp({ kind: "value", v });

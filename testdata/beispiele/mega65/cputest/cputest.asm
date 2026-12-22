@@ -7,7 +7,7 @@
 ; danach die Zeropage mit den Erwartungswerten, die als Kommentar hinter jedem Speicherbefehl stehen.
 ;
 ; Bedienung / Ablauf
-;   * Bauen:  vcc asm cputest.asm --target mega65 --cpu 45gs02 -o cputest.prg   (PRG mit Ladeadresse $2000, kein BASIC-Starter;
+;   * Build:  vcc asm cputest.asm --target mega65 --cpu 45gs02 -o cputest.prg   (PRG mit Ladeadresse $2000, kein BASIC-Starter;
 ;     mit --format bin das reine Abbild ohne Ladeadresse, wie es crates/vc-ide/tests/debug_vice.rs für Xemu lädt).
 ;   * Starten: ohne BASIC/KERNAL, z. B. im Emulator Xemu oder auf der Hardware per UART-Monitor laden und mit `g 2000` starten.
 ;   * Danach den Speicher lesen: die Zeropage $60-$D4 (Liste unten) muss die genannten Werte enthalten.  Haltepunkt: Marke `done`.

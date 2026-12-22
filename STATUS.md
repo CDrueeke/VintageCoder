@@ -1,30 +1,22 @@
 # VintageCoder: Entwicklungsstand
 
-Stand: 2026-12-10 · Version im Quelltext: **0.4.0** (noch nicht veröffentlicht; veröffentlicht ist 0.3.1). Die Oberfläche ist die Tauri-Oberfläche (`ui/` und `crates/vc-shell`, seit 0.3.0), Deutsch und Englisch.
+Stand: 2026-12-21 · Version im Quelltext: **0.5.0** (noch nicht veröffentlicht; veröffentlicht ist 0.4.0 seit 2026-12-11). Entwicklungszweig: `claude/0.5.0`. Die Oberfläche ist die Tauri-Oberfläche (`ui/` und `crates/vc-shell`, seit 0.3.0), Deutsch und Englisch.
 
 Was in ein Release kommt, wird **nur in `FEATURES.md`** angehakt. Diese Datei hat keine Häkchen: sie führt die Stände der wählbaren und der festen Bestandteile, die Release-Kriterien und die bekannten Lücken. Die Versionsnummer vergibt ausschließlich der Projektinhaber; Änderungen folgen dem Entwicklungsstand (`CHANGELOG.md`, Abschnitt „Unveröffentlicht“).
 
-## Stand der nächsten Version (0.4.0, in Arbeit)
+## Stand der nächsten Version (0.5.0, noch nicht veröffentlicht)
 
-**Enthalten** sind laut Release-Auswahl (`FEATURES.md`) C64, Atari 8 Bit, MEGA65, Plus/4 mit C16/116, C128 und VC-20 mit allen Editoren, der Kommandozeile `vcc` und dem Sprachserver `vc-lsp`, dazu der echte MEGA65 (USB und Ethernet), **experimentell**. **Abgewählt** (im Quelltext vorhanden, in den Paketen ausgeblendet): PET/CBM, Extraktor, die Troxx-Beispiele. Was neu ist, steht in `release/CHANGELOG.public.md`.
+**Neu gegenüber 0.4.0** (Einzelheiten im `CHANGELOG.md`, Abschnitt „0.5.0“): Rahmen der Oberfläche und Lauf-Gruppe in der Kopfzeile; Debugger-Umbau (Lesbarkeit, Bild, Takte, Rückblick, Rasterzeilen-Haltepunkt, Zeitlupe mit aktueller Zeile); BASIC-Debugger (Schnitt A, experimentell); Register-Designer; geführte Tour; scrollende Karten mit Map-Editor und Beispiel Münzpfad; abdockbare Fenster (Hilfe, Code-Editoren, Hex, Speicherkarte, Register-Designer, Debugger); Denise als C64-Emulator; ToDo-Anmerkungen und frei wählbare Syntaxfarben; DATA-Loader (**experimentell**); Systemreferenzen C64, MEGA65 und Atari 8-Bit; Beispiele als Arbeitskopie.
 
-**Sprachen:** Oberfläche, `vcc`, Hilfe, Handbücher (mit eigenen Bildern) und Beispielprojekte gibt es auf Deutsch und Englisch.
+**Handprüfung am Mac (Inhaber, 2026-12-21):** Fenster-Liste (ohne zweiten Monitor, kleinen Bildschirm, Windows, Mint), Rahmen und Lauf-Gruppe (alle Schritte), Debugger-Umbau (ohne die Schritte für VICE vor 3.10), Denise (alle Schritte), DATA-Loader nur für den C64.
 
-**Pakete** (alle unsigniert; Windows und Linux nur x86_64, macOS nur arm64; Intel-Macs sowie ARM unter Windows und Linux werden nicht unterstützt):
+**Noch ungeprüft:** zweiter Monitor, kleiner Bildschirm, Windows und Mint (X11 und Wayland) für die neuen Fenster; DATA-Loader für C128, MEGA65, Plus/4, C16, VC-20, PET und Atari; Debugger mit VICE vor 3.10; MEGA65 und Ultimate am Gerät (nur auf Wort des Inhabers); Windows- und macOS-Pakete sowie Linux-Pakete aus dem Endstand (werden erst zum Release gebaut).
 
-| Paket | Stand der 0.4.0-Prüfung |
-|---|---|
-| Debian, Ubuntu (`.deb`), Fedora, openSUSE (`.rpm`) | aus Commit `3df28738` gebaut, Paketprüfung (`tools/linux-package-test.sh`) bestanden |
-| Linux Mint (X11 und Wayland) | Prüfung der Dialoge bestanden |
-| Linux `.tar.gz` | keine Prüfung dokumentiert |
-| macOS `.dmg` (arm64) | noch nicht geprüft |
-| Windows `Setup.exe` | noch nicht geprüft |
+**Pakete:** Windows und Linux x86_64, macOS arm64, alle unsigniert; Intel-Macs sowie ARM unter Windows und Linux werden nicht unterstützt. Linux-Pakete nur aus `git archive` bauen (Zeilenenden); Prüfung mit `tools/linux-package-test.sh`, Mint in X11 und Wayland.
 
-Nach `3df28738` kamen Änderungen hinzu, auch am Paketinhalt; die Release-Pakete werden aus dem Endstand neu gebaut und geprüft.
+**Ablauftests:** Mac: alle bis auf `e2e-kopf` unter Linux (ein Schritt „Fokus zurück am ⋯-Knopf“ bei 1440×900, Zoom 1; bekannte Linux-Einschränkung, Mac 286/0). Windows-Sitzung (Docker, Linux) am Stand 740918c5: alle Skripte grün außer dieser einen.
 
-**Handprüfungen aus Entwicklungsbauten** (nicht aus den Release-Paketen): Rundgang unter macOS (`docs/rundgang-0.4.0.md`) und unter Windows einschließlich Xemu und Tastenkürzeln (`docs/rundgang-0.4.0-windows.md`); echter MEGA65 (R6, Core 0.97, ROM 920413) von Windows und macOS (`docs/handpruefung-mega65-hauptfeature.md`).
-
-**Bekannte Einschränkungen:** keine Signierung und Beglaubigung (Windows SmartScreen und macOS Gatekeeper warnen). Die MEGA65-Hardware bleibt experimentell: Von Linux aus ist sie nicht am Gerät geprüft, die Disketten-Übertragung auf die SD-Karte nur mit einer Zweitkarte. Das Debuggen mit Xemu geht unter macOS nicht (Absturz in Xemu).
+**Bekannte Einschränkungen:** keine Signierung und Beglaubigung (Windows SmartScreen und macOS Gatekeeper warnen). Die MEGA65-Hardware und der BASIC-Debugger bleiben experimentell; USB-Disketten sind bis zur Geräteabnahme gesperrt. Das Debuggen mit Xemu geht unter macOS nicht (Absturz in Xemu). `#asm` läuft am MEGA65 mit den Open ROMs nicht.
 
 ## Entwicklungsstände
 
@@ -74,7 +66,7 @@ Die Stände dazu stehen in `FEATURES.md`.
 | `SYS-VC20` | Wählbarer Speicherausbau, BASIC V2, `xvic`. Tabellen laut Zieldaten „aus der Doku übernommen, unverifiziert“. |
 | `SYS-PET` | Zieldaten, Vorlagen und BASIC-Beispiele; **nicht gewählt**, in den Paketen ausgeblendet. |
 | `STU-SPRITE` | Import: SPD-Format, Rohdaten. |
-| `STU-TILES` | Kacheln und Screen-Bank. |
+| `STU-TILES` | Tiles und Screen-Bank. |
 | `STU-TRACKER` | Tracker-Knistern noch nicht abschließend geprüft; TED-Export nicht umgesetzt. Chips: SID, POKEY, 4× SID MEGA65. |
 | `STU-DISK` | D64, D71, D81 (Abgleich mit `c1541`), ATR mit DOS 2.0S, DOS 2.5 und MyDOS. |
 | `STU-EXTRACT` | Geplant, noch nicht umgesetzt. |
@@ -95,7 +87,7 @@ Diese Bestandteile gehören zur IDE oder zur Kommandozeile und sind nicht wählb
 |---|---|---|---|
 | `IDE-EDITOR` | Quelltext-Editor: Syntaxfarben, Falten, Vervollständigung, Hover, Live-Fehler (`vc-lsp`), Gehe zu Definition | Stabil | Assembler und BASIC. |
 | `IDE-LAYOUT` | Bereiche der Arbeitsfläche mit Ziehen, Einklappen, Maximieren und Zen-Modus; Layout wird gemerkt | Stabil | Siehe „Oberfläche“ unten. |
-| `IDE-WINDOWS` | Fenstersteuerung; kein Mehrfenster, die Editoren sind Bereiche des Hauptfensters | Beta | |
+| `IDE-WINDOWS` | Fenstersteuerung; Hilfe, Code-Editoren, Hex, Speicherkarte, Register-Designer und Debugger lassen sich in eigene Fenster lösen | Beta | Am Mac von Hand geprüft; zweiter Monitor, kleiner Bildschirm, Windows und Linux offen. |
 | `IDE-DESIGN` | Designsystem (dunkel, hell, hoher Kontrast), eingebettete Schriften Inter und JetBrains Mono; Beschreibung in `DESIGN.md` | Stabil | Kennung unverändert. |
 | `IDE-WELCOME` | Startseite, Dialog „Neues Projekt“, Befehlspalette, Bereich Projekt | Stabil | |
 | `IDE-SETTINGS` | Einstellungen: Ziele und Hardware, ROMs, Aussehen, Editor, Toolchain, Sicherung, Update | Stabil | |
@@ -113,8 +105,8 @@ Diese Bestandteile gehören zur IDE oder zur Kommandozeile und sind nicht wählb
 | `BAS-NATIVE` | Natives BASIC `.bas` ohne Zeilennummern: Labels `@name`, `#include`, `#asm`, Dialekte CBM V2, 3.5, 7.0, 65, Atari BASIC, Turbo BASIC XL | Stabil | Tokenizer byte-identisch mit `petcat`; Atari BASIC am ROM abgeglichen. |
 | `BAS-LONGNAMES` | Lange Variablennamen (automatische Kürzung je Dialekt, `#longnames` erzwingt sie) | Beta | Der Debugger nutzt die Zuordnung noch nicht. |
 | `BAS-B2A` | `basic2asm`: BASIC in Assembler übersetzen | In Arbeit | C64, C128, Plus/4, Atari; MEGA65 ohne Fließkomma. Kommandozeile und Bauoption `convert`, kein Befehl in der Oberfläche. Hinweis für die Release-Notizen. |
-| `BAS-SBAS` | Strukturiertes BASIC `.sbas` | Zurückgestellt / verworfen | Bau abgeschaltet. |
-| `STU-TILELIB` | Assembler-Bibliothek für Kacheln: `tile_put`, `tile_draw`, `screen_select`, `screen_draw` (C64, Atari, Plus/4, VC-20, C128, MEGA65) | Beta | Liegt unter `data/sys/`, gehört zur Kommandozeile. Tests statisch und VICE/atari800; MEGA65 ohne Emulatorlauf. |
+| `BAS-SBAS` | Strukturiertes BASIC `.sbas` | Zurückgestellt / verworfen | Build abgeschaltet. |
+| `STU-TILELIB` | Assembler-Bibliothek für Tiles: `tile_put`, `tile_draw`, `screen_select`, `screen_draw` (C64, Atari, Plus/4, VC-20, C128, MEGA65) | Beta | Liegt unter `data/sys/`, gehört zur Kommandozeile. Tests statisch und VICE/atari800; MEGA65 ohne Emulatorlauf. |
 | `STU-ROMS` | ROM-Verzeichnis und -Oberfläche: Suche, Erkennung, Import aus VICE, Assistent, Ersatzschrift | Beta | Folgt den Emulator-Anbindungen. VICE auf macOS geprüft; Xemu/Altirra/atari800 mit ROM-Schaltern nicht überall praktisch geprüft; Oberfläche optisch teils noch zu korrigieren. |
 | `BLD-BUILD` | Projektbau (`.vcprj`): Quellen, Export, Disk-Image, Fehlerliste, Speicherkarte | Stabil | |
 | `BLD-DEBUG` | Debugger: Register, Flags, Disassembler, Speicher, Haltepunkte (bedingt, Treffer zählen), Datenhaltepunkte (VICE) | Stabil | Fähigkeit der Emulator-Anbindungen: VICE vollständig; atari800 eingeschränkt. |
@@ -150,14 +142,17 @@ Die Auswahl wirkt in `vintagecoder` und `vcc` gleichermaßen. Nicht gewählt hei
 
 ## Bekannte Lücken und offene Punkte
 
-- Die macOS- und Windows-Pakete von 0.4.0 sind noch nicht geprüft.
+- Die macOS-, Windows- und Linux-Pakete von 0.5.0 sind noch nicht gebaut oder geprüft.
 - Linux: Ton und MEGA65-Hardware nicht geprüft; das `tar.gz` ohne dokumentierte Prüfung.
 - Keine Signierung (Windows, macOS), keine Pakete für Intel-Macs sowie ARM unter Windows und Linux, kein AppImage, keine Paketquellen.
 - MEGA65: Hardware experimentell (siehe `HW-MEGA65`).
 - Debugger der Ultimate 64 / II+ am Gerät nicht geprüft.
+- BASIC-Debugger experimentell: nur C64, BASIC V2, VICE 3.10 unter macOS.
 - Doppelklick auf `.vcpack` noch nicht mit installierten Paketen geprüft.
 - Altirra-Katalog nur teilweise gegen das Programm geprüft.
 - `data` hinter `#asm` gibt es auf C128, Plus/4, C16 und VC-20 noch nicht.
+- DATA-Loader: experimentell; von Hand nur für den C64 geprüft.
+- Unter Linux schlägt ein Schritt von `e2e-kopf` fehl.
 - „BASIC in Assembler umwandeln“ gibt es nicht als Befehl der Oberfläche.
 - Geplant, ohne Umsetzung: Extraktor, weitere 8-Bit-Systeme.
 - Release-Auswahl: Abgewähltes ist ausgeblendet, nicht aus dem Programm entfernt (`VC_RELEASE=all` oder das Löschen von `data/release.json` bringt es zurück); geteilte Datendateien nennen auch nicht gewählte Systeme.

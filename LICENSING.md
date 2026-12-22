@@ -68,9 +68,12 @@ Für Inhalte, die du selbst einbindest, bist du verantwortlich: Rechte Dritter b
 | Vorlagen `data/templates/` | `MIT-0` | wie oben |
 | Beispiele `examples/` | `MIT-0` | **Ausnahme:** RMT-Player (`rmtplayr.asm`, `rmt.inc`): GPLv3, Radek Štěrba |
 | Zeichensätze `data/charsets/` | `CC0-1.0` | eigene Zeichensätze „VC-Standard“ |
+| Dokumentation: Handbücher (`docs/handbuch/`), Systemreferenzen (`docs/referenz/`), Hilfetexte (`crates/vc-ide/help/`) | `CC-BY-4.0` | Namensnennung genügt; **Codebeispiele** darin: `MIT-0`; **ausgenommen** Logo, Name und Fremdanteile (siehe unten) |
 | Logo (`branding/`) | nur als Referenz (Verweis), sonst nicht frei | siehe Abschnitt 3, Punkt 5(c) |
 | Name „VintageCoder“ | nicht frei; wahrheitsgemäße Herkunftsangabe erlaubt | siehe Abschnitt 3, Punkt 5(c) |
 | Abhängigkeiten (Bibliotheken) | jeweils eigene Lizenz | siehe [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
+
+**Dokumentation (CC BY 4.0).** Texte und Abbildungen der Handbücher, Systemreferenzen und Hilfeseiten darf jeder kopieren, weitergeben, übersetzen und in eigene Werke übernehmen, auch kommerziell, wenn er VintageCoder als Quelle nennt und Änderungen kenntlich macht. Codebeispiele in der Dokumentation stehen unter MIT-0 und brauchen keinen Hinweis. Ausgenommen sind das Logo und der Name „VintageCoder“ (siehe Abschnitt 3, Punkt 5(c)) sowie Teile, die Dritte geschrieben haben oder die aus fremden Quellen stammen (zum Beispiel Zyklentabellen des Xemu-Projekts unter GPLv2 oder später: sie behalten ihre Lizenz). Der Lizenztext steht in [LICENSES/CC-BY-4.0.txt](LICENSES/CC-BY-4.0.txt) (englisches Original; deutsche Fassung: <https://creativecommons.org/licenses/by/4.0/legalcode.de>); er enthält einen eigenen Gewährleistungs- und Haftungsausschluss.
 
 Der Lizenztext der MIT-No-Attribution-Lizenz steht in [LICENSES/MIT-0.txt](LICENSES/MIT-0.txt), der der GPL in [LICENSE](LICENSE). In den Ordnern `data/sys`, `data/templates` und `examples` liegt je eine Datei `LICENSE` mit dem Vermerk.
 
@@ -80,6 +83,6 @@ Die Fassungen 0.1.0 und 0.2.0 wurden unter der GPL veröffentlicht. Die Erkläru
 
 ## 6. Kein Rechtsrat, keine Gewähr
 
-Diese Seite erklärt die Absicht des Rechteinhabers in einfachen Worten und ist **keine Rechtsberatung**. Im Zweifel gilt der Wortlaut der Lizenztexte und der Erklärung in Abschnitt 3. VintageCoder wird ohne jede Gewährleistung bereitgestellt (siehe [LICENSE](LICENSE)).
+Diese Seite erklärt die Absicht des Rechteinhabers in einfachen Worten und ist **keine Rechtsberatung**. Im Zweifel gilt der Wortlaut der Lizenztexte und der Erklärung in Abschnitt 3. VintageCoder wird ohne jede Gewährleistung bereitgestellt (siehe [LICENSE](LICENSE)). Die Dokumentation (Handbücher, Systemreferenzen, Hilfe) ist nach bestem Wissen aus den genannten Quellen zusammengestellt; sie kann trotzdem Fehler enthalten. Was nicht belegt oder nicht geprüft ist, trägt die Kennzeichnung „[ungeprüft]“. Es gilt der Haftungsausschluss der Lizenz.
 
 Fragen zur Lizenz: siehe [README.md](README.md) (Kontakt und Website).

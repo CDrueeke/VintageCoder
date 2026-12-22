@@ -31,7 +31,8 @@ pub fn profiles(data: &Path) -> Result<Value, String> {
 pub fn project_systems(root: &Path, data: &Path) -> Vec<String> {
     let found = std::fs::read_dir(root).ok().and_then(|rd| rd.flatten().map(|e| e.path()).find(|p| p.extension().map_or(false, |e| e == "vcprj")));
     let meta = found.and_then(|p| std::fs::read_to_string(p).ok()).and_then(|t| serde_json::from_str::<Value>(&t).ok());
-    let mut v: Vec<String> = meta.and_then(|m| m["targets"].as_array().map(|t| t.iter().filter_map(|x| x["system"].as_str().or(x["id"].as_str()).map(String::from)).collect())).unwrap_or_default();
+    let mut v: Vec<String> = meta.and_then(|m| m["targets"].as_array().map(|t| t.iter().filter_map(|x| x["system"].as_str().or(x["id"].as_str()).map(|s| vc_target::canonical_id(s).to_string())).collect())).unwrap_or_default();
+    v.dedup();
     let mut i = 0;
     while i < v.len() {
         for c in compatible_systems(data, &v[i]) { if !v.contains(&c) { v.push(c); } }
@@ -42,7 +43,7 @@ pub fn project_systems(root: &Path, data: &Path) -> Vec<String> {
 
 /// Systeme, deren Media-Profile auch für `system` gelten (Feld `compatible` der Zielbeschreibung)
 pub fn compatible_systems(data: &Path, system: &str) -> Vec<String> {
-    let path = data.join("targets").join(format!("{system}.target.json"));
+    let path = data.join("targets").join(format!("{}.target.json", vc_target::canonical_id(system)));
     let Ok(text) = vc_core::read_static(&path) else { return vec![] };
     serde_json::from_str::<Value>(&text).ok().and_then(|v| v["target"]["compatible"].as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect())).unwrap_or_default()
 }
@@ -94,7 +95,7 @@ fn vorschau_kuerzen(t: &str) -> String {
     format!("{}\n; {}\n{}", z[..kopf].join("\n"), vc_i18n::t!("export-vorschau-gekuerzt", n = &weg), z[z.len() - fuss..].join("\n"))
 }
 
-/// Wie [`export`]; `layout` überschreibt bei Kachelsätzen und Screen-Bänken das Layout der Datei (Export-Dialog)
+/// Wie [`export`]; `layout` überschreibt bei Tilesets und Screen-Bänken das Layout der Datei (Export-Dialog)
 pub fn export_mit(root: &Path, data: &Path, rel: &str, format: &str, label: Option<&str>, address: Option<u16>, _start: u32, _step: u32, layout: Option<crate::tiles::TilesLayout>) -> Result<Value, String> {
     export_in(root, data, rel, format, label, address, layout, &root.join(crate::naming::EXPORT_DIR))
 }
@@ -246,7 +247,7 @@ fn export_sbas_data(bytes: &[u8]) -> String {
     bytes.chunks(16).map(|c| format!("data {}\n", c.iter().map(|b| b.to_string()).collect::<Vec<_>>().join(","))).collect()
 }
 
-/// Größenkonstanten für Bildschirme und Kachelkarten: `<label>_width/_height`, bei Kacheln `_tile_count`, `_tile_width/_height`
+/// Größenkonstanten für Bildschirme und Tilemaps: `<label>_width/_height`, bei Tiles `_tile_count`, `_tile_width/_height`
 fn export_dims(label: &str, root: &Value, p: &Profile, sbas: bool) -> String {
     let c = if sbas { "const" } else { ".const" };
     match p.kind.as_str() {
@@ -571,12 +572,12 @@ pub fn export_sheet(root: &Path, data: &Path, rel: &str, out: &Path) -> Result<(
     vc_core::atomar::schreiben(out, crate::export_sheet(p, &a.root)?).map_err(|e| format!("{}: {e}", out.display()))
 }
 
-/// Wandelt alte Kachelkarten (`kind: tilemap`) im Projekt um: Dateien eines Ordners mit **gleichem Kachelsatz** ergeben einen Kachelsatz
-/// (`<präfix>_tiles.vctiles`) und eine Screen-Bank (`<präfix>_screens.vcscreen`, ein Screen je alter Karte). Einzelne Karten: Satz `<name>_tiles`, Bank `<name>`.
+/// Wandelt alte Tilemaps (`kind: tilemap`) im Projekt um: Dateien eines Ordners mit **gleichem Tileset** ergeben ein Tileset
+/// (`<präfix>_tiles.vctiles`) und eine Screen-Bank (`<präfix>_screens.vcscreen`, ein Screen je alter Map). Einzelne Maps: Satz `<name>_tiles`, Bank `<name>`.
 /// Die alten Dateien werden entfernt, wenn `remove_old` gesetzt ist. Liefert die Zeilen des Berichts.
 pub fn migrate_tiles(root: &Path, data: &Path, remove_old: bool) -> Result<Vec<String>, String> { migrate_tiles_in(root, data, None, remove_old) }
 
-/// Wie [`migrate_tiles`]; mit `only` (Pfad relativ zum Projekt) wird nur diese eine Karte umgewandelt (Satz `<name>_tiles`, Bank `<name>`)
+/// Wie [`migrate_tiles`]; mit `only` (Pfad relativ zum Projekt) wird nur diese eine Map umgewandelt (Satz `<name>_tiles`, Bank `<name>`)
 pub fn migrate_tiles_in(root: &Path, data: &Path, only: Option<&str>, remove_old: bool) -> Result<Vec<String>, String> {
     let profiles = load_profiles(data)?;
     let mut files = vec![]; find_media(root, 0, &mut files); files.sort();
@@ -610,7 +611,7 @@ pub fn migrate_tiles_in(root: &Path, data: &Path, only: Option<&str>, remove_old
         let tp = profiles.iter().find(|x| x.kind == "screen" && x.target == p.target).map(|x| x.id.clone()).unwrap_or_else(|| "c64.screen.text".into());
         let bank = json!({ "format": 1, "kind": "screen", "profile": tp, "name": bank_name, "tilesets": [rel(&set_path)], "screens": screens });
         vc_core::atomar::schreiben(&set_path, format_media(&set)).map_err(|e| e.to_string())?; vc_core::atomar::schreiben(&bank_path, format_media(&bank)).map_err(|e| e.to_string())?;
-        report.push(format!("{} Karte(n) → {} + {}", g.len(), rel(&set_path), rel(&bank_path)));
+        report.push(format!("{} Map(s) → {} + {}", g.len(), rel(&set_path), rel(&bank_path)));
         if remove_old { for (f, _) in &g { std::fs::remove_file(f).map_err(|e| e.to_string())?; report.push(format!("  {}", vc_i18n::t!("media-entfernt-p1", p1 = rel(f)))); } }
     }
     if report.is_empty() { report.push(vc_i18n::t!("media-keine-alten-kachelkarten-gefunden").into()); }

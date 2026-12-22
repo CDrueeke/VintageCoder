@@ -490,7 +490,7 @@ EXEC_DIRS = ("installer/", "tools/", "crates/")      # Skripte hier sind ausfüh
 
 def repo_file_issues(rows):
     """Zeilen von `git ls-files -s --eol`: Mode, Zeilenenden im Index und Pfad. Meldet Skripte (*.sh) ohne Ausführungsrecht in installer/, tools/, crates/
-    und Skripte (*.sh, *.py) mit CRLF im Index (ein CRLF-Checkout bricht sonst "bash\\r" im Linux-Bau)."""
+    und Skripte (*.sh, *.py) mit CRLF im Index (ein CRLF-Checkout bricht sonst "bash\\r" im Linux-Build)."""
     out = []
     for mode, eol, path in rows:
         if path.endswith(".sh") and path.startswith(EXEC_DIRS) and mode != "100755":
@@ -789,7 +789,7 @@ def remap_pairs():
 
 
 def release_env(env=None):
-    """Umgebung fuer den Release-Bau: RUSTFLAGS (bzw. CARGO_ENCODED_RUSTFLAGS) um `--remap-path-prefix` ergaenzt, damit weder Benutzername noch Cargo-,
+    """Umgebung fuer den Release-Build: RUSTFLAGS (bzw. CARGO_ENCODED_RUSTFLAGS) um `--remap-path-prefix` ergaenzt, damit weder Benutzername noch Cargo-,
     Rustup- oder Projektpfad im Programm stehen (Panic-Meldungen, Dateinamen der Bibliotheken). Nur fuer Release-Pakete, nicht fuer die Entwicklung."""
     env = dict(os.environ if env is None else env)
     flags = ["--remap-path-prefix=%s=%s" % (a, b) for a, b in remap_pairs()]
@@ -864,7 +864,7 @@ def bau_tauri():
 
 
 def pruefe_tauri_binaer(pfad):
-    """Das Tauri-Programm muss das gebaute Frontend eingebettet haben (custom-protocol): Pfade wie `/assets/index-<hash>.js` stehen dann im Programm.
+    """Das Tauri-Programm muss das Frontend aus dem Build eingebettet haben (custom-protocol): Pfade wie `/assets/index-<hash>.js` stehen dann im Programm.
     Liefert eine Fehlermeldung oder None."""
     try:
         with open(pfad, "rb") as f:
@@ -1172,6 +1172,12 @@ def os_stage(os_name, out, ide, has_examples, version, args):
                 rel = "usr/share/icons/hicolor/%dx%d/apps/vintagecoder.png" % (size, size)
                 copy_file("installer/linux/icons/hicolor/%dx%d/apps/vintagecoder.png" % (size, size), out, dest_rel=rel)
             copy_file("branding/vintagecoder-icon.svg", out, dest_rel="usr/share/icons/hicolor/scalable/apps/vintagecoder.svg")
+            # eigenes Symbol für .vcpack (MIME-Typ application/x-vintagecoder-pack; der Name steht in vintagecoder-mime.xml; Quelle branding/vintagecoder-pack.svg, siehe branding/README.md)
+            if tauri:
+                for size in (16, 32, 48, 64, 128, 256, 512):
+                    copy_file("installer/linux/icons/hicolor/%dx%d/mimetypes/application-x-vintagecoder-pack.png" % (size, size), out,
+                              dest_rel="usr/share/icons/hicolor/%dx%d/mimetypes/application-x-vintagecoder-pack.png" % (size, size))
+                copy_file("branding/vintagecoder-pack.svg", out, dest_rel="usr/share/icons/hicolor/scalable/mimetypes/application-x-vintagecoder-pack.svg")
 
 
 def linux_archive(out, version, reproducible):
@@ -1238,10 +1244,10 @@ def cmd_bootstrap(args):
         f = feats.setdefault(key, {"kind": "link", "id": "vice" if n.startswith("vice-") else n, "needs": [], "files": []})
         f["files"].append("data/args/vice-*.json" if n.startswith("vice-") else p)
         f["files"] = sorted(set(f["files"]))
-    pk = {"EX-HELLO": [], "EX-JUMPRUN": [], "EX-PRALLBALL": [], "EX-TROXX": [], "EX-DEMOS": []}
+    pk = {"EX-HELLO": [], "EX-JUMPRUN": [], "EX-PRALLBALL": [], "EX-TROXX": [], "EX-MUENZPFAD": [], "EX-DEMOS": []}
     for proj in example_projects({"examples_ignore": []}):
         name = proj.split("/")[1]
-        key = "EX-JUMPRUN" if name == "jumprun" else "EX-PRALLBALL" if name.startswith("prallball") else "EX-TROXX" if name == "troxx" else \
+        key = "EX-JUMPRUN" if name == "jumprun" else "EX-PRALLBALL" if name.startswith("prallball") else "EX-TROXX" if name == "troxx" else "EX-MUENZPFAD" if name == "muenzpfad" else \
               "EX-HELLO" if name.startswith("hello") else "EX-DEMOS"
         pk[key].append(proj)
     for k, v in pk.items():
@@ -1401,12 +1407,24 @@ Naechste Schritte (nur der Projektinhaber, von Hand; dieses Skript laedt nichts 
 """
 
 
+def tour_next_hinweis(root=ROOT):
+    """Geführte Tour: Schritte mit \"version\": \"next\" sollen vor einem Release die Versionsnummer bekommen (die setzt der Inhaber). None, wenn es keine gibt."""
+    try:
+        with open(os.path.join(root, "ui", "src", "lib", "tour", "stationen.json"), encoding="utf-8") as f:
+            n = sum(1 for s in json.load(f) if s.get("version") == "next")
+    except (OSError, ValueError):
+        return None
+    return "Hinweis: %d Schritt(e) der gefuehrten Tour stehen noch auf \"version\": \"next\" (ui/src/lib/tour/stationen.json): vor dem Release die Nummer eintragen" % n if n else None
+
+
 def cmd_manifest(args):
     """Erzeugt update.json fuer den Release 'update-feed' aus dem oeffentlichen Aenderungsprotokoll. Schreibt nur in --out, veroeffentlicht nichts."""
     with open(args.changelog, encoding="utf-8") as f:
         text = f.read()
     version = args.version or cargo_version()
     version_key(version)
+    if tour_next_hinweis():
+        print(tour_next_hinweis(), file=sys.stderr)
     yanked = read_yanked(args.yanked_file)
     for v in (args.yanked or "").split(","):
         if v.strip():
@@ -1496,7 +1514,7 @@ Include-Pruefung der Systemdateien und Beispiele.""")
     st.add_argument("--verify-build", action="store_true", help="jedes ausgelieferte baubare Beispiel mit dem Staging-vcc bauen (nur auf dem eigenen Betriebssystem)")
     pk = sub.add_parser("package", help="Linux-Pakete (.deb, .rpm, tar.gz) aus dem Staging bauen", formatter_class=argparse.RawDescriptionHelpFormatter,
                         description="""Baut aus einem Staging von `stage --os linux` (FHS-Baum) die Pakete: vintagecoder-cli (vcc, vc-lsp, Daten) und, wenn die IDE gewaehlt ist,
-vintagecoder (IDE, haengt vom CLI-Paket in gleicher Version ab). Werkzeuge: dpkg-deb und rpmbuild (im Bau-Container, tools/docker/). Metadaten aus der Auswahl
+vintagecoder (IDE, haengt vom CLI-Paket in gleicher Version ab). Werkzeuge: dpkg-deb und rpmbuild (im Build-Container, tools/docker/). Metadaten aus der Auswahl
 (data/release.json im Staging) und release/linux-packages.json; Version aus Cargo.toml (SemVer-Vorabversionen: deb 0.1.0~alpha, rpm Release 0.1.alpha).
 Neben jedes Paket kommt <datei>.files (erwartete Dateiliste fuer die Pruefung im Test-Container) und SHA256SUMS.""",
                         epilog="""Beispiele:

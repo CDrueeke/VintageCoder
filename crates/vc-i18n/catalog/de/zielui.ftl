@@ -247,15 +247,6 @@ zielui-netzwerkschnittstelle = Netzwerkschnittstelle
 # Kontext: zielui.rs, Text
 zielui-index-z-b-5 = Index, z. B. 5
 
-# Kontext: zielui.rs, Text
-zielui-leer-im-path-suchen = leer = im PATH suchen
-
-# Kontext: zielui.rs, Text
-zielui-sd-ordner = SD-Ordner
-
-# Kontext: zielui.rs, Text
-zielui-leer-oberste-ebene-z-b-vintagecoder = leer = oberste Ebene, z. B. VintageCoder
-
 # Kontext: zielui.rs, label
 zielui-nach-uebertragung-run-ausfuehren = Nach Übertragung RUN ausführen
 

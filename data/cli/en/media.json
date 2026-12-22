@@ -1,5 +1,5 @@
 {
-  "i18n": { "status": "maschinell", "source_hash": "f89c45684b75" },
+  "i18n": { "status": "maschinell", "source_hash": "f4759279cb19" },
   "command": "media",
   "group": "daten",
   "summary": "Work with sprites, character sets, songs and other media files",

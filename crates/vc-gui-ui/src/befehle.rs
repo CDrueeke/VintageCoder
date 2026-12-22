@@ -303,7 +303,7 @@ mod tests {
         assert_eq!(plattform_text_fuer("Auch mit Cmd + und −, zurück mit Cmd 0 (Cmd/Strg+Z)", false), "Auch mit Strg + und −, zurück mit Strg 0 (Strg+Z)"); assert_eq!(plattform_text_fuer("Rückgängig (Cmd+Z)", true), "Rückgängig (Cmd+Z)");
     }
     #[test] fn palette_filtert() {
-        assert_eq!(filtere("bauen")[0].cmd, Cmd::Bauen); assert!(filtere("zzz").is_empty()); assert!(filtere("").len() == BEFEHLE.len());
+        assert_eq!(filtere("build")[0].cmd, Cmd::Bauen); assert!(filtere("zzz").is_empty()); assert!(filtere("").len() == BEFEHLE.len());
         assert!(filtere("projekt suchen").iter().any(|i| i.cmd == Cmd::InProjektSuchen));
     }
 }

@@ -192,7 +192,7 @@
 ;   (the 12 pixel wide ball sits 2 pixels indented in its 16 x 16 pixel area, hence 77 and 105 there).
 ; =====================================================================================================================
 ;
-; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Bauen):
+; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Build):
 ;   .target      für welches System übersetzt wird
 ;   .cpu         Prozessor; illegals = deny/warn/allow regelt undokumentierte Befehle
 ;   .org         ab dieser Adresse liegt der folgende Code im Speicher
@@ -5995,7 +5995,7 @@ update_sprites:
         beq +
         ora #1                          ; Kapsel (Sprite 0)
         pha
-        sec                             ; die Muenze liegt im 16-Farb-Sprite ab Spalte 0 (12 px breit, in der 16 px breiten Kachel um 2 px eingerueckt):
+        sec                             ; die Muenze liegt im 16-Farb-Sprite ab Spalte 0 (12 px breit, im 16 px breiten Tile um 2 px eingerueckt):
         lda capxl                       ; x = capx + 24 + 2 = capx + 26
         adc #25                         ; (Uebertrag gesetzt: +26)
         sta VIC_SPR0_X

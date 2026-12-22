@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Kachel-Editor (E8): ein geöffneter Kachelsatz (.vctiles) als Dokument im Kern (`kacheln_open`; `pixel_apply`/`pixel_view`/`pixel_close` sind allgemein). Die Oberfläche hält nur
+// Tile-Editor (E8): ein geöffnetes Tileset (.vctiles) als Dokument im Kern (`kacheln_open`; `pixel_apply`/`pixel_view`/`pixel_close` sind allgemein). Die Oberfläche hält nur
 // den Anzeigezustand und sendet Absichten nacheinander; ein Pinselzug über mehrere Zellen ist eine Absicht (ein Rückgängig-Schritt).
+import { externDokument, istExtern } from "./extern";
+import { fensterWirt } from "./fensterwirt";
 import { onLangChange } from "./i18n.svelte";
 import { call, callAny, type KachelView, type TreeNode } from "./api";
-import { fail, setMode, setSub, toast, ui } from "./state.svelte";
+import { fail, schreibschutzMelden, setMode, setSub, toast, ui } from "./state.svelte";
 
 export const kc = $state({ docId: null as number | null, view: null as KachelView | null, pending: 0, ask: null as null | (() => void | Promise<void>) });
 onLangChange(async () => { const id = kc.docId; if (id === null) return; try { kc.view = (await callAny("pixel_view", { docId: id })) as KachelView; } catch { /* Ansicht bleibt */ } });   // Kern-Texte der Ansicht folgen der Sprache
@@ -15,6 +17,7 @@ export function kachelDateien(tree: TreeNode[] | undefined): string[] {
   walk(tree ?? []); return out;
 }
 export async function openKacheln(rel: string): Promise<void> {
+  if (await fensterWirt.umleiten("kacheln", { rel })) return;   // die Datei gehört in ein anderes Fenster (dev#116)
   if (kc.view?.rel === rel) { setMode("grafik"); setSub("grafik", "kacheln"); return; }
   if (kc.view?.dirty) { kc.ask = () => openKacheln(rel); return; }
   try {
@@ -35,11 +38,20 @@ export function kachelOp(op: Record<string, unknown>): Promise<boolean> {
   const id = kc.docId; if (id === null) return Promise.resolve(false);
   kc.pending++;
   const r = kette.then(async () => {
+    void schreibschutzMelden();
     try { neueste = (await callAny("pixel_apply", { docId: id, op })) as KachelView; return true; }
-    catch (e) { fail(e); try { neueste = (await callAny("pixel_view", { docId: id })) as KachelView; } catch { /* weg */ } return false; }
+    catch (e) { if (!istExtern(e)) fail(e); try { neueste = (await callAny("pixel_view", { docId: id })) as KachelView; } catch { /* weg */ } return istExtern(e) ? "extern" as const : false; }
   });
   kette = r;
-  return r.finally(() => { kc.pending--; if (kc.pending === 0 && neueste && kc.docId === id) { kc.view = neueste; neueste = null; } });
+  const fertig = r.finally(() => { kc.pending--; if (kc.pending === 0 && neueste && kc.docId === id) { kc.view = neueste; neueste = null; } });
+  return fertig.then((x) => {
+    if (x !== "extern") return x;
+    const rel = kc.view?.rel ?? "";
+    return externDokument(rel, () => kachelOp({ ...op, force: true }), async () => {
+      try { await closeKacheln(); const n = await callAny("kacheln_open", { rel }) as { docId: number; view: KachelView }; kc.docId = n.docId; kc.view = n.view; return true; }
+      catch (e) { fail(e); return false; }
+    });
+  });
 }
 export const selTile = (i: number) => kachelOp({ kind: "tile", i });
 export const selCell = (k: number) => kachelOp({ kind: "cell", k });

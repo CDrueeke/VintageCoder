@@ -2,6 +2,9 @@
 <script lang="ts">
   import { call } from "../api";
   import Dialog from "./Dialog.svelte";
+  import Switch from "./Switch.svelte";
+  import Auswahl from "./Auswahl.svelte";
+  import Mehrzeilenliste from "./Mehrzeilenliste.svelte";
   import Segment from "./Segment.svelte";
   import { openFile, reloadTree } from "../editor.svelte";
   import { fail, toast } from "../state.svelte";
@@ -50,18 +53,18 @@
         <Segment small label={t("zeichendlg-zeichensatz-hinzufuegen")} items={[{ id: "standard", label: t("zeichendlg-standardzeichensatz") }, { id: "rom", label: t("zeichendlg-aus-rom") }, { id: "png", label: t("zeichendlg-aus-png-raster") }]} value={zs.reiter} onselect={(v) => { zs.reiter = v as ZsatzReiter; meldung = ""; }} />
         {#if zs.reiter === "standard"}
           <p class="h">{t("zeichendlg-ein-verweis-nimmt-die-schrift-aus")}</p>
-          <select class="inp liste" size="8" data-zs="liste" aria-label={t("zeichendlg-standardzeichensatz")} bind:value={wahl}>{#each info.standard as e, i (e.kind + e.key + e.profile)}<option value={i}>{zeile(e)}</option>{/each}</select>
-          <label class="check"><input type="checkbox" bind:checked={embed} disabled={info.standard[wahl]?.kind !== "rom"} /> {t("zeichendlg-zeichen-stattdessen-einbetten-nur-rom-saetze")}</label>
+          <Mehrzeilenliste value={wahl} optionen={info.standard.map((e, i) => ({ id: i, label: zeile(e) }))} label={t("zeichendlg-standardzeichensatz")} onchange={(id) => (wahl = Number(id))} data={{ "data-zs": "liste" }} />
+          <Switch bind:checked={embed} label={t("zeichendlg-zeichen-stattdessen-einbetten-nur-rom-saetze")} disabled={info.standard[wahl]?.kind !== "rom"} data={{ "data-zs": "einbetten" }} />
         {:else}
           <p class="h">{t(zs.reiter === "rom" ? "zeichendlg-liest-den-zeichensatz-aus-einer-rom" : "zeichendlg-16-zeichen-je-zeile-in-leserichtung")}</p>
           <div class="pfad"><span class="mono" data-zs="file">{(zs.reiter === "rom" ? rom : png) || t("zeichendlg-keine-datei-gewaehlt")}</span><button type="button" class="btn" data-zs="waehlen" onclick={() => void waehlen(zs.reiter === "rom" ? "rom" : "png")}>{t("zeichendlg-waehlen")}</button></div>
           {#if zs.reiter === "rom" && erkannt}
             <p class="h" role="status">{erkannt.label ? t("zeichendlg-erkannt-l", { l: erkannt.label }) : t("zeichendlg-nicht-erkannt-vorschlaege-nach-dateigroesse")}</p>
-            {#if erkannt.sets.length}<select class="inp" data-zs="satz" aria-label={t("zeichendlg-aus-rom")} bind:value={satz}>{#each erkannt.sets as s, i (i)}<option value={i}>{t("zeichendlg-beschr-prof-ab-off", { beschr: s.label, prof: s.profile, off: s.offset.toString(16).toUpperCase().padStart(4, "0") })}</option>{/each}</select>{/if}
+            {#if erkannt.sets.length}<Auswahl value={satz} label={t("zeichendlg-aus-rom")} data={{ "data-zs": "satz" }} onchange={(id) => (satz = Number(id))} optionen={erkannt.sets.map((s, i) => ({ id: i, label: t("zeichendlg-beschr-prof-ab-off", { beschr: s.label, prof: s.profile, off: s.offset.toString(16).toUpperCase().padStart(4, "0") }) }))} />{/if}
           {/if}
           {#if zs.reiter === "png"}
-            <label class="fld"><span class="l">{t("zeichendlg-profil")}</span><select class="inp" data-zs="profil" bind:value={profil}>{#each info.profile as p (p.id)}<option value={p.id}>{p.name}</option>{/each}</select></label>
-            <label class="check"><input type="checkbox" bind:checked={invert} /> {t("zeichendlg-dunkle-pixel-sind-gesetzt-statt-heller")}</label>
+            <div class="fld"><span class="l">{t("zeichendlg-profil")}</span><Auswahl value={profil} optionen={info.profile.map((p) => ({ id: p.id, label: p.name }))} label={t("zeichendlg-profil")} onchange={(id) => (profil = String(id))} data={{ "data-zs": "profil" }} /></div>
+            <Switch bind:checked={invert} label={t("zeichendlg-dunkle-pixel-sind-gesetzt-statt-heller")} data={{ "data-zs": "invert" }} />
           {/if}
           <label class="fld"><span class="l">{t("zeichendlg-name")}</span><input class="inp mono" data-zs="name" bind:value={name} aria-invalid={!nameOk} onkeydown={(e) => { if (e.key === "Enter") void ok(); }} /></label>
         {/if}
@@ -78,7 +81,7 @@
 {/if}
 
 <style>
-  .f { display: flex; flex-direction: column; gap: 10px; min-width: min(560px, 80vw); } .h { margin: 0; font-size: 12px; color: var(--dim); } .warn { color: var(--warn); } .bad { color: var(--err); }
-  .liste { width: 100%; height: auto; } .pfad { display: flex; gap: 10px; align-items: center; justify-content: space-between; } .pfad .mono { overflow-wrap: anywhere; font-size: 12px; }
-  .fld { display: flex; flex-direction: column; gap: 4px; } .l { font-size: 11.5px; color: var(--dim); } .inp { width: 100%; } .check { display: flex; gap: 8px; align-items: center; font-size: 12.5px; }
+  .f { display: flex; flex-direction: column; gap: var(--s-2); min-width: min(560px, 100%); } .h { margin: 0; font-size: var(--fs-2); color: var(--dim); } .warn { color: var(--warn); } .bad { color: var(--err); }
+  .pfad { display: flex; gap: var(--s-2); align-items: center; justify-content: space-between; } .pfad .mono { overflow-wrap: anywhere; font-size: var(--fs-2); }
+  .fld { display: flex; flex-direction: column; gap: 4px; } .l { font-size: var(--fs-1); color: var(--dim); } .inp { width: 100%; }
 </style>

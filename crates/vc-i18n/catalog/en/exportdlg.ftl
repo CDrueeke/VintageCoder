@@ -24,3 +24,5 @@ exportdlg-prg-braucht-eine-gueltige-ladeadresse-z = PRG needs a valid load addre
 exportdlg-speicher-p1-byte-kacheln-p2-farben = Memory { $p1 } bytes (tiles { $p2 }, colors { $p3 }, properties { $p4 }, character set { $p5 }, maps { $p6 }, cells { $p7 }) · with { $p8 }-bit index { $p9 } bytes
 
 exportdlg-basic-programm-play = BASIC program (PLAY)
+
+exportdlg-adresse-ungueltig-loader = Not a valid address, e.g. $3000

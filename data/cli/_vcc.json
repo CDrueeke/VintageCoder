@@ -1,9 +1,9 @@
 {
   "program": "vcc",
-  "summary": "Assembler, BASIC, Medien und Tests für Retro-Systeme",
-  "intro": "vcc ist das Kommandozeilenwerkzeug von VintageCoder. Es übersetzt Assembler und BASIC für C64, C128, Plus/4, VC-20, Atari 8 Bit und MEGA65, legt Projekte an, baut Disketten und führt Tests aus. `vcc --version` nennt die Programmversion und in einer eigenen Zeile die Version der Assemblersprache (VCASM 1.0).",
+  "summary": "VintageCoder Command: Assembler, BASIC, Medien und Tests für Retro-Systeme",
+  "intro": "vcc steht für „VintageCoder Command“ und ist das Kommandozeilenwerkzeug von VintageCoder. Es übersetzt Assembler und BASIC für C64, C128, Plus/4, VC-20, Atari 8 Bit und MEGA65, legt Projekte an, erzeugt Disketten und führt Tests aus. `vcc --version` nennt die Programmversion und in einer eigenen Zeile die Version der Assemblersprache (VCASM 1.0).",
   "groups": [
-    { "id": "bauen", "label": "Programme bauen" },
+    { "id": "bauen", "label": "Build" },
     { "id": "projekte", "label": "Projekte" },
     { "id": "daten", "label": "Medien und Daten" },
     { "id": "testen", "label": "Testen und Messen" },

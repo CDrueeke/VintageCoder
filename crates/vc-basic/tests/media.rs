@@ -27,7 +27,7 @@ fn provider(n: usize) -> IncludeProvider {
 }
 fn hooks(n: usize) -> IncludeHooks {
     let legacy: LegacyHint = Arc::new(|p: &Path| p.to_string_lossy().contains("build/export/hero.data.bas").then(|| "graphics/hero.vcsprite".to_string()));
-    IncludeHooks { provider: Some(provider(n)), legacy_hint: Some(legacy) }
+    IncludeHooks { provider: Some(provider(n)), legacy_hint: Some(legacy), loader: None }
 }
 
 #[test]
@@ -39,9 +39,9 @@ fn medium_is_included_and_lines_map_to_the_medium() {
     assert!(e.text.contains("@hero:") && e.text.contains("DATA 0,3,6,9"), "{}", e.text);
     let medium = d.join("graphics/hero.vcsprite").to_string_lossy().into_owned();
     // Zeile 2 des Gesamttexts = Zeile 1 des erzeugten Textes (Kommentar), die letzte Zeile ist wieder die Hauptdatei
-    assert_eq!(e.map[1], (medium.clone(), 1));
-    assert_eq!(e.map.iter().filter(|(f, _)| *f == medium).count(), 8);
-    assert_eq!(e.map.last().unwrap(), &(main, 3));
+    assert_eq!(e.map[1], vc_basic::SourceLine::new(medium.clone(), 1));
+    assert_eq!(e.map.iter().filter(|l| l.file == medium).count(), 8);
+    assert_eq!(e.map.last().unwrap(), &vc_basic::SourceLine::new(main, 3));
     assert!(e.warnings.is_empty());
 }
 
@@ -155,6 +155,16 @@ fn program_too_big_warns_before_loading() {
     assert!(!run(8000, "c64").contains(&"B195"));
     assert!(run(30000, "c64").contains(&"B195"));
     assert!(!run(30000, "mega65").contains(&"B195"), "unbekanntes System: keine Prüfung");
+    assert!(run(8000, "c16").contains(&"B195"), "16 KB: 12277 Byte frei");
+    assert!(!run(8000, "plus4").contains(&"B195"));
+    // Plus/4 mit 32 KB: 28661 Byte frei
+    let stufe = |n: usize| {
+        let e = expand_includes_with("#include \"graphics/hero.vcsprite\"\n", &main, &hooks(n)).unwrap();
+        let mut o = PlainOptions::new(&main, 63999); o.system = Some("plus4".into()); o.free = Some(28661);
+        compile_plain_cbm(&e.text, &dia, &o, dia.load_addr).unwrap().warnings.iter().any(|w| w.code == "B195")
+    };
+    assert!(!stufe(2000));
+    assert!(stufe(10000));
 }
 
 #[test]
@@ -218,7 +228,7 @@ fn line_constants_for_media_labels() {
     let dia = Dialect::load(&data(), "cbm_v2").unwrap();
     let multi: IncludeProvider = Arc::new(|p: &Path| (p.extension().and_then(|e| e.to_str()) == Some("vcchar")).then(|| Ok(
         "@font_chars:\nDATA 1,2\n@font_attrs:\nDATA 3\n".to_string())));
-    let h = IncludeHooks { provider: Some(multi), legacy_hint: None };
+    let h = IncludeHooks { provider: Some(multi), legacy_hint: None, loader: None };
     let src = "10 RESTORE font_attrs_line\n20 READ A\n30 RESTORE font_chars_line:READ B\n40 PRINT \"font_chars_line\"\n50 X$=\"A\":PRINT FONT_LINE\n#include \"gfx/font.vcchar\"\n";
     let e = expand_includes_with(src, &main, &h).unwrap();
     let mut o = PlainOptions::new(&main, 63999); o.media = e.media.len();

@@ -7,7 +7,7 @@
 | `STU-SPRITE` | Sprites und Player/Missile | Stabil | [x] |
 | `STU-CHAR` | Zeichensätze | Stabil | [x] |
 | `STU-SCREEN` | Bildschirme | Stabil | [x] |
-| `STU-TILES` | Kacheln und Screen-Bank | Beta | [x] |
+| `STU-TILES` | Tiles und Screen-Bank | Beta | [x] |
 | `STU-PALETTE` | Paletten | Stabil | [x] |
 | `STU-TRACKER` | Tracker (SID, POKEY) | Beta | [x] |
 | `STU-PLAY` | PLAY-Tracker | Beta | [x] |
@@ -17,6 +17,7 @@
 | `EMU-VICE` | VICE (`x64sc`, `x128`, `xplus4`, `xvic`, `xpet`) | Stabil | [x] |
 | `EMU-ATARI800` | atari800 | Stabil | [x] |
 | `EMU-ALTIRRA` | Altirra | Beta | [x] |
+| `EMU-DENISE` | Denise (C64, nur Starten) | Beta | [x] |
 | `EMU-FUJISAN` | Fujisan | Beta | [x] |
 | `EMU-XEMU` | Xemu (MEGA65) | Beta | [x] |
 | `HW-ULTIMATE` | Ultimate 64/II+ (REST, Datenströme) | Beta | [x] |
@@ -25,7 +26,6 @@
 | `SYS-ATARI` | Atari 8 Bit | Stabil | [x] |
 | `SYS-MEGA65` | MEGA65 | Beta | [x] |
 | `SYS-PLUS4` | Commodore Plus/4 und C16 | Beta | [x] |
-| `SYS-C16` | Commodore 16 / 116 | Beta | [x] |
 | `SYS-C128` | Commodore 128 | Beta | [x] |
 | `SYS-VC20` | VC-20 | Beta | [x] |
 | `SYS-PET` | PET/CBM (BASIC) | Spike | [ ] |
@@ -33,4 +33,5 @@
 | `EX-JUMPRUN` | Hugo & Gumbo | Stabil | [x] |
 | `EX-PRALLBALL` | Prallball für alle sechs Systeme | Stabil | [x] |
 | `EX-TROXX` | Troxx für VC-20, C64, Plus/4 und Atari | Stabil | [x] |
+| `EX-MUENZPFAD` | Münzpfad für C64 | Stabil | [ ] |
 | `EX-DEMOS` | Rasterbalken, Sprites, Musik, Kacheln, Module, Tests | Stabil | [x] |

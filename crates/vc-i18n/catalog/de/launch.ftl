@@ -73,7 +73,7 @@ launch-diskette-auf-hardware-starten-gibt-es = Diskette auf Hardware starten gib
 # Kontext: launch.rs, Err
 launch-eine-diskette-laesst-sich-nur-ueber = Eine Diskette lässt sich nur über Ethernet auf den MEGA65 bringen (Einstellungen ▸ Ziele und Hardware ▸ MEGA65, Verbindung „Ethernet“)
 launch-laufwerke-nicht-moeglich = Weitere Disketten werden nicht eingelegt: Beim Start mit { $e } geht das nicht.
-launch-startdiskette-nicht-geschrieben = Die Diskette { $f } wurde bei diesem Bau nicht geschrieben; gestartet wird nur das Programm.
+launch-startdiskette-nicht-geschrieben = Die Diskette { $f } wurde bei diesem Build nicht geschrieben; gestartet wird nur das Programm.
 launch-startdiskette-nicht-hier = Die Diskette { $f } wird nicht eingelegt (bei { $e } geht das nicht); gestartet wird nur das Programm.
 launch-startdiskette-format = Die Diskette { $f } passt nicht zum Zielsystem; gestartet wird nur das Programm.
 launch-startdiskette-ohne-programm = Auf der Diskette { $f } steht kein ladbares Programm zu { $p }: Es wird direkt in den Speicher geladen, die Diskette liegt in Laufwerk 8.
@@ -83,6 +83,16 @@ launch-startdiskette-nur-programm = Die Diskette { $f } geht NICHT mit: Über di
 # Kontext: dbgsitzung.rs, Meldung beim Debugstart
 launch-debug-ohne-diskette = Die Diskette { $f } geht beim Debuggen NICHT mit: F6 überträgt nur das Programm.
 launch-startdiskette-geht-nicht-mit = Die Diskette { $f } geht NICHT mit, nur das Programm wird übertragen: { $grund }
-launch-laufwerk-abbild-fehlt = Laufwerk { $n }: { $f } ist noch nicht gebaut und wird nicht eingelegt.
+launch-laufwerk-abbild-fehlt = Laufwerk { $n }: { $f } liegt noch nicht vor (kein Build) und wird nicht eingelegt.
+launch-laufwerk-xemu-nur-neun = Laufwerk { $n }: { $f } wird nicht eingelegt, Xemu hat neben der Startdiskette nur Laufwerk 9.
+launch-laufwerk-mega65-nur-neun = Laufwerk { $n }: { $f } wird nicht eingelegt, am MEGA65 geht neben der Startdiskette nur Laufwerk 9.
+launch-laufwerk-mega65-geht-nicht-mit = Laufwerk 9: { $f } wird nicht eingelegt, gestartet wird nur mit der Startdiskette: { $grund }
+launch-laufwerke-ohne-startdiskette = Weitere Disketten werden nicht eingelegt, weil keine Startdiskette mitgeht.
 launch-laufwerk-format = Laufwerk { $n }: Das Format von { $f } passt nicht zum Zielsystem; nicht eingelegt.
 launch-laufwerk-luecke = { $f } wird nicht in { $n } eingelegt: atari800 füllt die Laufwerke ohne Lücke, zuerst fehlt { $frei }.
+launch-m65-open-roms-basic = Hinweis: Die Open ROMs führen BASIC-65-Programme (ab $2001) nicht aus, es erscheint nur „READY.“. Nimm für BASIC-Programme am MEGA65 das Original-ROM (Einstellungen ▸ ROMs).
+launch-denise-vic-passt-nicht = Das VIC-II-Modell { $m } passt nicht zur Videonorm { $n } des Projekts und wird nicht gesetzt: die Videonorm des Projekts gilt.
+launch-denise-nicht-gefunden = Denise wurde nicht gefunden. Installiere es oder trage den Pfad des Programms unter Einstellungen ▸ Ziele ein. { $hinweis }
+launch-denise-portabel-installieren = Unter Einstellungen ▸ Ziele kannst du Denise auf Klick portabel installieren.
+launch-denise-diskette-kein-prg = Denise startet von der Diskette nur ein PRG: „{ $f }“ ist keins. Starte ein PRG oder nimm die Diskette aus den Projekteinstellungen.
+launch-denise-dauert = Denise braucht, bis das Programm läuft, einige Sekunden bis rund eine halbe Minute, von einer Diskette länger (gemessen mit Denise 3.0); bis dahin zeigt das Fenster nur den BASIC-Anfangsbildschirm.

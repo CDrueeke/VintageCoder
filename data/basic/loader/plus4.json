@@ -1,0 +1,33 @@
+{
+  "system": "plus4",
+  "style": "ted",
+  "dialects": ["basic35"],
+  "kinds": ["charset", "screen"],
+  "protect": "graphic",
+  "sources": {
+    "measured": "docs/data-loader-s1.md und docs/data-loader-s4.md (VICE 3.10, xplus4 PAL, plus4 und c16)",
+    "readUsPerByte": "gemessen mit dem erzeugten Loader: 2048 Byte in 17,3 s (docs/data-loader-s4.md, Ladezeiten)",
+    "graphic": "GRAPHIC 1 reserviert $1800-$3FFF, BASIC beginnt dann bei $4001",
+    "c16": "16 KB: die Reservierung liesse rund 2 KB, deshalb Obergrenze senken"
+  },
+  "basicTop": 64768,
+  "relocated": 16385,
+  "graphicsWindow": [8192, 16384],
+  "protectRange": [6144, 16384],
+  "charsets": [14336, 12288, 10240, 8192],
+  "screen": 3072,
+  "colorRam": 2048,
+  "screenSize": [40, 25],
+  "ramAt": [[8192, 16384]],
+  "readUsPerByte": 8400,
+  "memory": {
+    "16k": {
+      "protect": "top",
+      "basicTop": 16374,
+      "protectRange": [8192, 16384]
+    },
+    "32k": {
+      "basicTop": 32758
+    }
+  }
+}

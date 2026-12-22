@@ -40,5 +40,6 @@ pub mod songimport;
 pub mod syntax;
 pub mod synth;
 pub mod tilesetdoc;
+pub mod todo;
 
 pub mod zahlen;

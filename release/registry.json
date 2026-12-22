@@ -21,7 +21,7 @@
     "STU-TILES":   { "kind": "studio", "id": "tiles", "help": ["tiles", "bildschirm-kacheln"],   "needs": ["IDE-APP"],
                      "soft": [["STU-CHAR", "Kachelsaetze verweisen auf Zeichensaetze"], ["STU-SCREEN", "Screen-Banks verweisen auf Bildschirme"]] },
     "STU-PALETTE": { "kind": "studio", "id": "palette", "help": ["paletten"], "needs": ["IDE-APP"],
-                     "needs_any": ["SYS-C64", "SYS-C128", "SYS-PLUS4", "SYS-C16", "SYS-VC20", "SYS-ATARI", "SYS-MEGA65"] },
+                     "needs_any": ["SYS-C64", "SYS-C128", "SYS-PLUS4", "SYS-VC20", "SYS-ATARI", "SYS-MEGA65"] },
     "STU-TRACKER": { "kind": "studio", "id": "tracker", "help": ["tracker", "envelope"], "needs": ["IDE-APP"],
                      "needs_any": ["SYS-C64", "SYS-C128", "SYS-MEGA65", "SYS-ATARI"] },
     "STU-PLAY":    { "kind": "studio", "id": "play", "help": ["play", "play-tracker"],    "needs": ["IDE-APP"],
@@ -30,11 +30,12 @@
     "STU-MEMMAP":  { "kind": "studio", "id": "memmap", "help": ["memmap"],  "needs": ["IDE-APP"] },
     "STU-EXTRACT": { "kind": "studio", "id": "extract", "help": [], "needs": ["IDE-APP"] },
 
-    "EMU-VICE":     { "kind": "link", "help": ["emulators"], "id": "vice", "needs_any": ["SYS-C64", "SYS-C128", "SYS-VC20", "SYS-PLUS4", "SYS-C16", "SYS-PET"],
+    "EMU-VICE":     { "kind": "link", "help": ["emulators"], "id": "vice", "needs_any": ["SYS-C64", "SYS-C128", "SYS-VC20", "SYS-PLUS4", "SYS-PET"],
                       "files": ["data/args/vice-*.json"] },
     "EMU-ATARI800": { "kind": "link", "help": ["emulators"], "id": "atari800", "needs": ["SYS-ATARI"], "files": ["data/args/atari800.json"] },
     "EMU-ALTIRRA":  { "kind": "link", "help": ["emulators"], "id": "altirra",  "needs": ["SYS-ATARI"], "files": ["data/args/altirra.json"] },
     "EMU-FUJISAN":  { "kind": "link", "help": ["emulators"], "id": "fujisan",  "needs": ["SYS-ATARI"], "files": [] },
+    "EMU-DENISE":   { "kind": "link", "help": ["emulators"], "id": "denise",   "needs": ["SYS-C64"], "files": ["data/args/denise.json"] },
     "EMU-XEMU":     { "kind": "link", "help": ["emulators"], "id": "xemu",     "needs": ["SYS-MEGA65"], "files": ["data/args/xemu.json"] },
     "HW-ULTIMATE":  { "kind": "link", "id": "ultimate", "needs": ["SYS-C64"], "files": [] },
     "HW-MEGA65":    { "kind": "link", "id": "mega65",   "needs": ["SYS-MEGA65"], "files": [] },
@@ -42,6 +43,7 @@
     "SYS-C64": {
       "kind": "target", "id": "c64", "example_dir": "c64",
       "files": [
+        "data/basic/loader/c64.json",
         "data/targets/c64.target.json",
         "data/sys/c64/**",
         "data/sys/en/c64/**",
@@ -55,6 +57,7 @@
     "SYS-C128": {
       "kind": "target", "id": "c128", "example_dir": "c128",
       "files": [
+        "data/basic/loader/c128.json",
         "data/targets/c128.target.json",
         "data/sys/c128/**",
         "data/sys/en/c128/**",
@@ -70,6 +73,7 @@
     "SYS-MEGA65": {
       "kind": "target", "id": "mega65", "example_dir": "mega65",
       "files": [
+        "data/basic/loader/mega65.json",
         "data/targets/mega65.target.json",
         "data/sys/mega65/**",
         "data/sys/en/mega65/**",
@@ -85,6 +89,7 @@
     "SYS-PLUS4": {
       "kind": "target", "id": "plus4", "example_dir": "plus4",
       "files": [
+        "data/basic/loader/plus4.json",
         "data/targets/plus4.target.json",
         "data/sys/plus4/**",
         "data/sys/en/plus4/**",
@@ -95,17 +100,10 @@
         "data/templates/*/plus4.*"
       ]
     },
-    "SYS-C16": {
-      "kind": "target", "id": "c16", "example_dir": "c16",
-      "needs": ["SYS-PLUS4"],
-      "files": [
-        "data/targets/c16.target.json",
-        "data/templates/*/c16.*"
-      ]
-    },
     "SYS-VC20": {
       "kind": "target", "id": "vic20", "example_dir": "vic20",
       "files": [
+        "data/basic/loader/vic20.json",
         "data/targets/vic20.target.json",
         "data/sys/vic20/**",
         "data/sys/en/vic20/**",
@@ -118,6 +116,7 @@
     "SYS-ATARI": {
       "kind": "target", "id": "atari8", "example_dir": "atari",
       "files": [
+        "data/basic/loader/atari8.json",
         "data/targets/atari8.target.json",
         "data/sys/atari8bit/**",
         "data/sys/en/atari8bit/**",
@@ -156,9 +155,13 @@
       "kind": "examples",
       "projects": ["*/troxx"]
     },
+    "EX-MUENZPFAD": {
+      "kind": "examples",
+      "projects": ["c64/muenzpfad"]
+    },
     "EX-DEMOS": {
       "kind": "examples",
-      "projects": ["*/figur", "*/musik", "c64/programmtest", "*/asm_block", "*/asm_im_basic"]
+      "projects": ["*/figur", "*/musik", "c64/programmtest", "*/asm_block", "*/asm_im_basic", "c64/basic_debug"]
     }
   },
 

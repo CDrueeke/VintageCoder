@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
   import Dialog from "./Dialog.svelte";
+  import Zahlenfeld from "./Zahlenfeld.svelte";
   import Segment from "./Segment.svelte";
   import { animFromMarked, sp } from "../sprite.svelte";
   import { t } from "../i18n.svelte";
@@ -21,7 +22,7 @@
       {#if !valid}<p class="small bad" role="status">{taken ? t("sprite-anim-aus-vergeben") : t("sprite-anim-aus-ungueltig")}</p>{/if}
       <div class="fld"><span class="lbl">{t("sprite-anim-aus-ablauf")}</span>
         <Segment items={[{ id: "loop", label: t("sprite-ablauf-loop") }, { id: "pingpong", label: t("sprite-ablauf-pingpong") }, { id: "once", label: t("sprite-ablauf-once") }]} value={mode} onselect={(id) => (mode = id)} label={t("sprite-ablauf")} small /></div>
-      <label class="fld"><span class="lbl">{t("sprite-anim-aus-tempo")}</span><input class="inp" type="number" min="1" max="50" data-anim-from="fps" bind:value={fps} />
+      <label class="fld"><span class="lbl">{t("sprite-anim-aus-tempo")}</span><Zahlenfeld value={fps} min={1} max={50} label={t("sprite-anim-aus-tempo")} onchange={(n) => (fps = n)} data={{ "data-anim-from": "fps" }} />
         <span class="small dim" data-anim-from="ticks">{t("sprite-anim-aus-ticks", { t: ticks })}</span></label>
       <p class="small dim">{t("sprite-anim-aus-hinweis")}</p>
     {/snippet}
@@ -32,4 +33,4 @@
   </Dialog>
 {/if}
 
-<style> .fld { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; } .lbl { color: var(--dim); font-size: 11px; letter-spacing: .05em; text-transform: uppercase; } .inp { width: 100%; } .small { font-size: 12px; } .bad { color: var(--err); } .dim { color: var(--dim); } </style>
+<style> .fld { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; } .lbl { color: var(--dim); font-size: var(--fs-1); letter-spacing: .05em; text-transform: uppercase; } .inp { width: 100%; } .small { font-size: var(--fs-2); } .bad { color: var(--err); } .dim { color: var(--dim); } </style>

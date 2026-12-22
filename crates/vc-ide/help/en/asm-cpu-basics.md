@@ -77,7 +77,7 @@ VCASM counts the cycles of a block with `.cycles` (see [Directives](help:asm-dir
 ## Known quirks (NMOS)
 
 - `jmp ($xxFF)` reads the high byte from `$xx00` of the same page instead of from the next one.
-- In decimal mode the flags N, V and Z are not reliable after `adc` and `sbc`.
+- In decimal mode the flags N, V and Z are not reliable after `adc`; after `sbc` the flags come from the binary calculation.
 - The undocumented instructions are not part of the guaranteed instruction set, see [undocumented instructions](help:asm-op-illegal).
 
 ```asm

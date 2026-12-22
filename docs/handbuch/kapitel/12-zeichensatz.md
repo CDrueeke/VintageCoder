@@ -48,7 +48,7 @@ Im fertigen Programm landet der Zeichensatz als **2048 Bytes** (C64: 256 Zeichen
 
 Ein Textbildschirm kennt keine Pixel, sondern **Zeichen**: Jede Zelle des Bildschirms enthält eine Zahl (den **Bildschirmcode**), und der Grafikchip schlägt in einer Tabelle nach, wie dieses Zeichen aussieht. Diese Tabelle ist der **Zeichensatz**. Jedes Zeichen besteht aus **8×8 Punkten**, also acht Bytes. Der C64 hat 256 Zeichen (2048 Bytes), der Atari im üblichen Textmodus 128.
 
-Weil Spiele den Zeichensatz gern **umdefinieren**, ist das ein mächtiger Trick: Du malst eigene Kacheln (Mauern, Leitern, Münzen) als „Zeichen“ und baust damit ganze Bilder aus Text.
+Weil Spiele den Zeichensatz gern **umdefinieren**, ist das ein mächtiger Trick: Du malst eigene Tiles (Mauern, Leitern, Münzen) als „Zeichen“ und baust damit ganze Bilder aus Text.
 
 > **Achtung:** Die Reihenfolge im Zeichensatz ist die der **Bildschirmcodes**, nicht von ASCII oder PETSCII. Beim C64 ist `@` Zeichen 0, `A` Zeichen 1, usw. Beim Atari ist das Leerzeichen 0, die Ziffern beginnen bei 16, die Großbuchstaben bei 33.
 
@@ -62,12 +62,12 @@ Welche Art ein Zeichensatz ist, legt sein **Profil** fest (zum Beispiel `c64.cha
 ## Schritt für Schritt: Mein erster Zeichensatz (am Beispiel `jumprun`)
 
 1. **Beispiel öffnen:** Öffne auf der Startseite aus den Beispielprojekten `examples/c64/jumprun` (zum Ändern nimmst du **Kopieren**, dann hast du eine eigene Fassung). *Erwartet:* Das Projekt ist offen; im Projektbaum liegt `graphics/chars.vcchar`.
-2. **Zeichensatz öffnen:** Wähle oben den Hauptbereich **Grafik** und in der zweiten Reihe **Zeichensatz**. Ist noch nichts offen, zeigt der Editor die **Zeichensatz-Dateien** des Projekts als Knöpfe; klicke auf `graphics/chars.vcchar`. Ein Doppelklick auf die Datei im Projektbaum geht genauso. *Erwartet:* Links die **Zeichenübersicht** mit allen 256 Zeichen, in der Mitte das gewählte Zeichen stark vergrößert, rechts die Vorschau und die Karten.
+2. **Zeichensatz öffnen:** Wähle oben den Hauptbereich **Grafik** und im Menü des Knopfs **Zeichensatz**. Ist noch nichts offen, zeigt der Editor die **Zeichensatz-Dateien** des Projekts als Knöpfe; klicke auf `graphics/chars.vcchar`. Ein Doppelklick auf die Datei im Projektbaum geht genauso. *Erwartet:* Links die **Zeichenübersicht** mit allen 256 Zeichen, in der Mitte das gewählte Zeichen stark vergrößert, rechts die Vorschau und die Karten.
 3. **Zeichen wählen:** Klick in die Übersicht. *Erwartet:* Über der Fläche steht die Nummer, zum Beispiel „Zeichen 1 · $01“, daneben das passende Zeichen. Mit **Bild auf** und **Bild ab** (oder **Alt+Pfeil links/rechts**) gehst du zum vorigen und nächsten Zeichen.
 4. **Malen:** Wähle den **Stift** (Taste **D**). Die linke Maustaste setzt einen Punkt, die rechte löscht ihn. *Erwartet:* Die kleine Kachel in der Übersicht und die **Vorschau im Bild** zeigen dein Zeichen sofort mit, über dem Namen erscheint **●** („ungespeichert“).
 5. **Rückgängig:** **Cmd/Strg+Z**; **Cmd/Strg+Umschalt+Z** holt den Schritt zurück.
 6. **Speichern:** **Cmd/Strg+S**. *Erwartet:* Das **●** verschwindet.
-7. **Bauen und starten:** **F7**, **F5**. *Erwartet:* Das geänderte Zeichen erscheint im Emulator überall dort, wo das Spiel dieses Zeichen benutzt.
+7. **Build und starten:** **F7**, **F5**. *Erwartet:* Das geänderte Zeichen erscheint im Emulator überall dort, wo das Spiel dieses Zeichen benutzt.
 
 Einen ganz neuen Zeichensatz legst du mit **Neuer Zeichensatz …** an (Knopf in der Werkzeugleiste, auch auf der leeren Seite des Editors). Im Dialog **Neuer Zeichensatz** wählst du unter **Art und System** das Profil (für den Einstieg den C64-Zeichensatz hires 8×8), gibst den **Namen** ein (Buchstaben, Ziffern, `_` und `-`), prüfst den **Ordner im Projekt** (Vorgabe `graphics`) und klickst auf **Anlegen**. Die Datei öffnet gleich im Editor.
 
@@ -83,7 +83,7 @@ Der Zeichensatz-Editor hat drei Bereiche nebeneinander. In schmalen Fenstern rut
 
 Die Werkzeugleiste enthält, von links nach rechts: **Stift** (D), **Radierer** (E), **Pipette** (I), **Füllen** (F), **Linie** (L), **Rechteck** (R), **Auswahl** (S), Rückgängig und Wiederholen, **Waagerecht spiegeln** (X) und **Senkrecht spiegeln** (Y), dann **Raster** (G), **Verkleinern** (−), die Zoomanzeige, **Vergrößern** (+), **Einpassen** (0) und rechts davon die Dateiknöpfe **Neuer Zeichensatz …**, **PNG laden …**, **Exportieren …** und **Speichern**. Die Knöpfe zeigen beim Daraufzeigen ihre Taste.
 
-![Der Zeichensatz-Editor im Bereich „Grafik“ mit der Datei chars.vcchar. Links die Zeichenmatrix „CHARS“ mit 256 Zeichen und den Bereichen „Alle“, „Buchstaben“, „Ziffern“, „Satzzeichen“ und „Frei“. In der Mitte die große Zeichenfläche mit Werkzeugleiste, rechts die Karten „VORSCHAU IM BILD“, „VORLAGE“, „ZEICHEN“, „FARBEN“ und „VERSCHIEBEN“.](bild:zeichensatz-ueberblick "Der Zeichensatz-Editor mit Zeichenmatrix, Zeichenfläche und den Karten rechts.")
+![Der Zeichensatz-Editor im Bereich „Grafik“ mit der Datei chars.vcchar. Links die Zeichenmatrix „ZEICHEN“ mit 256 Zeichen und den „BEREICHEN“ Alle, Buchstaben, Ziffern, Satzzeichen und Frei. In der Mitte die große Zeichenfläche mit Werkzeugleiste und den Nachbarzeichen darunter, rechts die Karten „ZEICHENFARBE“, „ZEICHENSATZ“ mit Vorlage sowie „VORSCHAU UND BELEGUNG“.](bild:zeichensatz-ueberblick "Der Zeichensatz-Editor mit Zeichenmatrix, Zeichenfläche und den Karten rechts.")
 
 Die Einzeltasten gelten, wenn die Zeichenfläche den Fokus hat:
 
@@ -118,13 +118,13 @@ Rechts unter **Vorlage** wählst du in der Liste **Vorlage zum Laden** eine ande
 
 Darunter sagt die Karte **Herkunft** in Worten, woher die Zeichen stammen, mit einem Etikett: **EIGEN**, **EIGEN, GEÄNDERT**, **AUS DEINEM ROM** oder **ROM FEHLT**. Ein Satz, den du selbst gestaltet hast, trägt den Hinweis „Selbst gestaltet, keine Vorlage geladen“. Ist eine Vorlage geladen, zeigt der Editor außerdem, wie viele Zeichen von ihr abweichen („Gegenüber der Vorlage geändert“ oder „Wie die Vorlage“ für das gewählte Zeichen). Geänderte Zeichen haben in der Übersicht einen kleinen Punkt. Der Knopf **Zeichen auf Vorlage zurücksetzen** holt das Original des gewählten Zeichens zurück.
 
-![Der Zeichensatz-Editor für font.vcchar: links FONT mit dem Raster der 256 Zeichen, den Knöpfen für BEREICHE (Alle, Buchstaben, Ziffern, Satzzeichen, Frei) und den ZEICHENSATZ-DATEIEN, in der Mitte die große Zeichenfläche für Zeichen 1 (A), rechts VORSCHAU IM BILD, die Karte VORLAGE mit einem C64-Zeichensatz zur Auswahl und „Vorlage laden“, der Satz „Selbst gestaltet, keine Vorlage geladen“ sowie ZEICHEN und FARBEN.](bild:zeichensatz-standard "Der Zeichensatz-Editor mit der Karte Vorlage rechts; im Bild ein selbst begonnener Satz mit erst wenigen Zeichen.")
+![Der Zeichensatz-Editor für font.vcchar: links das Raster der 256 Zeichen mit den Bereichen, in der Mitte die große Zeichenfläche für Zeichen 1 (A), rechts die Karten „ZEICHENFARBE“, „ZEICHENSATZ“ mit der Vorlage „C64 Zeichensatz: Großschrift“ und „Vorlage laden“ sowie „VORSCHAU UND BELEGUNG“ mit den Zeichen H, A und B.](bild:zeichensatz-standard "Der Zeichensatz-Editor mit der Karte Vorlage rechts; im Bild ein selbst begonnener Satz mit erst wenigen Zeichen.")
 
 ### Multicolor malen
 
 Bei einem Multicolor-Profil bekommt jeder Punkt einen von vier **Pixelwerten**. Die Karte **Farben** listet jeden Wert mit seiner Farbe; welches Register welche Farbe bestimmt, steht beim jeweiligen Wert (beim C64 Hintergrund `$D021`, dazu `$D022` und `$D023`; die vierte Farbe kommt aus dem **Farb-RAM `$D800`**). Den Wert wählst du per Klick oder Taste 1 bis 4. Darunter wählst du für den gewählten Wert die Farbe aus dem Farbraster des Systems. Drei der Farben (Hintergrund und zwei weitere) gelten für den ganzen Bildschirm, die vierte kommt aus dem Farbspeicher der jeweiligen Bildschirmzelle. Bei Systemen mit PAL- und NTSC-Farben (Atari) stellst du die **Palettenansicht** zwischen **Projekt**, **PAL** und **NTSC** um.
 
-![Der Zeichensatz-Editor mit einem Multicolor-Zeichen: die Punkte sind doppelt so breit, rechts die Karte „Farben“ mit den vier Pixelwerten.](bild:zeichensatz-multicolor "Im Multicolor-Modus sind die Punkte doppelt so breit; rechts wählst du die vier Farben.")
+![Der Zeichensatz-Editor mit einem Multicolor-Zeichen: die Punkte sind doppelt so breit, rechts die Karte „ZEICHENFARBE“ mit den vier Pixelwerten Hintergrund, Multicolor 1, Multicolor 2 und Zeichen.](bild:zeichensatz-multicolor "Im Multicolor-Modus sind die Punkte doppelt so breit; rechts wählst du die vier Farben.")
 
 ### MEGA65: Vollfarbzeichen
 
@@ -161,16 +161,16 @@ Der Export als PNG-Raster steht in dieser Version noch nicht zur Verfügung.
 
 ## Zeichensatz exportieren
 
-**Exportieren …** (Werkzeugleiste, auch **Cmd/Strg+Umschalt+E**) öffnet den Export-Dialog. Dort wählst du das **Format**: **Assembler**, **Konstanten**, **Binär**, **PRG** oder **BASIC DATA**. Dazu kommen der **Name** und, je nach Format, eine **Adresse** (beim PRG die **Ladeadresse**). Bei **BASIC DATA** kannst du **Einleseroutine mitliefern** ankreuzen. Die **Vorschau** zeigt den Text und, außer bei BASIC DATA, die Bytes als **Hex**; darunter steht, wie viele Dateien und Bytes entstehen.
+**Exportieren …** (Werkzeugleiste, auch **Cmd/Strg+Umschalt+E**) öffnet den Export-Dialog. Dort wählst du das **Format**: **Assembler**, **Konstanten**, **Binär**, **PRG** oder **BASIC DATA**. Dazu kommen der **Name** und, je nach Format, eine **Adresse** (beim PRG die **Ladeadresse**). Bei **BASIC DATA** kannst du **Loader mitliefern** einschalten (siehe [BASIC in der IDE](kapitel:basic)): Er lädt die Daten selbst in den Speicher; der Dialog zeigt Ziel, Schutzgrenze, freien Speicher, Ladezeit und Aufruf. Wo es keinen Loader gibt (zum Beispiel PET), kannst du stattdessen **Einleseroutine mitliefern** ankreuzen. Die **Vorschau** zeigt den Text und, außer bei BASIC DATA, die Bytes als **Hex**; darunter steht, wie viele Dateien und Bytes entstehen.
 
 Unten wählst du, was mit dem Ergebnis geschieht:
 
 - **In Projekt speichern** schreibt die Dateien in den Ordner `build/export`.
 - **Als Include einfügen** setzt die `.include`-Zeile in den Quelltext, den du unter **Ziel im Quelltext** gewählt hast (Assembler und BASIC DATA).
 - **In Quelltext kopieren** schreibt den Text selbst an die Cursorzeile dieses Quelltexts, ohne Include.
-- **Im Emulator testen** speichert den Export und baut und startet das Projekt.
+- **Im Emulator testen** speichert den Export, startet den Build und dann das Projekt.
 
-Zum Einbinden brauchst du den Export nicht: Beim Bauen (**F7**) wandelt VintageCoder den Zeichensatz beim `.include` selbst um (siehe das Programm unten). Das Einfügen in den Quelltext klappt nur, wenn ein passender Quelltext geöffnet ist.
+Zum Einbinden brauchst du den Export nicht: Beim Build (**F7**) wandelt VintageCoder den Zeichensatz beim `.include` selbst um (siehe das Programm unten). Das Einfügen in den Quelltext klappt nur, wenn ein passender Quelltext geöffnet ist.
 
 ## Den Zeichensatz im Programm anzeigen
 
@@ -224,11 +224,11 @@ Was passiert hier?
 - Die erste Schleife kopiert die 2048 Bytes des Zeichensatzes nach `$2800`, ein Vielfaches von 2 KB. `.for` schreibt dabei acht Kopierpaare hintereinander, eines je Seite.
 - `$d018` sagt dem Grafikchip VIC-II, wo er Bildschirm und Zeichenformen findet. `$d016`, `$d022` und `$d023` schalten Multicolor ein und setzen die beiden gemeinsamen Farben des Zeichensatzes.
 - Die zweite Schleife schreibt die 1000 Zeichencodes in den Bildschirmspeicher und die Farben in das Farb-RAM. `title_border` und `title_bg` sind die Rahmen- und Hintergrundfarbe aus dem Export.
-- Die beiden `.include`-Zeilen holen die Export-Dateien, die beim Bauen (F7) automatisch entstehen.
+- Die beiden `.include`-Zeilen holen die Export-Dateien, die beim Build (F7) automatisch entstehen.
 
 1. Kopiere `examples/c64/jumprun` und ersetze in der Kopie den Inhalt von `jumprun.asm` durch das Programm oben.
-2. Bauen mit **F7**, starten mit **F5**. Du siehst das Titelbild.
-3. Öffne `graphics/chars.vcchar`, ändere ein Zeichen, das auf dem Titelbild vorkommt, bauen und starten. Die Änderung ist sofort zu sehen.
+2. Build mit **F7**, starten mit **F5**. Du siehst das Titelbild.
+3. Öffne `graphics/chars.vcchar`, ändere ein Zeichen, das auf dem Titelbild vorkommt, starte den Build und das Programm. Die Änderung ist sofort zu sehen.
 
 In BASIC bindest du die `DATA`-Zeilen des Exports (Format **BASIC DATA**) mit `#include` ein, siehe [BASIC in der IDE](kapitel:basic).
 
@@ -252,7 +252,7 @@ In BASIC bindest du die `DATA`-Zeilen des Exports (Format **BASIC DATA**) mit `#
 
 ## Wie geht es weiter?
 
-- Aus Zeichen entstehen Bilder im [Bildschirm- und Kachel-Editor](kapitel:bildschirm-kacheln).
+- Aus Zeichen entstehen Bilder im [Bildschirm- und Tile-Editor](kapitel:bildschirm-kacheln).
 - Bewegliche Figuren zeichnest du im [Sprite-Editor](kapitel:sprites), Farben stehen im Kapitel [Paletten](kapitel:paletten).
 - Begriffe: Glossar am Ende des Anwenderhandbuchs: Zeichensatz, Bildschirmcode, ROM, Hires, Multicolor.
 

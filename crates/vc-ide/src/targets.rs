@@ -29,7 +29,7 @@ impl SystemInfo {
     pub fn name(&self) -> String {
         match self.id {
             "c64" => vc_i18n::t!("targets-commodore-64"), "c128" => vc_i18n::t!("targets-commodore-128"), "plus4" => vc_i18n::t!("targets-commodore-plus-4"),
-            "c16" => vc_i18n::t!("targets-commodore-16-116"), "atari8" => vc_i18n::t!("targets-atari-800-xl-xe"), _ => self.name0.to_string(),
+            "atari8" => vc_i18n::t!("targets-atari-800-xl-xe"), _ => self.name0.to_string(),
         }
     }
     /// Gruppe in der Navigation in der gewählten Sprache
@@ -43,7 +43,7 @@ impl SystemInfo {
     pub fn cpu(&self) -> String {
         match self.id {
             "c64" => vc_i18n::t!("targets-mos-6510-vic-ii-sid"), "c128" => vc_i18n::t!("targets-mos-8502-z80-vdc"), "plus4" => vc_i18n::t!("targets-mos-7501-8501-ted"),
-            "c16" => vc_i18n::t!("targets-mos-7501-ted-16-kb"), "vic20" => vc_i18n::t!("targets-mos-6502-vic"), "atari8" => vc_i18n::t!("targets-mos-6502c-antic-gtia-pokey"),
+            "vic20" => vc_i18n::t!("targets-mos-6502-vic"), "atari8" => vc_i18n::t!("targets-mos-6502c-antic-gtia-pokey"),
             "mega65" => vc_i18n::t!("targets-45gs02-vic-iv-40-mhz"), _ => self.cpu0.to_string(),
         }
     }
@@ -70,14 +70,14 @@ impl SystemInfo {
 pub const SYSTEMS: &[SystemInfo] = &[
     SystemInfo { id: "c64", name0: "Commodore 64", group0: "Commodore 8 Bit", badge: "C64", cpu0: "MOS 6510 · VIC-II · SID" },
     SystemInfo { id: "c128", name0: "Commodore 128", group0: "Commodore 8 Bit", badge: "128", cpu0: "MOS 8502 / Z80 · VDC" },
-    SystemInfo { id: "plus4", name0: "Commodore Plus/4", group0: "Commodore 8 Bit", badge: "+4", cpu0: "MOS 7501/8501 · TED" },
-    SystemInfo { id: "c16", name0: "Commodore 16 / 116", group0: "Commodore 8 Bit", badge: "C16", cpu0: "MOS 7501 · TED · 16 KB" },
+    SystemInfo { id: "plus4", name0: "Plus/4 / C16", group0: "Commodore 8 Bit", badge: "+4", cpu0: "MOS 7501/8501 · TED" },
     SystemInfo { id: "vic20", name0: "VC-20", group0: "Commodore 8 Bit", badge: "V20", cpu0: "MOS 6502 · VIC" },
     SystemInfo { id: "atari8", name0: "Atari 800 XL / XE", group0: "Atari 8 Bit", badge: "800", cpu0: "MOS 6502C · ANTIC · GTIA · POKEY" },
     SystemInfo { id: "mega65", name0: "MEGA65", group0: "Next-Gen 8 Bit", badge: "M65", cpu0: "45GS02 · VIC-IV · 40 MHz" },
 ];
 
-pub fn system(id: &str) -> Option<&'static SystemInfo> { SYSTEMS.iter().find(|s| s.id == id) }
+/// System zur Kennung; die alte Kennung `c16` meint `plus4`
+pub fn system(id: &str) -> Option<&'static SystemInfo> { let id = vc_target::canonical_id(id); SYSTEMS.iter().find(|s| s.id == id) }
 
 /// Die im Release gelieferten Systeme (Target-Datei vorhanden), in der Reihenfolge der Navigation. Ohne Datenordner: alle.
 pub fn installed_systems(data: Option<&std::path::Path>) -> Vec<&'static SystemInfo> { installed_systems_in(data, &crate::features::features()) }
@@ -185,28 +185,64 @@ impl TargetCfg {
 }
 
 impl Settings {
-    pub fn target(&self, system: &str) -> Option<&TargetCfg> { self.targets.iter().find(|t| t.system == system) }
-    pub fn target_mut(&mut self, system: &str) -> Option<&mut TargetCfg> { self.targets.iter_mut().find(|t| t.system == system) }
+    pub fn target(&self, system: &str) -> Option<&TargetCfg> { let system = vc_target::canonical_id(system); self.targets.iter().find(|t| t.system == system) }
+    pub fn target_mut(&mut self, system: &str) -> Option<&mut TargetCfg> { let system = vc_target::canonical_id(system); self.targets.iter_mut().find(|t| t.system == system) }
+
+    /// `c16` ist `plus4` mit 16 KB: Einstellungen unter der alten Kennung wandern zu `plus4`. Gibt es beide, gewinnt `plus4`;
+    /// abweichende Emulatoren des C16-Eintrags kommen als weitere (nicht Standard) dazu, die Maschinen werden zusammengeführt.
+    /// Liefert, ob etwas geändert wurde.
+    pub fn merge_c16(&mut self) -> bool {
+        let mut changed = false;
+        for m in &mut self.machines { if m.target == "c16" { m.target = "plus4".into(); changed = true; } }
+        if !self.targets.iter().chain(&self.hidden_targets).any(|t| t.system == "c16") { return changed; }
+        let aktiv = self.targets.iter().any(|t| t.system == "c16" || t.system == "plus4");
+        let mut alle: Vec<TargetCfg> = vec![];
+        for list in [&mut self.targets, &mut self.hidden_targets] {
+            let (weg, bleibt): (Vec<_>, Vec<_>) = std::mem::take(list).into_iter().partition(|t| t.system == "c16" || t.system == "plus4");
+            *list = bleibt;
+            alle.extend(weg);
+        }
+        alle.sort_by_key(|t| t.system != "plus4");   // `plus4` zuerst: er ist die Grundlage
+        let mut alle = alle.into_iter();
+        let Some(mut basis) = alle.next() else { return changed };
+        basis.system = "plus4".into();
+        for alt in alle {
+            if basis.start_on.is_empty() && basis.emulators.is_empty() { basis.start_on = alt.start_on; }
+            for mut e in alt.emulators {
+                if basis.emulators.iter().any(|x| x.id == e.id || (x.kind == e.kind && x.path == e.path && x.args == e.args && x.rom == e.rom && x.opts == e.opts)) { continue; }
+                e.standard = false;
+                basis.emulators.push(e);
+            }
+        }
+        basis.normalize();
+        let list = if aktiv { &mut self.targets } else { &mut self.hidden_targets };
+        list.push(basis);
+        list.sort_by_key(|t| SYSTEMS.iter().position(|s| s.id == t.system).unwrap_or(usize::MAX));
+        true
+    }
 
     /// Nimmt ein System auf (mit seinem Standard-Emulator); die Reihenfolge folgt [`SYSTEMS`]
     pub fn add_target(&mut self, system: &str) {
         let Some(info) = system_info(system) else { return };
-        if self.target(system).is_some() { return; }
+        if self.target(info.id).is_some() { return; }
         let mut t = TargetCfg { system: info.id.into(), ..Default::default() };
         if let Some(k) = info.kinds().first() { t.add_emulator(k.id); }
         self.targets.push(t);
         self.targets.sort_by_key(|t| SYSTEMS.iter().position(|s| s.id == t.system).unwrap_or(usize::MAX));
     }
     /// Entfernt ein System; seine Maschinen bleiben erhalten, werden aber keinem System mehr angezeigt und sind beim Start weiter wählbar
-    pub fn remove_target(&mut self, system: &str) { self.targets.retain(|t| t.system != system); }
+    pub fn remove_target(&mut self, system: &str) { let system = vc_target::canonical_id(system); self.targets.retain(|t| t.system != system); }
 
-    pub fn machines_for<'a>(&'a self, system: &'a str) -> impl Iterator<Item = &'a Machine> + 'a { self.machines.iter().filter(move |m| m.system() == system) }
+    pub fn machines_for<'a>(&'a self, system: &'a str) -> impl Iterator<Item = &'a Machine> + 'a { self.machines.iter().filter(move |m| m.system() == vc_target::canonical_id(system)) }
 
     /// Neue Kennung für eine Maschine
     pub fn next_machine_id(&self) -> String { (1..).map(|n| format!("m{n}")).find(|id| self.machine(id).is_none()).unwrap_or_default() }
 
     /// Legt eine Maschine für `system` an (Typ aus [`SystemInfo::hardware`]); liefert ihre Kennung
+    /// Gibt es von dieser Sorte für das System schon einen Eintrag, in dem noch nichts eingetragen ist, wird kein zweiter gleich aussehender
+    /// angelegt, sondern dessen Kennung geliefert (dev#127).
     pub fn add_machine(&mut self, system: &str, kind: &str) -> String {
+        if let Some(m) = self.machines.iter().find(|m| m.kind == kind && m.target == system && m.host.trim().is_empty() && m.device.trim().is_empty() && m.eth_iface.trim().is_empty() && !m.eth_on) { return m.id.clone(); }
         let id = self.next_machine_id();
         let name = match kind { "mega65" => "MEGA65", _ => "Ultimate 64" };
         self.machines.push(Machine { id: id.clone(), name: name.into(), kind: kind.into(), target: system.into(), link: if kind == "mega65" { "auto".into() } else { String::new() }, ..Default::default() });
@@ -214,20 +250,22 @@ impl Settings {
     }
     /// Entfernt eine Maschine; war sie Startziel, gilt wieder der Emulator
     pub fn remove_machine(&mut self, id: &str) {
+        let Some(weg) = self.machine_exact(id).cloned() else { return };
         self.machines.retain(|m| m.id != id);
-        for t in &mut self.targets { if t.start_on == id { t.start_on.clear(); } }
+        for t in &mut self.targets { if crate::mega65merge::meint(&t.start_on, &weg) { t.start_on.clear(); } }
     }
 
     /// Übernimmt die älteren, nach Programmen gegliederten Felder (`emulators`) in die Zielsysteme. Danach sind die alten Felder leer.
     /// Liefert, ob etwas geändert wurde.
     pub fn migrate_legacy(&mut self) -> bool {
-        let mut changed = false;
+        let mut changed = self.merge_c16();
         if self.targets.is_empty() {
             for info in SYSTEMS {
                 let mut t = TargetCfg { system: info.id.into(), ..Default::default() };
                 for k in info.kinds() {
                     // der schnelle VICE x64 hat in den alten Einstellungen keinen Platz; er kommt nur auf Wunsch dazu
-                    if k.id == "x64" { continue; }
+                    // Denise (nur Starten) kommt ebenfalls nur auf Wunsch dazu
+                    if k.id == "x64" || k.id == "denise" { continue; }
                     let id = t.add_emulator(k.id);
                     let (path, args, rom) = self.legacy_raw(k.id);
                     if let Some(e) = t.emulators.iter_mut().find(|e| e.id == id) { e.path = path; e.args = args; e.rom = rom; }
@@ -279,11 +317,11 @@ impl Settings {
     pub fn with_overrides(&self, ov: &[ProjectOverride]) -> Settings {
         let mut s = self.clone();
         for o in ov {
-            let machines: Vec<String> = s.machines.iter().map(|m| m.id.clone()).collect();
+            let maschine = s.machine(&o.start_on).map(|m| m.id.clone());
             let Some(t) = s.target_mut(&o.system) else { continue };
             if !o.default_emulator.is_empty() { t.set_standard(&o.default_emulator); }
             if o.start_on == "@emulator" { t.start_on.clear(); }
-            else if !o.start_on.is_empty() && machines.contains(&o.start_on) { t.start_on = o.start_on.clone(); }
+            else if let Some(id) = maschine { t.start_on = id; }
         }
         s
     }
@@ -298,7 +336,7 @@ impl Settings {
         for t in &mut s.targets {
             t.emulators.retain(|e| crate::emulators::enabled_in(f, &e.kind));
             t.normalize();
-            if t.start_on != "@emulator" && !t.start_on.is_empty() && !self.machines.iter().any(|m| m.id == t.start_on && crate::emulators::device_enabled_in(f, &m.kind)) { t.start_on.clear(); }
+            if t.start_on != "@emulator" && !t.start_on.is_empty() && !self.machine(&t.start_on).is_some_and(|m| crate::emulators::device_enabled_in(f, &m.kind)) { t.start_on.clear(); }
         }
         s.machines.retain(|m| crate::emulators::device_enabled_in(f, &m.kind));
         s
@@ -475,5 +513,42 @@ mod tests_auswahl {
         // PET: nie ein Ziel der Oberfläche, bei keiner Auswahl
         assert!(!SYSTEMS.iter().any(|s| s.id == "pet"));
         assert!(!installed_systems_in(None, &Features::all()).iter().any(|s| s.id == "pet"));
+    }
+}
+
+#[cfg(test)]
+mod c16_einstellungen {
+    use super::*;
+    fn cfg(system: &str, id: &str, pfad: &str) -> TargetCfg { TargetCfg { system: system.into(), emulators: vec![EmulatorCfg { id: id.into(), kind: "xplus4".into(), path: pfad.into(), standard: true, ..Default::default() }], ..Default::default() } }
+
+    #[test]
+    fn nur_c16_wird_plus4() {
+        let mut s = Settings::default();
+        s.targets.push(cfg("c16", "c16-xplus4", "/x/xplus4"));
+        s.machines.push(Machine { id: "m1".into(), target: "c16".into(), ..Default::default() });
+        assert!(s.merge_c16());
+        assert_eq!(s.targets.len(), 1);
+        assert_eq!((s.targets[0].system.as_str(), s.targets[0].emulators[0].id.as_str()), ("plus4", "c16-xplus4"));
+        assert_eq!(s.machines[0].target, "plus4");
+        assert_eq!(s.emulator_for("c16").path.as_deref(), Some("/x/xplus4"), "die alte Kennung findet den Eintrag");
+        assert!(!s.merge_c16(), "zweiter Lauf ändert nichts");
+    }
+    #[test]
+    fn beide_plus4_gewinnt() {
+        let mut s = Settings::default();
+        s.targets.push(cfg("c16", "c16-xplus4", "/alt/xplus4"));
+        s.targets.push(cfg("plus4", "plus4-xplus4", "/neu/xplus4"));
+        assert!(s.merge_c16());
+        assert_eq!(s.targets.len(), 1);
+        assert_eq!(s.emulator_for("plus4").path.as_deref(), Some("/neu/xplus4"));
+        assert_eq!(s.targets[0].emulators.iter().map(|e| (e.id.as_str(), e.standard)).collect::<Vec<_>>(), [("plus4-xplus4", true), ("c16-xplus4", false)]);
+    }
+    #[test]
+    fn nur_plus4_bleibt() {
+        let mut s = Settings::default();
+        s.targets.push(cfg("plus4", "plus4-xplus4", "/neu/xplus4"));
+        let vorher = s.clone();
+        assert!(!s.merge_c16());
+        assert_eq!(s, vorher);
     }
 }

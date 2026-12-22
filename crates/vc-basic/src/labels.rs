@@ -276,15 +276,23 @@ fn has_longnames(units: &[Unit], cx: &Cx) -> bool {
 
 // ───────────────────────── Modus ─────────────────────────
 
+fn build_labels(units: &[Unit]) -> HashSet<String> { crate::blob::build_labels(units.iter().map(|u| u.text.as_str())) }
+
+/// Verweist die Zeile auf ein Label der Quelle? Marken, die der Build anlegt (`@asm_name`), zählen nicht: sie stehen auch im Nummernmodus so da
+fn has_label_ref(body: &str, cx: &Cx, whole: bool, built: &HashSet<String>) -> bool {
+    scan_refs(body, cx, whole).iter().any(|r| matches!(&r.kind, RefKind::Label(n) if !crate::blob::is_build_label(built, n)))
+}
+
 /// Zählt Zeilen mit Nummer und Hinweise auf Labels
 fn evidence(units: &[Unit], cx: &Cx) -> (usize, usize) {
     let f = flatten(units);
     let whole = has_longnames(units, cx);
+    let built = build_labels(units);
     let (mut nums, mut labs) = (0, 0);
     for &(u, i) in &f.order {
         if let K::Prog(p) = &f.lines[u][i] {
             if p.num.is_some() { nums += 1; }
-            if !p.labels.is_empty() || scan_refs(&p.body, cx, whole).iter().any(|r| matches!(r.kind, RefKind::Label(_))) { labs += 1; }
+            if !p.labels.is_empty() || has_label_ref(&p.body, cx, whole, &built) { labs += 1; }
         }
     }
     (nums, labs)
@@ -304,6 +312,7 @@ pub fn check_modes(units: &[Unit], cx: &Cx) -> Vec<Diagnostic> {
     let mut ds = vec![];
     let whole = has_longnames(units, cx);
     let mut modes: Vec<(String, Mode)> = vec![];
+    let built = build_labels(units);
     for u in units {
         let one = std::slice::from_ref(u);
         let (nums, labs) = evidence(one, cx);
@@ -315,7 +324,7 @@ pub fn check_modes(units: &[Unit], cx: &Cx) -> Vec<Diagnostic> {
             let mut first: Option<bool> = None;               // true = Nummer, false = Label
             for &(uu, i) in &f.order {
                 if let K::Prog(p) = &f.lines[uu][i] {
-                    let lab = !p.labels.is_empty() || scan_refs(&p.body, cx, whole).iter().any(|r| matches!(r.kind, RefKind::Label(_)));
+                    let lab = !p.labels.is_empty() || has_label_ref(&p.body, cx, whole, &built);
                     let num = p.num.is_some();
                     if first.is_none() { first = if num { Some(true) } else if lab { Some(false) } else { None }; }
                     let contradicts = match first { Some(true) => lab, Some(false) => num, None => false };
@@ -564,6 +573,14 @@ pub fn to_numbers(units: &[Unit], cx: &Cx, range: RenumRange) -> Result<Conversi
         if m.items.iter().any(|it| it.prog.num.is_none()) {
             return Err(vec![Diagnostic::error("B161", &units[0].file, 1, msg!("diag-basic-b161-range-labels"))]);
         }
+        // Block und Nachbarn: die neuen Nummern müssen zwischen die Zeilen davor und danach passen (nichts wird umsortiert, dev#113)
+        let block: Vec<usize> = m.items.iter().enumerate().filter(|(_, it)| it.prog.num.is_some_and(|n| n >= from && n <= to)).map(|(i, _)| i).collect();
+        if let (Some(&a), Some(&b)) = (block.first(), block.last()) {
+            let last_new = cx.start.saturating_add((block.len() as u32 - 1).saturating_mul(cx.step));
+            let fail = |i: usize, msg: vc_core::Msg| Err(vec![Diagnostic::error("B161", &units[m.items[i].pos.0].file, m.items[i].pos.1 + 1, msg)]);
+            if let Some(p) = a.checked_sub(1).and_then(|i| m.items[i].prog.num) { if cx.start <= p { return fail(a, msg!("diag-basic-b161-range-before", num = cx.start, other = p)); } }
+            if let Some(n) = m.items.get(b + 1).and_then(|it| it.prog.num) { if last_new >= n { return fail(b + 1, msg!("diag-basic-b161-range-after", first = cx.start, num = last_new, other = n)); } }
+        }
         let mut k = 0u32;
         for it in &m.items {
             let old = it.prog.num.unwrap();
@@ -594,12 +611,13 @@ pub fn to_numbers(units: &[Unit], cx: &Cx, range: RenumRange) -> Result<Conversi
         if let Some(o) = it.prog.num { if range.map_or(true, |(a, b)| o >= a && o <= b) { by_old.insert(o, new_num[idx]); } }
         for c in &it.carrier_nums { by_old.insert(*c, new_num[idx]); }
     }
+    let built = build_labels(units);
     let mut refs_of: Vec<Vec<Ref>> = vec![];
     for it in m.items.iter() {
         let refs = scan_refs(&it.prog.body, cx, whole);
         for r in &refs {
             match &r.kind {
-                RefKind::Label(n) if !by_label.contains_key(n) => errs.push(Diagnostic::error("B110", &units[it.pos.0].file, it.pos.1 + 1, msg!("diag-basic-b110-label-undefined", name = n.as_str()))),
+                RefKind::Label(n) if !by_label.contains_key(n) && !crate::blob::is_build_label(&built, n) => errs.push(Diagnostic::error("B110", &units[it.pos.0].file, it.pos.1 + 1, msg!("diag-basic-b110-label-undefined", name = n.as_str()))),
                 RefKind::Computed => warns.push(Diagnostic::warning("B162", &units[it.pos.0].file, it.pos.1 + 1, msg!("diag-basic-b162-computed-target", word = r.word.as_str(), text = it.prog.body.trim()))),
                 _ => {}
             }
@@ -617,7 +635,7 @@ pub fn to_numbers(units: &[Unit], cx: &Cx, range: RenumRange) -> Result<Conversi
         let mut edits: Vec<(usize, usize, String)> = vec![];
         for r in &refs_of[idx] {
             match &r.kind {
-                RefKind::Label(n) => { *label_refs.entry(n.clone()).or_default() += 1; edits.push((r.start, r.end, by_label[n].to_string())); }
+                RefKind::Label(n) => if let Some(nn) = by_label.get(n) { *label_refs.entry(n.clone()).or_default() += 1; edits.push((r.start, r.end, nn.to_string())); },
                 RefKind::Num(v) => match by_old.get(v) {
                     Some(nn) => edits.push((r.start, r.end, nn.to_string())),
                     None => if range.is_none() && *v <= maxn { warns.push(Diagnostic::warning("B153", &units[it.pos.0].file, it.pos.1 + 1, msg!("diag-basic-b153-target-missing", num = *v))); },

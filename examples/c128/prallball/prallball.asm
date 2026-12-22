@@ -206,7 +206,7 @@
 ;   emulator, the sound is unheard (see README.md).  Brick type 12 (explosive) has no special effect in the code.
 ; =====================================================================================================================
 ;
-; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Bauen):
+; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Build):
 ;   .target      für welches System übersetzt wird
 ;   .cpu         Prozessor; illegals = deny/warn/allow regelt undokumentierte Befehle
 ;   .org         ab dieser Adresse liegt der folgende Code im Speicher

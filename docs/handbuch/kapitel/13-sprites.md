@@ -58,13 +58,13 @@ Ein **Sprite** ist ein kleines Bild, das der Grafikchip **selbst über den Bilds
 Du brauchst dafür kein eigenes Projekt: Das Beispiel `examples/c64/figur` bringt schon eine Sprite-Datei mit, die du ansehen und ändern kannst.
 
 1. **Beispiel öffnen:** Öffne auf der Startseite aus den Beispielprojekten `figur` (zum Ändern nimmst du **Kopieren**, dann hast du eine eigene Fassung). *Erwartet:* Das Projekt ist offen; im Projektbaum liegt der Ordner `graphics` mit `bit.vcsprite`.
-2. **Sprite öffnen:** Wähle oben den Hauptbereich **Grafik** und in der zweiten Reihe **Sprites**. Links steht die Liste der **Sprite-Dateien**; klicke auf `bit.vcsprite`. (Ein Doppelklick auf die Datei im Projektbaum öffnet sie auch im Sprite-Editor.) *Erwartet:* In der Mitte siehst du das Sprite stark vergrößert, links die Bilder (Frames), rechts die Karten **Farben**, **Sprite** und **Vorschau im Spiel**.
+2. **Sprite öffnen:** Wähle oben den Hauptbereich **Grafik** und im Menü des Knopfs **Sprites**. Links steht die Liste der **Sprite-Dateien**; klicke auf `bit.vcsprite`. (Ein Doppelklick auf die Datei im Projektbaum öffnet sie auch im Sprite-Editor.) *Erwartet:* In der Mitte siehst du das Sprite stark vergrößert, links die Bilder (Frames), rechts die Karten **Farben**, **Sprite** und **Vorschau im Spiel**.
 3. **Malen:** Wähle den **Stift** (Taste **D**) und klicke in die Fläche. *Erwartet:* Ein breiter Punkt (Multicolor) erscheint in der gewählten Farbe, in der Fußzeile steht „● ungespeichert“.
 4. **Löschen:** Rechte Maustaste auf einen Punkt. *Erwartet:* Der Punkt wird durchsichtig.
 5. **Farbe wechseln:** In der Karte **Farben** klickst du auf einen anderen Farbwert (oder drückst **1** bis **4**) und malst weiter. *Erwartet:* Der Stift setzt jetzt den neuen Wert.
 6. **Rückgängig:** **Cmd/Strg+Z**. *Erwartet:* Der letzte Strich verschwindet; **Cmd/Strg+Umschalt+Z** holt ihn zurück.
 7. **Speichern:** **Cmd/Strg+S**. *Erwartet:* Der Hinweis „ungespeichert“ verschwindet.
-8. **Bauen und starten:** **F7**, dann **F5**. *Erwartet:* Der Emulator zeigt dein geändertes Sprite auf dem Bildschirm.
+8. **Build und starten:** **F7**, dann **F5**. *Erwartet:* Der Emulator zeigt dein geändertes Sprite auf dem Bildschirm.
 
 Eine neue Sprite-Datei legst du mit **Neue Sprite-Datei …** an (links unter der Dateiliste, auch auf der leeren Seite des Editors). Im Dialog wählst du unter **Art und System** das Profil, gibst den **Namen** ein (Buchstaben, Ziffern, `_` und `-`), prüfst den **Ordner im Projekt** (Vorgabe `graphics`) und klickst auf **Anlegen**. **Sprite-Datei öffnen …** holt eine vorhandene Datei aus dem Projekt.
 
@@ -80,7 +80,7 @@ Der Sprite-Editor hat drei Bereiche nebeneinander:
 
 Die **Werkzeugleiste** enthält, von links nach rechts: **Stift** (D), **Radierer** (E), **Pipette** (I), **Füllen** (F), **Linie** (L), **Rechteck** (R), **Auswahl** (S), **Waagerecht spiegeln** (X), **Senkrecht spiegeln** (Y), Rückgängig und Wiederholen, **Onion Skin** (O), **Raster** (G), Zoom (**Verkleinern**, Anzeige in Prozent, **Vergrößern**, **Einpassen**) und rechts die Dateiknöpfe **PNG laden …**, **Exportieren …** und **Speichern**. Die Knöpfe zeigen beim Daraufzeigen ihre Taste. Die **Fußzeile** nennt Name, Größe und „Bild i von n“; ungespeicherte Änderungen markiert ein **●**, eine Auswahl nennt dort ihre Größe.
 
-![Der Reiter Grafik mit der Seite „Sprites“ und der Datei bit.vcsprite: links die Sprite-Dateien und vier Bilder, in der Mitte das 12x21 Pixel große Multicolor-Sprite einer Roboterfigur in Blau und Weiß, rechts die Karten „Farben“, „Sprite“ (Mehrfarbig an), „Vorschau im Spiel“ und „Verschieben“. Unter der Zeichenfläche steht der Hinweis „Keine Animation“.](bild:sprite-c64 "Der Sprite-Editor mit einem Multicolor-Sprite.")
+![Der Bereich „Grafik“ mit der Seite „Sprites“ und der Datei bit.vcsprite: links die vier Bilder (Frames) und die Liste der Animationen (noch leer), in der Mitte das 12x21 Pixel große Multicolor-Sprite einer Roboterfigur in Blau und Weiß, rechts die Karten „ZEICHENFARBE“, „SPRITE“ (Mehrfarbig an) und „VORSCHAU UND SPEICHER“. Unter der Zeichenfläche steht der Hinweis „Keine Animation“.](bild:sprite-c64 "Der Sprite-Editor mit einem Multicolor-Sprite.")
 
 **Tasten** (die Einzeltasten gelten, wenn die Zeichenfläche den Fokus hat):
 
@@ -101,6 +101,16 @@ Die **Werkzeugleiste** enthält, von links nach rechts: **Stift** (D), **Radiere
 | Cmd/Strg+Umschalt+E | Export-Dialog |
 
 Alle Werkzeuge, Zoom, Raster und Onion Skin erreichst du auch über die **Befehlspalette** (Cmd/Strg+K). Mit dem Werkzeug **Auswahl** öffnet ein Rechtsklick auf die Fläche ein Menü mit Kopieren, Ausschneiden, Einfügen, Alles auswählen, Auswahl löschen und Auswahl aufheben.
+
+### Im eigenen Fenster
+
+Auf einem zweiten Bildschirm oder neben dem Code arbeitest du bequemer, wenn der Sprite-Editor sein eigenes Fenster hat. Du erreichst das über den Knopf **In eigenem Fenster öffnen** ganz rechts in der Kopfzeile, über Cmd/Strg+Alt+A oder indem du die Überschrift mit der Maus aus dem Fenster ziehst. Die Datei bleibt dabei geladen, auch dein Rückgängig-Verlauf.
+
+So geht es auch mit dem Zeichensatz-, Tile-, Map-, Bildschirm- und Palette-Editor, dem Tracker und dem Disk-Editor; je Editor gibt es ein Fenster.
+
+Im Hauptfenster steht an der Stelle des Editors ein Hinweis mit den Knöpfen **Fenster zeigen** und **Zurück ins Hauptfenster**. Ein Klick auf eine Sprite-Datei im Projektbaum öffnet sie im Sprite-Fenster. Schließt du das Fenster, kommt der Inhalt ins Hauptfenster zurück. Ungespeichertes geht nicht verloren: Beim Beenden und beim Projektwechsel fragt VintageCoder auch danach. Jedes Projekt merkt sich seine Fenster: Wechselst du zurück oder startest du neu, gehen sie mit ihren Dateien wieder auf.
+
+**Exportieren …** zeigt seinen Dialog in dem Fenster, in dem du gerade arbeitest. **F5** speichert aus einem Editorfenster nur dessen Datei (und wie immer die Quelltexte) und startet das Programm. Willst du alles sichern, auch die anderen Editoren, nimm **Cmd/Strg+Alt+S** (Alle speichern); das geht aus jedem Fenster. Auf das Fenster des Disk-Editors kannst du Dateien aus dem Dateimanager ziehen.
 
 ### Hires oder Multicolor, je Bild
 
@@ -148,7 +158,7 @@ Eine **Animation** entsteht aus mehreren Frames (Bildern), die kurz nacheinander
 3. Für eine Folge wechselst du links zum Reiter **Animationen**. **Neu** legt eine Animation mit dem gewählten Bild an; mehrere Animationen wählst du über ihre Knöpfe, im Feld **Name der Animation** benennst du sie, **Löschen** entfernt die ganze Animation. Der **Ablauf** ist **Schleife**, **Hin und zurück** oder **Einmal**. Die Schritte stehen als Filmstreifen: Jeder zeigt Miniatur, Nummer und **Dauer in Bildern** (1 Bild = 1/50 Sekunde). Du verschiebst einen Schritt mit den Pfeilknöpfen oder durch Ziehen, entfernst ihn oder hängst mit **Gewähltes Bild anhängen** das gewählte Bild als neuen Schritt an. Das Feld **Tempo (Bilder pro Sekunde)** setzt die Dauer aller Schritte auf einmal.
 4. **Abspielen:** Unter der Zeichenfläche zeigt die **Zeitleiste** die gewählte Animation. Der Knopf **Abspielen** startet sie in Echtzeit, **Anhalten** stoppt sie. Der Ablauf lässt sich dort per Klick weiterschalten, und **Vorschau vergrößern** öffnet die Animation in einem eigenen Fenster. Ein Klick auf einen Schritt wählt sein Bild zum Bearbeiten.
 
-![Der Sprite-Editor mit bit.vcsprite, Reiter „Animationen“. Links die Animation „laufen“ mit Schleife, Tempo 8,3 und zwei Bildern, in der Mitte die vergrößerte Figur, darunter die Zeitleiste mit der Animation und zwei Bildern, rechts Farben und die Vorschau im Spiel.](bild:sprite-animation "Der Reiter „Animationen“ mit der Animation „laufen“ und der Zeitleiste unter der Zeichenfläche.")
+![Der Sprite-Editor mit bit.vcsprite. Links zwei markierte Bilder und die Animation „laufen“ mit Schleife, Tempo 8,3 und zwei Bildern, in der Mitte die vergrößerte Figur, darunter die Zeitleiste mit der Animation, rechts Farben, Sprite-Einstellungen und die Vorschau im Spiel.](bild:sprite-animation "Die Animation „laufen“ mit der Zeitleiste unter der Zeichenfläche.")
 
 Es geht auch umgekehrt: Markiere in der Bilderliste mit **Umschalt-** oder **Strg-Klick** mehrere Bilder (**Cmd/Strg+A** markiert alle) und klicke auf **Animation aus Auswahl**. Der Dialog **Animation aus n Bildern** fragt nach dem Namen, dem **Ablauf** und dem **Tempo (Bilder pro Sekunde)**; die Bilder laufen in der Reihenfolge der Liste. Das Menü per Rechtsklick auf ein Bild bietet dasselbe als **Animation aus Auswahl …**.
 
@@ -214,8 +224,8 @@ So funktioniert es:
 - Das Programm kopiert die Zeilen des gewählten Laufbilds in den Player-Speicher an die Höhe, in der die Figur steht. Waagerecht setzt es nur die Positionsregister.
 - Die Konstanten `bit1_p0` bis `bit1_p3` kommen aus dem Export und enthalten die im Editor gewählten Farben.
 
-1. Öffne `examples/atari/figur`, baue mit **F7**, starte mit **F5**.
-2. Ändere im Editor die Farbe eines Players in `bit1.vcpmg`, baue und starte neu.
+1. Öffne `examples/atari/figur`, starte den Build mit **F7** und das Programm mit **F5**.
+2. Ändere im Editor die Farbe eines Players in `bit1.vcpmg`, starte den Build und das Programm neu.
 
 ## Hardware-Besonderheiten und Grenzen
 
@@ -231,9 +241,9 @@ Was das bedeutet: Mehr als acht Sprites gleichzeitig gehen nur mit Tricks (Raste
 
 ## Vom Editor ins Programm
 
-1. **Exportieren …** (Werkzeugleiste oder **Cmd/Strg+Umschalt+E**) öffnet den Export-Dialog. Dort wählst du das **Format** (**Assembler**, **Konstanten**, **Binär**, **PRG** oder **BASIC DATA**), den **Namen** und je nach Format eine **Adresse**. Die **Vorschau** zeigt Text und Bytes. Mit **In Projekt speichern**, **Als Include einfügen**, **In Quelltext kopieren** oder **Im Emulator testen** bestimmst du, was mit dem Ergebnis geschieht. Zum Einbinden brauchst du den Export nicht: Beim Bauen (**F7**) wandelt VintageCoder das Sprite beim `.include` selbst um.
+1. **Exportieren …** (Werkzeugleiste oder **Cmd/Strg+Umschalt+E**) öffnet den Export-Dialog. Dort wählst du das **Format** (**Assembler**, **Konstanten**, **Binär**, **PRG** oder **BASIC DATA**), den **Namen** und je nach Format eine **Adresse**. Die **Vorschau** zeigt Text und Bytes. Mit **In Projekt speichern**, **Als Include einfügen**, **In Quelltext kopieren** oder **Im Emulator testen** bestimmst du, was mit dem Ergebnis geschieht. Zum Einbinden brauchst du den Export nicht: Beim Build (**F7**) wandelt VintageCoder das Sprite beim `.include` selbst um.
 2. **Assembler:** `.include "graphics/bit.vcsprite"` an die Stelle im Speicher, die du mit `.org` festlegst (C64: Vielfaches von 64). Der Export liefert Daten und die Farbkonstanten `bit_sprite`, `bit_mc1`, `bit_mc2`.
-3. **BASIC:** Format **BASIC DATA** exportieren (auf Wunsch mit **Einleseroutine mitliefern**) und mit `#include` einbinden; die Zeilen mit `READ` und `POKE` in den Sprite-Speicher kopieren.
+3. **BASIC:** Auf C64, C128 und MEGA65 schreibst du `#include "graphics/bit.vcsprite" loader` und rufst am Programmanfang `GOSUB @load_bit` auf (im Export-Dialog: **BASIC DATA** mit **Loader mitliefern**). Ohne `loader` bindet `#include` nur die `DATA`-Zeilen ein, die du mit `READ` und `POKE` selbst in den Sprite-Speicher kopierst. Auf Plus/4, C16 und VC-20, wo es keinen Sprite-Loader gibt, liefert dir der Export-Dialog dafür auf Wunsch die Leseschleife mit (**Einleseroutine mitliefern**).
 4. **Rohdaten:** Format **Binär** für `.incbin` oder zum Laden von Diskette.
 5. Im Programm setzt du **Zeiger, Farben, Position und „Sprite an“** (siehe die zwei Beispiele oben).
 
@@ -246,8 +256,8 @@ Was das bedeutet: Mehr als acht Sprites gleichzeitig gehen nur mit Tricks (Raste
 
 ## Wie geht es weiter?
 
-- Der Hintergrund, vor dem sich dein Sprite bewegt, entsteht im [Bildschirm- und Kachel-Editor](kapitel:bildschirm-kacheln).
+- Der Hintergrund, vor dem sich dein Sprite bewegt, entsteht im [Bildschirm- und Tile-Editor](kapitel:bildschirm-kacheln).
 - Die Farben wählst du aus der [Palette](kapitel:paletten) deines Systems.
 - Begriffe nachschlagen: Glossar am Ende des Anwenderhandbuchs (Sprite, Frame, Multicolor, Sprite-Zeiger, PMG).
 
-Im nächsten Kapitel setzt du Zeichen und Kacheln zu ganzen Bildern zusammen: [Bildschirm- und Kachel-Editor](kapitel:bildschirm-kacheln). Nachschlagen: [Sprite-/PMG-Editor](hilfe:sprite), [Export](hilfe:export).
+Im nächsten Kapitel setzt du Zeichen und Tiles zu ganzen Bildern zusammen: [Bildschirm- und Tile-Editor](kapitel:bildschirm-kacheln). Nachschlagen: [Sprite-/PMG-Editor](hilfe:sprite), [Export](hilfe:export).

@@ -103,6 +103,85 @@ pub fn include_aufloesen(root: &Path, vom: &str, pfad: &str) -> Value {
     json!({ "status": if pfad.starts_with("build/export/") { "legacy" } else { "missing" } })
 }
 
+/// Dateien, die von Programmen des Projekts per `.include`/`#include` eingebunden werden (Projektpfade, sortiert), für die Marke „INC“ im Projektbaum.
+/// Rein textlich: jede Zeile, die mit `.include`, `#include` oder `include` und einem Pfad in Anführungszeichen beginnt, wird wie beim Absprung aufgelöst
+/// (neben der Datei, dann ab der Wurzel); rekursiv, jede Datei wird nur einmal gelesen (Zyklenschutz). Nicht erfasst: `.incbin`, Systembibliotheken `<…>`,
+/// `#asm … with`, Pfade aus Makros oder Ausdrücken, bedingte Zweige (jede Zeile zählt). Die Programme selbst stehen nie darin.
+pub fn eingebunden(root: &Path, programme: &[String]) -> Vec<String> {
+    use std::collections::BTreeSet;
+    const MEDIEN: [&str; 8] = [".vcsprite", ".vcpmg", ".vcchar", ".vctiles", ".vcscreen", ".vcsong", ".vcplay", ".vcpal"];
+    let mut gesehen: BTreeSet<String> = programme.iter().cloned().collect();
+    let mut ergebnis = BTreeSet::new();
+    let mut offen: Vec<String> = programme.to_vec();
+    while let Some(vom) = offen.pop() {
+        let pfad = root.join(&vom);
+        if !pfad.metadata().map_or(false, |m| m.is_file() && m.len() <= 4_000_000) { continue }
+        let Ok(text) = std::fs::read_to_string(&pfad) else { continue };
+        for zeile in text.lines() {
+            let t = zeile.trim_start().to_ascii_lowercase();
+            if t.starts_with(".incbin") || t.starts_with("incbin") { continue }
+            let Some((ziel, _, _)) = vc_ide_model::editor_names::include_span(zeile) else { continue };
+            let r = include_aufloesen(root, &vom, &ziel);
+            if r["status"] != "ok" { continue }
+            let Some(rel) = r["rel"].as_str() else { continue };
+            if !programme.iter().any(|p| p == rel) { ergebnis.insert(rel.to_string()); }
+            if !MEDIEN.iter().any(|e| rel.to_ascii_lowercase().ends_with(e)) && gesehen.insert(rel.to_string()) { offen.push(rel.to_string()); }
+        }
+    }
+    ergebnis.into_iter().collect()
+}
+
+/// Include-Struktur des Projekts (Ansicht „Projektstruktur“, dev#79): wer bindet wen ein. Dieselbe textliche Auflösung wie [`eingebunden`], aber mit den
+/// **Kanten** (Datei → eingebundene Datei, Zeile der Anweisung). Die Programme sind die Wurzeln und stehen auch dann in `dateien`, wenn nichts auf sie zeigt.
+/// Eine Kante trägt `fehlt` (Ziel nicht gefunden; `nach` ist dann der Pfad, wie er im Quelltext steht) und `zyklus` (das Ziel erreicht die einbindende Datei
+/// wieder, auch eine Datei, die sich selbst einbindet). Medien (`.vcsprite` …) sind Blätter: sie werden nicht gelesen. Grenzen wie bei [`eingebunden`]:
+/// nur textliche `.include`/`#include` mit Pfad in Anführungszeichen; nicht erfasst sind `.incbin`, Systembibliotheken `<…>`, `#asm … with`, Pfade aus Makros
+/// und bedingte Zweige (jede Zeile zählt). Ergebnis: `{ programme, dateien: [{ datei, art }], kanten: [{ von, nach, zeile, fehlt, zyklus }] }`, sortiert nach Datei und Zeile.
+pub fn struktur(root: &Path, programme: &[String]) -> Value {
+    use std::collections::{BTreeMap, BTreeSet};
+    const MEDIEN: [&str; 8] = [".vcsprite", ".vcpmg", ".vcchar", ".vctiles", ".vcscreen", ".vcsong", ".vcplay", ".vcpal"];
+    let ist_medium = |r: &str| MEDIEN.iter().any(|e| r.to_ascii_lowercase().ends_with(e));
+    let mut dateien: BTreeMap<String, &'static str> = BTreeMap::new();
+    for p in programme { dateien.insert(p.clone(), "quelle"); }
+    let mut gelesen: BTreeSet<String> = BTreeSet::new();
+    let mut offen: Vec<String> = programme.to_vec();
+    // (von, nach, zeile, fehlt)
+    let mut kanten: Vec<(String, String, usize, bool)> = vec![];
+    while let Some(vom) = offen.pop() {
+        if !gelesen.insert(vom.clone()) { continue }
+        let pfad = root.join(&vom);
+        if !pfad.metadata().map_or(false, |m| m.is_file() && m.len() <= 4_000_000) { continue }
+        let Ok(text) = std::fs::read_to_string(&pfad) else { continue };
+        for (i, zeile) in text.lines().enumerate() {
+            let t = zeile.trim_start().to_ascii_lowercase();
+            if t.starts_with(".incbin") || t.starts_with("incbin") { continue }
+            let Some((ziel, _, _)) = vc_ide_model::editor_names::include_span(zeile) else { continue };
+            let r = include_aufloesen(root, &vom, &ziel);
+            if r["status"] != "ok" { kanten.push((vom.clone(), ziel, i + 1, true)); continue }
+            let Some(rel) = r["rel"].as_str() else { continue };
+            let medium = ist_medium(rel);
+            dateien.entry(rel.to_string()).or_insert(if medium { "medium" } else { "quelle" });
+            kanten.push((vom.clone(), rel.to_string(), i + 1, false));
+            if !medium && !gelesen.contains(rel) { offen.push(rel.to_string()); }
+        }
+    }
+    // Zyklus: das Ziel erreicht die einbindende Datei wieder
+    let mut folgt: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    for (v, n, _, f) in &kanten { if !*f { folgt.entry(v.as_str()).or_default().push(n.as_str()); } }
+    let erreicht = |start: &str, ziel: &str| -> bool {
+        let mut gesehen: BTreeSet<&str> = BTreeSet::new(); let mut stapel = vec![start];
+        while let Some(x) = stapel.pop() {
+            if x == ziel { return true }
+            if !gesehen.insert(x) { continue }
+            if let Some(v) = folgt.get(x) { stapel.extend(v.iter().copied()); }
+        }
+        false
+    };
+    let mut k: Vec<Value> = kanten.iter().map(|(v, n, z, f)| json!({ "von": v, "nach": n, "zeile": z, "fehlt": f, "zyklus": !*f && erreicht(n, v) })).collect();
+    k.sort_by(|a, b| (a["von"].as_str(), a["zeile"].as_u64()).cmp(&(b["von"].as_str(), b["zeile"].as_u64())));
+    json!({ "programme": programme, "dateien": dateien.iter().map(|(d, a)| json!({ "datei": d, "art": a })).collect::<Vec<_>>(), "kanten": k })
+}
+
 fn starte(mut c: std::process::Command) -> Result<(), Fehler> {
     if gesperrt() { return Ok(()); }
     c.stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn().map(|_| ()).map_err(|e| fehler("extern-fehlgeschlagen", e))
@@ -111,7 +190,7 @@ fn starte(mut c: std::process::Command) -> Result<(), Fehler> {
 /// Im Dateimanager zeigen (Finder, Explorer, Ordner des Dateimanagers)
 pub fn im_ordner_zeigen(p: &Path) -> Result<(), Fehler> {
     #[cfg(target_os = "macos")] { let mut c = std::process::Command::new("open"); c.arg("-R").arg(p); starte(c) }
-    #[cfg(target_os = "windows")] { use std::os::windows::process::CommandExt; let mut c = std::process::Command::new("explorer"); c.raw_arg(format!("/select,\"{}\"", p.display())); starte(c) }   // in Anführungszeichen, sonst öffnet „Dokumente“ bei Leerzeichen im Pfad
+    #[cfg(target_os = "windows")] { use std::os::windows::process::CommandExt; let mut c = std::process::Command::new("explorer"); c.raw_arg(vc_ide::launch::explorer_argument(p)); starte(c) }
     #[cfg(all(unix, not(target_os = "macos")))] { let mut c = std::process::Command::new("xdg-open"); c.arg(if p.is_dir() { p } else { p.parent().unwrap_or(p) }); starte(c) }
 }
 /// Endungen, bei denen „Öffnen“ ein Programm ausführt (Windows, macOS, Linux)
@@ -139,6 +218,37 @@ pub fn staende(root: &Path, rels: &[String]) -> Value {
 #[cfg(test)]
 mod include_tests {
     use super::*;
+    #[test] fn eingebundene_dateien_rekursiv_mit_zyklus_mehrfach_und_fehlend() {
+        let d = std::env::temp_dir().join(format!("vc-eing-{}", std::process::id())); let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(d.join("lib")).unwrap(); std::fs::create_dir_all(d.join("old")).unwrap();
+        let w = |n: &str, t: &str| std::fs::write(d.join(n), t).unwrap();
+        w("main.asm", "; .include \"kommentar.inc\"\n.include \"hal.asm\"\n  .include \"lib/a.inc\"\n.include <mega65/kernal.asm>\n.incbin \"daten.bin\"\n.include \"fehlt.inc\"\n.include \"zwei.asm\"\n");
+        w("zwei.asm", ".include \"hal.asm\"\n#include \"lib/b.inc\"\n");   // hal.asm mehrfach, zwei.asm ist selbst Programm
+        w("hal.asm", "nop\n"); w("lib/a.inc", ".include \"b.inc\"\n"); w("lib/b.inc", ".include \"a.inc\"\n.include \"lib/c.inc\"\n");   // a und b binden sich gegenseitig ein
+        w("lib/c.inc", "nop\n"); w("daten.bin", "x"); w("kommentar.inc", ""); w("old/test.asm", ".include \"lib/c.inc\"\n");   // old/test.asm ist kein Programm: zählt nicht
+        let r = eingebunden(&d, &["main.asm".into(), "zwei.asm".into()]);
+        assert_eq!(r, vec!["hal.asm", "lib/a.inc", "lib/b.inc", "lib/c.inc"], "verschachtelt, einmal, ohne Programme, Kommentare, incbin, Systembibliothek und Fehlendes");
+        assert!(eingebunden(&d, &[]).is_empty());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+    #[test] fn struktur_mit_kanten_zyklus_fehlend_und_medium() {
+        let d = std::env::temp_dir().join(format!("vc-struk-{}", std::process::id())); let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(d.join("lib")).unwrap();
+        let w = |n: &str, t: &str| std::fs::write(d.join(n), t).unwrap();
+        w("main.asm", "; .include \"kommentar.inc\"\n.include \"hal.asm\"\n.include \"lib/a.inc\"\n.include <mega65/kernal.asm>\n.incbin \"daten.bin\"\n.include \"fehlt.inc\"\n.include \"held.vcsprite\"\n");
+        w("hal.asm", "nop\n"); w("lib/a.inc", ".include \"b.inc\"\n"); w("lib/b.inc", ".include \"a.inc\"\n.include \"lib/b.inc\"\n"); w("held.vcsprite", "{}"); w("daten.bin", "x");
+        w("allein.asm", "nop\n");
+        let r = struktur(&d, &["main.asm".into(), "allein.asm".into()]);
+        let kanten: Vec<(String, String, u64, bool, bool)> = r["kanten"].as_array().unwrap().iter().map(|k| (k["von"].as_str().unwrap().into(), k["nach"].as_str().unwrap().into(), k["zeile"].as_u64().unwrap(), k["fehlt"].as_bool().unwrap(), k["zyklus"].as_bool().unwrap())).collect();
+        let e = |v: &str, n: &str, z: u64, f: bool, c: bool| (v.to_string(), n.to_string(), z, f, c);
+        assert_eq!(kanten, vec![
+            e("lib/a.inc", "lib/b.inc", 1, false, true), e("lib/b.inc", "lib/a.inc", 1, false, true), e("lib/b.inc", "lib/b.inc", 2, false, true),
+            e("main.asm", "hal.asm", 2, false, false), e("main.asm", "lib/a.inc", 3, false, false), e("main.asm", "fehlt.inc", 6, true, false), e("main.asm", "held.vcsprite", 7, false, false)]);
+        let dat: Vec<(String, String)> = r["dateien"].as_array().unwrap().iter().map(|k| (k["datei"].as_str().unwrap().into(), k["art"].as_str().unwrap().into())).collect();
+        assert!(dat.contains(&("allein.asm".into(), "quelle".into())) && dat.contains(&("held.vcsprite".into(), "medium".into())) && !dat.iter().any(|x| x.0.contains("fehlt") || x.0.contains("kernal") || x.0.contains("daten")));
+        assert!(struktur(&d, &[])["kanten"].as_array().unwrap().is_empty());
+        let _ = std::fs::remove_dir_all(&d);
+    }
     #[test] fn include_pfad_wird_neben_der_datei_dann_ab_der_wurzel_gesucht() {
         let d = std::env::temp_dir().join(format!("vc-inc-{}", std::process::id())); let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(d.join("src")).unwrap(); std::fs::create_dir_all(d.join("graphics")).unwrap();

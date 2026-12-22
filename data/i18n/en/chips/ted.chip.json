@@ -1,9 +1,44 @@
 {
  "source": "chips/ted.chip.json",
  "entries": {
+  "/groups/0/label": {
+   "de": "Bildschirm",
+   "en": "Screen",
+   "status": "maschinell"
+  },
+  "/groups/1/label": {
+   "de": "Farben",
+   "en": "Colors",
+   "status": "maschinell"
+  },
+  "/groups/2/label": {
+   "de": "Ton",
+   "en": "Sound",
+   "status": "maschinell"
+  },
+  "/groups/3/label": {
+   "de": "Timer",
+   "en": "Timers",
+   "status": "maschinell"
+  },
+  "/groups/4/label": {
+   "de": "Interrupt",
+   "en": "Interrupt",
+   "status": "unverändert"
+  },
+  "/groups/5/label": {
+   "de": "System",
+   "en": "System",
+   "status": "unverändert"
+  },
   "/regs/0/doc": {
    "de": "Timer 1 Low",
    "en": "Timer 1 low",
+   "status": "maschinell"
+  },
+  "/regs/0/split/doc": {
+   "de": "Timer 1 (16 Bit)",
+   "en": "Timer 1 (16 bit)",
    "status": "maschinell"
   },
   "/regs/1/doc": {
@@ -16,6 +51,11 @@
    "en": "Timer 2 low",
    "status": "maschinell"
   },
+  "/regs/2/split/doc": {
+   "de": "Timer 2 (16 Bit)",
+   "en": "Timer 2 (16 bit)",
+   "status": "maschinell"
+  },
   "/regs/3/doc": {
    "de": "Timer 2 High",
    "en": "Timer 2 high",
@@ -26,34 +66,134 @@
    "en": "Timer 3 low",
    "status": "maschinell"
   },
+  "/regs/4/split/doc": {
+   "de": "Timer 3 (16 Bit)",
+   "en": "Timer 3 (16 bit)",
+   "status": "maschinell"
+  },
   "/regs/5/doc": {
    "de": "Timer 3 High",
    "en": "Timer 3 high",
    "status": "maschinell"
   },
   "/regs/6/doc": {
-   "de": "Steuerung 1: Bit 7 Rasterzeile 8, Bit 6 ECM, Bit 5 BMM, Bit 4 Anzeige an, Bit 3 24/25 Zeilen, Bit 0-2 Y-Scroll",
-   "en": "Control 1: bit 7 raster line 8, bit 6 ECM, bit 5 BMM, bit 4 display on, bit 3 24/25 rows, bits 0-2 Y scroll",
+   "de": "Steuerung 1: Bit 7 Testbit (muss 0 bleiben), Bit 6 ECM, Bit 5 BMM, Bit 4 Anzeige an, Bit 3 24/25 Zeilen, Bit 0-2 Y-Scroll",
+   "en": "Control 1: bit 7 test bit (must stay 0), bit 6 ECM, bit 5 BMM, bit 4 display on, bit 3 24/25 rows, bits 0-2 Y scroll",
+   "status": "maschinell"
+  },
+  "/regs/6/bits/0/doc": {
+   "de": "Testbit des Herstellers, muss 0 bleiben",
+   "en": "Manufacturer test bit, must stay 0",
+   "status": "maschinell"
+  },
+  "/regs/6/bits/1/doc": {
+   "de": "Extended Color Mode",
+   "en": "Extended color mode",
+   "status": "maschinell"
+  },
+  "/regs/6/bits/2/doc": {
+   "de": "Bitmap-Modus",
+   "en": "Bitmap mode",
+   "status": "maschinell"
+  },
+  "/regs/6/bits/3/doc": {
+   "de": "Anzeige an (0 = Bildschirm ausgeblendet)",
+   "en": "Display on (0 = screen blanked)",
+   "status": "maschinell"
+  },
+  "/regs/6/bits/4/doc": {
+   "de": "24/25 Zeilen (0 = 24, 1 = 25)",
+   "en": "24/25 rows (0 = 24, 1 = 25)",
+   "status": "maschinell"
+  },
+  "/regs/6/bits/5/doc": {
+   "de": "Vertikales Scrollen",
+   "en": "Vertical scrolling",
    "status": "maschinell"
   },
   "/regs/7/doc": {
-   "de": "Steuerung 2: Bit 7 Reverse aus, Bit 6 PAL/NTSC, Bit 5 Freeze, Bit 4 Multicolor, Bit 3 38/40 Spalten, Bit 0-2 X-Scroll",
-   "en": "Control 2: bit 7 reverse off, bit 6 PAL/NTSC, bit 5 freeze, bit 4 multicolor, bit 3 38/40 columns, bits 0-2 X scroll",
+   "de": "Steuerung 2: Bit 7 Reverse aus, Bit 6 NTSC/PAL (1 = NTSC), Bit 5 Freeze, Bit 4 Multicolor, Bit 3 38/40 Spalten, Bit 0-2 X-Scroll",
+   "en": "Control 2: bit 7 reverse off, bit 6 NTSC/PAL (1 = NTSC), bit 5 freeze, bit 4 multicolor, bit 3 38/40 columns, bits 0-2 X scroll",
+   "status": "maschinell"
+  },
+  "/regs/7/bits/0/doc": {
+   "de": "Reverse aus (1 = Bit 7 des Zeichencodes zählt zum Zeichen, 256 Zeichen)",
+   "en": "Reverse off (1 = bit 7 of the character code selects the character, 256 characters)",
+   "status": "maschinell"
+  },
+  "/regs/7/bits/1/doc": {
+   "de": "NTSC (1) oder PAL (0)",
+   "en": "NTSC (1) or PAL (0)",
+   "status": "maschinell"
+  },
+  "/regs/7/bits/2/doc": {
+   "de": "Freeze",
+   "en": "Freeze",
+   "status": "unverändert"
+  },
+  "/regs/7/bits/3/doc": {
+   "de": "Multicolor-Modus",
+   "en": "Multicolor mode",
+   "status": "maschinell"
+  },
+  "/regs/7/bits/4/doc": {
+   "de": "38/40 Spalten (0 = 38, 1 = 40)",
+   "en": "38/40 columns (0 = 38, 1 = 40)",
+   "status": "maschinell"
+  },
+  "/regs/7/bits/5/doc": {
+   "de": "Horizontales Scrollen",
+   "en": "Horizontal scrolling",
    "status": "maschinell"
   },
   "/regs/8/doc": {
-   "de": "Tastatur-Latch (Joystick/Tastatur lesen)",
-   "en": "Keyboard latch (read joystick/keyboard)",
+   "de": "Tastatur-Latch (Schreiben tastet die Tastaturzeilen ab, Lesen liefert den gehaltenen Wert)",
+   "en": "Keyboard latch (writing scans the keyboard lines, reading returns the latched value)",
    "status": "maschinell"
   },
   "/regs/9/doc": {
-   "de": "IRQ-Status (Schreiben 1 löscht)",
-   "en": "IRQ status (write 1 clears)",
+   "de": "IRQ-Status (Schreiben von 1 löscht das einzelne Bit)",
+   "en": "IRQ status (writing 1 clears the individual bit)",
+   "status": "maschinell"
+  },
+  "/regs/9/bits/0/doc": {
+   "de": "Interrupt aktiv (Kehrwert des IRQ-Pins)",
+   "en": "Interrupt active (inverse of the IRQ pin)",
+   "status": "maschinell"
+  },
+  "/regs/9/bits/1/doc": {
+   "de": "Timer 3 bis 0 heruntergezählt",
+   "en": "Timer 3 has counted down to 0",
+   "status": "maschinell"
+  },
+  "/regs/9/bits/2/doc": {
+   "de": "Timer 2 bis 0 heruntergezählt",
+   "en": "Timer 2 has counted down to 0",
+   "status": "maschinell"
+  },
+  "/regs/9/bits/3/doc": {
+   "de": "Timer 1 bis 0 heruntergezählt",
+   "en": "Timer 1 has counted down to 0",
+   "status": "maschinell"
+  },
+  "/regs/9/bits/4/doc": {
+   "de": "Lightpen (beim Plus/4 ohne Funktion, für Erweiterungen vorgesehen)",
+   "en": "Light pen (no function on the Plus/4, reserved for expansion)",
+   "status": "maschinell"
+  },
+  "/regs/9/bits/5/doc": {
+   "de": "Rasterinterrupt (Rasterzeile erreicht)",
+   "en": "Raster interrupt (raster line reached)",
    "status": "maschinell"
   },
   "/regs/10/doc": {
    "de": "IRQ-Maske; Bit 0 = Rasterzeile Bit 8",
    "en": "IRQ mask; bit 0 = raster line bit 8",
+   "status": "maschinell"
+  },
+  "/regs/10/bits/0/doc": {
+   "de": "Rasterzeile Bit 8 (Vergleichswert)",
+   "en": "Raster line bit 8 (compare value)",
    "status": "maschinell"
   },
   "/regs/11/doc": {
@@ -66,9 +206,19 @@
    "en": "Cursor position high (bits 0-1)",
    "status": "maschinell"
   },
+  "/regs/12/bits/0/doc": {
+   "de": "Cursorposition Bit 8-9",
+   "en": "Cursor position bits 8-9",
+   "status": "maschinell"
+  },
   "/regs/13/doc": {
    "de": "Cursorposition Low",
    "en": "Cursor position low",
+   "status": "maschinell"
+  },
+  "/regs/13/split/doc": {
+   "de": "Cursorposition (10 Bit)",
+   "en": "Cursor position (10 bit)",
    "status": "maschinell"
   },
   "/regs/14/doc": {
@@ -76,9 +226,19 @@
    "en": "Tone 1 frequency low",
    "status": "maschinell"
   },
+  "/regs/14/split/doc": {
+   "de": "Ton 1 Frequenz (10 Bit)",
+   "en": "Voice 1 frequency (10 bit)",
+   "status": "maschinell"
+  },
   "/regs/15/doc": {
    "de": "Ton 2 Frequenz Low",
    "en": "Tone 2 frequency low",
+   "status": "maschinell"
+  },
+  "/regs/15/split/doc": {
+   "de": "Ton 2 Frequenz (10 Bit)",
+   "en": "Voice 2 frequency (10 bit)",
    "status": "maschinell"
   },
   "/regs/16/doc": {
@@ -86,14 +246,59 @@
    "en": "Tone 2 frequency high (bits 0-1)",
    "status": "maschinell"
   },
+  "/regs/16/bits/0/doc": {
+   "de": "Ton 2 Frequenz Bit 8-9",
+   "en": "Voice 2 frequency bits 8-9",
+   "status": "maschinell"
+  },
   "/regs/17/doc": {
-   "de": "Ton: Bit 7 D/A-Modus, Bit 6 Ton 2 Rauschen, Bit 5 Ton 2 an, Bit 4 Ton 1 an, Bit 0-3 Lautstärke",
-   "en": "Sound: bit 7 D/A mode, bit 6 tone 2 noise, bit 5 tone 2 on, bit 4 tone 1 on, bits 0-3 volume",
+   "de": "Ton: Bit 7 Sound-Reload (Testbit), Bit 6 Ton 2 Rauschen, Bit 5 Ton 2 an, Bit 4 Ton 1 an, Bit 0-3 Lautstärke (0 = aus bis 8 = laut, 9-15 wie 8)",
+   "en": "Sound: bit 7 sound reload (test bit), bit 6 voice 2 noise, bit 5 voice 2 on, bit 4 voice 1 on, bits 0-3 volume (0 = off to 8 = loud, 9-15 as 8)",
+   "status": "maschinell"
+  },
+  "/regs/17/bits/0/doc": {
+   "de": "Sound-Reload (Testbit): setzt die Tongeneratoren und den Rauschgenerator zurück",
+   "en": "Sound reload (test bit): resets the tone generators and the noise generator",
+   "status": "maschinell"
+  },
+  "/regs/17/bits/1/doc": {
+   "de": "Rauschen statt Ton 2 (Ton 2 an hat Vorrang)",
+   "en": "Noise instead of voice 2 (voice 2 on takes precedence)",
+   "status": "maschinell"
+  },
+  "/regs/17/bits/2/doc": {
+   "de": "Ton 2 an (Rechteck)",
+   "en": "Voice 2 on (square wave)",
+   "status": "maschinell"
+  },
+  "/regs/17/bits/3/doc": {
+   "de": "Ton 1 an",
+   "en": "Voice 1 on",
+   "status": "maschinell"
+  },
+  "/regs/17/bits/4/doc": {
+   "de": "Lautstärke (0 = aus, 8 = laut, 9-15 wie 8)",
+   "en": "Volume (0 = off, 8 = loud, 9-15 as 8)",
    "status": "maschinell"
   },
   "/regs/18/doc": {
-   "de": "Bit 0-1 Ton 1 Frequenz High, Bit 2 Zeichensatz ROM/RAM, Bit 3-5 Bitmap-Adresse",
-   "en": "Bits 0-1 tone 1 frequency high, bit 2 character set ROM/RAM, bits 3-5 bitmap address",
+   "de": "Bit 0-1 Ton 1 Frequenz High, Bit 2 ROM/RAM für Zeichen- und Bitmapdaten, Bit 3-5 Bitmap-Adresse",
+   "en": "Bits 0-1 voice 1 frequency high, bit 2 ROM/RAM for character and bitmap data, bits 3-5 bitmap address",
+   "status": "maschinell"
+  },
+  "/regs/18/bits/0/doc": {
+   "de": "Bitmap-Adresse (Bit 13-15 der Adresse)",
+   "en": "Bitmap address (address bits 13-15)",
+   "status": "maschinell"
+  },
+  "/regs/18/bits/1/doc": {
+   "de": "Zeichen- und Bitmapdaten aus ROM (1) oder RAM (0) holen",
+   "en": "Fetch character and bitmap data from ROM (1) or RAM (0)",
+   "status": "maschinell"
+  },
+  "/regs/18/bits/2/doc": {
+   "de": "Ton 1 Frequenz Bit 8-9",
+   "en": "Voice 1 frequency bits 8-9",
    "status": "maschinell"
   },
   "/regs/19/doc": {
@@ -101,9 +306,29 @@
    "en": "Bits 2-7 character set address; bit 1 ROM status, bit 0 clock status",
    "status": "maschinell"
   },
+  "/regs/19/bits/0/doc": {
+   "de": "Zeichensatzadresse",
+   "en": "Character set address",
+   "status": "maschinell"
+  },
+  "/regs/19/bits/1/doc": {
+   "de": "ROM-Status",
+   "en": "ROM status",
+   "status": "maschinell"
+  },
+  "/regs/19/bits/2/doc": {
+   "de": "Taktstatus",
+   "en": "Clock status",
+   "status": "maschinell"
+  },
   "/regs/20/doc": {
    "de": "Bit 3-7 Videomatrix-Adresse",
    "en": "Bits 3-7 video matrix address",
+   "status": "maschinell"
+  },
+  "/regs/20/bits/0/doc": {
+   "de": "Videomatrix-Adresse",
+   "en": "Video matrix address",
    "status": "maschinell"
   },
   "/regs/21/doc": {
@@ -111,9 +336,29 @@
    "en": "Background color 0",
    "status": "maschinell"
   },
+  "/regs/21/bits/0/doc": {
+   "de": "Farbton",
+   "en": "Hue",
+   "status": "maschinell"
+  },
+  "/regs/21/bits/1/doc": {
+   "de": "Helligkeit",
+   "en": "Luminance",
+   "status": "maschinell"
+  },
   "/regs/22/doc": {
    "de": "Hintergrundfarbe 1",
    "en": "Background color 1",
+   "status": "maschinell"
+  },
+  "/regs/22/bits/0/doc": {
+   "de": "Farbton",
+   "en": "Hue",
+   "status": "maschinell"
+  },
+  "/regs/22/bits/1/doc": {
+   "de": "Helligkeit",
+   "en": "Luminance",
    "status": "maschinell"
   },
   "/regs/23/doc": {
@@ -121,9 +366,29 @@
    "en": "Background color 2",
    "status": "maschinell"
   },
+  "/regs/23/bits/0/doc": {
+   "de": "Farbton",
+   "en": "Hue",
+   "status": "maschinell"
+  },
+  "/regs/23/bits/1/doc": {
+   "de": "Helligkeit",
+   "en": "Luminance",
+   "status": "maschinell"
+  },
   "/regs/24/doc": {
    "de": "Hintergrundfarbe 3",
    "en": "Background color 3",
+   "status": "maschinell"
+  },
+  "/regs/24/bits/0/doc": {
+   "de": "Farbton",
+   "en": "Hue",
+   "status": "maschinell"
+  },
+  "/regs/24/bits/1/doc": {
+   "de": "Helligkeit",
+   "en": "Luminance",
    "status": "maschinell"
   },
   "/regs/25/doc": {
@@ -131,9 +396,24 @@
    "en": "Border color",
    "status": "maschinell"
   },
+  "/regs/25/bits/0/doc": {
+   "de": "Farbton",
+   "en": "Hue",
+   "status": "maschinell"
+  },
+  "/regs/25/bits/1/doc": {
+   "de": "Helligkeit",
+   "en": "Luminance",
+   "status": "maschinell"
+  },
   "/regs/26/doc": {
    "de": "Zeichenposition Reload High (Bit 0-1)",
    "en": "Character position reload high (bits 0-1)",
+   "status": "maschinell"
+  },
+  "/regs/26/bits/0/doc": {
+   "de": "Zeichenposition Bit 8-9",
+   "en": "Character position bits 8-9",
    "status": "maschinell"
   },
   "/regs/27/doc": {
@@ -141,7 +421,17 @@
    "en": "Character position reload low",
    "status": "maschinell"
   },
+  "/regs/27/split/doc": {
+   "de": "Zeichenposition, Reload (10 Bit)",
+   "en": "Character position reload (10 bit)",
+   "status": "maschinell"
+  },
   "/regs/28/doc": {
+   "de": "Rasterzeile Bit 8",
+   "en": "Raster line bit 8",
+   "status": "maschinell"
+  },
+  "/regs/28/bits/0/doc": {
    "de": "Rasterzeile Bit 8",
    "en": "Raster line bit 8",
    "status": "maschinell"
@@ -161,14 +451,34 @@
    "en": "Bits 3-6 blink counter, bits 0-2 vertical sub-line",
    "status": "maschinell"
   },
+  "/regs/31/bits/0/doc": {
+   "de": "Blinkzähler",
+   "en": "Blink counter",
+   "status": "maschinell"
+  },
+  "/regs/31/bits/1/doc": {
+   "de": "Vertikale Unterzeile",
+   "en": "Vertical sub-line",
+   "status": "maschinell"
+  },
   "/regs/32/doc": {
    "de": "Schreibzugriff schaltet ROM ein",
    "en": "Write access switches ROM on",
    "status": "maschinell"
   },
+  "/regs/32/guard": {
+   "de": "Das Schreiben schaltet das ROM ein.",
+   "en": "Writing switches the ROM on.",
+   "status": "maschinell"
+  },
   "/regs/33/doc": {
    "de": "Schreibzugriff schaltet RAM ein",
    "en": "Write access switches RAM on",
+   "status": "maschinell"
+  },
+  "/regs/33/guard": {
+   "de": "Das Schreiben schaltet das RAM ein.",
+   "en": "Writing switches the RAM on.",
    "status": "maschinell"
   }
  }

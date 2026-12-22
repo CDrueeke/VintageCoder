@@ -30,10 +30,16 @@
   "editor": "Editor",
   "assembler": "Assembler",
   "asm-expr": "Assembler: expressions and functions",
+  "asm-conventions": "Assembler: conventions and structure",
+  "asm-lexis": "Assembler: source code and lexical rules",
+  "asm-media": "Assembler: including media files",
+  "asm-cli": "Assembler: command line",
+  "asm-glossary": "Assembler: glossary",
   "asm-directives": "Assembler: directives",
   "asm-text": "Assembler: text and character sets",
   "asm-macros": "Assembler: labels, macros, scopes",
   "asm-library": "Assembler: system library",
+  "asm-errors": "Assembler: errors and warnings",
   "asm-index": "Assembler: cheat sheet and error codes",
   "basic": "BASIC",
   "basic-labels": "BASIC: labels and line numbers",
@@ -46,6 +52,7 @@
   "build": "Build and run",
   "cli": "Command line (vcc)",
   "debugger": "Debugger",
+  "basic-debug": "Debugging BASIC",
   "breakpoints": "Breakpoints",
   "memmap": "Memory map",
   "tests": "Tests with vcc test",
@@ -67,7 +74,7 @@
   "mega65": "MEGA65 (45GS02)",
   "emulators": "Emulators (home page, portable installation)",
   "roms": "ROM files",
-  "mega65-hardware": "MEGA65 on the device (USB, Ethernet; experimental)",
+  "mega65-hardware": "MEGA65 on the device (USB, Ethernet)",
   "release-auswahl": "Release selection (FEATURES.md, release.py)",
   "turbo-disk": "Turbo BASIC XL: disk",
   "extensions": "Extensions: security and rights",
@@ -75,24 +82,25 @@
   "asm-op-illegal": "Instructions: undocumented (6502)",
   "asm-op-45gs02": "Instructions: 45GS02 (MEGA65)",
   "asm-op-matrix": "Instructions: opcode matrices and comparison",
-  "asm-cpu-basics": "Basics of the 6502 family"
+  "asm-cpu-basics": "Basics of the 6502 family",
+  "registers": "Register Designer"
  },
  "files": {
   "start.md": {
    "status": "maschinell",
-   "source_hash": "119bb7aa1fac"
+   "source_hash": "d20115d19fa9"
   },
   "shortcuts.md": {
    "status": "maschinell",
-   "source_hash": "5a450062e1a9"
+   "source_hash": "37c351c87a81"
   },
   "dateibaum.md": {
    "status": "maschinell",
-   "source_hash": "f463b9ed1e5f"
+   "source_hash": "e2c9417fb265"
   },
   "layout.md": {
    "status": "maschinell",
-   "source_hash": "9eec9d938eda"
+   "source_hash": "9fc76fc736eb"
   },
   "pfadfelder.md": {
    "status": "maschinell",
@@ -120,147 +128,151 @@
   },
   "settings.md": {
    "status": "maschinell",
-   "source_hash": "b14863f282ec"
+   "source_hash": "bf8ab99dc54c"
   },
   "linux.md": {
    "status": "maschinell",
-   "source_hash": "d1d39af697d2"
+   "source_hash": "c0504b94b1ed"
   },
   "overview.md": {
    "status": "maschinell",
-   "source_hash": "bdb9223ecff9"
+   "source_hash": "7b6a1b8b6839"
   },
   "about.md": {
    "status": "maschinell",
-   "source_hash": "b458e39a121d"
+   "source_hash": "c5455f6d685b"
   },
   "license.md": {
    "status": "maschinell",
-   "source_hash": "80b23b0ab060"
+   "source_hash": "e1afea8c4cc2"
   },
   "feedback.md": {
    "status": "maschinell",
-   "source_hash": "8307f3b526ef"
+   "source_hash": "31abb6a56799"
   },
   "updates.md": {
    "status": "maschinell",
-   "source_hash": "e3f622873c2b"
+   "source_hash": "7d9f82d25c8c"
   },
   "editor.md": {
    "status": "maschinell",
-   "source_hash": "458a922728ed"
+   "source_hash": "2f100364b010"
   },
   "assembler.md": {
    "status": "maschinell",
-   "source_hash": "114ecc54a3bf"
+   "source_hash": "b126a966f53e"
   },
   "asm-expr.md": {
-   "status": "geprüft",
-   "source_hash": "ecb63476b25a"
+   "status": "maschinell",
+   "source_hash": "baec2fb4873a"
   },
   "asm-directives.md": {
    "status": "maschinell",
-   "source_hash": "5c7c5e4a4f6f"
+   "source_hash": "7557bdb1e8c3"
   },
   "asm-text.md": {
    "status": "maschinell",
-   "source_hash": "57864c8846d9"
+   "source_hash": "9d383905fd6f"
   },
   "asm-macros.md": {
-   "status": "geprüft",
-   "source_hash": "586e2534fc0e"
+   "status": "maschinell",
+   "source_hash": "4c566501ecf9"
   },
   "asm-library.md": {
    "status": "maschinell",
-   "source_hash": "7d6922a6fffe"
+   "source_hash": "447047ce314b"
   },
   "asm-index.md": {
    "status": "maschinell",
-   "source_hash": "cbe7ff8ad2a2"
+   "source_hash": "4b43d070ff7d"
   },
   "basic.md": {
    "status": "maschinell",
-   "source_hash": "5dbbf6894097"
+   "source_hash": "d5975ca5e35d"
   },
   "basic-labels.md": {
    "status": "maschinell",
-   "source_hash": "89be4ea25226"
+   "source_hash": "29eef883004f"
   },
   "basic-names.md": {
    "status": "maschinell",
-   "source_hash": "bb0d1d8fcbaa"
+   "source_hash": "b2b819cb6b79"
   },
   "basic-directives.md": {
    "status": "maschinell",
-   "source_hash": "211f7b215ede"
+   "source_hash": "f3f21704c870"
   },
   "basic-dialects.md": {
    "status": "maschinell",
-   "source_hash": "4b9055051f73"
+   "source_hash": "c2590e321841"
   },
   "basic-tools.md": {
    "status": "maschinell",
-   "source_hash": "1de07c652be9"
+   "source_hash": "53af3767856f"
   },
   "basic-index.md": {
    "status": "maschinell",
-   "source_hash": "7b5f76a60303"
+   "source_hash": "c85c3b4ba2e7"
   },
   "license-build.md": {
    "status": "maschinell",
-   "source_hash": "684d70dc33d4"
+   "source_hash": "6007678278e3"
   },
   "build.md": {
    "status": "maschinell",
-   "source_hash": "c6cb7be38d93"
+   "source_hash": "fbae5ed757f6"
   },
   "cli.md": {
    "status": "maschinell",
-   "source_hash": "abb6d8186cd6"
+   "source_hash": "03848a0f4bba"
   },
   "debugger.md": {
    "status": "maschinell",
-   "source_hash": "ccb7b9743830"
+   "source_hash": "d1351ee9e739"
+  },
+  "basic-debug.md": {
+   "status": "maschinell",
+   "source_hash": "c6af44a68e07"
   },
   "breakpoints.md": {
    "status": "maschinell",
-   "source_hash": "9f7ed7b7b00d"
+   "source_hash": "c5dc2d242053"
   },
   "memmap.md": {
    "status": "maschinell",
-   "source_hash": "2c801fefcf3d"
+   "source_hash": "da21705f49e0"
   },
   "tests.md": {
    "status": "maschinell",
-   "source_hash": "5405cc3a693a"
+   "source_hash": "aee55975f1f9"
   },
   "graphics.md": {
    "status": "maschinell",
-   "source_hash": "75bb6f7ad8bf"
+   "source_hash": "98f024f358da"
   },
   "export.md": {
    "status": "maschinell",
-   "source_hash": "1530c4d281d5"
+   "source_hash": "96b721991bf6"
   },
   "sprite.md": {
    "status": "geprüft",
-   "source_hash": "c0c5544e6040"
+   "source_hash": "6d0bb131f7e3"
   },
   "charset.md": {
    "status": "maschinell",
-   "source_hash": "cb48cb2608d1"
+   "source_hash": "934cc7660b60"
   },
   "screen.md": {
    "status": "maschinell",
-   "source_hash": "0a356b1d86d9"
+   "source_hash": "f879079170da"
   },
   "tiles.md": {
    "status": "maschinell",
-   "source_hash": "340a11abe454"
+   "source_hash": "e16dcb54d573"
   },
   "tracker.md": {
    "status": "maschinell",
-   "source_hash": "c779bc771144"
+   "source_hash": "241e68b63d41"
   },
   "envelope.md": {
    "status": "maschinell",
@@ -268,11 +280,11 @@
   },
   "cartridges.md": {
    "status": "geprüft",
-   "source_hash": "99d6162ff8e7"
+   "source_hash": "677414b64297"
   },
   "disks.md": {
    "status": "maschinell",
-   "source_hash": "b38cf36dcbc6"
+   "source_hash": "aed03985da61"
   },
   "play.md": {
    "status": "maschinell",
@@ -280,27 +292,27 @@
   },
   "wizard.md": {
    "status": "maschinell",
-   "source_hash": "f330cc5134a5"
+   "source_hash": "c4545a12ce94"
   },
   "vic20.md": {
    "status": "maschinell",
-   "source_hash": "b2532caf9515"
+   "source_hash": "c0f273c92258"
   },
   "c128-plus4.md": {
    "status": "maschinell",
-   "source_hash": "47c357c32591"
+   "source_hash": "7d5a98ec0711"
   },
   "pet.md": {
    "status": "geprüft",
-   "source_hash": "a54c14419c29"
+   "source_hash": "c1ff8137017f"
   },
   "mega65.md": {
    "status": "maschinell",
-   "source_hash": "25b199ec8c74"
+   "source_hash": "7328650a99ea"
   },
   "emulators.md": {
    "status": "maschinell",
-   "source_hash": "fbb5a83b73fd"
+   "source_hash": "1b78a671d30f"
   },
   "roms.md": {
    "status": "maschinell",
@@ -308,15 +320,15 @@
   },
   "mega65-hardware.md": {
    "status": "maschinell",
-   "source_hash": "308c318baf54"
+   "source_hash": "c292f9117201"
   },
   "release-auswahl.md": {
    "status": "geprüft",
-   "source_hash": "9e2ca5b2afce"
+   "source_hash": "29e3d4a7b0ea"
   },
   "turbo-basic-diskette.md": {
    "status": "maschinell",
-   "source_hash": "41e3e6f434d4"
+   "source_hash": "2ae96f92dfbe"
   },
   "extensions-security.md": {
    "status": "maschinell",
@@ -324,15 +336,15 @@
   },
   "asm-op-45gs02.md": {
    "status": "maschinell",
-   "source_hash": "8132b072fee3"
+   "source_hash": "fcb5a46e5470"
   },
   "asm-op-6502.md": {
    "status": "maschinell",
-   "source_hash": "b19ba46a192d"
+   "source_hash": "d67fad2a37e9"
   },
   "asm-op-illegal.md": {
    "status": "maschinell",
-   "source_hash": "41323fff9109"
+   "source_hash": "d60f2bf0358d"
   },
   "asm-op-matrix.md": {
    "status": "maschinell",
@@ -340,7 +352,35 @@
   },
   "asm-cpu-basics.md": {
    "status": "maschinell",
-   "source_hash": "d7b42af5b061"
+   "source_hash": "5e38892ee468"
+  },
+  "registers.md": {
+   "status": "maschinell",
+   "source_hash": "52208791e0e8"
+  },
+  "asm-errors.md": {
+   "status": "maschinell",
+   "source_hash": "160f24780616"
+  },
+  "asm-cli.md": {
+   "status": "maschinell",
+   "source_hash": "0edaaf3eb70b"
+  },
+  "asm-conventions.md": {
+   "status": "maschinell",
+   "source_hash": "a71fd8cae9b3"
+  },
+  "asm-glossary.md": {
+   "status": "maschinell",
+   "source_hash": "ecb12ef9cd96"
+  },
+  "asm-lexis.md": {
+   "status": "maschinell",
+   "source_hash": "e347624a87c8"
+  },
+  "asm-media.md": {
+   "status": "maschinell",
+   "source_hash": "170f87ba601c"
   }
  }
 }

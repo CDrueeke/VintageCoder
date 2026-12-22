@@ -23,7 +23,7 @@ copyproject-n-ist-unter-windows-ein-reservierter = „{ $n }“ ist unter Window
 copyproject-im-ordner-p1-liegt-keine-projektdatei = Im Ordner { $p1 } liegt keine Projektdatei (*.vcprj).
 
 # Kontext: copyproject.rs, Text
-copyproject-build-bauordner-laesst-sich-neu-erzeugen = build/ (Bauordner; lässt sich neu erzeugen)
+copyproject-build-bauordner-laesst-sich-neu-erzeugen = build/ (Build-Ordner; lässt sich neu erzeugen)
 
 # Kontext: copyproject.rs, Text
 copyproject-p1-symbolische-verknuepfung = { $p1 } (symbolische Verknüpfung)

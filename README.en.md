@@ -53,7 +53,7 @@ An illustrated guide is in the [manual](docs/handbuch/en/kapitel/) (also in the 
 
 ### Ready-made packages
 
-The packages for version 0.4.0 are available under [GitHub > Releases](https://github.com/CDrueeke/VintageCoder/releases) (tag `v0.4.0`) and on the [project website](https://vintagecoder.drueeke.de/). Each release includes a file `SHA256SUMS` for checking the downloads.
+The packages for version 0.5.0 are available under [GitHub > Releases](https://github.com/CDrueeke/VintageCoder/releases) (tag `v0.5.0`) and on the [project website](https://vintagecoder.drueeke.de/). Each release includes a file `SHA256SUMS` for checking the downloads.
 
 | System | Package | Requirement |
 |---|---|---|

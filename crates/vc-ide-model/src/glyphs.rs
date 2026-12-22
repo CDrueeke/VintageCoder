@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Zeichensatz-Glyphen zum Zeichnen von Bildschirmen und Kacheln, ohne Oberfläche: aus einer Zeichensatz-Datei (`.vcchar`) werden die 8×8-Muster
+//! Zeichensatz-Glyphen zum Zeichnen von Bildschirmen und Tiles, ohne Oberfläche: aus einer Zeichensatz-Datei (`.vcchar`) werden die 8×8-Muster
 //! gelesen und mit den Farben des Systems in einen RGBA-Puffer gezeichnet. Mehrfarb-Zeichensätze (4 Pixel je Zeile, Werte 0–3) bekommen
-//! ihre Farben aus Farb-RAM, Bildschirm/Kachelsatz und Zeichensatz (Reihenfolge wie in der Hardware).
+//! ihre Farben aus Farb-RAM, Bildschirm/Tileset und Zeichensatz (Reihenfolge wie in der Hardware).
 use serde_json::Value;
 use std::path::Path;
 
-/// Farben der Mehrfarbwerte, falls ein Bildschirm/Kachelsatz eigene hat (`None`: die des Zeichensatzes):
+/// Farben der Mehrfarbwerte, falls ein Bildschirm/Tileset eigene hat (`None`: die des Zeichensatzes):
 /// `mc1`, `mc2` = Pixelwerte 1 und 2, `pf3` = Farbe der Zeichen mit Bit 7 am Atari (COLPF3 statt COLPF2)
 #[derive(Clone, Copy, Default, Debug, PartialEq)]
 pub struct McCols { pub mc1: Option<usize>, pub mc2: Option<usize>, pub pf3: Option<usize> }

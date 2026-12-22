@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Quelltexte mit BOM, CRLF oder Windows-1252 bauen genauso wie die Normalform (UTF-8 ohne BOM, LF).
+//! Quelltexte mit BOM, CRLF oder Windows-1252 liefern im Build dasselbe wie die Normalform (UTF-8 ohne BOM, LF).
 use std::path::PathBuf;
 use vc_ide::build::{build, Ctx};
 

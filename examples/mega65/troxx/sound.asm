@@ -1,4 +1,4 @@
-﻿; =====================================================================================================================
+; =====================================================================================================================
 ; sound.asm - Klangmodul (4 SID): Effekte mit Prioritaeten, Titelmusik, zwoelf Stimmen, ein Aufruf je Bild
 ; =====================================================================================================================
 ; Herkunft: examples/c64/troxx/sound.asm (Stand Commit 4697d074 der Referenz; Schnittstelle gleich: init, play, update, silence, Fx.*); der Klangmodul ist

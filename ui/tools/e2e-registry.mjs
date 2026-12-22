@@ -13,7 +13,7 @@ const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log("FEHLER:", m); 
 const browser = await webkit.launch();
 const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message); });
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 // Start mit Pfaden: die App wurde mit `<Projekt> --open hal_c64.asm --view disk` gestartet; die Oberfläche öffnet das Projekt direkt
 await page.waitForFunction(() => window.__vc.ui.project && window.__vc.ed.tabs.length > 0, null, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(800);
 ok(await page.evaluate(() => window.__vc.ui.project?.root) === proj && (await page.evaluate(() => window.__vc.ed.tabs.map((x) => x.rel))).includes("hal_c64.asm"), "Start mit Pfad: Projekt offen, Datei aus --open als Reiter: " + await page.evaluate(() => window.__vc.ui.project?.root));

@@ -267,8 +267,8 @@
    "status": "maschinell"
   },
   "/L207": {
-   "de": "29 Byte",
-   "en": "29 bytes",
+   "de": "29 Byte; vermutlich DOS-Sicht, Bank 1: $10131 (nicht belegt)",
+   "en": "29 bytes; probably DOS view, bank 1: $10131 (unconfirmed)",
    "status": "maschinell"
   },
   "/L209": {
@@ -281,29 +281,114 @@
    "en": "198 bytes",
    "status": "maschinell"
   },
+  "/L211": {
+   "de": "DOS-Sicht, Bank 1: $1014E",
+   "en": "DOS view, bank 1: $1014E",
+   "status": "maschinell"
+  },
+  "/L212": {
+   "de": "DOS-Sicht, Bank 1: $1014F",
+   "en": "DOS view, bank 1: $1014F",
+   "status": "maschinell"
+  },
+  "/L213": {
+   "de": "DOS-Sicht, Bank 1: $10150",
+   "en": "DOS view, bank 1: $10150",
+   "status": "maschinell"
+  },
+  "/L214": {
+   "de": "DOS-Sicht, Bank 1: $10152",
+   "en": "DOS view, bank 1: $10152",
+   "status": "maschinell"
+  },
+  "/L215": {
+   "de": "DOS-Sicht, Bank 1: $10153",
+   "en": "DOS view, bank 1: $10153",
+   "status": "maschinell"
+  },
   "/L216": {
-   "de": "2 Byte",
-   "en": "2 bytes",
+   "de": "2 Byte; DOS-Sicht, Bank 1: $10154",
+   "en": "2 bytes; DOS view, bank 1: $10154",
    "status": "maschinell"
   },
   "/L217": {
-   "de": "2 Byte",
-   "en": "2 bytes",
+   "de": "2 Byte; DOS-Sicht, Bank 1: $10156",
+   "en": "2 bytes; DOS view, bank 1: $10156",
+   "status": "maschinell"
+  },
+  "/L218": {
+   "de": "DOS-Sicht, Bank 1: $10158",
+   "en": "DOS view, bank 1: $10158",
    "status": "maschinell"
   },
   "/L219": {
-   "de": "2 Byte",
-   "en": "2 bytes",
+   "de": "2 Byte; DOS-Sicht, Bank 1: $10159",
+   "en": "2 bytes; DOS view, bank 1: $10159",
    "status": "maschinell"
   },
   "/L220": {
-   "de": "2 Byte",
-   "en": "2 bytes",
+   "de": "2 Byte; DOS-Sicht, Bank 1: $1015B",
+   "en": "2 bytes; DOS view, bank 1: $1015B",
    "status": "maschinell"
   },
   "/L221": {
-   "de": "2 Byte",
-   "en": "2 bytes",
+   "de": "2 Byte; DOS-Sicht, Bank 1: $1015D",
+   "en": "2 bytes; DOS view, bank 1: $1015D",
+   "status": "maschinell"
+  },
+  "/L222": {
+   "de": "DOS-Sicht, Bank 1: $1015F",
+   "en": "DOS view, bank 1: $1015F",
+   "status": "maschinell"
+  },
+  "/L223": {
+   "de": "DOS-Sicht, Bank 1: $10160",
+   "en": "DOS view, bank 1: $10160",
+   "status": "maschinell"
+  },
+  "/L224": {
+   "de": "DOS-Sicht, Bank 1: $10161",
+   "en": "DOS view, bank 1: $10161",
+   "status": "maschinell"
+  },
+  "/L225": {
+   "de": "DOS-Sicht, Bank 1: $10162",
+   "en": "DOS view, bank 1: $10162",
+   "status": "maschinell"
+  },
+  "/L226": {
+   "de": "DOS-Sicht, Bank 1: $10163",
+   "en": "DOS view, bank 1: $10163",
+   "status": "maschinell"
+  },
+  "/L227": {
+   "de": "DOS-Sicht, Bank 1: $10164",
+   "en": "DOS view, bank 1: $10164",
+   "status": "maschinell"
+  },
+  "/L228": {
+   "de": "DOS-Sicht, Bank 1: $10165",
+   "en": "DOS view, bank 1: $10165",
+   "status": "maschinell"
+  },
+  "/L229": {
+   "de": "DOS-Sicht, Bank 1: $10166",
+   "en": "DOS view, bank 1: $10166",
+   "status": "maschinell"
+  },
+  "/L230": {
+   "de": "DOS-Sicht, Bank 1: $10167",
+   "en": "DOS view, bank 1: $10167",
+   "status": "maschinell"
+  },
+  "/L231": {
+   "de": "DOS-Sicht, Bank 1: $10168",
+   "en": "DOS view, bank 1: $10168",
+   "status": "maschinell"
+  },
+  "/L232": {
+   "de": "DOS-Sicht, Bank 1: $1016A",
+   "en": "DOS view, bank 1: $1016A",
    "status": "maschinell"
   },
   "/L234": {
@@ -579,6 +664,11 @@
   "/L322": {
    "de": "10 Byte",
    "en": "10 bytes",
+   "status": "maschinell"
+  },
+  "/L323": {
+   "de": "vermutlich DOS-Sicht, Bank 1: $10350 (nicht belegt)",
+   "en": "probably DOS view, bank 1: $10350 (unconfirmed)",
    "status": "maschinell"
   },
   "/L324": {
@@ -947,23 +1037,28 @@
    "status": "maschinell"
   },
   "/L516": {
-   "de": "512 Byte",
-   "en": "512 bytes",
+   "de": "512 Byte; DOS-Puffer in Bank 1: $11800",
+   "en": "512 bytes; DOS buffer in bank 1: $11800",
    "status": "maschinell"
   },
   "/L517": {
-   "de": "512 Byte",
-   "en": "512 bytes",
+   "de": "512 Byte; DOS-Puffer in Bank 1: $11A00",
+   "en": "512 bytes; DOS buffer in bank 1: $11A00",
    "status": "maschinell"
   },
   "/L518": {
-   "de": "256 Byte",
-   "en": "256 bytes",
+   "de": "256 Byte; DOS-Sicht, vermutlich Bank 1: $11C00 (nicht einzeln belegt)",
+   "en": "256 bytes; DOS view, probably bank 1: $11C00 (not confirmed individually)",
    "status": "maschinell"
   },
   "/L519": {
-   "de": "256 Byte",
-   "en": "256 bytes",
+   "de": "256 Byte; DOS-Sicht, vermutlich Bank 1: $11D00 (nicht einzeln belegt)",
+   "en": "256 bytes; DOS view, probably bank 1: $11D00 (not confirmed individually)",
+   "status": "maschinell"
+  },
+  "/L520": {
+   "de": "DOS-Sicht, vermutlich Bank 1: $11E00 (nicht einzeln belegt)",
+   "en": "DOS view, probably bank 1: $11E00 (not confirmed individually)",
    "status": "maschinell"
   },
   "/L539": {

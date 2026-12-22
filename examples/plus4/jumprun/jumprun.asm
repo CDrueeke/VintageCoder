@@ -12,12 +12,12 @@
 ;   hal_plus4.asm            Hardware-Schicht: TED (Bild, Zeichen-Sprites, Klang), Rasterinterrupt
 ;   lib/core.asm             Spiellogik (plattformneutral; eigene Kopie dieses Projekts, unabhaengig von den anderen Systemen)
 ;   lib/levels.inc           Tabellen, Figurenbilder, Musik (ERZEUGT von tools/gen_jumprun_plus4.py)
-;   graphics/*               Projektdateien der Editoren: Zeichensatz chars.vcchar, Kachelsatz hg.vctiles, Screen-Bank levels.vcscreen, Titelbild title.vcscreen
-;                            (beim Bauen beim Einbinden unten umgewandelt)
+;   graphics/*               Projektdateien der Editoren: Zeichensatz chars.vcchar, Tileset hg.vctiles, Screen-Bank levels.vcscreen, Titelbild title.vcscreen
+;                            (beim Build beim Einbinden unten umgewandelt)
 ;
 ; SPEICHERKARTE
 ;   $1001-$3FFF  Programm (BASIC-Starter + Code)   $4000-$47FF  Zeichensatz   $4800-...  Tabellen, Figurenbilder, Musik
-;   $6800-...    Titelbild und Kachelkarten        $9000 Bildkarte (LMAP)   $9400 Hintergrundkopie   $0800 Farb-RAM   $0C00 Bildschirm
+;   $6800-...    Titelbild und Tilemaps        $9000 Bild-Map (LMAP)   $9400 Hintergrundkopie   $0800 Farb-RAM   $0C00 Bildschirm
 ;   Zeropage: $80-$B3 Spiellogik (ZP), $C0-$E3 HAL.   Der Plus/4 startet BASIC-Programme bei $1001 (BASIC-Speicher ohne Erweiterung);
 ;   unterhalb von $4000 ist deshalb Platz fuer ungefaehr 12 KB Code, der Zeichensatz muss auf eine 1-KB-Grenze ($4000 = 16 * 1024).
 ;   Der TED sieht den RAM nur als Ganzes: Bild, Zeichensatz und Farb-RAM liegen im selben RAM wie Code und Daten; es gibt keine
@@ -27,7 +27,7 @@
 ;   Alle Farbwerte der Tabellen in lib/levels.inc entstehen im Generator tools/gen_jumprun_plus4.py nach dieser Formel.
 ; =====================================================================================================================
 ;
-; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Bauen):
+; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Build):
 ;   .target      für welches System übersetzt wird
 ;   .cpu         Prozessor; illegals = deny/warn/allow regelt undokumentierte Befehle
 ;   .org         ab dieser Adresse liegt der folgende Code im Speicher
@@ -37,7 +37,7 @@
 ;   .word        16-Bit-Werte ablegen (niedriges Byte zuerst)
 ;   .repeat      Block mehrmals einsetzen
 ;   .ifndef      Code nur, wenn der Name noch unbekannt ist
-;   .assert      Prüfung beim Bauen mit eigener Meldung
+;   .assert      Prüfung beim Build mit eigener Meldung
 ;   .include     Quell- oder Mediendatei einbinden (Medien werden dabei umgewandelt)
 ;   .branchlong  Sprung, der auch weiter als 127 Byte reicht
 ; Mehr dazu: Hilfe, Seite "Assembler: Direktiven". Systembibliotheken stehen in spitzen Klammern.
@@ -48,7 +48,7 @@
 
 .const ZP   = $80                       ; Zeropage-Variablen der Spiellogik beginnen bei $80 (core.asm legt sie ab hier an, bis $B3)
 .const RND_PORT = $ff1e                 ; Hardware-Zufall fuer core.asm: TED: Rasterspalte (aendert sich rasend schnell)
-.const LMAP = $9000                     ; Bildkarte im RAM (240 Byte = 20 x 12 Kacheln); Muenzen werden daraus geloescht
+.const LMAP = $9000                     ; Bild-Map im RAM (240 Byte = 20 x 12 Tiles); Muenzen werden daraus geloescht
 
 .org $1001                              ; BASIC-Startadresse des Plus/4
 .basicstub start                        ; erzeugt die BASIC-Zeile "10 SYS <Adresse von start>", damit RUN das Programm startet
@@ -210,7 +210,7 @@ play_level:
         pla
         jsr core_level_init             ; Spiellogik: Startpositionen, Skript des Bildes (A = Bildnummer)
         lda lvl
-        jsr hal_load_level              ; Farben, Himmel, Karte (LMAP), Kacheln, Statuszeilen
+        jsr hal_load_level              ; Farben, Himmel, Map (LMAP), Tiles, Statuszeilen
         jsr core_prepare_sprites
         jsr hal_update_sprites
         ldx #3                          ; 3 Bilder warten, bevor das fertige Bild gezeigt wird
@@ -246,17 +246,17 @@ play_level:
 .include "hal_plus4.asm"
 .include "lib/core.asm"
 
-; Kacheleigenschaften der Spiellogik (core.asm liest tile_attr,x): 0 leer, 1 tragend (hg_p_solid), 2 Leiter (hg_p_ladder) - aus dem Kachelsatz
+; Tile-Eigenschaften der Spiellogik (core.asm liest tile_attr,x): 0 leer, 1 tragend (hg_p_solid), 2 Leiter (hg_p_ladder) - aus dem Tileset
 .const tile_attr = hg_props
 .assert hg_p_solid == 1 && hg_p_ladder == 2, "core.asm erwartet 1 = tragend, 2 = Leiter"
 
 ; ---- Daten an festen Adressen (die Dateien aus graphics/ werden beim Einbinden umgewandelt)
 .org $4000 - 105                       ; Zeichensatz: 256 Zeichen * 8 Byte; der TED holt ihn von hier (Register $FF13 = $42);
-.include "graphics/hg.vctiles"          ;   der Export des Kachelsatzes legt vor hg_chars die Tabellen (4 x 21 Zeichen, 21 Eigenschaften = 105 Byte);
-.assert hg_chars == $4000, "Zeichensatz muss bei $4000 liegen (Tabellen des Kachelsatzes davor, siehe .org)"
+.include "graphics/hg.vctiles"          ;   der Export des Tilesets legt vor hg_chars die Tabellen (4 x 21 Zeichen, 21 Eigenschaften = 105 Byte);
+.assert hg_chars == $4000, "Zeichensatz muss bei $4000 liegen (Tabellen des Tilesets davor, siehe .org)"
                                         ;   hg_chars ist chars.vcchar (alle 256 Zeichen angepinnt); die Zeichen $E0-$F4 sind der Pool der Zeichen-Sprites
 .org $4800                              ; Tabellen und Figurenbilder (vom Generator erzeugt), Musik
 .include "lib/levels.inc"
-.org $6800                              ; Titelbild (title_chars) und die Karten der Screen-Bank levels (levels_map0..3, levels_screens_lo/hi)
+.org $6800                              ; Titelbild (title_chars) und die Maps der Screen-Bank levels (levels_map0..3, levels_screens_lo/hi)
 .include "graphics/title.vcscreen"
 .include "graphics/levels.vcscreen"

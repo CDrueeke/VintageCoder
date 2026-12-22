@@ -112,7 +112,7 @@ fn screens_and_tilemaps() {
     let (tc, map, col) = encode_tilemap(&media(&m), t).unwrap();
     assert_eq!((tc, map.len(), map[0], col), (vec![32, 32, 32, 32, 100, 101, 102, 103], 240, 1, vec![1, 12]));
     m["map"][0][1] = json!(5);
-    assert!(encode_tilemap(&media(&m), t).unwrap_err().contains("Kachel 5"));
+    assert!(encode_tilemap(&media(&m), t).unwrap_err().contains("Tile 5"));
 }
 
 #[test]

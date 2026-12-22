@@ -57,6 +57,12 @@ pub const CODES: &[CodeInfo] = &[
     CodeInfo { code: "B194", kind: W, name: "legacy-path" },
     CodeInfo { code: "B195", kind: W, name: "program-too-big" },
     CodeInfo { code: "B196", kind: W, name: "media-restore-order" },
+    CodeInfo { code: "B197", kind: E, name: "loader-directive" },
+    CodeInfo { code: "B198", kind: E, name: "loader-unavailable" },
+    CodeInfo { code: "B199", kind: E, name: "loader-placement" },
+    CodeInfo { code: "B200", kind: W, name: "loader-variable" },
+    CodeInfo { code: "B201", kind: W, name: "loader-memory" },
+    CodeInfo { code: "B202", kind: W, name: "uppercase-in-string" },
 ];
 
 pub fn info(code: &str) -> Option<&'static CodeInfo> { CODES.iter().find(|c| c.code == code) }

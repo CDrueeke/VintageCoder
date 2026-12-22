@@ -206,7 +206,7 @@ setui-2-zusaetzliche-ordner-unten-weitere-parameter = 2. Zusätzliche Ordner (un
 setui-3-systemdateien-p1 = 3. Systemdateien: { $p1 }
 
 # Kontext: setui.rs, karte
-setui-assembler-optionen-beim-bauen = Assembler-Optionen beim Bauen
+setui-assembler-optionen-beim-bauen = Assembler-Optionen beim Build
 
 # Kontext: setui.rs, karte
 setui-vcc-asm = vcc asm
@@ -215,7 +215,7 @@ setui-vcc-asm = vcc asm
 setui-z-b-i-pfad-zu-includes = z. B. -I /pfad/zu/includes -D DEBUG=1
 
 # Kontext: setui.rs, klein
-setui-gilt-fuer-das-bauen-in-der = Gilt für das Bauen in der IDE (nicht für vcc auf der Kommandozeile). Konstanten aus der Projektdatei kommen zuerst, diese danach.
+setui-gilt-fuer-das-bauen-in-der = Gilt für den Build in der IDE (nicht für vcc auf der Kommandozeile). Konstanten aus der Projektdatei kommen zuerst, diese danach.
 
 # Kontext: setui.rs, klein
 setui-basic-bas-zeilennummern-optional-gibt-es = BASIC (.bas, Zeilennummern optional) gibt es für alle Dialekte.
@@ -242,7 +242,7 @@ setui-basic-dialekt-je-zielsystem = BASIC-Dialekt je Zielsystem
 setui-das-basic-eines-projekts-folgt-dem = Das BASIC eines Projekts folgt dem Dialekt seines Zielsystems; je Quelle lässt er sich in der Projektdatei ändern.
 
 # Kontext: setui.rs, abschnitt
-setui-export-beim-bauen = Export beim Bauen
+setui-export-beim-bauen = Export beim Build
 
 # Kontext: setui.rs, abschnitt
 setui-sprites-zeichensaetze-und-songs-werden-vor = Sprites, Zeichensätze und Songs werden vor dem Assemblieren nach build/export/ geschrieben, wenn sie veraltet sind.

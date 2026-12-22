@@ -1,4 +1,4 @@
-# Pruefsummen (SHA-256) von Troxx (Plus/4), gebaut mit vcc build (Projekt troxx.vcprj, Plus/4, PAL)
+# Pruefsummen (SHA-256) von Troxx (Plus/4), Build mit vcc build (Projekt troxx.vcprj, Plus/4, PAL)
 
 build/main.prg  fd5e5b05283250b125f86a44acae5acad4fceb9043248a40524b15ed6985d32d  (9026 Byte)
 

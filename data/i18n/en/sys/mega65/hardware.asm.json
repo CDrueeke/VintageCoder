@@ -1,19 +1,24 @@
 {
  "source": "sys/mega65/hardware.asm",
  "entries": {
-  "/L7": {
+  "/L11": {
    "de": "Speicherbereiche",
    "en": "Memory areas",
    "status": "maschinell"
   },
-  "/L8": {
+  "/L12": {
    "de": "Bildschirm im C65/MEGA65-Modus",
    "en": "Screen in C65/MEGA65 mode",
    "status": "maschinell"
   },
-  "/L9": {
+  "/L13": {
    "de": "BASIC-65-Programmanfang",
    "en": "BASIC 65 program start",
+   "status": "maschinell"
+  },
+  "/L15": {
+   "de": "Farben 16-31 der MEGA65-Systempalette (Kommentar: R,G,B je 0-15; Vorgabe, per PALETTE änderbar; laut MEGA65-Dokumentation, am Gerät nicht geprüft)",
+   "en": "Colours 16-31 of the MEGA65 system palette (comment: R,G,B 0-15 each; default, can be changed with PALETTE; according to the MEGA65 documentation, not tested on a machine)",
    "status": "maschinell"
   }
  }

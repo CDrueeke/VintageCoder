@@ -4,7 +4,7 @@
   "summary": "Assembler-Quelltext übersetzen",
   "description": [
     "Übersetzt eine einzelne Assembler-Datei und schreibt das Ergebnis im gewählten Ausgabeformat. Das Zielsystem kommt aus --target (Standard c64); ohne --cpu gilt die CPU des Ziels.",
-    "Steht im Quelltext .cartridge, entsteht ohne --format ein Modul (crt beim C64, car beim Atari, vic20cart beim VC-20), sonst das Standardformat des Ziels. Ohne -o heißt die Ausgabe wie der Quelltext, mit der Endung des Formats. Ein ganzes Projekt baut vcc build."
+    "Steht im Quelltext .cartridge, entsteht ohne --format ein Modul (crt beim C64, car beim Atari, vic20cart beim VC-20), sonst das Standardformat des Ziels. Ohne -o heißt die Ausgabe wie der Quelltext, mit der Endung des Formats. Den Build eines ganzen Projekts übernimmt vcc build."
   ],
   "aliases": [],
   "forms": [
@@ -60,7 +60,7 @@
           "short": "",
           "value": "system",
           "group": "ziel",
-          "help": "Zielsystem: bestimmt CPU, Chip-Symbole, Textcode und Standardformat.",
+          "help": "Zielsystem: bestimmt CPU, Chip-Symbole, Textcode und Standardformat. c16 ist ein Alias für plus4 mit 16 KB.",
           "choices": [
             "atari8",
             "c128",
@@ -126,7 +126,7 @@
           "short": "",
           "value": "ausbau",
           "group": "ziel",
-          "help": "Speicherausbau des VC-20; bestimmt BASIC-Start, Bildschirm- und Farbspeicher. Bei anderen Zielen ohne Wirkung.",
+          "help": "Speicher des Ziels. VC-20 (unexpanded, 3k, 8k, 16k, 24k, 35k): bestimmt BASIC-Start, Bildschirm- und Farbspeicher. Plus/4 und C16 (16k, 32k, 64k): ändert den erzeugten Code nicht. Bei anderen Zielen ohne Wirkung.",
           "choices": [
             "unexpanded",
             "3k",
@@ -220,7 +220,7 @@
           "short": "",
           "value": "datei.inc",
           "group": "zusatz",
-          "help": "Schreibt die Symbole als einbindbare Datei (nur .const-Zeilen), damit getrennt gebaute Blöcke Einsprünge und Tabellenadressen dieses Programms kennen.",
+          "help": "Schreibt die Symbole als einbindbare Datei (nur .const-Zeilen), damit getrennt per Build erzeugte Blöcke Einsprünge und Tabellenadressen dieses Programms kennen.",
           "choices": [],
           "default": "",
           "default_text": "",

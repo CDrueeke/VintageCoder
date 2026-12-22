@@ -34,7 +34,7 @@ fn set_of(v: &serde_json::Value, key: &str) -> Option<BTreeSet<String>> {
 
 /// Kennung aus `FEATURES.md` (`SYS-ATARI`) → Kurzform der Registry (`atari8`) für Systeme
 fn system_id(k: &str) -> Option<&'static str> {
-    Some(match k { "SYS-C64" => "c64", "SYS-C128" => "c128", "SYS-PLUS4" => "plus4", "SYS-C16" => "c16", "SYS-VC20" => "vic20", "SYS-ATARI" => "atari8", "SYS-MEGA65" => "mega65", "SYS-PET" => "pet", _ => return None })
+    Some(match k { "SYS-C64" => "c64", "SYS-C128" => "c128", "SYS-PLUS4" => "plus4", "SYS-C16" => "plus4", "SYS-VC20" => "vic20", "SYS-ATARI" => "atari8", "SYS-MEGA65" => "mega65", "SYS-PET" => "pet", _ => return None })
 }
 
 impl Features {
@@ -81,7 +81,7 @@ impl Features {
     /// Ist mindestens eine Anbindung mit Echtzeit-Bild gewählt (Reiter „Live-Bild“)? (`caps.live_image`: die Ultimate)
     pub fn any_live_image(&self) -> bool { crate::emulators::any_live_in(self) }
     /// Zielsystem gewählt? (`c64`, `atari8` …)
-    pub fn target(&self, id: &str) -> bool { self.targets.as_ref().map_or(true, |s| s.contains(id)) }
+    pub fn target(&self, id: &str) -> bool { self.targets.as_ref().map_or(true, |s| s.contains(vc_target::canonical_id(id))) }
     /// Beispielpaket gewählt? (`EX-HELLO` …)
     pub fn examples(&self, pkg: &str) -> bool { self.examples.as_ref().map_or(true, |s| s.contains(pkg)) }
     /// Gibt es überhaupt Beispielpakete?

@@ -1,5 +1,5 @@
 {
-  "i18n": { "status": "maschinell", "source_hash": "734e93f62526" },
+  "i18n": { "status": "maschinell", "source_hash": "f9fa8bc97fb3" },
   "command": "organize",
   "group": "projekte",
   "summary": "Rearrange project files according to the project structure",

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Prüft den Seitenumbruch der gebauten Bücher (nach tools/dokumentation_pdf.py).
+"""Prüft den Seitenumbruch der erzeugten Bücher (nach tools/dokumentation_pdf.py).
 
 Aufruf: python3 tools/check_umbruch.py <Buch>.pdf [weitere …]   (neben jeder PDF liegt die gleichnamige .html; braucht pdftotext)
 Meldet: Überschrift ohne wenigstens zwei Zeilen Text darunter auf derselben Seite, Überschrift mit nur der Einleitung am Seitenende (Liste,

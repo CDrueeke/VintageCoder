@@ -214,9 +214,10 @@ x128 = vice("vice-x128", "x128", "VICE x128 (C128)", "VICII",
             ])
 xplus4 = vice("vice-xplus4", "xplus4", "VICE xplus4 (Plus/4)", "TED",
               vic_filter("TED", "TED") + norm_switch() + [drive_param(),
-              ch("model", "run", "-model", "Plus/4-Modell", "Welches Modell der 264er-Reihe nachgebildet wird.", [("c16", "C16"), ("c16pal", "C16 (PAL)"), ("c16ntsc", "C16 (NTSC)"), ("plus4", "Plus/4"), ("plus4pal", "Plus/4 (PAL)"), ("plus4ntsc", "Plus/4 (NTSC)"), ("v364", "V364"), ("cv364", "CV364"), ("c232", "C232")]),
+              ch("model", "run", "-model", "Plus/4-Modell", "Welches Modell der 264er-Reihe nachgebildet wird. Überschreibt die Projekteinstellung (Speicher und Videonorm).", [("c16", "C16"), ("c16pal", "C16 (PAL)"), ("c16ntsc", "C16 (NTSC)"), ("plus4", "Plus/4"), ("plus4pal", "Plus/4 (PAL)"), ("plus4ntsc", "Plus/4 (NTSC)"), ("v364", "V364"), ("cv364", "CV364"), ("c232", "C232")]),
               fi("cartcrt", "drives", "-cartcrt", "Modul (CRT)", "Steckt ein Modulabbild im CRT-Format ein.", example="{output}"),
               ])
+xplus4["reserved"] = VICE_RESERVED + ["-ramsize"]   # den Speicher stellt die Projekteinstellung ein
 xvic = vice("vice-xvic", "xvic", "VICE xvic (VC-20)", "VIC",
             vic_filter("VIC", "VIC") + norm_switch() + [drive_param(),
             ch("model", "run", "-model", "VC-20-Modell", "Welches Modell nachgebildet wird.", [("vic20", "VC-20"), ("vic20pal", "VC-20 (PAL)"), ("vic20ntsc", "VC-20 (NTSC)"), ("vic21", "VIC-21")]),
@@ -380,7 +381,6 @@ xemu = dict(program="xemu", label="Xemu (MEGA65)", kinds=["xemu"], verified="xme
         sw("autoload", "system", "-autoload", "Erstes Programm der Diskette starten", "Lädt und startet das erste Programm von der Diskette (mit Eintippen)."),
         ch("joyport", "input", "-joyport", "Joystickport", "Welcher Joystickport standardmäßig nachgebildet wird.", [("1", "Port 1"), ("2", "Port 2")]),
         sw("curskeyjoy", "input", "-curskeyjoy", "Cursortasten als Joystick", "Die Cursortasten ersetzen den Joystick; im BASIC lässt sich dann der Cursor nicht mehr bewegen."),
-        sw("nomouseemu", "input", "-nomouseemu", "Keine Mausnachbildung", "Schaltet die Mausnachbildung ab."),
         sw("allowmousegrab", "input", "-allowmousegrab", "Maus mit Linksklick einfangen", "Erlaubt das Einfangen der Maus per Linksklick."),
         fi("d81", "drives", "-8", "D81-Image in Laufwerk 8", "Externes D81-Image (nicht auf der SD-Karte) in Laufwerk 8.", example="{disk}"),
         fi("d81_9", "drives", "-9", "D81-Image in Laufwerk 9", "Externes D81-Image in Laufwerk 9."),

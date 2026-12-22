@@ -79,4 +79,4 @@ target-bank-duplicate-preset = Preset-Kennung »{ $id }« doppelt
 # $id: Kennung des Presets | Beispiel: basic
 target-bank-preset-label = Preset { $id }
 
-target-cbm2-entfernt = Zielsystem „{ $id }“ (CBM-II) gibt es nicht mehr: Es wurde aus VintageCoder entfernt. Das Projekt lässt sich nicht bauen; PET, C64 und die übrigen Zielsysteme bleiben.
+target-cbm2-entfernt = Zielsystem „{ $id }“ (CBM-II) gibt es nicht mehr: Es wurde aus VintageCoder entfernt. Für das Projekt ist kein Build möglich; PET, C64 und die übrigen Zielsysteme bleiben.

@@ -5,20 +5,21 @@
 import { webkit } from "playwright";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { auswahlNr, auswahlSetzen } from "./rahmen-pruefen.mjs";
 const [emudir, fake] = process.argv.slice(2);
 if (!emudir || !fake) { console.error("Aufruf: node tools/e2e-emuinstall.mjs <Emulator-Ordner> <Attrappe>"); process.exit(2); }
 const browser = await webkit.launch(); const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
 const fails = []; let n = 0; const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log("FEHLER:", m); } else console.log("ok:", m); };
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message); });
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await page.evaluate(async () => { await window.__vc.setLanguage("de"); });
 await page.locator("[data-act=einstellungen]").click(); await page.waitForTimeout(500);
 await page.locator("[data-es=pagebtn][data-s=ziele]").click(); await page.waitForTimeout(700);
 await page.locator("[data-zl=system][data-s=atari8]").click().catch(() => {}); await page.waitForTimeout(300);
-if (!(await page.locator("[data-zl=emu]").count())) { await page.locator("[data-zl=neue-art]").selectOption({ index: 1 }); await page.locator("[data-zl=emu-hinzu]").click(); await page.waitForTimeout(500); }
-const emuAtari = page.locator("[data-zl=emu]").filter({ has: page.locator("select.art") });
+if (!(await page.locator("[data-zl=emu]").count())) { await auswahlNr(page, page.locator("[data-zl=neue-art]"), 1); await page.locator("[data-zl=emu-hinzu]").click(); await page.waitForTimeout(500); }
+const emuAtari = page.locator("[data-zl=emu]").filter({ has: page.locator("[data-zl=art]") });
 // Art atari800 wählen, damit die Karte die Attrappe kennt
-await emuAtari.first().locator("select.art").selectOption("atari800"); await page.waitForTimeout(800);
+await auswahlSetzen(page, emuAtari.first().locator("[data-zl=art]"), "atari800"); await page.waitForTimeout(800);
 await page.locator("[data-zl=inst-start]").first().waitFor({ timeout: 8000 });
 ok(await page.locator("[data-zl=inst-start]").first().innerText().then((x) => /9\.9\.9/.test(x)), "„Portabel installieren (9.9.9)“ wird angeboten");
 ok(!existsSync(emudir) || !existsSync(join(emudir, "atari800")), "Vor dem Klick ist nichts geladen");

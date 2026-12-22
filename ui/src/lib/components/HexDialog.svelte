@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import Ankreuzfeld from "./Ankreuzfeld.svelte";
   import Dialog from "./Dialog.svelte";
   import { t } from "../i18n.svelte";
   import { hx, hexUebernehmen } from "../hexv.svelte";
@@ -14,7 +15,7 @@
         <p class="h">{t("hexdlg-dezimaladressen-bekannter-register-als-hex-schreiben")}</p>
         <div class="liste">
           {#each hx.liste as v, i (i)}
-            <label class="z" data-hx="row"><input type="checkbox" bind:checked={hx.wahl[i]} /><span class="nr">{t("hexdlg-zeile-p1", { p1: v.line + 1 })}</span><span class="mono um">{v.from} → {v.to}</span><span class="mono src">{v.source}</span></label>
+            <div class="z" data-hx="row"><Ankreuzfeld bind:checked={hx.wahl[i]} label={t("hexdlg-zeile-p1", { p1: v.line + 1 })} data={{ "data-hx": "haken" }} /><span class="mono um">{v.from} → {v.to}</span><span class="mono src">{v.source}</span></div>
           {/each}
         </div>
         <div class="kn"><button type="button" class="btn" data-hx="all" onclick={() => (hx.wahl = hx.liste.map(() => true))}>{t("hexdlg-alle")}</button><button type="button" class="btn" onclick={() => (hx.wahl = hx.liste.map(() => false))}>{t("hexdlg-keine")}</button></div>
@@ -30,8 +31,8 @@
 {/if}
 
 <style>
-  .f { display: flex; flex-direction: column; gap: 10px; min-width: min(620px, 80vw); } .h { margin: 0; font-size: 12px; color: var(--dim); } .bad { color: var(--err); }
-  .liste { max-height: 280px; overflow: auto; display: flex; flex-direction: column; gap: 4px; }
-  .z { display: grid; grid-template-columns: auto 72px 150px 1fr; gap: 10px; align-items: center; font-size: 12.5px; } .nr { color: var(--dim); font-size: 11.5px; }
+  .f { display: flex; flex-direction: column; gap: var(--s-2); min-width: min(620px, 100%); } .h { margin: 0; font-size: var(--fs-2); color: var(--dim); } .bad { color: var(--err); }
+  .liste { max-height: 280px; overflow: auto; display: flex; flex-direction: column; gap: 4px; padding: var(--s-1); }
+  .z { display: grid; grid-template-columns: 112px 150px 1fr; gap: var(--s-2); align-items: center; font-size: var(--fs-2); }
   .um { white-space: nowrap; } .src { color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kn { display: flex; gap: 8px; }
 </style>

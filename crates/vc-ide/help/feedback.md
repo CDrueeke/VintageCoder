@@ -17,11 +17,11 @@ Hast du kein Mailprogramm eingerichtet (etwa nur ein Webmail), nimm **In die Zwi
 
 ## Was in der Mail steht
 
-Im Betreff: Version, Commit des Baus, Betriebssystem mit Version und Architektur sowie die Installationsart. Beispiel:
+Im Betreff: Version, Commit des Builds, Betriebssystem mit Version und Architektur sowie die Installationsart. Beispiel:
 
-`VintageCoder 0.4.0 (Commit abc1234) · macOS 27.2 arm64 · Paket: macOS-Programmpaket`
+`VintageCoder 0.5.0 (Commit abc1234) · macOS 27.2 arm64 · Paket: macOS-Programmpaket`
 
-Im Text unter **Angaben zur Installation**: Version, Commit, System, Installationsart (Windows-Installer, macOS-Programmpaket, Linux-Paket, Quellbau oder unbekannt), Installationsordner, Datenordner, Konfigurationsordner, das Zielsystem des offenen Projekts und die Release-Auswahl dieser Installation (welche Editoren, Anbindungen und Zielsysteme enthalten sind).
+Im Text unter **Angaben zur Installation**: Version, Commit, System, Installationsart (Windows-Installer, macOS-Programmpaket, Linux-Paket, Build aus dem Quelltext oder unbekannt), Installationsordner, Datenordner, Konfigurationsordner, das Zielsystem des offenen Projekts und die Release-Auswahl dieser Installation (welche Editoren, Anbindungen und Zielsysteme enthalten sind).
 
 ## Datenschutz
 
@@ -39,7 +39,7 @@ Links zum Mailprogramm sind auf rund 1900 Zeichen begrenzt (Windows verarbeitet 
 Lässt sich ein Fehler schwer beschreiben, schalte das **Debug-Protokoll** ein (Einstellungen ▸ Allgemein ▸ Fehlersuche, Schalter **Debug-Protokoll in eine Datei schreiben**, oder derselbe Schalter im Dialog „Feedback senden“; für `vcc` und die IDE auch die Umgebungsvariable `VC_DEBUG_LOG=1`). Danach schreibt VintageCoder in eine Datei auf deinem Rechner (`logs/vintagecoder.log` im Konfigurationsordner, Zeitstempel in UTC):
 
 - Kopf mit denselben Angaben wie die Feedback-Mail,
-- Menübefehle, Meldungen des Protokolls (Bau, Start, Emulator, Debugger), Fehler und Warnungen,
+- Menübefehle, Meldungen des Protokolls (Build, Start, Emulator, Debugger), Fehler und Warnungen,
 - bei einem Absturz die Meldung mit Rückverfolgung.
 
 Wiederhole den Fehler, schließe VintageCoder und hänge die Datei an deine Mail (sie liegt in `logs/vintagecoder.log` im Konfigurationsordner). Das Protokoll wird **nie automatisch gesendet oder angehängt**. Pfade im persönlichen Ordner stehen als `~`, Passwörter und Tokens werden geschwärzt; Dateinamen und Fehlermeldungen deines Projekts können vorkommen, sieh die Datei vor dem Anhängen an. Ab 5 MB beginnt eine neue Datei, die alte bleibt als `vintagecoder.log.1`.

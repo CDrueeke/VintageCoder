@@ -178,7 +178,7 @@ pub struct Placeholder { pub name: &'static str, pub label: &'static str, pub hi
 pub const PLACEHOLDERS: &[Placeholder] = &[
     Placeholder { name: "project", label: "Projektname", hint: "Name des Projekts (Ordnername)" },
     Placeholder { name: "project_dir", label: "Projektordner", hint: "Absoluter Pfad des Projektordners" },
-    Placeholder { name: "output", label: "Ausgabedatei", hint: "Das gebaute Programm (PRG, XEX, CRT, …), das gestartet wird" },
+    Placeholder { name: "output", label: "Ausgabedatei", hint: "Das Programm aus dem Build (PRG, XEX, CRT, …), das gestartet wird" },
     Placeholder { name: "target", label: "Zielsystem", hint: "Kennung des Zielsystems: c64, c128, plus4, vic20, atari8, mega65" },
     Placeholder { name: "variant", label: "Videonorm", hint: "pal oder ntsc (Atari: aus der Projektdatei, sonst pal)" },
     Placeholder { name: "start", label: "Startadresse", hint: "Einsprung aus dem BASIC-Starter (SYS) als vier Hexziffern, z. B. 080D; nur wenn das Programm einen hat" },
@@ -200,7 +200,7 @@ pub struct ArgCtx {
 }
 
 impl ArgCtx {
-    /// Werte aus einem echten Start: Projektordner, gebaute Datei, Zielsystem und Videonorm
+    /// Werte aus einem echten Start: Projektordner, Datei aus dem Build, Zielsystem und Videonorm
     pub fn from_launch(root: &Path, output: &Path, target: &str, variant: &str) -> ArgCtx {
         let start = std::fs::read(output).ok().and_then(|b| crate::debug::sys_target(&b));
         let vs = output.with_extension("vs");
@@ -230,7 +230,7 @@ impl ArgCtx {
             "target" => Ok(self.target.clone()),
             "variant" => Ok(if self.variant.is_empty() { "pal".into() } else { self.variant.clone() }),
             "start" => self.start.map(|a| format!("{a:04X}")).ok_or_else(|| "{start}: das Programm hat keinen BASIC-Starter mit SYS".into()),
-            "symbols" => self.symbols.as_deref().map(p).ok_or_else(|| "{symbols}: keine Symboldatei (erst bauen)".into()),
+            "symbols" => self.symbols.as_deref().map(p).ok_or_else(|| "{symbols}: keine Symboldatei (erst den Build starten)".into()),
             "disk" => self.disk.as_deref().map(p).ok_or_else(|| "{disk}: das Projekt hat kein Diskimage".into()),
             _ => Err(format!("{{{name}}}: unbekannter Platzhalter (bekannt: {})", PLACEHOLDERS.iter().map(|p| format!("{{{}}}", p.name)).collect::<Vec<_>>().join(", "))),
         }
@@ -513,7 +513,7 @@ pub fn changed_count(cat: &Catalog, sel: &Selection) -> usize { sel.iter().filte
 /// Einstellungen des Assemblers aus Katalogauswahl und freiem Feld (Einstellungen → Toolchain)
 pub fn asm_args(cat: Option<&Catalog>, cfg: &crate::settings::AsmCfg, ctx: &ArgCtx) -> Result<Vec<String>, Vec<String>> { build(cat, &cfg.opts, &cfg.args, ctx) }
 
-/// Wendet fertige Assembler-Argumente (`--illegals X`, `-I Ordner`, `-D NAME=Zahl`) auf `o` an; liefert Meldungen fürs Bauprotokoll.
+/// Wendet fertige Assembler-Argumente (`--illegals X`, `-I Ordner`, `-D NAME=Zahl`) auf `o` an; liefert Meldungen fürs Build-Protokoll.
 /// Alles andere ist ein Fehler. Include-Ordner kommen nach dem Projektordner und vor die Systemdateien (letzteres ordnet der Aufrufer).
 pub fn apply_asm(args: &[String], o: &mut vc_asm::Options) -> Result<Vec<String>, String> {
     let (mut notes, mut i) = (vec![], 0);

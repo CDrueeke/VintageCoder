@@ -5,7 +5,7 @@
   import { bau, clearLog, logText } from "../bau.svelte";
   import { t } from "../i18n.svelte";
   import { fail, toast } from "../state.svelte";
-  // Ausgabe: Protokoll von Bauen und Starten; Kopieren und Leeren
+  // Ausgabe: Protokoll von Build und Starten; Kopieren und Leeren
   let box = $state<HTMLElement | undefined>();
   $effect(() => { void bau.log.length; queueMicrotask(() => { if (box) box.scrollTop = box.scrollHeight; }); });
   async function copy() { try { await navigator.clipboard.writeText(logText()); toast(t("output-kopiert")); } catch (e) { fail(e); } }
@@ -21,8 +21,8 @@
 
 <style>
   .out { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .bar { display: flex; gap: 8px; padding: 4px 10px; }
-  .log { flex: 1; overflow: auto; padding: 2px 12px 14px; font-size: 12px; white-space: pre-wrap; }
+  .bar { display: flex; gap: 8px; padding: var(--s-1) var(--s-2); }
+  .log { flex: 1; overflow: auto; padding: var(--s-1) var(--s-3) var(--s-3); font-size: var(--fs-2); white-space: pre-wrap; }
   .l.error { color: var(--err); } .l.warn { color: var(--warn); } .l.ok { color: var(--ok); }
   .jump { display: block; width: 100%; text-align: left; border: 0; background: none; font: inherit; padding: 0; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
   .jump:hover { background: var(--accentbg); } .jump:focus-visible { outline: none; box-shadow: var(--focus); }

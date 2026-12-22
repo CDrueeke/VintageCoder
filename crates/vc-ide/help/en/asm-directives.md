@@ -618,7 +618,7 @@ You include a media file from the editors (extension `.vcsprite`, `.vcpmg`, `.vc
 .include "graphics/hero.vcsprite"
 ```
 
-You do not have to export anything. When building, the assembler converts the medium into assembler text itself (data, labels and constants such as `hero_sprite`; for sprites with animations, the tables are in the same text) and puts it in place of the line. `#include` and `as name` work in the same way. With `.org` in front, you set where the data goes (for example a multiple of 64 for a C64 sprite).
+You do not have to export anything. When building, the assembler converts the medium into assembler text itself (data, labels, constants such as `hero_sprite`, see [media files](help:asm-media); for sprites with animations, the tables are in the same text) and puts it in place of the line. `#include` and `as name` work in the same way. With `.org` in front, you set where the data goes (for example a multiple of 64 for a C64 sprite).
 
 - For speed, the result is kept in the cache `build/.media-cache/`; there is also a readable copy `<name>.asm` there. You can delete the folder at any time.
 - If the medium belongs to a different target system than that of the build, the file is not a medium or it cannot be converted, the assembler reports **E219** with the reason. If the file is missing, it reports **E212**.
@@ -890,7 +890,7 @@ warning[W203]: branch too far for BEQ: long form (5 bytes) used
 .target c64
 ```
 
-Writes the target system into the source text (`c64`, `c128`, `plus4`, `c16`, `vic20`, `pet`, `atari8`, `mega65`). `vcc asm` without `--target` uses this target; if it contradicts `--target`, **W215** warns, an unknown target reports **W217**. The interface reads the line too: if the target in the IDE is set to "automatic", the build uses this target (in the build log: "from .target"). In a project (`.vcprj`), the project file determines the target; on the command line, `--target` applies, and **without that switch `vcc asm` takes the first `.target` line of the source**. If `--target` contradicts the line, `vcc asm` reports warning **W215** (unknown target: **W217**) and builds for the target of the command line.
+Writes the target system into the source text (`c64`, `c128`, `plus4`, `vic20`, `pet`, `atari8`, `mega65`; `c16` is an alias for `plus4` with 16 KB). `vcc asm` without `--target` uses this target; if it contradicts `--target`, **W215** warns, an unknown target reports **W217**. The interface reads the line too: if the target in the IDE is set to "automatic", the build uses this target (in the build log: "from .target"). In a project (`.vcprj`), the project file determines the target; on the command line, `--target` applies, and **without that switch `vcc asm` takes the first `.target` line of the source**. If `--target` contradicts the line, `vcc asm` reports warning **W215** (unknown target: **W217**) and builds for the target of the command line.
 
 ### `.cpu`
 
@@ -923,13 +923,6 @@ All earlier spellings **stay valid**: they give the same bytes and the same mess
 | `.be16` | `.dbyt` |
 | `.dword` | `.long` (**four** bytes; often 3 bytes in other assemblers) |
 
-Equivalent spellings, **not** deprecated:
-
-| Canonical name | Also valid |
-|---|---|
-| `.endfor` | `.next` |
-| `.byte`, `.word`, `.const` | `.db`, `.dw` and `.addr`, `.equ` |
-
-Directive names are never translated; they are the same in every language.
+**Not** deprecated are the equivalent spellings `.next` (for `.endfor`), `.db` (for `.byte`), `.dw` and `.addr` (for `.word`) and `.equ` (for `.const`). Directive names are never translated; they are the same in every language.
 
 Continue with: [Macros, scopes and structures](help:asm-macros), [Text and character sets](help:asm-text), [Cheat sheet](help:asm-index).

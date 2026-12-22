@@ -107,42 +107,42 @@
    "status": "maschinell"
   },
   "/profiles/19/name": {
-   "de": "C64 Kacheln 2×2 Zeichen",
+   "de": "C64 Tiles 2×2 Zeichen",
    "en": "C64 2x2 character tiles",
    "status": "maschinell"
   },
   "/profiles/20/name": {
-   "de": "VC-20 Kacheln 2×2 Zeichen",
+   "de": "VC-20 Tiles 2×2 Zeichen",
    "en": "VIC-20 2x2 character tiles",
    "status": "maschinell"
   },
   "/profiles/21/name": {
-   "de": "Atari Kacheln 2×2 Zeichen",
+   "de": "Atari Tiles 2×2 Zeichen",
    "en": "Atari 2x2 character tiles",
    "status": "maschinell"
   },
   "/profiles/22/name": {
-   "de": "Plus/4 Kacheln 2×2 Zeichen",
+   "de": "Plus/4 Tiles 2×2 Zeichen",
    "en": "Plus/4 2x2 character tiles",
    "status": "maschinell"
   },
   "/profiles/23/name": {
-   "de": "C64 Kachelsatz (Größe B×H je Satz, Farb-RAM)",
+   "de": "C64 Tileset (Größe B×H je Satz, Farb-RAM)",
    "en": "C64 tile set (size WxH per set, color RAM)",
    "status": "geprüft"
   },
   "/profiles/24/name": {
-   "de": "VC-20 Kachelsatz",
+   "de": "VC-20 Tileset",
    "en": "VIC-20 tile set",
    "status": "maschinell"
   },
   "/profiles/25/name": {
-   "de": "Atari Kachelsatz (Farbwahl über Zeichenbit 7)",
+   "de": "Atari Tileset (Farbwahl über Zeichenbit 7)",
    "en": "Atari tile set (color selection via character bit 7)",
    "status": "maschinell"
   },
   "/profiles/26/name": {
-   "de": "Plus/4 Kachelsatz",
+   "de": "Plus/4 Tileset",
    "en": "Plus/4 tile set",
    "status": "maschinell"
   },
@@ -187,12 +187,12 @@
    "status": "maschinell"
   },
   "/profiles/35/name": {
-   "de": "MEGA65 Kacheln 2×2 Zeichen (VIC-II-Modus)",
+   "de": "MEGA65 Tiles 2×2 Zeichen (VIC-II-Modus)",
    "en": "MEGA65 2x2 character tiles (VIC-II mode)",
    "status": "geprüft"
   },
   "/profiles/36/name": {
-   "de": "MEGA65 Kachelsatz (VIC-II-Modus)",
+   "de": "MEGA65 Tileset (VIC-II-Modus)",
    "en": "MEGA65 tile set (VIC-II mode)",
    "status": "maschinell"
   },

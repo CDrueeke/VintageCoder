@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT-0
-// Kachel-Bibliothek für den VC-20 (Konzept Kachel- und Screen-Editor, Abschnitt 6). Einbinden: #include <vic20/tiles.asm>
+// Tile-Bibliothek für den VC-20 (Konzept Tile- und Screen-Editor, Abschnitt 6). Einbinden: #include <vic20/tiles.asm>
 // Die Befehle und Schalter stehen im Kopf von common/tiles.asm.
 //
 // VC-20 (VIC-I): Textbildschirm 22 Spalten x 23 Zeilen, ein Zeichen je Zelle, Farb-RAM mit 4 Bit je Zelle (Bit 3 = Mehrfarbe).
@@ -9,7 +9,7 @@
 // Das Projekt wählt den Ausbau (vcprj "memory"; der Assembler setzt dann MEM_SCREEN_RAM, MEM_COLOR_RAM). Beides lässt sich
 // vor dem Einbinden überschreiben: TILE_SCREEN, TILE_COLORRAM. Das Low-Byte der Differenz muss 0 sein (beide Paare erfüllen das).
 // Bildschirmspeicher und Zeichenzeiger des VIC-I (VIC_MEMPTR $9005, Bit 7 von VIC_COLS $9002) stellt das Programm ein; die Bibliothek
-// schreibt nur Speicher. Bei Kacheln der Breite 3 passen 7 Kacheln in eine Zeile (21 von 22 Spalten); 23 Zeilen: Kachelhöhe 2 gibt 11.
+// schreibt nur Speicher. Bei Tiles der Breite 3 passen 7 Tiles in eine Zeile (21 von 22 Spalten); 23 Zeilen: Tile-Höhe 2 gibt 11.
 // Die Zuordnung der Adressen zum Speicherausbau steht in hardware.asm (zu prüfen am Handbuch, hier nicht neu bewertet).
 
 #include <vic20/hardware.asm>

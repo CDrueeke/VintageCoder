@@ -5,10 +5,10 @@
 tilestudio-gespeichert-rel = Gespeichert: { $rel }
 
 # Kontext: tilestudio.rs, Text
-tilestudio-kachelsatz-n = Kachelsatz { $n }
+tilestudio-kachelsatz-n = Tileset { $n }
 
 # Kontext: tilestudio.rs, Text
-tilestudio-p1-kacheln-p2-p3-zellen-gewaehlt = { $p1 } Kacheln, { $p2 }×{ $p3 } Zellen, gewählt Kachel { $p4 } { $p5 }, Zelle { $p6 }
+tilestudio-p1-kacheln-p2-p3-zellen-gewaehlt = { $p1 } Tiles, { $p2 }×{ $p3 } Zellen, gewählt Tile { $p4 } { $p5 }, Zelle { $p6 }
 
 # Kontext: tilestudio.rs, tb
 tilestudio-rueckgaengig-cmd-z = Rückgängig (Cmd+Z)
@@ -26,7 +26,7 @@ tilestudio-zellreihenfolge-senkrecht-spiegeln = Zellreihenfolge senkrecht spiege
 tilestudio-drehen = Drehen
 
 # Kontext: tilestudio.rs, tb
-tilestudio-um-90-drehen-nur-quadratische-kacheln = Um 90° drehen (nur quadratische Kacheln)
+tilestudio-um-90-drehen-nur-quadratische-kacheln = Um 90° drehen (nur quadratische Tiles)
 
 # Kontext: tilestudio.rs, tb
 tilestudio-zellen-nach-links-rollen = Zellen nach links rollen
@@ -50,13 +50,13 @@ tilestudio-alle-zellen-auf-zeichen-0-setzen = Alle Zellen auf Zeichen 0 setzen
 tilestudio-kopieren = Kopieren
 
 # Kontext: tilestudio.rs, tb
-tilestudio-zellen-der-kachel-merken = Zellen der Kachel merken
+tilestudio-zellen-der-kachel-merken = Zellen des Tiles merken
 
 # Kontext: tilestudio.rs, tb
 tilestudio-einfuegen = Einfügen
 
 # Kontext: tilestudio.rs, tb
-tilestudio-gemerkte-zellen-in-diese-kachel-einfuegen = Gemerkte Zellen in diese Kachel einfügen
+tilestudio-gemerkte-zellen-in-diese-kachel-einfuegen = Gemerkte Zellen in dieses Tile einfügen
 
 # Kontext: tilestudio.rs, tb
 tilestudio-verkleinern-cmd-mausrad = Verkleinern (−, Cmd+Mausrad)
@@ -86,25 +86,25 @@ tilestudio-gleich-wie-j = gleich wie { $j }
 tilestudio-n-benutzt = { $n }× benutzt
 
 # Kontext: tilestudio.rs, text
-tilestudio-kacheln-p1 = Kacheln · { $p1 }
+tilestudio-kacheln-p1 = Tiles · { $p1 }
 
 # Kontext: tilestudio.rs, tb
-tilestudio-neue-leere-kachel-am-ende = Neue leere Kachel am Ende
+tilestudio-neue-leere-kachel-am-ende = Neues leeres Tile am Ende
 
 # Kontext: tilestudio.rs, tb
 tilestudio-dupl = Dupl.
 
 # Kontext: tilestudio.rs, tb
-tilestudio-gewaehlte-kachel-kopieren = Gewählte Kachel kopieren
+tilestudio-gewaehlte-kachel-kopieren = Gewähltes Tile kopieren
 
 # Kontext: tilestudio.rs, tb
 tilestudio-loeschen = Löschen
 
 # Kontext: tilestudio.rs, tb
-tilestudio-gewaehlte-kachel-entfernen-benutzte-kacheln-fragen = Gewählte Kachel entfernen (benutzte Kacheln fragen nach)
+tilestudio-gewaehlte-kachel-entfernen-benutzte-kacheln-fragen = Gewähltes Tile entfernen (benutzte Tiles fragen nach)
 
 # Kontext: tilestudio.rs, text
-tilestudio-der-satz-hat-keine-kachel-neu = Der Satz hat keine Kachel: „Neu“ legt eine an.
+tilestudio-der-satz-hat-keine-kachel-neu = Der Satz hat kein Tile: „Neu“ legt eins an.
 
 # Kontext: tilestudio.rs, kopf
 tilestudio-fuellstand-des-zeichensatzes = Füllstand des Zeichensatzes
@@ -119,28 +119,28 @@ tilestudio-p1-von-p2-zeichen-belegt-p3 = { $p1 } von { $p2 } Zeichen belegt{ $p3
 tilestudio-so-viele-der-256-zeichen-des = So viele der 256 Zeichen des Zielzeichensatzes sind belegt
 
 # Kontext: tilestudio.rs, text
-tilestudio-kachel-p1 = Kachel { $p1 }
+tilestudio-kachel-p1 = Tile { $p1 }
 
 # Kontext: tilestudio.rs, text_input
 tilestudio-name = Name
 
 # Kontext: tilestudio.rs, text
-tilestudio-gleich-wie-kachel-j = Gleich wie Kachel { $j }.
+tilestudio-gleich-wie-kachel-j = Gleich wie Tile { $j }.
 
 # Kontext: tilestudio.rs, tb
 tilestudio-mit-j-zusammenfuehren = Mit { $j } zusammenführen
 
 # Kontext: tilestudio.rs, tb
-tilestudio-diese-kachel-entfernen-verweise-in-den = Diese Kachel entfernen; Verweise in den Screen-Bänken zeigen danach auf die gleiche Kachel
+tilestudio-diese-kachel-entfernen-verweise-in-den = Dieses Tile entfernen; Verweise in den Screen-Bänken zeigen danach auf das gleiche Tile
 
 # Kontext: tilestudio.rs, kopf
 tilestudio-farbe = Farbe
 
 # Kontext: tilestudio.rs, tb
-tilestudio-je-kachel = je Kachel
+tilestudio-je-kachel = je Tile
 
 # Kontext: tilestudio.rs, tb
-tilestudio-eine-farbe-fuer-die-ganze-kachel = Eine Farbe für die ganze Kachel
+tilestudio-eine-farbe-fuer-die-ganze-kachel = Eine Farbe für das ganze Tile
 
 # Kontext: tilestudio.rs, tb
 tilestudio-je-zelle = je Zelle
@@ -152,10 +152,10 @@ tilestudio-farbe-je-zelle = Farbe je Zelle
 tilestudio-keine-farbe-im-satz = Keine Farbe im Satz
 
 # Kontext: tilestudio.rs, text
-tilestudio-kachelfarbe = Kachelfarbe
+tilestudio-kachelfarbe = Tile-Farbe
 
 # Kontext: tilestudio.rs, text
-tilestudio-ein-klick-in-die-kachel-setzt = Ein Klick in die Kachel setzt:
+tilestudio-ein-klick-in-die-kachel-setzt = Ein Klick in das Tile setzt:
 
 # Kontext: tilestudio.rs, tb
 tilestudio-zeichen = Zeichen
@@ -173,7 +173,7 @@ tilestudio-zeichen-und-pinselfarbe = Zeichen und Pinselfarbe
 tilestudio-pinselfarbe-fuer-zellen = Pinselfarbe (für Zellen)
 
 # Kontext: tilestudio.rs, text
-tilestudio-kachelfarbe-fuer-zellen-ohne-eigene-farbe = Kachelfarbe (für Zellen ohne eigene Farbe)
+tilestudio-kachelfarbe-fuer-zellen-ohne-eigene-farbe = Tile-Farbe (für Zellen ohne eigene Farbe)
 
 # Kontext: tilestudio.rs, text
 tilestudio-keine-farbe-im-satz-es-gilt = Keine Farbe im Satz: es gilt die Vordergrundfarbe des Systems.
@@ -188,7 +188,7 @@ tilestudio-eigenschaften = Eigenschaften
 tilestudio-eigenschaften-merkmale-wie-solid-die-dein = Eigenschaften: Merkmale wie „solid“, die dein Programm abfragt; Export als _props-Tabelle
 
 # Kontext: tilestudio.rs, text
-tilestudio-merkmale-wie-solid-die-dein-programm = Merkmale wie „solid“, die dein Programm abfragt (Export: _props-Tabelle). Haken = gilt für diese Kachel; neuer Name + „+“ legt sie für den ganzen Satz an.
+tilestudio-merkmale-wie-solid-die-dein-programm = Merkmale wie „solid“, die dein Programm abfragt (Export: _props-Tabelle). Haken = gilt für dieses Tile; neuer Name + „+“ legt sie für den ganzen Satz an.
 
 # Kontext: tilestudio.rs, text_input
 tilestudio-neue-eigenschaft = neue Eigenschaft
@@ -227,13 +227,13 @@ tilestudio-zelle-p1-p2-zeichen-p3-p4 = Zelle { $p1 },{ $p2 } · Zeichen { $p3 } 
 tilestudio-p1-p2-zelle-n-in-p3 = { $p1 }: { $p2 } Zelle(n) in { $p3 } Screen(s) der Bank
 
 # Kontext: tilestudio.rs, Text
-tilestudio-kachel-p1-p2 = Kachel { $p1 } · { $p2 }
+tilestudio-kachel-p1-p2 = Tile { $p1 } · { $p2 }
 
 # Kontext: tilestudio.rs, karte
-tilestudio-kachel = Kachel
+tilestudio-kachel = Tile
 
 # Kontext: tilestudio.rs, karte
-tilestudio-diese-kachel-wird-gespeichert = diese Kachel · wird gespeichert
+tilestudio-diese-kachel-wird-gespeichert = dieses Tile · wird gespeichert
 
 # Kontext: tilestudio.rs, karte
 tilestudio-werkzeug = Werkzeug
@@ -248,10 +248,10 @@ tilestudio-eigene-marken-die-dein-programm-abfragen = eigene Marken, die dein Pr
 tilestudio-fuellstand = Füllstand
 
 # Kontext: tilestudio.rs, karte
-tilestudio-zeichen-des-zielzeichensatzes-und-kacheln = Zeichen des Zielzeichensatzes und Kacheln
+tilestudio-zeichen-des-zielzeichensatzes-und-kacheln = Zeichen des Zielzeichensatzes und Tiles
 
 # Kontext: tilestudio.rs, text
-tilestudio-p1-von-p2-kacheln = { $p1 } von { $p2 } Kacheln
+tilestudio-p1-von-p2-kacheln = { $p1 } von { $p2 } Tiles
 
 # Kontext: tilestudio.rs, karte
 tilestudio-zeichensatz-und-hintergrund = Zeichensatz und Hintergrund
@@ -263,7 +263,7 @@ tilestudio-satz-wird-gespeichert = Satz · wird gespeichert
 tilestudio-info = Info
 
 # Kontext: tilestudio.rs, Text
-tilestudio-p1-kacheln-w-h-zellen = { $p1 } Kacheln · { $w }×{ $h } Zellen
+tilestudio-p1-kacheln-w-h-zellen = { $p1 } Tiles · { $w }×{ $h } Zellen
 
 # Kontext: tilestudio.rs, tb
 tilestudio-exportieren = Exportieren …
@@ -278,16 +278,16 @@ tilestudio-speichern = Speichern
 tilestudio-speichern-cmd-s = Speichern (Cmd+S)
 
 # Kontext: tilestudio.rs, Text
-tilestudio-kachel-p1-zelle-p2-p3-zoom = Kachel { $p1 } · Zelle { $p2 },{ $p3 } · Zoom { $p4 }{ $status }
+tilestudio-kachel-p1-zelle-p2-p3-zoom = Tile { $p1 } · Zelle { $p2 },{ $p3 } · Zoom { $p4 }{ $status }
 
 # Kontext: tilestudio.rs, text
 tilestudio-tasten = ? Tasten
 
 # Kontext: tilestudio.rs, text
-tilestudio-linke-taste-setzt-den-pinsel-rechte = linke Taste setzt den Pinsel, rechte Taste nimmt die Zelle auf · Pfeile wandern in der Kachel · + − Zoom · 0 Einpassen · Leertaste+Ziehen verschiebt · Cmd+Mausrad zoomt
+tilestudio-linke-taste-setzt-den-pinsel-rechte = linke Taste setzt den Pinsel, rechte Taste nimmt die Zelle auf · Pfeile wandern im Tile · + − Zoom · 0 Einpassen · Leertaste+Ziehen verschiebt · Cmd+Mausrad zoomt
 
 # Kontext: tilestudio.rs, Text
-tilestudio-kachel-i-wird-p2-in-n = Kachel { $i } wird { $p2 }× in { $n } Screen(s) benutzt. Beim Löschen werden die Screen-Bänke angepasst (Verweise werden zu Kachel 0, höhere Nummern rücken nach) und der Satz wird gespeichert.
+tilestudio-kachel-i-wird-p2-in-n = Tile { $i } wird { $p2 }× in { $n } Screen(s) benutzt. Beim Löschen werden die Screen-Bänke angepasst (Verweise werden zu Tile 0, höhere Nummern rücken nach) und der Satz wird gespeichert.
 
 # Kontext: tilestudio.rs, Text
 tilestudio-groesse-w2-h2-belegte-zellen-ausserhalb = Größe { $w2 }×{ $h2 }: belegte Zellen außerhalb gehen verloren.

@@ -83,20 +83,20 @@
 .const IOCB5                 = $0390   // Kanal 5
 .const IOCB6                 = $03A0   // Kanal 6
 .const IOCB7                 = $03B0   // Kanal 7
-.const ICHID                 = $0340   // Offset: Gerätekennung
-.const ICDNO                 = $0341   // Offset: Gerätenummer
-.const ICCOM                 = $0342   // Offset: Kommando
-.const ICSTA                 = $0343   // Offset: Status
-.const ICBAL                 = $0344   // Offset: Pufferadresse niedrig
-.const ICBAH                 = $0345   // Offset: Pufferadresse hoch
-.const ICPTL                 = $0346   // Offset: PUT-Routine niedrig
-.const ICPTH                 = $0347   // Offset: PUT-Routine hoch
-.const ICBLL                 = $0348   // Offset: Pufferlänge niedrig
-.const ICBLH                 = $0349   // Offset: Pufferlänge hoch
-.const ICAX1                 = $034A   // Offset: Zusatz 1 (Öffnungsmodus)
-.const ICAX2                 = $034B   // Offset: Zusatz 2
-.const ICAX3                 = $034C   // Offset: Zusatz 3
-.const ICAX4                 = $034D   // Offset: Zusatz 4
+.const ICHID                 = $0340   // Feld (Kanal 0): Gerätekennung
+.const ICDNO                 = $0341   // Feld (Kanal 0): Gerätenummer
+.const ICCOM                 = $0342   // Feld (Kanal 0): Kommando
+.const ICSTA                 = $0343   // Feld (Kanal 0): Status
+.const ICBAL                 = $0344   // Feld (Kanal 0): Pufferadresse niedrig
+.const ICBAH                 = $0345   // Feld (Kanal 0): Pufferadresse hoch
+.const ICPTL                 = $0346   // Feld (Kanal 0): PUT-Routine niedrig
+.const ICPTH                 = $0347   // Feld (Kanal 0): PUT-Routine hoch
+.const ICBLL                 = $0348   // Feld (Kanal 0): Pufferlänge niedrig
+.const ICBLH                 = $0349   // Feld (Kanal 0): Pufferlänge hoch
+.const ICAX1                 = $034A   // Feld (Kanal 0): Zusatz 1 (Öffnungsmodus)
+.const ICAX2                 = $034B   // Feld (Kanal 0): Zusatz 2
+.const ICAX3                 = $034C   // Feld (Kanal 0): Zusatz 3
+.const ICAX4                 = $034D   // Feld (Kanal 0): Zusatz 4
 
 // ---- CIO-Kommandos und Modi
 .const CIO_OPEN              = $0003   // OPEN
@@ -124,6 +124,11 @@
 .const XITVBV                = $E462   // Ende-Sprung für Deferred-VBI
 .const WARMSV                = $E474   // Warmstart
 .const COLDSV                = $E477   // Kaltstart
+
+// ---- Start- und Kaltstartzellen (Seite 2)
+.const COLDST                = $0244   // Kaltstart-Flag (0 = Warmstart möglich)
+.const RUNAD                 = $02E0   // Startadresse des geladenen Programms (2 Byte, XEX)
+.const INITAD                = $02E2   // Init-Adresse des geladenen Segments (2 Byte, XEX)
 
 // ---- Fließkommapaket des Betriebssystems (6-Byte-BCD: Byte 0 = Vorzeichen + Exponent zur Basis 100 (Excess $40), Byte 1-5 = Ziffernpaare)
 .const FR0                   = $00D4   // Gleitkomma-Register 0 (6 Byte); Ganzzahl-Ein-/Ausgabe: FR0 niedrig, FR0+1 hoch

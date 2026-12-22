@@ -16,7 +16,7 @@ writeFileSync(join(ext, "held.vcsprite"), readFileSync("../testdata/beispiele/c6
 const browser = await webkit.launch();
 const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message); });
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 const drop = (paths) => page.evaluate((p) => window.__vc.handleDrop(p), paths);
 const tabNames = () => page.locator(".tab .nm").allInnerTexts();
 

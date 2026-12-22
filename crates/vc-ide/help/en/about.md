@@ -2,7 +2,7 @@
 
 The card **About VintageCoder** is on the page **Info and update** of the settings. It shows the name and version number, the license (GPL-3.0-or-later) and the author. The section **Acknowledgements** names included third-party parts with name, author, license and link (the link opens only on click); see [License and acknowledgements](help:license). The page also has the buttons **Website**, **Source code** and **Feedback**, the section **Updates** and the card **Third parties** with **Show notices** (the third-party notices, `THIRD-PARTY-NOTICES`).
 
-![The settings, page 'Info and update'. At the top the card 'About VintageCoder' with name, version 0.4.0, copyright, license and the buttons 'Website', 'Source code' and 'Feedback ...'. Below it the card 'Acknowledgements' with a list of programs and libraries.](bild:einstellungen-info "The 'Info and update' page with the 'About VintageCoder' card and the acknowledgements.")
+![The settings, page 'Info and update'. At the top the card 'About VintageCoder' with name, version 0.5.0, copyright, license and the buttons 'Website', 'Source code' and 'Feedback ...'. Below it the card 'Updates' with the button 'Check for updates now' and the card 'Acknowledgements' with a list of programs and libraries.](bild:einstellungen-info "The 'Info and update' page with the cards 'About VintageCoder' and 'Updates' and the acknowledgements.")
 
 How to open it:
 

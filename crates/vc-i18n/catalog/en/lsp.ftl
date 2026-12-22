@@ -44,6 +44,18 @@ lsp-hover-register-short = Register **{ $chip }.{ $reg }** – { $doc }
 lsp-hover-access-read = read
 lsp-hover-access-write = write
 lsp-hover-access-rw = read/write
+lsp-hover-col-field = Field
+lsp-hover-col-bits = Bits
+lsp-hover-col-value = Value
+lsp-hover-col-meaning = Meaning
+lsp-hover-reg-default-kernal = Default after start (KERNAL): `{ $value }`
+lsp-hover-reg-default-reset = Default after reset: `{ $value }`
+lsp-hover-reg-value-from = Value from the instruction before: `{ $value }`
+lsp-hover-reg-read = When read: { $doc }
+lsp-hover-reg-warn = Note: { $warn }
+lsp-hover-reg-split = Part of the value **{ $name }** ({ $width } bits) across several registers: { $doc }
+lsp-hover-reg-unverified = Not checked against the source: { $names }
+lsp-hover-reg-source = *Source: { $source }*
 lsp-hover-defined-in = Defined in `{ $file }`:{ $line }
 
 lsp-hover-also = Also: { $names }
@@ -233,12 +245,12 @@ lsp-mnemonic-alr = AND, then LSR (undocumented)
 lsp-mnemonic-arr = AND, then ROR (undocumented)
 lsp-mnemonic-axs = (A AND X) minus operand to X (undocumented)
 lsp-mnemonic-las = Memory AND stack pointer to A, X, SP (undocumented)
-lsp-mnemonic-xaa = unstable: X to A, AND operand (undocumented)
+lsp-mnemonic-xaa = unstable: (A OR chip-dependent value) AND X AND operand to A (undocumented)
 lsp-mnemonic-lxa = unstable: load A and X (undocumented)
 lsp-mnemonic-sha = unstable: store A AND X AND (H+1) (undocumented)
 lsp-mnemonic-shx = unstable: store X AND (H+1) (undocumented)
 lsp-mnemonic-shy = unstable: store Y AND (H+1) (undocumented)
-lsp-mnemonic-tas = unstable: A AND X to SP (undocumented)
+lsp-mnemonic-tas = unstable: A AND X to SP, also stores A AND X AND (high byte + 1) (undocumented)
 lsp-mnemonic-jam = The processor halts (undocumented)
 
 lsp-directive-bank =
@@ -365,7 +377,11 @@ lsp-directive-align =
 
     - `.align 256, skip` – jump without fill bytes and start a new segment (formerly `.page`)
 lsp-directive-const = Define a constant: `.const NAME = expression`
-lsp-directive-include = Include a file: `.include "lib/vic2.inc"`
+lsp-directive-include =
+    Include a file. Usages:
+
+    - `.include "lib/vic2.inc"` – file in the project (also `#include "lib/vic2.inc"`)
+    - `#include <c64/vic2.asm>` – file of the system library
 lsp-directive-incbin =
     Include a binary file. Usages:
 

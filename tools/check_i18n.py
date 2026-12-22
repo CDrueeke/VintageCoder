@@ -8,6 +8,7 @@
   * Kein Schlüssel bleibt ungenutzt (außer mit der Zeile "# veraltet seit …" direkt darüber).
   * Englische Kataloge enthalten keine Umlaute und kein ß, außer in den Eigennamen aus tools/i18n_names.txt.
 Fehler = Exit 1. Aufruf: python3 tools/check_i18n.py"""
+import json
 import os
 import re
 import sys
@@ -136,9 +137,29 @@ def slug_menue(t):
     return "-".join(re.findall(r"[a-z0-9]+", t))
 
 
+def opdoc_schluessel():
+    """Wirkungstexte der Befehlsreferenz (crates/vc-ide/src/opdoc.rs): der Schlüssel entsteht aus data/cpus/opdoc.json.
+    Feste Wortlisten (Flags, Zugriff, Beschriftungen) gelten immer als benutzt; die Vollständigkeit prüft der Test der Befehlsreferenz."""
+    try:
+        text = open(os.path.join(CATALOG, "de", "opdoc.ftl"), encoding="utf-8").read()
+        daten = json.load(open(os.path.join(ROOT, "data", "cpus", "opdoc.json"), encoding="utf-8"))
+    except OSError:
+        return set()
+    keys = set(re.findall(r"^(opdoc-(?:flag|access|label)-[a-z0-9-]+)\s*=", text, re.M))
+    for gruppe in ("official", "undocumented", "m65", "q"):
+        for mn, e in daten.get(gruppe, {}).items():
+            basis = e.get("text") or ("u-" + mn.lower() if gruppe == "undocumented" else mn.lower())
+            keys |= {f"opdoc-{basis}-effect"}
+            keys |= {f"opdoc-{basis}-{t}" for t in ("note", "note45") if e.get(t)}
+            if e.get("code"):
+                keys.add(f"opdoc-{basis}-caption")
+    return keys
+
+
 def dynamische_schluessel():
     """Schlüssel, die nicht als Literal im Code stehen, sondern aus Tabellen entstehen: cmd-<Kennung> (BEFEHLE) und submenu-<Name> (UNTERMENUES)."""
     src = ""
+    opdoc = opdoc_schluessel()
     for pfad in BEFEHLE_RS:
         try:
             src += open(pfad, encoding="utf-8").read() + "\n"
@@ -150,6 +171,7 @@ def dynamische_schluessel():
         extra = set(re.findall(r"^(rest-platzhalter-[a-z0-9-]+)\s*=", open(os.path.join(CATALOG, "de", "restmeldungen.ftl"), encoding="utf-8").read(), re.M))
     except OSError:
         pass
+    extra |= opdoc
     if not src:
         return extra
     keys = extra | {"cmd-" + m.group(1) for m in re.finditer(r'^\s+i\(Cmd::\w+, "([^"]+)"', src, re.M)}

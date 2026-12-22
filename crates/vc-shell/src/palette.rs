@@ -42,6 +42,8 @@ impl PaletteDok {
 }
 
 impl Dokument for PaletteDok {
+    fn dateien(&self) -> Vec<(std::path::PathBuf, bool)> { vec![(self.doc.datei(), true)] }
+    fn pfad_wechseln(&mut self, root: &std::path::Path, alt: &str, neu: &str) -> bool { if self.doc.rel != alt { return false } self.doc.pfad_wechseln(root, neu); true }
     fn art(&self) -> &'static str { "palette" }
     fn view(&self) -> Value {
         let d = &self.doc; let n = d.anzahl(); let c = d.rgb(d.sel);

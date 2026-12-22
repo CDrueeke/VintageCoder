@@ -8,7 +8,7 @@ siehe_auch: [oberflaeche, assembler, bauen-starten]
 referenz: [wizard, start, build]
 teil: Part I: Getting started
 i18n_status: maschinell
-i18n_quelle: 7137e510dc31
+i18n_quelle: e9afd6943135
 ---
 
 # Your first project
@@ -42,7 +42,7 @@ You create a C64 project in assembly language, read the program, build and run i
 
 The project is created and opens in the section **Code**. You see the result in the editor: the file `main.asm` is open, and in the **sidebar** (heading **Project**) you see it directly in the project folder.
 
-![The newly created project hallo in the Code area: the folder graphics, the project file hallo.vcprj and main.asm in the sidebar, the open source text in the middle and the tray below the editor.](bild:projekt-neu-ergebnis "The new project right after it was created.")
+![The newly created project hallo in the Code area: the folder graphics and the file main.asm in the sidebar, the open source text in the middle, below it the tray with the Output tab and the note 'No output yet. Build with F7.'](bild:projekt-neu-ergebnis "The new project right after it was created.")
 
 > **Tip:** On the command line you do the same with `vcc new hallo --target c64 --template asm-hello`. You can find more about the dialog in the help page [Start page, setup assistant and new project](hilfe:wizard).
 
@@ -75,10 +75,10 @@ You do not have to understand this yet; the assembler chapter explains everythin
 
 ## Step by step: Build and run
 
-1. In the header bar, click the icon **Build** or press **F7**. VintageCoder saves the file and translates it. Afterwards the status bar at the bottom says "built: 28 bytes". A click on it opens the **tray** below the editor with the tab **Output**. There a line "Done: 28 bytes in ..." shows that the program was built.
-2. Click the icon **Run** or press **F5**. If needed, VintageCoder builds once more and starts VICE with your program. After a short moment you see the emulator window: the border of the C64 screen runs through the colors in colorful stripes.
+1. In the header bar, click the button **Build** or press **F7**. VintageCoder saves the file and translates it. Afterwards the status bar at the bottom says "built: 28 bytes". A click on it opens the **tray** below the editor with the tab **Output**. There a line "Done: 28 bytes in ..." shows that the program was built.
+2. Click **Run** (the colored button in the header) or press **F5**. If needed, VintageCoder builds once more and starts VICE with your program. After a short moment you see the emulator window: the border of the C64 screen runs through the colors in colorful stripes.
 
-![Part of the header: the Build icon (wrench), the Run icon (triangle) and to their right the target field C64.](bild:bauen-knopf "Build and Run in the header.")
+![Part of the header: the run group with the buttons Build (F7), Run (F5) and Debug (F6) and to their right the target field C64.](bild:bauen-knopf "Build, Run and Debug in the header.")
 
 3. Close the emulator window when you are done, or click **Stop** in the header bar (the icon appears as long as the emulator runs). End the emulator before you run again.
 
@@ -113,12 +113,12 @@ You can also start the same project in BASIC. In the dialog, under **Language an
 
 ```basic
 REM hallo - native BASIC V2 (C64), without line numbers
-PRINT CHR$(147);"HELLO FROM hallo"
+PRINT CHR$(147);"hello from hallo"
 T=0
 FOR I=1 TO 10
 T=T+I
 NEXT I
-PRINT "SUM=";T
+PRINT "sum=";T
 @ende:
 GOTO @ende
 ```

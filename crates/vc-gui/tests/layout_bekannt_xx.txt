@@ -77,13 +77,13 @@ dialog-import | 1280x800 | Kopfzeilenknöpfe gequetscht (Starten, Debuggen, Baue
 dialog-neue-datei | 1280x800 | Kopfzeilenknöpfe gequetscht (Starten, Debuggen, Bauen, Suchfeld)
 dialog-neue-datei | 1280x800 | kurzer Text bricht um: „[Ðíšķéţţé ÁŢŔ~~~~~]“
 dialog-neue-datei | 1280x800 | kurzer Text bricht um: „[Ðíšķéţţé Ð64~~~~]“
-dialog-neue-datei | 1280x800 | unsichtbar (Breite 0): „[Ķáçĥéļñ~~~]“
+dialog-neue-datei | 1280x800 | unsichtbar (Breite 0): „[Ţíļéš~~]“
 dialog-neue-datei | 720x800 | kurzer Text bricht um: „[Ðíšķéţţé ÁŢŔ~~~~~]“
 dialog-neue-datei | 720x800 | kurzer Text bricht um: „[Ðíšķéţţé Ð64~~~~]“
-dialog-neue-datei | 720x800 | unsichtbar (Breite 0): „[Ķáçĥéļñ~~~]“
+dialog-neue-datei | 720x800 | unsichtbar (Breite 0): „[Ţíļéš~~]“
 dialog-neue-datei | 900x700 | kurzer Text bricht um: „[Ðíšķéţţé ÁŢŔ~~~~~]“
 dialog-neue-datei | 900x700 | kurzer Text bricht um: „[Ðíšķéţţé Ð64~~~~]“
-dialog-neue-datei | 900x700 | unsichtbar (Breite 0): „[Ķáçĥéļñ~~~]“
+dialog-neue-datei | 900x700 | unsichtbar (Breite 0): „[Ţíļéš~~]“
 dialog-neues-projekt | 1280x800 | Kopfzeilenknöpfe gequetscht (Starten, Debuggen, Bauen, Suchfeld)
 dialog-neues-projekt | 1280x800 | kurzer Text bricht um: „[2 Multicolor 1]“
 dialog-neues-projekt | 1280x800 | kurzer Text bricht um: „[3 Sprite-Farbe]“

@@ -112,7 +112,7 @@
    "status": "unverändert"
   },
   "/keywords/IF/text": {
-   "de": "Bedingte Ausführung: `if bedingung then anweisung`. Statt einer Anweisung darf eine Zeilennummer oder Marke stehen. Mehrzeilig mit `else`/`endif` nur in Turbo BASIC XL; BASIC 3.5/7/65 kennen `else` in einer Zeile.",
+   "de": "Bedingte Ausführung: `if bedingung then anweisung`. Statt einer Anweisung darf eine Zeilennummer oder ein Label stehen. Mehrzeilig mit `else`/`endif` nur in Turbo BASIC XL; BASIC 3.5/7/65 kennen `else` in einer Zeile.",
    "en": "Conditional execution: `if condition then statement`. Instead of a statement, you can give a line number or label. Multi-line with `else`/`endif` only in Turbo BASIC XL; BASIC 3.5/7/65 allow `else` on one line.",
    "status": "maschinell"
   },
@@ -122,7 +122,7 @@
    "status": "maschinell"
   },
   "/keywords/IF/dialects/basic35,basic7,basic65/text": {
-   "de": "Bedingte Ausführung: `if bedingung then anweisung`, auf Wunsch `else` in derselben Zeile (davor ein `:`). Statt der Anweisung darf eine Zeilennummer oder Marke stehen.",
+   "de": "Bedingte Ausführung: `if bedingung then anweisung`, auf Wunsch `else` in derselben Zeile (davor ein `:`). Statt der Anweisung darf eine Zeilennummer oder ein Label stehen.",
    "en": "Conditional execution: `if condition then statement`, optionally with `else` on the same line (after a `:`). A line number or label may replace the statement.",
    "status": "maschinell"
   },
@@ -142,7 +142,7 @@
    "status": "maschinell"
   },
   "/keywords/THEN/text": {
-   "de": "Folgt auf `if`; danach eine Anweisung, eine Zeilennummer oder eine Marke.",
+   "de": "Folgt auf `if`; danach eine Anweisung, eine Zeilennummer oder ein Label.",
    "en": "Follows `if`; after it comes a statement, a line number or a label.",
    "status": "maschinell"
   },
@@ -242,7 +242,7 @@
    "status": "maschinell"
   },
   "/keywords/GOTO/text": {
-   "de": "Springt zu einer Zeile. Mit Marke (`@name:` am Zeilenanfang) braucht es keine Zeilennummern; der Bau setzt die Nummer ein.",
+   "de": "Springt zu einer Zeile. Mit Label (`@name:` am Zeilenanfang) braucht es keine Zeilennummern; der Build setzt die Nummer ein.",
    "en": "Jumps to a line. With a label (`@name:` at the start of a line) you need no line numbers; the build inserts the number.",
    "status": "maschinell"
   },
@@ -257,7 +257,7 @@
    "status": "maschinell"
   },
   "/keywords/GOSUB/text": {
-   "de": "Ruft ein Unterprogramm auf; Rückkehr mit `return`. Ziel als Marke oder Zeilennummer.",
+   "de": "Ruft ein Unterprogramm auf; Rückkehr mit `return`. Ziel als Label oder Zeilennummer.",
    "en": "Calls a subroutine; return with `return`. Target as a label or line number.",
    "status": "maschinell"
   },
@@ -282,7 +282,7 @@
    "status": "maschinell"
   },
   "/keywords/ON/text": {
-   "de": "Verzweigung nach Wert: `on x goto a, b, c` (x = 1, 2, 3) oder `on x gosub …`. Ziele als Marken oder Zeilennummern.",
+   "de": "Verzweigung nach Wert: `on x goto a, b, c` (x = 1, 2, 3) oder `on x gosub …`. Ziele als Labels oder Zeilennummern.",
    "en": "Branch by value: `on x goto a, b, c` (x = 1, 2, 3) or `on x gosub ...`. Targets as labels or line numbers.",
    "status": "maschinell"
   },
@@ -397,7 +397,7 @@
    "status": "unverändert"
   },
   "/keywords/RESTORE/dialects/basic35,basic7,basic65,atari_basic,turbo_basic_xl/text": {
-   "de": "Setzt den `data`-Zeiger zurück, auf Wunsch auf eine bestimmte Zeile (Nummer oder Marke).",
+   "de": "Setzt den `data`-Zeiger zurück, auf Wunsch auf eine bestimmte Zeile (Nummer oder Label).",
    "en": "Resets the `data` pointer, optionally to a given line (number or label).",
    "status": "maschinell"
   },
@@ -1407,7 +1407,7 @@
    "status": "maschinell"
   },
   "/keywords/TRAP/text": {
-   "de": "Fehler abfangen: springt bei einem Fehler zur Zeile (Atari, C128, Plus/4, MEGA65). Ziel als Marke oder Zeilennummer.",
+   "de": "Fehler abfangen: springt bei einem Fehler zur Zeile (Atari, C128, Plus/4, MEGA65). Ziel als Label oder Zeilennummer.",
    "en": "Catches errors: jumps to the line on an error (Atari, C128, Plus/4, MEGA65). Target as a label or line number.",
    "status": "maschinell"
   },
@@ -1422,7 +1422,7 @@
    "status": "maschinell"
   },
   "/keywords/TRAP/dialects/turbo_basic_xl/text": {
-   "de": "Fehler abfangen: springt bei einem Fehler zur Zeile oder zur Marke `# name`.",
+   "de": "Fehler abfangen: springt bei einem Fehler zur Zeile oder zum Label `# name`.",
    "en": "Trap errors: on an error, jumps to the line or to the label `# name`.",
    "status": "maschinell"
   },
@@ -1712,7 +1712,7 @@
    "status": "maschinell"
   },
   "/keywords/INCLUDE/text": {
-   "de": "Direktive des Übersetzers (kein BASIC-Befehl): `#include \"datei.bas\"` in einer eigenen Zeile fügt die Datei beim Bauen ein. Pfad relativ zur einbindenden Datei. Für Assets (Sprites, Zeichensätze, Songs) bindest du die Mediendatei ein, z. B. `graphics/hero.vcsprite`; sie wird beim Bauen zu DATA-Zeilen.",
+   "de": "Direktive des Übersetzers (kein BASIC-Befehl): `#include \"datei.bas\"` in einer eigenen Zeile fügt die Datei beim Build ein. Pfad relativ zur einbindenden Datei. Für Assets (Sprites, Zeichensätze, Songs) bindest du die Mediendatei ein, z. B. `graphics/hero.vcsprite`; sie wird beim Build zu DATA-Zeilen.",
    "en": "Compiler directive (not a BASIC command): `#include \"file.bas\"` on its own line inserts the file at build time. Path relative to the including file. For assets (sprites, character sets, songs), you include the media file, e.g. `graphics/hero.vcsprite`; it is turned into DATA lines when building.",
    "status": "maschinell"
   },
@@ -1722,7 +1722,7 @@
    "status": "maschinell"
   },
   "/keywords/LONGNAMES/text": {
-   "de": "Nicht mehr nötig: lange Variablennamen gelten von selbst; `#longnames` erzwingt sie. Auf C64, VC-20, C128, Plus/4 und MEGA65 unterscheidet BASIC nur 2 Zeichen; der Bau bildet lange Namen auf freie Kurznamen ab und warnt bei Kollisionen (W313).",
+   "de": "Nicht mehr nötig: lange Variablennamen gelten von selbst; `#longnames` erzwingt sie. Auf C64, VC-20, C128, Plus/4 und MEGA65 unterscheidet BASIC nur 2 Zeichen; der Build bildet lange Namen auf freie Kurznamen ab und warnt bei Kollisionen (W313).",
    "en": "No longer needed: long variable names apply by themselves; `#longnames` forces them. On C64, VIC-20, C128, Plus/4 and MEGA65, BASIC only distinguishes 2 characters; the build maps long names to free short names and warns about collisions (W313).",
    "status": "maschinell"
   },
@@ -2047,7 +2047,7 @@
    "status": "maschinell"
   },
   "/keywords/GO/text": {
-   "de": "Nur als `go to`: gleichbedeutend mit `goto`. Der Bau und das Gerät verstehen beide Schreibweisen.",
+   "de": "Nur als `go to`: gleichbedeutend mit `goto`. Der Build und das Gerät verstehen beide Schreibweisen.",
    "en": "Only as `go to`: means the same as `goto`. Both the build and the machine understand both spellings.",
    "status": "maschinell"
   },
@@ -5057,7 +5057,7 @@
    "status": "unverändert"
   },
   "/keywords/GO#/text": {
-   "de": "Turbo BASIC XL: springt zu der Marke, die mit `# name` gesetzt wurde.",
+   "de": "Turbo BASIC XL: springt zu dem Label, das mit `# name` gesetzt wurde.",
    "en": "Turbo BASIC XL: jumps to the label defined with `# name`.",
    "status": "maschinell"
   },
@@ -5072,7 +5072,7 @@
    "status": "unverändert"
   },
   "/keywords/#/text": {
-   "de": "Turbo BASIC XL: setzt eine benannte Marke für `go#`, `trap #name` und `restore #name`.",
+   "de": "Turbo BASIC XL: setzt ein benanntes Label für `go#`, `trap #name` und `restore #name`.",
    "en": "Turbo BASIC XL: defines a named label for `go#`, `trap #name` and `restore #name`.",
    "status": "maschinell"
   },

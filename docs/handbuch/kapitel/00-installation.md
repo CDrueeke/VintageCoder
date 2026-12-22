@@ -63,7 +63,7 @@ Wie du die Datei öffnest, steht in den folgenden Abschnitten.
 ## macOS
 
 1. Öffne die Datei `VintageCoder-<Version>-macos-<Architektur>.dmg`. Im Fenster liegen **VintageCoder.app**, eine Verknüpfung zum Ordner **Programme**, der Ordner **Beispiele** und die Datei **Kommandozeile installieren.command**.
-2. Ziehe **VintageCoder.app** auf **Programme**. Kopiere auch den Ordner **Beispiele** an einen Ort, an dem du schreiben darfst (zum Beispiel in deine Dokumente), denn Bauen legt Dateien im Projektordner an.
+2. Ziehe **VintageCoder.app** auf **Programme**. Die Beispiele öffnen sich in VintageCoder als Arbeitskopie in deinem Projektordner, du musst sie nicht von Hand kopieren.
 3. Starte die App. Ist sie nicht von Apple beglaubigt, verweigert macOS (Gatekeeper) das Öffnen. Klicke dann im Ordner „Programme“ mit der **rechten Maustaste** auf VintageCoder und wähle **Öffnen**, danach im Dialog noch einmal **Öffnen**. Das musst du nur beim ersten Start tun. Auf neueren macOS-Versionen erscheint der Eintrag **Öffnen** im Dialog unter Umständen nicht; dann öffnest du **Systemeinstellungen ▸ Datenschutz & Sicherheit**, scrollst zum Hinweis zu VintageCoder und klickst auf **Trotzdem öffnen**.
 4. Möchtest du das Kommandozeilenwerkzeug `vcc` im Terminal benutzen, starte (mit der App bereits in „Programme“) per Doppelklick **Kommandozeile installieren.command**. Es verlinkt `vcc` und `vc-lsp` nach `/usr/local/bin`; falls nötig, fragt es nach deinem Passwort. Öffne danach ein neues Terminalfenster.
 
@@ -85,7 +85,7 @@ Die `.deb`-Pakete gibt es für **Debian 13** und **Ubuntu 24.04** (jeweils oder 
 
    Die erste Zeile nennt die Programmversion, die zweite die Version der Assemblersprache („VCASM 1.0“).
 
-3. Starte die Oberfläche aus dem Anwendungsmenü (Eintrag „VintageCoder“, Kategorie Entwicklung) oder im Terminal mit `vintagecoder`. Die Beispielprojekte liegen unter `/usr/share/vintagecoder/examples`; kopiere sie an einen Ort, an dem du schreiben darfst, denn Bauen legt Dateien im Projektordner an.
+3. Starte die Oberfläche aus dem Anwendungsmenü (Eintrag „VintageCoder“, Kategorie Entwicklung) oder im Terminal mit `vintagecoder`. Die Beispielprojekte liegen unter `/usr/share/vintagecoder/examples`; beim Öffnen legt VintageCoder eine Kopie in deinem Projektordner an (`~/VintageCoder/Beispiele`), denn dort darf es den Build ausführen und schreiben.
 
 > **Info:** Am Ende der Installation kann `apt` die Zeile „N: Der Download wird als root und nicht Sandbox-geschützt durchgeführt, da auf die Datei … durch den Benutzer »_apt« nicht zugegriffen werden kann“ ausgeben. Das ist nur ein Hinweis, kein Fehler; die Installation ist vollständig. `apt` lädt Pakete sonst mit dem eingeschränkten Systembenutzer `_apt` und darf in deinen persönlichen Ordner nicht schauen. Möchtest du die Zeile vermeiden, kopiere die Pakete vorher nach `/tmp` und installiere von dort (`sudo apt install /tmp/vintagecoder-cli_<Version>_amd64.deb /tmp/vintagecoder_<Version>_amd64.deb`).
 
@@ -122,7 +122,7 @@ Das Archiv `vintagecoder-<Version>-linux-x86_64.tar.gz` braucht keine Installati
 3. Das Startbild lässt sich abschalten: **Einstellungen ▸ Allgemein ▸ Startbild**, Schalter **Startbild beim Programmstart zeigen**. Die Wahl gilt ab dem nächsten Start.
 4. Solange die Einrichtung noch nicht durchgelaufen ist, erscheint das Fenster **Willkommen bei VintageCoder**. Wähle **Einrichtung starten**: Der **Konfigurationsassistent** öffnet sich über der Oberfläche; im nächsten Abschnitt gehst du ihn durch. Von selbst öffnet er sich nie. Danach siehst du die **Startseite**, den Startpunkt, solange kein Projekt offen ist.
 
-![Die Startseite ohne offenes Projekt: der Titel VintageCoder, die Karten Neues Projekt, Projekt öffnen, Beispiel öffnen und Paket öffnen, der Link Projektdatei (.vcprj) wählen, der Abschnitt Zuletzt geöffnete Projekte (noch leer) und die Beispielprojekte mit Filtern je System und Karten mit Öffnen und Kopieren.](bild:willkommen-seite "Die Startseite erscheint, solange kein Projekt offen ist.")
+![Die Startseite ohne offenes Projekt: der Titel VintageCoder, die Karten Neues Projekt, Projekt öffnen, Beispiel öffnen und Paket öffnen, der Link Projektdatei (.vcprj) wählen, der Abschnitt Zuletzt geöffnete Projekte (noch leer), rechts daneben die Karte „TOUREN“ mit der Schnellübersicht und den Filtern Alles, Aufbau, Projekt, Code, Grafik, Musik, Daten und Debug, darunter die Beispielprojekte mit Filtern je System und Karten mit Öffnen und Kopieren.](bild:willkommen-seite "Die Startseite erscheint, solange kein Projekt offen ist.")
 
 5. Oben stehen die Karten **Neues Projekt**, **Projekt öffnen** (Cmd/Strg+Umschalt+O), **Beispiel öffnen** (öffnet einen Dialog mit den mitgelieferten Beispielen und einem Suchfeld) und **Paket öffnen** (prüft und entpackt eine `.vcpack`-Datei). Darunter folgen der Link **Projektdatei (.vcprj) wählen …**, die Liste der **zuletzt geöffneten Projekte** (beim ersten Start leer) und die **Beispielprojekte** mit Filter je System.
 6. Unten zeigt der Kasten **Toolchain und Hardware** je Emulator einen grünen Punkt mit „bereit“ (gefunden) oder einen grauen mit „nicht gefunden“. Daneben steht die **Schnellreferenz** mit den wichtigsten Tastenkürzeln. Solange die Einrichtung noch nicht durchgelaufen ist, erscheint bei jedem Start das Fenster **Willkommen bei VintageCoder** mit **Einrichtung starten**, **Später** (auch Esc) und **Nicht mehr fragen**. Beim Start findet kein Netzwerkzugriff statt.
@@ -161,11 +161,11 @@ Mit **Weiter** gehst du einen Schritt vor, mit **Zurück** einen zurück. Bereit
 
 **Schritt 2: Design.** Wähle **System** (folgt dem Betriebssystem), **Dunkel** oder **Hell**. Zwei Knopfpaare **−** und **+** stellen den **Zoom** der Oberfläche (in Prozent) und die **Editor-Schrift** (in Punkt) ein. Alles wirkt sofort.
 
-**Schritt 3: Zielsysteme.** Hake die Systeme an, mit denen du arbeiten willst: C64, C128, C16/Plus/4, VC-20, Atari 800 XL/XE, MEGA65. Nur gewählte Systeme erscheinen später in der Oberfläche; abgewählte werden nur ausgeblendet, nichts geht verloren.
+**Schritt 3: Zielsysteme.** Hake die Systeme an, mit denen du arbeiten willst: C64, C128, Plus/4 / C16, VC-20, Atari 800 XL/XE, MEGA65. Nur gewählte Systeme erscheinen später in der Oberfläche; abgewählte werden nur ausgeblendet, nichts geht verloren.
 
-> **Info:** Der Umfang dieser Version sind C64, C128, C16/Plus/4, VC-20, Atari 8 Bit und MEGA65.
+> **Info:** Der Umfang dieser Version sind C64, C128, Plus/4 / C16, VC-20, Atari 8 Bit und MEGA65.
 
-**Schritt 4: Toolchain.** Die Seite nennt den eingebauten **Assembler** („Eingebaut (vc-asm). Kein weiteres Programm nötig.“; kein Java, keine Zusatzinstallation) und zeigt darunter dieselbe Seite wie **Einstellungen ▸ Ziele und Hardware**: für jeden Emulator, ob er gefunden wurde („Gefunden: …“) oder fehlt („Nicht gefunden. Pfad von Hand eintragen.“). Gesucht wird im `PATH` und in den üblichen Ordnern. Fehlende Emulatoren trägst du hier, im Schritt **Emulatoren** (langer Weg) oder später in den Einstellungen ein. Ohne Emulator lassen sich die betroffenen Systeme bauen, aber nicht starten.
+**Schritt 4: Toolchain.** Die Seite nennt den eingebauten **Assembler** („Eingebaut (vc-asm). Kein weiteres Programm nötig.“; kein Java, keine Zusatzinstallation) und zeigt darunter dieselbe Seite wie **Einstellungen ▸ Ziele und Hardware**: für jeden Emulator, ob er gefunden wurde („Gefunden: …“) oder fehlt („Nicht gefunden. Pfad von Hand eintragen.“). Gesucht wird im `PATH` und in den üblichen Ordnern. Fehlende Emulatoren trägst du hier, im Schritt **Emulatoren** (langer Weg) oder später in den Einstellungen ein. Ohne Emulator ist für die betroffenen Systeme zwar der Build möglich, aber kein Start.
 
 > **Info:** Auf dem Mac sucht die Erkennung im `PATH` und in den üblichen Ordnern (Homebrew, `/Applications`). Unter Windows und Linux sucht sie vor allem im `PATH`. Liegt dein Emulator woanders, trägst du den Pfad in den Einstellungen ein (**Ziele und Hardware**, Feld **Programm**). Unter macOS blockiert Gatekeeper nicht beglaubigte Programme beim ersten Start; dann hilft Rechtsklick ▸ **Öffnen**.
 
@@ -173,11 +173,11 @@ Mit **Weiter** gehst du einen Schritt vor, mit **Zurück** einen zurück. Bereit
 
 **Schritt 6: Zusammenfassung.** Die Liste zeigt jede Änderung mit Haken, dem Bereich und der Art (+ neu, ~ geändert, − entfernt) sowie dem alten und dem neuen Wert. Jeden Eintrag kannst du abwählen; was nicht angehakt ist, wird nicht geschrieben. Vor dem Schreiben entsteht eine Sicherung der Einstellungen. Gibt es nichts zu ändern, steht dort „Es gibt nichts zu ändern. Alles steht schon so.“ **Übernehmen** schreibt.
 
-![Einrichtungsassistent, Schritt „6. Zusammenfassung“. Eine Karte nennt, was geändert wird: unter „SYSTEM“ das Zielsystem Commodore 64 mit VICE x64sc und unter „PROJEKTE“ das Kopieren von 10 Beispielen, jeweils mit gesetztem Haken. Unten rechts stehen „Zurück“ und „Übernehmen“.](bild:assistent-zusammenfassung "Die Zusammenfassung listet jede Änderung mit Haken, geschrieben wird erst nach „Übernehmen“.")
+![Einrichtungsassistent, Schritt „6. Zusammenfassung“. Eine Karte nennt, was geändert wird: unter „SYSTEM“ das Zielsystem Commodore 64 mit VICE x64sc und unter „PROJEKTE“ das Kopieren von 12 Beispielen, jeweils mit gesetztem Haken. Unten rechts stehen „Zurück“ und „Übernehmen“.](bild:assistent-zusammenfassung "Die Zusammenfassung listet jede Änderung mit Haken, geschrieben wird erst nach „Übernehmen“.")
 
 **Schritt 7: Fertig.** Der Assistent meldet „Übernommen.“ und zeigt den Ort der Sicherung, die Zahl der kopierten Beispiele und Hinweise. Mit **Rückgängig** stellst du Einstellungen und kopierte Beispiele wieder her. Unter **Erstes Projekt** legst du mit **Neues Projekt anlegen …** gleich ein Projekt an (der Dialog **Neues Projekt erstellen** öffnet sich) oder öffnest mit **Beispiel öffnen: …** ein kopiertes Beispiel. **Schließen** beendet den Assistenten.
 
-> **Achtung:** Der Assistent baut und startet **nichts von selbst**. Ob die Kette aus Bauen und Emulator wirklich läuft, prüfst du im Abschnitt „Der Test: Hello World mit F5“.
+> **Achtung:** Der Assistent startet **von selbst weder einen Build noch ein Programm**. Ob die Kette aus Build und Emulator wirklich läuft, prüfst du im Abschnitt „Der Test: Hello World mit F5“.
 
 ### „Alles selbst einstellen“: die zusätzlichen Schritte
 
@@ -225,9 +225,9 @@ VintageCoder startet dein Programm in einem **Emulator**, einem eigenen Programm
 
 | Zielsystem | Emulator | Hinweis |
 |---|---|---|
-| C64 | VICE `x64sc` (taktgenau) oder `x64` (schnell) | |
+| C64 | VICE `x64sc` (taktgenau) oder `x64` (schnell) | optional zusätzlich Denise, nur zum Starten; F6 nimmt VICE |
 | C128 | VICE `x128` | |
-| C16 / Plus/4 | VICE `xplus4` | |
+| Plus/4 / C16 | VICE `xplus4` | |
 | VC-20 | VICE `xvic` | |
 | Atari 800 XL/XE | `atari800`, unter Windows auch Altirra | Altirra verwaltet seine Firmware selbst |
 | MEGA65 | Xemu (`xmega65`) | braucht eine MEGA65-ROM, siehe unten |
@@ -247,7 +247,7 @@ VintageCoder startet dein Programm in einem **Emulator**, einem eigenen Programm
 Einige Besonderheiten:
 
 - Ein System kann **mehrere Emulatoren** haben; einer ist der **Standard** (Auswahlknopf **Standard**). Mit **Emulator hinzufügen …** und **Hinzufügen** kommt ein weiterer der gewählten Art dazu.
-- **Startparameter** (Karte **Argumente**) hängt VintageCoder an die Kommandozeile an (siehe [Bauen und Starten](kapitel:bauen-starten)).
+- **Startparameter** (Karte **Argumente**) hängt VintageCoder an die Kommandozeile an (siehe [Build und Starten](kapitel:bauen-starten)).
 - **atari800** kann ein eigenes **OS-ROM** bekommen, **Xemu** den **Ordner mit `MEGA65.ROM`** (Feld **ROM**). Im Normalfall legst du die ROMs aber im ROM-Ordner ab (nächster Abschnitt).
 - Die Karte **Startziel** bestimmt, wohin F5 und F6 starten: **Emulator (Standard des Systems)** oder eine eingetragene Maschine.
 
@@ -279,11 +279,11 @@ Für das Hello-World-Programm mit VICE brauchst du **keine** ROMs.
 
 ## Das Kommandozeilenwerkzeug vcc
 
-Neben der Oberfläche gehört das Werkzeug **`vcc`** zum Paket. Du brauchst es nicht für den Alltag, aber es baut Projekte ohne Oberfläche (zum Beispiel für Skripte). Wichtige Befehle:
+Neben der Oberfläche gehört das Werkzeug **`vcc`** („VintageCoder Command“) zum Paket. Du brauchst es nicht für den Alltag, aber es führt den Build von Projekten ohne Oberfläche aus (zum Beispiel für Skripte). Wichtige Befehle:
 
 ```bash
 vcc new hallo --target c64 --template asm-hello   # neues Projekt anlegen
-vcc build hallo                                   # Projekt bauen
+vcc build hallo                                   # Build des Projekts
 vcc new --list                                    # Vorlagen und Projektstrukturen
 vcc roms list                                     # ROM-Rollen und ihr Status
 ```
@@ -300,7 +300,7 @@ Gibt es eine neuere Version, steht in der Statusleiste **Update X verfügbar**. 
 
 ## Beispielprojekte
 
-VintageCoder bringt fertige Beispiele mit. Auf der Startseite öffnet **Beispiel öffnen** einen Dialog mit den Beispielen aus dem Ordner `examples/` neben der Hardware-Datenbank (zum Beispiel „c64 / hello“); **Öffnen** öffnet das Projekt, **Kopieren …** legt eine Kopie an einem Ort deiner Wahl an. Dieselben Beispiele stehen auch auf der Startseite unter **Beispielprojekte**. Unter Windows kopiert das Setup die Beispiele nach „Dokumente\VintageCoder\Beispiele“, auf dem Mac liegt der Ordner **Beispiele** im .dmg. Es gibt Beispiele für alle Systeme, zum Beispiel `c64/hello`, `atari/hello` und `mega65/hello`.
+VintageCoder bringt fertige Beispiele mit. Auf der Startseite öffnet **Beispiel öffnen** einen Dialog mit den Beispielen aus dem Ordner `examples/` neben der Hardware-Datenbank (zum Beispiel „c64 / hello“); **Öffnen** legt eine Kopie in deinem Projektordner (`Beispiele/<System>/<Name>`) an und öffnet sie, **Kopieren …** legt eine Kopie an einem Ort deiner Wahl an. Dieselben Beispiele stehen auch auf der Startseite unter **Beispielprojekte**. Unter Windows kopiert das Setup die Beispiele nach „Dokumente\VintageCoder\Beispiele“, auf dem Mac liegt der Ordner **Beispiele** im .dmg. Es gibt Beispiele für alle Systeme, zum Beispiel `c64/hello`, `atari/hello` und `mega65/hello`.
 
 ## Der Test: Hello World mit F5
 
@@ -311,7 +311,7 @@ Zum Schluss prüfst du, dass die ganze Kette läuft.
 
 ![Der Dialog „Neues Projekt erstellen“ mit den vier Abschnitten Zielsystem, Sprache und Vorlage, Name und Ort, der eingeklappten Zeile Weitere Einstellungen und dem Dateibaum. Unten das Ziel und die Knöpfe „Abbrechen“ und „Projekt erstellen und öffnen“.](bild:neues-projekt-dialog "Der Dialog „Neues Projekt erstellen“.")
 
-3. Drücke **F5**. VintageCoder baut das Programm und startet VICE. Im Emulator läuft der Rahmen in bunten Streifen durch die Farben.
+3. Drücke **F5**. VintageCoder startet den Build und dann VICE. Im Emulator läuft der Rahmen in bunten Streifen durch die Farben.
 4. Schließe den Emulator.
 
 Klappt das, ist die Einrichtung fertig. Hast du im Assistenten die Beispiele kopieren lassen, geht es auch mit einem Beispiel: **Beispiel öffnen**, ein Beispiel im Dialog mit **Öffnen** öffnen, **F5**. Eine ausführliche Anleitung mit Bildern steht in [Dein erstes Projekt](kapitel:erstes-projekt).

@@ -3,7 +3,7 @@
 ; Zweck: das kleinste Assemblerprogramm für die PET/CBM-Reihe. Es zeigt .target pet, die BASIC-Startzeile bei $0401 (.basicstub), eine
 ;   Textschleife mit Terminatorbyte und den Aufruf der KERNAL-Sprungtabelle (CHROUT).
 ;
-; Bedienung: bauen mit `vcc build examples/pet/hello` (oder `vcc asm hello.asm --target pet --cpu nmos6502 -o hello.prg`), PRG laden
+; Bedienung: Build mit `vcc build examples/pet/hello` (oder `vcc asm hello.asm --target pet --cpu nmos6502 -o hello.prg`), PRG laden
 ;   (VICE: `xpet -model 4032 -autostart hello.prg`; laut Hilfeseite „PET/CBM“ geprüft auf 2001, 4032 und 8032 mit VICE 3.10) und RUN
 ;   eingeben. Zu sehen ist der Text HELLO FROM VINTAGECODER, danach meldet sich BASIC wieder mit READY, weil das Programm mit RTS endet.
 ;

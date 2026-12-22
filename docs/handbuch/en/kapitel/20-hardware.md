@@ -8,7 +8,7 @@ siehe_auch: [bauen-starten, debugger, disketten, systeme, tests]
 referenz: [mega65-hardware, mega65, settings, debugger, tests]
 teil: Part V: Disks, systems, hardware
 i18n_status: maschinell
-i18n_quelle: 00f5818016d5
+i18n_quelle: 6c085448b617
 ---
 
 # Real hardware
@@ -89,11 +89,11 @@ VintageCoder does not access your devices when the user interface starts. A conn
 | **Serial port** | the USB port; the list offers the ports found (examples: `COM3`, `/dev/ttyUSB0`, `/dev/cu.usbserial-…`) |
 | **Baud rate (empty = 2000000)** | leave empty |
 | **Network interface of the computer** | for example `en0` (macOS) or `eth0` (Linux), on Windows the number of the interface; often the field may stay empty |
-| **etherload**, **mega65_ftp** | leave empty (only for third-party tools, see below) |
-| **Folder on the SD card** | leave empty |
 | **Run RUN after the transfer** | off: the program is only loaded |
 
-With **Automatic** the IDE picks the way per action: starting and disks over Ethernet if it is switched on, otherwise over USB; debugging over USB if a serial port is entered. Machines you created earlier keep their setting. If the card mentions different connections per action from an earlier setting, **Remove them** clears them.
+With **Automatic** the IDE picks the way per action: starting and disks over Ethernet if it is switched on, otherwise over USB; debugging over USB if a serial port is entered. Machines you created earlier keep their setting until you change or merge them (next paragraph). If the card mentions different connections per action from an earlier setting, **Remove them** clears them.
+
+**Merge old separate entries:** if you still have one entry for your device fixed to **USB** and one fixed to **Ethernet**, the page **Targets and hardware** offers **Merge into one entry …** below the machines. VintageCoder cannot tell whether both are the same MEGA65; you decide. With several entries you choose the two, and where values differ (for example the name or the SD folder) which one applies. The confirmation also says what is dropped. Start targets naming one of the old entries, including those in projects, apply to the combined entry; where programs were started over USB so far, they now start over Ethernet. Nothing is stored until you choose **Save**.
 
 ### Prepare Ethernet on the device
 
@@ -158,6 +158,8 @@ On the real device **exactly one breakpoint** is possible. The hardware stops **
 
 If your project has a disk and it is started over Ethernet, **F5** puts the **start disk** on the SD card, mounts it in drive 8, and then transfers and starts the program.
 
+If a further disk of the project has **Insert when running: 9**, it goes along and is mounted in drive 9 (not checked on the device yet). If anything fails for drive 9, the program is not started and the message says so.
+
 > **Caution:** Back up the SD card before your first attempt, best as a complete image (for example with Win32 Disk Imager or `dd`), or use a second card. Prepare a second card with the MEGA65 formatter and the official files, including `ETHLOAD.M65`. A card in the external microSD slot takes precedence over the internal one. The transfer has so far been checked with a second card only, never with a card in daily use.
 
 ### Exercise: The BASIC example from disk
@@ -165,28 +167,28 @@ If your project has a disk and it is started over Ethernet, **F5** puts the **st
 1. On the start page, choose **Copy …** for the example `hello_basic` for the MEGA65, call the copy `hallo65` and open it.
 2. In the main section **Project**, page **Output**, click the button for creating a D81 image in the card **Disks**.
 3. Press **F7**. *Expected:* The **Output** tab shows a line for the disk `build/hallo65.d81` with `HELLO_BASIC`.
-4. Reset the MEGA65, press **Shift + £** and then **F5**. *Expected:* The status bar shows “Copying the start disk to the SD card: … %” (about 35 seconds for 1.6 MiB). Then the IDE reports `HALLO65.D81` on the card, mounted, program started, and the program runs.
+4. Reset the MEGA65, press **Shift + £** and then **F5**. *Expected:* The status bar shows “Copying the disk to the SD card: … %” (about 35 seconds for 1.6 MiB). Then the IDE reports `HALLO65.D81` on the card, mounted, program started, and the program runs.
 5. After reset and **Shift + £**, start once more. *Expected:* “was already identical, nothing written”; the image is only mounted.
 
 ### Rules for the SD card
 
 | Topic | Behaviour |
 |---|---|
-| Which disk | the **start disk** only, **D81** only; further disks are not transferred |
-| Place | always the top level of the card |
+| Which disk | the **start disk** and the disk for **drive 9**; D81 (D64 not checked on the device) |
+| Place | the top level of the card, or the **Folder on the SD card** from the settings |
 | Name | in 8.3 format on the card. If the file name does not fit, a short name is made from the first four characters and four hex digits, the same on every run; the message names it |
 | same file present | it is only mounted |
 | different content present | the question “Replace the disk on the SD card?”; only **Replace** overwrites. Whatever was saved into the image on the MEGA65 is lost |
 | `MEGA65.D81` | is never replaced |
 | Protection | only the FAT32 partition is written; every sector is read back and compared |
 
+If you do not want the question, turn on **Replace the disk on the SD card without asking** for the MEGA65 in the settings under **Targets and hardware**. Everything saved into that image on the MEGA65 is then gone at the next copy without warning.
+
+**Folder on the SD card:** in the settings under **Targets and hardware** you can enter a folder for the MEGA65, for example `SPIELE/VC`. Disks are copied there and mounted from there. The folder must exist (create it on the PC or in the file manager of the MEGA65), each level needs an 8.3 name, at most six levels; hidden and system folders do not work. The folder has not been checked on the device yet. After the freezer a disk from a folder may be gone from the drive, because the MEGA65 then looks for it in the top level: start again with **F5**.
+
 If you cancel the question, the MEGA65 is still waiting for data: press the reset button. Do not switch the MEGA65 off during the transfer.
 
-If the disk cannot be transferred (wrong format, folder entered, tool missing, start over USB), only the program is transferred and the IDE names the reason. The disk editor has no button for copying to the MEGA65 yet.
-
-### Third-party tools
-
-You need none. If you still want to use `etherload` and `mega65_ftp` from the mega65-tools package (not included), enter their paths. The IDE then asks before **every** copy because it cannot compare the content of the card, and file names must not contain spaces. This way has not been checked on the device.
+If the disk cannot be transferred (wrong format, wrong length of the image, start over USB), only the program is transferred and the IDE names the reason. The disk editor has no button for copying to the MEGA65 yet.
 
 ## What happens at the start
 
@@ -284,9 +286,9 @@ If the test over USB fails, the IDE also points to the JTAG adapter.
 | ““…” is already on the SD card and has different content” | confirm with **Replace** or give the disk another name |
 | “… but has a different size or is not contiguous” | delete or rename the file on the PC |
 | “… belongs to the MEGA65 system” | give the disk another name |
+| “There is no folder “…” on the SD card” | create the folder or correct **Folder on the SD card** (empty = top level) |
 | “Only D81 images can be put on the MEGA65.” | set the format of the start disk to D81 |
 | “… no contiguous free space” or “… no free entry” | make room on the PC |
-| “… only into the top level of the SD card” | clear the field **Folder on the SD card** |
 | “The disk … is NOT transferred” | set the connection to Ethernet or fix the reason named |
 | “… reads back differently from what was written” or “MEGA65 SD card: …” | press the reset button, check the card on the PC |
 

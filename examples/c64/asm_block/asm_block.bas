@@ -2,18 +2,30 @@
 ; asm_block.bas - Assembler direkt im BASIC-Text (#asm name ... #endasm)
 ; =====================================================================================================================
 ; WAS ZU SEHEN IST
-;   Rand und Hintergrund wechseln nacheinander durch alle 16 Farben. Die Farbwerte setzen zwei kleine Assemblerroutinen, die direkt
-;   in diesem Text stehen. Das BASIC übergibt die Farbe mit POKE in ein Datenbyte der Routine.
+;   Rand und Hintergrund wechseln nacheinander durch alle 16 Farben.
 ;
-; WIE ES FUNKTIONIERT
-;   #asm name ... #endasm   schreibt Assembler direkt in den Text. Der Name bildet einen eigenen Namensraum: asm.name.marke ist
-;                           die Adresse einer Marke im Block (der Bau setzt die Zahl ein). Ein .org asm_base setzt der Bau selbst davor.
-;   data hinter dem Namen    legt den Code als DATA-Zeilen ins Programm (auf dem C64 sonst unsichtbar hinter dem Text). So lässt er sich
-;                           später am echten Rechner ändern. Der Lader senkt dafür die BASIC-Obergrenze ab.
-;   GOSUB @asm_name         ruft den Lader des Programms auf, einmal genügt, am besten am Programmanfang.
+; WAS DAS BEISPIEL ZEIGT
+;   Du schreibst Assembler (Maschinencode) direkt zwischen die BASIC-Zeilen. Zwei kleine Routinen setzen die Farben: "rahmen" für
+;   den Rand, "grund" für den Hintergrund. Das BASIC gibt die Farbe mit POKE mit und startet die Routine mit SYS.
 ;
-; BAUEN UND STARTEN
-;   F5 baut und startet das Programm.
+; ABLAUF
+;   1. #asm rahmen data ... #endasm   Zwischen diesen Zeilen steht Assembler. "rahmen" ist der Name der Routine.
+;   2. Beim Build (F5) übersetzt VintageCoder den Block in Maschinencode und legt die Bytes als DATA-Zeilen hinter das Programmende.
+;      Das "data" hinter dem Namen sorgt dafür: So siehst du den Code im Listing und kannst ihn später am echten Rechner ändern.
+;   3. GOSUB @asm_rahmen   ruft den Loader auf. Der Loader ist ein kleines BASIC-Stück, das der Build erzeugt: Es liest die
+;      DATA-Zeilen und schreibt die Bytes mit POKE an ihre Adresse (auf dem C64 ganz oben im BASIC-Speicher, unter $A000). Dazu
+;      senkt es die Obergrenze des BASIC-Speichers ab, damit Variablen den Code nicht überschreiben. Jeder Block hat seinen
+;      eigenen Loader. Ruf ihn einmal auf, am besten am Programmanfang.
+;   4. SYS asm.rahmen.setzen   startet die Routine.
+;
+; LABEL UND NAMENSRAUM
+;   Ein Label ist ein Name für eine Stelle im Assembler-Code, hier "setzen:" (Anfang der Routine) und "farbe:" (das Datenbyte).
+;   asm.NAME.LABEL ist die Adresse dieses Labels, zum Beispiel asm.rahmen.farbe: das Label "farbe" im Teil "rahmen". Der Build setzt
+;   die Zahl ein (aus asm.rahmen.farbe wird 40711). Jeder Name hat seinen eigenen Namensraum: "setzen" und "farbe"
+;   gibt es in "rahmen" und in "grund", ohne dass sie sich stören.
+;
+; BUILD UND STARTEN
+;   F5 startet den Build und dann das Programm.
 
 #asm rahmen data
 ; Routine "rahmen": Farbwert aus dem Datenbyte nach $D020

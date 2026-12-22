@@ -20,7 +20,7 @@
       ],
       "options": [
         { "flag": "--target", "short": "", "value": "system[,system…]", "group": "projekt",
-          "help": "Zielsysteme, durch Komma getrennt. Jedes bekommt eigene Quellen unter src/<system>/. Die Vorlage muss das System kennen.",
+          "help": "Zielsysteme, durch Komma getrennt. Jedes bekommt eigene Quellen unter src/<system>/. Die Vorlage muss das System kennen. c16 legt das Ziel plus4 mit 16 KB an.",
           "default": "c64", "default_text": "", "repeat": false, "required": false },
         { "flag": "--template", "short": "", "value": "vorlage", "group": "projekt",
           "help": "Dateivorlage: Assemblerprogramm, BASIC oder nur Projektdatei mit src/.",

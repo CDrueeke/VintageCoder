@@ -5,8 +5,8 @@ import { fail, setTheme, toast, ui } from "./state.svelte";
 import { onLangChange, t } from "./i18n.svelte";
 
 export type Cfg = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-export type SeiteId = "allgemein" | "ziele" | "roms" | "aussehen" | "editor" | "toolchain" | "kuerzel" | "sicherung" | "info";
-export const SEITEN: SeiteId[] = ["allgemein", "ziele", "roms", "aussehen", "editor", "toolchain", "kuerzel", "sicherung", "info"];
+export type SeiteId = "allgemein" | "ziele" | "roms" | "aussehen" | "editor" | "syntaxfarben" | "toolchain" | "kuerzel" | "sicherung" | "info";
+export const SEITEN: SeiteId[] = ["allgemein", "ziele", "roms", "aussehen", "editor", "syntaxfarben", "toolchain", "kuerzel", "sicherung", "info"];
 export const cfg = $state({
   page: "allgemein" as SeiteId, saved: null as Cfg | null, draft: null as Cfg | null, file: null as string | null, home: null as string | null, projekte: "", mac: false,
   dialects: [] as { id: string; name: string; dialect: string | null }[], busy: false,
@@ -15,8 +15,10 @@ export const cfg = $state({
 /** JSON mit sortierten Schlüsseln (die Reihenfolge der Felder darf keinen Unterschied machen) */
 const stabil = (v: unknown): string => JSON.stringify(v, (_k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x));
 export const geaendert = (): boolean => !!cfg.draft && stabil(cfg.draft) !== stabil(cfg.saved);
+/** Der Kern lässt ein leeres `link` weg (alter Eintrag: fest auf USB); ohne Wert würde das Auswahlfeld „Verbindung“ beim Binden still auf „Automatisch“ springen (dev#105) */
+export const maschinenNorm = <T extends { machines?: { link?: string }[] }>(st: T): T => { for (const m of st.machines ?? []) m.link ??= ""; return st; };
 const uebernehmen = (r: { settings: Cfg; file: string | null; home: string | null; effectiveProjects: string; mac: boolean; dialects?: typeof cfg.dialects }) => {
-  const st = r.settings; for (const k of ["updates", "help", "assembler", "roms"]) st[k] ??= {};   // fehlende Gruppen als leere Gruppen, damit Felder gebunden werden können
+  const st = maschinenNorm(r.settings); for (const k of ["updates", "help", "assembler", "roms"]) st[k] ??= {};   // fehlende Gruppen als leere Gruppen, damit Felder gebunden werden können
   cfg.saved = st; cfg.draft = JSON.parse(JSON.stringify(st)); cfg.file = r.file; cfg.home = r.home; cfg.projekte = r.effectiveProjects; cfg.mac = r.mac; if (r.dialects) cfg.dialects = r.dialects;
 };
 export async function einstellungenOeffnen(page?: SeiteId): Promise<void> {
@@ -52,7 +54,7 @@ export async function zieleLaden(): Promise<void> {
 }
 export async function zielOp(op: Record<string, unknown>): Promise<void> {
   if (!cfg.draft) return;
-  try { const r = await call("settings_op", { settings: cfg.draft, op }); const neu = r.settings; for (const k of ["updates", "help", "assembler", "roms"]) neu[k] ??= {}; cfg.draft = neu; if (op.kind === "add_target") zl.sel = String(op.system); if (op.kind === "remove_target" && zl.sel === op.system) zl.sel = (neu.targets as { system: string }[])[0]?.system ?? ""; void pruefenAlle(); } catch (e) { fail(e); }
+  try { const r = await call("settings_op", { settings: cfg.draft, op }); const neu = r.settings; for (const k of ["updates", "help", "assembler", "roms"]) neu[k] ??= {}; cfg.draft = maschinenNorm(neu); if (op.kind === "add_target") zl.sel = String(op.system); if (op.kind === "remove_target" && zl.sel === op.system) zl.sel = (neu.targets as { system: string }[])[0]?.system ?? ""; void pruefenAlle(); } catch (e) { fail(e); }
 }
 /** Ist das Programm eines Emulators da? (je Emulator, nach Pfadänderung neu) */
 export async function pruefen(emu: Record<string, unknown>): Promise<void> {

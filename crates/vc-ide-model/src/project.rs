@@ -50,7 +50,7 @@ impl Project {
     pub fn load(root: PathBuf, file: Option<String>) -> Result<Project, String> {
         let meta = file.as_ref().and_then(|f| std::fs::read_to_string(root.join(f)).ok()).and_then(|t| serde_json::from_str::<Value>(&t).ok());
         let name = meta.as_ref().and_then(|m| m["project"]["name"].as_str().map(String::from)).or_else(|| root.file_name().map(|n| n.to_string_lossy().into_owned())).unwrap_or_else(|| vc_i18n::t!("project-projekt").into());
-        let systems = meta.as_ref().and_then(|m| m["targets"].as_array().map(|t| t.iter().filter_map(|x| x["system"].as_str().or(x["id"].as_str()).map(String::from)).collect())).unwrap_or_default();
+        let systems = meta.as_ref().and_then(|m| m["targets"].as_array().map(|t| t.iter().filter_map(|x| x["system"].as_str().or(x["id"].as_str()).map(|s| vc_target::canonical_id(s).to_string())).collect())).unwrap_or_default();
         let (mut entries, mut dirs) = (vec![], vec![]); scan(&root, &root, 0, &mut entries, &mut dirs); dirs.sort();
         entries.sort_by(|a, b| (a.group as u8, a.rel.to_lowercase()).cmp(&(b.group as u8, b.rel.to_lowercase())));
         let pf = file.as_ref().and_then(|f| vc_ide::projfile::ProjectFile::load(&root.join(f)).ok());
@@ -58,7 +58,7 @@ impl Project {
         Ok(Project { root, file, name, systems, entries, dirs, pf })
     }
     /// Projektdatei neu einlesen (nach dem Speichern im Projekteditor)
-    pub fn reload(&mut self) { if let Some(f) = &self.file { if let Ok(pf) = vc_ide::projfile::ProjectFile::load(&self.root.join(f)) { self.name = if pf.project.name.is_empty() { self.name.clone() } else { pf.project.name.clone() }; self.systems = pf.targets.iter().map(|t| if t.system.is_empty() { t.id.clone() } else { t.system.clone() }).collect(); self.pf = Some(pf); } } self.rescan(); }
+    pub fn reload(&mut self) { if let Some(f) = &self.file { if let Ok(pf) = vc_ide::projfile::ProjectFile::load(&self.root.join(f)) { self.name = if pf.project.name.is_empty() { self.name.clone() } else { pf.project.name.clone() }; self.systems = pf.targets.iter().map(|t| vc_target::canonical_id(if t.system.is_empty() { &t.id } else { &t.system }).to_string()).collect(); self.pf = Some(pf); } } self.rescan(); }
     pub fn rescan(&mut self) { let (mut e, mut d) = (vec![], vec![]); scan(&self.root, &self.root, 0, &mut e, &mut d); d.sort(); self.dirs = d; apply_assets(&mut e, self.pf.as_ref()); e.sort_by(|a, b| (a.group as u8, a.rel.to_lowercase()).cmp(&(b.group as u8, b.rel.to_lowercase()))); self.entries = e; }
 }
 

@@ -248,7 +248,7 @@ fn projektdatei_anpassen(text: &str, root: &Path) -> Result<(serde_json::Value, 
 }
 
 /// Datum `JJJJ-MM-TT` (UTC) aus Sekunden seit 1970
-fn datum(sekunden: u64) -> String {
+pub fn datum(sekunden: u64) -> String {
     let z = (sekunden / 86_400) as i64 + 719_468;
     let era = z / 146_097; let doe = z - era * 146_097;
     let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;

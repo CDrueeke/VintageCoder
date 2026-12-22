@@ -1,5 +1,5 @@
 {
-  "i18n": { "status": "geprüft", "source_hash": "6a93d16bbf38" },
+  "i18n": { "status": "geprüft", "source_hash": "413a74de5e80" },
   "command": "asm",
   "group": "bauen",
   "summary": "Assemble assembler source",
@@ -61,7 +61,7 @@
           "short": "",
           "value": "system",
           "group": "ziel",
-          "help": "Target system: sets the CPU, chip symbols, text code and default format.",
+          "help": "Target system: sets the CPU, chip symbols, text code and default format. c16 is an alias for plus4 with 16 KB.",
           "choices": [
             "atari8",
             "c128",
@@ -127,7 +127,7 @@
           "short": "",
           "value": "expansion",
           "group": "ziel",
-          "help": "Memory expansion of the VIC-20. Sets the BASIC start, screen memory and color memory. No effect on other targets.",
+          "help": "Memory of the target. VIC-20 (unexpanded, 3k, 8k, 16k, 24k, 35k): sets the BASIC start, screen memory and color memory. Plus/4 and C16 (16k, 32k, 64k): does not change the generated code. No effect on other targets.",
           "choices": [
             "unexpanded",
             "3k",

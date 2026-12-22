@@ -11,11 +11,11 @@ teil: Teil V: Disketten, Systeme, Hardware
 
 # Projekt weitergeben
 
-**Ziel:** Du gibst ein Projekt so weiter, dass der Empfänger es öffnen und bauen kann, und prüfst vorher, was in der Datei steht.
+**Ziel:** Du gibst ein Projekt so weiter, dass der Empfänger es öffnen und den Build starten kann, und prüfst vorher, was in der Datei steht.
 
 ## Das brauchst du
 
-- ein Projekt, das sich bauen lässt (siehe [Projekte und Dateien](kapitel:projekte)),
+- ein Projekt, dessen Build durchläuft (siehe [Projekte und Dateien](kapitel:projekte)),
 - für die Kommandozeilenübung das Werkzeug `vcc` (siehe [Installation und Ersteinrichtung](kapitel:installation)).
 
 ## Überblick
@@ -39,7 +39,7 @@ Die drei Wege zum Paket: der Menüpunkt **Datei ▸ Als Paket sichern …**, der
 4. Lies die **Prüfliste** (zum Beispiel absolute Pfade, Netzadressen, Zugangsdaten). Warnungen musst du bestätigen, Fehler verhindern das Speichern.
 5. Klicke auf **Paket speichern …**. Eine vorhandene Datei wird nicht ersetzt, und das Paket kann nicht im Projektordner selbst liegen.
 
-| Voreinstellung | Bauergebnisse | Disk-Images außerhalb von `build/` | Gedacht für |
+| Voreinstellung | Build-Ergebnisse | Disk-Images außerhalb von `build/` | Gedacht für |
 |---|---|---|---|
 | **Weitergabe** | nein | nein | andere sollen weiterarbeiten |
 | **Fehlerbericht** | ja | nein | du beschreibst im Feld **Was geht schief?** das Problem; der Text liegt als `BERICHT.md` bei |
@@ -84,14 +84,14 @@ vcc pack --list hallo.vcpack
 
 *Erwartet:* „Paket gespeichert“, danach Name, Zielsystem, Version, Datum, Kennung und die Dateiliste.
 
-4. Entpacke in einen neuen Ordner und baue dort:
+4. Entpacke in einen neuen Ordner und starte dort den Build:
 
 ```
 vcc unpack hallo.vcpack hallo-zurueck
 vcc build hallo-zurueck
 ```
 
-*Erwartet:* Nach der Rückfrage entsteht der Ordner, und der Bau gelingt.
+*Erwartet:* Nach der Rückfrage entsteht der Ordner, und der Build gelingt.
 
 5. Führe den Befehl aus Schritt 3 noch einmal aus. *Erwartet:* Er bricht ab, weil `hallo.vcpack` schon existiert. Überschrieben wird nie etwas.
 

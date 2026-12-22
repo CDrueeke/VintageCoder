@@ -38,6 +38,29 @@ error[E301]: segment 'CODE' leaves its range $C000-$C003 ($C000..$C007)
 
 If two segments overlap (even without names), the assembler reports **E301** ("segments overlap").
 
+## Output formats
+
+The output file is built from the segments. On the command line you choose the format with `--format`; without it the format of the target system applies (`prg` on the C64, `xex` on the Atari, a cartridge with `.cartridge`).
+
+| Format | Content |
+|---|---|
+| `prg` | 2 bytes load address (low byte first), then all segments; gaps are filled with zero bytes |
+| `bin` | like `prg`, but without the load address |
+| `xex` | Atari: header `$FF $FF`, then one block per segment with start and end address; `.run` adds a block for the start vector |
+| `d64`, `d71`, `d81` | the PRG on an empty disk image, named after the source file |
+| `crt`, `car`, `rom` | cartridge formats, see below |
+| `a0`, `20`, `40`, `60`, `vic20cart` | VIC-20 cartridge image |
+
+Two segments with a gap (`*= $c000` with `rts`, then `*= $c004` with `nop`) give:
+
+| Format | Bytes of the file |
+|---|---|
+| `bin` | `60 00 00 00 EA` |
+| `prg` | `00 C0 60 00 00 00 EA` |
+| `xex` | `FF FF 00 C0 00 C0 60 04 C0 04 C0 EA` |
+
+The assembler reports large gaps in PRG, BIN and disk images with **W218** (see [errors and warnings](help:asm-errors)).
+
 ## Banks: `.bank`
 
 Cartridges are often larger than the address space that the computer provides for them (8 KB at `$8000`). The rest is in more **banks**. At run time, the program switches a bank on, and its content appears at the same address.

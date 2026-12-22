@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Medien als Include (Konzept „Include von Medien“, Teil A): `.include "graphics/hero.vcsprite"` bzw. `#include "…"` im BASIC.
 //!
-//! [`resolve_include`] wandelt die Mediendatei beim Bauen selbst um und liefert den Text zum Einbinden. Der Quelltext nennt den Build-Ordner nicht mehr.
+//! [`resolve_include`] wandelt die Mediendatei beim Build selbst um und liefert den Text zum Einbinden. Der Quelltext nennt den Build-Ordner nicht mehr.
 //! * Format [`IncFormat::Asm`]: Assembler-Text (Daten, Marken, Konstanten; bei Sprites mit Animationen folgen die Tabellen im selben Text).
 //! * Format [`IncFormat::Data`]: BASIC-DATA-Zeilen mit `@marke:` (PLAY-Songs: ein BASIC-Programmstück).
 //!
-//! Aktualität: Inhaltsschlüssel statt Zeitstempel (Mediendatei, Profilstand, Exporter-Stand, Format, Ziel; bei Kacheln und Screen-Bänken auch die übrigen Medien
-//! des Projekts, weil sie ihre Kachelsätze lesen). Das Ergebnis liegt im Zwischenspeicher `build/.media-cache/`; er ist reine Beschleunigung und
+//! Aktualität: Inhaltsschlüssel statt Zeitstempel (Mediendatei, Profilstand, Exporter-Stand, Format, Ziel; bei Tiles und Screen-Bänken auch die übrigen Medien
+//! des Projekts, weil sie ihre Tilesets lesen). Das Ergebnis liegt im Zwischenspeicher `build/.media-cache/`; er ist reine Beschleunigung und
 //! jederzeit löschbar. Lesbare Kopie: `build/.media-cache/<name>.asm` bzw. `<name>.data.bas`.
 use std::path::{Path, PathBuf};
 
@@ -18,7 +18,7 @@ pub const EXPORTER_REV: u32 = 1;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum IncFormat { Asm, Data }
 
-/// Wohin das Ergebnis gemerkt wird: `Disk` = Zwischenspeicher im Projekt (Bau), `Memory` = nur im Arbeitsspeicher des Prozesses (Sprachdienste,
+/// Wohin das Ergebnis gemerkt wird: `Disk` = Zwischenspeicher im Projekt (Build), `Memory` = nur im Arbeitsspeicher des Prozesses (Sprachdienste,
 /// Vorschau: beim bloßen Öffnen oder Tippen darf nichts im Projektordner entstehen)
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CacheMode { Disk, Memory }
@@ -41,7 +41,7 @@ pub struct Resolved {
     pub text: String,
     /// Mediendatei (absolut)
     pub source: PathBuf,
-    /// Alle Dateien, deren Änderung den Text ändert (Mediendatei, bei Kacheln weitere Medien); für Neubau und Sprachdienste
+    /// Alle Dateien, deren Änderung den Text ändert (Mediendatei, bei Tiles weitere Medien); für erneuten Build und Sprachdienste
     pub deps: Vec<PathBuf>,
     /// Treffer im Zwischenspeicher (keine Umwandlung nötig)
     pub cached: bool,
@@ -84,7 +84,7 @@ fn all_media(root: &Path) -> Vec<PathBuf> {
 }
 
 /// Wandelt das Medium `media` (Pfad im Projekt, relativ zu `root` oder absolut) in Include-Text um.
-/// `target`: Zielsystem des Baus (`None`: die Ziele der Projektdatei; ohne Projektdatei keine Einschränkung). Passt das Profil nicht dazu, ist das ein Fehler.
+/// `target`: Zielsystem des Builds (`None`: die Ziele der Projektdatei; ohne Projektdatei keine Einschränkung). Passt das Profil nicht dazu, ist das ein Fehler.
 pub fn resolve_include(root: &Path, data: &Path, media: &Path, format: IncFormat, target: Option<&str>) -> Result<Resolved, IncludeError> {
     resolve_include_with(root, data, media, format, target, CacheMode::Disk)
 }
@@ -104,7 +104,7 @@ pub fn resolve_include_with(root: &Path, data: &Path, media: &Path, format: IncF
     let p = crate::profile(&profiles, &a.profile).map_err(|e| IncludeError::Failed(vc_i18n::t!("media-include-medium-nicht-lesbar", p1 = &rel, p2 = &e)))?;
     // Ziel prüfen: nie still etwas Falsches erzeugen
     let systems: Vec<String> = match target {
-        Some(t) => { let mut v = vec![t.to_string()]; for c in crate::project::compatible_systems(data, t) { if !v.contains(&c) { v.push(c); } } v }
+        Some(t) => { let t = vc_target::canonical_id(t); let mut v = vec![t.to_string()]; for c in crate::project::compatible_systems(data, t) { if !v.contains(&c) { v.push(c); } } v }
         None => crate::project::project_systems(root, data),
     };
     if !systems.is_empty() && !p.target.is_empty() && !systems.contains(&p.target) {
@@ -168,7 +168,7 @@ fn refresh_readable(path: &Path, text: &str) {
     if std::fs::read_to_string(path).map_or(true, |t| t != text) { let _ = vc_core::atomar::schreiben(path, text); }
 }
 
-/// Ein aufgelöstes Medium (für das Bauprotokoll)
+/// Ein aufgelöstes Medium (für das Build-Protokoll)
 #[derive(Clone, Debug)]
 pub struct MediaUse { pub rel: String, pub cached: bool, pub deps: Vec<PathBuf> }
 
@@ -179,7 +179,7 @@ type Legacy = std::sync::Arc<dyn Fn(&Path) -> Option<String> + Send + Sync>;
 /// samt Liste der dabei umgewandelten Medien.
 pub struct MediaHooks { pub provider: Provider, pub legacy: Legacy, pub used: std::sync::Arc<std::sync::Mutex<Vec<MediaUse>>> }
 
-/// `target`: Zielsystem des Baus (Profile anderer Systeme sind ein Fehler)
+/// `target`: Zielsystem des Builds (Profile anderer Systeme sind ein Fehler)
 pub fn asm_hooks(root: &Path, data: &Path, target: &str) -> MediaHooks { asm_hooks_with(root, data, target, CacheMode::Disk) }
 
 /// Wie [`asm_hooks`]; [`CacheMode::Memory`] für Sprachdienste (nichts im Projektordner schreiben)

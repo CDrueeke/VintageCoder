@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Im Bau-Container (Image vc-build-<distro>, tools/docker/): Programme bauen, Linux-Staging erzeugen und Pakete bauen.
+# Im Build-Container (Image vc-build-<distro>, tools/docker/): Programme bauen, Linux-Staging erzeugen und Pakete bauen.
 #
 #   tools/linux-build.sh <distro> [ausgabeordner]      distro: debian | ubuntu | fedora | opensuse (Standard Ausgabe: /out)
 #
@@ -10,7 +10,7 @@
 # Alles Weitere steht in tools/release.py (--help); hier steckt keine eigene Logik.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-# Quellbaum schreibgeschuetzt gemountet (Makefile: -v ...:/src:ro)? Dann arbeitet der Bau in einer Kopie (ui/dist und node_modules brauchen einen beschreibbaren Ordner).
+# Quellbaum schreibgeschuetzt gemountet (Makefile: -v ...:/src:ro)? Dann arbeitet der Build in einer Kopie (ui/dist und node_modules brauchen einen beschreibbaren Ordner).
 if ! ( : > .vc-schreibtest ) 2>/dev/null; then
   work="$(mktemp -d)/src"; mkdir -p "$work"
   tar -c --exclude=./.git --exclude=./target --exclude=./build --exclude=node_modules --exclude=./ui/dist . | tar -x -C "$work"

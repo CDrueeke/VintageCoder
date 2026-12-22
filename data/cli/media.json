@@ -37,7 +37,7 @@
           "short": "",
           "value": "id",
           "group": "ziel",
-          "help": "Profil, das Art und Aufbau bestimmt (Sprite, Zeichensatz, Screen, Kacheln, Song, Palette ...).",
+          "help": "Profil, das Art und Aufbau bestimmt (Sprite, Zeichensatz, Screen, Tiles, Song, Palette ...).",
           "choices": [],
           "default": "",
           "default_text": "",
@@ -1078,7 +1078,7 @@
           "short": "",
           "value": "name",
           "group": "ziel",
-          "help": "Marke der Daten im Quelltext; Teile bekommen ein Suffix.",
+          "help": "Label der Daten im Quelltext; Teile bekommen ein Suffix.",
           "choices": [],
           "default": "",
           "default_text": "Name der Datei, - durch _ ersetzt",
@@ -1129,7 +1129,7 @@
         }
       ],
       "notes": [
-        "Die Dateien entstehen in build/export/; der Befehl gibt Pfad und Größe je Datei aus. Bei der Ausgabe in mehreren Teilen (Screens: chars/attrs, Kacheln: tiles/map/colors) gibt es je Teil eine Datei bzw. einen Abschnitt.",
+        "Die Dateien entstehen in build/export/; der Befehl gibt Pfad und Größe je Datei aus. Bei der Ausgabe in mehreren Teilen (Screens: chars/attrs, Tiles: tiles/map/colors) gibt es je Teil eine Datei bzw. einen Abschnitt.",
         "Mediendateien lassen sich auch direkt mit #include einbinden; dafür ist dieser Export nicht nötig.",
         "Der Projektordner ist der aktuelle Ordner; Pfade zu Projektdateien sind relativ dazu. Eine vorhandene Zieldatei wird nie überschrieben (Fehler)."
       ],
@@ -1141,7 +1141,7 @@
     {
       "id": "migrate-tiles",
       "usage": "vcc media migrate-tiles",
-      "summary": "alte Kachelkarten in Kachelsatz und Screen-Bank umwandeln",
+      "summary": "alte Tilemaps in Tileset und Screen-Bank umwandeln",
       "args": [],
       "option_groups": [
         {
@@ -1170,7 +1170,7 @@
         }
       ],
       "notes": [
-        "Sucht im aktuellen Projektordner nach alten Kachelkarten (*.vctiles der Art tilemap). Dateien eines Ordners mit gleichem Kachelsatz ergeben einen Kachelsatz und eine Screen-Bank. Die alten Dateien werden entfernt.",
+        "Sucht im aktuellen Projektordner nach alten Tilemaps (*.vctiles der Art tilemap). Dateien eines Ordners mit gleichem Tileset ergeben ein Tileset und eine Screen-Bank. Die alten Dateien werden entfernt.",
         "Der Projektordner ist der aktuelle Ordner; Pfade zu Projektdateien sind relativ dazu. Eine vorhandene Zieldatei wird nie überschrieben (Fehler)."
       ],
       "see_also": [

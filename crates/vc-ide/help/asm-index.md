@@ -1,8 +1,8 @@
 # Assembler: Spickzettel und Fehlercodes
 
-Kurzfassung zum Nachschlagen. Die ausführliche Erklärung steht auf den Seiten [Assembler](help:assembler), [Ausdrücke und Funktionen](help:asm-expr), [Direktiven](help:asm-directives), [Texte und Zeichensätze](help:asm-text), [Labels, Makros, Scopes](help:asm-macros) und [Systembibliothek](help:asm-library).
+Kurzfassung zum Nachschlagen. Die ausführliche Erklärung steht auf den Seiten [Assembler](help:assembler), [Ausdrücke und Funktionen](help:asm-expr), [Direktiven](help:asm-directives), [Texte und Zeichensätze](help:asm-text), [Labels, Makros, Scopes](help:asm-macros), [Quelltext und Lexik](help:asm-lexis), [Mediendateien](help:asm-media), [Kommandozeile](help:asm-cli) und [Systembibliothek](help:asm-library).
 
-Die Sprache VCASM ist frei nutzbar: jeder darf sie in eigenen Werkzeugen umsetzen, siehe [Lizenz und Danksagungen](help:license). Welche Lizenzen in den eingebundenen Dateien stehen, meldet der Bau, siehe [Lizenzhinweis beim Übersetzen](help:license-build) (Meldungen `L001` und `L002`).
+Die Sprache VCASM ist frei nutzbar: jeder darf sie in eigenen Werkzeugen umsetzen, siehe [Lizenz und Danksagungen](help:license). Welche Lizenzen in den eingebundenen Dateien stehen, meldet der Build, siehe [Lizenzhinweis beim Übersetzen](help:license-build) (Meldungen `L001` und `L002`).
 
 ## Aufbau einer Zeile
 
@@ -102,17 +102,19 @@ Vom stärksten zum schwächsten Vorrang: Vorzeichen `- + ! ~ < >` vor einem Wert
 
 ## Fehlercodes (E) und Warnungen (W)
 
-Fehler brechen den Bau ab, Warnungen nicht. Die Meldung nennt Datei, Zeile und Code.
+Fehler brechen den Build ab, Warnungen nicht. Die Meldung nennt Datei, Zeile und Code.
+
+Ursache, Abhilfe und je ein Beispiel zu jedem Code stehen auf der Seite [Fehler und Warnungen](help:asm-errors).
 
 | Code | Bedeutung | Typische Ursache |
 |---|---|---|
-| **E101** | Zeile lässt sich nicht lesen | ungültiger Operand, etwa eine falsch geklammerte indirekte Form oder `($nn,sp)` ohne `,y` |
+| **E101** | Zeile lässt sich nicht lesen | vorgesehen für nicht zerlegbare Zeilen; fehlerhafte Operanden melden E202 oder E206 |
 | **E201** | undokumentierter Opcode nicht erlaubt | `lax` bei `illegals = deny` |
 | **E202** | Fehler in einem Ausdruck | unbekanntes Symbol, fehlende Klammer, Division durch 0, falsche Argumentzahl einer Funktion, Liste statt Zahl |
 | **E203** | Wert außerhalb des Bereichs | `lda #256`, `.org` außerhalb 0–65535, Sprung zu weit, `.incbin` über das Dateiende |
 | **E204** | Name doppelt definiert | zwei gleiche Labels, Konstante mit neuem Wert, Label in `.repeat` ohne Scope |
 | **E205** | unbekannter Befehl | Tippfehler, Label ohne Doppelpunkt, Makro nicht definiert |
-| **E206** | Operand passt nicht zum Befehl | `lda` ohne Operand, `sta #1`, Adressierungsart nicht vorhanden |
+| **E206** | Operand passt nicht zum Befehl | `lda` ohne Operand, `sta #1`, Adressierungsart nicht vorhanden, `($nn,sp)` ohne `,y` |
 | **E207** | `.assert` fehlgeschlagen oder `.error` erreicht | eigene Prüfungen |
 | **E208** | falsche Schreibweise einer Direktive | fehlende Anführungszeichen, ungültiger Name, unbekannte Direktive, unbekanntes Sonderzeichen `{…}` |
 | **E209** | Makro: falsche Argumentzahl oder Name wie ein Befehl | `m 1, 2` bei einem Parameter |
@@ -147,5 +149,6 @@ Fehler brechen den Bau ab, Warnungen nicht. Die Meldung nennt Datei, Zeile und C
 | **W220** | unbekannter Code im Warnungsfilter (`--no-warn`, `no_warn`): meist ein Tippfehler | `--no-warn W21` |
 | **W221** | zweites `.else` im selben `.if` oder `.elseif` nach `.else`: wird ignoriert, der Zweig bleibt aus (später ein Fehler) | `.else` … `.else` |
 | **W222** | veralteter Direktiven-Name, nur auf Wunsch (`--warn-deprecated`, `warn_deprecated`) | `.rta start` |
+| **W223** | `.pc = …` setzt keine Adresse (der Code bleibt an der bisherigen Stelle); nimm `.org` oder `*=` | `.pc = $2000` |
 
 Die BASIC-Übersetzung ([BASIC](help:basic)) vergibt für ihre eigenen Fehler ebenfalls Nummern ab E301 (zum Beispiel `E320 TYPE MISMATCH`); dort gelten die Texte der BASIC-Seite. Fehler beim Erzeugen eines Moduls (`crt`, `car`, `rom`, `a0`) erscheinen ohne Code als Klartext, zum Beispiel „Standardmodul: Code muss in $8000-$BFFF liegen“; siehe [Module](help:cartridges).

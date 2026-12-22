@@ -1,6 +1,6 @@
 # Sprites, character sets, screens and songs
 
-Sprites, character sets, screens, tiles, palettes and songs are stored as text files `<name>.vc<type>` (for example `font.vcchar`) in the project (pixels as hex lines, easy to compare with diff). You find the editors in the main section **Graphics** (second row: Sprites, Character set, Tiles, Screen, Palette); you find the tracker for songs in the main section **Music**. A double-click on the file in the project tree opens the matching editor. You create new files for sprites and character sets in the editor itself (**New sprite file …**, **New charset …**): In the dialog, you choose the **profile** (for example `c64.sprite.multicolor`) under **Type and system**, the **name** and the **folder in the project**. You open tile sets, screens, palettes and songs from the project; there is no dialog of its own to create them.
+Sprites, character sets, screens, tiles, palettes and songs are stored as text files `<name>.vc<type>` (for example `font.vcchar`) in the project (pixels as hex lines, easy to compare with diff). You find the editors in the main section **Graphics** (in the menu: Sprites, Character set, Tiles, Screen, Palette); you find the tracker for songs in the main section **Music**. A double-click on the file in the project tree opens the matching editor. You create new files for sprites and character sets in the editor itself (**New sprite file …**, **New charset …**): In the dialog, you choose the **profile** (for example `c64.sprite.multicolor`) under **Type and system**, the **name** and the **folder in the project**. You open tile sets, screens, palettes and songs from the project; there is no dialog of its own to create them.
 
 | Editor | Content | In the new user interface |
 |---|---|---|
@@ -21,7 +21,7 @@ The sprite editor, the character set editor, the palette editor, the tile editor
 - **On the right** the cards with colors, pixel values and properties.
 - **Footer:** name, size, cell position and messages.
 
-![The 'Graphics' area with the 'Sprites' page and the file bit.vcsprite: on the left the sprite files and four frames, in the middle the 12x21 pixel multicolor sprite of a robot figure in blue and white, on the right the cards 'Colors', 'Sprite' ('Multicolor' on), 'Preview in the game' and 'Shift'. Below the drawing area a note says there is no animation.](bild:sprite-c64 "The sprite editor with a multicolor sprite.")
+![The Graphics area with the Sprites page and the file bit.vcsprite: on the left the four frames and the (still empty) list of animations, in the middle the 12x21 pixel multicolor sprite of a robot figure in blue and white, on the right the cards DRAWING COLOR, SPRITE (Multicolor on) and PREVIEW AND MEMORY. A note below the drawing area says there is no animation.](bild:sprite-c64 "The sprite editor with a multicolor sprite.")
 
 **Canvas and space (sprites, character sets):** the canvas fits its zoom to the free space. **-** and **+** in the toolbar, the keys **+** and **-** or **Cmd/Ctrl + mouse wheel** set the zoom; **Fit** (key **0**) returns to automatic fitting. If the window becomes narrow, the editors arrange their cards one below the other.
 

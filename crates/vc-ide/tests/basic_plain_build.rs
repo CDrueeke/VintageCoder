@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Natives BASIC im IDE-Bau: Zielsystem (`#if SYSTEM_…`), Syntaxprüfung (B15x), Nummerierung und „kompakt“ aus dem Projekt, `#asm`.
+//! Natives BASIC im IDE-Build: Zielsystem (`#if SYSTEM_…`), Syntaxprüfung (B15x), Nummerierung und „kompakt“ aus dem Projekt, `#asm`.
 use std::path::PathBuf;
 use vc_ide::build::{build, Ctx};
 
@@ -123,7 +123,7 @@ fn export_stufe_laeuft_nur_bei_altpfad_der_gebauten_datei() {
     let d = proj("export");
     std::fs::create_dir_all(d.join("graphics")).unwrap();
     std::fs::copy(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../testdata/beispiele/c64/sprite_demo/graphics/hero.vcsprite"), d.join("graphics/hero.vcsprite")).unwrap();
-    // eine andere Datei im Projekt nennt den Altpfad; die gebaute nicht
+    // eine andere Datei im Projekt nennt den Altpfad; die aus dem Build nicht
     std::fs::write(d.join("alt.bas"), "10 END\n#include \"build/export/hero.data.bas\"\n").unwrap();
     std::fs::write(d.join("neu.bas"), "10 RESTORE\n20 END\n#include \"graphics/hero.vcsprite\"\n").unwrap();
     let out = run(&d, "neu.bas", "c64");

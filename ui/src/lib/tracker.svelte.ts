@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Tracker (E5): ein geöffneter Song (.vcsong, .vcplay) als Dokument im Kern (`tracker_open`; `pixel_apply`/`pixel_view`/`pixel_close` sind allgemein). Die Oberfläche hält nur den Anzeigezustand und sendet
 // Absichten nacheinander. Die Wiedergabe folgt mit E5.2.
+import { externDokument, istExtern } from "./extern";
+import { fensterWirt } from "./fensterwirt";
 import { onLangChange } from "./i18n.svelte";
 import { call, callAny, CoreError, type AudioStand, type SongQuelle, type TrackerView, type TreeNode } from "./api";
 import { reloadTree } from "./editor.svelte";
 import { errorText } from "./i18n.svelte";
-import { fail, setMode, toast, ui } from "./state.svelte";
+import { fail, schreibschutzMelden, setMode, toast, ui } from "./state.svelte";
 
 export const tk = $state({ docId: null as number | null, view: null as TrackerView | null, pending: 0, ask: null as null | (() => void | Promise<void>) });
 onLangChange(async () => { const id = tk.docId; if (id === null) return; try { tk.view = (await callAny("pixel_view", { docId: id })) as TrackerView; } catch { /* Ansicht bleibt */ } });   // Kern-Texte der Ansicht folgen der Sprache
@@ -17,6 +19,7 @@ export function songDateien(tree: TreeNode[] | undefined): string[] {
   walk(tree ?? []); return out;
 }
 export async function openSong(rel: string): Promise<void> {
+  if (await fensterWirt.umleiten("tracker", { rel })) return;   // die Datei gehört in ein anderes Fenster (dev#116)
   if (tk.view?.rel === rel) { setMode("musik"); return; }
   if (tk.view?.dirty) { tk.ask = () => openSong(rel); return; }
   try {
@@ -37,11 +40,20 @@ export function trackerOp(op: Record<string, unknown>): Promise<boolean> {
   const id = tk.docId; if (id === null) return Promise.resolve(false);
   tk.pending++;
   const r = kette.then(async () => {
+    void schreibschutzMelden();
     try { neueste = (await callAny("pixel_apply", { docId: id, op })) as TrackerView; return true; }
-    catch (e) { fail(e); try { neueste = (await callAny("pixel_view", { docId: id })) as TrackerView; } catch { /* weg */ } return false; }
+    catch (e) { if (!istExtern(e)) fail(e); try { neueste = (await callAny("pixel_view", { docId: id })) as TrackerView; } catch { /* weg */ } return istExtern(e) ? "extern" as const : false; }
   });
   kette = r;
-  return r.finally(() => { tk.pending--; if (tk.pending === 0 && neueste && tk.docId === id) { tk.view = neueste; neueste = null; } });
+  const fertig = r.finally(() => { tk.pending--; if (tk.pending === 0 && neueste && tk.docId === id) { tk.view = neueste; neueste = null; } });
+  return fertig.then((x) => {
+    if (x !== "extern") return x;
+    const rel = tk.view?.rel ?? "";
+    return externDokument(rel, () => trackerOp({ ...op, force: true }), async () => {
+      try { await closeSong(); const n = await callAny("tracker_open", { rel }) as { docId: number; view: TrackerView }; tk.docId = n.docId; tk.view = n.view; return true; }
+      catch (e) { fail(e); return false; }
+    });
+  });
 }
 export const op = trackerOp;
 export const saveSong = async (): Promise<boolean> => { const ok = await trackerOp({ kind: "save" }); if (ok) toast(tk.view?.status || "OK"); return ok; };

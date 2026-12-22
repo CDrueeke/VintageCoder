@@ -4,6 +4,7 @@
 import { setDiagnostics, type Diagnostic } from "@codemirror/lint";
 import { ChangeSet, type EditorState, type StateEffect, type Transaction, type TransactionSpec } from "@codemirror/state";
 import { call, CoreError, on, type LspDiag, type LspDiagEvent } from "./api";
+import { setDiagLines } from "./cm-diag-lines";
 import { setDeprecated, type DeprecatedSpan } from "./cm-deprecated";
 import { msgText } from "./i18n.svelte";
 import { fail } from "./state.svelte";
@@ -42,6 +43,11 @@ export function lspClose(rel: string): void {
   clearTimeout(s.timer); syncs.delete(rel); delete lsp.diags[rel]; deprecated.delete(rel);
   s.chain = s.chain.then(() => call("doc_close", { rel }).then(() => undefined, () => undefined));
   tails.set(rel, s.chain);
+}
+/** Dokument nur hier vergessen, ohne es dem Kern zu schließen: es ist in ein anderes Fenster umgezogen und dort neu angemeldet */
+export function lspVergessen(rel: string): void {
+  const s = syncs.get(rel); if (!s) return;
+  clearTimeout(s.timer); syncs.delete(rel); delete lsp.diags[rel]; deprecated.delete(rel);
 }
 export const lspHas = (rel: string): boolean => syncs.has(rel);
 
@@ -91,9 +97,11 @@ export function toCm(state: EditorState, d: LspDiag): Diagnostic | null {
 /** Diagnosen eines Reiters in dessen Editorzustand einsetzen */
 export function applyDiags(rel: string): void {
   host?.apply(rel, (st) => {
-    const spec = setDiagnostics(st, (lsp.diags[rel] ?? []).map((d) => toCm(st, d)).filter((x): x is Diagnostic => x !== null));
+    const cm = (lsp.diags[rel] ?? []).map((d) => toCm(st, d)).filter((x): x is Diagnostic => x !== null);
+    const spec = setDiagnostics(st, cm);
+    const randZeilen = cm.filter((d) => d.severity === "error" || d.severity === "warning").map((d): [number, "error" | "warning"] => [st.doc.lineAt(d.from).number, d.severity as "error" | "warning"]);   // Zeichen links der Zeilennummer
     const effects: StateEffect<unknown>[] = ([] as StateEffect<unknown>[]).concat(spec.effects ?? []);
-    return { ...spec, effects: [...effects, setDeprecated.of(deprecated.get(rel) ?? [])] };
+    return { ...spec, effects: [...effects, setDeprecated.of(deprecated.get(rel) ?? []), setDiagLines.of(randZeilen)] };
   });
 }
 

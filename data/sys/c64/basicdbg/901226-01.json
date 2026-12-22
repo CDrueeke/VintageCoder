@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "rom": "c64.basic.901226-01",
+  "crc32": "F833D117",
+  "rom_base": "$A000",
+  "rom_len": 8192,
+  "statement": "$A7ED",
+  "end": "$A474",
+  "signature": { "addr": "$A7ED", "len": 16, "crc32": "F070C1D5" },
+  "zeropage": { "txttab": "$2B", "vartab": "$2D", "arytab": "$2F", "strend": "$31", "fretop": "$33", "memsiz": "$37", "curlin": "$39", "txtptr": "$7A" },
+  "tokens": { "for": "$81", "data": "$83", "gosub": "$8D", "rem": "$8F", "on": "$91", "then": "$A7" }
+}

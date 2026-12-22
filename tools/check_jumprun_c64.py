@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Prüft, dass das gebaute C64-Beispiel jumprun jedes der vier Bilder so zeichnet, wie es die Kunstdaten (tools/jumprun_art.py) verlangen.
+"""Prüft, dass das C64-Beispiel jumprun aus dem Build jedes der vier Bilder so zeichnet, wie es die Kunstdaten (tools/jumprun_art.py) verlangen.
 
 Das Programm läuft in VICE (x64sc, nur eine Instanz; sie wird danach beendet). Über den Binary-Monitor hält der Läufer beim ersten Aufruf von
 hero_update je Bild an und liest Bildschirm-RAM ($0400-$07E7), Farb-RAM ($D800-$DBE7) sowie $D022/$D023 und die Himmelsfarben (skyc).
-Die Sollwerte rechnet das Skript selbst aus den Kunstdaten (Kachel t: Zeichen 1+(t-1)*4+k, Farbe (eigene Farbe | 8); Kachel 0: Zeichen 0, Farbe 0,
+Die Sollwerte rechnet das Skript selbst aus den Kunstdaten (Tile t: Zeichen 1+(t-1)*4+k, Farbe (eigene Farbe | 8); Tile 0: Zeichen 0, Farbe 0,
 wie die frühere hal_put_tile). Bildschirmzeile 0 und 24 (Statuszeile, Laufschrift) schreibt die HAL; von Zeile 0 gilt nur Spalte 0 und 34-39.
 Aufruf (im Repository-Wurzelverzeichnis, nach `vcc build examples/c64/jumprun`):
     python3 tools/check_jumprun_c64.py [--prg build/jumprun.prg] [--sym build/jumprun.sym.txt] [--vice pfad/zu/x64sc] [--dump ref.json (schreibt die Rohdaten)]
@@ -17,11 +17,11 @@ PORT = 6511
 
 def args():
     ap = argparse.ArgumentParser(
-        description="""Prüft, dass das gebaute C64-Beispiel jumprun jedes der vier Bilder so zeichnet, wie es die Kunstdaten (tools/jumprun_art.py) verlangen.
+        description="""Prüft, dass das C64-Beispiel jumprun aus dem Build jedes der vier Bilder so zeichnet, wie es die Kunstdaten (tools/jumprun_art.py) verlangen.
 
 Das Programm läuft in VICE (x64sc, nur eine Instanz; sie wird danach beendet; TCP-Port 6511 muss frei sein). Über den Binary-Monitor hält der Läufer beim ersten
 Aufruf von hero_update je Bild an; gelesen werden Bildschirm-RAM, Farb-RAM, $D022/$D023 und die Himmelsfarben und mit den aus den Kunstdaten berechneten Sollwerten
-verglichen. Voraussetzung: das Beispiel ist gebaut (vcc build examples/c64/jumprun). Es wird nichts geschrieben, außer mit --dump (Rohdaten als JSON).
+verglichen. Voraussetzung: der Build des Beispiels ist gelaufen (vcc build examples/c64/jumprun). Es wird nichts geschrieben, außer mit --dump (Rohdaten als JSON).
 Exit-Code 0 = alle vier Bilder stimmen. Die Standardpfade gelten relativ zum Ort des Skripts; der Arbeitsordner ist nur für relativ angegebene Optionspfade wichtig.""",
         epilog="""Beispiele (im Repository-Wurzelordner, nach `vcc build examples/c64/jumprun`):
   python3 tools/check_jumprun_c64.py

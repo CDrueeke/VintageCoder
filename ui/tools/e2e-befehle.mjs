@@ -2,6 +2,7 @@
 // Ablauftest „Befehle mit Funktion“: Zahlenwerkzeuge, Als Include einfügen, Zwischenablage-Befehle, ausgeblendete Befehle (docs/befehle-ohne-funktion.md).
 // Aufruf: node tools/e2e-befehle.mjs <Projektkopie (wird verändert!)>   (Vite auf :1420 und `vintagecoder` mit VC_TESTBRIDGE=17420 VC_TEST_NO_SPAWN=1 VC_NO_SAVE=1 müssen laufen)
 import { webkit } from "playwright";
+import { listeEintraege, listeSetzen } from "./rahmen-pruefen.mjs";
 const MOD = process.platform === "darwin" ? "Meta" : "Control", DOC_START = process.platform === "darwin" ? "Meta+ArrowUp" : "Control+Home";
 const [proj] = process.argv.slice(2);
 if (!proj) { console.error("Aufruf: node tools/e2e-befehle.mjs <Projektkopie>"); process.exit(2); }
@@ -14,7 +15,7 @@ const w = (ms = 400) => page.waitForTimeout(ms);
 const toasts = () => page.evaluate(() => window.__vc.ui.toasts.map((x) => x.text).join(" | "));
 const klar = () => page.evaluate(() => { window.__vc.ui.toasts.splice(0); });
 const text = () => page.evaluate(() => document.querySelector(".cm-content")?.innerText ?? "");
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await page.evaluate(async ([p]) => { await window.__vc.setLanguage("de"); await window.__vc.openProject(p); await window.__vc.openFile("jumprun.asm"); await window.__vc.runCommand("nav:code"); }, [proj]); await w(900);
 
 // 1) Ausgeblendete Befehle: nicht in der Tabelle für Menü und Palette; eingeblendete schon
@@ -31,9 +32,9 @@ await page.evaluate(() => { void window.__vc.runCommand("zeichensatz_rom"); }); 
 ok(/ROM/.test(await page.locator("[data-zs=problem]").innerText()), "ROM-Reiter verlangt zuerst eine Datei");
 await page.keyboard.press("Escape"); await w(200);
 await page.evaluate(() => { void window.__vc.runCommand("std_zeichensatz"); }); await page.waitForSelector("[data-zs=liste]"); await w(500);
-const eigen = await page.locator("[data-zs=liste] option").evaluateAll((l) => l.findIndex((o) => /VC-Standard/.test(o.textContent)));
+const eigen = (await listeEintraege(page, "[data-zs=liste]")).findIndex((x) => /VC-Standard/.test(x));
 ok(eigen >= 0, "Die Liste nennt die eigenen Sätze VC-Standard");
-await page.locator("[data-zs=liste]").selectOption({ index: Math.max(eigen, 0) }); await page.locator("[data-zs=ok]").click(); await w(900);
+await listeSetzen(page, "[data-zs=liste]", Math.max(eigen, 0)); await page.locator("[data-zs=ok]").click(); await w(900);
 ok(await page.evaluate(() => window.__vc.sp.view?.kind === "charset"), "Der hinzugefügte Zeichensatz öffnet im Zeichensatz-Editor");
 await page.evaluate(async () => { await window.__vc.openFile("jumprun.asm"); await window.__vc.runCommand("nav:code"); }); await w(400);
 
@@ -43,7 +44,7 @@ ok(/BASIC-Datei/.test(await toasts()), "Hex-Vorschläge in Assembler: Hinweis, z
 await page.evaluate(async () => { await window.__vc.call("file_write", { rel: "hex.bas", text: "10 poke 53280,0\n20 poke 53281,1\n" }).catch(async () => { await window.__vc.call("file_create", { rel: "hex.bas" }); await window.__vc.call("file_write", { rel: "hex.bas", text: "10 poke 53280,0\n20 poke 53281,1\n" }); }); await window.__vc.openFile("hex.bas"); await window.__vc.runCommand("nav:code"); }); await w(900);
 await page.evaluate(() => { void window.__vc.runCommand("hex_vorschlaege"); }); await page.waitForSelector("[data-hx=dialog]"); await w(300);
 ok((await page.locator("[data-hx=row]").count()) === 2 && (await page.locator("[data-hx=ok]").isDisabled()), "Zwei Vorschläge, ohne Haken ändert sich nichts");
-await page.locator("[data-hx=row] input").first().check(); await page.locator("[data-hx=ok]").click(); await w(600);
+await page.locator("[data-hx=haken]").first().check(); await page.locator("[data-hx=ok]").click(); await w(600);
 ok(/\$D020/.test(await text()) && /53281/.test(await text()), "Nur die angekreuzte Adresse wird als Hex geschrieben");
 await page.keyboard.press(MOD + "+z"); await w(400); ok(/53280/.test(await text()), "Rückgängig stellt die Zeile in einem Schritt wieder her");
 await page.evaluate(async () => { await window.__vc.openFile("jumprun.asm"); await window.__vc.runCommand("nav:code"); }); await w(400);
@@ -93,7 +94,7 @@ ok(!(await text()).includes('.include "lib/core.asm"') || (await text()) === vor
 await page.evaluate(async () => { await window.__vc.openFile("README.md"); }); await w(500);
 await baumZeile("README.md").click({ button: "right" }); await w(300);
 const mp2 = page.getByRole("menuitem", { name: "Als Include einfügen" });
-ok(await mp2.count() === 1 && (await mp2.getAttribute("aria-disabled")) === "true" && /Assembler/.test((await mp2.getAttribute("title")) ?? ""), "Ohne Assembler-Reiter ist der Menüpunkt ausgegraut und nennt den Grund");
+ok(await mp2.count() === 1 && (await mp2.getAttribute("aria-disabled")) === "true" && /Assembler/.test((await mp2.getAttribute("data-tip")) ?? ""), "Ohne Assembler-Reiter ist der Menüpunkt ausgegraut und nennt den Grund");
 await page.keyboard.press("Escape"); await page.evaluate(async () => { await window.__vc.openFile("jumprun.asm"); }); await w(500);
 
 // 4) Kopieren, Ausschneiden, Einfügen außerhalb des Sprite-Editors: keine Meldung „noch nicht gebaut“
@@ -105,7 +106,7 @@ await page.keyboard.press(`${MOD}+z`); await w(400); ok((await text()) === t0 ||
 
 // 5) Ansicht ▸ Editor: Zoom, Raster, Onion Skin wirken in den Grafik-Editoren; anderswo ein Hinweis
 const tu = async (id) => { await klar(); await page.evaluate((i) => window.__vc.runCommand(i), id); await w(400); };
-await tu("studio_raster"); ok(/Sprite-, Zeichensatz- und Karten-Editor/.test(await toasts()), "Im Code-Editor: Hinweis, wo der Befehl wirkt");
+await tu("studio_raster"); ok(/Sprite-, Zeichensatz- und Map-Editor/.test(await toasts()), "Im Code-Editor: Hinweis, wo der Befehl wirkt");
 await page.evaluate(async () => { await window.__vc.openFile("graphics/hero_base.vcsprite"); }); await w(1200);
 const gedrueckt = (s) => page.locator(s).first().getAttribute("aria-pressed");
 const g0 = await gedrueckt("[data-act=grid]"); await tu("studio_raster"); ok((await gedrueckt("[data-act=grid]")) !== g0, "Sprite-Editor: Raster umgeschaltet"); await tu("studio_raster");
@@ -115,4 +116,14 @@ ok(parseInt(p1.replace(/\D/g, "")) > parseInt(p2.replace(/\D/g, "")), `Sprite-Ed
 await tu("studio_einpassen"); ok((await zt()) === p0, "Sprite-Editor: einpassen");
 const o0 = await gedrueckt("[data-act=onion]"); const moeglich = !(await page.locator("[data-act=onion]").isDisabled()); await tu("studio_zwiebel");
 ok(moeglich ? (await gedrueckt("[data-act=onion]")) !== o0 : (await gedrueckt("[data-act=onion]")) === o0, "Onion Skin: wie der Knopf (im ersten Bild ohne Wirkung)");
+// 6) Befehlspalette: „Build“ steht im Namen, das alte Suchwort „bauen“ (und „bau“) findet die Build-Befehle weiter
+await page.evaluate(() => { window.__vc.ui.palette = true; }); await w(400);
+for (const q of ["build", "bauen", "bau"]) { await page.getByRole("combobox").fill(q); await w(300); const opt = await page.getByRole("option").allInnerTexts(); ok(opt.some((x) => /Build starten/.test(x)) && opt.some((x) => /Build der aktiven Datei/.test(x)), `Palette: Eingabe „${q}“ findet die Build-Befehle (${opt.slice(0, 2).join(" | ").replace(/\s+/g, " ").slice(0, 70)})`); }
+// Palette: das alte Suchwort „Kachel“ findet den Ort Grafik ▸ Tiles weiter
+await page.evaluate(() => { window.__vc.ui.palette = true; }); await w(400);
+for (const q of ["tile", "kachel", "kacheln"]) { await page.getByRole("combobox").fill(q); await w(300); const opt = await page.getByRole("option").allInnerTexts(); ok(opt.some((x) => /Tiles/.test(x)), `Palette: Eingabe „${q}“ findet Grafik ▸ Tiles (${opt.slice(0, 2).join(" | ").replace(/\s+/g, " ").slice(0, 70)})`); }
+// Palette: das alte Suchwort „Karte“ findet den Ort Grafik ▸ Maps weiter
+await page.evaluate(() => { window.__vc.ui.palette = true; }); await w(400);
+for (const q of ["map", "karte", "karten"]) { await page.getByRole("combobox").fill(q); await w(300); const opt = await page.getByRole("option").allInnerTexts(); ok(opt.some((x) => /Maps/.test(x)), `Palette: Eingabe „${q}“ findet Grafik ▸ Maps (${opt.slice(0, 2).join(" | ").replace(/\s+/g, " ").slice(0, 70)})`); }
+await page.keyboard.press("Escape"); await w(200);
 console.log(`\n${n} Prüfungen, ${fails.length} Fehler`); await browser.close(); process.exit(fails.length ? 1 : 0);

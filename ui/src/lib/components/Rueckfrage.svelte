@@ -13,10 +13,11 @@
   {#snippet children()}<p class="rf" data-rf="text">{rf.text}</p>{/snippet}
   {#snippet footer()}
     <button type="button" class="btn" bind:this={abbrechen} data-rf="cancel" onclick={() => antwort(false)}>{t("kopierdlg-abbrechen")}</button>
-    <button type="button" class="btn danger" data-rf="confirm" onclick={() => antwort(true)}>{rf.ok}</button>
+    {#if rf.alt}<button type="button" class="btn" data-rf="alt" onclick={() => antwort("alt")}>{rf.alt}</button>{/if}
+    <button type="button" class={rf.gefahr ? "btn danger" : "btn pri"} data-rf="confirm" onclick={() => antwort(true)}>{rf.ok}</button>
   {/snippet}
 </Dialog>
 
 <style>
-  .rf { margin: 0; max-width: 460px; line-height: 1.5; } .danger { border-color: var(--err); color: var(--err); }
+  .rf { margin: 0; max-width: 460px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }   /* Zeilenumbrüche im Text (Dateiliste); lange Namen brechen um */
 </style>

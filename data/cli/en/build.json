@@ -1,5 +1,5 @@
 {
-  "i18n": { "status": "maschinell", "source_hash": "6ab517ff7298" },
+  "i18n": { "status": "maschinell", "source_hash": "5f642b27ba5d" },
   "command": "build",
   "group": "bauen",
   "summary": "Build a project from its .vcprj",

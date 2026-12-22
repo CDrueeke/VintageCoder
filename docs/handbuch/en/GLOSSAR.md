@@ -112,7 +112,7 @@ Short explanations of the terms used in the manual. In alphabetical order, in si
 
 **Macro** - a named short form for several lines. The assembler inserts the text of the macro at each call. A macro is not a subroutine.
 
-**Main area** - one of the seven areas that stand next to each other in the header bar: Home, Project, Code, Graphics, Music, Data and Debug. For Project, Graphics and Data there is a second row below with subareas. -> [The user interface at a glance](kapitel:oberflaeche)
+**Main area** - one of the seven areas that stand next to each other in the header bar: Home, Project, Code, Graphics, Music, Data and Debug. For Project, Graphics and Data the active button shows its subarea ("Graphics · Sprites ▾"); a click on it opens a menu with the subareas. -> [The user interface at a glance](kapitel:oberflaeche)
 
 ## N
 
@@ -188,7 +188,7 @@ Short explanations of the terms used in the manual. In alphabetical order, in si
 
 **Target character set** - The character set that is created at export from all used characters of all tiles.
 
-**Target system** - the old computer you program for: C64, C128, C16/Plus/4, VIC-20, Atari 800 XL/XE or MEGA65.
+**Target system** - the old computer you program for: C64, C128, Plus/4 / C16, VIC-20, Atari 800 XL/XE or MEGA65.
 
 **Tile / tile set / map** - A tile is a building block made of several characters (for example 2x2). A tile set collects tiles, a map (screen bank) says which tile stands where. -> [Screen and tile editor](kapitel:bildschirm-kacheln)
 

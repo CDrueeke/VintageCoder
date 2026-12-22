@@ -1,6 +1,26 @@
 {
  "source": "chips/vic1.chip.json",
  "entries": {
+  "/groups/0/label": {
+   "de": "Bildschirm",
+   "en": "Screen",
+   "status": "maschinell"
+  },
+  "/groups/1/label": {
+   "de": "Farben",
+   "en": "Colors",
+   "status": "maschinell"
+  },
+  "/groups/2/label": {
+   "de": "Ton",
+   "en": "Sound",
+   "status": "maschinell"
+  },
+  "/groups/3/label": {
+   "de": "Eingaben",
+   "en": "Inputs",
+   "status": "maschinell"
+  },
   "/regs/0/doc": {
    "de": "Horizontaler Bildursprung (Bit 0-6), Bit 7 = Interlace",
    "en": "Horizontal screen origin (bits 0-6), bit 7 = interlace",
@@ -13,12 +33,12 @@
   },
   "/regs/0/bits/1/doc": {
    "de": "Bildursprung X in 4-Pixel-Schritten",
-   "en": "Screen origin X in 4-pixel steps",
+   "en": "Screen origin X in steps of 4 pixels",
    "status": "maschinell"
   },
   "/regs/1/doc": {
-   "de": "Vertikaler Bildursprung (in Rasterzeilen/2)",
-   "en": "Vertical screen origin (in raster lines/2)",
+   "de": "Vertikaler Bildursprung (in Schritten von 2 Punkthöhen)",
+   "en": "Vertical screen origin (in steps of 2 dot heights)",
    "status": "maschinell"
   },
   "/regs/2/doc": {
@@ -53,7 +73,7 @@
   },
   "/regs/3/bits/2/doc": {
    "de": "Zeichen 8×16 statt 8×8",
-   "en": "Characters 8x16 instead of 8x8",
+   "en": "8×16 characters instead of 8×8",
    "status": "maschinell"
   },
   "/regs/4/doc": {
@@ -72,8 +92,8 @@
    "status": "maschinell"
   },
   "/regs/5/bits/1/doc": {
-   "de": "Zeichensatz (0=$8000 ROM, 8=$0000 RAM, 12=$1000 RAM …)",
-   "en": "Character set (0=$8000 ROM, 8=$0000 RAM, 12=$1000 RAM ...)",
+   "de": "Zeichensatz (A13-A10; VC-20: 0-3 = ROM $8000-$8C00, 8 = RAM $0000, 12-15 = RAM $1000-$1C00, 9-11 nicht nutzbar)",
+   "en": "Character set (A13-A10; VIC-20: 0-3 = ROM $8000-$8C00, 8 = RAM $0000, 12-15 = RAM $1000-$1C00, 9-11 unusable)",
    "status": "maschinell"
   },
   "/regs/6/doc": {
@@ -97,43 +117,63 @@
    "status": "unverändert"
   },
   "/regs/10/doc": {
-   "de": "Bassstimme: Tonhöhe (Bit 0-6), Bit 7 = ein",
-   "en": "Bass voice: pitch (bits 0-6), bit 7 = on",
+   "de": "Oszillator 1 (tiefste Lage, „Bass“): Frequenz (Bit 0-6), Bit 7 = ein",
+   "en": "Oscillator 1 (lowest range, \"bass\"): frequency (bits 0-6), bit 7 = on",
    "status": "maschinell"
   },
   "/regs/10/bits/0/doc": {
    "de": "Stimme eingeschaltet",
-   "en": "Voice on",
+   "en": "Voice switched on",
+   "status": "maschinell"
+  },
+  "/regs/10/bits/1/doc": {
+   "de": "Frequenzwert 0-127",
+   "en": "Frequency value 0-127",
    "status": "maschinell"
   },
   "/regs/11/doc": {
-   "de": "Altstimme: Tonhöhe (Bit 0-6), Bit 7 = ein",
-   "en": "Alto voice: pitch (bits 0-6), bit 7 = on",
+   "de": "Oszillator 2 (mittlere Lage, „Alt“): Frequenz (Bit 0-6), Bit 7 = ein",
+   "en": "Oscillator 2 (middle range, \"alto\"): frequency (bits 0-6), bit 7 = on",
    "status": "maschinell"
   },
   "/regs/11/bits/0/doc": {
    "de": "Stimme eingeschaltet",
-   "en": "Voice on",
+   "en": "Voice switched on",
+   "status": "maschinell"
+  },
+  "/regs/11/bits/1/doc": {
+   "de": "Frequenzwert 0-127",
+   "en": "Frequency value 0-127",
    "status": "maschinell"
   },
   "/regs/12/doc": {
-   "de": "Sopranstimme: Tonhöhe (Bit 0-6), Bit 7 = ein",
-   "en": "Soprano voice: pitch (bits 0-6), bit 7 = on",
+   "de": "Oszillator 3 (höchste Lage, „Sopran“): Frequenz (Bit 0-6), Bit 7 = ein",
+   "en": "Oscillator 3 (highest range, \"soprano\"): frequency (bits 0-6), bit 7 = on",
    "status": "maschinell"
   },
   "/regs/12/bits/0/doc": {
    "de": "Stimme eingeschaltet",
-   "en": "Voice on",
+   "en": "Voice switched on",
+   "status": "maschinell"
+  },
+  "/regs/12/bits/1/doc": {
+   "de": "Frequenzwert 0-127",
+   "en": "Frequency value 0-127",
    "status": "maschinell"
   },
   "/regs/13/doc": {
-   "de": "Rauschen: Frequenz (Bit 0-6), Bit 7 = ein",
-   "en": "Noise: frequency (bits 0-6), bit 7 = on",
+   "de": "Rauschgenerator: Grundfrequenz (Bit 0-6), Bit 7 = ein",
+   "en": "Noise generator: base frequency (bits 0-6), bit 7 = on",
    "status": "maschinell"
   },
   "/regs/13/bits/0/doc": {
    "de": "Rauschen eingeschaltet",
-   "en": "Noise on",
+   "en": "Noise switched on",
+   "status": "maschinell"
+  },
+  "/regs/13/bits/1/doc": {
+   "de": "Grundfrequenz 0-127",
+   "en": "Base frequency 0-127",
    "status": "maschinell"
   },
   "/regs/14/doc": {
@@ -142,8 +182,8 @@
    "status": "maschinell"
   },
   "/regs/14/bits/0/doc": {
-   "de": "Hilfsfarbe für Multicolor",
-   "en": "Auxiliary color for multicolor",
+   "de": "Hilfsfarbe (Multicolor-Code 11)",
+   "en": "Auxiliary color (multicolor code 11)",
    "status": "maschinell"
   },
   "/regs/14/bits/1/doc": {
@@ -162,8 +202,8 @@
    "status": "maschinell"
   },
   "/regs/15/bits/1/doc": {
-   "de": "1 = normal, 0 = invers",
-   "en": "1 = normal, 0 = inverse",
+   "de": "1 = normal, 0 = invers (im Multicolor-Modus ohne Wirkung)",
+   "en": "1 = normal, 0 = inverse (no effect in multicolor mode)",
    "status": "maschinell"
   },
   "/regs/15/bits/2/doc": {

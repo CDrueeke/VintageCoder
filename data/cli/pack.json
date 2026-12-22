@@ -29,7 +29,7 @@
           "help": "Voreinstellung: share (Weitergabe), report (Fehlerbericht, mit build/), archive (mit build/ und Disketten, reproduzierbar).",
           "choices": ["share", "report", "archive"], "default": "share", "default_text": "", "repeat": false, "required": false },
         { "flag": "--build-results", "short": "", "value": "", "group": "umfang",
-          "help": "Bauergebnisse aus build/ mitnehmen.",
+          "help": "Build-Ergebnisse aus build/ mitnehmen.",
           "default": "", "default_text": "", "repeat": false, "required": false },
         { "flag": "--include-disks", "short": "", "value": "", "group": "umfang",
           "help": "Disketten-Abbilder außerhalb von build/ mitnehmen.",

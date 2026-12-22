@@ -12,8 +12,8 @@
 ;   lib/core.asm             Spiellogik (plattformneutral; eigene Kopie dieses Projekts, unabhaengig von den anderen Systemen)
 ;   lib/rmt.inc, rmtplayr.asm  Musikspieler (Raster Music Tracker); rmtplayr.asm ist der unveraenderte Original-Player (fremde Bibliothek)
 ;   lib/levels.inc           Tabellen und Spielerdaten (ERZEUGT von tools/gen_jumprun_atari.py)
-;   graphics/*, music/       Projektdateien der Editoren: Zeichensatz chars.vcchar, Titelbild title.vcscreen, Kachelsatz hg.vctiles, Screen-Bank levels.vcscreen,
-;                            Song tune.vcsong (beim Bauen beim Einbinden unten umgewandelt)
+;   graphics/*, music/       Projektdateien der Editoren: Zeichensatz chars.vcchar, Titelbild title.vcscreen, Tileset hg.vctiles, Screen-Bank levels.vcscreen,
+;                            Song tune.vcsong (beim Build beim Einbinden unten umgewandelt)
 ;
 ; ZEITTAKT: Das Hauptprogramm wartet in jedem Durchgang auf den naechsten Bildruecklauf (hal_wait_frame); so laeuft alles im
 ;   Bildtakt des Fernsehers, 50 Mal je Sekunde (PAL; bei NTSC 60 Mal, die Demo laeuft dort entsprechend schneller).
@@ -21,14 +21,14 @@
 ;
 ; SPEICHERKARTE
 ;   $2000-$3BFF  Programm      $3C00 Zeichensatz   $4000 Bildschirm   $4800 Display-Liste   $5000-$57FF Spielerspeicher
-;   $5800 Bildkarte (LMAP)     $5CE0-$5FFF RMT-Tabellen   $6000 RMT-Player   $7000 Tabellen, Bilddaten, Musikmodul
+;   $5800 Bild-Map (LMAP)     $5CE0-$5FFF RMT-Tabellen   $6000 RMT-Player   $7000 Tabellen, Bilddaten, Musikmodul
 ;   Zeropage: $80-$B3 Spiellogik, $B4-$BB HAL, $CB-$DD RMT-Player
-;   (Stand dieser Fassung: Programm $2000-$30EA, Zeichensatz mit Kacheltabellen $3B97-$3FFF, RMT-Player $6000-$6610, Daten und Kachel-Bibliothek $7000-$7E9F.  Die Display-Liste
+;   (Stand dieser Fassung: Programm $2000-$30EA, Zeichensatz mit Tile-Tabellen $3B97-$3FFF, RMT-Player $6000-$6610, Daten und Tile-Bibliothek $7000-$7E9F.  Die Display-Liste
 ;   steht nicht in der Datei, sondern wird beim Start aus dlist_data nach $4800 kopiert; Bildschirm und Spielerspeicher sind unbelegt,
 ;   sie werden zur Laufzeit gefuellt.)
 ; =====================================================================================================================
 ;
-; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Bauen):
+; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Build):
 ;   .target      für welches System übersetzt wird
 ;   .cpu         Prozessor; illegals = deny/warn/allow regelt undokumentierte Befehle
 ;   .org         ab dieser Adresse liegt der folgende Code im Speicher
@@ -41,7 +41,7 @@
 ;   .if          Code nur bei erfüllter Bedingung übersetzen
 ;   .ifdef       Code nur, wenn der Name bekannt ist
 ;   .ifndef      Code nur, wenn der Name noch unbekannt ist
-;   .assert      Prüfung beim Bauen mit eigener Meldung
+;   .assert      Prüfung beim Build mit eigener Meldung
 ;   .include     Quell- oder Mediendatei einbinden (Medien werden dabei umgewandelt)
 ;   .branchlong  Sprung, der auch weiter als 127 Byte reicht
 ;   #include     Datei der Systembibliothek oder eigene Datei einbinden
@@ -54,12 +54,12 @@
 .const ZP   = $80                       ; Zeropage-Variablen der Spiellogik (belegt $80-$B3)
 .const RND_PORT = $d20a                 ; Hardware-Zufall fuer core.asm: POKEY RANDOM (Zufallszahl des Chips)
 .const NO_SEI_BCD = 1                   ; core.asm: do_coin sperrt hier keine IRQs (die Interrupts sind NMIs, siehe do_coin)
-.const LMAP = $5800                     ; Bildkarte im RAM (240 Byte = 20 x 12 Kacheln), Muenzen werden daraus geloescht
+.const LMAP = $5800                     ; Bild-Map im RAM (240 Byte = 20 x 12 Tiles), Muenzen werden daraus geloescht
 .const RMT_PLAYER = $6000               ; Spielroutine der Musik (Tabellen davor)
 
-; Kachel-Bibliothek: zeichnet die Kacheln (tile_put) und die Bilder (screen_select_a, screen_draw_all); die Daten kommen aus dem Export von
-; graphics/hg.vctiles (Kachelsatz) und graphics/levels.vcscreen (Screen-Bank), die Bindung steht unten bei tiles_use.
-.const TILE_MAPRAM = LMAP               ; screen_select_a kopiert die Karte eines Bildes nach LMAP (Muenzen werden dort geloescht)
+; Tile-Bibliothek: zeichnet die Tiles (tile_put) und die Bilder (screen_select_a, screen_draw_all); die Daten kommen aus dem Export von
+; graphics/hg.vctiles (Tileset) und graphics/levels.vcscreen (Screen-Bank), die Bindung steht unten bei tiles_use.
+.const TILE_MAPRAM = LMAP               ; screen_select_a kopiert die Map eines Bildes nach LMAP (Muenzen werden dort geloescht)
 .const TILE_ZP = $bc                    ; Zeropage $BC-$C3 fuer die Bibliothek (frei: Logik $80-$B3, HAL $B4-$BB, RMT $CB-$DD)
 #include <atari8bit/tiles.asm>
 
@@ -123,7 +123,7 @@ wait_x: txa
 
 ; ---------------------------------------------------------------- Titelbild (8 Sekunden = 400 Bilder)
 ; Farben des ersten Bildes, Hinweistext (blinkt: abwechselnd Text und Leerzeichen), beide Figuren wippen.
-;   Ablauf: Bildschirm aus; Farben von Bild 0 (Wiese) einstellen (dieselben Register wie hal_load_level, aber ohne Karte und
+;   Ablauf: Bildschirm aus; Farben von Bild 0 (Wiese) einstellen (dieselben Register wie hal_load_level, aber ohne Map und
 ;   Statuszeile); Titelzeichen in den Bildschirm kopieren; Spielzustand von Held und Gegner so setzen, dass beide stehen (hmode, emode = 0);
 ;   Sprites zeichnen; Bildschirm an; 400 Bilder lang blinken und wippen lassen.
 ;   Anders als auf dem C64 gibt es kein Farb-RAM: das Blinken des Hinweises geschieht durch Austauschen der Zeichen (Text <-> Leerzeichen).
@@ -165,7 +165,7 @@ show_title:
         lda #24
         sta hx_l                        ; Held x = 24 (logische Punkte, linke Kante)
         lda #160
-        sta hy                          ; Fuss-y = 160 = Oberkante von Kachelzeile 10 (die Grasreihe des Titelbildes)
+        sta hy                          ; Fuss-y = 160 = Oberkante von Tile-Zeile 10 (die Grasreihe des Titelbildes)
         sta ey
         lda #<272
         sta ex_l                        ; Gegner x = 272 (24 Punkte breit: rechte Kante bei 296)
@@ -270,22 +270,22 @@ play_level:
 .include "lib/core.asm"
 .include "lib/levels.inc"
 
-; Kacheleigenschaften der Spiellogik (core.asm liest tile_attr,x): 0 leer, 1 tragend (hg_p_solid), 2 Leiter (hg_p_ladder) - aus dem Kachelsatz
+; Tile-Eigenschaften der Spiellogik (core.asm liest tile_attr,x): 0 leer, 1 tragend (hg_p_solid), 2 Leiter (hg_p_ladder) - aus dem Tileset
 .const tile_attr = hg_props
 .assert hg_p_solid == 1 && hg_p_ladder == 2, "core.asm erwartet 1 = tragend, 2 = Leiter"
 
 .org RMT_PLAYER
 .include "lib/rmtplayr.asm"             ; Original-Spieler; seine Tabellen liegen unmittelbar vor $6000 ($5CE0-$5FFF)
 
-.org $3C00 - 105                        ; Zeichensatz: 128 Zeichen * 8 Byte = 1 KB, auf einer 1-KB-Grenze (Bedingung von ANTIC). Der Export des Kachelsatzes legt
+.org $3C00 - 105                        ; Zeichensatz: 128 Zeichen * 8 Byte = 1 KB, auf einer 1-KB-Grenze (Bedingung von ANTIC). Der Export des Tilesets legt
 .include "graphics/hg.vctiles"          ; vor hg_chars die Tabellen (4 x 21 Zeichen, 21 Eigenschaften = 105 Byte); hg_chars ist der Zeichensatz chars.vcchar (alle Zeichen angepinnt)
-.assert hg_chars == $3C00, "Zeichensatz muss bei $3C00 liegen (Tabellen des Kachelsatzes davor, siehe .org)"
-.org $7000                              ; Titelbild, Karten und Musikmodul (title_chars, levels_map0..3, tune_rmt)
+.assert hg_chars == $3C00, "Zeichensatz muss bei $3C00 liegen (Tabellen des Tilesets davor, siehe .org)"
+.org $7000                              ; Titelbild, Maps und Musikmodul (title_chars, levels_map0..3, tune_rmt)
 .include "graphics/title.vcscreen"
 .include "graphics/levels.vcscreen"
 .include "music/tune.vcsong"
 
-; Bindung der Bibliothek an Kachelsatz und Screen-Bank (kein Farbspeicher: Spalte col entfaellt), dann die Unterprogramme
+; Bindung der Bibliothek an Tileset und Screen-Bank (kein Farbspeicher: Spalte col entfaellt), dann die Unterprogramme
         tiles_use hg_c0, 0, hg_props, hg_tw, hg_th, hg_count, levels_screens_lo, levels_screens_hi, levels_lv1_tiles_w, levels_lv1_tiles_h
         tiles_runtime
 .run start                              ; Startadresse der XEX-Datei (RUNAD $02E0): das Programm beginnt bei start

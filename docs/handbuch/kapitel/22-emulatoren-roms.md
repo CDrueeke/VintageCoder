@@ -88,7 +88,7 @@ Welchen Emulator du brauchst:
 | **openSUSE Tumbleweed** | nicht in oss, non-oss, update | nicht in oss, non-oss, update | kein Paket | kein Paket |
 
 - **Debian 13:** VICE und atari800 gibt es erst, wenn du die Paketquellen-Sektion `contrib` einschaltest.
-- **Ubuntu 24.04:** VICE und atari800 gibt es erst, wenn du die Sektion `multiverse` einschaltest. VICE ist dort **3.7.1**, also **älter als 3.9**: Für den Debugger von VintageCoder ist das laut diesem Handbuch zu alt. Zum Debuggen brauchst du ein neueres VICE (selbst bauen oder von der VICE-Seite).
+- **Ubuntu 24.04:** VICE und atari800 gibt es erst, wenn du die Sektion `multiverse` einschaltest. VICE ist dort **3.7.1**, also **älter als 3.9**: Für den Debugger von VintageCoder ist das laut diesem Handbuch zu alt. Zum Debuggen brauchst du ein neueres VICE (selbst kompilieren oder von der VICE-Seite).
 - **Fedora 45:** atari800 ist ohne Zusatzquellen da, VICE nicht.
 - **openSUSE Tumbleweed:** Weder VICE noch atari800 stehen in den Standardquellen.
 - **Xemu** und **Fujisan** (ein zweiter Atari-Emulator, den der Debugger für `.xex`-Programme bevorzugt) gibt es in keiner der vier Distributionen als Paket. Der Eintrag `xemu` in den openSUSE-Quellen ist ein **Xbox-Emulator**, **nicht** der für den MEGA65: Installiere ihn nicht dafür.
@@ -189,9 +189,9 @@ Dann holst du den Emulator beim Hersteller.
 
 | Emulator | Wo | Hinweis |
 |---|---|---|
-| **VICE** | vice-emu.sourceforge.io, Abschnitt „Download“ | Für Linux gibt es dort den Quelltext zum Selbstbauen. Ob die Seite fertige Linux-Pakete anbietet, prüfst du dort. VintageCoder lädt VICE unter Linux nicht selbst. |
+| **VICE** | vice-emu.sourceforge.io, Abschnitt „Download“ | Für Linux gibt es dort den Quelltext zum Selbstkompilieren. Ob die Seite fertige Linux-Pakete anbietet, prüfst du dort. VintageCoder lädt VICE unter Linux nicht selbst. |
 | **atari800** | github.com/atari800/atari800/releases | Im Katalog von VintageCoder steht für Linux (x86_64) eine **AppImage**-Datei (7.2.1 und 7.1.2). Das ist eine einzelne ausführbare Datei. Ob die Seite sie in dieser Form noch anbietet, prüfst du dort. |
-| **Xemu (MEGA65)** | github.com/lgblgblgb/xemu/releases und github.com/lgblgblgb/xemu/wiki | Das Projekt gibt nur Vorabversionen heraus. Für Linux nennt der Katalog ein `.deb`-Paket (`xemu_<Datum>_amd64.deb`) oder Selbstbauen. Auf Debian und Ubuntu installierst du es mit `sudo apt install ./xemu_<Datum>_amd64.deb`; auf Fedora und openSUSE hilft das `.deb` nicht. Das Programm heißt `xmega65`. Du brauchst außerdem eine MEGA65-ROM-Datei. |
+| **Xemu (MEGA65)** | github.com/lgblgblgb/xemu/releases und github.com/lgblgblgb/xemu/wiki | Das Projekt gibt nur Vorabversionen heraus. Für Linux nennt der Katalog ein `.deb`-Paket (`xemu_<Datum>_amd64.deb`) oder Selbstkompilieren. Auf Debian und Ubuntu installierst du es mit `sudo apt install ./xemu_<Datum>_amd64.deb`; auf Fedora und openSUSE hilft das `.deb` nicht. Das Programm heißt `xmega65`. Du brauchst außerdem eine MEGA65-ROM-Datei. |
 | **Fujisan** | github.com/pedgarcia/fujisan/releases | Optional, nur für den Atari-Debugger. Für Linux nennt der Katalog Archive (`.tar.gz`) für x86_64 und aarch64. |
 | **Altirra** | nur Windows | unter Linux atari800 oder Fujisan nehmen |
 
@@ -219,7 +219,7 @@ Es gibt zwei Wege, beide ändern am Ende dasselbe.
 
 1. **Fundstelle:** Bei der Emulator-Karte steht „Gefunden: …“.
 2. **Testen:** **Testen** in der Emulator-Karte probiert den Emulator aus; die Meldung darunter zeigt, ob es geklappt hat.
-3. **Hello World:** Öffne ein Beispielprojekt, drücke **F7** (Bauen) und **F5** (Starten).
+3. **Hello World:** Öffne ein Beispielprojekt, drücke **F7** (Build) und **F5** (Starten).
 4. **Im Terminal (optional):** `command -v x64sc`, `command -v atari800`, `command -v xmega65`. Eine leere Ausgabe heißt: nicht im `PATH`. Unter Debian und Ubuntu liegt `atari800` meist in `/usr/games`; VintageCoder sucht dort mit, im Terminal ist der Ordner nicht immer im `PATH`.
 
 > **Stand prüfen (offene Punkte):** Programmnamen nach der Installation (`x64sc`, `x128`, `xplus4`, `xvic` im `PATH`); ob Starten und Debugger mit VICE 3.7.1 und atari800 5.0.0 (Ubuntu), VICE 3.9 und atari800 5.2.0 (Debian) sowie atari800 7.1.2 (Fedora) funktionieren; ob die im Katalog genannten Herstellerdateien noch so angeboten werden; Flatpak und Snap; Zusatzquellen für Fedora und openSUSE.

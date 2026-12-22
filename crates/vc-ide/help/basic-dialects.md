@@ -1,6 +1,6 @@
 # BASIC: Dialekte und Zielsysteme
 
-Jedes System hat sein eigenes BASIC, und VintageCoder baut jedes im Originaldialekt. Das Zielsystem des Projekts bestimmt den **Dialekt**. Du änderst ihn im Bereich **Projekt**, Seite **Einstellungen**, Karte **System und Start**, Feld **Dialekt** (in der `.vcprj` der Eintrag `"dialect"`). Für eine einzelne Datei gilt die Zeile `#dialect id` (siehe [Direktiven](help:basic-directives)). Die Seite zeigt, was jeder Dialekt kann, wie Text und Steuerzeichen geschrieben werden und welche Besonderheiten es gibt. Sie gehört zum [BASIC-Handbuch](help:basic).
+Jedes System hat sein eigenes BASIC, und VintageCoder erzeugt jedes im Originaldialekt. Das Zielsystem des Projekts bestimmt den **Dialekt**. Du änderst ihn im Bereich **Projekt**, Seite **Einstellungen**, Karte **System und Start**, Feld **Dialekt** (in der `.vcprj` der Eintrag `"dialect"`). Für eine einzelne Datei gilt die Zeile `#dialect id` (siehe [Direktiven](help:basic-directives)). Die Seite zeigt, was jeder Dialekt kann, wie Text und Steuerzeichen geschrieben werden und welche Besonderheiten es gibt. Sie gehört zum [BASIC-Handbuch](help:basic).
 
 ## Überblick
 
@@ -18,7 +18,7 @@ Jedes System hat sein eigenes BASIC, und VintageCoder baut jedes im Originaldial
 - Beim VC-20 hängt sie vom **Speicherausbau** ab (Projekt-Einstellung, auf der Kommandozeile `--memory 8k`).
 - Der eingestellte Dialekt gilt für das Projekt. Soll eine Datei ausnahmsweise einen anderen Dialekt haben (z. B. Turbo BASIC XL statt Atari BASIC), schreibst du `#dialect turbo_basic_xl` an den Anfang der Datei. Diese Zeile geht der Einstellung des Projekts vor. Eine unbekannte Kennung meldet **B178**, eine Kennung, die nicht zum Zielsystem passt, **B170** (als Warnung).
 
-Wählst du den falschen Dialekt, bleibt der Bau ohne Meldung: Ein Befehl, den der Dialekt nicht kennt, wird als Folge von Buchstaben, also wie Variablennamen, übersetzt. Das merkst du erst auf dem Gerät.
+Wählst du den falschen Dialekt, bleibt der Build ohne Meldung: Ein Befehl, den der Dialekt nicht kennt, wird als Folge von Buchstaben, also wie Variablennamen, übersetzt. Das merkst du erst auf dem Gerät.
 
 ## Text, Zeichen und Steuerzeichen (Commodore)
 
@@ -77,7 +77,7 @@ main.bas:1: error B100: unbekannter Steuercode {foo}
 
 Die Tabelle gilt für alle Commodore-Dialekte. Ob ein Gerät die Farbe oder Funktion hat, bestimmt das Gerät; der Plus/4 hat zum Beispiel eine eigene Farbtabelle und ordnet die Codes anders zu.
 
-Auch fehlende schließende Klammern meldet der Bau:
+Auch fehlende schließende Klammern meldet der Build:
 
 ```basic fehler
 print "{clr"
@@ -288,7 +288,7 @@ Turbo BASIC XL ist ein schnelleres, erweitertes Atari-BASIC. Du wählst es beim 
 - **Strukturen:** `PROC name … ENDPROC`, `EXEC name`, `WHILE … WEND`, `REPEAT … UNTIL`, `DO … LOOP`, `EXIT`, mehrzeiliges `IF … ELSE … ENDIF`.
 - **Labels:** `GO# name` und `# name` (eigenes Label in Turbo BASIC XL); `ON x EXEC a, b` und `ON x GO# a, b`. Daneben funktioniert `@name` wie immer.
 - **Befehle:** `DPOKE MOVE -MOVE BPUT BGET FILLTO CIRCLE PAINT FCOLOR PAUSE TEXT CLS DSOUND TRACE DUMP DEL RENUM BLOAD BRUN DIR LOCK UNLOCK RENAME DELETE TIME$= *F *B *L %PUT %GET`.
-- **Funktionen und Operatoren:** `DIV MOD EXOR & !`, Hexzahlen `$FF` (bleiben stehen), Binärzahlen ab zwei Ziffern (`%1010`, werden beim Bauen dezimal), `%0`–`%3` einzeln als Konstanten, `DPEEK INSTR UINSTR INKEY$ HEX$ DEC FRAC TRUNC RAND TIME TIME$ ERR ERL` und `RND` ohne Klammern.
+- **Funktionen und Operatoren:** `DIV MOD EXOR & !`, Hexzahlen `$FF` (bleiben stehen), Binärzahlen ab zwei Ziffern (`%1010`, werden beim Build dezimal), `%0`–`%3` einzeln als Konstanten, `DPEEK INSTR UINSTR INKEY$ HEX$ DEC FRAC TRUNC RAND TIME TIME$ ERR ERL` und `RND` ohne Klammern.
 - **Kommentare:** `'` und `.` am Zeilenanfang (beide ergeben eine `REM`-Zeile), außerdem `--`.
 - **Variablen:** bis zu 256, die Schreibweise des ersten Vorkommens bleibt erhalten.
 - **Abkürzungen** wie `G.`, `PR.`, `POK.`.
@@ -369,7 +369,7 @@ endproc
 70 ? "fertig"
 ```
 
-**Zum Starten** braucht man Turbo BASIC XL selbst; es gehört nicht zum Lieferumfang. Du stellst eine eigene Diskette bereit (Bereich **Projekt**, Seite **Ausgabe**, Karte „Turbo BASIC XL“), VintageCoder schreibt dein Programm als `AUTORUN.BAS` in eine Kopie davon und startet sie im Emulator; siehe [Turbo BASIC XL: Diskette](hilfe:turbo-disk). Die gebaute `.bas`-Datei kann man auch von Hand laden. Geprüft ist die Ausgabe Byte für Byte gegen einen unabhängigen Tokenizer, nicht gegen das Originalprogramm in einem Emulator. Zu lange Zeilen (über 255 Byte) lehnt der Bau ab.
+**Zum Starten** braucht man Turbo BASIC XL selbst; es gehört nicht zum Lieferumfang. Du stellst eine eigene Diskette bereit (Bereich **Projekt**, Seite **Ausgabe**, Karte „Turbo BASIC XL“), VintageCoder schreibt dein Programm als `AUTORUN.BAS` in eine Kopie davon und startet sie im Emulator; siehe [Turbo BASIC XL: Diskette](hilfe:turbo-disk). Die `.bas`-Datei aus dem Build kann man auch von Hand laden. Geprüft ist die Ausgabe Byte für Byte gegen einen unabhängigen Tokenizer, nicht gegen das Originalprogramm in einem Emulator. Zu lange Zeilen (über 255 Byte) lehnt der Build ab.
 
 ## Gleiche Aufgabe auf jedem System
 

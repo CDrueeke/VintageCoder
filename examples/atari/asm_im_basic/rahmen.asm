@@ -1,8 +1,8 @@
 ; =====================================================================================================================
 ; rahmen.asm - Maschinencode-Routine fürs Atari BASIC: Rahmenfarbe setzen
 ; =====================================================================================================================
-; Dieses Programm wird vom BASIC mit  #asm "rahmen.asm" as rahmen  eingebunden. VintageCoder setzt es beim Bauen ein;
-; das BASIC erreicht die Marken als  asm.rahmen.<marke>  (X = USR(asm.rahmen.setzen), POKE asm.rahmen.farbe,wert).
+; Dieses Programm wird vom BASIC mit  #asm "rahmen.asm" as rahmen  eingebunden. VintageCoder setzt es beim Build ein;
+; das BASIC erreicht die Labels als  asm.rahmen.<label>  (X = USR(asm.rahmen.setzen), POKE asm.rahmen.farbe,wert).
 ; Der Code muss mit ".org asm_base" beginnen: asm_base ist die Adresse, die VintageCoder für dieses Programm vergibt.
 .org asm_base
 

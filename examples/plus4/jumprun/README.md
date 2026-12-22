@@ -9,7 +9,7 @@ Gleiche Spiellogik wie die C64- und Atari-Version (`lib/core.asm`), eigene Hardw
   in umdefinierte Zeichen (`$E0`–`$F4`) gerechnet und mit dem Hintergrund gemischt
 - Klang: zwei TED-Stimmen (Melodie, Bass); Effekte leihen sich die Bass-Stimme
 
-Bauen: `vcc build .` (Ziel plus4, Start in VICE `xplus4`). Die Daten erzeugt `tools/gen_jumprun_plus4.py`.
+Build: `vcc build .` (Ziel plus4, Start in VICE `xplus4`). Die Daten erzeugt `tools/gen_jumprun_plus4.py`.
 Das Betriebssystem wird abgeschaltet (ROM aus), der Interrupt-Vektor liegt im RAM.
 
 Zufall: Gumbo startet in jedem Bild an einem von vier Punkten vor Hugo und jagt ihn; Hugo sucht den Weg an ihm vorbei und springt über ihn hinweg, zu einem zufälligen Zeitpunkt. Kommt er zu spät, erwischt ihn Gumbo und das Bild beginnt von vorn. Jeder Durchlauf ist deshalb etwas anders (`lib/core.asm`: `hero_dodge`, `catch_check`, `rnd`).

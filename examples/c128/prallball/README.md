@@ -4,7 +4,7 @@ Ball-und-Schlaeger-Spiel in Assembler fuer den C128 im **40-Spalten-Modus (VIC-I
 Hardware-Sprites, Raster-Farbbaender, SID); eigener Code, weil Speicherverwaltung (MMU), Start und Dateizugriff anders sind. Eine zusaetzliche **VDC-Fassung (80 Spalten)** folgt in
 `examples/c128/prallball_vdc`. Der Quelltext ist ausfuehrlich kommentiert.
 
-- **Bauen:** `vcc build .` (oder IDE F7); Start: `x128 -40col -autostart build/prallball.prg` (oder `build/disk.d64`: Bestenliste auf dasselbe Laufwerk). Im 40-Spalten-Modus starten
+- **Build:** `vcc build .` (oder IDE F7); Start: `x128 -40col -autostart build/prallball.prg` (oder `build/disk.d64`: Bestenliste auf dasselbe Laufwerk). Im 40-Spalten-Modus starten
   (Taste 40/80 DISPLAY bzw. `-40col`), sonst zeigt der Monitor nur den VDC-Schirm.
 - **Bedienung:** Joystick Port 2 oder Tastatur (Z links, X rechts, Leertaste Feuer, RUN/STOP Abbruch; die Taste P meldet die Eingabebibliothek als Pause, das Spiel wertet sie nicht aus); Namenseingabe: Tippen + RETURN (oder Joystick hoch/runter/links/rechts bzw. Q/A/Z/X, Feuer bestaetigt).
 - **Speicher:** Das Spiel stellt die MMU-Konfiguration `$3E` ein (**alles RAM der Bank 0 plus E/A**, keine Systemroms; eigener Interruptvektor in `$FFFE`). Programm ab `$1C01` (bis
@@ -21,7 +21,7 @@ Hardware-Sprites, Raster-Farbbaender, SID); eigener Code, weil Speicherverwaltun
 - **Bibliotheken:** `lib/{input,hiscore,rand,sound}.asm` (Vertrag: siehe die Kopfkommentare der Dateien; Zeropage: Zufall `$02`, Musik `$04`, Bestenliste `$08`, Spiel `$10-$8B`, Eingabe `$8C`, das KERNAL benutzt `$90` und aufwaerts).
 - **Tests:** `python3 tools/gen_tests.py && vcc build . && vcc test . --backend vice` (x128, Trap `$BF00`, im Setup `"$ff00": 62` = MMU-Konfiguration `$3E`: 68 Emulator-Tests und statische Pruefungen:
   BCD-Punkte, Richtungstabelle, Schlaegerabprall, Steinkollision, Durchschlag, alle 24 Levels, Bestenliste, Zeichensatzkopie, VIC-Einrichtung, Bildschirm-Hilfen).
-- **Testfassungen (`-D`):** `AUTOPLAY`, `STARTLEVEL=n` (0-basiert), `TESTMULTI`, `TESTLASER`, `TESTLOSE`, `TESTFPS`, `TESTCAP`, `NOTICKER` (Einzelheiten im Dateikopf von `prallball.asm`). Bauen: `vcc asm prallball.asm --target c128 --cpu 8502 -D AUTOPLAY=1 -o x.prg`.
+- **Testfassungen (`-D`):** `AUTOPLAY`, `STARTLEVEL=n` (0-basiert), `TESTMULTI`, `TESTLASER`, `TESTLOSE`, `TESTFPS`, `TESTCAP`, `NOTICKER` (Einzelheiten im Dateikopf von `prallball.asm`). Build: `vcc asm prallball.asm --target c128 --cpu 8502 -D AUTOPLAY=1 -o x.prg`.
 - **Werkzeuge:** `tools/gen.py`, `tools/make_levels.py`, `tools/compose.py` (wie C64).
 
 ## Einstellungen und Demo-Spieler (neu)

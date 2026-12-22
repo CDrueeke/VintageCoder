@@ -197,10 +197,10 @@ media-key-wert-ausserhalb-0-255 = { $key }: Wert außerhalb 0..255
 media-tiles-fehlt = tiles fehlt
 
 # Kontext: lib.rs, ok_or
-media-kachel-i-chars-fehlt = Kachel { $i }: chars fehlt
+media-kachel-i-chars-fehlt = Tile { $i }: chars fehlt
 
 # Kontext: lib.rs, ok_or
-media-kachel-i-zeichencode-ausserhalb-0-255 = Kachel { $i }: Zeichencode außerhalb 0..255
+media-kachel-i-zeichencode-ausserhalb-0-255 = Tile { $i }: Zeichencode außerhalb 0..255
 
 # Kontext: lib.rs, ok_or
 media-map-fehlt = map fehlt
@@ -212,7 +212,7 @@ media-map-zeile-ist-kein-array = map-Zeile ist kein Array
 media-map-zahl-erwartet = map: Zahl erwartet
 
 # Kontext: lib.rs, Err
-media-map-verweist-auf-kachel-v-es = map verweist auf Kachel { $v }, es gibt nur { $p2 }
+media-map-verweist-auf-kachel-v-es = map verweist auf Tile { $v }, es gibt nur { $p2 }
 
 # Kontext: lib.rs, Text
 media-erzeugt-von-vintagecoder-nicht-von-hand = ; erzeugt von VintageCoder – nicht von Hand ändern
@@ -431,7 +431,7 @@ media-p1-oder-p2-existiert-bereits = { $p1 } oder { $p2 } existiert bereits
 media-entfernt-p1 = entfernt: { $p1 }
 
 # Kontext: project.rs, Text
-media-keine-alten-kachelkarten-gefunden = keine alten Kachelkarten gefunden
+media-keine-alten-kachelkarten-gefunden = keine alten Tilemaps gefunden
 
 # Kontext: romref.rs, ok_or_else
 media-text-ist-kein-rom-verweis-rom = '{ $text }' ist kein ROM-Verweis (rom:system/rolle#satz)
@@ -779,34 +779,34 @@ media-zeichencode-ausserhalb-0-255 = Zeichencode außerhalb 0..255
 media-zelle-zahl-liste-oder-objekt-erwartet = Zelle: Zahl, Liste oder Objekt erwartet
 
 # Kontext: tiles.rs, Err
-media-kachelsatz-erwartet-kind-tileset-gefunden-p1 = Kachelsatz erwartet (kind 'tileset'), gefunden '{ $p1 }'
+media-kachelsatz-erwartet-kind-tileset-gefunden-p1 = Tileset erwartet (kind 'tileset'), gefunden '{ $p1 }'
 
 # Kontext: tiles.rs, Err
-media-kachelgroesse-tw-th-breite-und-hoehe = Kachelgröße { $tw }×{ $th }: Breite und Höhe müssen 1..{ $max_side } sein
+media-kachelgroesse-tw-th-breite-und-hoehe = Tile-Größe { $tw }×{ $th }: Breite und Höhe müssen 1..{ $max_side } sein
 
 # Kontext: tiles.rs, Err
 media-eigenschaft-n-bit-muss-0-7 = Eigenschaft '{ $n }': Bit muss 0..7 sein
 
 # Kontext: tiles.rs, Err
-media-p1-kacheln-mit-p2-bit-index = { $p1 } Kacheln: mit { $p2 }-Bit-Index sind höchstens { $max } möglich
+media-p1-kacheln-mit-p2-bit-index = { $p1 } Tiles: mit { $p2 }-Bit-Index sind höchstens { $max } möglich
 
 # Kontext: tiles.rs, ok_or
-media-kachel-i-cells-fehlt = Kachel { $i }: cells fehlt
+media-kachel-i-cells-fehlt = Tile { $i }: cells fehlt
 
 # Kontext: tiles.rs, Text
-media-kachel-i-e = Kachel { $i }: { $e }
+media-kachel-i-e = Tile { $i }: { $e }
 
 # Kontext: tiles.rs, Err
-media-kachel-i-zeichensatz-p2-gibt-es = Kachel { $i }: Zeichensatz { $p2 } gibt es nicht (charsets hat { $p3 })
+media-kachel-i-zeichensatz-p2-gibt-es = Tile { $i }: Zeichensatz { $p2 } gibt es nicht (charsets hat { $p3 })
 
 # Kontext: tiles.rs, ok_or
-media-kachel-i-props-enthaelt-keinen-namen = Kachel { $i }: props enthält keinen Namen
+media-kachel-i-props-enthaelt-keinen-namen = Tile { $i }: props enthält keinen Namen
 
 # Kontext: tiles.rs, ok_or
-media-kachel-i-eigenschaft-n-ist-in = Kachel { $i }: Eigenschaft '{ $n }' ist in propDefs nicht definiert
+media-kachel-i-eigenschaft-n-ist-in = Tile { $i }: Eigenschaft '{ $n }' ist in propDefs nicht definiert
 
 # Kontext: tiles.rs, Err
-media-kachelsatz-hat-keinen-zeichensatz-charsets-ist = Kachelsatz hat keinen Zeichensatz (charsets ist leer)
+media-kachelsatz-hat-keinen-zeichensatz-charsets-ist = Tileset hat keinen Zeichensatz (charsets ist leer)
 
 # Kontext: tiles.rs, Err
 media-p-ist-kein-zeichensatz = { $p } ist kein Zeichensatz
@@ -842,10 +842,10 @@ media-farbwahl-bit-sel-braucht-einen-zielzeichensatz = Farbwahl-Bit (sel) brauch
 media-screen-bank-erwartet-kind-screen-mit = Screen-Bank erwartet (kind 'screen' mit 'screens')
 
 # Kontext: tiles.rs, Err
-media-screen-i-name-groesse-w-h = Screen { $i } '{ $name }': Größe { $w }×{ $h } ungültig (1..255)
+media-screen-i-name-groesse-w-h = Screen { $i } '{ $name }': Größe { $w }×{ $h } ungültig (1..4096 je Richtung, höchstens 1048576 Zellen)
 
 # Kontext: tiles.rs, Err
-media-screen-i-name-kartenzeilen-verschieden-lang = Screen { $i } '{ $name }': Kartenzeilen verschieden lang ({ $p3 } und { $p4 })
+media-screen-i-name-kartenzeilen-verschieden-lang = Screen { $i } '{ $name }': Map-Zeilen verschieden lang ({ $p3 } und { $p4 })
 
 # Kontext: tiles.rs, ok_or
 media-screen-i-patch-ist-keine-liste = Screen { $i }: Patch ist keine Liste [x, y, zelle]
@@ -854,28 +854,34 @@ media-screen-i-patch-ist-keine-liste = Screen { $i }: Patch ist keine Liste [x, 
 media-screen-i-name-patch-x-y = Screen { $i } '{ $name }': Patch ({ $x }, { $y }) liegt außerhalb { $w }×{ $h }
 
 # Kontext: tiles.rs, Err
-media-screen-i-p2-kachelraster-cols-rows = Screen { $i } '{ $p2 }': Kachelraster { $cols }×{ $rows } ab ({ $p5 }, { $p6 }) mit { $p7 }×{ $p8 }-Kacheln passt nicht in { $p9 }×{ $p10 } Zellen
+media-screen-i-p2-kachelraster-cols-rows = Screen { $i } '{ $p2 }': Tile-Raster { $cols }×{ $rows } ab ({ $p5 }, { $p6 }) mit { $p7 }×{ $p8 }-Tiles passt nicht in { $p9 }×{ $p10 } Zellen
 
 # Kontext: tiles.rs, Err
-media-screen-i-p2-karte-x-y = Screen { $i } '{ $p2 }': Karte ({ $x }, { $y }) verweist auf Kachel { $t }, der Satz hat nur { $p6 }
+media-screen-i-p2-karte-x-y = Screen { $i } '{ $p2 }': Map ({ $x }, { $y }) verweist auf Tile { $t }, der Satz hat nur { $p6 }
 
 # Kontext: tiles.rs, Err
 media-rle-daten-paar-unvollstaendig-oder-anzahl = RLE-Daten: Paar unvollständig oder Anzahl 0
 
 # Kontext: tiles.rs, Text
-media-p1-kacheln-p2-p3-zeichensatz-fuellstand = { $p1 } Kacheln { $p2 }×{ $p3 }, Zeichensatz-Füllstand { $p4 } von { $p5 } Glyphen, { $p6 } Doppelte zusammengelegt
+media-p1-kacheln-p2-p3-zeichensatz-fuellstand = { $p1 } Tiles { $p2 }×{ $p3 }, Zeichensatz-Füllstand { $p4 } von { $p5 } Glyphen, { $p6 } Doppelte zusammengelegt
 
 # Kontext: tiles.rs, Err
-media-screen-bank-braucht-mindestens-einen-kachelsatz = Screen-Bank braucht mindestens einen Kachelsatz in 'tilesets'
+media-screen-bank-braucht-mindestens-einen-kachelsatz = Screen-Bank braucht mindestens ein Tileset in 'tilesets'
 
 # Kontext: tiles.rs, Err
-media-kachelsatz-rel-zeichensatzprofil-id-passt-nicht = Kachelsatz { $rel }: Zeichensatzprofil '{ $id }' passt nicht zu '{ $cpid }' der übrigen Sätze
+media-kachelsatz-rel-zeichensatzprofil-id-passt-nicht = Tileset { $rel }: Zeichensatzprofil '{ $id }' passt nicht zu '{ $cpid }' der übrigen Sätze
 
 # Kontext: tiles.rs, Err
-media-screen-p1-kachelsatz-p2-gibt-es = Screen '{ $p1 }': Kachelsatz { $p2 } gibt es nicht (die Bank hat { $p3 })
+media-screen-p1-kachelsatz-p2-gibt-es = Screen '{ $p1 }': Tileset { $p2 } gibt es nicht (die Bank hat { $p3 })
 
 # Kontext: tiles.rs, Err
-media-screen-p1-kachel-t-passt-nicht = Screen '{ $p1 }': Kachel { $t } passt nicht in einen 8-Bit-Index (höchstens 256 Kacheln); 16-Bit-Index im Layout wählen
+media-screen-p1-kachel-t-passt-nicht = Screen '{ $p1 }': Tile { $t } passt nicht in einen 8-Bit-Index (höchstens 256 Tiles); 16-Bit-Index im Layout wählen
+
+# Kontext: tiles.rs, Err
+media-screen-p1-map-zu-gross = Screen '{ $p1 }': die Map hat { $p2 } Tiles und passt nicht in 64 KB
+
+# Kontext: tiles.rs, Err
+media-screen-p1-freie-zelle-jenseits-255 = Screen '{ $p1 }': freie Zelle bei ({ $x }, { $y }) – der Export kennt freie Zellen nur bis Spalte und Zeile 255
 
 # Kontext: tiles.rs, Err
 media-screen-p1-mehr-als-255-zeilen = Screen '{ $p1 }': mehr als 255 Zeilen mit eigenen Zellen
@@ -967,7 +973,7 @@ media-goat-befehl-13 = Hauptlautstärke
 # Kontext: goat.rs, Befehlsname 14
 media-goat-befehl-14 = Funktempo
 
-# Kontext: lib.rs, Name der ersten (leeren) Kachel in neuen Dateien
+# Kontext: lib.rs, Name des ersten (leeren) Tiles in neuen Dateien
 media-leer = leer
 
 # Kontext: project.rs, Warnung beim Import
@@ -1017,10 +1023,10 @@ export-vorschau-gekuerzt = … { $n } Zeilen ausgelassen (die Datei enthält sie
 media-goat-subtune-zahl-unplausibel = Unplausible Subtune-Zahl { $subtunes }
 # $n_ins: Anzahl Instrumente | Beispiel: 70
 media-goat-instrumentzahl-unplausibel = Unplausible Instrumentzahl { $n_ins }
-# $i: Nummer der Kachel | Beispiel: 3
+# $i: Nummer des Tiles | Beispiel: 3
 # $p1: gefundene Zeichen | Beispiel: 3
 # $p2: erwartete Zeichen | Beispiel: 4
-media-kachel-i-zeichen-anzahl = Kachel { $i }: { $p1 } statt { $p2 } Zeichen
+media-kachel-i-zeichen-anzahl = Tile { $i }: { $p1 } statt { $p2 } Zeichen
 # $i: Nummer des Eintrags | Beispiel: 17
 media-palette-eintrag-rrggbb-erwartet = Eintrag { $i }: '#rrggbb' erwartet
 # $o: angegebene Wellenform | Beispiel: sinus
@@ -1048,17 +1054,17 @@ media-instrument-i-verzerrung-unbekannt = Instrument { $i }: Verzerrung '{ $d }'
 media-frame-i-pixelgroesse = Frame { $i }: { $p1 }×{ $p2 } statt { $w }×21 Pixel
 # $m: angegebener Wert | Beispiel: row
 media-colormode-unbekannt = colorMode '{ $m }' unbekannt (tile, cell, none)
-# $i: Nummer der Kachel | Beispiel: 3
+# $i: Nummer des Tiles | Beispiel: 3
 # $p1: gefundene Zellen | Beispiel: 3
 # $p2: erwartete Zellen | Beispiel: 4
-media-kachel-i-zellen-anzahl = Kachel { $i }: { $p1 } statt { $p2 } Zellen
+media-kachel-i-zellen-anzahl = Tile { $i }: { $p1 } statt { $p2 } Zellen
 # $p: Pfad des Zeichensatzes | Beispiel: graphics/a.vcchar
 # $e: Fehlertext | Beispiel: No such file
 media-zeichensatz-p-e = Zeichensatz { $p }: { $e }
 # $p1: ergibt | Beispiel: 10
 # $len: erwartet | Beispiel: 12
-media-rle-daten-ergeben-anzahl = RLE-Daten ergeben { $p1 } statt { $len } Kacheln
-media-alte-kachelkarte-erwartet = alte Kachelkarte (kind 'tilemap') erwartet
+media-rle-daten-ergeben-anzahl = RLE-Daten ergeben { $p1 } statt { $len } Tiles
+media-alte-kachelkarte-erwartet = alte Tilemap (kind 'tilemap') erwartet
 # $template: Name der Vorlage | Beispiel: asm-hello
 media-wizard-vorlage-unbekannt = Vorlage '{ $template }' unbekannt
 # $s: Kennung des Zielsystems | Beispiel: c65
@@ -1079,8 +1085,8 @@ media-include-medium-nicht-lesbar = Medium { $p1 } nicht lesbar: { $p2 }
 # Kontext: include.rs, Fehlermeldung beim Einbinden eines Mediums
 # $p1: Pfad der Mediendatei | Beispiel: graphics/hero.vcsprite
 # $p2: Zielsystem des Profils | Beispiel: c64
-# $p3: Ziele des Baus, durch Komma getrennt | Beispiel: atari8
-media-include-profil-passt-nicht-zum-ziel = Medium { $p1 } ist für { $p2 }, das Ziel des Baus ist { $p3 }
+# $p3: Ziele des Builds, durch Komma getrennt | Beispiel: atari8
+media-include-profil-passt-nicht-zum-ziel = Medium { $p1 } ist für { $p2 }, das Ziel des Builds ist { $p3 }
 
 # Kontext: include.rs, Fehlermeldung beim Einbinden eines Mediums
 # $p1: Pfad der Mediendatei | Beispiel: graphics/hero.vcsprite
@@ -1099,3 +1105,19 @@ media-png-pruefsumme = PNG: Prüfsummenfehler im Block { $block }.
 media-png-ihdr-zu-kurz = PNG: Der Block IHDR ist zu kurz.
 media-adresse-zu-hoch = Ab Adresse ${ $a } passen die Daten nicht in den Speicher.
 media-teil-unbekannt = Den Teil „{ $t }“ gibt es in dieser Datei nicht (mehr).
+media-wizard-c16-und-plus4 = c16 und plus4 sind dasselbe Zielsystem; nenne nur eines davon
+media-loader-art-nicht-unterstuetzt = Den Loader gibt es für Sprites, Player/Missile, Zeichensätze, Textbildschirme, Tilesets, Screen-Bänke, die MEGA65-Palette, C64-Tracker-Songs und PLAY-Songs
+# $p1: Pfad der Mediendatei | Beispiel: tiles/level1.vcscreen
+# $p2: Zahl der Zeichen, die der zusammengeführte Zeichensatz braucht | Beispiel: 90
+# $p3: Zahl der Zeichen, die der Loader auf diesem System höchstens lädt | Beispiel: 64
+media-loader-kacheln-zeichensatz-zu-gross = { $p1 }: Der Zeichensatz der Tiles braucht { $p2 } Zeichen, der Loader lädt auf diesem System höchstens { $p3 }
+# $p1: Pfad der Mediendatei | Beispiel: tiles/level1.vcscreen
+# $p2: Name des ersten Screens der Bank | Beispiel: level1
+# $p3: Breite des Screens in Zeichen | Beispiel: 80
+# $p4: Höhe des Screens in Zeichen | Beispiel: 50
+# $p5: Spalten des Textbildschirms | Beispiel: 40
+# $p6: Zeilen des Textbildschirms | Beispiel: 25
+media-loader-kacheln-screen-passt-nicht = { $p1 }: Der Loader zeigt den ersten Screen der Bank („{ $p2 }“, { $p3 } × { $p4 }); er muss { $p5 } Zeichen breit und höchstens { $p6 } hoch sein, größere Karten scrollt dein Programm
+# $p1: Pfad der Mediendatei | Beispiel: music/tune.vcsong
+# $p2: Meldung des Assemblers | Beispiel: Ladeadresse C000 erwartet
+media-loader-lied-nicht-uebersetzbar = { $p1 }: Das Lied lässt sich nicht in Maschinencode übersetzen: { $p2 }

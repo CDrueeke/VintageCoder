@@ -17,8 +17,9 @@ const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log("FEHLER:", m); 
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message); });
 page.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) csp.push(m.text()); });
 const snap = async (name) => { if (shots) await page.screenshot({ path: join(shots, name + ".png") }); };
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await page.evaluate(async ([p]) => { await window.__vc.setLanguage("de"); await window.__vc.openProject(p); }, [proj]); await page.waitForTimeout(700);
+await page.evaluate(() => { void window.__vc.runCommand("datei_schliessen"); }); await page.waitForTimeout(300);   // die Startdatei, die das Öffnen zeigt, gehört nicht zum Ablauf
 const dateien = await page.evaluate(() => { const f = (ns) => ns.flatMap((x) => (x.kind === "dir" ? f(x.children ?? []) : [x])); return f(window.__vc.ui.project.tree).map((x) => x.rel).filter((r) => /\.(asm|inc)$/.test(r)); });
 const [a, b, c] = dateien; const nm = (r) => r.split("/").pop();
 for (const r of [a, b, c]) await page.evaluate(async (r) => { await window.__vc.openFile(r); }, r);

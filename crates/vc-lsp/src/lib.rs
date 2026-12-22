@@ -7,6 +7,8 @@ mod project;
 pub mod quickfix;
 mod server;
 mod values;
+mod reghover;
+pub use reghover::{details as register_details, stored_value};
 pub use values::{literal_at, value_hover, value_hover_in};
 
 pub use server::Server;

@@ -19,7 +19,7 @@ impl ImageEntry {
     pub fn load_address(&self) -> Option<u16> {
         let d = self.data.as_ref().ok()?;
         if self.kind == "DOS" { if d.len() >= 6 && d[0] == 0xFF && d[1] == 0xFF { Some(d[2] as u16 | (d[3] as u16) << 8) } else { None } }
-        else if self.kind == "PRG" && d.len() >= 2 { Some(d[0] as u16 | (d[1] as u16) << 8) } else { None }
+        else if self.kind == "PRG" && d.len() >= 2 && !vc_disk::is_cvt(d) { Some(d[0] as u16 | (d[1] as u16) << 8) } else { None }
     }
     pub fn size(&self) -> usize { self.data.as_ref().map(|d| d.len()).unwrap_or(0) }
 }
@@ -72,6 +72,7 @@ impl Image {
         let mut s: String = e.name.chars().map(|c| if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_') { c.to_ascii_lowercase() } else { '_' }).collect();
         s = s.trim_start_matches('.').to_string();
         if s.is_empty() { s = "datei".into(); }
+        if e.data.as_ref().is_ok_and(|d| vc_disk::is_cvt(d)) && !self.atari { s.push_str(".cvt"); return s; }   // GEOS-Datei samt Struktur
         if !self.atari {
             let ext = match e.kind.as_str() { "PRG" => ".prg", "SEQ" => ".seq", "USR" => ".usr", "REL" => ".rel", _ => ".bin" };
             s.push_str(ext);
@@ -212,6 +213,7 @@ pub fn import_data(root: &Path, file_name: &str, data: &[u8], is_program: bool, 
         return Ok(out);
     }
     out.files.push(write_unique(root, &o.dir, file_name, data)?);
+    if vc_disk::is_cvt(data) { out.notes.push(vc_i18n::t!("diskimage-geos-cvt").into()); return Ok(out); }
     if o.asm && is_program {
         let dd = data_dir.ok_or(vc_i18n::t!("diskimage-hardware-datenbank-data-nicht-gefunden"))?;
         let cpu = vc_target::load_cpu(dd, o.cpu.as_deref().unwrap_or(if atari { "sally" } else { "6510" }))?;

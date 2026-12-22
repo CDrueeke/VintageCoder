@@ -11,7 +11,7 @@ Enthält das Programm Quelltext unter einer **Copyleft-Lizenz** (GPL, LGPL, AGPL
 
 > Hinweis (L001): Das Programm enthält Quelltext unter GPL-3.0-only (lib/rmtplayr.asm, …). Wer das Programm weitergibt, muss die Bedingungen dieser Lizenz einhalten (u. a. den Quelltext bereitstellen). Mit --license-report erhältst du die Liste.
 
-Der Hinweis ist **kein Fehler**; der Bau gelingt wie sonst. Das bekannte Beispiel ist der RMT-Player im Atari-Beispiel `musik`; das Beispiel `prallball` (nur MIT-0) löst nichts aus.
+Der Hinweis ist **kein Fehler**; der Build gelingt wie sonst. Das bekannte Beispiel ist der RMT-Player im Atari-Beispiel `musik`; das Beispiel `prallball` (nur MIT-0) löst nichts aus.
 
 ## Bericht
 `vcc build --license-report` listet alle beitragenden Dateien mit Lizenz, Urheber und Fundstelle (Kopfzeile oder Ordnervermerk), auch die unter MIT-0, CC0 oder eigene, und schreibt dieselbe Liste nach `build/LICENSES.txt`. Mit `--json` kommt der Bericht als JSON. Die Systemdateien der Zielsysteme erscheinen als `data/sys/…`.
@@ -23,7 +23,7 @@ In der Projektdatei (`.vcprj`) steht dafür der Abschnitt `licenses`:
 "licenses": { "deny": ["GPL-3.0-only", "GPL-3.0-or-later"], "allow": ["LGPL-2.1-only"] }
 ```
 
-- **`deny`**: Der Bau scheitert mit Fehler `L002`, wenn ein beitragender Quelltext unter einer dieser Lizenzen steht, und es entsteht kein Ergebnis. Ein `*` am Ende wirkt als Platzhalter (`GPL-*`).
+- **`deny`**: Der Build scheitert mit Fehler `L002`, wenn ein beitragender Quelltext unter einer dieser Lizenzen steht, und es entsteht kein Ergebnis. Ein `*` am Ende wirkt als Platzhalter (`GPL-*`).
 - **`allow`**: Für diese Lizenzen erscheint kein Hinweis `L001`. Im Bericht stehen sie weiterhin.
 - Auf der Kommandozeile sperrt `vcc build --deny-license GPL-3.0-only,GPL-3.0-or-later` für einen Lauf.
 

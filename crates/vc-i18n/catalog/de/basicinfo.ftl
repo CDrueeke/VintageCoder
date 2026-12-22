@@ -22,4 +22,11 @@ basicinfo-dir-numbering-text = Start und Schrittweite der Zeilennummern für die
 basicinfo-dir-dialect = `#dialect <id>`
 basicinfo-dir-dialect-text = BASIC-Dialekt dieser Datei; schlägt die Einstellung des Projekts und des Zielsystems.
 basicinfo-dir-longnames = `#longnames`
-basicinfo-dir-longnames-text = Nicht mehr nötig: lange Variablennamen gelten von selbst. Die Zeile erzwingt sie; sie werden beim Bauen auf zwei Zeichen gekürzt (Zuordnung in der Datei `.vars.txt`).
+basicinfo-dir-longnames-text = Nicht mehr nötig: lange Variablennamen gelten von selbst. Die Zeile erzwingt sie; sie werden beim Build auf zwei Zeichen gekürzt (Zuordnung in der Datei `.vars.txt`).
+
+# Kontext: Hover auf der Zeile #include … loader
+basicinfo-loader-titel = **DATA-Loader**
+basicinfo-loader-text = Ziel: { $ziele }. { $schutz } Frei für Variablen: { $frei } Byte. Loader und DATA belegen { $zuwachs } Byte im Programm. Laden dauert etwa { $sekunden } s. Aufruf am Programmanfang: `{ $aufruf }`.
+basicinfo-loader-schutz = Schutz: `{ $grenze }`.
+basicinfo-loader-ohne-schutz = Kein Speicherschutz nötig.
+basicinfo-loader-geschaetzt = (geschätzt, ohne dein Programm)

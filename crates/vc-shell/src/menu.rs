@@ -8,15 +8,15 @@ use vc_commands::{menue_buchstabe, menue_titel, Braucht, Zeile, MENUES};
 
 /// Zustand, von dem das Ein- und Ausgrauen abhängt
 #[derive(Clone, Copy, Default, Debug, PartialEq, Eq)]
-pub struct Kontext { pub projekt: bool, pub editor: bool, /** Turbo-BASIC-XL-Projekt: Debuggen ist ausgegraut (Konzept T7) */ pub turbo: bool }
+pub struct Kontext { pub projekt: bool, pub editor: bool, /** Turbo-BASIC-XL-Projekt: Debuggen ist ausgegraut (Konzept T7) */ pub turbo: bool, /** das offene Projekt ist die Arbeitskopie eines Beispiels: „Beispiel zurücksetzen“ ist erlaubt */ pub beispiel: bool }
 
 /// Befehle des Debuggens (im Turbo-BASIC-XL-Projekt ausgegraut)
-pub const DEBUG_BEFEHLE: &[&str] = &["debuggen", "debuggen_aktiv", "debug_weiter", "debug_pause", "debug_ueber", "debug_hinein", "debug_raus", "debug_hierher"];
+pub const DEBUG_BEFEHLE: &[&str] = &["debuggen", "debuggen_aktiv", "debug_weiter", "debug_pause", "debug_ueber", "debug_hinein", "debug_raus", "debug_hierher", "debug_rueckblick", "debug_takte", "debug_rasterhalt"];
 
 impl Kontext {
     pub fn erlaubt(self, b: Braucht) -> bool { match b { Braucht::Nichts => true, Braucht::Projekt => self.projekt, Braucht::Editor => self.editor } }
     /// Wie [`Kontext::erlaubt`], dazu: im Turbo-BASIC-XL-Projekt sind die Debug-Befehle aus (Turbo-Programme lassen sich noch nicht schrittweise ausführen)
-    pub fn erlaubt_id(self, id: &str, b: Braucht) -> bool { self.erlaubt(b) && !(self.turbo && DEBUG_BEFEHLE.contains(&id)) }
+    pub fn erlaubt_id(self, id: &str, b: Braucht) -> bool { self.erlaubt(b) && !(self.turbo && DEBUG_BEFEHLE.contains(&id)) && (id != "beispiel_zuruecksetzen" || self.beispiel) }
 }
 
 /// „Cmd+Umschalt+S“ → „CmdOrCtrl+Shift+S“ (Tauri-Schreibweise); `None`, wenn kein Kürzel
@@ -107,6 +107,7 @@ mod tests {
         assert!(k.erlaubt(Braucht::Nichts) && !k.erlaubt(Braucht::Projekt) && !k.erlaubt(Braucht::Editor));
         assert!(Kontext { projekt: true, ..Default::default() }.erlaubt(Braucht::Projekt));
         let t = Kontext { projekt: true, turbo: true, ..Default::default() };
+        assert!(!Kontext { projekt: true, ..Default::default() }.erlaubt_id("beispiel_zuruecksetzen", Braucht::Projekt) && Kontext { projekt: true, beispiel: true, ..Default::default() }.erlaubt_id("beispiel_zuruecksetzen", Braucht::Projekt), "Beispiel zurücksetzen nur bei einer Beispielkopie");
         assert!(!t.erlaubt_id("debuggen", Braucht::Projekt) && t.erlaubt_id("starten", Braucht::Projekt) && Kontext { projekt: true, ..Default::default() }.erlaubt_id("debuggen", Braucht::Projekt));
     }
 }

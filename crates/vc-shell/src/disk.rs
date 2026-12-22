@@ -60,6 +60,14 @@ pub fn ansicht(d: &DiskDoc) -> Value {
 }
 
 impl Dokument for DiskDok {
+    fn dateien(&self) -> Vec<(std::path::PathBuf, bool)> { self.doc.path.iter().map(|p| (p.clone(), true)).collect() }
+    fn pfad_wechseln(&mut self, root: &std::path::Path, alt: &str, neu: &str) -> bool {
+        // das Abbild kann über die Projektwurzel oder über deren aufgelöste Form geöffnet worden sein
+        let Some(p) = self.doc.path.clone() else { return false };
+        let kanon = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
+        for r in [root, kanon.as_path()] { if p == r.join(alt) { self.doc.path = Some(r.join(neu)); return true; } }
+        false
+    }
     fn art(&self) -> &'static str { "disk" }
     fn view(&self) -> Value { let mut v = ansicht(&self.doc); v["importResult"] = self.uebernahme.as_ref().map_or(Value::Null, |m| json!(m.iter().map(|(ok, t)| json!({ "ok": ok, "text": t })).collect::<Vec<_>>())); v }
     fn apply(&mut self, op: &Value) -> Result<Value, Fehler> {

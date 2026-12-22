@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Nachgebildeter MEGA65 für die Tests: führt die **echten Ethlet-Binärdateien** auf einem kleinen 45GS02 aus, mit Empfangs- und
 //! Sendepuffer, DMA, SD-Kartenregistern (nach der Beschreibung der Hardware) und den benutzten Hypervisor-Diensten. Die SD-Karte ist ein
-//! Abbild im Speicher. Das ersetzt keinen Test am Gerät: die Nachbildung kennt nur, was wir über die Hardware zu wissen glauben.
+//! Abbild im Speicher. In Ordnern sucht der nachgebildete Hypervisor wirklich auf dem FAT32-Abbild, so wie es `src/hyppo/dos.asm`
+//! beschreibt: nur 8.3-Namen, versteckte und Systemeinträge übergangen, `chdir` eine Ebene je Aufruf. Das ersetzt keinen Test am Gerät: die Nachbildung kennt nur, was wir über die Hardware zu wissen glauben.
 use std::collections::{BTreeMap, VecDeque};
 use std::time::Duration;
 use vc_emu::m65eth::{ethlet, Strecke};
@@ -36,6 +37,10 @@ pub struct Geraet {
     /// Abbilder, die der nachgebildete Hypervisor findet
     pub abbilder: Vec<String>,
     pub eingehaengt: Option<String>,
+    /// Abbild in Laufwerk 1 (Einheit 9)
+    pub eingehaengt9: Option<String>,
+    /// Abbild, bei dem das Einhängen in Laufwerk 1 scheitert
+    pub scheitert9: bool,
     pub sektor0_tor_geoeffnet: bool,
     pub pakete: Vec<u8>,
     antworten: VecDeque<Vec<u8>>,
@@ -58,16 +63,24 @@ pub struct Geraet {
     versendet: Vec<Vec<u8>>,
     hyppo_name: String,
     hyppo_fehler: u8,
+    /// Aktuelles Verzeichnis des Hypervisors: die gegangenen Ordner (leer = Stammverzeichnis)
+    pub verzeichnis: Vec<String>,
+    cwd: Option<u32>,
+    /// zuletzt gefundener Eintrag (Name, Attribute, Anfangscluster, Länge)
+    gefunden: Option<(String, u8, u32, u32)>,
+    /// Ordner, in dem jeweils das eingehängte Abbild von Laufwerk 0 bzw. 1 lag
+    pub eingehaengt_in: [Vec<String>; 2],
     a: u8, x: u8, y: u8, zr: u8, pc: u16, c: bool, z: bool, n: bool,
     stapel: Vec<u16>,
+    datenstapel: Vec<u8>,
 }
 
 impl Geraet {
     pub fn neu(karte: Karte) -> Geraet {
-        Geraet { karte, stoerung: Stoerung::default(), geschrieben: vec![], abbilder: vec![], eingehaengt: None, sektor0_tor_geoeffnet: false, pakete: vec![],
+        Geraet { karte, stoerung: Stoerung::default(), geschrieben: vec![], abbilder: vec![], eingehaengt: None, eingehaengt9: None, scheitert9: false, sektor0_tor_geoeffnet: false, pakete: vec![],
             antworten: VecDeque::new(), gesendet: 0, beantwortet: 0, ram: vec![0; 0x60000], rx: vec![0; 2048], tx: vec![0; 2048], sdpuffer: [0; 512],
             floppypuffer: [0xF1; 512], sdreg: [0; 4], pufferwahl: 0, tor: false, sdfehler: false, vorgang: None, rasterlesungen: 0, sendelaenge: 0, versendet: vec![],
-            hyppo_name: String::new(), hyppo_fehler: 0, a: 0, x: 0, y: 0, zr: 0, pc: 0, c: false, z: false, n: false, stapel: vec![] }
+            hyppo_name: String::new(), hyppo_fehler: 0, verzeichnis: vec![], cwd: None, gefunden: None, eingehaengt_in: Default::default(), a: 0, x: 0, y: 0, zr: 0, pc: 0, c: false, z: false, n: false, stapel: vec![], datenstapel: vec![] }
     }
 
     fn sektornummer(&self) -> u32 { u32::from_le_bytes(self.sdreg) }
@@ -166,21 +179,68 @@ impl Geraet {
         let ok = match self.a {
             0x22 => true,
             0x04 => { self.a = 0; true }
-            0x3C => self.x == 0,
+            0x3C => { if self.x == 0 { self.cwd = None; self.verzeichnis.clear(); true } else { false } }
             0x2E => {
                 let mut p = (self.y as usize) << 8;
                 self.hyppo_name.clear();
                 while self.ram[p] != 0 { self.hyppo_name.push(self.ram[p] as char); p += 1; }
                 true
             }
-            0x40 => {
-                if self.abbilder.contains(&self.hyppo_name) { self.eingehaengt = Some(self.hyppo_name.clone()); true }
-                else { self.hyppo_fehler = 0x88; false }
+            0x34 => {
+                self.gefunden = self.suchen();
+                if self.gefunden.is_none() { self.hyppo_fehler = 0x88; }
+                self.gefunden.is_some()
             }
+            0x0C => match self.gefunden.take() {
+                Some((n, attr, cluster, _)) if attr & 0x10 != 0 => { self.cwd = Some(cluster); self.verzeichnis.push(n); true }
+                _ => { self.hyppo_fehler = 0x87; false }
+            },
+            0x40 => self.einhaengen(0),
+            0x46 => self.einhaengen(1),
             0x38 => { self.a = self.hyppo_fehler; true }
             s => panic!("unerwarteter Hypervisor-Dienst ${s:02X}"),
         };
         self.c = ok;
+    }
+
+    fn einhaengen(&mut self, laufwerk: usize) -> bool {
+        // im Stammverzeichnis genügt die Liste `abbilder`, in einem Ordner muss die Datei auf der Karte dort liegen
+        let da = if self.cwd.is_none() { self.abbilder.contains(&self.hyppo_name) } else { self.suchen().is_some_and(|e| e.1 & 0x10 == 0) };
+        if !da || (laufwerk == 1 && self.scheitert9) { self.hyppo_fehler = 0x88; return false; }
+        let name = Some(self.hyppo_name.clone());
+        if laufwerk == 0 { self.eingehaengt = name; } else { self.eingehaengt9 = name; }
+        self.eingehaengt_in[laufwerk] = self.verzeichnis.clone();
+        true
+    }
+
+    /// `hyppo_name` im aktuellen Verzeichnis der Karte suchen (eigene, knappe Deutung der FAT32-Strukturen)
+    fn suchen(&self) -> Option<(String, u8, u32, u32)> {
+        let w16 = |s: &Sektor, o: usize| u16::from_le_bytes([s[o], s[o + 1]]) as u32;
+        let w32 = |s: &Sektor, o: usize| u32::from_le_bytes([s[o], s[o + 1], s[o + 2], s[o + 3]]);
+        let mbr = self.karte.lesen(0);
+        let start = w32(&mbr, 0x1BE + 8);
+        let bpb = self.karte.lesen(start);
+        let (je_cluster, reserviert, fat_sektoren) = (bpb[13] as u32, w16(&bpb, 14), w32(&bpb, 36));
+        let daten = start + reserviert + 2 * fat_sektoren;
+        let mut cluster = self.cwd.unwrap_or_else(|| w32(&bpb, 44));
+        while cluster >= 2 && cluster < 0x0FFF_FFF8 {
+            for s in 0..je_cluster {
+                let sektor = self.karte.lesen(daten + (cluster - 2) * je_cluster + s);
+                for e in sektor.chunks_exact(32) {
+                    // gelöscht, leer, langer Name, Datenträgername, versteckt oder System: übergangen
+                    if e[0] == 0 || e[0] == 0xE5 || e[11] & 0x0F == 0x0F || e[11] & 0x0E != 0 { continue; }
+                    let teil = |b: &[u8]| b.iter().map(|&c| c as char).collect::<String>().trim_end().to_string();
+                    let (n, x) = (teil(&e[..8]), teil(&e[8..11]));
+                    let name = if x.is_empty() { n } else { format!("{n}.{x}") };
+                    if name.eq_ignore_ascii_case(&self.hyppo_name) {
+                        let w = |o: usize| u16::from_le_bytes([e[o], e[o + 1]]) as u32;
+                        return Some((name, e[11], w(20) << 16 | w(26), u32::from_le_bytes(e[28..32].try_into().unwrap())));
+                    }
+                }
+            }
+            cluster = w32(&self.karte.lesen(start + reserviert + cluster / 128), (cluster % 128) as usize * 4) & 0x0FFF_FFFF;
+        }
+        None
     }
 
     /// Liest die Auftragsliste hinter `STA $D707` wie der DMA-Baustein
@@ -220,6 +280,20 @@ impl Geraet {
         self.stapel.clear();
         self.zr = 0;
         for _ in 0..60_000_000u32 {
+            if self.schritt() { return; }
+        }
+        panic!("Ethlet kehrt nicht zurück");
+    }
+
+    #[allow(dead_code)]
+    /// Programm an `adresse` wie nach `SYS` beginnen; `schritt` führt dann Befehl für Befehl aus
+    pub fn rufen(&mut self, adresse: u16) { self.pc = adresse; self.stapel.clear(); self.datenstapel.clear(); self.zr = 0; }
+
+    #[allow(dead_code)]
+    pub fn speicher(&mut self, adresse: u32, laenge: usize) -> &mut [u8] { &mut self.ram[adresse as usize..adresse as usize + laenge] }
+
+    /// Ein Befehl; `true` nach dem Rücksprung zum Aufrufer
+    pub fn schritt(&mut self) -> bool {
             let op = self.holen();
             match op {
                 0xA9 => { let w = self.holen(); self.a = self.nz(w); }
@@ -230,6 +304,12 @@ impl Geraet {
                 0xA0 => { let w = self.holen(); self.y = self.nz(w); }
                 0xAA => { let w = self.a; self.x = self.nz(w); }
                 0x85 => { let a = self.holen() as u16; let w = self.a; self.schreiben(a, w); }
+                0xB9 => { let a = self.wort().wrapping_add(self.y as u16); let w = self.lesen(a); self.a = self.nz(w); }
+                0x99 => { let a = self.wort().wrapping_add(self.y as u16); let w = self.a; self.schreiben(a, w); }
+                0xA6 => { let a = self.holen() as u16; let w = self.lesen(a); self.x = self.nz(w); }
+                0x86 => { let a = self.holen() as u16; let w = self.x; self.schreiben(a, w); }
+                0xC8 => { let w = self.y.wrapping_add(1); self.y = self.nz(w); }
+                0xC0 => { let w = self.holen(); self.c = self.y >= w; let d = self.y.wrapping_sub(w); self.nz(d); }
                 0x8D => { let a = self.wort(); let w = self.a; self.schreiben(a, w); }
                 0x9D => { let a = self.wort().wrapping_add(self.x as u16); let w = self.a; self.schreiben(a, w); }
                 0x0C => { let a = self.wort(); let w = self.lesen(a); self.z = self.a & w == 0; let n = w | self.a; self.schreiben(a, n); }
@@ -253,25 +333,49 @@ impl Geraet {
                 0x10 => { let b = !self.n; self.zweig(b) }
                 0x4C => self.pc = self.wort(),
                 0x20 => { let a = self.wort(); self.stapel.push(self.pc); self.pc = a; }
-                0x60 => match self.stapel.pop() { Some(a) => self.pc = a, None => { assert_eq!(self.zr, 0, "Z muss beim Rücksprung 0 sein"); return } },
+                0x60 => match self.stapel.pop() {
+                    Some(a) => self.pc = a,
+                    None => { assert_eq!(self.zr, 0, "Z muss beim Rücksprung 0 sein"); assert!(self.datenstapel.is_empty(), "Stack nicht ausgeglichen"); return true }
+                },
                 0x49 => { let w = self.a ^ self.holen(); self.a = self.nz(w); }
                 0x25 => { let a = self.holen() as u16; let w = self.a & self.lesen(a); self.a = self.nz(w); }
                 0xE6 => { let a = self.holen() as u16; let w = self.lesen(a).wrapping_add(1); self.nz(w); self.schreiben(a, w); }
                 0xA3 => { let w = self.holen(); self.zr = self.nz(w); }
                 0x1B => { let w = self.zr.wrapping_add(1); self.zr = self.nz(w); }
                 0x3B => { let w = self.zr.wrapping_sub(1); self.zr = self.nz(w); }
-                // EOM vor ($nn),z: LDA über den 32-Bit-Zeiger
+                // EOM vor ($nn),z: LDA bzw. STA über den 32-Bit-Zeiger
                 0xEA => {
-                    assert_eq!(self.holen(), 0xB2, "nur lda [zp],z nachgebildet");
+                    let art = self.holen();
                     let p = self.holen() as usize;
                     let a = u32::from_le_bytes(self.ram[p..p + 4].try_into().unwrap()) + self.zr as u32;
-                    let w = self.phys_lesen(a);
-                    self.a = self.nz(w);
+                    match art {
+                        0xB2 => { let w = self.phys_lesen(a); self.a = self.nz(w); }
+                        0x92 => { let w = self.a; self.phys_schreiben(a, w); }
+                        o => panic!("nur lda/sta [zp],z nachgebildet, nicht ${o:02X}"),
+                    }
                 }
+                // PHP, PLP (Flags nicht nachgebildet), SEI, PHA/PLA, PHX/PLX, PHY/PLY, PHZ/PLZ
+                0x08 => self.datenstapel.push(0),
+                0x28 => { self.datenstapel.pop().expect("PLP"); }
+                0x78 => {}
+                0x48 => self.datenstapel.push(self.a),
+                0x68 => { self.a = self.datenstapel.pop().expect("PLA"); }
+                0xDA => self.datenstapel.push(self.x),
+                0xFA => { self.x = self.datenstapel.pop().expect("PLX"); }
+                0x5A => self.datenstapel.push(self.y),
+                0x7A => { self.y = self.datenstapel.pop().expect("PLY"); }
+                0xDB => self.datenstapel.push(self.zr),
+                0xFB => { self.zr = self.datenstapel.pop().expect("PLZ"); }
+                0xB5 => { let a = self.holen().wrapping_add(self.x) as u16; let w = self.lesen(a); self.a = self.nz(w); }
+                0x95 => { let a = self.holen().wrapping_add(self.x) as u16; let w = self.a; self.schreiben(a, w); }
+                0xEE => { let a = self.wort(); let w = self.lesen(a).wrapping_add(1); self.nz(w); self.schreiben(a, w); }
+                0x1C => { let a = self.wort(); let w = self.lesen(a); self.z = self.a & w == 0; let n = w & !self.a; self.schreiben(a, n); }
+                0xDD => { let a = self.wort().wrapping_add(self.x as u16); let w = self.lesen(a); self.vergleich(w); }
+                0x7D => { let a = self.wort().wrapping_add(self.x as u16); let w = self.lesen(a); self.adc(w); }
+                0x6D => { let a = self.wort(); let w = self.lesen(a); self.adc(w); }
                 o => panic!("Opcode ${o:02X} bei ${:04X} kennt die Nachbildung nicht", self.pc.wrapping_sub(1)),
             }
-        }
-        panic!("Ethlet kehrt nicht zurück");
+            false
     }
 
     /// Ein Paket wie `ETHLOAD.M65` behandeln: Rahmen in den Empfangspuffer, Code ab dem Nutzteil ausführen

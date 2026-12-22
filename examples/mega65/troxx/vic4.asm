@@ -1,5 +1,5 @@
-﻿; =====================================================================================================================
-; vic4.asm - MEGA65: Bildchip VIC-IV (80 x 50 Zeichen, Vollfarb-Kacheln, Palette, Sprites), Bildtakt, DMA
+; =====================================================================================================================
+; vic4.asm - MEGA65: Bildchip VIC-IV (80 x 50 Zeichen, Vollfarb-Tiles, Palette, Sprites), Bildtakt, DMA
 ; =====================================================================================================================
 ; ZWECK     Alles, was die Hardware des MEGA65 betrifft, ausser Ton (sound.asm) und Eingabe (input.asm).
 ;
@@ -10,15 +10,15 @@
 ;             Zeichennummern, FCLRHI, SPRH640: Sprites in echten Bildpunkten, VFAST: 40,5 MHz), $D058/$D059 = 160 (Byte je Zeile), $D05E = 80,
 ;             Bildschirm $0001D000 ($D060..$D062), Farb-RAM $0FF80000 ($D064, $D065 = 0), 2 Byte je Zelle in beiden.  Ein Schreiben auf $D011, $D016,
 ;             $D018, $D031 oder $DD00 setzt diese VIC-IV-Register zurueck: danach immer seam aufrufen.
-;   Zeichen   Zeichennummer = 16 Bit (niedriges Byte zuerst).  Nummern ab $0100 sind Vollfarb-Kacheln (FCM): Daten bei Nummer * 64 im Chip-RAM,
+;   Zeichen   Zeichennummer = 16 Bit (niedriges Byte zuerst).  Nummern ab $0100 sind Vollfarb-Tiles (FCM): Daten bei Nummer * 64 im Chip-RAM,
 ;             8 x 8 Punkte, ein Byte je Punkt = Palettenindex; 0 = durchsichtig, 255 = Farbe aus dem Farb-RAM (zweites Byte der Zelle, ganzer Wert
-;             als Palettenindex).  Kacheln liegen ab $12000 (Nummer $0480), die Schrift (4 Themen zu 64 Zeichen) ab $14000 (Nummer $0500).
+;             als Palettenindex).  Tiles liegen ab $12000 (Nummer $0480), die Schrift (4 Themen zu 64 Zeichen) ab $14000 (Nummer $0500).
 ;   Palette   Register $D100 (rot), $D200 (gruen), $D300 (blau) mit vertauschten Nibbles; $D070: Bits 7-6 waehlen die Palettenbank in $D100..$D3FF,
 ;             Bits 3-2 die der Sprites.  Sprite n benutzt die Eintraege 16 n bis 16 n + 15 der Sprite-Bank (Bank 1: $D070 = $44 zum Schreiben, danach $04).
 ;   Sprites   16 x 16 Punkte mit 16 Farben ($D06B = $FF, Hoehe 16 in $D055/$D056, V400 in $D076); Zeiger bei SPR_PTR (VIC-Bank 2), Daten ab SPR_DATA.
 ;             Koordinaten in 640 x 400: X' = x + 79, Y' = y + 107.
 ;   Bildtakt  Rasterabfrage ueber das Flag $D019 Bit 0 bei Zeile RASTER_LINE (kein Interrupt).
-;   DMA       DMAgic, Auftragsliste im Format F018A (11 Byte): Kopieren der Kacheln und Sprites, Bildschirm loeschen, Fuellanimation.
+;   DMA       DMAgic, Auftragsliste im Format F018A (11 Byte): Kopieren der Tiles und Sprites, Bildschirm loeschen, Fuellanimation.
 ; =====================================================================================================================
 
 vic: {
@@ -185,9 +185,9 @@ pal_init:
         rts
 
 ; ---------------------------------------------------------------------------------------------------------------------
-; Kacheln, Schrift, Sprites
+; Tiles, Schrift, Sprites
 ; ---------------------------------------------------------------------------------------------------------------------
-; upload: Kacheln ($12000) und Sprite-Daten (SPR_DATA) per DMA kopieren.  Veraendert A.
+; upload: Tiles ($12000) und Sprite-Daten (SPR_DATA) per DMA kopieren.  Veraendert A.
 upload:
         lda #<(NTILES * 64)
         ldx #>(NTILES * 64)
@@ -222,7 +222,7 @@ upload:
         sta DMA_DSTB
         jmp dma_copy
 
-; font_init: Schrift aus dem Zeichen-ROM ($0002D000, Grossbuchstaben) als Vollfarb-Kacheln erzeugen: 4 Themen (Hintergrund = Palettenindex der Tafel
+; font_init: Schrift aus dem Zeichen-ROM ($0002D000, Grossbuchstaben) als Vollfarb-Tiles erzeugen: 4 Themen (Hintergrund = Palettenindex der Tafel
 ;   0, 1, 2 oder Index 0) mal 64 Zeichen; gesetzter Punkt = 255 (Farbe aus dem Farb-RAM), sonst Hintergrund.  Ziel FONT_RAM.  Veraendert A, X, Y, Z, T0..T3.
 font_init:
         lda #<FONT_RAM
@@ -276,7 +276,7 @@ font_init:
         sta sq
         bcc .ns
         inc sq + 1
-.ns:    lda cq                          ; naechste Kachel (64 Byte)
+.ns:    lda cq                          ; naechstes Tile (64 Byte)
         clc
         adc #64
         sta cq
@@ -446,7 +446,7 @@ set_ptr:
         sta cq + 3
         rts
 
-; put_tile: Vollfarb-Kachel A (Nummer TILE0 + A) an Spalte X, Zeile Y; Farb-RAM 0.  Veraendert A, Z, sq, cq.
+; put_tile: Vollfarb-Tile A (Nummer TILE0 + A) an Spalte X, Zeile Y; Farb-RAM 0.  Veraendert A, Z, sq, cq.
 put_tile:
         pha
         jsr set_ptr
@@ -479,7 +479,7 @@ put_blank:
         sta [cq],z
         rts
 
-; put_row4: vier gleiche Vollfarb-Kacheln A ab Spalte X, Zeile Y per DMA in den Bildschirm kopieren (Farb-RAM bleibt).  Veraendert A, X, Y und die DMA-Liste.
+; put_row4: vier gleiche Vollfarb-Tiles A ab Spalte X, Zeile Y per DMA in den Bildschirm kopieren (Farb-RAM bleibt).  Veraendert A, X, Y und die DMA-Liste.
 put_row4:
         pha
         txa

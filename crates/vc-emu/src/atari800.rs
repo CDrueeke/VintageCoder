@@ -13,7 +13,7 @@ const SENTINEL: &str = "32639";                       // Ausgabe von `dec 7f7f`
 
 struct Shared { lines: Mutex<Vec<String>>, cv: Condvar, running: AtomicBool }
 
-pub struct Atari800 { child: Child, stdin: ChildStdin, sh: Arc<Shared>, bp: Option<u16> }
+pub struct Atari800 { child: Child, /** beendet atari800, wenn die Anwendung ohne `stop` endet (dev#132) */ wache: Option<crate::kinder::Wache>, stdin: ChildStdin, sh: Arc<Shared>, bp: Option<u16> }
 
 fn strip_ansi(s: &str) -> String {
     let (mut out, mut esc) = (String::new(), false);
@@ -46,6 +46,7 @@ impl Atari800 {
         let mut cmd = Command::new(&exe);
         vc_core::userdirs::kind_isolieren(&mut cmd);
         let mut child = cmd.args(&args).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().map_err(|e| format!("{exe}: {e}"))?;
+        let wache = Some(crate::kinder::bewachen(&child, ""));
         let stdin = child.stdin.take().unwrap();
         let out = child.stdout.take().unwrap();
         let sh = Arc::new(Shared { lines: Mutex::new(vec![]), cv: Condvar::new(), running: AtomicBool::new(false) });
@@ -62,7 +63,7 @@ impl Atari800 {
             }
             s2.running.store(false, Ordering::SeqCst);
         });
-        let mut a = Atari800 { child, stdin, sh, bp: None };
+        let mut a = Atari800 { child, wache, stdin, sh, bp: None };
         // Warten, bis der Monitor bereit ist (Startausgabe mit Register-Zeile)
         let end = Instant::now() + Duration::from_secs(15);
         loop {
@@ -85,6 +86,14 @@ impl Atari800 {
             if left.is_zero() { return Err(vc_i18n::t!("emu-atari800-antwortet-nicht-auf-cmd", cmd = &cmd)); }
             g = self.sh.cv.wait_timeout(g, left).unwrap().0;
         }
+    }
+
+    /// Monitorbefehl, der die Maschine laufen lässt; sie gilt als angehalten, sobald der Monitor wieder die Registerzeile zeigt
+    fn lauf(&mut self, befehl: &str) -> Result<(), String> {
+        if self.sh.running.load(Ordering::SeqCst) { return Ok(()); }
+        self.sh.lines.lock().unwrap().clear();
+        self.sh.running.store(true, Ordering::SeqCst);
+        writeln!(self.stdin, "{befehl}").and_then(|_| self.stdin.flush()).map_err(|e| e.to_string())
     }
 
     fn parse_regs(line: &str) -> Option<Regs> {
@@ -123,6 +132,7 @@ impl Backend for Atari800 {
     /// Strahlzeit, nicht reine CPU-Zyklen: enthält Speicherauffrischung (9 Zyklen je Zeile) und ANTIC-DMA
     fn cycles(&mut self) -> Result<Cycles, String> { let r = self.registers()?; beam(&r) }
     fn name(&self) -> &str { "atari800" }
+    fn komponente(&self) -> crate::Komponente { crate::Komponente::Atari800 }
     fn state(&mut self) -> RunState { if self.sh.running.load(Ordering::SeqCst) { RunState::Running } else { RunState::Stopped } }
     fn registers(&mut self) -> Result<Regs, String> {
         let lines = self.exec("show")?;
@@ -153,11 +163,18 @@ impl Backend for Atari800 {
         Ok(())
     }
     fn step(&mut self) -> Result<(), String> { self.exec("g").map(|_| ()) }
-    fn cont(&mut self) -> Result<(), String> {
-        if self.sh.running.load(Ordering::SeqCst) { return Ok(()); }
-        self.sh.lines.lock().unwrap().clear();
-        self.sh.running.store(true, Ordering::SeqCst);
-        writeln!(self.stdin, "cont").and_then(|_| self.stdin.flush()).map_err(|e| e.to_string())
+    fn cont(&mut self) -> Result<(), String> { self.lauf("cont") }
+    /// Nur unter Unix: nur dort lässt sich ein Lauf ohne Rücksprung wieder anhalten ([`Backend::step_out_abort`])
+    fn can_step_out_run(&self) -> bool { cfg!(unix) }
+    /// Monitorbefehl `r` („bis zum Rücksprung“): zählt `jsr` und Interrupts mit (dev#131; ein Einzelschritt dauert für eine Warteschleife zu lange)
+    fn step_out_run(&mut self) -> Result<(), String> { self.lauf("r") }
+    /// `SIGINT` führt atari800 in den Monitor zurück
+    #[cfg(unix)]
+    fn step_out_abort(&mut self) -> Result<(), String> {
+        if unsafe { libc::kill(self.child.id() as i32, libc::SIGINT) } != 0 { return Err(std::io::Error::last_os_error().to_string()); }
+        let end = Instant::now() + Duration::from_secs(3);
+        while self.sh.running.load(Ordering::SeqCst) { if Instant::now() > end { return self.pause(); } std::thread::sleep(Duration::from_millis(20)); }
+        Ok(())
     }
     fn can_pause(&self) -> bool { false }
     fn pause(&mut self) -> Result<(), String> { Err(vc_i18n::t!("emu-atari800-laesst-sich-nicht-per-befehl").into()) }
@@ -172,7 +189,7 @@ impl Backend for Atari800 {
     }
     fn breakpoints(&self) -> Vec<u16> { self.bp.into_iter().collect() }
     fn last_hit(&mut self) -> Option<Hit> { let pc = self.registers().ok()?.pc; (self.bp == Some(pc)).then_some(Hit::Exec(pc)) }
-    fn stop(&mut self) { let _ = self.child.kill(); let _ = self.child.wait(); }
+    fn stop(&mut self) { let _ = self.child.kill(); let _ = self.child.wait(); self.wache = None; }
 }
 
 impl Drop for Atari800 { fn drop(&mut self) { self.stop(); } }

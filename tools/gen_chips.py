@@ -3,7 +3,7 @@
 """Erzeugt data/chips/*.chip.json (Registerlisten) für Atari 8-Bit und C64."""
 import argparse, json, os
 _ap = argparse.ArgumentParser(
-    description="""Erzeugt data/chips/*.chip.json (Registerlisten der Chips) für Atari 8-Bit, C64, VC-20 u. a.: u. a. gtia, pokey, antic, pia, os, vic2, sid, vic1, via1, via2.
+    description="""Erzeugt data/chips/*.chip.json (Registerlisten der Chips) für Atari 8-Bit, C64, VC-20 u. a.: u. a. gtia, pokey, antic, pia, os, vic1, via1, via2 (Dateien im Format chip-2, derzeit vic2, sid, cia1, cia2, ted, vic1, antic, gtia, pokey, sind von Hand gepflegt und werden übersprungen).
 
 Liest nichts und schreibt je Chip eine Datei data/chips/<kennung>.chip.json (UTF-8; vorhandene werden überschrieben; der Ordner wird bei Bedarf angelegt und relativ
 zum Ort des Skripts bestimmt, der Arbeitsordner ist egal). Die MEGA65-Chips erzeugt tools/gen_chips_mega65.py.""",
@@ -29,7 +29,10 @@ def write(cid, name, start, end, regs, extra=None):
     d["regs"] = regs
     text = "{\n" + ",\n".join(f'  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' for k, v in d.items() if k != "regs")
     text += ',\n  "regs": [\n' + ",\n".join("    " + json.dumps(r, ensure_ascii=False) for r in regs) + "\n  ]\n}\n"
-    open(os.path.join(OUT, f"{cid}.chip.json"), "w", encoding="utf-8").write(text)
+    ziel = os.path.join(OUT, f"{cid}.chip.json")
+    if os.path.exists(ziel) and "chip-2" in open(ziel, encoding="utf-8").read(400):
+        print("übersprungen (von Hand gepflegt, chip-2):", cid); return
+    open(ziel, "w", encoding="utf-8").write(text)
     names = [r["name"] for r in regs]; assert len(names) == len(set(names)), cid
 
 # ---------------------------------------------------------------- Atari
@@ -82,36 +85,8 @@ os_ = [("vdslst", 0x0200, "DLI-Vektor"), ("vvblki", 0x0222, "Immediate-VBI-Vekto
 write("os", "Atari-OS-Variablen", 0x0000, 0x02FF, [reg(n, a, "rw", d) for n, a, d in os_])
 
 # ---------------------------------------------------------------- C64
-vic = []
-for i in range(8): vic += [reg(f"sp{i}x", 0xD000 + 2 * i, "rw", f"Sprite {i} X (Bit 0-7)"), reg(f"sp{i}y", 0xD001 + 2 * i, "rw", f"Sprite {i} Y")]
-vic += [reg("msigx", 0xD010, "rw", "Sprite X-Bit 8"),
-        reg("ctrl1", 0xD011, "rw", "Steuerregister 1", [("RST8", 7, None, "Rasterzeile Bit 8"), ("ECM", 6, None, "Extended Color Mode"), ("BMM", 5, None, "Bitmap-Modus"), ("DEN", 4, None, "Bildschirm an"), ("RSEL", 3, None, "25/24 Zeilen"), ("YSCROLL", 0, 3, "Vertikales Scrollen")]),
-        reg("raster", 0xD012, "rw", "Rasterzeile (Bit 0-7) / Vergleichswert"), reg("lpx", 0xD013, "r", "Lichtgriffel X"), reg("lpy", 0xD014, "r", "Lichtgriffel Y"),
-        reg("spena", 0xD015, "rw", "Sprites aktivieren"),
-        reg("ctrl2", 0xD016, "rw", "Steuerregister 2", [("RES", 5, None, "Reset (ungenutzt)"), ("MCM", 4, None, "Multicolor-Modus"), ("CSEL", 3, None, "40/38 Spalten"), ("XSCROLL", 0, 3, "Horizontales Scrollen")]),
-        reg("spye", 0xD017, "rw", "Sprites Y-Expansion"), reg("memptr", 0xD018, "rw", "Speicherzeiger (Screen/Zeichensatz)"),
-        reg("irq", 0xD019, "rw", "Interrupt-Status", [("IRQ", 7, None, "Interrupt aufgetreten"), ("ILP", 3, None, "Lichtgriffel"), ("IMMC", 2, None, "Sprite-Sprite-Kollision"), ("IMBC", 1, None, "Sprite-Hintergrund-Kollision"), ("IRST", 0, None, "Rasterinterrupt")]),
-        reg("irqen", 0xD01A, "rw", "Interrupt-Freigabe"), reg("sppri", 0xD01B, "rw", "Sprite-Priorität"), reg("spmc", 0xD01C, "rw", "Sprites Multicolor"),
-        reg("spxe", 0xD01D, "rw", "Sprites X-Expansion"), reg("spspc", 0xD01E, "r", "Sprite-Sprite-Kollision"), reg("spbgc", 0xD01F, "r", "Sprite-Hintergrund-Kollision"),
-        reg("border", 0xD020, "rw", "Rahmenfarbe")]
-vic += [reg(f"bg{i}", 0xD021 + i, "rw", f"Hintergrundfarbe {i}") for i in range(4)] + [reg("spmc0", 0xD025, "rw", "Sprite-Multicolor 0"), reg("spmc1", 0xD026, "rw", "Sprite-Multicolor 1")]
-vic += [reg(f"sp{i}col", 0xD027 + i, "rw", f"Sprite {i} Farbe") for i in range(8)]
-write("vic2", "VIC-II", 0xD000, 0xD3FF, vic, {"mirror": "$40"})
-sid = []
-for v in range(3):
-    b = 0xD400 + 7 * v
-    sid += [reg(f"v{v+1}_freq_lo", b, "w", f"Stimme {v+1} Frequenz Low"), reg(f"v{v+1}_freq_hi", b + 1, "w", f"Stimme {v+1} Frequenz High"),
-            reg(f"v{v+1}_pw_lo", b + 2, "w", f"Stimme {v+1} Pulsbreite Low"), reg(f"v{v+1}_pw_hi", b + 3, "w", f"Stimme {v+1} Pulsbreite High"),
-            reg(f"v{v+1}_ctrl", b + 4, "w", f"Stimme {v+1} Steuerung (Wellenform, Gate)"), reg(f"v{v+1}_ad", b + 5, "w", f"Stimme {v+1} Attack/Decay"), reg(f"v{v+1}_sr", b + 6, "w", f"Stimme {v+1} Sustain/Release")]
-sid += [reg("fc_lo", 0xD415, "w", "Filter-Grenzfrequenz Low"), reg("fc_hi", 0xD416, "w", "Filter-Grenzfrequenz High"), reg("res_filt", 0xD417, "w", "Resonanz/Filterzuordnung"),
-        reg("mode_vol", 0xD418, "w", "Filtermodus und Lautstärke"), reg("potx", 0xD419, "r", "Paddle X"), reg("poty", 0xD41A, "r", "Paddle Y"),
-        reg("osc3", 0xD41B, "r", "Oszillator 3 (Zufall)"), reg("env3", 0xD41C, "r", "Hüllkurve 3")]
-write("sid", "SID", 0xD400, 0xD41F, sid, {"mirror": "$20"})
-for n, base in (("cia1", 0xDC00), ("cia2", 0xDD00)):
-    write(n, "CIA 6526 " + n[-1], base, base + 0x0F, [reg(x, base + i, "rw", d) for i, (x, d) in enumerate(
-        [("pra", "Port A"), ("prb", "Port B"), ("ddra", "Datenrichtung A"), ("ddrb", "Datenrichtung B"), ("ta_lo", "Timer A Low"), ("ta_hi", "Timer A High"),
-         ("tb_lo", "Timer B Low"), ("tb_hi", "Timer B High"), ("tod_10ths", "Uhr: Zehntelsekunden"), ("tod_sec", "Uhr: Sekunden"), ("tod_min", "Uhr: Minuten"),
-         ("tod_hr", "Uhr: Stunden"), ("sdr", "Serielles Datenregister"), ("icr", "Interrupt-Steuerung"), ("cra", "Steuerregister A"), ("crb", "Steuerregister B")])])
+# vic2, sid, cia1 und cia2 (Format chip-2: Bitfelder, Aufzählungen, Standardwerte, Quellen) werden seit der Register-Designer-Etappe von Hand gepflegt
+# und von diesem Skript nicht mehr geschrieben; Prüfung: crates/vc-target/tests/chipdaten.rs.
 
 # ---------------------------------------------------------------- VC-20 (VIC-I 6560/6561, 2 × VIA 6522)
 vic1 = [reg("origin_x", 0x9000, "rw", "Horizontaler Bildursprung (Bit 0-6), Bit 7 = Interlace", [("INTERLACE", 7, None, "Interlace-Modus"), ("ORIGIN_X", 0, 7, "Bildursprung X in 4-Pixel-Schritten")]),

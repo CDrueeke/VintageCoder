@@ -132,7 +132,7 @@
    "status": "maschinell"
   },
   "/emulators/3/manual/linux": {
-   "de": "Paket xemu_<Datum>_amd64.deb von der Download-Seite (sudo apt install ./xemu_….deb) oder selbst bauen.",
+   "de": "Paket xemu_<Datum>_amd64.deb von der Download-Seite (sudo apt install ./xemu_….deb) oder selbst kompilieren.",
    "en": "Package xemu_<date>_amd64.deb from the download page (sudo apt install ./xemu_....deb) or build it yourself.",
    "status": "geprüft"
   },
@@ -190,6 +190,46 @@
    "de": "VICE x64 (schnell)",
    "en": "VICE x64 (fast)",
    "status": "geprüft"
+  },
+  "/emulators/7/detect/dirs/macos/0": {
+   "de": "/Applications/denise.app/Contents/MacOS",
+   "en": "/Applications/denise.app/Contents/MacOS",
+   "status": "unverändert"
+  },
+  "/emulators/7/role": {
+   "de": "Starten (ohne Debugger)",
+   "en": "Start only (no debugger)",
+   "status": "maschinell"
+  },
+  "/emulators/7/summary": {
+   "de": "C64-Emulator von „piciji“, zusätzlich zu VICE. VintageCoder startet Programme, Moduldateien und Disketten damit (F5, Zielmenü in der Kopfzeile). Zum Debuggen nimmt VintageCoder weiter VICE. Bis ein Programm läuft, vergehen einige Sekunden bis rund eine halbe Minute, von einer Diskette länger; gemessen mit Denise 3.0.",
+   "en": "C64 emulator by “piciji”, in addition to VICE. VintageCoder starts programs, cartridge files and disks with it (F5, target menu in the header). For debugging VintageCoder still uses VICE. It takes a few seconds up to about half a minute until a program runs, longer from a disk; measured with Denise 3.0.",
+   "status": "maschinell"
+  },
+  "/emulators/7/notes/0": {
+   "de": "Die Videonorm kommt aus dem Projekt (PAL oder NTSC); ein gewähltes VIC-II-Modell, das nicht dazu passt, wird nicht gesetzt.",
+   "en": "The video standard comes from the project (PAL or NTSC); a chosen VIC-II model that does not match it is not set.",
+   "status": "maschinell"
+  },
+  "/emulators/7/notes/1": {
+   "de": "Denise startet je Aufruf ein Programm: bei Disketten die Startdiskette; weitere Disketten kommen in die Laufwerke 9 bis 11.",
+   "en": "Denise starts one program per call: for disks the start disk; further disks go into drives 9 to 11.",
+   "status": "maschinell"
+  },
+  "/emulators/7/notes/2": {
+   "de": "Denise legt seine eigenen Einstellungen selbst ab; VintageCoder ändert sie nicht.",
+   "en": "Denise keeps its own settings itself; VintageCoder does not change them.",
+   "status": "maschinell"
+  },
+  "/emulators/7/manual/macos": {
+   "de": "Die Datei denise_macos_arm64_v3.0.dmg.bz2 (Intel: denise_macos_x64_v3.0.dmg.bz2) von der Download-Seite laden, mit bunzip2 entpacken, das Abbild öffnen und Denise in „Programme“ ziehen. Beim ersten Start über den Finder öffnen, danach findet VintageCoder das Programm; sonst den Pfad unter Einstellungen ▸ Ziele eintragen. Nur Apple Silicon ist geprüft.",
+   "en": "Download denise_macos_arm64_v3.0.dmg.bz2 (Intel: denise_macos_x64_v3.0.dmg.bz2) from the download page, unpack it with bunzip2, open the disk image and drag Denise into “Applications”. On first start open it from the Finder; after that VintageCoder finds the program, otherwise enter the path under Settings ▸ Targets. Only Apple Silicon has been tested.",
+   "status": "maschinell"
+  },
+  "/emulators/7/manual/linux": {
+   "de": "Das Paket denise_ubuntu2204_v3.0.deb von der Download-Seite laden und installieren (sudo apt install ./denise_ubuntu2204_v3.0.deb); steht denise im PATH, findet VintageCoder es. Das Flatpak (denise_linux_v3.0.flatpak) findet VintageCoder nicht von selbst: ein eigenes Startskript, das flatpak run mit der Kennung aufruft, unter Einstellungen ▸ Ziele als Programm eintragen (die Sandbox sieht den Projektordner eventuell nicht).",
+   "en": "Download the package denise_ubuntu2204_v3.0.deb from the download page and install it (sudo apt install ./denise_ubuntu2204_v3.0.deb); if denise is in the PATH, VintageCoder finds it. VintageCoder does not find the Flatpak (denise_linux_v3.0.flatpak) by itself: enter your own start script that calls flatpak run with its ID as the program under Settings ▸ Targets (the sandbox may not see the project folder).",
+   "status": "maschinell"
   }
  }
 }

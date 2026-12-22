@@ -36,5 +36,5 @@
 </Dialog>
 
 <style>
-  .f { display: flex; flex-direction: column; gap: 12px; min-width: 300px; } .l { display: block; font-size: 11.5px; color: var(--dim); margin-bottom: 4px; } .inp { width: 100%; }
+  .f { display: flex; flex-direction: column; gap: 12px; min-width: 300px; } .l { display: block; font-size: var(--fs-1); color: var(--dim); margin-bottom: 4px; } .inp { width: 100%; }
 </style>

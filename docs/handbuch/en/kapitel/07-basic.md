@@ -8,7 +8,7 @@ siehe_auch: [assembler, editor, bauen-starten]
 referenz: [basic, basic-labels, basic-names, basic-dialects, basic-directives, basic-tools, turbo-disk]
 teil: Part II: Programming
 i18n_status: maschinell
-i18n_quelle: 8c13276b7c2d
+i18n_quelle: 72af9d87c9c9
 ---
 
 # BASIC in the IDE
@@ -155,11 +155,11 @@ With the line `#longnames` you force the conversion. Only names that receive a v
 
 You may write numbers in the source text in hexadecimal (`$D020`) and binary (`%00001110`): `poke $d020,%00001110`. When building, this becomes what the dialect understands (`poke 53280,14`); the notation does not change the program. In strings and after `rem`, everything stays as it is; in `data` lines, complete numbers are converted. `a$` and `a%` are still variable names. As a jump target (`goto $0100`), they are not allowed: use a label.
 
-In the editor, hex, binary and decimal have their own colors. If you rest the mouse over a number for a moment, a card shows all notations and, for addresses, the chip register with name, access and meaning of the bits. If the number stands after `poke`, the card also splits the value into its bit fields. The menu **Edit** also has the **number tools** (conversion with a bit editor) and the **hex suggestions**: they list decimal addresses of known registers in the open BASIC file and write the ticked ones as `$D020`. The help page [BASIC](hilfe:basic) describes the BASIC as a whole.
+In the editor, hex, binary and decimal have their own colors. If you hold Alt (Mac: Option) and rest the mouse over a number for a moment, a card shows all notations and, for addresses, the chip register with name, access and meaning of the bits. If the number stands after `poke`, the card also splits the value into its bit fields. The menu **Edit** also has the **number tools** (conversion with a bit editor) and the **hex suggestions**: they list decimal addresses of known registers in the open BASIC file and write the ticked ones as `$D020`. The help page [BASIC](hilfe:basic) describes the BASIC as a whole.
 
 ## Help for a command
 
-Rest the mouse briefly on a BASIC word and a card shows syntax, explanation, example and the dialects that know the word. It follows the dialect of the file; a command of another dialect is named as such. **F1** looks up the word under the cursor in the help.
+Hold Alt (Mac: Option) and rest the mouse briefly on a BASIC word and a card shows syntax, explanation, example and the dialects that know the word. It follows the dialect of the file; a command of another dialect is named as such. **F1** looks up the word under the cursor in the help.
 
 ## Directives in BASIC
 
@@ -190,16 +190,16 @@ A BASIC program has either line numbers or labels, and you can switch from one t
 
 - **BASIC: Convert to labels ...** replaces line numbers and the jump targets behind them with labels (`@name`). Names that you assigned yourself are kept. VintageCoder derives new names from comments and marks them with a marker line.
 - **BASIC: Convert to line numbers ...** assigns line numbers by start and step and replaces the labels in the jump targets with numbers. The names stay in marker lines (`;@name`), so you can convert back to labels later.
-- **BASIC: Renumber ...** assigns the line numbers anew by start and step and adjusts all jump targets. With a range, only the lines from one number to another are renumbered.
+- **BASIC: Renumber ...** assigns the line numbers anew by start and step and adjusts all jump targets. If you select a block first, only that block is renumbered.
 
 You find the commands in the menu **Edit > Numbers and BASIC**, in the right-click menu of a BASIC file and in the command palette. They work in a BASIC file of the project; in an unnamed tab, VintageCoder reports "This only works in a BASIC file of the project."
 
 ### Step by step: convert a program to numbers
 
 1. Open the `.bas` file and choose **Edit > Numbers and BASIC > BASIC: Convert to line numbers ...**. The dialog opens and calculates a preview right away.
-2. At the top are a short explanation and the **mode** of the program: line numbers, labels, mixed or not yet determined. Next to it are start and step, for example "Start 10, step 10".
+2. At the top is the **mode** of the program: line numbers, labels, mixed or not yet determined. When converting, there is a short explanation above it and start and step next to it, for example "Start 10, step 10".
 3. If the program includes other BASIC files, there is the check box **Convert included files too** with the number of files. Included media are only shown in the dialog ("they are not changed").
-4. For **Renumber**, you can enter the lines **From** and **To** under **Range**. If you leave both fields empty, the whole program is renumbered. If you enter only one, the dialog asks you to fill in both.
+4. For **Renumber**, the section **Numbering and range** has the fields **Start**, **Step**, **From** and **To**. Start and step are filled in with the values of the project or of the `#numbering` line; what you enter here applies to this run only and is not saved. If you have selected lines in the editor, **From** and **To** hold the first and last line number of the block and **Start** its current first number. If **From** and **To** are empty, the whole program is renumbered; one of them alone is not enough. The new numbers of a block have to fit between the line before and the line after it. If they do not, the dialog names the line in the way (B161) and changes nothing; VintageCoder never reorders lines.
 5. Under **Messages** are warnings and errors of the converter with code and line. The **Preview** lists each changed line with its old and new version and sums up: "n lines change, k new labels", or "Nothing to change."
 6. Click **Apply**. The change is a single step for Undo (Cmd/Ctrl+Z) in this file. With **Cancel**, you close the dialog without changing anything.
 
@@ -207,7 +207,9 @@ You find the commands in the menu **Edit > Numbers and BASIC**, in the right-cli
 
 > **Caution:** If an included file that is converted too has unsaved changes, VintageCoder stops and names the file: Save it first, or switch off **Convert included files too**. VintageCoder writes included files directly; their Undo then does not apply across tabs. If the text changes while the dialog is open, it calculates the preview again.
 
-You set start and step for building on the page **Settings** in the area **Project**, in the card **BASIC** (section **Line numbers**, button **Save**). There you also find **Build compact**, the **Syntax check when building** and the **Disabled messages**. A line `#numbering start=... step=...` in the file takes precedence over these values.
+You set start and step for building on the page **Settings** in the area **Project**, in the card **BASIC** (section **Line numbers**, button **Save**). There you also find **Build compact**, **Omit REM when building**, the **Syntax check when building** and the **Disabled messages**. A line `#numbering start=... step=...` in the file takes precedence over these values.
+
+**Omit REM when building** (off by default) does not put REM comments into the built program; the source stays unchanged. `REM` after statements is removed together with the colon, lines with `REM` only are dropped. If such a line is a jump target (`GOTO`, `GOSUB`, `THEN`, `RESTORE`, `TRAP` and so on), it stays as an empty `REM`, so no jump goes nowhere. If an Atari or Turbo-BASIC XL program calculates a jump target (`GOTO X*10`), all lines with `REM` only stay as empty `REM`. Strings and `DATA` stay unchanged. Do not turn the option on if your program reads the text of a `REM` line, such as machine code in `REM` lines. On the command line it is `--strip-rem`.
 
 ## Dialects: which BASIC is it?
 
@@ -235,6 +237,7 @@ For a single file, including another program with a different dialect, a line `#
 Some rules that you should remember:
 
 - **Uppercase and lowercase:** You may write commands and names in lowercase, uppercase or mixed. Inside quotation marks, it matters: On the C64, **lowercase letters appear as uppercase**, **uppercase letters as graphics characters**. If you want uppercase on the screen, write the text in **lowercase**.
+- **Warning B202:** For uppercase letters in a string, the editor and the build warn (C64, C128, VIC-20, Plus/4, C16); **Quick fix** (Cmd/Ctrl+.) converts them to lowercase. If your program switches to lowercase/uppercase itself (`{lower}`, `CHR$(14)`, `POKE 53272,23`), the warning is dropped. You can disable it like the other messages with `B202`.
 - **German umlauts** (a, o, u with two dots) and the sharp s do not exist in the character set of the C64. A `print` with such a letter in the text leads to the error B100: *character '...' has no PETSCII equivalent* (the message names the letter).
 - **Control characters** you write in curly brackets: `{clr}`, `{home}`, `{wht}` (white), `{down*3}` (cursor down three times). `{$93}` for any byte also works. The names differ for each system; they are in the help page [BASIC: dialects and target systems](hilfe:basic-dialects).
 - **Several statements** in one line are separated by `:`.
@@ -276,6 +279,37 @@ You draw sprites, character sets, screens and songs in the editors (see [Graphic
 - There is no `.incbin` in BASIC; VintageCoder refuses binary files there.
 
 A complete example with a sprite is in the help page [BASIC: directives, files and assets](hilfe:basic-directives). Important on the C64: BASIC V2 reads `DATA` **strictly in order**. So include the media in the order in which you read them. VintageCoder reports several media together with `RESTORE @name` on the C64 and VIC-20 with **B196**; on C128, Plus/4, MEGA65 and Atari, `RESTORE @name` works.
+
+### DATA loader: no read loop of your own
+
+> **Experimental:** the DATA loader is new and not yet tried on real machines. Check the result in an emulator before you rely on it.
+
+With the addition `loader` you do not have to write `READ` and `POKE` yourself. The build appends an `END`, the loader and the `DATA` lines to the end of the program:
+
+```
+GOSUB @load_hero
+PRINT "LET'S GO"
+END
+#include "graphics/hero.vcsprite" loader
+```
+
+`GOSUB @load_<name>` loads the data and shows them. With `noactivate` the call only loads, and `GOSUB @show_<name>` shows them later; with `at=$3000` you choose the address yourself. Call the loaders **at the start of the program**: they keep the memory for the data free before strings are created.
+
+| System | The loader loads |
+| --- | --- |
+| C64, C128 | sprites, character sets, text screens, tile banks (C64 also tracker songs) |
+| Plus/4, C16 | character sets, text screens, tile banks |
+| VIC-20 | text screens; character sets (64 characters) only unexpanded or with 3 KB |
+| MEGA65 | sprites, character sets, text screens (40 columns), palettes, tile banks, PLAY songs |
+| Atari BASIC, Turbo BASIC XL | character sets, text screens, one player/missile medium, tile banks |
+
+For a tile bank the loader loads the composed character set and shows the first screen of the bank. It starts a tracker song on the C64 as a raster interrupt while BASIC keeps running; VintageCoder has not yet checked the sound. PLAY songs (MEGA65) are BASIC lines without `DATA`; the export dialog creates no loader for them.
+
+A finished example is `bit_basic.bas` in the example projects **figur** (C64, C128, MEGA65, Atari). There is no loader for the PET. All rules, messages (**B197** to **B201**) and the differences between the systems are on the help page [BASIC: directives, files and assets](hilfe:basic-directives).
+
+In the export dialog, with the format **BASIC DATA** the switch **Include loader** adds the loader; the **Memory use** card then shows the target, the protection, the memory that stays free, the size of the program, the loading time and the call.
+
+![The export dialog for graphics/bit.vcsprite in the format BASIC DATA: name and target in the source, the switches 'Include loader' and 'Activate right away' with the note 'experimental', the memory location choice (Automatic) and the 'Memory use' card with target $3F00-$3FFF, protection $3F00, free afterwards 12,650 bytes, program +1,146 bytes, loading time about 2 s and call GOSUB @load_bit. The generated BASIC text is on the right.](bild:export-data-loader "With 'Include loader' the export dialog shows the memory use and the call of the loader.")
 
 ## Machine code in BASIC: `#asm`
 

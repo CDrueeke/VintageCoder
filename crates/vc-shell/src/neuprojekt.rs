@@ -31,11 +31,13 @@ pub fn karten(data: &Path) -> Option<Vec<Karte>> {
     Some(out)
 }
 
-fn vic20_speicher(data: &Path) -> Vec<(String, String)> {
-    let Some(t) = json_lesen(data, "targets/vic20.target.json") else { return vec![] };
-    let vorgabe = t["memory"]["default"].as_str().unwrap_or("").to_string();
-    let mut v: Vec<(String, String)> = t["memory"]["configs"].as_object().map(|o| o.iter().map(|(k, c)| (k.clone(), c["label"].as_str().unwrap_or(k).to_string())).collect()).unwrap_or_default();
-    if let Some(i) = v.iter().position(|x| x.0 == vorgabe) { let d = v.remove(i); v.insert(0, d); } v
+/// Speicherstufen eines Zielsystems (Kennung, Beschriftung) aus seiner Target-Datei; leer ohne Stufen
+pub(crate) fn speicherstufen(data: &Path, system: &str) -> Vec<(String, String)> {
+    let Ok(t) = vc_target::load_target(data, system) else { return vec![] };
+    let mut v: Vec<(String, String)> = t.memory.iter().map(|c| (c.id.clone(), c.label.clone())).collect();
+    // Plus/4: 16, 32, 64 KB in dieser Reihenfolge; sonst (VC-20) steht die Vorgabe vorn
+    if t.id != "plus4" { if let Some(i) = v.iter().position(|x| Some(&x.0) == t.memory_default.as_ref()) { let d = v.remove(i); v.insert(0, d); } }
+    v
 }
 fn dialekte(data: &Path, system: &str) -> Vec<String> { let mut v: Vec<String> = target_dialect(data, system).into_iter().collect(); if system == "atari8" { v.push("turbo_basic_xl".into()); } v }
 
@@ -52,7 +54,7 @@ pub fn info(data: &Path, einst: &vc_ide::settings::Settings) -> Option<Value> {
     }))
 }
 
-/// Optionen eines Zielsystems: gültiges Hardware-Profil, BASIC-Dialekte, Disketten, Emulatoren, Hardware, VIC-20-Speicher
+/// Optionen eines Zielsystems: gültiges Hardware-Profil, BASIC-Dialekte, Disketten, Emulatoren, Hardware, Speicherstufen
 pub fn system_optionen(data: &Path, einst: &vc_ide::settings::Settings, system: &str) -> Value {
     let t = vc_target::load_target(data, system);
     let cfg = einst.target(system);
@@ -65,7 +67,7 @@ pub fn system_optionen(data: &Path, einst: &vc_ide::settings::Settings, system: 
     json!({
         "valid": t.is_ok(), "cpu": t.as_ref().map(|t| t.cpu.clone()).unwrap_or_default(), "chips": t.as_ref().map(|t| t.chips.join(", ")).unwrap_or_default(),
         "dialects": dialekte(data, system).iter().map(|d| json!({ "id": d, "label": dialect_label(d) })).collect::<Vec<_>>(),
-        "disks": disk_formate(system), "norm": system != "mega65", "memory": if system == "vic20" { vic20_speicher(data).into_iter().map(|(k, l)| json!({ "id": k, "label": l })).collect::<Vec<_>>() } else { vec![] },
+        "disks": disk_formate(system), "norm": system != "mega65", "memory": speicherstufen(data, system).into_iter().map(|(k, l)| json!({ "id": k, "label": l })).collect::<Vec<_>>(), "memoryDefault": t.as_ref().ok().and_then(|t| t.memory_default.clone()).unwrap_or_default(),
         "emulators": emus, "globalEmulatorKind": targets::kind_label(&einst.emulator_for(system).kind), "globalEmulator": globaler_emu,
         "machines": einst.machines_for(system).map(|m| json!({ "id": m.id, "name": m.display_name() })).collect::<Vec<_>>(), "globalStart": globales_ziel,
     })
@@ -118,7 +120,7 @@ pub fn anlegen(data: &Path, einst: &vc_ide::settings::Settings, f: &Form) -> Res
     for t in &mut pf.targets {
         let sys = if t.system.is_empty() { t.id.clone() } else { t.system.clone() };
         if sys != "mega65" { t.variant = f.norm.clone(); }
-        if sys == "vic20" && !f.speicher.is_empty() { t.extra.insert("memory".into(), json!(f.speicher)); }
+        if speicherstufen(data, &sys).iter().any(|x| x.0 == f.speicher) && sys == vc_target::canonical_id(&f.system) { t.extra.insert("memory".into(), json!(f.speicher)); }
     }
     if f.basic { for s in &mut pf.sources { if s.kind != "basic" { continue; } let sys = s.targets.first().cloned().unwrap_or_else(|| f.system.clone()); if target_dialect(data, &sys).as_deref() != Some(f.dialekt.as_str()) && sys == f.system { s.dialect = f.dialekt.clone(); } } }
     pf.set_overrides_if_differs(&f.system, einst, &f.emulator, &f.start_on);
@@ -189,7 +191,7 @@ mod tests {
         let Some(d) = daten() else { return };
         vc_i18n::set_thread_language(Some(vc_i18n::Lang::En));
         assert_eq!(karten(&d).unwrap()[0].name, "Assembler program");
-        assert!(vic20_speicher(&d).iter().all(|(_, l)| !l.contains("Grundgerät")));
+        assert!(speicherstufen(&d, "vic20").iter().all(|(_, l)| !l.contains("Grundgerät")));
         vc_i18n::set_thread_language(Some(vc_i18n::Lang::De));
         assert_eq!(karten(&d).unwrap()[0].name, "Assembler-Programm");
         vc_i18n::set_thread_language(None);

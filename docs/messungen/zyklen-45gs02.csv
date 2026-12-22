@@ -1,0 +1,328 @@
+nr;fall;befehl;modus;opcode;tabelle_zyklen;tabelle_flag;genommen;seitenwechsel;zyklen_geraet;zyklen_xemu;streuung_geraet
+4;ORA izx;ORA;izx;$01;7;;;;7.02;6.98;0.00
+5;TSB zp;TSB;zp;$04;6;;;;6.02;6.01;0.01
+6;ORA zp;ORA;zp;$05;4;;;;4.00;4.01;0.04
+7;ASL zp;ASL;zp;$06;6;;;;6.01;6.01;0.04
+8;RMB0 zp;RMB0;zp;$07;6;;;;6.01;6.01;0.04
+9;PHP imp;PHP;imp;$08;3;;;;3.01;2.98;0.01
+10;ORA imm;ORA;imm;$09;2;;;;1.99;2.01;0.04
+11;ASL acc;ASL;acc;$0A;1;;;;1.00;1.00;0.00
+12;TSY imp;TSY;imp;$0B;1;;;;1.00;1.00;0.00
+13;TSB abs;TSB;abs;$0C;7;;;;7.01;7.00;0.04
+14;ORA abs;ORA;abs;$0D;5;;;;5.00;5.02;0.04
+15;ASL abs;ASL;abs;$0E;7;;;;7.01;7.00;0.04
+16;BBR0 zpr genommen;BBR0;zpr;$0F;5;;genommen;;6.02;6.01;0.00
+17;BBR0 zpr nicht genommen;BBR0;zpr;$0F;5;;nicht genommen;;5.02;4.99;0.00
+18;BPL rel genommen;BPL;rel;$10;2;b;genommen;;4.00;4.01;0.04
+19;BPL rel nicht genommen;BPL;rel;$10;2;b;nicht genommen;;2.01;2.01;0.00
+20;ORA izy;ORA;izy;$11;7;;;;7.01;7.00;0.04
+21;ORA izz;ORA;izz;$12;7;;;;7.02;6.98;0.00
+22;LBPL rl genommen;LBPL;rl;$13;4;;genommen;;5.02;5.02;0.00
+23;LBPL rl nicht genommen;LBPL;rl;$13;4;;nicht genommen;;4.00;4.01;0.04
+24;TRB zp;TRB;zp;$14;6;;;;6.01;5.99;0.04
+25;ORA zpx;ORA;zpx;$15;4;;;;4.01;4.00;0.00
+26;ASL zpx;ASL;zpx;$16;6;;;;6.01;6.01;0.04
+27;RMB1 zp;RMB1;zp;$17;6;;;;6.01;6.01;0.04
+28;CLC imp;CLC;imp;$18;1;;;;1.00;1.00;0.00
+29;ORA aby;ORA;aby;$19;5;;;;5.00;5.00;0.04
+30;INC imp;INC;imp;$1A;1;;;;1.00;1.00;0.00
+31;INZ imp;INZ;imp;$1B;1;;;;1.00;0.99;0.00
+32;TRB abs;TRB;abs;$1C;7;;;;7.01;7.00;0.04
+33;ORA abx;ORA;abx;$1D;5;;;;5.00;5.02;0.04
+34;ASL abx;ASL;abx;$1E;7;;;;7.01;7.00;0.04
+35;BBR1 zpr genommen;BBR1;zpr;$1F;5;;genommen;;6.02;6.01;0.00
+36;BBR1 zpr nicht genommen;BBR1;zpr;$1F;5;;nicht genommen;;5.02;5.02;0.00
+37;JSR abs + RTS + BRA +2 (Summe);JSR;abs;$20;5;;;;13.99;14.00;0.08
+38;AND izx;AND;izx;$21;7;;;;7.02;6.98;0.02
+39;BIT zp;BIT;zp;$24;4;;;;4.01;4.01;0.01
+40;AND zp;AND;zp;$25;4;;;;4.00;4.03;0.04
+41;ROL zp;ROL;zp;$26;6;;;;6.02;5.99;0.00
+42;RMB2 zp;RMB2;zp;$27;6;;;;6.02;6.00;0.00
+43;PLP imp;PLP;imp;$28;4;;;;4.01;3.99;0.01
+44;AND imm;AND;imm;$29;2;;;;2.01;2.01;0.00
+45;ROL acc;ROL;acc;$2A;1;;;;1.00;1.00;0.00
+46;TYS imp;TYS;imp;$2B;1;;;;1.00;1.00;0.00
+47;BIT abs;BIT;abs;$2C;5;;;;5.00;5.02;0.04
+48;AND abs;AND;abs;$2D;5;;;;5.02;4.98;0.00
+49;ROL abs;ROL;abs;$2E;7;;;;7.01;6.96;0.04
+50;BBR2 zpr genommen;BBR2;zpr;$2F;5;;genommen;;6.01;6.01;0.04
+51;BBR2 zpr nicht genommen;BBR2;zpr;$2F;5;;nicht genommen;;5.00;4.98;0.04
+52;BMI rel genommen;BMI;rel;$30;2;b;genommen;;4.01;3.99;0.00
+53;BMI rel nicht genommen;BMI;rel;$30;2;b;nicht genommen;;2.01;1.99;0.00
+54;AND izy;AND;izy;$31;7;;;;7.01;6.98;0.04
+55;AND izz;AND;izz;$32;7;;;;7.01;6.98;0.04
+56;LBMI rl genommen;LBMI;rl;$33;4;;genommen;;5.00;5.00;0.04
+57;LBMI rl nicht genommen;LBMI;rl;$33;4;;nicht genommen;;4.01;3.99;0.00
+58;BIT zpx;BIT;zpx;$34;4;;;;4.01;4.00;0.00
+59;AND zpx;AND;zpx;$35;4;;;;4.01;4.03;0.00
+60;ROL zpx;ROL;zpx;$36;6;;;;6.01;6.01;0.04
+61;RMB3 zp;RMB3;zp;$37;6;;;;6.01;6.01;0.04
+62;SEC imp;SEC;imp;$38;1;;;;0.99;1.00;0.04
+63;AND aby;AND;aby;$39;5;;;;5.02;5.00;0.00
+64;DEC imp;DEC;imp;$3A;1;;;;1.00;1.00;0.02
+65;DEZ imp;DEZ;imp;$3B;1;;;;1.00;1.00;0.00
+66;BIT abx;BIT;abx;$3C;5;;;;5.02;4.98;0.00
+67;AND abx;AND;abx;$3D;5;;;;5.00;5.02;0.04
+68;ROL abx;ROL;abx;$3E;7;;;;7.01;7.00;0.04
+69;BBR3 zpr genommen;BBR3;zpr;$3F;5;;genommen;;6.02;6.01;0.00
+70;BBR3 zpr nicht genommen;BBR3;zpr;$3F;5;;nicht genommen;;5.02;5.02;0.00
+71;EOR izx;EOR;izx;$41;7;;;;7.01;6.99;0.04
+72;NEG + CLC (Summe);NEG;imp;$42;1;;;;2.01;2.01;0.00
+73;ASR imp;ASR;imp;$43;1;;;;0.99;1.00;0.04
+74;ASR zp;ASR;zp;$44;6;;;;6.01;6.01;0.04
+75;EOR zp;EOR;zp;$45;4;;;;4.01;4.03;0.00
+76;LSR zp;LSR;zp;$46;6;;;;6.02;5.98;0.00
+77;RMB4 zp;RMB4;zp;$47;6;;;;6.02;5.99;0.00
+78;PHA imp;PHA;imp;$48;3;;;;2.95;2.97;0.20
+79;EOR imm;EOR;imm;$49;2;;;;2.01;2.01;0.00
+80;LSR acc;LSR;acc;$4A;1;;;;1.00;1.00;0.00
+81;TAZ imp;TAZ;imp;$4B;1;;;;0.99;1.00;0.04
+82;JMP abs;JMP;abs;$4C;5;;;;5.02;5.02;0.00
+83;EOR abs;EOR;abs;$4D;5;;;;5.00;5.00;0.04
+84;LSR abs;LSR;abs;$4E;7;;;;7.02;7.00;0.00
+85;BBR4 zpr genommen;BBR4;zpr;$4F;5;;genommen;;6.01;6.01;0.04
+86;BBR4 zpr nicht genommen;BBR4;zpr;$4F;5;;nicht genommen;;5.02;4.98;0.00
+87;BVC rel genommen;BVC;rel;$50;2;b;genommen;;4.00;4.00;0.04
+88;BVC rel nicht genommen;BVC;rel;$50;2;b;nicht genommen;;2.01;2.01;0.00
+89;EOR izy;EOR;izy;$51;7;;;;7.01;7.00;0.04
+90;EOR izz;EOR;izz;$52;7;;;;7.02;6.98;0.00
+91;LBVC rl genommen;LBVC;rl;$53;4;;genommen;;5.00;5.02;0.04
+92;LBVC rl nicht genommen;LBVC;rl;$53;4;;nicht genommen;;4.01;4.00;0.00
+93;ASR zpx;ASR;zpx;$54;6;;;;6.01;6.01;0.04
+94;EOR zpx;EOR;zpx;$55;4;;;;4.01;4.00;0.00
+95;LSR zpx;LSR;zpx;$56;6;;;;6.01;6.01;0.04
+96;RMB5 zp;RMB5;zp;$57;6;;;;6.01;6.01;0.04
+97;EOR aby;EOR;aby;$59;5;;;;5.00;5.02;0.04
+98;PHY imp;PHY;imp;$5A;3;;;;3.01;2.97;0.01
+99;TAB imp;TAB;imp;$5B;1;;;;1.00;1.00;0.00
+100;EOR abx;EOR;abx;$5D;5;;;;5.00;5.00;0.04
+101;LSR abx;LSR;abx;$5E;7;;;;7.01;7.00;0.04
+102;BBR5 zpr genommen;BBR5;zpr;$5F;5;;genommen;;6.02;6.01;0.00
+103;BBR5 zpr nicht genommen;BBR5;zpr;$5F;5;;nicht genommen;;5.02;5.02;0.00
+104;ADC izx;ADC;izx;$61;7;;;;7.02;6.98;0.00
+105;BSR + RTS + BRA +2 (Summe);BSR;rl;$63;5;;;;14.02;14.02;0.08
+106;STZ zp;STZ;zp;$64;3;;;;3.01;3.00;0.00
+107;ADC zp;ADC;zp;$65;4;;;;4.00;3.99;0.04
+108;ROR zp;ROR;zp;$66;6;;;;6.01;6.01;0.04
+109;RMB6 zp;RMB6;zp;$67;6;;;;6.01;6.01;0.04
+110;PLA imp;PLA;imp;$68;4;;;;4.02;3.99;0.01
+111;ADC imm;ADC;imm;$69;2;;;;2.01;2.01;0.00
+112;ROR acc;ROR;acc;$6A;1;;;;1.00;1.00;0.00
+113;TZA imp;TZA;imp;$6B;1;;;;1.00;1.00;0.00
+114;ADC abs;ADC;abs;$6D;5;;;;5.02;5.00;0.00
+115;ROR abs;ROR;abs;$6E;7;;;;7.02;7.00;0.00
+116;BBR6 zpr genommen;BBR6;zpr;$6F;5;;genommen;;6.01;5.99;0.04
+117;BBR6 zpr nicht genommen;BBR6;zpr;$6F;5;;nicht genommen;;5.00;5.02;0.04
+118;BVS rel genommen;BVS;rel;$70;2;b;genommen;;4.01;4.03;0.00
+119;BVS rel nicht genommen;BVS;rel;$70;2;b;nicht genommen;;2.01;2.01;0.00
+120;ADC izy;ADC;izy;$71;7;;;;7.01;6.98;0.04
+121;ADC izz;ADC;izz;$72;7;;;;7.01;6.98;0.04
+122;LBVS rl genommen;LBVS;rl;$73;4;;genommen;;5.00;4.98;0.04
+123;LBVS rl nicht genommen;LBVS;rl;$73;4;;nicht genommen;;4.01;4.03;0.00
+124;STZ zpx;STZ;zpx;$74;3;;;;3.00;3.01;0.04
+125;ADC zpx;ADC;zpx;$75;4;;;;4.01;3.99;0.00
+126;ROR zpx;ROR;zpx;$76;6;;;;6.01;5.99;0.04
+127;RMB7 zp;RMB7;zp;$77;6;;;;6.01;6.01;0.04
+128;SEI imp;SEI;imp;$78;1;;;;1.00;1.00;0.00
+129;ADC aby;ADC;aby;$79;5;;;;5.00;4.98;0.04
+130;PLY imp;PLY;imp;$7A;4;;;;4.02;3.92;0.01
+131;TBA imp;TBA;imp;$7B;1;;;;0.99;1.00;0.04
+132;ADC abx;ADC;abx;$7D;5;;;;5.00;4.98;0.04
+133;ROR abx;ROR;abx;$7E;7;;;;7.01;6.98;0.04
+134;BBR7 zpr genommen;BBR7;zpr;$7F;5;;genommen;;6.01;6.01;0.04
+135;BBR7 zpr nicht genommen;BBR7;zpr;$7F;5;;nicht genommen;;5.00;5.00;0.04
+136;BRA rel genommen;BRA;rel;$80;4;b;genommen;;4.01;4.00;0.00
+137;STA izx;STA;izx;$81;6;;;;6.01;6.01;0.04
+138;LBRA rl genommen;LBRA;rl;$83;5;;genommen;;5.00;4.99;0.04
+139;STY zp;STY;zp;$84;3;;;;3.00;3.01;0.04
+140;STA zp;STA;zp;$85;3;;;;3.00;3.00;0.04
+141;STX zp;STX;zp;$86;3;;;;3.01;3.01;0.00
+142;SMB0 zp;SMB0;zp;$87;6;;;;6.01;6.01;0.04
+143;DEY imp;DEY;imp;$88;1;;;;0.99;1.00;0.04
+144;BIT imm;BIT;imm;$89;2;;;;2.01;2.01;0.00
+145;TXA imp;TXA;imp;$8A;1;;;;1.00;1.00;0.00
+146;STY abx;STY;abx;$8B;4;;;;4.00;3.99;0.04
+147;STY abs;STY;abs;$8C;4;;;;4.00;4.03;0.04
+148;STA abs;STA;abs;$8D;4;;;;4.01;4.01;0.00
+149;STX abs;STX;abs;$8E;4;;;;4.00;3.99;0.04
+150;BBS0 zpr nicht genommen;BBS0;zpr;$8F;5;;nicht genommen;;5.02;5.00;0.00
+151;BBS0 zpr genommen;BBS0;zpr;$8F;5;;genommen;;6.02;6.01;0.00
+152;BCC rel genommen;BCC;rel;$90;2;b;genommen;;4.01;4.03;0.00
+153;BCC rel nicht genommen;BCC;rel;$90;2;b;nicht genommen;;1.99;2.01;0.04
+154;STA izy;STA;izy;$91;6;;;;6.01;6.01;0.04
+155;STA izz;STA;izz;$92;6;;;;6.01;6.01;0.04
+156;LBCC rl genommen;LBCC;rl;$93;4;;genommen;;5.00;4.98;0.04
+157;LBCC rl nicht genommen;LBCC;rl;$93;4;;nicht genommen;;4.01;4.01;0.00
+158;STY zpx;STY;zpx;$94;3;;;;3.00;3.01;0.04
+159;STA zpx;STA;zpx;$95;3;;;;3.01;3.01;0.00
+160;STX zpy;STX;zpy;$96;3;;;;3.01;3.00;0.00
+161;SMB1 zp;SMB1;zp;$97;6;;;;6.01;6.01;0.04
+162;TYA imp;TYA;imp;$98;1;;;;1.00;1.00;0.00
+163;STA aby;STA;aby;$99;4;;;;4.01;4.00;0.00
+164;TXS imp;TXS;imp;$9A;1;;;;1.00;1.00;0.00
+165;STX aby;STX;aby;$9B;4;;;;4.00;4.03;0.04
+166;STZ abs;STZ;abs;$9C;4;;;;4.01;3.99;0.00
+167;STA abx;STA;abx;$9D;4;;;;4.00;4.00;0.04
+168;STZ abx;STZ;abx;$9E;4;;;;4.00;4.03;0.04
+169;BBS1 zpr nicht genommen;BBS1;zpr;$9F;5;;nicht genommen;;5.00;4.99;0.04
+170;BBS1 zpr genommen;BBS1;zpr;$9F;5;;genommen;;6.01;6.01;0.04
+171;LDY imm;LDY;imm;$A0;2;;;;2.01;2.01;0.00
+172;LDA izx;LDA;izx;$A1;7;;;;7.01;6.99;0.04
+173;LDX imm;LDX;imm;$A2;2;;;;2.01;2.01;0.00
+174;LDZ imm;LDZ;imm;$A3;2;;;;2.01;2.01;0.00
+175;LDY zp;LDY;zp;$A4;4;;;;4.01;3.99;0.00
+176;LDA zp;LDA;zp;$A5;4;;;;4.01;4.00;0.00
+177;LDX zp;LDX;zp;$A6;4;;;;4.01;4.03;0.00
+178;SMB2 zp;SMB2;zp;$A7;6;;;;6.01;5.99;0.04
+179;TAY imp;TAY;imp;$A8;1;;;;1.00;1.00;0.00
+180;LDA imm;LDA;imm;$A9;2;;;;1.99;2.01;0.04
+181;TAX imp;TAX;imp;$AA;1;;;;1.00;1.00;0.00
+182;LDZ abs;LDZ;abs;$AB;5;;;;5.02;5.02;0.00
+183;LDY abs;LDY;abs;$AC;5;;;;5.00;4.99;0.04
+184;LDA abs;LDA;abs;$AD;5;;;;5.00;4.99;0.04
+185;LDX abs;LDX;abs;$AE;5;;;;5.00;5.02;0.04
+186;BBS2 zpr nicht genommen;BBS2;zpr;$AF;5;;nicht genommen;;5.02;4.99;0.00
+187;BBS2 zpr genommen;BBS2;zpr;$AF;5;;genommen;;6.02;6.01;0.00
+188;BCS rel genommen;BCS;rel;$B0;2;b;genommen;;4.01;4.00;0.00
+189;BCS rel nicht genommen;BCS;rel;$B0;2;b;nicht genommen;;1.99;2.01;0.04
+190;LDA izy;LDA;izy;$B1;7;;;;7.02;6.99;0.00
+191;LDA izz;LDA;izz;$B2;7;;;;7.01;6.98;0.04
+192;LBCS rl genommen;LBCS;rl;$B3;4;;genommen;;5.00;5.02;0.04
+193;LBCS rl nicht genommen;LBCS;rl;$B3;4;;nicht genommen;;4.00;4.00;0.04
+194;LDY zpx;LDY;zpx;$B4;4;;;;4.01;4.01;0.00
+195;LDA zpx;LDA;zpx;$B5;4;;;;4.00;4.03;0.04
+196;LDX zpy;LDX;zpy;$B6;4;;;;4.00;3.99;0.04
+197;SMB3 zp;SMB3;zp;$B7;6;;;;6.01;6.01;0.04
+198;CLV imp;CLV;imp;$B8;1;;;;1.00;1.00;0.00
+199;LDA aby;LDA;aby;$B9;5;;;;5.00;5.00;0.04
+200;TSX imp;TSX;imp;$BA;1;;;;1.00;1.00;0.00
+201;LDZ abx;LDZ;abx;$BB;5;;;;5.02;4.98;0.00
+202;LDY abx;LDY;abx;$BC;5;;;;5.00;5.02;0.04
+203;LDA abx;LDA;abx;$BD;5;;;;5.00;5.00;0.04
+204;LDX aby;LDX;aby;$BE;5;;;;5.00;4.98;0.04
+205;BBS3 zpr nicht genommen;BBS3;zpr;$BF;5;;nicht genommen;;5.02;5.02;0.00
+206;BBS3 zpr genommen;BBS3;zpr;$BF;5;;genommen;;6.01;6.01;0.04
+207;CPY imm;CPY;imm;$C0;2;;;;1.99;2.01;0.04
+208;CMP izx;CMP;izx;$C1;7;;;;7.01;7.00;0.04
+209;CPZ imm;CPZ;imm;$C2;2;;;;2.01;2.01;0.00
+210;DEW zp;DEW;zp;$C3;8;;;;8.01;8.00;0.04
+211;CPY zp;CPY;zp;$C4;4;;;;4.01;4.03;0.00
+212;CMP zp;CMP;zp;$C5;4;;;;4.00;4.01;0.04
+213;DEC zp;DEC;zp;$C6;6;;;;6.01;6.01;0.04
+214;SMB4 zp;SMB4;zp;$C7;6;;;;6.01;5.99;0.04
+215;INY imp;INY;imp;$C8;1;;;;1.00;1.00;0.00
+216;CMP imm;CMP;imm;$C9;2;;;;1.99;1.99;0.04
+217;DEX imp;DEX;imp;$CA;1;;;;1.00;1.00;0.00
+218;ASW abs;ASW;abs;$CB;9;;;;9.02;9.02;0.04
+219;CPY abs;CPY;abs;$CC;5;;;;5.02;4.98;0.00
+220;CMP abs;CMP;abs;$CD;5;;;;5.00;5.00;0.04
+221;DEC abs;DEC;abs;$CE;7;;;;7.01;7.00;0.04
+222;BBS4 zpr nicht genommen;BBS4;zpr;$CF;5;;nicht genommen;;5.02;5.02;0.00
+223;BBS4 zpr genommen;BBS4;zpr;$CF;5;;genommen;;6.01;6.01;0.04
+224;BNE rel genommen;BNE;rel;$D0;2;b;genommen;;4.00;4.03;0.04
+225;BNE rel nicht genommen;BNE;rel;$D0;2;b;nicht genommen;;2.01;1.99;0.00
+226;CMP izy;CMP;izy;$D1;7;;;;7.01;6.99;0.04
+227;CMP izz;CMP;izz;$D2;7;;;;7.01;6.99;0.04
+228;LBNE rl genommen;LBNE;rl;$D3;4;;genommen;;5.02;4.98;0.00
+229;LBNE rl nicht genommen;LBNE;rl;$D3;4;;nicht genommen;;4.00;4.03;0.04
+230;CPZ zp;CPZ;zp;$D4;4;;;;4.01;4.03;0.00
+231;CMP zpx;CMP;zpx;$D5;4;;;;4.00;3.99;0.04
+232;DEC zpx;DEC;zpx;$D6;6;;;;6.01;6.01;0.04
+233;SMB5 zp;SMB5;zp;$D7;6;;;;6.01;6.01;0.04
+234;CLD imp;CLD;imp;$D8;1;;;;3.97;1.00;0.05
+235;CMP aby;CMP;aby;$D9;5;;;;5.01;4.99;0.01
+236;PHX imp;PHX;imp;$DA;3;;;;3.01;2.98;0.01
+237;PHZ imp;PHZ;imp;$DB;3;;;;3.01;3.11;0.01
+238;CPZ abs;CPZ;abs;$DC;5;;;;5.02;5.00;0.00
+239;CMP abx;CMP;abx;$DD;5;;;;5.02;4.98;0.00
+240;DEC abx;DEC;abx;$DE;7;;;;7.01;6.96;0.04
+241;BBS5 zpr nicht genommen;BBS5;zpr;$DF;5;;nicht genommen;;5.02;4.98;0.00
+242;BBS5 zpr genommen;BBS5;zpr;$DF;5;;genommen;;6.01;5.99;0.04
+243;CPX imm;CPX;imm;$E0;2;;;;2.01;2.01;0.00
+244;SBC izx;SBC;izx;$E1;7;;;;7.01;6.98;0.04
+245;LDA isy;LDA;isy;$E2;8;;;;8.03;7.98;0.01
+246;INW zp;INW;zp;$E3;8;;;;8.00;8.00;0.04
+247;CPX zp;CPX;zp;$E4;4;;;;4.01;4.03;0.00
+248;SBC zp;SBC;zp;$E5;4;;;;4.00;3.99;0.04
+249;INC zp;INC;zp;$E6;6;;;;6.02;6.01;0.00
+250;SMB6 zp;SMB6;zp;$E7;6;;;;6.02;6.01;0.00
+251;INX imp;INX;imp;$E8;1;;;;1.00;1.00;0.00
+252;SBC imm;SBC;imm;$E9;2;;;;2.01;2.01;0.00
+253;EOM imp;EOM;imp;$EA;1;;;;1.00;0.99;0.00
+254;ROW abs;ROW;abs;$EB;9;;;;9.00;9.02;0.04
+255;CPX abs;CPX;abs;$EC;5;;;;5.00;5.01;0.04
+256;SBC abs;SBC;abs;$ED;5;;;;5.02;4.98;0.00
+257;INC abs;INC;abs;$EE;7;;;;7.01;6.96;0.04
+258;BBS6 zpr nicht genommen;BBS6;zpr;$EF;5;;nicht genommen;;5.00;4.98;0.04
+259;BBS6 zpr genommen;BBS6;zpr;$EF;5;;genommen;;6.01;6.01;0.04
+260;BEQ rel genommen;BEQ;rel;$F0;2;b;genommen;;4.01;3.99;0.00
+261;BEQ rel nicht genommen;BEQ;rel;$F0;2;b;nicht genommen;;1.99;2.01;0.04
+262;SBC izy;SBC;izy;$F1;7;;;;7.01;6.99;0.04
+263;SBC izz;SBC;izz;$F2;7;;;;7.01;6.99;0.04
+264;LBEQ rl genommen;LBEQ;rl;$F3;4;;genommen;;5.00;4.99;0.04
+265;LBEQ rl nicht genommen;LBEQ;rl;$F3;4;;nicht genommen;;4.00;3.99;0.04
+266;PHW imw;PHW;imw;$F4;6;;;;6.03;6.02;0.01
+267;SBC zpx;SBC;zpx;$F5;4;;;;4.00;4.03;0.04
+268;INC zpx;INC;zpx;$F6;6;;;;6.01;6.01;0.04
+269;SMB7 zp;SMB7;zp;$F7;6;;;;6.01;6.01;0.04
+270;SED imp;SED;imp;$F8;1;;;;1.00;1.00;0.00
+271;SBC aby;SBC;aby;$F9;5;;;;5.00;4.99;0.04
+272;PLX imp;PLX;imp;$FA;4;;;;4.02;3.99;0.01
+273;PLZ imp;PLZ;imp;$FB;4;;;;3.95;3.99;0.22
+274;PHW abs;PHW;abs;$FC;9;;;;9.03;8.93;0.00
+275;SBC abx;SBC;abx;$FD;5;;;;5.00;4.99;0.04
+276;INC abx;INC;abx;$FE;7;;;;7.01;6.98;0.04
+277;BBS7 zpr nicht genommen;BBS7;zpr;$FF;5;;nicht genommen;;5.00;4.99;0.04
+278;BBS7 zpr genommen;BBS7;zpr;$FF;5;;genommen;;6.01;6.01;0.04
+279;Schleife DEX/BNE, Ziel in gleicher Seite (Offset $80);;;;;;;nein;5.01;5.02;0.01
+280;Schleife DEX/BNE, Ziel ueber Seitengrenze (Offset $FE);;;;;;;ja;4.98;6.00;0.08
+281;Schleife DEX/BEQ/BRA, gleiche Seite (Offset $80);;;;;;;nein;7.02;7.00;0.00
+282;Schleife DEX/BEQ/BRA, BRA ueber Seitengrenze (Offset $FE);;;;;;;ja;6.99;8.00;0.08
+283;LDQ zp;;;;;;;;10.02;9.97;0.04
+284;LDQ abs;;;;;;;;11.01;11.00;0.04
+285;LDQ (zp),Z;;;;;;;;13.03;12.98;0.04
+286;LDQ [zp],Z;;;;;;;;16.03;16.02;0.04
+287;STQ zp;;;;;;;;9.00;9.02;0.04
+288;STQ abs;;;;;;;;10.02;10.00;0.04
+289;STQ (zp),Z;;;;;;;;12.03;12.02;0.04
+290;STQ [zp],Z;;;;;;;;15.04;14.92;0.04
+291;ADCQ zp;;;;;;;;11.01;11.00;0.04
+292;ADCQ abs;;;;;;;;12.01;12.02;0.04
+293;SBCQ zp;;;;;;;;11.02;11.00;0.04
+294;SBCQ abs;;;;;;;;12.03;12.02;0.04
+295;ANDQ zp;;;;;;;;11.02;11.00;0.04
+296;ANDQ abs;;;;;;;;12.01;12.02;0.04
+297;ORQ zp;;;;;;;;11.02;11.00;0.04
+298;ORQ abs;;;;;;;;12.03;12.02;0.04
+299;EORQ zp;;;;;;;;11.02;11.00;0.04
+300;EORQ abs;;;;;;;;12.03;12.02;0.04
+301;CPQ zp;;;;;;;;11.01;11.00;0.04
+302;CPQ abs;;;;;;;;12.01;12.02;0.04
+303;BITQ zp;;;;;;;;11.02;11.00;0.04
+304;BITQ abs;;;;;;;;12.04;12.02;0.02
+305;ASLQ Q;;;;;;;;4.00;4.03;0.04
+306;ASLQ zp;;;;;;;;17.03;16.88;0.04
+307;ASLQ abs;;;;;;;;18.02;18.02;0.00
+308;LSRQ Q;;;;;;;;4.01;4.03;0.00
+309;LSRQ zp;;;;;;;;17.03;16.86;0.04
+310;LSRQ abs;;;;;;;;18.02;18.02;0.00
+311;ROLQ Q;;;;;;;;4.00;4.03;0.04
+312;ROLQ zp;;;;;;;;17.03;16.86;0.04
+313;ROLQ abs;;;;;;;;18.02;18.02;0.00
+314;RORQ Q;;;;;;;;4.01;4.00;0.00
+315;RORQ zp;;;;;;;;17.02;16.88;0.00
+316;RORQ abs;;;;;;;;18.04;18.02;0.04
+317;ASRQ Q;;;;;;;;4.00;3.99;0.04
+318;ASRQ zp;;;;;;;;17.01;16.89;0.00
+319;INQ Q;;;;;;;;4.01;4.03;0.00
+320;DEQ Q;;;;;;;;4.00;3.99;0.04
+321;NEGQ Q;;;;;;;;3.00;3.00;0.04
+322;INQ zp;;;;;;;;17.04;16.90;0.04
+323;DEQ zp;;;;;;;;17.02;16.88;0.00
+324;INQ abs;;;;;;;;18.03;18.01;0.04
+325;DEQ abs;;;;;;;;18.02;18.01;0.00
+326;LDA [zp],Z (Flat);;;;;;;;10.02;12.99;0.04
+327;STA [zp],Z (Flat);;;;;;;;9.00;8.99;0.04
+328;ADC [zp],Z (Flat);;;;;;;;10.02;13.97;0.04
+329;CMP [zp],Z (Flat);;;;;;;;10.01;10.01;0.04
+330;LDA (zp),Z (zum Vergleich mit Flat);LDA;izz;$B2;7;;;;7.01;6.99;0.04

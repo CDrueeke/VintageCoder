@@ -27,7 +27,7 @@ def rows_for(ids, reg, stand=None):
 
 
 class BuildPfadeTests(unittest.TestCase):
-    """Release-Bau ohne Pfade der Build-Umgebung: `--remap-path-prefix` und Pfadscan."""
+    """Release-Build ohne Pfade der Build-Umgebung: `--remap-path-prefix` und Pfadscan."""
 
     def test_release_env_ergaenzt_rustflags_und_laesst_das_vorhandene(self):
         env = release.release_env({"RUSTFLAGS": "-C target-cpu=native", "HOME": "/x"})
@@ -43,7 +43,7 @@ class BuildPfadeTests(unittest.TestCase):
         self.assertEqual(ziele[0], "/home"); self.assertEqual(ziele[-1], "/build")
 
     def test_pfadscan_projektordner_nur_als_ganzer_pfadanfang(self):
-        # Docker-Bau: Quelle unter /src; "/src" steckt aber in jedem Cargo-Pfad (.../registry/src/...): kein Fund
+        # Docker-Build: Quelle unter /src; "/src" steckt aber in jedem Cargo-Pfad (.../registry/src/...): kein Fund
         with tempfile.TemporaryDirectory() as t:
             f = os.path.join(t, "prog")
             open(f, "wb").write(b"\x00panic at /cargo/registry/src/index.crates.io-abc/foo-1.0/src/lib.rs\x00crates/vc-x/src/main.rs\x00/build/x.rs\x00")
@@ -164,8 +164,8 @@ class ParserTests(unittest.TestCase):
         with open(os.path.join(release.ROOT, "FEATURES.md"), encoding="utf-8") as f:
             rows, problems = release.parse_features(f.read())
         self.assertEqual(problems, [])
-        self.assertEqual(len(rows), 32)
-        self.assertEqual(len({r["id"] for r in rows}), 32)
+        self.assertEqual(len(rows), 33)
+        self.assertEqual(len({r["id"] for r in rows}), 33)
 
 
 class GlobTests(unittest.TestCase):
@@ -635,6 +635,7 @@ class FeedTests(unittest.TestCase):
             r = subprocess.run(cmd + ["--previous", os.path.join(out, "update.json")], capture_output=True, text=True); self.assertEqual(r.returncode, 0)
             self.assertEqual(json.load(open(os.path.join(out, "update.json"), encoding="utf-8"))["sequence"], 2)
 
+    @unittest.skipUnless(os.path.isfile(os.path.join(HERE, "..", "release", "CHANGELOG.public.md")), "release/CHANGELOG.public.md gibt es nur im Entwicklungs-Repository")
     def test_echtes_aenderungsprotokoll(self):
         with tempfile.TemporaryDirectory() as t:
             r = subprocess.run([sys.executable, os.path.join(HERE, "release.py"), "manifest", "--out", t], capture_output=True, text=True)

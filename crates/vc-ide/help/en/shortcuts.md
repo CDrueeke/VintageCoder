@@ -29,11 +29,13 @@ The commands are in the menu **Project > Debug**. The steps work when a debug se
 |---|---|
 | Alt+F5 | Continue (to the next breakpoint); without a session it starts one |
 | Alt+F6 | Pause |
-| F10 | Step over (a `JSR` runs through) |
-| F11 | Step into (a `JSR` is entered) |
-| Shift+F11 | Step out (to the return of the subroutine) |
-| Shift+F5 | Stop debugging |
+| F10 (Mac: Cmd+Alt+O) | Step over (a `JSR` runs through) |
+| F11 (Mac: Cmd+Alt+I) | Step into (a `JSR` is entered) |
+| Shift+F11 (Mac: Cmd+Alt+U) | Step out (to the return of the subroutine) |
+| Shift+F5 | End the program or the debug session |
 | F9 | Toggle breakpoint on the line with the cursor |
+
+On the Mac, F10, F11 and Shift+F11 are taken by the system, so the shortcuts in brackets apply there. Depending on your Mac settings, function keys also need fn.
 
 **Run to here** (to the cursor line) has no shortcut.
 
@@ -44,11 +46,12 @@ The commands are in the menu **Project > Debug**. The steps work when a debug se
 | Cmd/Ctrl+Shift+O | Open project ... (project file) |
 | Cmd/Ctrl+Shift+W | Close project |
 | Cmd/Ctrl+Alt+0 | Project area |
+| Cmd/Ctrl+Alt+G | Show project structure (who includes whom) |
 | Cmd/Ctrl+O | Open file ... |
 | Cmd/Ctrl+N | New tab (untitled) |
 | Cmd/Ctrl+Shift+T | New note |
 | Cmd/Ctrl+S | Save (also in the sprite editor, character set editor and palette editor) |
-| Cmd/Ctrl+Alt+S | Save all |
+| Cmd/Ctrl+Alt+S | Save all: source files and all editors, including those in their own windows (F5, by contrast, does not save editors; from an editor window only its file) |
 | Cmd/Ctrl+W | Close file |
 | Cmd/Ctrl+Q | Quit VintageCoder |
 
@@ -62,9 +65,11 @@ The commands are in the menu **Project > Debug**. The steps work when a debug se
 | Cmd/Ctrl+Shift+F | Find in project ... (opens the tab **Search** in the tray below the editor) |
 | F12 | Go to definition |
 | Cmd/Ctrl+. | Quick fix |
+| Cmd/Ctrl+Alt+. | Help for the word at the cursor |
 | Cmd/Ctrl+Alt+C | Toggle comment |
 | Cmd/Ctrl+Alt+K | Toggle bookmark |
 | Cmd/Ctrl+Alt+J / Cmd/Ctrl+Alt+H | Next / previous bookmark |
+| Cmd/Ctrl+Alt+L / Cmd/Ctrl+Alt+Shift+L | Next / previous ToDo |
 | F9 | Toggle breakpoint on the line with the cursor |
 
 Suggestions appear by themselves while you type (after typing, after "." and after "@"). There is no separate key to open them, but there is the command **Open completion** in the command palette. The Markdown commands in the Edit menu have the shortcuts Cmd/Ctrl+I (Italic), Cmd/Ctrl+E (Code), Cmd/Ctrl+Shift+X (Strikethrough) and Cmd/Ctrl+Shift+K (Insert link). **Bold** has no shortcut.
@@ -75,8 +80,9 @@ Suggestions appear by themselves while you type (after typing, after "." and aft
 | Cmd/Ctrl+K | Search for a command or file ... (command palette) |
 | Cmd/Ctrl+B | Show / hide sidebar |
 | Cmd/Ctrl+J | Show / hide tray below the editor |
+| Cmd/Ctrl+Alt+A | Open in own window / back to the main window (Help, graphics editors, tracker, disk editor) |
 | Cmd/Ctrl+Alt+B | Show / hide machine panel |
-| Cmd/Ctrl+Alt+Z | Zen mode: only the header, the second row and the work area (press again: back) |
+| Cmd/Ctrl+Alt+Z | Zen mode: only the header and the work area (press again: back) |
 | Cmd/Ctrl+Shift+Enter | Maximize / restore the area with focus |
 | Cmd/Ctrl+Alt+T | Split editor / remove split |
 | Cmd/Ctrl+Alt+Right / Cmd/Ctrl+Alt+Left | Next / previous tab |
@@ -84,7 +90,7 @@ Suggestions appear by themselves while you type (after typing, after "." and aft
 | Cmd/Ctrl+Comma | Settings |
 | F1 | Help for the word under the cursor (opens the help) |
 
-Without a shortcut, but in the menu **View**: Switch light / dark, High contrast, Reset layout, Editor font larger and smaller, Reset appearance, Word wrap and the commands to maximize single areas.
+Without a shortcut, but in the menu **View**: Switch light / dark, High contrast, Reset layout, Editor font larger and smaller, Reset appearance, Word wrap, Show cycles in the editor and the commands to maximize single areas.
 
 ## Single keys in the editors
 As soon as the canvas of an editor has the focus and no text field is active, single keys (letters, digits, plus and minus) apply. They do not work when **Cmd**, **Ctrl** or **Alt** is held down.

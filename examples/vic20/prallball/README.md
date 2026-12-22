@@ -3,7 +3,7 @@
 Ball-und-Schlaeger-Spiel in Assembler fuer den VC-20 (PAL) mit **mindestens 8 KB Erweiterung** ($2000-$3FFF; 3,5 KB intern + 8 KB = rund 11,5 KB). Der VIC-I
 hat keine Sprites und nur 22 x 23 Zeichen; die Spiellogik ist deshalb eine **schlanke Neufassung** (nicht der Code der anderen Systeme). Quelltext ausfuehrlich kommentiert.
 
-- **Bauen:** `vcc build .` (oder IDE F7; Projekteinstellung `memory: 8k`). Start: `xvic -memory 8k -autostart build/disk.d64` (Diskette; **nicht** die PRG allein einspielen, sonst bleibt der
+- **Build:** `vcc build .` (oder IDE F7; Projekteinstellung `memory: 8k`). Start: `xvic -memory 8k -autostart build/disk.d64` (Diskette; **nicht** die PRG allein einspielen, sonst bleibt der
   Dateizugriff der Bestenliste ohne Laufwerk).
 - **Bedienung:** Joystick (einziger Anschluss) oder Tastatur: Z links, X rechts, Leertaste Feuer, P Pause, RUN/STOP zurueck zum Titel. Namenseingabe: tippen, RETURN (30 s Auto-Bestaetigung).
 - **Anzeige:** 22 x 23 Zeichen (176 x 184 Punkte): Bildschirm `$1000`, Farb-RAM `$9400`, **eigener Zeichensatz im RAM bei `$1C00`** (der VIC-I sieht nur Speicher unter `$2000`; die Textzeichen 0..63

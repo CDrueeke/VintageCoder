@@ -93,6 +93,14 @@ pub fn register(pf: &mut ProjectFile, bas_rel: &str, out_rel: &str, target: &str
 /// Konvertiert `req.rel` und schreibt Assembler und Zeilenkarte; trägt die Ausgabe auf Wunsch in die Projektdatei ein.
 pub fn convert_file(root: &Path, data: &Path, req: &Req) -> Result<Report, Vec<Diagnostic>> {
     let err = |m: vc_core::Msg| vec![Diagnostic::error("E330", &req.rel, 0, m)];
+    // Plus/4: die Laufzeit ist nur für 64 KB geprüft; 16 und 32 KB (auch die alte Kennung `c16`) sind gesperrt
+    let mut req = req.clone();
+    if vc_target::canonical_id(&req.target) == "plus4" {
+        let stufe = vc_target::project_memory(root, &req.target).or_else(|| vc_target::alias_memory(&req.target).map(String::from));
+        if let Some(m) = stufe.filter(|m| m != "64k") { return Err(err(vc_core::msg!("diag-ide-e330-plus4-memory", memory = m.trim_end_matches('k')))); }
+        req.target = "plus4".into();
+    }
+    let req = &req;
     let Some(ti) = vc_basic::b2a::target_info(&req.target) else { return Err(err(vc_core::msg!("diag-ide-e330-target-unsupported", target = &req.target, available = vc_basic::b2a::TARGETS.iter().map(|t| t.id).collect::<Vec<_>>().join(", ")))) };
     let lower = req.rel.to_ascii_lowercase();
     if !(lower.ends_with(".bas") || lower.ends_with(".lst") || lower.ends_with(".tur")) { return Err(err(vc_core::msg!("diag-ide-e330-wrong-extension"))); }

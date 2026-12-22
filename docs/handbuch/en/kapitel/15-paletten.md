@@ -8,7 +8,7 @@ siehe_auch: [zeichensatz, sprites]
 referenz: [mega65, export, graphics]
 teil: Part IV: Graphics and sound
 i18n_status: maschinell
-i18n_quelle: fda6b935b211
+i18n_quelle: 9d9e6cbde705
 ---
 
 # Palettes
@@ -61,7 +61,7 @@ vcc media new pal --profile mega65.palette
 ```
 
 1. **Open the project:** Open your MEGA65 project. *Expected:* In the file tree there is `graphics/pal.vcpal`.
-2. **Open the palette:** At the top, choose the main section **Graphics** and in the second row **Palette**. If nothing is open yet, the editor shows the **Palette files** of the project as buttons; click `graphics/pal.vcpal`. A double-click on the file in the file tree also opens it in the palette editor. *Expected:* on the left a grid with 256 color fields, on the right the card **Color 0**.
+2. **Open the palette:** At the top, choose the main section **Graphics** and in the menu of the button **Palette**. If nothing is open yet, the editor shows the **Palette files** of the project as buttons; click `graphics/pal.vcpal`. A double-click on the file in the file tree also opens it in the palette editor. *Expected:* on the left a grid with 256 color fields, on the right the card **Color 0**.
 3. **Choose an entry:** click a field (16 fields per row) or use the arrow keys. *Expected:* On the right the card **Color n** appears with the color field, the footer shows number and hex value, for example "Color 3 ($03) of 256".
 4. **Change the color:** drag the sliders **Red**, **Green** and **Blue** (0 to 255 each), or enter a color as `#rrggbb` in the field **Hex value** and confirm with the Enter key. *Expected:* The field in the grid shows the new color, the footer says "● unsaved".
 5. **Back:** **Cmd/Ctrl+Z**; **Cmd/Ctrl+Shift+Z** brings the step back. **Default palette** (button above the grid) sets all entries to the supplied palette.
@@ -134,7 +134,7 @@ done:   jmp done
 
 The other systems have **no** freely changeable palette, because the colors are hardware. The sprite editor and the character set editor show the color grid of the system on the right in the **Colors** card: on the C64 16 fields, on the Atari 128 (with the **Palette view** **Project**, **PAL** or **NTSC**). You first choose a color value (for example the sprite color), then you click a field and assign it to the value. The number is saved, not the color tone.
 
-![The color card in the sprite editor for the Atari: the selected player color and below it the grid of the 128 fixed colors with the palette view Project, PAL or NTSC.](bild:palette-atari "On the Atari you pick one of 128 fixed colors; the video standard changes how they look.")
+![The PLAYER/MISSILE card in the sprite editor for the Atari: the grid of the 128 fixed colors with the palette view Project, PAL or NTSC, below it the widths of players 0 to 3 and the priority.](bild:palette-atari "On the Atari you pick one of 128 fixed colors; the video standard changes how they look.")
 
 ## Hardware features and limits
 

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import { hinweis } from "../tip";
   import { zahlenBit, zahlenBreite, zahlenEinsetzen, zahlenKopieren, zahlenText, zw } from "../zahlen.svelte";
   import Dialog from "./Dialog.svelte";
   import { t } from "../i18n.svelte";
@@ -21,7 +22,7 @@
             {#each arten as [art, schl] (art)}
               <div class="row"><dt>{t(schl)}</dt><dd class="mono" data-zw={art}>{w[art]}</dd>
                 <button type="button" class="btn sm" data-zw={`kopieren-${art}`} onclick={() => void zahlenKopieren(art)}>{t("zahlen-kopieren")}</button>
-                <button type="button" class="btn sm" data-zw={`einsetzen-${art}`} title={t("zahlen-in-den-editor-an-der-schreibmarke")} onclick={() => zahlenEinsetzen(art)}>{t("zahlen-einsetzen")}</button></div>
+                <button type="button" class="btn sm" data-zw={`einsetzen-${art}`} use:hinweis={t("zahlen-in-den-editor-an-der-schreibmarke")} onclick={() => zahlenEinsetzen(art)}>{t("zahlen-einsetzen")}</button></div>
             {/each}
             <div class="row"><dt>{t("zahlen-mit-vorzeichen-b-bit", { b: w.bits ?? 8 })}</dt><dd class="mono" data-zw="signed">{w.signed}</dd></div>
             <div class="row"><dt>{t("zahlen-lo-hi-byte")}</dt><dd class="mono" data-zw="bytes">{w.lo} / {w.hi}</dd></div>
@@ -45,8 +46,9 @@
   </Dialog>
 {/if}
 <style>
-  .zw { display: flex; flex-direction: column; gap: 10px; min-width: 460px; } label { display: flex; flex-direction: column; gap: 4px; } .inp { width: 100%; font: inherit; } .mono { font-family: var(--font-mono, monospace); }
-  .kv { margin: 0; display: flex; flex-direction: column; gap: 4px; } .row { display: flex; align-items: center; gap: 8px; } dt { width: 190px; color: var(--dim); font-size: 12px; } dd { margin: 0; flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  .bits { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; } .bit { width: 26px; height: 28px; border-radius: 6px; border: 1px solid var(--line2); background: var(--card); font-family: var(--font-mono, monospace); } .bit.an { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .breite { margin-left: auto; display: flex; gap: 4px; } .small { font-size: 12px; margin: 0; } .dim { color: var(--dim); } .err { color: var(--err); }
+  .zw { display: flex; flex-direction: column; gap: var(--s-2); min-width: min(500px, var(--dlg-innen)); } label { display: flex; flex-direction: column; gap: 4px; } .inp { width: 100%; font: inherit; } .mono { font-family: var(--font-mono, monospace); }
+  /* Raster statt fester Beschriftungsbreite: in schmalen Fenstern (Zoom) bekommt der Wert den Platz, den die Beschriftungen nicht brauchen (dev#100) */
+  .kv { margin: 0; display: grid; grid-template-columns: fit-content(190px) minmax(0, 1fr) auto auto; align-items: center; gap: 4px 8px; } .row { display: contents; } dt { grid-column: 1; color: var(--dim); font-size: var(--fs-2); } dd { margin: 0; min-width: 0; overflow-wrap: anywhere; } dd:last-child { grid-column: 2 / -1; }
+  .bits { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; } .bit { width: 26px; height: 28px; border-radius: var(--r-sm); border: 1px solid var(--line2); background: var(--card); font-family: var(--font-mono, monospace); } .bit.an { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .breite { margin-left: auto; display: flex; gap: 4px; } .small { font-size: var(--fs-2); margin: 0; } .dim { color: var(--dim); } .err { color: var(--err); }
 </style>

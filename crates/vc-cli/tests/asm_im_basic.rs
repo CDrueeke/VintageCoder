@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! `#asm` im nativen BASIC über alle Zielsysteme: Bau mit `vcc basic`, Ablage des Codes, Ersetzen von `asm.<Label>`, mehrere `#asm`-Zeilen,
+//! `#asm` im nativen BASIC über alle Zielsysteme: Build mit `vcc basic`, Ablage des Codes, Ersetzen von `asm.<Label>`, mehrere `#asm`-Zeilen,
 //! `#asm` in eingebundenen Dateien. Dazu zwei Lauftests gegen echte Emulatoren (nur mit `VC_EMU_TESTS=1`): C64 in VICE, MEGA65 in Xemu.
 use std::path::PathBuf;
 use std::process::{Command, Output};
@@ -122,7 +122,7 @@ fn c64_lauf_in_vice_der_code_laeuft_und_kehrt_zurueck() {
     assert_eq!(w, (123, 77), "Code lief nicht oder kehrte nicht zurück ($C100/$C101)");
 }
 
-/// MEGA65 in Xemu: der vom Bau erzeugte Loader `@asm_sp` liest die DATA-Zeilen in den Speicher, danach läuft der Code.
+/// MEGA65 in Xemu: der vom Build erzeugte Loader `@asm_sp` liest die DATA-Zeilen in den Speicher, danach läuft der Code.
 /// Nicht auf macOS: Xemu stürzt dort beim Fortsetzen nach dem Anhalten ab, und auch der Test `xemu_runs_a_basic_program` in `vc-emu` läuft dort nicht.
 /// Ungeprüft auf Windows und Linux (nicht auf diesem Rechner gelaufen).
 #[test]
@@ -132,7 +132,7 @@ fn mega65_lauf_in_xemu_lader_aus_data_zeilen_und_aufruf() {
     let sd = Mega65::xemu_sd_dir().expect("MEGA65.ROM nicht gefunden (VC_XEMU_SD setzen)");
     let d = tmp("xemu");
     std::fs::write(d.join("code.asm"), CODE).unwrap();
-    // benanntes Programm: der Bau erzeugt den Loader `@asm_sp` (BANK 0, DATA lesen, POKE); das Programm ruft ihn nur auf
+    // benanntes Programm: der Build erzeugt den Loader `@asm_sp` (BANK 0, DATA lesen, POKE); das Programm ruft ihn nur auf
     std::fs::write(d.join("t.bas"), "#asm \"code.asm\" as sp\nPOKE 6402,1\nGOSUB @asm_sp\nPOKE 6403,1\nSYS asm.sp.start\nPOKE 6401,77\nEND\n").unwrap();
     let (o, prg) = bau(&d, "t.bas", "mega65");
     assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
@@ -169,7 +169,7 @@ fn benannte_programme_eigener_namensraum_und_loader_auf_allen_systemen() {
     assert!(!o.status.success() && String::from_utf8_lossy(&o.stderr).contains("B177"), "{}", String::from_utf8_lossy(&o.stderr));
 }
 
-/// Mit festem `.org` nennen Bauprotokoll und `asm.…base_addr` die echte Adresse, nicht den Standardplatz; der nächste Block bleibt auf dem Standardplatz.
+/// Mit festem `.org` nennen Build-Protokoll und `asm.…base_addr` die echte Adresse, nicht den Standardplatz; der nächste Block bleibt auf dem Standardplatz.
 #[test]
 fn feste_adresse_gilt_auch_fuer_base_addr() {
     let d = tmp("fest");
@@ -268,7 +268,7 @@ fn data_auf_nicht_unterstuetzten_commodore_systemen_ist_ein_fehler() {
     for sys in ["c64", "mega65", "atari8"] { if sys == "atari8" { std::fs::write(d.join("t.bas"), "#asm \"code.asm\" data\nX = USR(asm.start)\n").unwrap(); } let (o, _) = bau(&d, "t.bas", sys); assert!(o.status.success(), "{sys}: {}", String::from_utf8_lossy(&o.stderr)); }
 }
 
-/// Block `#asm name` … `#endasm` direkt im BASIC-Text: derselbe Bau wie mit der Datei-Form (byte-gleich), auf C64 (hinter dem Text und mit `data`), MEGA65 und Atari.
+/// Block `#asm name` … `#endasm` direkt im BASIC-Text: derselbe Build wie mit der Datei-Form (byte-gleich), auf C64 (hinter dem Text und mit `data`), MEGA65 und Atari.
 #[test]
 fn block_im_text_baut_wie_die_datei_form() {
     let d = tmp("block");

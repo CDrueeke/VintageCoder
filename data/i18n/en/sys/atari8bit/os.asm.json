@@ -397,73 +397,73 @@
    "status": "maschinell"
   },
   "/L86": {
-   "de": "Offset: Gerätekennung",
-   "en": "Offset: device identifier",
+   "de": "Feld (Kanal 0): Gerätekennung",
+   "en": "Field (channel 0): device identifier",
    "status": "maschinell"
   },
   "/L87": {
-   "de": "Offset: Gerätenummer",
-   "en": "Offset: device number",
+   "de": "Feld (Kanal 0): Gerätenummer",
+   "en": "Field (channel 0): device number",
    "status": "maschinell"
   },
   "/L88": {
-   "de": "Offset: Kommando",
-   "en": "Offset: command",
+   "de": "Feld (Kanal 0): Kommando",
+   "en": "Field (channel 0): command",
    "status": "maschinell"
   },
   "/L89": {
-   "de": "Offset: Status",
-   "en": "Offset: status",
+   "de": "Feld (Kanal 0): Status",
+   "en": "Field (channel 0): status",
    "status": "maschinell"
   },
   "/L90": {
-   "de": "Offset: Pufferadresse niedrig",
-   "en": "Offset: buffer address low",
+   "de": "Feld (Kanal 0): Pufferadresse niedrig",
+   "en": "Field (channel 0): buffer address low",
    "status": "maschinell"
   },
   "/L91": {
-   "de": "Offset: Pufferadresse hoch",
-   "en": "Offset: buffer address high",
+   "de": "Feld (Kanal 0): Pufferadresse hoch",
+   "en": "Field (channel 0): buffer address high",
    "status": "maschinell"
   },
   "/L92": {
-   "de": "Offset: PUT-Routine niedrig",
-   "en": "Offset: PUT routine low",
+   "de": "Feld (Kanal 0): PUT-Routine niedrig",
+   "en": "Field (channel 0): PUT routine low",
    "status": "maschinell"
   },
   "/L93": {
-   "de": "Offset: PUT-Routine hoch",
-   "en": "Offset: PUT routine high",
+   "de": "Feld (Kanal 0): PUT-Routine hoch",
+   "en": "Field (channel 0): PUT routine high",
    "status": "maschinell"
   },
   "/L94": {
-   "de": "Offset: Pufferlänge niedrig",
-   "en": "Offset: buffer length low",
+   "de": "Feld (Kanal 0): Pufferlänge niedrig",
+   "en": "Field (channel 0): buffer length low",
    "status": "maschinell"
   },
   "/L95": {
-   "de": "Offset: Pufferlänge hoch",
-   "en": "Offset: buffer length high",
+   "de": "Feld (Kanal 0): Pufferlänge hoch",
+   "en": "Field (channel 0): buffer length high",
    "status": "maschinell"
   },
   "/L96": {
-   "de": "Offset: Zusatz 1 (Öffnungsmodus)",
-   "en": "Offset: auxiliary 1 (open mode)",
+   "de": "Feld (Kanal 0): Zusatz 1 (Öffnungsmodus)",
+   "en": "Field (channel 0): auxiliary 1 (open mode)",
    "status": "maschinell"
   },
   "/L97": {
-   "de": "Offset: Zusatz 2",
-   "en": "Offset: auxiliary 2",
+   "de": "Feld (Kanal 0): Zusatz 2",
+   "en": "Field (channel 0): auxiliary 2",
    "status": "maschinell"
   },
   "/L98": {
-   "de": "Offset: Zusatz 3",
-   "en": "Offset: auxiliary 3",
+   "de": "Feld (Kanal 0): Zusatz 3",
+   "en": "Field (channel 0): auxiliary 3",
    "status": "maschinell"
   },
   "/L99": {
-   "de": "Offset: Zusatz 4",
-   "en": "Offset: auxiliary 4",
+   "de": "Feld (Kanal 0): Zusatz 4",
+   "en": "Field (channel 0): auxiliary 4",
    "status": "maschinell"
   },
   "/L101": {
@@ -592,146 +592,166 @@
    "status": "maschinell"
   },
   "/L128": {
+   "de": "Start- und Kaltstartzellen (Seite 2)",
+   "en": "Start and cold-start cells (page 2)",
+   "status": "maschinell"
+  },
+  "/L129": {
+   "de": "Kaltstart-Flag (0 = Warmstart möglich)",
+   "en": "Cold start flag (0 = warm start possible)",
+   "status": "maschinell"
+  },
+  "/L130": {
+   "de": "Startadresse des geladenen Programms (2 Byte, XEX)",
+   "en": "Start address of the loaded program (2 bytes, XEX)",
+   "status": "maschinell"
+  },
+  "/L131": {
+   "de": "Init-Adresse des geladenen Segments (2 Byte, XEX)",
+   "en": "Init address of the loaded segment (2 bytes, XEX)",
+   "status": "maschinell"
+  },
+  "/L133": {
    "de": "Fließkommapaket des Betriebssystems (6-Byte-BCD: Byte 0 = Vorzeichen + Exponent zur Basis 100 (Excess $40), Byte 1-5 = Ziffernpaare)",
    "en": "Floating-point package of the operating system (6-byte BCD: byte 0 = sign + exponent to base 100 (excess $40), bytes 1-5 = digit pairs)",
    "status": "maschinell"
   },
-  "/L129": {
+  "/L134": {
    "de": "Gleitkomma-Register 0 (6 Byte); Ganzzahl-Ein-/Ausgabe: FR0 niedrig, FR0+1 hoch",
    "en": "Floating-point register 0 (6 bytes); integer input/output: FR0 low, FR0+1 high",
    "status": "maschinell"
   },
-  "/L130": {
+  "/L135": {
    "de": "Gleitkomma-Register 1 (6 Byte)",
    "en": "Floating-point register 1 (6 bytes)",
    "status": "maschinell"
   },
-  "/L131": {
+  "/L136": {
    "de": "Index in den Eingabepuffer (AFP)",
    "en": "Index into the input buffer (AFP)",
    "status": "maschinell"
   },
-  "/L132": {
+  "/L137": {
    "de": "Zeiger auf den Text (AFP liest, FASC liefert)",
    "en": "Pointer to the text (AFP reads, FASC delivers)",
    "status": "maschinell"
   },
-  "/L133": {
+  "/L138": {
    "de": "Zeiger für FLD0P/FLD1P/FST0P",
    "en": "Pointer for FLD0P/FLD1P/FST0P",
    "status": "maschinell"
   },
-  "/L134": {
+  "/L139": {
    "de": "Zeilenpuffer des Pakets (FASC schreibt hierhin)",
    "en": "Line buffer of the package (FASC writes here)",
    "status": "maschinell"
   },
-  "/L135": {
+  "/L140": {
    "de": "Text ab (INBUFF)+CIX -> FR0; C gesetzt: kein gültiges Zahlenformat",
    "en": "Text from (INBUFF)+CIX -> FR0; C set: not a valid number format",
    "status": "maschinell"
   },
-  "/L136": {
+  "/L141": {
    "de": "FR0 -> Text bei (INBUFF); letztes Zeichen hat Bit 7 gesetzt",
    "en": "FR0 -> text at (INBUFF); last character has bit 7 set",
    "status": "maschinell"
   },
-  "/L137": {
+  "/L142": {
    "de": "Ganzzahl 0..65535 in FR0/FR0+1 -> FR0",
    "en": "Integer 0..65535 in FR0/FR0+1 -> FR0",
    "status": "maschinell"
   },
-  "/L138": {
+  "/L143": {
    "de": "FR0 -> Ganzzahl (gerundet) in FR0/FR0+1; C gesetzt: außerhalb 0..65535",
    "en": "FR0 -> integer (rounded) in FR0/FR0+1; C set: outside 0..65535",
    "status": "maschinell"
   },
-  "/L139": {
+  "/L144": {
    "de": "FR0 = 0",
    "en": "FR0 = 0",
    "status": "unverändert"
   },
-  "/L140": {
+  "/L145": {
    "de": "6 Byte ab (X) auf Null setzen",
    "en": "Set 6 bytes starting at (X) to zero",
    "status": "maschinell"
   },
-  "/L141": {
+  "/L146": {
    "de": "FR0 = FR0 - FR1; C gesetzt: Überlauf",
    "en": "FR0 = FR0 - FR1; C set: overflow",
    "status": "maschinell"
   },
-  "/L142": {
+  "/L147": {
    "de": "FR0 = FR0 + FR1",
    "en": "FR0 = FR0 + FR1",
    "status": "unverändert"
   },
-  "/L143": {
+  "/L148": {
    "de": "FR0 = FR0 * FR1",
    "en": "FR0 = FR0 * FR1",
    "status": "unverändert"
   },
-  "/L144": {
+  "/L149": {
    "de": "FR0 = FR0 / FR1; C gesetzt: Division durch 0 oder Überlauf",
    "en": "FR0 = FR0 / FR1; C set: division by 0 or overflow",
    "status": "maschinell"
   },
-  "/L145": {
+  "/L150": {
    "de": "FR0 = (X niedrig/Y hoch)",
    "en": "FR0 = (X low/Y high)",
    "status": "maschinell"
   },
-  "/L146": {
+  "/L151": {
    "de": "FR0 = (FLPTR)",
    "en": "FR0 = (FLPTR)",
    "status": "unverändert"
   },
-  "/L147": {
+  "/L152": {
    "de": "FR1 = (X/Y)",
    "en": "FR1 = (X/Y)",
    "status": "unverändert"
   },
-  "/L148": {
+  "/L153": {
    "de": "FR1 = (FLPTR)",
    "en": "FR1 = (FLPTR)",
    "status": "unverändert"
   },
-  "/L149": {
+  "/L154": {
    "de": "(X/Y) = FR0",
    "en": "(X/Y) = FR0",
    "status": "unverändert"
   },
-  "/L150": {
+  "/L155": {
    "de": "(FLPTR) = FR0",
    "en": "(FLPTR) = FR0",
    "status": "unverändert"
   },
-  "/L151": {
+  "/L156": {
    "de": "FR1 = FR0",
    "en": "FR1 = FR0",
    "status": "unverändert"
   },
-  "/L152": {
+  "/L157": {
    "de": "FR0 = e^FR0; C gesetzt: Überlauf",
    "en": "FR0 = e^FR0; C set: overflow",
    "status": "maschinell"
   },
-  "/L153": {
+  "/L158": {
    "de": "FR0 = 10^FR0",
    "en": "FR0 = 10^FR0",
    "status": "unverändert"
   },
-  "/L154": {
+  "/L159": {
    "de": "FR0 = ln(FR0); C gesetzt: FR0 <= 0",
    "en": "FR0 = ln(FR0); C set: FR0 <= 0",
    "status": "maschinell"
   },
-  "/L155": {
+  "/L160": {
    "de": "FR0 = log10(FR0)",
    "en": "FR0 = log10(FR0)",
    "status": "unverändert"
   },
-  "/L156": {
+  "/L161": {
    "de": "Polynom auswerten: A = Anzahl der Koeffizienten, X/Y = Tafel (6-Byte-BCD, höchste Potenz zuerst), FR0 = Argument",
    "en": "Evaluate polynomial: A = number of coefficients, X/Y = table (6-byte BCD, highest power first), FR0 = argument",
    "status": "maschinell"

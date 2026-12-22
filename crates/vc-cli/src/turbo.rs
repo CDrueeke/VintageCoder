@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! `vcc turbo …`: Turbo-BASIC-XL-Diskette des Anwenders prüfen, ins Projekt bereitstellen, verkleinern und das Projekt starten.
-//! Bauen geschieht mit `vcc build`, Dateien in einem bestehenden ATR ändern mit `vcc disk atr --base`.
+//! Build geschieht mit `vcc build`, Dateien in einem bestehenden ATR ändern mit `vcc disk atr --base`.
 use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;

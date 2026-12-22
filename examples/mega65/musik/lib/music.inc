@@ -26,10 +26,10 @@
 ;   schreiben, dabei das Gate kurz aus- und wieder einschalten, damit die Hüllkurve neu startet). Nach der letzten Zeile folgt das
 ;   nächste Pattern der Reihenfolge; steht dort $FF, springt die Routine auf die Wiederholungsposition.
 ; Selbstverändernder Code: music_init trägt die Tabellenadressen (order, patterns, ins, patsize) in die Operanden einzelner Befehle der
-;   Spielroutine ein (Marken mus_o1.., mus_pb_.., mus_ps_.., mus_ib_..: `.const x = *` gibt dem nächsten Befehl einen Namen, x+1 ist
+;   Spielroutine ein (Labels mus_o1.., mus_pb_.., mus_ps_.., mus_ib_..: `.const x = *` gibt dem nächsten Befehl einen Namen, x+1 ist
 ;   dessen Operand). Die Spielroutine muss deshalb im RAM stehen (nicht im ROM/Modul), und music_init muss vor dem ersten music_play laufen.
 ; Zeropage: $F7-$FA dürfen zwischen den music_play-Aufrufen nicht anderweitig benutzt werden: mus_ptr ($F7/$F8) behält den Stand der
-;   aktuellen Patternzeile von einem Aufruf zum nächsten. (Die Kachel-Bibliothek benutzt $F7-$FE – nicht zusammen verwenden.)
+;   aktuellen Patternzeile von einem Aufruf zum nächsten. (Die Tile-Bibliothek benutzt $F7-$FE – nicht zusammen verwenden.)
 ; Interruptsicherheit: music_play ist nicht wiedereintrittsfähig; sie darf nur von einer Stelle aufgerufen werden (z. B. nur im IRQ).
 ;   Register A, X, Y und Flags werden verändert; der IRQ-Rahmen muss sie retten.
 

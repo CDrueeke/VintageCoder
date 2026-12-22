@@ -1,5 +1,5 @@
 {
-  "i18n": { "status": "geprüft", "source_hash": "bebd317b9ec5" },
+  "i18n": { "status": "geprüft", "source_hash": "1b4ed5e2d2b6" },
   "command": "new",
   "group": "projekte",
   "summary": "Create a new project from a template",
@@ -21,7 +21,7 @@
       ],
       "options": [
         { "flag": "--target", "short": "", "value": "system[,system...]", "group": "projekt",
-          "help": "Target systems, separated by commas. Each gets its own sources under src/<system>/. The template must support the system.",
+          "help": "Target systems, separated by commas. Each gets its own sources under src/<system>/. The template must support the system. c16 creates the target plus4 with 16 KB.",
           "default": "c64", "default_text": "", "repeat": false, "required": false },
         { "flag": "--template", "short": "", "value": "template", "group": "projekt",
           "help": "File template: assembler program, BASIC or only the project file with src/.",

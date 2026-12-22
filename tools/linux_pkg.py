@@ -183,7 +183,7 @@ def installed_paths(files):
 def dependencies(cfg, distro, which, links, version, fmt, libc_min=None):
     """Beziehungen eines Pakets: {'depends': [...], 'recommends': [...], 'suggests': [...]} als Textzeilen im Format der Distribution.
 
-    cli: nur libc (deb: mit Mindestversion der Bau-glibc; rpm erzeugt die ELF-Abhaengigkeiten selbst) und die gewaehlten Anbindungen
+    cli: nur libc (deb: mit Mindestversion der Build-glibc; rpm erzeugt die ELF-Abhaengigkeiten selbst) und die gewaehlten Anbindungen
     (vice, atari800) als Recommends/Suggests laut Distribution. ide: GUI-Bibliotheken, vintagecoder-cli in gleicher Version, Empfehlungen."""
     dc = cfg["distros"][distro]
     rel = {"depends": [], "recommends": [], "suggests": []}
@@ -318,7 +318,7 @@ def sha256_file(path):
     return h.hexdigest()
 
 
-# ---------------------------------------------------------------- Bauen
+# ---------------------------------------------------------------- Build
 
 def need_tool(name):
     if not shutil.which(name):

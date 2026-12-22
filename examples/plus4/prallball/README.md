@@ -4,7 +4,7 @@ Ball-und-Schlaeger-Spiel in Assembler fuer den Commodore Plus/4 (PAL, 64 KB; **C
 Die Spiellogik (Ball, Steine, Extras, Bonus-/Bosslevel) ist ein 6502-Programm und der C64-Fassung aehnlich; Anzeige, Figuren,
 Klang und Eingabe sind Plus/4-spezifisch. Der Quelltext ist ausfuehrlich kommentiert.
 
-- **Bauen:** `vcc build .` (oder IDE F7); Start: `xplus4 -autostart build/prallball.prg` (oder `build/disk.d64`: Bestenliste auf dasselbe Laufwerk).
+- **Build:** `vcc build .` (oder IDE F7); Start: `xplus4 -autostart build/prallball.prg` (oder `build/disk.d64`: Bestenliste auf dasselbe Laufwerk).
 - **Bedienung:** Joystick (beide Anschluesse) oder Tastatur (Z links, X rechts, Leertaste Feuer, RUN/STOP Abbruch; die Taste P meldet die Eingabe-Bibliothek zwar als Pause, das Spiel wertet sie aber nicht aus); Namenseingabe: Tippen + RETURN (oder Joystick: hoch/runter Zeichen, links/rechts Cursor, Feuer).
 - **Anzeige (TED):** Mehrfarb-Textmodus 40 x 25 mit eigenem Zeichensatz im RAM (`$F000`). Der TED hat **keine Sprites**: Ball (bis 3), Schlaeger (16/32/48 Punkte), Muenze und
   Laserschuesse sind **Zeichen-Sprites** (Compositor `tsp_render`): im Bildwechsel werden die Zellen unter den Sprites mit Pool-Zeichen (Codes 128..191) belegt, deren Bitmuster aus
@@ -26,7 +26,7 @@ Klang und Eingabe sind Plus/4-spezifisch. Der Quelltext ist ausfuehrlich komment
   BCD-Punkte, Richtungstabelle, Schlaegerabprall, Steinkollision, Durchschlag, alle 24 Levels, Bestenliste mit CRC und Geraeteauswahl, Compositor mit unabhaengig berechneten Bitmustern,
   Klangeffekte und Musikschritte). Die Taktmessung (`cycles`) gibt es bei `xplus4` nicht.
 - **Testfassungen (`-D`):** `AUTOPLAY` (Rechner spielt), `STARTLEVEL=n` (0-basiert), `TESTMULTI`, `TESTLASER`, `TESTLOSE` (verliert absichtlich: Spielende/Namenseingabe), `TESTCAP` (jeder Stein laesst eine Kapsel fallen), `NOTICKER` (kein Ticker in der Demo), `TESTFPS` (Zaehler
-  in Zeile 24: Schleifen, Bildwechsel, verpasste Bilder). Bauen: `vcc asm prallball.asm --target plus4 --cpu 7501 -D AUTOPLAY=1 -o x.prg`.
+  in Zeile 24: Schleifen, Bildwechsel, verpasste Bilder). Build: `vcc asm prallball.asm --target plus4 --cpu 7501 -D AUTOPLAY=1 -o x.prg`.
 - **Werkzeuge:** `tools/gen.py` (Richtungstabelle, Levels, Zeichen, Zeichen-Sprites), `tools/make_levels.py` (Levelentwuerfe), `tools/compose.py` (Titelmusik, gleiche Noten wie C64).
 
 ## Einstellungen und Demo-Spieler (neu)

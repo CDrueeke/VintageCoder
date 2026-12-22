@@ -9,7 +9,10 @@ use vc_ide::settings::{self, Settings};
 /// Dateiname mit Endung: fehlt jede Endung, wird `endung` ergänzt
 fn mit_endung(name: &str, endung: &str) -> String { let datei = name.rsplit(['/', '\\']).next().unwrap_or(name); if name.is_empty() || datei.trim_start_matches('.').contains('.') { name.to_string() } else { format!("{name}.{endung}") } }
 
-fn aus_json(v: &Value) -> Result<Settings, Fehler> { serde_json::from_value::<Settings>(v.clone()).map_err(|e| Fehler::mit("einst-ungueltig", json!({ "detail": e.to_string() }))) }
+fn aus_json(v: &Value) -> Result<Settings, Fehler> {
+    let mut s = serde_json::from_value::<Settings>(v.clone()).map_err(|e| Fehler::mit("einst-ungueltig", json!({ "detail": e.to_string() })))?;
+    s.syntax_colors = settings::syntax_colors_clean(&s.syntax_colors); Ok(s)
+}
 
 /// Die gespeicherten Einstellungen, der Ort der Datei und der persönliche Ordner (für Kurzschreibweise `~`)
 pub fn lesen() -> Value {
@@ -80,9 +83,30 @@ pub fn op(entwurf: &Value, op: &Value) -> Result<Value, Fehler> {
         "set_standard" => { if let Some(x) = s.target_mut(t("system")) { x.set_standard(t("id")); } }
         "add_machine" => { s.add_machine(t("system"), t("mkind")); }
         "remove_machine" => s.remove_machine(t("id")),
+        "merge_m65" => { vc_ide::mega65merge::zusammenfuehren(&mut s, t("usb"), t("eth"), &wahl(&op["choices"])).map_err(|_| Fehler::neu("op-ungueltig"))?; }
         _ => return Err(Fehler::neu("op-ungueltig")),
     }
     serde_json::to_value(&s).map_err(|e| Fehler::mit("einst-ungueltig", json!({ "detail": e.to_string() })))
+}
+
+/// Gewählte Seiten je widersprüchlichem Feld (`{ "name": "usb", … }`)
+fn wahl(v: &Value) -> std::collections::BTreeMap<String, vc_ide::mega65merge::Seite> {
+    v.as_object().into_iter().flatten().filter_map(|(k, x)| Some((k.clone(), vc_ide::mega65merge::Seite::parse(x.as_str()?)?))).collect()
+}
+
+/// Was das Zusammenführen zweier MEGA65-Einträge täte (für die Rückfrage): Widersprüche, die übrigen Werte des gemeinsamen Eintrags und was
+/// entfällt. Ändert nichts. Passwörter stehen nie in der Antwort.
+pub fn zusammen_plan(entwurf: &Value, usb: &str, eth: &str) -> Result<Value, Fehler> {
+    use vc_ide::mega65merge as zm;
+    let mut s = aus_json(entwurf)?; s.migrate_legacy();
+    let (u, e) = zm::paar(&s, usb, eth).map_err(|_| Fehler::neu("op-ungueltig"))?;
+    let n = zm::ergebnis(u, e, &Default::default());
+    Ok(json!({
+        "conflicts": zm::konflikte(u, e).iter().map(|k| json!({ "field": k.feld, "usb": k.usb, "eth": k.eth })).collect::<Vec<_>>(),
+        "result": { "name": n.name, "device": n.device, "baud": n.baud, "eth_iface": n.eth_iface, "host": n.host, "sd_dir": n.sd_dir, "sd_overwrite": n.sd_overwrite.to_string(), "run_after": n.run_after.to_string() },
+        "perAction": zm::eigene_je_aktion(u) || zm::eigene_je_aktion(e),
+        "password": !u.password.is_empty() && !e.password.is_empty() && u.password != e.password,
+    }))
 }
 
 /// Proben: Programm eines Emulators finden / automatisch suchen / Test-Start; Verbindung einer Maschine; serielle Schnittstellen. Im Testlauf (`gesperrt`) startet nichts.
@@ -224,6 +248,18 @@ mod tests {
         let e = fuer_export(&a); assert!(e.machines[0].password.is_empty() && e.machines[0].host == "h"); assert_eq!(a.machines[0].password, "pw1");
         assert_eq!(uebernehmen_aus(&a, e.clone()).machines[0].password, "pw1");
         let mut f = e; f.machines[0].id = "neu".into(); assert!(uebernehmen_aus(&a, f).machines[0].password.is_empty());
+    }
+    #[test] fn mega65_zusammenfuehren_plan_und_ausfuehrung() {
+        let m = |id: &str, link: &str, name: &str| json!({ "id": id, "name": name, "kind": "mega65", "target": "mega65", "link": link, "password": format!("geheim-{id}") });
+        let entwurf = json!({ "targets": [{ "system": "mega65", "start_on": "m1" }], "machines": [m("m1", "usb", "Schreibtisch"), m("m2", "eth", "Netz")] });
+        let p = zusammen_plan(&entwurf, "m1", "m2").unwrap();
+        assert_eq!(p["conflicts"], json!([{ "field": "name", "usb": "Schreibtisch", "eth": "Netz" }]));
+        assert!(p["password"] == true && !p.to_string().contains("geheim"), "{p}");
+        let ohne_wahl = json!({ "kind": "merge_m65", "usb": "m1", "eth": "m2", "choices": {} });
+        assert!(op(&entwurf, &ohne_wahl).is_err());
+        let n = op(&entwurf, &json!({ "kind": "merge_m65", "usb": "m1", "eth": "m2", "choices": { "name": "eth" } })).unwrap();
+        assert_eq!(n["machines"].as_array().map(Vec::len), Some(1));
+        assert_eq!((n["machines"][0]["name"].as_str(), n["machines"][0]["link"].as_str(), n["targets"][0]["start_on"].as_str()), (Some("Netz"), Some("auto"), Some("m1")));
     }
     #[test] fn parameter_katalog_fuer_vice_und_assembler() {
         let v = args_info(&json!({ "kind": "x64sc", "opts": {}, "free": "" })); assert!(v["catalog"]["params"].as_array().is_some_and(|p| p.len() > 5), "{v}"); assert!(v["placeholders"].as_array().unwrap().len() >= 6);

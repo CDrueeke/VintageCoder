@@ -156,16 +156,16 @@ cli-organize-confirm = { $count } Datei(en) verschieben?
 cli-cancelled = Abgebrochen.
 
 # Kontext: main.rs, eprintln
-cli-organize-no-check-build = Hinweis: Hardware-Datenbank nicht gefunden, kein Prüfbau
+cli-organize-no-check-build = Hinweis: Hardware-Datenbank nicht gefunden, kein Prüf-Build
 
 # Kontext: main.rs, println
 cli-organize-done = { $count } Datei(en) verschoben, Sicherung: { $backup }
 
 # Kontext: main.rs, println
-cli-organize-check-same = Prüfbau: { $n } Ergebnisdatei(en) unverändert
+cli-organize-check-same = Prüf-Build: { $n } Ergebnisdatei(en) unverändert
 
 # Kontext: main.rs, println
-cli-organize-check-skipped = Prüfbau übersprungen: { $why }
+cli-organize-check-skipped = Prüf-Build übersprungen: { $why }
 
 # Kontext: main.rs, eprintln
 cli-organize-check-different = ACHTUNG: Ergebnis weicht ab: { $files }
@@ -189,7 +189,7 @@ cli-test-broken = FEHLER  { $error }
 cli-test-file = Testdatei
 
 # Kontext: main.rs, Text
-cli-test-trap-unavailable = Trap-Modus nicht verfügbar: die Hardware liefert keine CPU-Register und keine Haltepunkte. Als Postfach-Test ("mode": "mailbox", test.inc) neu bauen
+cli-test-trap-unavailable = Trap-Modus nicht verfügbar: die Hardware liefert keine CPU-Register und keine Haltepunkte. Als Postfach-Test ("mode": "mailbox", test.inc) den Build wiederholen
 
 # Kontext: main.rs, Text
 cli-test-measure-needs-u64 = Zyklenmessung (mode measure) braucht die Ultimate 64: vcc test --backend u64:HOST
@@ -276,7 +276,7 @@ cli-migrate-nothing = nichts umzustellen
 cli-migrate-pair = { $a } -> { $b }
 
 # Kontext: main.rs, println
-cli-migrate-done = { $count } Datei(en) umgestellt; build/export/ entsteht beim nächsten Bauen neu
+cli-migrate-done = { $count } Datei(en) umgestellt; build/export/ entsteht beim nächsten Build neu
 
 # Kontext: main.rs, Text
 cli-debuglog-no-config-dir = vcc debuglog: kein Konfigurationsordner (HOME bzw. APPDATA fehlt)

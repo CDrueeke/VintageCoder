@@ -21,21 +21,21 @@ Alle Kürzel gelten auf dem Mac **und** unter Windows und Linux. Die Taste **Cmd
 
 Nichts Besonderes. Schlage hier nach, wenn dir ein Kürzel fehlt oder etwas nicht klappt.
 
-## Bauen, Starten, Debuggen
+## Build, Starten, Debuggen
 
 | Tastenkürzel | Wirkung | Menü |
 |---|---|---|
-| F7 | Projekt bauen | Projekt ▸ Projekt bauen |
-| F5 | Startprogramm starten (baut zuerst) | Projekt ▸ Startprogramm starten |
-| F6 | Startprogramm debuggen (baut, startet den Emulator mit einer Debug-Sitzung, öffnet den Bereich „Debug“) | Projekt ▸ Startprogramm debuggen |
-| Alt+Umschalt+F7 | aktive Datei bauen | Projekt ▸ Aktive Datei ▸ Aktive Datei bauen |
+| F7 | Build starten | Projekt ▸ Build starten |
+| F5 | Startprogramm starten (Build zuerst) | Projekt ▸ Startprogramm starten |
+| F6 | Startprogramm debuggen (Build, dann Emulator-Start mit einer Debug-Sitzung, öffnet den Bereich „Debug“) | Projekt ▸ Startprogramm debuggen |
+| Alt+Umschalt+F7 | Build der aktiven Datei | Projekt ▸ Aktive Datei ▸ Build der aktiven Datei |
 | Alt+Umschalt+F5 | aktive Datei starten | Projekt ▸ Aktive Datei ▸ Aktive Datei starten |
 | Alt+Umschalt+F6 | aktive Datei debuggen | Projekt ▸ Aktive Datei ▸ Aktive Datei debuggen |
 | Alt+F8 | Tests ausführen | Projekt ▸ Tests ausführen |
 | F8 / Umschalt+F8 | nächstes / voriges Problem | Projekt ▸ Nächstes Problem, Voriges Problem |
 | Cmd/Strg+Umschalt+E | Exportieren … (Export-Dialog) | Datei ▸ Exportieren … |
 
-Das **Startprogramm** legst du im Hauptbereich **Projekt** unter **Einstellungen** (Feld **Start-Programm**) fest. Die Kürzel mit Alt+Umschalt gelten für die Datei im aktiven Reiter. Bauen und Starten sind nur möglich, wenn ein Projekt offen ist und gerade kein Bau läuft. Läuft schon eine Debug-Sitzung, bringt dich F6 nur in den Bereich **Debug** zurück.
+Das **Startprogramm** legst du im Hauptbereich **Projekt** unter **Einstellungen** (Feld **Start-Programm**) fest. Die Kürzel mit Alt+Umschalt gelten für die Datei im aktiven Reiter. Build und Starten sind nur möglich, wenn ein Projekt offen ist und gerade kein Build läuft. Läuft schon eine Debug-Sitzung, bringt dich F6 nur in den Bereich **Debug** zurück.
 
 ## Im Debugger (nur wenn das Programm angehalten ist)
 
@@ -43,13 +43,15 @@ Das **Startprogramm** legst du im Hauptbereich **Projekt** unter **Einstellungen
 |---|---|---|
 | Alt+F5 | Weiter bis zum nächsten Haltepunkt | Projekt ▸ Debuggen ▸ Weiter |
 | Alt+F6 | Anhalten | Projekt ▸ Debuggen ▸ Anhalten |
-| F11 | Schritt: ein Befehl, ein `JSR` springt hinein | Projekt ▸ Debuggen ▸ Schritt hinein |
-| F10 | Über: ein Befehl, ein `JSR` läuft durch | Projekt ▸ Debuggen ▸ Schritt über |
-| Umschalt+F11 | Raus: bis zum Rücksprung des Unterprogramms | Projekt ▸ Debuggen ▸ Schritt hinaus |
+| F11 (Mac: Cmd+Alt+I) | Schritt: ein Befehl, ein `JSR` springt hinein | Projekt ▸ Debuggen ▸ Schritt hinein |
+| F10 (Mac: Cmd+Alt+O) | Über: ein Befehl, ein `JSR` läuft durch | Projekt ▸ Debuggen ▸ Schritt über |
+| Umschalt+F11 (Mac: Cmd+Alt+U) | Raus: bis zum Rücksprung des Unterprogramms | Projekt ▸ Debuggen ▸ Schritt hinaus |
 | Umschalt+F5 | Debuggen beenden | Projekt ▸ Debuggen ▸ Debuggen beenden |
 | – | Bis hierher ausführen (bis zur Zeile mit dem Cursor) | Projekt ▸ Debuggen ▸ Bis hierher ausführen |
 | F9 | Haltepunkt umschalten (Zeile mit dem Cursor) | Bearbeiten ▸ Haltepunkt umschalten |
 | Klick auf die Zeilennummer | Haltepunkt setzen oder löschen | – |
+
+Auf dem Mac sind F10, F11 und Umschalt+F11 vom System belegt; dort gelten für die Schritte Cmd+Alt+O (über), Cmd+Alt+I (hinein) und Cmd+Alt+U (hinaus). Je nach Mac-Einstellung brauchen die F-Tasten (F5, F6, F9 …) zusätzlich die Taste fn. **Umschalt+F5** beendet je nach Zustand das laufende Programm oder die Debug-Sitzung.
 
 Bei atari800 lässt sich das Programm nicht per Knopf anhalten: Dort drückst du **F8 im Emulatorfenster**.
 
@@ -63,6 +65,7 @@ Auf dem Mac gilt die Menüleiste des Systems, unter Windows und Linux die Menül
 | Cmd/Strg+Umschalt+O | Projekt öffnen … (Projektdatei) |
 | Cmd/Strg+Umschalt+W | Projekt schließen |
 | Cmd/Strg+Alt+0 | Bereich Projekt (Einstellungen und Überblick des Projekts) |
+| Cmd/Strg+Alt+G | Projektstruktur anzeigen (wer bindet wen ein) |
 | Cmd/Strg+O | Datei öffnen … |
 | Cmd/Strg+N | Neuer unbenannter Reiter (auch ohne Projekt); Name beim Speichern |
 | Cmd/Strg+Umschalt+T | Neue Notiz |
@@ -84,9 +87,11 @@ Auf dem Mac gilt die Menüleiste des Systems, unter Windows und Linux die Menül
 | Cmd/Strg+L | Gehe zu Zeile … |
 | Cmd/Strg+Umschalt+F | In Projekt suchen … (öffnet in der Ablage die Seite „Suche“) |
 | Cmd/Strg+. | Korrigieren (Quick-Fix) … |
+| Cmd/Strg+Alt+. | Hilfe zum Wort am Cursor |
 | Cmd/Strg+Alt+C | Kommentar umschalten |
 | Cmd/Strg+Alt+K | Lesezeichen umschalten |
 | Cmd/Strg+Alt+J / Cmd/Strg+Alt+H | nächstes / voriges Lesezeichen |
+| Cmd/Strg+Alt+L / Cmd/Strg+Alt+Umschalt+L | nächstes / voriges ToDo |
 | F1 | Hilfe zum Wort unter dem Cursor (öffnet die Hilfe und schlägt das Wort nach) |
 | F12 | Gehe zu Definition |
 | Cmd/Strg+I | Markdown: Kursiv |
@@ -105,6 +110,7 @@ In den Eingabefeldern der Suche und von „Gehe zu Zeile“ führt **Enter** die
 | Cmd/Strg+K | Befehl oder Datei suchen … (Befehlspalette) |
 | Cmd/Strg+B | Seitenleiste ein- und ausklappen |
 | Cmd/Strg+Alt+Z | Zen-Modus: nur Kopfzeile und Editor (Seitenleiste, Ablage, Panel Maschine und Statusleiste ausblenden); noch einmal stellt das Layout wieder her |
+| Cmd/Strg+Alt+A | In eigenem Fenster öffnen bzw. zurück ins Hauptfenster (Hilfe, Grafik-Editoren, Tracker, Disk-Editor) |
 | Cmd/Strg+Alt+B | Panel Maschine ein- und ausblenden |
 | Cmd/Strg+J | Ablage unter dem Editor ein- und ausklappen |
 | Cmd/Strg+Umschalt+Enter | Bereich mit dem Fokus maximieren und wiederherstellen |
@@ -112,8 +118,9 @@ In den Eingabefeldern der Suche und von „Gehe zu Zeile“ führt **Enter** die
 | Cmd/Strg+Plus / Cmd/Strg+Minus / Cmd/Strg+0 | Oberfläche vergrößern, verkleinern, Originalgröße (Menü Ansicht ▸ Zoom und Schrift) |
 | Cmd/Strg+Komma | Einstellungen |
 | Cmd/Strg+Alt+0 | Bereich Projekt |
+| Cmd/Strg+Alt+G | Projektstruktur anzeigen |
 
-Im Menü **Ansicht** gibt es ohne Tastenkürzel noch **Hell/Dunkel umschalten**, **Hoher Kontrast**, **Layout zurücksetzen**, **Editor-Schrift größer/kleiner**, **Darstellung zurücksetzen**, **Zeilenumbruch im Editor** und die Befehle zum Maximieren einzelner Bereiche (Seitenleiste, Dokumentenfeld, Ablage, Panel Maschine). Das Farbschema wählst du auch im Menü **Farbschema** der Kopfzeile.
+Im Menü **Ansicht** gibt es ohne Tastenkürzel noch **Hell/Dunkel umschalten**, **Hoher Kontrast**, **Layout zurücksetzen**, **Editor-Schrift größer/kleiner**, **Darstellung zurücksetzen**, **Zeilenumbruch im Editor**, **Zyklen im Editor anzeigen** und die Befehle zum Maximieren einzelner Bereiche (Seitenleiste, Dokumentenfeld, Ablage, Panel Maschine). Das Farbschema wählst du auch im Menü **Farbschema** der Kopfzeile.
 
 ## Hilfe
 
@@ -132,7 +139,7 @@ In den Editoren gibt es Einzeltasten, sobald die Zeichenfläche den Fokus hat un
 | Sprites und Zeichensätze | **D** Stift, **E** Radierer, **I** Pipette, **F** Füllen, **L** Linie, **R** Rechteck, **S** Auswahl, **X** / **Y** waagerecht / senkrecht spiegeln, **1** bis **4** Pixelwert (Farbe), **G** Raster, **O** Onion Skin (nur Sprites), **Pfeiltasten** bewegen die Zellmarke (**Eingabe** oder **Leertaste** setzt einen Punkt, **Entf** löscht ihn), **Bild auf** / **Bild ab** oder **Alt+Pfeil links/rechts** voriges / nächstes Bild oder Zeichen, **Esc** hebt die Auswahl auf |
 | Palette | **Pfeiltasten** wählen ein Farbfeld, **Bild auf** / **Bild ab** springen vier Zeilen, **Pos1** / **Ende** zum ersten und letzten Eintrag |
 | Bildschirm | **D** Zeichen, **T** Text, **F** Füllen, **R** Rahmen, **I** Pipette, **E** Löschen; **Pfeiltasten** bewegen den Cursor, **Eingabe** oder **Leertaste** setzt das Zeichen (beim Rahmen: erste und zweite Ecke). Im Textwerkzeug tippst du Zeichen ein, **Esc** schließt die Eingabe ab bzw. bricht einen angefangenen Rahmen ab. |
-| Kacheln | **Pfeiltasten** bewegen die Zellmarke, **Eingabe** oder **Leertaste** setzt das gewählte Zeichen in die Zelle, **I** Pipette. |
+| Tiles | **Pfeiltasten** bewegen die Zellmarke, **Eingabe** oder **Leertaste** setzt das gewählte Zeichen in die Zelle, **I** Pipette. |
 | Sprites und Zeichensätze (Zoom) | **+** und **−** Zoom, **0** Einpassen (auch Cmd/Strg+Mausrad) |
 
 Mit gedrückter Cmd-, Strg- oder Alt-Taste wirken die Einzeltasten nicht. In den Editoren gelten außerdem Cmd/Strg+C, +X, +V und +A.
@@ -173,13 +180,13 @@ Die Klaviertasten tragen eine Note ein und rücken eine Zeile weiter. Im Modus I
 
 **Wo bekomme ich ROMs her?** VintageCoder liefert keine Original-ROMs mit und lädt keine aus dem Netz. Wenn du ROMs brauchst, legst du deine eigenen Abbilder in den ROM-Ordner: **Einstellungen ▸ ROMs** (Knopf **ROM-Datei oder Zip wählen …**, oder die Datei auf das Fenster ziehen), oder **Hilfe ▸ Konfigurationsassistent: nur ROMs …**. VICE und atari800 laufen ohne ROM mit eigenen Ersatz-ROMs; **Xemu braucht eine MEGA65-ROM-Datei von 131072 Byte**. Die Datei wird am Inhalt erkannt, der Name ist egal. Ob du ein Abbild benutzen darfst, klärst du selbst.
 
-### Bauen und Starten
+### Build und Starten
 
-**F5 oder F6 tut nichts.** Das Programm wurde nicht gebaut, weil es Fehler gibt: Schau in der Ablage in den Reiter **Probleme**; ein Klick auf eine Meldung springt zur Zeile. Läuft schon ein Bau, ist F5 gesperrt; läuft schon eine Debug-Sitzung, bringt F6 dich nur in den Bereich **Debug** (erst beenden: **Beenden** in der Kopfzeile oder Umschalt+F5).
+**F5 oder F6 tut nichts.** Der Build ist nicht durchgelaufen, weil es Fehler gibt: Schau in der Ablage in den Reiter **Probleme**; ein Klick auf eine Meldung springt zur Zeile. Läuft schon ein Build, ist F5 gesperrt; läuft schon eine Debug-Sitzung, bringt F6 dich nur in den Bereich **Debug** (erst beenden: **Beenden** in der Kopfzeile oder Umschalt+F5).
 
 **Der Emulator startet nicht.** Prüfe den Pfad unter **Einstellungen ▸ Ziele und Hardware**; die Emulator-Karte zeigt „Gefunden: …“ oder „Nicht gefunden“, und **Testen** probiert den Emulator aus. Es läuft immer nur **ein** Emulator zugleich.
 
-**Mein Programm startet, aber es passiert nichts.** Baue neu (F7) und prüfe das Ziel im **Startziel**-Knopf in der Kopfzeile. Prüfe, dass die Startadresse stimmt: Beim C64 braucht ein Programm `.basicstub` bei `.org $0801`, beim Atari `.run start`.
+**Mein Programm startet, aber es passiert nichts.** Starte den Build neu (F7) und prüfe das Ziel im **Startziel**-Knopf in der Kopfzeile. Prüfe, dass die Startadresse stimmt: Beim C64 braucht ein Programm `.basicstub` bei `.org $0801`, beim Atari `.run start`.
 
 **Das Programm läuft auf dem falschen Gerät.** Der **Startziel**-Knopf in der Kopfzeile (System und Startziel) steht auf einem Gerät, das du nicht wolltest. Ein Klick öffnet die Liste mit dem Emulator und den eingetragenen Geräten. Das System selbst bestimmt das Projekt (oder `.target` im Quelltext).
 
@@ -187,7 +194,7 @@ Die Klaviertasten tragen eine Note ein und rücken eine Zeile weiter. Im Modus I
 
 ### Debugger und Tests
 
-**Haltepunkte werden ignoriert.** Baue neu; die Zuordnung von Zeile zu Adresse kommt aus dem letzten Bau. Bei atari800 und MEGA65 gilt außerdem: nur ein Haltepunkt zugleich.
+**Haltepunkte werden ignoriert.** Starte den Build neu; die Zuordnung von Zeile zu Adresse kommt aus dem letzten Build. Bei atari800 und MEGA65 gilt außerdem: nur ein Haltepunkt zugleich.
 
 **Register und Speicher sind leer.** Das Programm läuft. Drücke **⏸** (Anhalten, Alt+F6) oder halte an einem Haltepunkt an.
 
@@ -207,9 +214,9 @@ Die Klaviertasten tragen eine Note ein und rücken eine Zeile weiter. Im Modus I
 
 ### Dateien
 
-**Wo liegen meine Grafiken und Songs?** Als Textdateien im Projekt, zum Beispiel `font.vcchar` oder `hero.vcsprite`. Zum Einbinden gibst du die Datei selbst an, zum Beispiel `.include "graphics/hero.vcsprite"`; beim Bauen wandelt VintageCoder sie um.
+**Wo liegen meine Grafiken und Songs?** Als Textdateien im Projekt, zum Beispiel `font.vcchar` oder `hero.vcsprite`. Zum Einbinden gibst du die Datei selbst an, zum Beispiel `.include "graphics/hero.vcsprite"`; beim Build wandelt VintageCoder sie um.
 
-**Welche Dateien kann ich bedenkenlos löschen?** Den Ordner `build/` baust du jederzeit mit F7 neu.
+**Welche Dateien kann ich bedenkenlos löschen?** Der Build erzeugt den Ordner `build/` jederzeit mit F7 neu.
 
 ### Markdown
 
@@ -224,10 +231,10 @@ Die Klaviertasten tragen eine Note ein und rücken eine Zeile weiter. Im Modus I
 ## Fehlersuche: die ersten drei Schritte
 
 1. **Schau in den Reiter Probleme** (Ablage). Dort stehen Fehler und Warnungen mit Datei und Zeile; ein Klick springt hin.
-2. **Schau in den Reiter Ausgabe** (Ablage). Dort steht der Ablauf des Baus; schlägt ein Bau ohne Meldung zu einer Zeile fehl, steht dort der Grund. Siehe [Bauen und Starten](kapitel:bauen-starten).
+2. **Schau in den Reiter Ausgabe** (Ablage). Dort steht der Ablauf des Builds; schlägt ein Build ohne Meldung zu einer Zeile fehl, steht dort der Grund. Siehe [Build und Starten](kapitel:bauen-starten).
 3. **Prüfe die Einrichtung:** Emulator (**Einstellungen ▸ Ziele und Hardware**) und ROM (**Einstellungen ▸ ROMs**).
 
-Hilft das nicht, grenze das Problem ein: Baue das kleinste Beispiel des Zielsystems (`examples/c64/hello`, `examples/atari/hello`, `examples/mega65/hello`). Baut es, liegt das Problem in deinem Projekt; baut es nicht, liegt es an der Einrichtung (ROM, Emulator, Pfad).
+Hilft das nicht, grenze das Problem ein: Starte den Build des kleinsten Beispiels des Zielsystems (`examples/c64/hello`, `examples/atari/hello`, `examples/mega65/hello`). Läuft er durch, liegt das Problem in deinem Projekt; läuft er nicht durch, liegt es an der Einrichtung (ROM, Emulator, Pfad).
 
 ## Linux
 

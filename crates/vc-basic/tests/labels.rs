@@ -103,6 +103,13 @@ fn renumber_adjusts_targets_and_keeps_markers_with_their_lines() {
     assert_eq!(c.units[0].text, "10 A\n11 B\n12 C\n");
     let e = labels::renumber(&[Unit { file: "a".into(), text: "10 A\n20 B\n30 C\n".into() }], &Cx::new(&d, &i).numbering(10, 1), Some((20, 30)));
     assert_eq!(e.err().unwrap()[0].code, "B161");
+    // Block mit eigenem Start: passt nichts dazwischen, wird gemeldet und nichts umsortiert (dev#113)
+    let src = "10 A\n20 B\n30 C\n40 D\n";
+    let block = |start, step| labels::renumber(&[Unit { file: "a".into(), text: src.into() }], &Cx::new(&d, &i).numbering(start, step), Some((20, 30)));
+    assert_eq!(block(21, 5).unwrap().units[0].text, "10 A\n21 B\n26 C\n40 D\n");
+    let davor = block(10, 1).err().unwrap(); assert_eq!((&*davor[0].key, davor[0].line), ("diag-basic-b161-range-before", 2));
+    let danach = block(31, 10).err().unwrap(); assert_eq!((&*danach[0].key, danach[0].line), ("diag-basic-b161-range-after", 4));
+    assert!(danach[0].message.contains("31") && danach[0].message.contains("41") && danach[0].message.contains("40"), "{}", danach[0].message);
     // Höchstnummer
     let e = labels::renumber(&[Unit { file: "a".into(), text: "10 A\n20 B\n".into() }], &Cx::new(&d, &i).numbering(63990, 100), None);
     assert_eq!(e.err().unwrap()[0].code, "B192");
@@ -219,4 +226,21 @@ fn irregular_numbering_gives_the_renumbered_program() {
     let via = nn(&nl(src, "cbm_v2").unwrap(), "cbm_v2").unwrap();
     assert_eq!(prg(&via, "cbm_v2"), prg(&direct, "cbm_v2"));
     assert_eq!(direct, "10 PRINT 1\n20 GOTO 30\n30 PRINT 2\n40 GOTO 10\n");
+}
+
+#[test]
+fn marken_des_baus_ueberstehen_die_umwandlung() {
+    let (d, i) = dia("cbm_v2");
+    let cx = Cx::new(&d, &i);
+    let src = "#asm rahmen data\nsetzen: rts\n#endasm\n#asm \"x.asm\" as ton\n#asm \"y.asm\" data\nGOSUB @asm_rahmen\nGOSUB @asm_ton\nRESTORE @asm_data\n@neu: GOTO @neu\n";
+    let nummern = nn(src, "cbm_v2").unwrap();
+    assert!(nummern.contains("10 GOSUB @asm_rahmen\n20 GOSUB @asm_ton\n30 RESTORE @asm_data\n;@neu\n40 GOTO 40\n"), "{nummern}");
+    assert_eq!(labels::detect_mode_text(&nummern, &cx), Mode::Numbers);
+    assert!(labels::check_modes(&[Unit { file: "a.bas".into(), text: nummern.clone() }], &cx).is_empty(), "kein B160");
+    // neu nummerieren und zurück
+    assert_eq!(nn(&nummern, "cbm_v2").unwrap(), nummern);
+    assert_eq!(nl(&nummern, "cbm_v2").unwrap(), src);
+    // ein unbekannter Name bleibt ein Fehler
+    assert_eq!(codes(&nn("#asm rahmen\n rts\n#endasm\nGOSUB @asm_falsch\n", "cbm_v2")), ["B110"]);
+    assert_eq!(codes(&nn("GOSUB @asm_rahmen\n", "cbm_v2")), ["B110"]);
 }

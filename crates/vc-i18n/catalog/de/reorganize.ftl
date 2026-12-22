@@ -5,7 +5,7 @@
 reorganize-test = Test
 
 # Kontext: reorganize.rs, Err
-reorganize-p1-laesst-sich-nicht-bauen = { $p1 } lässt sich nicht bauen
+reorganize-p1-laesst-sich-nicht-bauen = Für { $p1 } ist kein Build möglich
 
 # Kontext: reorganize.rs, Text
 reorganize-a-e = { $a }: { $e }
@@ -39,7 +39,7 @@ reorganize-p1-ziel-existiert-schon = { $p1 }: Ziel existiert schon
 reorganize-p1-ungueltiger-zielordner = { $p1 }: ungültiger Zielordner
 
 # Kontext: reorganize.rs, Text
-reorganize-vorher-bauen = Vorher bauen …
+reorganize-vorher-bauen = Vorher-Build …
 
 # Kontext: reorganize.rs, Text
 reorganize-sicherung-anlegen = Sicherung anlegen …
@@ -54,10 +54,10 @@ reorganize-dateien-verschieben = Dateien verschieben …
 reorganize-f-e = { $f }: { $e }
 
 # Kontext: reorganize.rs, Text
-reorganize-nachher-bauen-und-vergleichen = Nachher bauen und vergleichen …
+reorganize-nachher-bauen-und-vergleichen = Nachher-Build und Vergleich …
 
 # Kontext: reorganize.rs, Text
-reorganize-vorher-schon-nicht-baubar-e = vorher schon nicht baubar: { $e }
+reorganize-vorher-schon-nicht-baubar-e = vorher schon kein Build möglich: { $e }
 
 # Kontext: reorganize.rs, Text
 reorganize-nicht-angefordert = nicht angefordert

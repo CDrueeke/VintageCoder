@@ -15,7 +15,7 @@ teil: Teil II: Programmieren
 
 ## Das brauchst du
 
-- Ein geöffnetes Projekt mit einer `.asm`-Datei. Nimm dafür das Programm aus [Dein erstes Projekt](kapitel:erstes-projekt) oder lege eine neue Datei an. Für die Übungen kannst du diesen kleinen Quelltext verwenden (er baut ohne Fehler):
+- Ein geöffnetes Projekt mit einer `.asm`-Datei. Nimm dafür das Programm aus [Dein erstes Projekt](kapitel:erstes-projekt) oder lege eine neue Datei an. Für die Übungen kannst du diesen kleinen Quelltext verwenden (sein Build läuft ohne Fehler):
 
 ```asm
 ; Rahmen und Hintergrund färben
@@ -38,7 +38,7 @@ Den Editor findest du im Hauptbereich **Code**. Oben liegt die **Reiterleiste** 
 
 Der Editor färbt **Assembler** und **BASIC** ein. Befehle, Direktiven (die Anweisungen an den Assembler mit einem Punkt davor, wie `.target`), Zahlen, Zeichenketten, Labels und Kommentare haben verschiedene Farben. So erkennst du auf einen Blick, ob ein Wort als das gilt, was du gemeint hast. Texte bleiben ungefärbt; Markdown-Dateien siehst du als Vorschau.
 
-Neben den Zeilennummern liegt ein schmaler Streifen, der **Rand**. Dort siehst du Haltepunkte, Lesezeichen, Fehlermarken und die Pfeile zum Falten. Hast du das Programm gebaut, steht im Rand außerdem die **Zyklenzahl** je Zeile (wie viele Taktzyklen der Befehl braucht).
+Links vom Text liegt der schmale **Rand**: zuerst die Pfeile zum Falten, dann die Zeilennummern. Der Rand ist bewusst schmal, damit der Text den Platz bekommt. Haltepunkte, Lesezeichen, Fehler, Warnungen und die aktuelle Debug-Zeile siehst du an der Zeilennummer selbst, jeweils mit eigener Form: ein Haltepunkt ist eine rote **Kapsel** hinter der Nummer, ein Lesezeichen ein blauer **Balken** darunter, ein Fehler eine **Wellenlinie**, eine Warnung eine **Doppellinie** und die Zeile, an der der Debugger steht, trägt einen kleinen **Pfeil** neben der Nummer. Die **Zyklenzahl** je Zeile (wie viele Taktzyklen der Befehl braucht) ist standardmäßig ausgeblendet. Mit **Ansicht ▸ Zyklen im Editor anzeigen** oder unter **Einstellungen ▸ Editor ▸ Zyklen anzeigen** schaltest du sie ein; nach einem Build steht sie dann ganz links im Rand, noch vor den Pfeilen. Bei Assembler-Quelltext hat der Rand dann immer dieselbe Breite, auch vor dem ersten Build, damit der Code nicht nach rechts rutscht.
 
 ## Mit Reitern arbeiten
 
@@ -49,7 +49,7 @@ Jede geöffnete Datei hat einen Reiter. Ein Punkt am Reiter heißt: Die Datei ha
 - **Wechseln:** Mit Cmd/Strg+Alt+Rechts und Cmd/Strg+Alt+Links springst du zum nächsten und zum vorherigen Reiter. Mit den Pfeiltasten wechselst du auch, wenn die Reiterleiste den Fokus hat.
 - **Ordnen:** Ziehe einen Reiter mit der Maus an eine andere Stelle, oder nimm im Menü **Ansicht ▸ Reiter und Teilen** die Befehle **Reiter nach links verschieben** und **Reiter nach rechts verschieben**.
 - **Schließen:** Cmd/Strg+W, das kleine ×, der Mittelklick oder die Entf-Taste auf dem Reiter. Hat die Datei ungespeicherte Änderungen, fragt VintageCoder, ob er speichern oder verwerfen soll.
-- **Speichern:** Cmd/Strg+S speichert die Datei im Reiter, Cmd/Strg+Alt+S speichert alle.
+- **Speichern:** Cmd/Strg+S speichert die Datei im Reiter, Cmd/Strg+Alt+S speichert alle, auch die Editoren in eigenen Fenstern. F5 speichert vor dem Start nur die Quelltexte.
 - **Rechtsklick auf einen Reiter** öffnet ein Menü mit Schließen, Andere schließen, Alle schließen, Nach links, Nach rechts, Pfad kopieren und Im Ordner zeigen.
 
 Ändert ein anderes Programm eine offene Datei, liest VintageCoder sie neu ein und sagt es dir. Hast du in der Datei selbst ungespeicherte Änderungen, bekommst du stattdessen eine Warnung: Beim Speichern würde die Datei überschrieben. Die offenen Reiter merkt sich VintageCoder pro Projekt und stellt sie beim nächsten Öffnen wieder her.
@@ -73,9 +73,13 @@ Tippst du in einer Zeichenkette ein `{`, bietet der Editor die Namen der Steuerz
 
 ## Hinweise beim Daraufzeigen
 
-Lässt du die Maus kurz über einem Wort ruhen, erscheint eine Karte mit einer Beschreibung: bei einem Befehl die Adressierungsarten mit Opcode, Bytes und Zyklen, bei einer Direktive die Schreibweise, bei einem Chip-Register die Adresse und die Bedeutung. Über einer Zahl zeigt die Karte die Werte in anderen Schreibweisen (dezimal, hexadezimal, binär), im BASIC bei Adressen auch, was an dieser Adresse im Rechner liegt. In Zeichenketten zeigt sie Code und Wirkung eines Steuerzeichens.
+Hältst du **Alt** (auf dem Mac **Option**) gedrückt und lässt die Maus kurz über einem Wort ruhen, erscheint eine Karte mit einer Beschreibung: bei einem Befehl die Adressierungsarten mit Opcode, Bytes und Zyklen, bei einer Direktive die Schreibweise, bei einem Chip-Register die Adresse und die Bedeutung. Über einer Zahl zeigt die Karte die Werte in anderen Schreibweisen (dezimal, hexadezimal, binär), im BASIC bei Adressen auch, was an dieser Adresse im Rechner liegt. In Zeichenketten zeigt sie Code und Wirkung eines Steuerzeichens.
 
-Mit **F1** (Befehl **Hilfe**) schlägst du das Wort unter dem Cursor nach, oder den markierten Text. Es öffnet sich die Hilfe mit dem passenden Thema. Gibt es zu dem Wort keinen Eintrag, steht dort „Zu … gibt es keinen Hilfeeintrag.“ und du kannst in der Hilfe suchen. Ohne Wort öffnet F1 die Hilfe mit der Themenliste.
+Wann die Karte erscheint, stellst du unter **Einstellungen ▸ Editor** bei **Befehlshilfe** ein: **Mit Alt** (auf dem Mac **Mit Option**, die Vorgabe), **Verzögert** (nach längerer Ruhe der Maus), **Sofort** oder **Aus**. Die Karten zu Fehlern und Warnungen an einer Wellenlinie erscheinen immer, ohne Taste. Mit **Cmd/Strg+Alt+Punkt** (**Hilfe zum Wort am Cursor**) öffnest du die Karte zum Wort am Cursor, auch bei **Aus**; Esc schließt sie.
+
+Mit **F1** (Befehl **Hilfe**) schlägst du das Wort unter dem Cursor nach, oder den markierten Text. Es öffnet sich die Hilfe mit dem passenden Thema. Gibt es zu dem Wort keinen Eintrag, steht dort „Zu … gibt es keinen Hilfeeintrag.“ und du kannst in der Hilfe suchen. Ohne Wort öffnet F1 die Hilfe mit der Themenliste. Willst du die Hilfe immer in einem eigenen Fenster haben, schalte unter **Einstellungen ▸ Allgemein ▸ Hilfe** den Schalter **Hilfe immer im eigenen Fenster öffnen** ein; dann öffnet F1 das Hilfe-Fenster auch dann, wenn es noch nicht offen war. Steht die Hilfe in einem eigenen Fenster, zeigt F1 auf einem Wort dort das Thema, ohne dass das Fenster den Fokus nimmt: du schreibst im Editor weiter.
+
+![Der Bereich „Hilfe“ im Code-Bereich mit der Seite „JSR“: eine Tabelle mit Adressierung (Absolut), Schreibweise (jsr $nnnn), Opcode $20, 3 Bytes und 6 Zyklen, darunter die Zyklenregel und der Verweis auf die Befehlsübersicht. Links stehen die Touren und das Handbuch.](bild:editor-hilfe-f1 "F1 öffnet die Hilfe zum Befehl unter dem Cursor, hier JSR mit Opcode, Bytes und Zyklen.")
 
 ## Schritt für Schritt: Abschnitte falten
 
@@ -106,7 +110,7 @@ Eine Fehlermeldung nennt oft eine Zeilennummer, zum Beispiel „Zeile 42“.
 1. Drücke **Cmd/Strg+L** (Menü **Bearbeiten ▸ Suchen und Ersetzen ▸ Gehe zu Zeile …**). Ein kleiner Dialog fragt nach der Zeilennummer.
 2. Tippe die Zahl und bestätige mit Enter (**Gehe zu**). Der Cursor springt dorthin.
 
-Zu einer **Definition** springst du mit **F12** (Rechtsklick ▸ **Gehe zu Definition**), wenn der Cursor auf einem Symbol steht, zum Beispiel einem Label oder einer Konstante; die Definition darf auch in einer anderen Datei liegen. Das gilt nur für Assembler-Dateien. Eine eingebundene Datei öffnest du im Projektbaum.
+Zu einer **Definition** springst du mit **F12** (Rechtsklick ▸ **Gehe zu Definition**), wenn der Cursor auf einem Symbol steht, zum Beispiel einem Label oder einer Konstante; die Definition darf auch in einer anderen Datei liegen. Das gilt nur für Assembler-Dateien. Liegt die Definition in der Systembibliothek (`#include <mega65/kernal.asm>` und andere), öffnet sich diese Datei **schreibgeschützt**: Ihr Reiter trägt ein Schloss und heißt wie im Quelltext, zum Beispiel `<mega65/kernal.asm>`. Du kannst dort lesen, suchen und kopieren, aber nichts ändern, speichern oder Haltepunkte setzen. Eine eingebundene Datei öffnest du im Projektbaum.
 
 > **Kürzel:** **Cmd/Strg+K** findet jeden Befehl und jede Datei des Projekts.
 
@@ -142,7 +146,7 @@ Lange Zeilen bricht der Editor um (Voreinstellung: an). Mit **Ansicht ▸ Zeilen
 
 ## Fehler siehst du sofort
 
-Du musst nicht bauen, um Fehler zu finden. Nach jeder Änderung prüft VintageCoder den Assembler-Quelltext im Hintergrund. Hat eine Zeile einen Fehler, wird die Stelle mit einer **Wellenlinie** unterstrichen und im Rand markiert. Fährst du mit der Maus darüber, zeigt die Karte die Meldung mit dem Fehlercode. Die Ablage zeigt auf der Seite **Probleme** alle Meldungen (siehe [Bauen und Starten](kapitel:bauen-starten)), die Statuszeile zählt Fehler, Warnungen und Hinweise. Mit **F8** springst du zum nächsten, mit **Umschalt+F8** zum vorigen Problem im Text.
+Du musst keinen Build starten, um Fehler zu finden. Nach jeder Änderung prüft VintageCoder den Assembler-Quelltext im Hintergrund. Hat eine Zeile einen Fehler, wird die Stelle mit einer **Wellenlinie** unterstrichen und im Rand markiert. Fährst du mit der Maus darüber, zeigt die Karte die Meldung mit dem Fehlercode. Die Ablage zeigt auf der Seite **Probleme** alle Meldungen (siehe [Build und Starten](kapitel:bauen-starten)), die Statuszeile zählt Fehler, Warnungen und Hinweise. Mit **F8** springst du zum nächsten, mit **Umschalt+F8** zum vorigen Problem im Text.
 
 Probiere es: Ändere `sta vic2.border` in `sta vic2.bordr`. Die Stelle wird unterstrichen, und die Karte meldet ein unbekanntes Symbol. Stelle den alten Text mit Cmd/Strg+Z wieder her.
 
@@ -163,7 +167,7 @@ Ein **Rechtsklick** im Editor setzt den Cursor an die Klickstelle und öffnet ei
 - **Alles falten** und **Alles entfalten**,
 - in einer BASIC-Datei zusätzlich die drei Umwandlungen **BASIC: In Labels umwandeln …**, **BASIC: In Nummern umwandeln …** und **BASIC: Neu nummerieren …** (siehe [BASIC in der IDE](kapitel:basic)).
 
-![Der Code-Editor mit der BASIC-Datei hello_basic.bas und geöffnetem Kontextmenü, der Cursor steht in Zeile 31. Die Einträge sind Ausschneiden und Kopieren (ausgegraut), Einfügen (markiert), Alles auswählen, Gehe zu Definition und Korrigieren (Quick-Fix) (beide ausgegraut), Kommentar umschalten, Gehe zu Zeile, Lesezeichen umschalten, Alles falten, Alles entfalten, Haltepunkt umschalten und die drei BASIC-Einträge zum Umwandeln und Neu nummerieren.](bild:editor-kontextmenue "Das Kontextmenü des Editors in einer BASIC-Datei mit den drei BASIC-Einträgen am Ende.")
+![Der Code-Editor mit der BASIC-Datei hello_basic.bas und geöffnetem Kontextmenü, der Cursor steht in Zeile 31. Die Einträge sind Ausschneiden und Kopieren (ausgegraut), Einfügen (markiert), Alles auswählen, Gehe zu Definition und Korrigieren (beide ausgegraut), Kommentar umschalten, Gehe zu Zeile, Lesezeichen umschalten, Alles falten, Alles entfalten, Haltepunkt umschalten, „Register aus dem Quelltext im Designer bearbeiten“ und die BASIC-Einträge zum Umwandeln und Neu nummerieren.](bild:editor-kontextmenue "Das Kontextmenü des Editors in einer BASIC-Datei mit den drei BASIC-Einträgen am Ende.")
 
 ## Der zweite Editorbereich
 
@@ -197,6 +201,15 @@ In BASIC lautet die Zeile für Quelltext und Medien `#include "pfad"`; `.incbin`
 
 Dateien mit der Endung `.md` (oder `.markdown`) zeigt der Editor als **Vorschau**: Überschriften, Listen, Tabellen und Code, nur zum Lesen. **Markdown: Vorschau / Quelltext umschalten** (Menü **Ansicht** und Befehlspalette) wechselt zum Quelltext, in dem du schreibst. Notizen für dich (zum Beispiel eine `README.md`) legst du mit **Neue Notiz** oder **Neue Notiz …** an. Beim Schreiben helfen die Befehle im Menü **Bearbeiten ▸ Markdown** (Fett, Kursiv, Code, Link, Listen, Aufgaben, Zitat, Tabelle). Die Kürzel sind Cmd/Strg+I (kursiv), Cmd/Strg+E (Code), Cmd/Strg+Umschalt+X (durchgestrichen) und Cmd/Strg+Umschalt+K (Link). Mehr dazu steht in der Hilfeseite [Markdown](hilfe:markdown). Eine Gliederung der Überschriften gibt es nicht.
 
+## ToDo-Anmerkungen und Syntaxfarben
+Beginnt ein Kommentar mit `TODO`, `FIXME`, `HACK`, `XXX` oder `NOTE` (großgeschrieben, ganzes Wort, am Anfang des Kommentars), färbt der Editor die Marke ein, und die Ablage **ToDo** listet alle Anmerkungen des Projekts auf. Ein Klick springt zur Zeile; Cmd/Strg+Alt+L und Cmd/Strg+Alt+Umschalt+L springen zum nächsten und zum vorigen ToDo. Der Knopf **ToDo-Datei erzeugen** schreibt die Liste als `TODO.md` ins Projekt; dabei wird nur der Bereich zwischen den beiden Markierungszeilen ersetzt, dein eigener Text bleibt. Marken, Dateiname und automatisches Erzeugen stellst du unter **Einstellungen ▸ Editor** ein.
+
+![Der Code-Editor mit der Datei notizen.asm: die Marken TODO, FIXME und NOTE in den Kommentaren sind farbig hervorgehoben. Unten zeigt der Tray den Reiter „ToDo“ mit dem Filter Alle, TODO, FIXME, HACK, XXX und NOTE, dem Schalter „Nur diese Datei“ und der Liste der Einträge mit Dateiname und Zeile.](bild:editor-todo "ToDo-Anmerkungen im Quelltext werden farbig hervorgehoben und im Tray gesammelt.")
+
+Die Farben des Quelltexts wählst du unter **Einstellungen ▸ Syntaxfarben**, getrennt für das dunkle und das helle Schema. Die Farbwahl zeigt den Kontrast zum Editorgrund; unter 4,5 : 1 warnt sie und schlägt eine lesbare Farbe vor. Hoher Kontrast bleibt fest.
+
+![Die Einstellungen auf der Seite „Syntaxfarben“: das Farbschema Dunkel, Hell oder Hoher Kontrast, darunter elf Rollen (Kommentar, Zeichenkette, Zahl, Direktive, BASIC-Schlüsselwort, Mnemonic, Label, Register, Symbol und Operator, ToDo Aufgabe, ToDo Mangel) mit Farbwert und Kontrastwert und unten eine Vorschau mit TODO und FIXME im Quelltext.](bild:einstellungen-syntaxfarben "Die Syntaxfarben: jede Rolle hat eine Farbe mit Kontrastwert; die Vorschau zeigt sofort, wie der Quelltext aussieht.")
+
 ## Zusammenfassung der Kürzel
 
 | Aktion | Mac | Windows und Linux |
@@ -212,6 +225,7 @@ Dateien mit der Endung `.md` (oder `.markdown`) zeigt der Editor als **Vorschau*
 | Gehe zu Zeile | Cmd+L | Strg+L |
 | Gehe zu Definition | F12 | F12 |
 | Korrigieren (Quick-Fix) | Cmd+Punkt | Strg+Punkt |
+| Hilfe zum Wort am Cursor | Cmd+Alt+Punkt | Strg+Alt+Punkt |
 | Kommentar umschalten | Cmd+Alt+C | Strg+Alt+C |
 | Lesezeichen umschalten / nächstes / voriges | Cmd+Alt+K / J / H | Strg+Alt+K / J / H |
 | Haltepunkt umschalten | F9 | F9 |

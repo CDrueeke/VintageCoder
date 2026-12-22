@@ -1,42 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! MEGA65 über Ethernet (`etherload`, `mega65_ftp`) gegen **Attrappen-Befehle**: Skripte, die ihre Argumente aufzeichnen und eine
-//! vorgegebene Ausgabe liefern. Kein Gerät beteiligt – alles hier ist UNGEPRÜFT im Sinne von „nicht am MEGA65 getestet“.
-#![cfg(unix)]
+//! MEGA65 über Ethernet, soweit es sich **ohne Gerät** prüfen lässt: Wegewahl und alles, was vor dem ersten Netzwerkzugriff geschieht.
+//! Kein Test hier darf ein Gerät suchen oder wecken: die Testmaschine hat eine Netzwerkschnittstelle, die es nicht gibt.
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use vc_ide::launch;
-use vc_ide::mega65net::{self as net, Action, Link, Tools};
+use vc_ide::mega65net::{self as net, Action, Link};
 use vc_ide::settings::{Machine, Settings};
+
+const KEINE_SCHNITTSTELLE: &str = "vc-fehlt0";
 
 fn dir(name: &str) -> PathBuf {
     let d = std::env::temp_dir().join(format!("vc-m65net-{}-{name}", std::process::id()));
     let _ = fs::remove_dir_all(&d); fs::create_dir_all(&d).unwrap(); d
 }
 
-/// Attrappe: hängt `<Name> <Argumente einzeln in eckigen Klammern>` an `log`, gibt `out` aus, beendet sich mit `code`
-fn fake(d: &Path, name: &str, log: &Path, out: &str, code: i32, sleep: u32) -> String {
-    let p = d.join(name);
-    let script = format!("#!/bin/sh\nprintf '%s' '{name}' >> '{}'\nfor a in \"$@\"; do printf ' [%s]' \"$a\" >> '{}'; done\nprintf '\\n' >> '{}'\n{}echo '{out}'\nexit {code}\n",
-        log.display(), log.display(), log.display(), if sleep > 0 { format!("sleep {sleep}\n") } else { String::new() });
-    write_script(&p, &script);
-    p.to_string_lossy().into_owned()
+fn machine() -> Machine {
+    Machine { id: "m1".into(), name: "MEGA65".into(), kind: "mega65".into(), target: "mega65".into(), link: "eth".into(), eth_iface: KEINE_SCHNITTSTELLE.into(), ..Default::default() }
 }
-
-/// Schreibt das Skript in einem **eigenen Prozess**. Schriebe der Testprozess selbst, könnte ein parallel laufender Test genau dann forken und den
-/// Schreib-Dateideskriptor bis zu seinem `exec` mitnehmen; das Starten des Skripts scheitert unter Linux dann mit „Text file busy“.
-fn write_script(p: &Path, script: &str) {
-    use std::io::Write;
-    use std::process::{Command, Stdio};
-    let mut c = Command::new("/bin/sh").args(["-c", "cat > \"$1\" && chmod 755 \"$1\"", "sh"]).arg(p).stdin(Stdio::piped()).spawn().unwrap();
-    c.stdin.take().unwrap().write_all(script.as_bytes()).unwrap();
-    assert!(c.wait().unwrap().success(), "Attrappe {} nicht geschrieben", p.display());
-}
-
-fn machine(el: &str, ftp: &str) -> Machine {
-    Machine { id: "m1".into(), name: "MEGA65".into(), kind: "mega65".into(), target: "mega65".into(), link: "eth".into(), eth_iface: "en0".into(), etherload: el.into(), ftp_tool: ftp.into(), ..Default::default() }
-}
-
-fn lines(log: &Path) -> Vec<String> { fs::read_to_string(log).unwrap_or_default().lines().map(String::from).collect() }
 
 /// Verbindung „Automatisch“ (ein Eintrag je MEGA65): die IDE wählt je Aktion den besten Weg aus dem, was eingerichtet ist
 #[test]
@@ -81,190 +61,85 @@ fn verbindung_je_aktion_ueberschreibt_den_standard() {
 }
 
 #[test]
-fn eingebaute_aufrufzeilen_sind_lesbar_und_als_ungeprueft_gekennzeichnet() {
-    let t = Tools::builtin();
-    assert_eq!(t.etherload.exe, "etherload");
-    assert!(t.etherload.run.contains(&"-r".to_string()));
-    assert!(include_str!("../../../data/mega65/tools.json").contains("UNGEPRÜFT"));
-}
-
-#[test]
 fn einstellungen_alt_und_neu() {
     // alte Datei ohne die neuen Felder lädt; leere Felder werden nicht geschrieben
     let s: Settings = serde_json::from_str(r#"{"machines":[{"id":"m1","kind":"mega65","device":"/dev/cu.usbserial-1"}]}"#).unwrap();
     assert_eq!(s.machines[0].link_default(), Link::Usb);
+    assert!(!s.machines[0].sd_overwrite, "Vorgabe: nachfragen");
     let t = serde_json::to_string(&s).unwrap();
     assert!(!t.contains("eth_iface") && !t.contains("link_start"), "{t}");
-    let mut m = machine("/x/etherload", "/x/mega65_ftp"); m.link_copy = "eth".into(); m.sd_dir = "vc".into();
+    let mut m = machine(); m.link_copy = "eth".into(); m.sd_overwrite = true;
     let s = Settings { machines: vec![m.clone()], ..Default::default() };
     let back: Settings = serde_json::from_str(&serde_json::to_string(&s).unwrap()).unwrap();
     assert_eq!(back.machines[0], m);
 }
 
+/// Bis 0.4.x gab es je MEGA65 die Felder `etherload` und `ftp_tool` (Weg über Fremdwerkzeuge). Solche Dateien laden weiter, die beiden
+/// Felder werden übergangen und beim Speichern nicht mehr geschrieben; alles andere bleibt, auch der Ordner auf der SD-Karte.
 #[test]
-fn start_ruft_etherload_mit_schnittstelle_und_datei() {
-    let d = dir("start"); let log = d.join("log");
-    let el = fake(&d, "etherload", &log, "geladen", 0, 0);
-    let prg = d.join("hallo.prg"); fs::write(&prg, [1, 0x20]).unwrap();
-    let mut m = machine(&el, "");
-    let r = net::start(&m, &prg).unwrap();
-    assert_eq!(lines(&log), vec![format!("etherload [-i] [en0] [-r] [{}]", prg.display())]);
-    assert!(r.contains("gestartet") && r.contains(&net::unchecked()) && r.contains("geladen"), "{r}");
-    // nur laden, ohne Schnittstelle
-    fs::remove_file(&log).unwrap();
-    m.run_after = false; m.eth_iface.clear();
-    net::start(&m, &prg).unwrap();
-    assert_eq!(lines(&log), vec![format!("etherload [{}]", prg.display())]);
+fn einstellungen_mit_feldern_der_fremdwerkzeuge_laden_weiter() {
+    let alt = r#"{"machines":[{"id":"m1","name":"Meiner","kind":"mega65","link":"eth","eth_iface":"en7","sd_overwrite":true,
+        "etherload":"/opt/x/etherload","ftp_tool":"/opt/x/mega65_ftp","sd_dir":"VintageCoder"}]}"#;
+    let s: Settings = serde_json::from_str(alt).unwrap();
+    let m = &s.machines[0];
+    assert_eq!((m.id.as_str(), m.name.as_str(), m.link_default(), m.eth_iface.as_str(), m.sd_overwrite), ("m1", "Meiner", Link::Eth, "en7", true));
+    let neu = serde_json::to_string(&s).unwrap();
+    for feld in ["etherload", "ftp_tool"] { assert!(!neu.contains(feld), "{feld}: {neu}"); }
+    assert_eq!(m.sd_dir, "VintageCoder");
+    assert!(neu.contains(r#""sd_dir":"VintageCoder""#), "{neu}");
 }
 
+/// Alles läuft über die eigene Umsetzung: ohne passende Schnittstelle melden Starten, Kopieren, Einhängen und Verbindungstest genau das
 #[test]
-fn start_ueber_launch_nimmt_den_ethernetweg_nur_bei_ethernet() {
-    let d = dir("launch"); let log = d.join("log");
-    let el = fake(&d, "etherload", &log, "ok", 0, 0);
+fn jede_aktion_nimmt_die_eigene_umsetzung() {
+    let d = dir("eigen-weg");
     let prg = d.join("a.prg"); fs::write(&prg, [1, 0x20, 0, 0]).unwrap();
-    let mut m = machine(&el, "");
-    let r = launch::run_on_machine(&m, &prg, "mega65").unwrap();
-    assert!(r.contains("Ethernet"), "{r}");
-    assert_eq!(lines(&log).len(), 1);
+    let img = d.join("demo.d81"); fs::write(&img, vec![0u8; 819_200]).unwrap();
+    let m = machine();
+    let fehlt = |e: String| assert!(e.contains(KEINE_SCHNITTSTELLE), "{e}");
+    fehlt(net::start(&m, &prg).unwrap_err());
+    fehlt(launch::run_on_machine(&m, &prg, "mega65").unwrap_err());
+    fehlt(net::copy(&m, &img).unwrap_err());
+    fehlt(net::copy_and_mount(&m, &img).unwrap_err());
+    fehlt(net::mount(&m, "/demo.d81").unwrap_err());
+    fehlt(net::test(&m).unwrap_err());
+    fehlt(vc_ide::settings::test_machine(&m).unwrap_err());
+    fehlt(launch::run_disk_on_machine(&m, &img, &prg, "mega65", None, None).unwrap_err().to_string());
     // falsches Zielsystem
     assert!(launch::run_on_machine(&m, &prg, "c64").is_err());
-    // nur das Starten über USB: kein Aufruf des Fremdwerkzeugs (der Monitor wird versucht und scheitert ohne Schnittstelle)
-    m.link_start = "usb".into();
-    let e = launch::run_on_machine(&m, &prg, "mega65").unwrap_err();
-    assert!(e.contains("Schnittstelle"), "{e}");
-    assert_eq!(lines(&log).len(), 1, "etherload darf nicht erneut laufen");
+    // nur das Starten über USB: der Monitor wird versucht und scheitert ohne serielle Schnittstelle
+    let mut u = m.clone(); u.link_start = "usb".into();
+    let e = launch::run_on_machine(&u, &prg, "mega65").unwrap_err();
+    assert!(e.contains("Schnittstelle") && !e.contains(KEINE_SCHNITTSTELLE), "{e}");
 }
 
 #[test]
-fn diskette_kopieren_legt_ordner_an_und_uebertraegt() {
-    let d = dir("copy"); let log = d.join("log");
-    let ftp = fake(&d, "mega65_ftp", &log, "Transfer fertig", 0, 0);
-    let img = d.join("demo.d81"); fs::write(&img, vec![0u8; 16]).unwrap();
-    let mut m = machine("", &ftp); m.sd_dir = "/VintageCoder/".into();
-    let sd = net::copy(&m, &img).unwrap();
-    assert_eq!(sd, "/VintageCoder/demo.d81");
-    let l = lines(&log);
-    assert_eq!(l.len(), 2, "{l:?}");
-    assert_eq!(l[0], "mega65_ftp [-e] [-i] [en0] [-c] [mkdir VintageCoder] [-c] [quit]");
-    assert_eq!(l[1], format!("mega65_ftp [-e] [-i] [en0] [-c] [cd VintageCoder] [-c] [lcd {}] [-c] [put demo.d81] [-c] [quit]", d.display()));
-    // oberste Ebene: kein mkdir, kein cd
-    fs::remove_file(&log).unwrap();
-    m.sd_dir.clear();
-    assert_eq!(net::copy(&m, &img).unwrap(), "/demo.d81");
-    assert_eq!(lines(&log), vec![format!("mega65_ftp [-e] [-i] [en0] [-c] [lcd {}] [-c] [put demo.d81] [-c] [quit]", d.display())]);
-}
-
-#[test]
-fn kopieren_verweigert_usb_fehlende_datei_und_leerzeichen() {
-    let d = dir("refuse"); let log = d.join("log");
-    let ftp = fake(&d, "mega65_ftp", &log, "", 0, 0);
-    let img = d.join("demo.d81"); fs::write(&img, [0]).unwrap();
-    let mut m = machine("", &ftp);
-    m.link = "usb".into();
-    assert!(net::copy(&m, &img).unwrap_err().contains("Ethernet"), "USB-Kopieren ist zurückgestellt");
-    m.link_copy = "eth".into();                       // nur das Kopieren über Ethernet, Standard USB
-    assert!(net::copy(&m, &img).is_ok());
-    assert!(net::copy(&m, &d.join("fehlt.d81")).unwrap_err().contains("nicht gefunden"));
-    let sp = d.join("mein spiel.d81"); fs::write(&sp, [0]).unwrap();
-    assert!(net::copy(&m, &sp).unwrap_err().contains("Leerzeichen"));
-    m.kind = "ultimate64".into();
-    assert!(net::copy(&m, &img).is_err());
-    assert_eq!(lines(&log).len(), 1, "nur der eine gültige Aufruf");
-}
-
-#[test]
-fn kopieren_einbinden_und_von_der_diskette_starten() {
-    let d = dir("disk"); let log = d.join("log");
-    let el = fake(&d, "etherload", &log, "ok", 0, 0);
-    let ftp = fake(&d, "mega65_ftp", &log, "ok", 0, 0);
-    let img = d.join("demo.d81"); fs::write(&img, [0]).unwrap();
-    let prg = d.join("demo.prg"); fs::write(&prg, [1, 0x20]).unwrap();
-    let m = machine(&el, &ftp);
-    let r = net::copy_and_mount(&m, &img).unwrap();
-    assert!(r.contains("/demo.d81") && r.contains(&net::unchecked()), "{r}");
-    let l = lines(&log);
-    assert_eq!(l.len(), 2);
-    assert!(l[0].starts_with("mega65_ftp") && l[1] == "etherload [-i] [en0] [-m] [/demo.d81]", "{l:?}");
-    fs::remove_file(&log).unwrap();
-    // Mit Fremdwerkzeugen lässt sich die Karte nicht prüfen: erst fragen, nichts aufrufen
-    assert_eq!(launch::run_disk_on_machine(&m, &img, &prg, "mega65", None), Err(net::Fehler::Ungeprueft { name: "demo.d81".into() }));
-    assert!(lines(&log).is_empty());
-    let r = launch::run_disk_on_machine(&m, &img, &prg, "mega65", Some("demo.d81")).unwrap();
-    assert!(r.contains("kopiert, eingebunden"), "{r}");
-    let l = lines(&log);
-    assert_eq!(l.len(), 2);
-    assert_eq!(l[1], format!("etherload [-i] [en0] [-m] [/demo.d81] [-r] [{}]", prg.display()));
-    assert!(launch::machine_runs_disks(&m));
-    // über USB gibt es das nicht
-    let mut u = m.clone(); u.link = "usb".into(); u.link_copy.clear();
-    assert!(!launch::machine_runs_disks(&u));
-    assert!(launch::run_disk_on_machine(&u, &img, &prg, "mega65", None).is_err());
-}
-
-#[test]
-fn fehler_der_werkzeuge_kommen_mit_hinweis_und_kennzeichnung() {
-    let d = dir("fail"); let log = d.join("log");
-    let prg = d.join("a.prg"); fs::write(&prg, [1, 0x20]).unwrap();
-    let el = fake(&d, "etherload", &log, "Error: no response from device", 1, 0);
-    let e = net::start(&machine(&el, ""), &prg).unwrap_err();
-    assert!(e.contains("Code 1") && e.contains("no response") && e.contains("Shift+£") && e.contains(&net::unchecked()), "{e}");
-    let el = fake(&d, "etherload", &log, "Network is unreachable", 2, 0);
-    let e = net::start(&machine(&el, ""), &prg).unwrap_err();
-    assert!(e.contains("Netzwerkschnittstelle"), "{e}");
-}
-
-#[test]
-fn werkzeug_fehlt_oder_haengt() {
-    let d = dir("missing"); let log = d.join("log");
-    let prg = d.join("a.prg"); fs::write(&prg, [1, 0x20]).unwrap();
-    let e = net::start(&machine("/gibt/es/nicht/etherload", ""), &prg).unwrap_err();
-    assert!(e.contains("nicht gefunden"), "{e}");
-    // ohne Pfad und ohne Werkzeug im PATH
-    let mut t = Tools::builtin(); t.etherload.exe = "vc-gibt-es-bestimmt-nicht".into();
-    let e = net::start_with(&t, &machine("", ""), &prg).unwrap_err();
-    assert!(e.contains("mega65-tools"), "{e}");
-    // hängt: Zeitlimit
-    let el = fake(&d, "etherload", &log, "", 0, 5);
-    let mut t = Tools::builtin(); t.etherload.timeout_s = 1;
-    let t0 = std::time::Instant::now();
-    let e = net::start_with(&t, &machine(&el, ""), &prg).unwrap_err();
-    assert!(e.contains("keine Antwort innerhalb von 1 s"), "{e}");
-    assert!(t0.elapsed().as_secs() < 4);
-}
-
-#[test]
-fn verbindungstest_ethernet() {
-    let d = dir("test"); let log = d.join("log");
-    let el = fake(&d, "etherload", &log, "", 0, 0);
-    let ftp = fake(&d, "mega65_ftp", &log, "Verzeichnis", 0, 0);
-    let m = machine(&el, &ftp);
-    let r = net::test(&m).unwrap();
-    assert!(r.contains("antwortet") && r.contains(&net::unchecked()), "{r}");
-    assert_eq!(lines(&log), vec!["mega65_ftp [-e] [-i] [en0] [-c] [dir] [-c] [quit]".to_string()]);
-    // über die Einstellungen: die Standardverbindung entscheidet
-    assert!(vc_ide::settings::test_machine(&m).unwrap().contains("Ethernet"));
-    let bad = fake(&d, "mega65_ftp", &log, "timeout", 3, 0);
-    assert!(net::test(&machine(&el, &bad)).is_err());
-}
-
-#[test]
-fn diskette_ohne_werkzeuge_prueft_alles_bevor_etwas_gesendet_wird() {
-    // Alle Fälle brechen vor dem Netzwerkzugriff ab: kein Test hier darf ein Gerät suchen oder wecken
+fn diskette_wird_geprueft_bevor_etwas_gesendet_wird() {
     let d = dir("eigen");
     let img = d.join("demo.d81"); fs::write(&img, [0]).unwrap();
-    let mut m = machine("", "");
+    let mut m = machine();
     assert!(net::copy(&m, &img).unwrap_err().contains("819200"));
     assert!(net::copy_and_mount(&m, &img).unwrap_err().contains("819200"));
     assert!(net::copy(&m, &d.join("fehlt.d81")).unwrap_err().contains("nicht gefunden"));
+    // MEGA65.D81 gehört zum System: nie ersetzen, auch nicht bestätigt oder ohne Rückfrage
     let sys = d.join("mega65.d81"); fs::write(&sys, vec![0u8; 819_200]).unwrap();
+    for (ohne_frage, ja) in [(false, Some("mega65.d81")), (true, None)] {
+        let mut ma = m.clone(); ma.sd_overwrite = ohne_frage;
+        let e = net::copy_and_mount_confirmed(&ma, &sys, ja).unwrap_err().to_string();
+        assert!(e.contains("MEGA65.D81") && e.contains("System"), "{e}");
+    }
     assert!(net::copy(&m, &sys).unwrap_err().contains("System"));
-    m.sd_dir = "VintageCoder".into();
-    assert!(net::copy(&m, &img).unwrap_err().contains("oberste Ebene"));
-    assert!(net::mount(&m, "/ordner/demo.d81").unwrap_err().contains("oberste Ebene"));
-    m.sd_dir.clear();
+    // ein Ordner, den der MEGA65 nicht finden kann (kein 8.3-Name), fällt vor jeder Übertragung auf
+    let gut = d.join("gut.d81"); fs::write(&gut, vec![0u8; 819_200]).unwrap();
+    let mut mo = m.clone(); mo.sd_dir = "VintageCoder".into();
+    for e in [net::copy(&mo, &gut).unwrap_err(), net::diskette_moeglich(&mo, &gut).unwrap_err(), net::mount(&m, "/VintageCoder/demo.d81").unwrap_err()] { assert!(e.contains("8.3") && e.contains("VintageCoder"), "{e}"); }
+    mo.sd_dir = "/spiele/vc/".into();
+    assert!(net::diskette_moeglich(&mo, &gut).is_ok());
     m.link = "usb".into();
-    assert!(net::copy(&m, &img).unwrap_err().contains("Ethernet"));
-    assert!(net::start_disk(&m, &img, &d.join("fehlt.prg"), None).unwrap_err().to_string().contains("nicht gefunden"));
+    assert!(net::copy(&m, &img).unwrap_err().contains("Ethernet"), "USB-Kopieren ist zurückgestellt");
+    assert!(net::start_disk(&m, &img, &d.join("fehlt.prg"), None, None).unwrap_err().to_string().contains("nicht gefunden"));
+    assert!(!launch::machine_runs_disks(&m));
+    assert!(launch::run_disk_on_machine(&m, &img, &d.join("fehlt.prg"), "mega65", None, None).is_err());
     m.kind = "ultimate64".into();
     assert!(net::copy_and_mount(&m, &img).is_err());
 }
@@ -281,46 +156,77 @@ fn debuggen_nimmt_ohne_eigene_wahl_das_usb_geraet() {
 
 #[test]
 fn f5_auf_der_maschine_nimmt_die_startdiskette_mit_oder_warnt() {
-    let d = dir("f5disk"); let log = d.join("log");
-    let el = fake(&d, "etherload", &log, "ok", 0, 0);
-    let ftp = fake(&d, "mega65_ftp", &log, "ok", 0, 0);
+    let d = dir("f5disk");
     fs::create_dir_all(d.join("build")).unwrap();
     let prg = d.join("build/a.prg"); fs::write(&prg, [1, 0x20, 0]).unwrap();
-    let projekt = |format: &str| {
+    let projekt = |format: &str, laenge: usize| {
         fs::write(d.join("t.vcprj"), format!(r#"{{"format":1,"project":{{"name":"t"}},"targets":[{{"id":"mega65","system":"mega65"}}],"disk":{{"format":"{format}","file":"build/x.{format}"}}}}"#)).unwrap();
-        fs::write(d.join(format!("build/x.{format}")), [0]).unwrap();
+        fs::write(d.join(format!("build/x.{format}")), vec![0u8; laenge]).unwrap();
     };
     let h = launch::Herkunft { rel: "a.asm", disk_neu: true };
-    let m = machine(&el, &ftp);
+    let m = machine();
+    let plan = |m: &Machine| launch::start_plan(m, &prg, "mega65", h);
 
-    // anderes Format: nur das Programm, mit Grund
-    projekt("d64");
-    let (_, warnungen) = launch::start_auf_maschine(&m, &prg, "mega65", h, None).unwrap();
-    assert!(warnungen.len() == 1 && warnungen[0].contains("D81"), "{warnungen:?}");
-    assert!(lines(&log).iter().all(|l| !l.starts_with("mega65_ftp")), "{:?}", lines(&log));
-    fs::remove_file(&log).unwrap();
+    // anderes Format oder falsche Länge: nur das Programm, mit Grund
+    for (format, laenge, grund) in [("atr", 1, "D81"), ("d81", 1, "819200"), ("d64", 1, "D64")] {
+        projekt(format, laenge);
+        let p = plan(&m);
+        assert!(p.disketten.is_none() && p.hinweise.len() == 1 && p.hinweise[0].contains(grund), "{format}: {p:?}");
+    }
 
-    // D81: erst Rückfrage (nichts aufgerufen), dann kopieren, einhängen, starten
-    projekt("d81");
-    assert_eq!(launch::start_auf_maschine(&m, &prg, "mega65", h, None), Err(net::Fehler::Ungeprueft { name: "x.d81".into() }));
-    assert!(lines(&log).is_empty());
-    let (_, warnungen) = launch::start_auf_maschine(&m, &prg, "mega65", h, Some("x.d81")).unwrap();
-    assert!(warnungen.is_empty());
-    let l = lines(&log);
-    assert!(l.len() == 2 && l[0].starts_with("mega65_ftp") && l[1].contains("[-m] [/x.d81] [-r]"), "{l:?}");
-    fs::remove_file(&log).unwrap();
+    // D64 und D81 in passender Länge gehen mit
+    for (format, laenge) in [("d64", 174_848), ("d81", 819_200)] {
+        projekt(format, laenge);
+        let p = plan(&m);
+        assert!(p.hinweise.is_empty() && p.disketten.as_ref().is_some_and(|(a, n)| a.ends_with(format!("build/x.{format}")) && n.is_none()), "{format}: {p:?}");
+    }
+    // und F5 nimmt dann wirklich den Diskettenweg bis zum Netzwerk
+    let e = launch::start_auf_maschine(&m, &prg, "mega65", h, None).unwrap_err().to_string();
+    assert!(e.contains(KEINE_SCHNITTSTELLE), "{e}");
 
     // Kopieren nicht über Ethernet: nur das Programm
     let mut nur_start = m.clone(); nur_start.link_copy = "usb".into();
-    let (_, warnungen) = launch::start_auf_maschine(&nur_start, &prg, "mega65", h, None).unwrap();
-    assert!(warnungen.len() == 1 && warnungen[0].contains("build/x.d81"), "{warnungen:?}");
-    assert_eq!(lines(&log).len(), 1);
+    let p = plan(&nur_start);
+    assert!(p.disketten.is_none() && p.hinweise.len() == 1 && p.hinweise[0].contains("build/x.d81"), "{p:?}");
+
+    // Projekteinstellung „Laufwerk 9“ (dev#108): nichts fällt still weg
+    fs::write(d.join("t.vcprj"), r#"{"format":1,"project":{"name":"t"},"targets":[{"id":"mega65","system":"mega65"}],"disk":{"format":"d81","file":"build/x.d81"},
+        "disks":[{"format":"d81","file":"build/y.d81","drive":9},{"format":"d81","file":"build/z.d81","drive":10}]}"#).unwrap();
+    fs::write(d.join("build/y.d81"), vec![1u8; 819_200]).unwrap();
+    let p = plan(&m);
+    assert!(p.disketten.as_ref().is_some_and(|(_, n)| n.as_ref().is_some_and(|n| n.ends_with("build/y.d81"))), "{p:?}");
+    assert!(p.hinweise.len() == 1 && p.hinweise[0].contains("build/z.d81"), "{p:?}");
+    // kann das Abbild nicht mitgehen, steht der Grund da
+    fs::write(d.join("build/y.d81"), [0]).unwrap();
+    let p = plan(&m);
+    assert!(p.disketten.as_ref().is_some_and(|(_, n)| n.is_none()), "{p:?}");
+    assert!(p.hinweise.len() == 2 && p.hinweise.iter().any(|w| w.contains("build/y.d81") && w.contains("819200")), "{p:?}");
+    // ohne Startdiskette auch keine weiteren
+    let p = plan(&nur_start);
+    assert!(p.hinweise.len() == 2 && p.hinweise[1].contains("keine Startdiskette"), "{p:?}");
+}
+
+/// Was sich für Laufwerk 9 ohne Gerät prüfen lässt (eigene Übertragung)
+#[test]
+fn laufwerk_9_wird_vor_dem_senden_geprueft() {
+    let d = dir("lw9");
+    let (acht, neun) = (d.join("acht.d81"), d.join("neun.d81"));
+    fs::write(&acht, vec![0; 819_200]).unwrap(); fs::write(&neun, vec![1; 819_200]).unwrap();
+    let m = machine();
+    assert_eq!(net::zweite_moeglich(&m, &acht, &neun), Ok(()));
+    fs::write(&neun, [0]).unwrap();
+    assert!(net::zweite_moeglich(&m, &acht, &neun).is_err(), "falsche Länge");
+    fs::create_dir_all(d.join("b")).unwrap(); fs::write(d.join("b/acht.d81"), vec![2; 819_200]).unwrap();
+    let e = net::zweite_moeglich(&m, &acht, &d.join("b/acht.d81")).unwrap_err();
+    assert!(e.contains("ACHT.D81"), "gleicher Name auf der Karte: {e}");
+    fs::write(d.join("mega65.d81"), vec![0; 819_200]).unwrap();
+    assert!(net::zweite_moeglich(&m, &acht, &d.join("mega65.d81")).is_err(), "Systemabbild");
 }
 
 #[test]
 fn f6_nimmt_nie_still_ein_anderes_ziel() {
     use vc_ide::mega65net::{debug_schnittstelle, DebugSperre};
-    let mut m = machine("", "");
+    let mut m = machine();
     // nur USB, keine Schnittstelle: Fehler mit Grund
     m.link = "usb".into(); m.device.clear();
     assert!(matches!(debug_schnittstelle(&m), Err(DebugSperre::Angaben(t)) if !t.is_empty()));
@@ -338,8 +244,32 @@ fn f6_nimmt_nie_still_ein_anderes_ziel() {
 fn ueber_usb_wird_kein_abbild_wie_ein_programm_geladen() {
     let d = std::env::temp_dir().join(format!("vc-usb-d81-{}", std::process::id())); std::fs::create_dir_all(&d).unwrap();
     let abbild = d.join("x.d81"); std::fs::write(&abbild, [0u8; 16]).unwrap();
-    let mut m = machine("", ""); m.link = "usb".into(); m.device = "/dev/cu.gibt-es-nicht".into();
+    let mut m = machine(); m.link = "usb".into(); m.device = "/dev/cu.gibt-es-nicht".into();
     let e = vc_ide::launch::run_on_machine(&m, &abbild, "mega65").unwrap_err();
     assert_eq!(e, vc_i18n::t!("launch-eine-diskette-laesst-sich-nur-ueber").to_string());
     std::fs::remove_dir_all(&d).ok();
+}
+
+#[test]
+fn d64_und_abgeschaltete_usb_disketten() {
+    use vc_ide::mega65usb;
+    let d = dir("d64");
+    let img = d.join("demo.d64"); fs::write(&img, vec![0u8; 174_848]).unwrap();
+    let kurz = d.join("kurz.d64"); fs::write(&kurz, [0]).unwrap();
+    assert!(net::diskette_moeglich(&machine(), &img).is_ok());
+    assert!(net::diskette_moeglich(&machine(), &kurz).is_err());
+    assert!(net::diskette_moeglich(&machine(), &d.join("demo.g64")).is_err());
+
+    // USB: ohne die Umgebungsvariable bleibt alles wie bisher, es wird keine Schnittstelle geöffnet
+    let mut u = machine(); u.link = "usb".into(); u.device = d.join("keine-schnittstelle").to_string_lossy().into_owned();
+    assert!(!mega65usb::freigegeben(), "Test erwartet VC_M65_USB_DISK nicht gesetzt");
+    assert!(!launch::machine_runs_disks(&u));
+    let prg = d.join("demo.prg"); fs::write(&prg, [1, 0x20, 0x60]).unwrap();
+    let meldung = launch::run_on_machine(&u, &img, "mega65").unwrap_err();
+    assert!(meldung.contains("Ethernet"), "{meldung}");
+    assert!(launch::run_disk_on_machine(&u, &img, &prg, "mega65", None, None).is_err());
+    assert!(mega65usb::diskette(&u, &img, None, None, None).is_err());
+    // die Prüfungen ohne Gerät gelten für USB genauso
+    assert!(mega65usb::diskette_moeglich(&u, &img).is_ok());
+    assert!(mega65usb::diskette_moeglich(&u, &kurz).is_err());
 }

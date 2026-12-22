@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT-0
-// Kachel-Bibliothek für den C64 (Konzept Kachel- und Screen-Editor, Abschnitt 6). Einbinden: #include <c64/tiles.asm>
+// Tile-Bibliothek für den C64 (Konzept Tile- und Screen-Editor, Abschnitt 6). Einbinden: #include <c64/tiles.asm>
 // Die Befehle und Schalter stehen im Kopf von common/tiles.asm.
 //
 // C64: Textbildschirm 40 x 25 Zeichen, Bildschirmspeicher standardmäßig $0400, Farb-RAM $D800 (eine Farbe je Zelle,

@@ -4,7 +4,7 @@
   "summary": "Tests aus *.vctest prüfen und im Emulator oder auf Hardware ausführen",
   "description": [
     "Sucht unter dem Pfad alle Dateien *.vctest und führt zuerst ihre statischen Prüfungen aus. Mit --backend laufen zusätzlich die Einträge unter \"tests\": im Emulator (vice, atari800, fujisan, xemu) oder auf echter Hardware (u64, m65). Ohne --backend erscheinen diese Tests als übersprungen.",
-    "Vorher bauen (vcc build): der Läufer lädt das gebaute Programm. Testdateien mit \"mode\": \"mailbox\" prüfen sich selbst und werden über das Postfach im RAM gelesen, solche mit \"mode\": \"measure\" messen Zyklen (nur auf der Ultimate 64).",
+    "Vorher den Build starten (vcc build): der Läufer lädt das Programm aus dem Build. Testdateien mit \"mode\": \"mailbox\" prüfen sich selbst und werden über das Postfach im RAM gelesen, solche mit \"mode\": \"measure\" messen Zyklen (nur auf der Ultimate 64).",
     "Ergebnisse je Test: OK, FEHLER, HINWEIS, ZEIT (Zeitüberschreitung), ÜBERSPR. Am Ende steht eine Zusammenfassung."
   ],
   "aliases": [],

@@ -67,7 +67,7 @@
    "status": "maschinell"
   },
   "/14/note": {
-   "de": "Je nach Verteilung als Paket oder zum Selbstbauen; die Webseite beschreibt beide Wege.",
+   "de": "Je nach Verteilung als Paket oder zum Selbstkompilieren; die Webseite beschreibt beide Wege.",
    "en": "Depending on the distribution, as a package or to build yourself; the website describes both ways.",
    "status": "geprüft"
   },
@@ -80,6 +80,21 @@
    "de": "Gibt deinem Benutzer Zugriff auf serielle Schnittstellen (MEGA65). Danach ab- und wieder anmelden. Auf manchen Verteilungen heißt die Gruppe uucp. VintageCoder führt diesen Befehl nie selbst aus.",
    "en": "Gives your user access to serial ports (MEGA65). Then log out and log in again. On some distributions the group is called uucp. VintageCoder never runs this command itself.",
    "status": "geprüft"
+  },
+  "/17/note": {
+   "de": "denise_macos_arm64_v3.0.dmg.bz2 laden (Intel: denise_macos_x64_v3.0.dmg.bz2), mit bunzip2 entpacken, das Abbild öffnen und Denise in „Programme“ ziehen; beim ersten Start über den Finder öffnen.",
+   "en": "Download denise_macos_arm64_v3.0.dmg.bz2 (Intel: denise_macos_x64_v3.0.dmg.bz2), unpack it with bunzip2, open the disk image and drag Denise into “Applications”; on first start open it from the Finder.",
+   "status": "maschinell"
+  },
+  "/18/note": {
+   "de": "Unter Einstellungen ▸ Ziele auf „Portabel installieren (3.0) …“ klicken oder denise_win64_v3.0.zip selbst entpacken und den Pfad zu denise.exe eintragen.",
+   "en": "Click “Install portable (3.0) …” under Settings ▸ Targets, or unpack denise_win64_v3.0.zip yourself and enter the path to denise.exe.",
+   "status": "maschinell"
+  },
+  "/19/note": {
+   "de": "Das Paket vorher von der Download-Seite laden (Ubuntu 22.04). Das Flatpak findet VintageCoder nicht von selbst: ein Startskript mit flatpak run als Programm eintragen.",
+   "en": "Download the package from the download page first (Ubuntu 22.04). VintageCoder does not find the Flatpak by itself: enter a start script that calls flatpak run as the program.",
+   "status": "maschinell"
   }
  }
 }

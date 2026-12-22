@@ -192,6 +192,7 @@ pub(crate) fn parse_http(raw: &[u8]) -> Result<(u16, Vec<u8>), String> {
 impl Backend for Ultimate64 {
     fn debug_reg(&mut self) -> Option<Result<u8, String>> { if self.ultimate_caps().debugreg { Some(self.debugreg()) } else { None } }
     fn name(&self) -> &str { "Ultimate 64" }
+    fn komponente(&self) -> crate::Komponente { crate::Komponente::Ultimate }
     fn caps(&self) -> Caps { Caps { registers: false, step: false, breakpoints: false, watch: false } }
     fn reads_while_running(&self) -> bool { true }
     // VIC-II Kollisionsregister und CIA-Interruptregister: ein Lesezugriff löscht sie

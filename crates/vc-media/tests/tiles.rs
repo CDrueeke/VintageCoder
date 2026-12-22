@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Kachelsatz und Screen-Bank: Umsetzung der Jumprun-Karten, Export, Zeichensatz-Zusammenführung.
+//! Tileset und Screen-Bank: Umsetzung der Jumprun-Maps, Export, Zeichensatz-Zusammenführung.
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use vc_media::{load_profiles, parse_media, profile, project, tiles};
@@ -10,8 +10,8 @@ fn tmp(name: &str) -> PathBuf { let d = std::env::temp_dir().join(format!("vc-ti
 fn read(p: &Path) -> Value { serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap() }
 fn write(p: &Path, v: &Value) { std::fs::write(p, project::format_media(v)).unwrap(); }
 
-/// Jumprun C64: vier alte Karten → ein Kachelsatz + eine Bank mit vier Screens.
-/// Das Beispiel selbst ist inzwischen migriert (hg.vctiles + levels.vcscreen); die alten Karten (Art `tilemap`, je Bild eine Datei) werden daraus
+/// Jumprun C64: vier alte Maps → ein Tileset + eine Bank mit vier Screens.
+/// Das Beispiel selbst ist inzwischen migriert (hg.vctiles + levels.vcscreen); die alten Maps (Art `tilemap`, je Bild eine Datei) werden daraus
 /// zurückgerechnet, damit der Umsetzer weiter an echten Daten geprüft wird.
 fn jumprun(dir: &Path) -> (Vec<Value>, Value, Value) {
     let src = repo().join("examples/c64/jumprun/graphics");
@@ -52,7 +52,7 @@ fn migrated_set_and_bank_export_matches_the_old_export() {
     }
     assert_eq!(rd("hg.col.bin"), tiles_arr.iter().map(|t| t["color"].as_u64().unwrap() as u8).collect::<Vec<_>>());
     assert_eq!(rd("hg.props.bin"), tiles_arr.iter().map(|t| t["solid"].as_bool().unwrap() as u8).collect::<Vec<_>>());
-    // Karten: byte-gleich zu den alten
+    // Maps: byte-gleich zu den alten
     for (i, o) in olds.iter().enumerate() {
         let want: Vec<u8> = o["map"].as_array().unwrap().iter().flat_map(|r| r.as_array().unwrap().iter().map(|c| c.as_u64().unwrap() as u8)).collect();
         assert_eq!(rd(&format!("levels.map{i}.bin")), want, "Karte {i}");
@@ -72,7 +72,7 @@ fn asm_export_has_tables_constants_and_screen_table() {
     assert!(std::fs::read_to_string(dir.join("build/export/levels.data.sbas")).unwrap().contains("const levels_count = 4"));
 }
 
-/// RLE-Option der Screen-Bank (Konzept 5.4): Jumprun-Karten 240 Byte roh, gemessen 82/76/84/78 = 320 Byte; Entpacken ergibt die rohe Karte zurück.
+/// RLE-Option der Screen-Bank (Konzept 5.4): Jumprun-Maps 240 Byte roh, gemessen 82/76/84/78 = 320 Byte; Entpacken ergibt die rohe Map zurück.
 #[test]
 fn bank_rle_option_is_golden_and_roundtrips() {
     let dir = tmp("rle"); jumprun(&dir); let d = data();
@@ -134,11 +134,11 @@ fn overflow_and_validation_errors_are_clear() {
     let dir = tmp("err"); let d = data();
     let many: Vec<String> = (0..256).map(|i| format!("{:08b}", i)).collect(); let refs: Vec<&str> = many.iter().map(|s| s.as_str()).collect();
     mini_charset(&dir, "a", &refs); mini_charset(&dir, "b", &["11111111"]);
-    // 255 Kacheln mit je einem eigenen Glyph + ein Blank → mehr als 256 verschiedene gibt es nur mit zwei Sätzen: A (256 verschiedene) + B:0 (11111111 = A:255)
+    // 255 Tiles mit je einem eigenen Glyph + ein Blank → mehr als 256 verschiedene gibt es nur mit zwei Sätzen: A (256 verschiedene) + B:0 (11111111 = A:255)
     let cells: Vec<Value> = (1..=255).map(|i| json!({ "name": format!("t{i}"), "cells": [[i, 0], [i, 0]], "col": 1 })).collect();
     let mut v = set_with(json!([[1, 0], [1, 0]]), json!({ "tiles": cells })); v["charsets"] = json!(["graphics/a.vcchar"]);
     write(&dir.join("graphics/ok.vctiles"), &v); project::export(&dir, &d, "graphics/ok.vctiles", "bin", None, None, 0, 0).expect("255 Glyphen passen");
-    // 257 Kacheln: abgelehnt
+    // 257 Tiles: abgelehnt
     let tl: Vec<Value> = (0..257).map(|i| json!({ "name": format!("t{i}"), "cells": [[1, 0], [1, 0]], "col": 1 })).collect();
     write(&dir.join("graphics/big.vctiles"), &set_with(json!([[1, 0], [1, 0]]), json!({ "tiles": tl })));
     assert!(project::export(&dir, &d, "graphics/big.vctiles", "bin", None, None, 0, 0).unwrap_err().contains("höchstens 256"));
@@ -170,7 +170,7 @@ fn bank_validation_and_cell_patches() {
     write(&dir.join("graphics/b.vcscreen"), &bank(json!([[0, 0, 0]]), 5));
     assert!(project::export(&dir, &d, "graphics/b.vcscreen", "bin", None, None, 0, 0).unwrap_err().contains("passt nicht"));
     write(&dir.join("graphics/b.vcscreen"), &bank(json!([[0, 7, 0]]), 6));
-    assert!(project::export(&dir, &d, "graphics/b.vcscreen", "bin", None, None, 0, 0).unwrap_err().contains("Kachel 7"));
+    assert!(project::export(&dir, &d, "graphics/b.vcscreen", "bin", None, None, 0, 0).unwrap_err().contains("Tile 7"));
 }
 
 #[test]

@@ -3,7 +3,7 @@
 Zweite C128-Fassung neben der 40-Spalten-Fassung `examples/c128/prallball` (VIC-II). Der **VDC** (8563/8568) kann nur Text: keine Sprites, keinen Rasterinterrupt, keine
 Mehrfarbzeichen; dafuer 80 Spalten, zwei Zeichensaetze und eine Farbe je Zelle. Die Spiellogik ist die der C64-/Plus/4-Fassung; die Anzeige ist neu. Quelltext ausfuehrlich kommentiert.
 
-- **Bauen:** `vcc build .`; Start im **80-Spalten-Modus**: `x128 -80col -autostart build/prallball.prg` (oder `build/disk.d64`). Am echten C128 vor dem Start die Taste 40/80 DISPLAY druecken
+- **Build:** `vcc build .`; Start im **80-Spalten-Modus**: `x128 -80col -autostart build/prallball.prg` (oder `build/disk.d64`). Am echten C128 vor dem Start die Taste 40/80 DISPLAY druecken
   (der Monitor muss am VDC-Ausgang haengen).
 - **Bedienung:** Joystick Port 2 oder Tastatur (Z links, X rechts, Leertaste Feuer, P Pause, RUN/STOP Abbruch); Namenseingabe: Tippen + RETURN.
 - **Anzeige:** Jede logische Zelle (40 x 25 wie beim C64) besteht aus **zwei VDC-Zellen**: das Zeichen wird auf 16 x 8 Pixel gedehnt (links die linken, rechts die rechten vier Pixel, jeweils doppelt; links
@@ -22,7 +22,7 @@ Mehrfarbzeichen; dafuer 80 Spalten, zwei Zeichensaetze und eine Farbe je Zelle. 
   NTSC nicht getestet. Im ungünstigsten Fall (3 Baelle + Laser + Muenze) verpasst die Hauptschleife rund 2-3 % der Bildwechsel (`TESTFPS`).
 - **Tests:** `python3 tools/gen_tests.py && vcc build . && vcc test . --backend vice` (x128, Trap `$BF00`, `"$ff00": 62`): 103 Emulator-Tests; der VDC-Inhalt wird mit `vdc_get` zurueckgelesen
   (Bildschirm, Attribute, gedehnte Pool-Zeichen, Ticker), dazu Logiktests, Compositor mit unabhaengig berechneten Bitmustern, Bestenliste, Klang-Schritte uebernommen wie am C64.
-- **Testfassungen (`-D`):** `AUTOPLAY`, `STARTLEVEL=n`, `TESTMULTI`, `TESTLASER`, `TESTLOSE`, `TESTFPS`, `TESTCAP`; Bauen: `vcc asm prallball.asm --target c128 --cpu 8502 -D AUTOPLAY=1 -o x.prg`.
+- **Testfassungen (`-D`):** `AUTOPLAY`, `STARTLEVEL=n`, `TESTMULTI`, `TESTLASER`, `TESTLOSE`, `TESTFPS`, `TESTCAP`; Build: `vcc asm prallball.asm --target c128 --cpu 8502 -D AUTOPLAY=1 -o x.prg`.
 - **Werkzeuge:** `tools/gen.py` (Richtungstabelle, Levels, Zeichen, Sprite-Streifen, Dehnungstabellen), `tools/make_levels.py` (Levelentwuerfe 4-24 nach `levels/levels.txt`),
   `tools/compose.py` (Titelmusik nach `lib/music.inc`), `tools/gen_tests.py` (erzeugt `prallball.vctest`). Weiterer Schalter: `NOTICKER` (ohne Demo-Ticker); Ueberblick im Kopf von `prallball.asm`.
 

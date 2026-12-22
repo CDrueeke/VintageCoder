@@ -17,7 +17,7 @@ DOC = ROOT / "THIRD-PARTY-NOTICES.md"
 LOCK = ROOT / "ui" / "package-lock.json"
 BEGIN, END = "<!-- UI-PAKETE:BEGIN -->", "<!-- UI-PAKETE:END -->"
 BUDGET = 125  # Einträge der Sperrdatei (alle Plattformen; auf einem System werden etwa 55 installiert); Konzept 5: „höchstens etwa 60 Pakete“ je System
-# Mit GPL-3.0-or-later vereinbar (MPL-2.0 nur für Werkzeuge der Bauzeit, nichts davon gelangt in das ausgelieferte Frontend)
+# Mit GPL-3.0-or-later vereinbar (MPL-2.0 nur für Werkzeuge der Build-Zeit, nichts davon gelangt in das ausgelieferte Frontend)
 ERLAUBT = {"MIT", "Apache-2.0", "ISC", "BSD-2-Clause", "BSD-3-Clause", "0BSD", "MPL-2.0", "Zlib", "Unlicense", "CC0-1.0"}
 
 

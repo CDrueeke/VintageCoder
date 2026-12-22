@@ -8,7 +8,7 @@ siehe_auch: [zeichensatz, sprites, paletten]
 referenz: [screen, tiles, export]
 teil: Part IV: Graphics and sound
 i18n_status: maschinell
-i18n_quelle: 06a05d4684c1
+i18n_quelle: 681e20c58569
 ---
 
 # Screen and tile editor
@@ -62,7 +62,7 @@ Why tiles? A whole screen is 1000 bytes. A map made of 2x2 tiles (20x12 = 240 by
 ## My first screen (using `jumprun` as the example)
 
 1. **Open the example:** On the start page, open `examples/c64/jumprun` from the example projects (to make changes, use **Copy**). *Expected:* In the file tree are `graphics/title.vcscreen`, `hg.vctiles`, `levels.vcscreen` and `chars.vcchar`.
-2. **Open the screen:** At the top, choose the main section **Graphics** and in the second row **Screen**. If nothing is open yet, the editor shows the **Screen files** as buttons; click `graphics/title.vcscreen`. A double click in the file tree works too. *Expected:* On the left the character table (and on the C64 the character color), in the middle the title picture as a 40x25 grid, on the right the card **Screen**.
+2. **Open the screen:** At the top, choose the main section **Graphics** and in the menu of the button **Screen**. If nothing is open yet, the editor shows the **Screen files** as buttons; click `graphics/title.vcscreen`. A double click in the file tree works too. *Expected:* On the left the character table (and on the C64 the character color), in the middle the title picture as a 40x25 grid, on the right the card **Screen**.
 3. **Change a character:** Tool **Set character** (key **D**), choose a character in the character table, click in the area. *Expected:* The character is in the cell, **●** appears in the footer.
 4. **Type text:** Tool **Type text** (**T**), click a cell and write. *Expected:* Your letters appear cell by cell.
 5. **Save, build, run:** **Cmd/Ctrl+S**, **F7**, **F5**. *Expected:* The changed title picture in the emulator.
@@ -87,7 +87,7 @@ Both editors have three areas side by side. In narrow windows the right area mov
 4. If the screen should use **your** character set, choose it on the right under **Charset**. With **No charset** the system character set appears (or, without a ROM, the own set of VintageCoder).
 5. **Cmd/Ctrl+S** saves.
 
-![The screen editor in the Graphics area with the file title.vcscreen. On the left are the character picker and the list of screen files. In the middle is the 40 by 25 text screen with the title picture 'Hugo & Gumbo' on a cyan background. On the right are the cards for size, system colors, character set and output.](bild:bildschirm-editor "The screen editor with character picker, screen area and settings.")
+![The screen editor in the Graphics area with the file title.vcscreen. On the left are the character picker and the list of screen files. In the middle is the 40 by 25 text screen with the title picture 'Hugo & Gumbo' on a cyan background. On the right are the cards CHARACTER COLOR, SCREEN with the system colors and the charset, and OUTPUT.](bild:bildschirm-editor "The screen editor with character picker, screen area and settings.")
 
 The example project `examples/c64/jumprun` has such a screen (`graphics/title.vcscreen`, with the character set `graphics/chars.vcchar`). How you show it is already described in [Character set editor](kapitel:zeichensatz).
 
@@ -100,7 +100,7 @@ The example project `examples/c64/jumprun` has such a screen (`graphics/title.vc
 5. In the toolbar are **Flip** (horizontal, vertical), **Rotate tile** (**90°**, only for square tiles), **Roll cells** (four arrows), **Clear**, **Copy** and **Paste**. You set the **size** of the whole set on the right under **Size of the tiles** (**Width** and **Height**, 1 to 16 characters per side, then **Apply**; when you make it smaller, cells are lost, and the editor asks first).
 6. You set the **color** for the whole set on the right under **Color**: **Per tile** (one color value for the whole tile, the most compact), **Per cell** (each cell its own color; then you choose above the tile whether a click sets **Character and color**, **Character only** or **Color only**) or **None**. The **Background color** comes in addition.
 
-![The tile editor in the Graphics area with the file hg.vctiles. On the left is the tile set with the tiles leer, gras, erde, ziegel and more. In the middle are the large 2 by 2 tile and the character picker with a grid. On the right are the sections 'Tile', 'Color', 'Properties', 'Size of the tiles', 'Target charset' and 'Tile'.](bild:kachel-editor "The tile editor with tile set, tile area and character picker.")
+![The tile editor in the Graphics area with the file hg.vctiles: on the left the tiles (ziegel selected, plus leer, gras, erde and more), in the middle the large 2 by 2 tile, on the right the cards CHARACTER AND COLOUR with the character picker, TILE SET with the tile name and 'Color applies: Per tile, Per cell, None', and PROPERTIES.](bild:kachel-editor "The tile editor with tile set, tile area and character picker.")
 
 ### Properties and usage
 
@@ -118,7 +118,7 @@ If you open a screen bank (for example `graphics/levels.vcscreen` from `jumprun`
 - **Cell mode:** With the **Tab** key (or the switch **Tiles | Cells**) you change to the **cell layer**: On the left the character table appears; you put single characters **over** the tiles (at most 255 such exceptions per map). The tool **Erase** lets the tile underneath show through again; the text tool (**T**) puts typed characters from the cursor on.
 - **Layers:** On the left you switch **Tile layer** and **Cell layer** on and off separately, and with **Show properties** you make a chosen property (for example "solid") appear in color.
 - On the right you set **Name**, **Tile set**, **Size** and **Origin** of the tile grid and choose the colors of the map. What does not fit, for example the 25th row on the C64 with 2x2 tiles, stays a leftover cell (reserved for the cell layer only). You can set the view to **PAL** or **NTSC**.
-- **View:** In the toolbar you zoom (**-**, **+**, "Fit to width") and show the **cell grid** and **tile borders**. With the arrow keys you move the cursor over the map; the status line names column, row and tile.
+- **View:** In the toolbar you zoom (**-**, **+**, "Fit") and show the **cell grid** and **tile borders**. With the arrow keys you move the cursor over the map; the footer names column, row and tile.
 
 ![The 'Graphics' area with the tab 'Maps' in the project jumprun. On the left the tiles of the tile set and the switches for layers, in the middle the map 'lv1' with ground, platforms, ladders and coins, on the right the fields for name, size, colors and output. The four screens are listed below the map.](bild:kachel-karte "The map editor with tile set, map and the map settings.")
 
@@ -186,6 +186,123 @@ done:   jmp done
 3. Open `graphics/hg.vctiles`, change a tile in the tile editor, save, build and run again. The map shows the changed tile everywhere it stands.
 
 The unchanged `examples/c64/jumprun` shows how a whole game uses the tiles, their properties and four maps.
+
+## Maps larger than the screen
+
+A screen may be up to 4096 character cells wide or high, at most 1048576 in total.
+
+### Large maps in the map editor
+
+As soon as the map is larger than the **viewport** (default: one screen), the work area scrolls and the **overview** with the whole map appears above it (for tall maps it stands to the right).
+
+- **Jumping:** Click or drag in the overview. There the arrow keys move the viewport, with Shift by a whole viewport.
+- **Viewport:** The frame on the map shows what the program sees at once. You move it by its handle (labelled for example "40 × 25"); drawing never moves it. **Viewport** in the toolbar switches it off.
+- **Size:** On the right under **Size** in **Cells** or **Screenfuls**. **Extend …** adds room on one of the four sides, filled with a tile of your choice; the existing content stays where it is.
+- **Scrolling** (C64 only): **Direction**, **Wrap around**, **Colour in the program**, the **viewport in cells** and the **memory limit**. These settings are stored in the file; they change neither export nor program but serve the checks.
+- **Memory and checks:** You see how many bytes the map, all maps and the tile set need as tables (without the character set). Notes name problems, and **Show place** jumps there. With **one colour**, **Mark** marks the tiles that have a different colour.
+
+The scrolling library cannot **wrap around** yet; it stops at the edge of the map. The editor still shows whether the opposite edges match.
+
+### In the program: the scroll library
+
+On the C64 the **scroll library** `<c64/scroll.asm>` shows a section of it and moves it pixel by pixel, horizontally, vertically or both. It sits next to the tile library and uses the same screen bank.
+
+This program runs without media files: it builds a map three screens wide itself and scrolls it to the right.
+
+```asm
+.target c64
+.basicstub start
+
+.const VIEW_COLOR = 7
+
+#include <c64/tiles.asm>
+#include <c64/scroll.asm>
+
+start:  lda #0
+        sta $d020
+        sta $d021
+        tiles_use chars, colours, props, 1, 1, 2, map_lo, map_hi, 120, 25
+        screen_select 0
+        view_init 0, 0, 40, 25          ; window: screen row 0, column 0, 40 x 25 characters
+        view_set 0, 0                   ; to the start of the map
+loop:
+        jsr view_wait
+        lda #1
+        jsr scroll_x                    ; 1 pixel to the right; carry = 1: edge of the map
+        jsr view_update
+        jmp loop
+
+chars:  .byte 32, 160                 ; tile 0: empty, tile 1: block
+colours:   .byte 7, 7
+props: .byte 0, 1
+map_lo: .byte <map
+map_hi: .byte >map
+map:      .for z = 0, z < 25, z += 1    ; 120 x 25 tiles: three screens wide
+          .for s = 0, s < 120, s += 1
+          .byte (s + z) % 9 == 0
+          .endfor
+          .endfor
+
+        tiles_runtime
+        scroll_runtime
+```
+
+- `view_init` defines the window, `view_set` jumps to a place in the map.
+- In the loop `view_wait` waits for the right moment, `scroll_x` moves by the pixels in A, `view_update` puts that on the screen.
+- Your game logic belongs **after** `view_update`.
+
+All calls, switches and limits are described in the help under **Assembler: system library**, section "Scrolling maps". A whole game is shown by `examples/c64/muenzpfad`: a map 8 screens wide, a fixed coin counter above it, platforms, ladders and coins from the tile properties.
+
+![The map editor with the file level.vcscreen (160 by 10 cells): at the top the overview strip of the whole map with the viewport, below it the section with the marker '40 x 20', on the left the tiles, on the right the cards SELECTION AND LAYERS, MAP with name, tile set and size 320 by 20 cells, and the colors. The Scrolling section is visible at the bottom.](bild:scroll-karte "A large map in the map editor: the overview strip at the top shows the whole map, the viewport marks what the screen shows.")
+
+### Colour per tile at full height
+
+If every tile has its own colour (`SCROLL_COLOR = SCROLL_KACHEL`), colour memory has to be copied on the coarse step as well. Together with the screen that is more work than fits into one frame: without further measures the window scrolls vertically only up to 18 rows. With a second screen memory (`SCROLL_BUFFER`) it works at full height: the library builds the next screen in advance, invisibly, and on the coarse step only copies the colour.
+
+```asm
+.target c64
+.basicstub start
+* = $1000                               ; the second screen lies below
+
+.const SCROLL_Y = 1
+.const SCROLL_COLOR = SCROLL_KACHEL
+.const SCROLL_BUFFER = $0c00
+
+#include <c64/tiles.asm>
+#include <c64/scroll.asm>
+
+start:  lda #0
+        sta $d020
+        sta $d021
+        tiles_use chars, colours, props, 1, 1, 2, map_lo, map_hi, 120, 60
+        screen_select 0
+        view_init 0, 0, 40, 25
+        view_set 0, 0
+loop:
+        jsr view_wait                   ; also builds the next screen here
+        lda #2
+        jsr scroll_x
+        lda #2
+        jsr scroll_y
+        jsr view_update
+        jmp loop
+
+chars:    .byte 160, 160                ; both tiles: a solid block
+colours:  .byte 6, 7                    ; tile 0 blue, tile 1 yellow
+props:    .byte 0, 1
+map_lo:   .byte <map
+map_hi:   .byte >map
+map:      .for z = 0, z < 60, z += 1
+          .for s = 0, s < 120, s += 1
+          .byte (s + z) % 7 == 0
+          .endfor
+          .endfor
+
+        tiles_runtime
+        scroll_runtime
+```
+
+This costs memory and time: with all directions about 12 KB of code and 1 KB for the second screen, per coarse step about 12000 cycles for building the screen and 12000 for the colour. Up to 4 pixels per frame it runs smoothly, with exceptions when moving diagonally (mainly on NTSC). The table is in the help.
 
 ## Hardware details and limits
 

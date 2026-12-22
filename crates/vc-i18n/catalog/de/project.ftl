@@ -23,7 +23,7 @@ project-zeichensaetze = Zeichensätze
 project-bildschirme = Bildschirme
 
 # Kontext: project.rs, Text
-project-kacheln = Kacheln
+project-kacheln = Tiles
 
 # Kontext: project.rs, Text
 project-paletten = Paletten

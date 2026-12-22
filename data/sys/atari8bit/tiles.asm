@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT-0
-// Kachel-Bibliothek für den Atari 8 Bit (Konzept Kachel- und Screen-Editor, Abschnitt 6). Einbinden: #include <atari8bit/tiles.asm>
+// Tile-Bibliothek für den Atari 8 Bit (Konzept Tile- und Screen-Editor, Abschnitt 6). Einbinden: #include <atari8bit/tiles.asm>
 // Die Befehle und Schalter stehen im Kopf von common/tiles.asm.
 //
 // Atari: Textbildschirm 40 x 24 Zeichen (ANTIC-Modus 2 oder Mehrfarbmodus 4), ein Byte je Zelle, KEIN Farbspeicher.
 // Deshalb gilt TILE_NOCOLOR: die Makros und Unterprogramme schreiben nur Zeichen; die Spalte "col" des Exports und
 // tile_draw_color entfallen (tile_draw_color zeichnet dann nur das Zeichen). Im Modus 4 ist die Farbwahl Teil des Zeichencodes
-// (Bit 7 = COLPF3 statt COLPF2); der Kachel-Editor schreibt es über das Zellflag "sel" bereits in die Zeichentabellen.
+// (Bit 7 = COLPF3 statt COLPF2); der Tile-Editor schreibt es über das Zellflag "sel" bereits in die Zeichentabellen.
 //
 // Bildschirmspeicher: Standard $4000 wie examples/atari/jumprun. Einstellen vor dem Einbinden:
 //   TILE_SCREEN = $4000    (oder vcc asm -D TILE_SCREEN=$4000)

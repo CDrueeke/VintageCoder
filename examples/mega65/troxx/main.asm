@@ -1,4 +1,4 @@
-﻿; =====================================================================================================================
+; =====================================================================================================================
 ; main.asm - TROXX fuer den MEGA65 (VIC-IV): Konstanten, Speicherplan, Start, Zustandsautomat
 ; =====================================================================================================================
 ; Herkunft: examples/c64/troxx/main.asm (Stand Commit 4697d074 der Referenz).  Diese Datei ist MEGA65-spezifisch (Zustandsautomat fuer ein oder zwei Spieler,
@@ -7,7 +7,7 @@
 ; ZWECK     Troxx ist ein eigenstaendiges Arcade-Spiel: Eine Figur faehrt die Linien eines festen Gitters (14 x 7 Rechtecke) ab und faerbt sie; sind alle
 ;           vier Kanten eines Rechtecks abgefahren, wird es gefuellt.  Gegner laufen auf denselben Linien und kosten ein Leben; sie zerstoeren Linien, die
 ;           nicht durch ein gefuelltes Nachbarrechteck geschuetzt sind (Regel 16.2).  Sind alle 98 Rechtecke gefuellt, beginnt die naechste Stufe.
-;           Regeln wie die Referenzfassung (VC-20); der MEGA65 bringt mehr Leistung: 80 x 50 Zeichen mit Vollfarb-Kacheln (VIC-IV), 256-Farben-Palette,
+;           Regeln wie die Referenzfassung (VC-20); der MEGA65 bringt mehr Leistung: 80 x 50 Zeichen mit Vollfarb-Tiles (VIC-IV), 256-Farben-Palette,
 ;           16-Farben-Sprites mit Pixelbewegung, Fuellanimation per DMA, 40 MHz, mehrstimmige Musik ueber vier SID, Zusatzfunktionen (Bonusstern,
 ;           Eisblock, Waechter, Bestenliste) und zwei Spieler, abwechselnd oder gleichzeitig.
 ;
@@ -26,11 +26,11 @@
 ;
 ; SPEICHERPLAN (Adressraum der CPU, ROMs ausgeblendet; Chip-RAM ueber 32-Bit-Zeiger und DMA)
 ;   $0002-$00BF  Zeropage (Plan unten)
-;   $2001-$B7FF  Programm (BASIC-Zeile, Code, Tabellen, Kacheln, Sprite-Vorlagen, Palette)
+;   $2001-$B7FF  Programm (BASIC-Zeile, Code, Tabellen, Tiles, Sprite-Vorlagen, Palette)
 ;   $B800-$BFFF  Sprite-Daten ($B800 ff., 11 Bilder zu 128 Byte) und Sprite-Zeiger ($BFF8) in der VIC-Bank 2
 ;   $C000-$CD6F  Schattengitter CELL (43 Zeilen zu 80 Byte, ein Byte je Gitterzelle: Zustand), $CE00-$CFFF Spielvariablen
 ;   $E000-$FFEF  gesicherte Gitter der beiden Spieler (abwechselndes Spiel)
-;   $0001D000    Bildschirm (80 x 50 Zellen zu 2 Byte), $0FF80000 Farb-RAM, $00012000 Kacheln, $00014000 Schrift
+;   $0001D000    Bildschirm (80 x 50 Zellen zu 2 Byte), $0FF80000 Farb-RAM, $00012000 Tiles, $00014000 Schrift
 ;
 ; SPEICHERPLAN DER ZEROPAGE
 ;   $02 STATE  $03 FLAGS  $04 FRAME  $05 STEPLEN  $06 RND  $07 CUR (Spieler am Zug)  $08 NFIG (Figuren)  $09 WHO (Spieler fuer Punkte)  $0A SPEED  $0B LEVEL (BCD)
@@ -136,9 +136,9 @@
 
 ; ---- Speicherplan (siehe Kopf)
 .const SCRQ       = $d000                       ; Bildschirm: $0001D000 (Bank 1)
-.const TILE_RAM   = $12000                      ; Kachelspeicher (Chip-RAM)
+.const TILE_RAM   = $12000                      ; Tile-Speicher (Chip-RAM)
 .const FONT_RAM   = $14000                      ; Schrift (4 Themen zu 64 Zeichen zu 64 Byte)
-.const TILE0      = TILE_RAM / 64               ; Zeichennummer der ersten Kachel ($0480)
+.const TILE0      = TILE_RAM / 64               ; Zeichennummer des ersten Tiles ($0480)
 .const FONT0      = FONT_RAM / 64               ; Zeichennummer des ersten Schriftzeichens ($0500)
 .const SPR_DATA   = $b800                       ; Sprite-Daten in der VIC-Bank 2: Zeiger-Wert = (Adresse - $8000) / 64
 .const SPR_PTR    = $bff8                       ; Sprite-Zeiger (8 Byte)
@@ -177,7 +177,7 @@
 .const CS_DONE1 = 2                             ; abgefahren von Spieler 1 (gelb)
 .const CS_DONE2 = 3                             ; abgefahren von Spieler 2 (cyan)
 .const CS_FLASH = 4                             ; zerstoert, blitzt kurz weiss auf
-                                                ; ab 16: gefuellt, der Wert ist die Kachelnummer (T_FILL + 5 * Farbe + Zeile im Rechteck)
+                                                ; ab 16: gefuellt, der Wert ist die Tile-Nummer (T_FILL + 5 * Farbe + Zeile im Rechteck)
 
 ; ---- Zelltypen (grid.cell_type)
 .const CT_NONE = 0
@@ -367,7 +367,7 @@ start:  lda $01                         ; Zustand des BASIC-65-Starts merken (di
         cld
         ldx #$ff
         txs
-        jsr vic.init                    ; MEGA65 einrichten (VIC-IV, Palette, Kacheln, Sprites), Norm erkennen
+        jsr vic.init                    ; MEGA65 einrichten (VIC-IV, Palette, Tiles, Sprites), Norm erkennen
         lda #50
         ldx FLAGS
         txa
@@ -1365,7 +1365,7 @@ title_draw:
         jsr hud.print
         jmp title_menu_static
 
-; logo_block: 2 x 2 Zellen mit der Kachel T_SOLID an Spalte T1, Zeile T2; Farbe (Regenbogen) nach Spalte und Zeile.  Veraendert A, X, Y, Z, T4, RT2.
+; logo_block: 2 x 2 Zellen mit dem Tile T_SOLID an Spalte T1, Zeile T2; Farbe (Regenbogen) nach Spalte und Zeile.  Veraendert A, X, Y, Z, T4, RT2.
 logo_block:
         lda RT2
         pha

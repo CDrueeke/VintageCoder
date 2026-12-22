@@ -8,7 +8,7 @@
 ;   Spiel zu Ende, und ein Ergebnis unter den besten 10 kommt mit Namenseingabe in die Bestenliste (Speichern auf Diskette).
 ;   Dies ist das Referenzspiel der Beispielsammlung: die Fassungen fuer die anderen Systeme wurden davon abgeleitet.  Es teilt aber
 ;   keinen Code mit ihnen; jede Fassung ist ein eigenstaendiges Programm.
-;   Bauen:  vcc asm prallball.asm --target c64 --cpu 6510   (oder  vcc build .  laut prallball.vcprj; Start in VICE x64sc).
+;   Build:  vcc asm prallball.asm --target c64 --cpu 6510   (oder  vcc build .  laut prallball.vcprj; Start in VICE x64sc).
 ;   Das Spiel ist auf PAL (50 Hz, 312 Rasterzeilen) ausgelegt; alle Zeiten in "Bildern" sind PAL-Bilder (1 Bild = 20 ms).
 ;
 ; SPIELINHALT
@@ -220,7 +220,7 @@
 ;   At most 3 balls, 1 falling capsule and 2 laser shots at the same time.  Pause (P) is not used.
 ; =====================================================================================================================
 ;
-; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Bauen):
+; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Build):
 ;   .target      für welches System übersetzt wird
 ;   .cpu         Prozessor; illegals = deny/warn/allow regelt undokumentierte Befehle
 ;   .org         ab dieser Adresse liegt der folgende Code im Speicher

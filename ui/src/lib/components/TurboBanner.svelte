@@ -16,7 +16,7 @@
 {/if}
 
 <style>
-  .tbn { display: flex; align-items: center; gap: 10px; padding: 7px 12px; margin: 0 0 6px; border: 1px solid var(--warn); border-radius: 8px; background: var(--raise); font-size: 12.5px; }
+  .tbn { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-3); margin: 0 0 var(--s-1); border: 1px solid var(--warn); border-radius: var(--r-ctl); background: var(--raise); font-size: var(--fs-2); }
   .txt { flex: 1; min-width: 0; }
   @media (max-width: 560px) { .tbn { flex-wrap: wrap; } }
   @media (forced-colors: active) { .tbn { border: 2px solid CanvasText; } }

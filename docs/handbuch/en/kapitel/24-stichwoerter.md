@@ -8,7 +8,7 @@ siehe_auch: [kuerzel-faq, installation]
 referenz: [start]
 teil: Part VI: Reference
 i18n_status: maschinell
-i18n_quelle: 67605fe5d8da
+i18n_quelle: 4319daa1626f
 ---
 
 # Index
@@ -50,6 +50,7 @@ Nothing. Single terms are also explained in the glossary at the end of the user 
 | BAM and VTOC | [Disks](kapitel:disketten) |
 | Bank (cartridge) | [Assembler (VCASM) for beginners](kapitel:assembler) |
 | Breakpoint | [The debugger](kapitel:debugger), [The code editor](kapitel:editor) |
+| Breakpoint with condition (BASIC) | [Debugging BASIC](kapitel:basic-debugger) |
 | Character set | [Character set editor](kapitel:zeichensatz) |
 | Command line (`vcc`) | [Installation and first-time setup](kapitel:installation), [Automatic testing](kapitel:tests), [Disks](kapitel:disketten), [Passing on a project](kapitel:weitergeben) |
 | Command palette | [The user interface at a glance](kapitel:oberflaeche) |
@@ -65,6 +66,7 @@ Nothing. Single terms are also explained in the glossary at the end of the user 
 | License | [License and acknowledgements](kapitel:lizenz), [Passing on a project](kapitel:weitergeben) |
 | Line numbers | [BASIC in the IDE](kapitel:basic) |
 | Macro | [Assembler (VCASM) for beginners](kapitel:assembler) |
+| Map | [Screen and tile editor](kapitel:bildschirm-kacheln) |
 | MEGA65 | [Target systems compared](kapitel:systeme), [Real hardware](kapitel:hardware) |
 | Onion Skin | [Sprite and PMG editor](kapitel:sprites) |
 | Package (`.vcpack`) | [Passing on a project](kapitel:weitergeben) |

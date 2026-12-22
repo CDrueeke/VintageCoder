@@ -8,7 +8,7 @@ siehe_auch: [erstes-projekt, assembler, basic, debugger]
 referenz: [build, settings, mega65-hardware, memmap, turbo-disk]
 teil: Part II: Programming
 i18n_status: maschinell
-i18n_quelle: 96b61301123b
+i18n_quelle: 0033e37e9e8b
 ---
 
 # Build and run
@@ -26,22 +26,24 @@ Two steps lead from source code to a running program: **Build** translates, **Ru
 
 ## Build and run
 
-There are three ways from source code to a running program. You find **Build** and **Run** in the header (icons **Build** and **Run**) and in the **Project** menu, **Debug** in the **Project** menu and in the **Debug** area:
+There are three ways from source code to a running program. The header has the **run group** with the three buttons **Build**, **Run** and **Debug**; the same commands are in the **Project** menu, and **Debug** also in the **Debug** area:
 
 | Action | Key | What happens |
 |---|---|---|
 | **Build** | **F7** | With a disk: builds all programs of the project file in build order and writes the disks. Without a disk: builds the start program. |
-| **Run** | **F5** | builds the **start program** and runs it on the run target in the emulator. It does not matter which file is active. The icon **Run** in the header does the same. |
+| **Run** | **F5** | builds the **start program** and runs it on the run target in the emulator. It does not matter which file is active. The button **Run** in the header does the same. |
 | **Debug** | **F6** | builds the start program, runs it in the emulator with a **debug session** and opens the **Debug** area. There you can pause, go step by step and look at registers and memory (see [The debugger](kapitel:debugger)). |
-| **Stop** | **Shift+F5** | stops the running emulator or the debug session (in the **Project** > **Debug** menu: "Stop debugging"). While the emulator runs, the icon **Stop** appears in the header. |
+| **Stop** | **Shift+F5** | stops the running emulator or the debug session (in the **Project** > **Debug** menu: "Stop debugging"). In the header, the button **Stop** replaces **Run** while the program runs, and **Debug** while the debug session exists. |
 
 With **Alt+Shift** (**Alt+Shift+F7**, **Alt+Shift+F5**, **Alt+Shift+F6**) the **active file** (the one open in the editor) is used instead of the start program. In the **Project** menu the entries are called "Build project", "Run start program", "Debug start program" and, in the submenu **Active file**, "Build active file", "Run active file" and "Debug active file". On the Mac, Alt is the Option key. Before building, VintageCoder saves all open files.
 
 **Build active file** builds only this file. If its program is on a disk, the other programs of that disk are built too and the disk is written again; an error in an unrelated program then does not get in the way.
 
-> **Info:** There is no icon in the header for debugging. You start it with **F6**, through the **Project** menu or in the **Debug** area with the button **Start debugging**. If the last build failed, it does not start: Fix the errors first.
+> **Info:** You start debugging with the button **Debug** in the header, with **F6**, through the **Project** menu or in the **Debug** area with the button **Start debugging**. If the last build failed, it does not start: Fix the errors first.
 
-![Part of the header: the Build icon (wrench), the Run icon (triangle) and to their right the target field C64.](bild:bauen-knopf "Build and Run in the header.")
+> **Info:** A button of the run group that is not available right now is grayed out, and its tooltip names the reason; a click or the key shows it as a message too. During a build, **Build** reads "Building …" (a build cannot be cancelled). While the program runs, **Debug** is locked; while a debug session exists, **Build** and **Run** are locked until you end it with **Stop** (Shift+F5). Targets you cannot debug with carry the line "no debugging" in the run target menu.
+
+![Part of the header: the run group with the buttons Build (F7), Run (F5) and Debug (F6) and to their right the target field C64.](bild:bauen-knopf "Build, Run and Debug in the header.")
 
 While a build is running, the icon **Build** is locked, and the status bar shows "building …". Afterwards it shows "built: N bytes" (with errors, "Build: N errors"). The results are in the `build/` folder of your project:
 
@@ -104,7 +106,11 @@ With **F5** you build and run the start program. The header shows where:
 
 If your project has a **disk** (see [Disks](kapitel:disketten)), VICE runs the program from the first one (the start disk). This way your program can load more files. atari800 puts it into D1: and starts the program directly. What other emulators and real devices get is on the help page [Build and run](hilfe:build) and in the chapter [Real hardware](kapitel:hardware).
 
+For the C64 the list of run targets also offers **Denise**, another emulator for **running**. Denise needs a few seconds up to about half a minute until the program runs, longer from a disk; until then its window shows only the BASIC start screen. Denise takes the video standard (PAL or NTSC) from the project. You cannot debug with Denise: **F6** and **Start debugging** are then off and name the reason. To debug, choose another run target, for example VICE.
+
 > **See also:** On the device instead of the emulator: [Real hardware](kapitel:hardware).
+
+![Part of the header with the open target menu of the Commodore 64: 'VICE x64sc (cycle exact)' is selected, below it the entry 'Denise - no debugging'.](bild:ziel-menue-denise "In the target menu you choose the emulator; Denise runs the program but cannot debug it.")
 
 **Turbo BASIC XL (Atari):** here F5 builds a disk (`build/<name>.atr`) from the Turbo disk you provided and boots it in the emulator. If the disk is missing, a banner with the button **Provide ...** appears above the editor. See [Run Turbo BASIC XL](kapitel:basic) and the help page [Turbo BASIC XL: disk](hilfe:turbo-disk). Turbo BASIC programs cannot be debugged step by step yet; F6 reports this.
 
@@ -117,8 +123,9 @@ If your project has a **disk** (see [Disks](kapitel:disketten)), VICE runs the p
 - **F5 does not start anything.** Check the field **Run target** in the header and the emulator on the start page (box **Toolchain and hardware**: "not found" means it is missing). The message is in the **Output** tab.
 - **I see nothing after the build.** The tray is collapsed. Show it with **Cmd/Ctrl+J**. If there are errors, it switches to the **Problems** tab by itself.
 - **Error, but no line is marked in the editor.** Look at the **Output** tab; it gives the reason.
-- **The wrong program starts.** **F5** and the icon **Run** start the **start program** (page **Settings** in the area **Project**). **Alt+Shift+F5** starts the active file. You change the start program there in the field **Start program**.
+- **The wrong program starts.** **F5** and the button **Run** start the **start program** (page **Settings** in the area **Project**). **Alt+Shift+F5** starts the active file. You change the start program there in the field **Start program**.
 - **The program runs, but the emulator shows "READY."** For assembler programs with `.basicstub`, type `RUN` in the emulator if the autostart did not start the program.
+- **On the MEGA65 with the Open ROMs the emulator only shows "READY."** The Open ROMs do not run BASIC programs (from `$2001`, without a SYS line); this affects all BASIC examples, including those with `#asm`. For BASIC programs on the MEGA65, use the original ROM (Settings ▸ ROMs). VintageCoder points this out when you start. Assembler programs with `.basicstub` are not affected.
 - **F6 does not start a debug session.** The last build failed, or a session is already running (end it first with **Shift+F5**). With Turbo BASIC XL, debugging does not exist yet.
 - **Two emulator windows.** Close the old window or click **Stop** before you start again.
 

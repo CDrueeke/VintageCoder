@@ -13,14 +13,14 @@
 ;   lib/core.asm             Spiellogik (plattformneutral; eigene Kopie dieses Projekts, unabhaengig von den anderen Systemen)
 ;   lib/music.inc            Spielroutine fuer die Tracker-Musik (SID 1 bei $D400, 3 Stimmen; die Klangeffekte laufen am
 ;                            MEGA65 auf dem zweiten SID, deshalb muss die Musik nie aussetzen)
-;   lib/levels.inc           Tabellen: Kacheleigenschaften, Farben, Startpositionen, Autopilot-Skripte, Texte
+;   lib/levels.inc           Tabellen: Tile-Eigenschaften, Farben, Startpositionen, Autopilot-Skripte, Texte
 ;                            (ERZEUGT von tools/gen_jumprun_c64.py aus den Kunstdaten tools/jumprun_art.py; die Kunstdaten sind
 ;                            die des C64-Beispiels, nur Zielsystem und Profile sind MEGA65)
-;   graphics/*, music/       Projektdateien der Editoren: Zeichensatz chars.vcchar, Kachelkarten lv1..lv4.vctiles, Titelbild title.vcscreen,
+;   graphics/*, music/       Projektdateien der Editoren: Zeichensatz chars.vcchar, Tilemaps lv1..lv4.vctiles, Titelbild title.vcscreen,
 ;                            Sprites (hero_*, enemy_*.vcsprite), Song tune.vcsong
-;                            (beim Bauen wandelt der Assembler sie beim Einbinden unten selbst um)
-;   Anders als beim C64 gibt es hier keine Kachel-Bibliothek: hal_mega65.asm zeichnet die Kacheln selbst (hal_draw_level) und
-;   kennt nur die Kachelliste lv1_tiles/lv1_colors; die Bildkarten lv1..lv4 liegen als 240-Byte-Karten vor (maps_lo/hi unten).
+;                            (beim Build wandelt der Assembler sie beim Einbinden unten selbst um)
+;   Anders als beim C64 gibt es hier keine Tile-Bibliothek: hal_mega65.asm zeichnet die Tiles selbst (hal_draw_level) und
+;   kennt nur die Tile-Liste lv1_tiles/lv1_colors; die Bild-Maps lv1..lv4 liegen als 240-Byte-Maps vor (maps_lo/hi unten).
 ;
 ; DIESE VERSION ist "Stufe 1" fuer den MEGA65: reiner C64-Code (6502-Befehle), der im VIC-II-Modus des neuen Bildchips
 ;   (VIC-IV) laeuft.  Der MEGA65 startet anders als der C64: BASIC 65 hat den Speicher ueber MAP umgeblendet und den Bildchip
@@ -30,14 +30,14 @@
 ;
 ; SPEICHERKARTE
 ;   $2001-$3FFF  Programm (BASIC-Starter + Code; Stand dieser Fassung bis $2F2E)    $6000-$67FF  Zeichensatz (aus chars.vcchar)
-;   $6800-$71FF  Sprites (4 Saetze, siehe unten)        $7200-$80D1  Titelbild, Kachelkarten, Musikdaten (Stand dieser Fassung; die Daten
+;   $6800-$71FF  Sprites (4 Saetze, siehe unten)        $7200-$80D1  Titelbild, Tilemaps, Musikdaten (Stand dieser Fassung; die Daten
 ;                                                                    ab $8000 liegen ausserhalb der VIC-Bank, werden aber nur von der CPU gelesen)
-;   $9000-$90EF  Bildkarte im RAM (LMAP)                $4400-$47E7  Bildschirm (VIC-Bank 1 = $4000-$7FFF), Sprite-Zeiger $47F8
+;   $9000-$90EF  Bild-Map im RAM (LMAP)                $4400-$47E7  Bildschirm (VIC-Bank 1 = $4000-$7FFF), Sprite-Zeiger $47F8
 ;   Zeropage: $10-$43 Spiellogik, $50-$56 HAL, $F7-$FA Musik        Farb-RAM: $D800 (Hires-Text: Farbwert < 8)
 ;   Zwischen $4000 und $5FFF liegt nur der Bildschirm bei $4400; der Rest der Bank 1 bis $5FFF ist unbelegt.
 ; =====================================================================================================================
 ;
-; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Bauen):
+; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Build):
 ;   .target      für welches System übersetzt wird
 ;   .cpu         Prozessor; illegals = deny/warn/allow regelt undokumentierte Befehle
 ;   .org         ab dieser Adresse liegt der folgende Code im Speicher
@@ -50,7 +50,7 @@
 ;   .repeat      Block mehrmals einsetzen
 ;   .ifdef       Code nur, wenn der Name bekannt ist
 ;   .ifndef      Code nur, wenn der Name noch unbekannt ist
-;   .assert      Prüfung beim Bauen mit eigener Meldung
+;   .assert      Prüfung beim Build mit eigener Meldung
 ;   .include     Quell- oder Mediendatei einbinden (Medien werden dabei umgewandelt)
 ;   .branchlong  Sprung, der auch weiter als 127 Byte reicht
 ;   #include     Datei der Systembibliothek oder eigene Datei einbinden
@@ -62,7 +62,7 @@
 
 .const ZP   = $10                       ; Zeropage-Variablen der Spiellogik beginnen bei $10
 .const RND_PORT = $dc04                 ; Hardware-Zufall fuer core.asm: CIA 1 Zeitgeber A (laeuft staendig)
-.const LMAP = $9000              ; Bildkarte im RAM (240 Byte), Muenzen werden daraus geloescht
+.const LMAP = $9000              ; Bild-Map im RAM (240 Byte), Muenzen werden daraus geloescht
 
 .org $2001                              ; BASIC-65-Startadresse (am C64 ist es $0801): ein PRG wird hierhin geladen
 .basicstub start                        ; erzeugt die BASIC-Zeile "10 SYS <Adresse von start>", damit RUN das Programm startet
@@ -271,7 +271,7 @@ play_level:
 .include "lib/core.asm"
 .include "lib/levels.inc"
 
-maps_lo: .byte <lv1_map, <lv2_map, <lv3_map, <lv4_map     ; Kachelkarte je Bild (240 Byte, aus graphics/lv?.vctiles); hal_load_level
+maps_lo: .byte <lv1_map, <lv2_map, <lv3_map, <lv4_map     ; Tilemap je Bild (240 Byte, aus graphics/lv?.vctiles); hal_load_level
 maps_hi: .byte >lv1_map, >lv2_map, >lv3_map, >lv4_map     ; kopiert die gewaehlte nach LMAP
 
 music_runtime                           ; Unterprogramme der Musik (music_play ...), einmal hinter dem Hauptprogramm

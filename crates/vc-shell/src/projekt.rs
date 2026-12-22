@@ -17,24 +17,64 @@ fn varianten(data: &Path, system: &str) -> Vec<String> {
     v["variants"].as_object().map(|o| o.keys().cloned().collect()).unwrap_or_default()
 }
 
-/// Art einer Datei unter `build/` für die Anzeige (`program`, `listing`, `symbols`, `disk`); andere Dateien werden nicht aufgeführt
+/// Zielsystem eines Eintrags der Projektdatei (die alte Kennung `c16` ist `plus4`)
+fn system_von(t: &vc_ide::projfile::TargetDef) -> String { vc_target::canonical_id(if t.system.is_empty() { &t.id } else { &t.system }).to_string() }
+
+/// Gewählte Speicherstufe und die wählbaren Stufen (`{id,label}`) eines Eintrags; leer bei Systemen ohne Stufen
+fn speicher(root: &Path, data: &Path, t: &vc_ide::projfile::TargetDef) -> (String, Vec<Value>) {
+    let alt = if t.system.is_empty() { &t.id } else { &t.system };
+    let Ok(mut tg) = vc_target::load_target(data, alt) else { return Default::default() };
+    // eine unbekannte Angabe in der Datei zeigt die Vorgabe (der Build meldet sie)
+    let _ = tg.apply_memory(vc_target::project_memory(root, &t.id).as_deref());
+    let stufen = crate::neuprojekt::speicherstufen(data, &tg.id).into_iter().map(|(id, label)| json!({ "id": id, "label": label })).collect();
+    (tg.memory_config().map(|m| m.id.clone()).unwrap_or_default(), stufen)
+}
+
+/// Speicherstufe des Ziels `id` setzen. Ein altes `c16`-Ziel bleibt unverändert, solange sich die Stufe nicht ändert; erst dann wird daraus
+/// `plus4` mit Speicherangabe (die Kennung des Ziels wandert in Quellgruppen und Ordnern mit, wenn `plus4` noch frei ist).
+fn speicher_setzen(root: &Path, data: &Path, pf: &mut ProjectFile, id: &str, stufe: &str) -> Result<(), String> {
+    let i = pf.targets.iter().position(|t| t.id == id).ok_or_else(|| vc_i18n::t!("projekt-ziel-unbekannt", id = id).to_string())?;
+    let sys = system_von(&pf.targets[i]);
+    if !crate::neuprojekt::speicherstufen(data, &sys).iter().any(|x| x.0 == stufe) { return Err(vc_i18n::t!("projekt-speicher-unbekannt", v = stufe).to_string()) }
+    if speicher(root, data, &pf.targets[i]).0 == stufe { return Ok(()) }
+    let alt = if pf.targets[i].system.is_empty() { pf.targets[i].id.clone() } else { pf.targets[i].system.clone() };
+    if alt == "c16" {
+        pf.targets[i].system = "plus4".into();
+        if pf.targets[i].id == "c16" && !pf.targets.iter().any(|t| t.id == "plus4") {
+            pf.targets[i].id = "plus4".into();
+            for liste in pf.sources.iter_mut().map(|s| &mut s.targets).chain(pf.folders.iter_mut().map(|f| &mut f.targets)) {
+                for x in liste.iter_mut().filter(|x| *x == "c16") { *x = "plus4".into(); }
+            }
+        }
+    }
+    pf.targets[i].extra.insert("memory".into(), json!(stufe));
+    Ok(())
+}
+
+/// Art einer Datei unter `build/` für die Anzeige; andere Dateien werden nicht aufgeführt. Neben Programmen und Abbildern die Textdateien,
+/// die der Build zum Nachlesen schreibt (dev#109): `listing`, `symbols`, `labels`, `vars`, `map`, `source` (Quelltext nach Includes, BASIC mit Zeilennummern)
 fn ausgabeart(name: &str) -> Option<&'static str> {
     let l = name.to_lowercase();
-    Some(match l.rsplit('.').next()? { "prg" | "xex" | "bin" | "crt" | "nes" | "a26" | "rom" | "sid" | "bas" => "program", "lst" => "listing", "vcdbg" => "symbols", "d64" | "d71" | "d81" | "atr" => "disk", _ => return None })
+    for (ende, art) in [(".sym.txt", "symbols"), (".labels.txt", "labels"), (".vars.txt", "vars"), (".map.txt", "map"), (".classic.txt", "source"), (".expanded.asm", "source"), (".expanded.sbas", "source")] {
+        if l.ends_with(ende) { return Some(art); }
+    }
+    Some(match l.rsplit('.').next()? { "prg" | "xex" | "bin" | "crt" | "nes" | "a26" | "rom" | "sid" | "bas" => "program", "lst" => "listing", "vcdbg" | "vs" => "symbols", "d64" | "d71" | "d81" | "atr" => "disk", _ => return None })
 }
+/// Reihenfolge der Arten in der Anzeige
+const ARTEN: &[&str] = &["program", "listing", "symbols", "labels", "vars", "map", "source", "disk"];
 /// Erzeugte Dateien direkt in `build/` mit Größe und Änderungszeit (Millisekunden); Programme zuerst, dann Listing, Symbole, Abbilder
 /// Dazu kommen die Abbilder der Disketten, die ihre Ausgabedatei anderswo haben
 fn ausgaben(root: &Path, pf: &ProjectFile) -> Vec<Value> {
     let zeit = |m: &std::fs::Metadata| m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_millis() as u64);
     let mut v: Vec<(u8, String, &'static str, u64, u64)> = std::fs::read_dir(root.join("build")).into_iter().flat_map(|rd| rd.flatten()).filter_map(|e| {
         let name = e.file_name().to_string_lossy().into_owned(); let art = ausgabeart(&name)?; let m = e.metadata().ok().filter(|m| m.is_file())?;
-        Some((["program", "listing", "symbols", "disk"].iter().position(|a| *a == art).unwrap_or(9) as u8, format!("build/{name}"), art, m.len(), zeit(&m)))
+        Some((ARTEN.iter().position(|a| *a == art).unwrap_or(ARTEN.len()) as u8, format!("build/{name}"), art, m.len(), zeit(&m)))
     }).collect();
     for (i, d) in pf.all_disks().enumerate() {
         let f = projfile::disk_file_nr(root, d, i);
         if v.iter().any(|x| x.1 == f) { continue; }
         let Ok(p) = vc_ide::safepath::resolve(root, &f) else { continue };
-        if let Ok(m) = std::fs::metadata(p) { if m.is_file() { v.push((3, f, "disk", m.len(), zeit(&m))); } }
+        if let Ok(m) = std::fs::metadata(p) { if m.is_file() { v.push((ARTEN.len() as u8 - 1, f, "disk", m.len(), zeit(&m))); } }
     }
     v.sort();
     v.into_iter().map(|(_, file, art, size, time)| json!({ "file": file, "kind": art, "size": size, "time": time })).collect()
@@ -51,7 +91,10 @@ fn diskliste(root: &Path, pf: &ProjectFile, d: &DiskSpec) -> Vec<Value> {
         let stem = p.file_stem().unwrap_or_default().to_string_lossy();
         let standard = if e.address.is_empty() { projfile::disk_default_name(&d.format, &stem, &ext) } else { projfile::disk_daten_name(&d.format, &stem, &e.part) };
         let editor = e.source.is_empty() && vc_media::diskdaten::ist_editordatei(&e.file);
-        json!({ "source": e.source, "file": e.file, "name": e.name, "type": e.ftype, "address": e.address, "part": e.part, "editor": editor, "defaultName": standard, "defaultType": projfile::disk_default_type(e), "missing": !root.join(pfad).is_file() })
+        // GEOS-Datei (CVT): Name aus der Datei, Vorgabe „GEOS“ statt eines Dateityps
+        let geos = projfile::disk_geos(root, &d.format, &DiskEntry { ftype: String::new(), ..e.clone() });
+        let (standard, typ) = match &geos { Some((name, _)) => (name.clone(), "geos"), None => (standard, projfile::disk_default_type(e)) };
+        json!({ "source": e.source, "file": e.file, "name": e.name, "type": e.ftype, "address": e.address, "part": e.part, "editor": editor, "defaultName": standard, "defaultType": typ, "geos": geos.is_some(), "missing": !root.join(pfad).is_file() })
     }).collect()
 }
 /// Neu gewählte Editor-Datei: je Teil ein Eintrag mit Vorgabeadresse
@@ -68,6 +111,15 @@ fn von_diskette(pf: &mut ProjectFile, weg: &[String]) {
     }
 }
 
+/// Include-Struktur der Programme des Projekts (Ansicht „Projektstruktur“): Wurzeln sind die Programme der Projektdatei, dazu `main` (das Start-Programm)
+pub fn struktur(root: &Path) -> Result<Value, String> {
+    let (_, pf) = laden(root)?;
+    let programme: Vec<String> = pf.source_files().iter().map(|q| q.0.clone()).collect();
+    let mut v = crate::dateien::struktur(root, &programme);
+    v["main"] = json!(pf.main_file());
+    Ok(v)
+}
+
 /// Zustand des Projekts für die Seiten: Angaben, Ziele mit wählbaren Varianten, Quellen- und Diskettenstand, Probleme
 pub fn info(root: &Path, data: &Path) -> Result<Value, String> {
     let (file, pf) = laden(root)?;
@@ -79,16 +131,19 @@ pub fn info(root: &Path, data: &Path) -> Result<Value, String> {
     let einst = vc_ide::settings::effective();
     let installiert = vc_ide::targets::installed_systems(Some(data));
     let ziele: Vec<Value> = pf.targets.iter().map(|t| {
-        let sys = if t.system.is_empty() { t.id.clone() } else { t.system.clone() };
+        let sys = system_von(t);
+        let (speicher, stufen) = speicher(root, data, t);
         let name = installiert.iter().find(|i| i.id == sys).map(|i| i.name().to_string()).unwrap_or_else(|| sys.to_uppercase());
         let emus: Vec<Value> = einst.target(&sys).map(|c| c.emulators.iter().map(|e| json!({ "id": e.id, "name": e.display_name() })).collect()).unwrap_or_default();
         let global = { let k = einst.emulator_for(&sys).kind; if k.is_empty() { String::new() } else { vc_ide::targets::kind_label(&k).to_string() } };
-        let maschinen: Vec<Value> = einst.machines.iter().filter(|m| m.system() == sys || m.id == t.start_on).map(|m| json!({ "id": m.id, "name": m.display_name() })).collect();
+        // ein in einen anderen Eintrag aufgegangenes Startziel zeigt die Seite als diesen Eintrag
+        let start_on = einst.machine(&t.start_on).map(|m| m.id.clone()).unwrap_or_else(|| t.start_on.clone());
+        let maschinen: Vec<Value> = einst.machines.iter().filter(|m| m.system() == sys || m.id == start_on).map(|m| json!({ "id": m.id, "name": m.display_name() })).collect();
         let global_start = einst.start_machine("", &sys).map(|m| m.display_name().to_string()).unwrap_or_default();
-        json!({ "id": t.id, "system": sys, "name": name, "variant": t.variant, "variants": varianten(data, &sys), "emulator": t.emulator, "startOn": t.start_on, "illegals": t.illegals, "defaultEmulator": t.default_emulator,
-            "emulators": emus, "globalEmulator": global, "machines": maschinen, "globalStart": global_start })
+        json!({ "id": t.id, "system": sys, "name": name, "variant": t.variant, "variants": varianten(data, &sys), "emulator": t.emulator, "startOn": start_on, "illegals": t.illegals, "defaultEmulator": t.default_emulator,
+            "emulators": emus, "globalEmulator": global, "machines": maschinen, "globalStart": global_start, "memory": speicher, "memories": stufen })
     }).collect();
-    // `file`: eigene Angabe (leer = Vorgabe), `output`: die Datei, die beim Bauen entsteht
+    // `file`: eigene Angabe (leer = Vorgabe), `output`: die Datei, die beim Build entsteht
     let gebaut = projfile::gebaute_programme(root, &pf);
     let mut disks: Vec<Value> = pf.all_disks().enumerate().map(|(i, d)| {
         let st = projfile::disk_stand(root, data, &pf, i, &gebaut);
@@ -96,7 +151,7 @@ pub fn info(root: &Path, data: &Path) -> Result<Value, String> {
         for e in &mut entries {
             let (source, file) = (e["source"].as_str().unwrap_or("").to_string(), e["file"].as_str().unwrap_or("").to_string());
             let pfad = if source.is_empty() { Some(file) } else { gebaut.iter().find(|g| g.0 == source).map(|g| g.1.clone()) };
-            let eintrag = DiskEntry { address: e["address"].as_str().unwrap_or("").into(), part: e["part"].as_str().unwrap_or("").into(), ..Default::default() };
+            let eintrag = DiskEntry { file: e["file"].as_str().unwrap_or("").into(), address: e["address"].as_str().unwrap_or("").into(), part: e["part"].as_str().unwrap_or("").into(), ..Default::default() };
             e["blocks"] = json!(pfad.and_then(|p| projfile::disk_blocks_eintrag(root, data, &d.format, &eintrag, &p)));
         }
         json!({ "format": d.format, "name": d.name, "file": d.file, "output": projfile::disk_file_nr(root, d, i), "files": d.files, "entries": entries, "drive": if i == 0 { 0 } else { d.drive }, "total": st.total, "used": st.used, "problem": st.problem })
@@ -106,6 +161,7 @@ pub fn info(root: &Path, data: &Path) -> Result<Value, String> {
         "file": file.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
         "name": pf.project.name, "description": pf.project.description, "main": pf.main, "mainEffective": main,
         "sources": quellen.iter().map(|q| json!({ "file": q.0, "kind": q.1 })).collect::<Vec<_>>(),
+        "included": crate::dateien::eingebunden(root, &quellen.iter().map(|q| q.0.clone()).collect::<Vec<_>>()),
         "groups": pf.sources.len(), "sourceGroups": pf.sources.iter().map(|g| json!({ "kind": g.kind, "targets": g.targets, "dialect": g.dialect,
             "files": g.files.iter().map(|f| json!({ "file": f, "missing": !root.join(f).is_file() })).collect::<Vec<_>>() })).collect::<Vec<_>>(), "missing": fehlende, "targets": ziele, "disk": disk, "disks": disks, "turbo": pf.turbo.is_some(),
         "restoreTabs": pf.restore_tabs, "editorsOff": pf.editors_off, "dir": root.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(), "noPreview": pf.no_preview, "previewPossible": pf.targets.iter().any(|t| vc_ide::projbild::moeglich(if t.system.is_empty() { &t.id } else { &t.system })), "outputs": ausgaben(root, &pf), "errors": fehler, "warnings": warn,
@@ -118,7 +174,7 @@ pub fn info(root: &Path, data: &Path) -> Result<Value, String> {
 pub fn normalziel_setzen(root: &Path, data: &Path, system: &str) -> Result<(), String> {
     if !vc_ide::targets::installed_systems(Some(data)).iter().any(|i| i.id == system) { return Err(vc_i18n::t!("projekt-ziel-unbekannt", id = system).to_string()) }
     let (file, mut pf) = laden(root)?;
-    match pf.targets.iter().position(|t| t.id == system || t.system == system) {
+    match pf.targets.iter().position(|t| t.id == system || system_von(t) == system) {
         Some(i) => { let t = pf.targets.remove(i); pf.targets.insert(0, t); }
         None => pf.targets.insert(0, vc_ide::projfile::TargetDef { id: system.into(), system: system.into(), ..Default::default() }),
     }
@@ -137,7 +193,7 @@ fn programm_hinzu(root: &Path, pf: &mut ProjectFile, name: &str) -> Result<(), S
     }
     Ok(())
 }
-/// Zwei Programme in der Baureihenfolge tauschen. In einer Gruppe nur die Plätze; über Gruppen hinweg behält jede Datei Art, Dialekt und Ziele ihrer Gruppe,
+/// Zwei Programme in der Build-Reihenfolge tauschen. In einer Gruppe nur die Plätze; über Gruppen hinweg behält jede Datei Art, Dialekt und Ziele ihrer Gruppe,
 /// die Gruppen werden dann neu gebildet (benachbarte mit gleichen Angaben zusammen).
 fn programme_tauschen(pf: &mut ProjectFile, a: &str, b: &str) -> Result<(), String> {
     let ort = |f: &str| pf.sources.iter().enumerate().find_map(|(g, s)| s.files.iter().position(|x| x == f).map(|i| (g, i))).ok_or_else(|| vc_i18n::t!("projekt-quelle-unbekannt", f = f).to_string());
@@ -197,13 +253,16 @@ pub fn setzen(root: &Path, data: &Path, a: &Value) -> Result<Value, String> {
     if let Some(v) = a.get("variant").filter(|v| v.is_object()) {
         let id = v["id"].as_str().unwrap_or(""); let var = v["variant"].as_str().unwrap_or("");
         let t = pf.targets.iter_mut().find(|t| t.id == id).ok_or_else(|| vc_i18n::t!("projekt-ziel-unbekannt", id = id))?;
-        let sys = if t.system.is_empty() { t.id.clone() } else { t.system.clone() };
+        let sys = system_von(t);
         let ok = varianten(data, &sys); if !var.is_empty() && !ok.iter().any(|x| x == var) { return Err(vc_i18n::t!("projekt-variante-unbekannt", v = var)) }
         t.variant = var.to_string();
     }
+    if let Some(m) = a.get("memory").filter(|m| m.is_object()) {
+        speicher_setzen(root, data, &mut pf, m["id"].as_str().unwrap_or(""), m["memory"].as_str().unwrap_or(""))?;
+    }
     if let Some(sys) = a["addTarget"].as_str().map(str::trim).filter(|x| !x.is_empty()) {
         if !vc_ide::targets::installed_systems(Some(data)).iter().any(|i| i.id == sys) { return Err(vc_i18n::t!("projekt-ziel-unbekannt", id = sys).to_string()) }
-        if pf.targets.iter().any(|t| t.id == sys || t.system == sys) { return Err(vc_i18n::t!("projekt-ziel-schon-da", id = sys).to_string()) }
+        if pf.targets.iter().any(|t| t.id == sys || system_von(t) == sys) { return Err(vc_i18n::t!("projekt-ziel-schon-da", id = sys).to_string()) }
         pf.targets.push(vc_ide::projfile::TargetDef { id: sys.into(), system: sys.into(), ..Default::default() });
     }
     if let Some(id) = a["removeTarget"].as_str() {
@@ -299,6 +358,29 @@ mod tests {
         let v = setzen(&d, &data, &json!({ "disk": { "format": "d81", "name": "TEST" } })).unwrap(); assert_eq!(v["disk"]["format"], "d81");
         let v = setzen(&d, &data, &json!({ "disk": null })).unwrap(); assert!(v["disk"].is_null()); std::fs::remove_dir_all(d).ok();
     }
+    #[test] fn speicherstufe_und_altes_c16_ziel() {
+        let data = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data");
+        let d = std::env::temp_dir().join(format!("vc_projekt_c16_{}", std::process::id())); let _ = std::fs::remove_dir_all(&d); std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(d.join("a.asm"), " .target c16\n .org $2000\n rts\n").unwrap();
+        let alt = r#"{"format":1,"project":{"name":"a"},"targets":[{"id":"c16","system":"c16","variant":"pal"}],"sources":[{"targets":["c16"],"kind":"asm","files":["a.asm"]}]}"#;
+        std::fs::write(d.join("a.vcprj"), alt).unwrap();
+        let v = info(&d, &data).unwrap(); let z = &v["targets"][0];
+        assert_eq!((z["system"].as_str(), z["memory"].as_str(), z["memories"].as_array().unwrap().len()), (Some("plus4"), Some("16k"), 3));
+        assert_eq!(vc_ide::launch::project_args(&data, &d, "c16"), ["-model", "c16", "-ramsize", "16"]);
+        // dieselbe Stufe: die Datei bleibt `c16`
+        setzen(&d, &data, &json!({ "memory": { "id": "c16", "memory": "16k" } })).unwrap();
+        assert_eq!(ProjectFile::load(&d.join("a.vcprj")).unwrap().targets[0].system, "c16");
+        assert!(setzen(&d, &data, &json!({ "memory": { "id": "c16", "memory": "8k" } })).is_err());
+        let v = setzen(&d, &data, &json!({ "memory": { "id": "c16", "memory": "32k" } })).unwrap();
+        assert_eq!((v["targets"][0]["id"].as_str(), v["targets"][0]["memory"].as_str()), (Some("plus4"), Some("32k")));
+        assert_eq!(v["sourceGroups"][0]["targets"][0], "plus4");
+        assert_eq!(vc_ide::launch::project_args(&data, &d, "plus4"), ["-model", "c16", "-ramsize", "32"]);
+        assert_eq!(vc_ide::launch::project_args(&data, &d, "c16"), ["-model", "c16", "-ramsize", "32"], "`.target c16`: das Projekt gilt");
+        setzen(&d, &data, &json!({ "variant": { "id": "plus4", "variant": "ntsc" } })).unwrap();
+        setzen(&d, &data, &json!({ "memory": { "id": "plus4", "memory": "64k" } })).unwrap();
+        assert_eq!(vc_ide::launch::project_args(&data, &d, "plus4"), ["-model", "plus4ntsc", "-ramsize", "64"]);
+        std::fs::remove_dir_all(d).ok();
+    }
     #[test] fn programme_hinzufuegen_und_tauschen() {
         let (d, data) = (kopie("prog"), std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data"));
         let start = info(&d, &data).unwrap()["mainEffective"].as_str().unwrap().to_string();
@@ -319,10 +401,11 @@ mod tests {
     #[test] fn ausgaben_und_projektbild() {
         let (d, data) = (kopie("aus"), std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data"));
         let _ = std::fs::remove_dir_all(d.join("build")); std::fs::create_dir_all(d.join("build")).unwrap();
-        for f in ["x.vcdbg", "x.prg", "x.lst", "x.sym.txt", "x.d64"] { std::fs::write(d.join("build").join(f), "abc").unwrap(); }
+        for f in ["x.vcdbg", "x.prg", "x.lst", "x.sym.txt", "x.d64", "x.vs", "x.labels.txt", "x.vars.txt", "x.map.txt", "x.classic.txt", "x.expanded.asm", "x.bmap.json", "notiz.txt"] { std::fs::write(d.join("build").join(f), "abc").unwrap(); }
         let v = info(&d, &data).unwrap();
         let l: Vec<(&str, &str)> = v["outputs"].as_array().unwrap().iter().map(|o| (o["kind"].as_str().unwrap(), o["file"].as_str().unwrap())).collect();
-        assert_eq!(l, [("program", "build/x.prg"), ("listing", "build/x.lst"), ("symbols", "build/x.vcdbg"), ("disk", "build/x.d64")]);
+        assert_eq!(l, [("program", "build/x.prg"), ("listing", "build/x.lst"), ("symbols", "build/x.sym.txt"), ("symbols", "build/x.vcdbg"), ("symbols", "build/x.vs"), ("labels", "build/x.labels.txt"),
+                       ("vars", "build/x.vars.txt"), ("map", "build/x.map.txt"), ("source", "build/x.classic.txt"), ("source", "build/x.expanded.asm"), ("disk", "build/x.d64")]);
         assert_eq!(v["outputs"][0]["size"], 3);
         assert_eq!(setzen(&d, &data, &json!({ "noPreview": true })).unwrap()["noPreview"], true);
         assert_eq!(setzen(&d, &data, &json!({ "noPreview": false })).unwrap()["noPreview"], false);

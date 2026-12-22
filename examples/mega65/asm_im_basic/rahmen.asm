@@ -1,8 +1,8 @@
 ; =====================================================================================================================
 ; rahmen.asm - Maschinencode-Routine fürs BASIC: Rahmenfarbe setzen
 ; =====================================================================================================================
-; Dieses Programm wird vom BASIC mit  #asm "rahmen.asm" as rahmen  eingebunden. VintageCoder setzt es beim Bauen ein;
-; das BASIC erreicht die Marken als  asm.rahmen.<marke>  (SYS asm.rahmen.setzen, POKE asm.rahmen.farbe,5).
+; Dieses Programm wird vom BASIC mit  #asm "rahmen.asm" as rahmen  eingebunden. VintageCoder setzt es beim Build ein;
+; das BASIC erreicht die Labels als  asm.rahmen.<label>  (SYS asm.rahmen.setzen, POKE asm.rahmen.farbe,5).
 ; Der Code muss mit ".org asm_base" beginnen: asm_base ist die Adresse, die VintageCoder für dieses Programm vergibt.
 .org asm_base
 

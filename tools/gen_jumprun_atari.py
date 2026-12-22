@@ -7,22 +7,22 @@
 Atari-Besonderheiten gegenueber dem C64 (siehe Konzept "Hugo & Gumbo"):
   * ANTIC-Modus 4: Mehrfarb-Text 40x24, 4 Farben je Zeichen aus COLBK, COLPF0, COLPF1, COLPF2; Zeichenbit 7 waehlt statt COLPF2 die Farbe COLPF3.
     Die Zeichenfarbe ist also fuer den ganzen Bildschirm gleich (keine Farbe je Zeichen wie beim C64). Gras und Busch bekommen Bit 7 (gruen = COLPF3),
-    die uebrigen Kacheln nutzen COLPF0/1/2, die je Bild eingestellt werden.
+    die uebrigen Tiles nutzen COLPF0/1/2, die je Bild eingestellt werden.
   * Held = vier uebereinanderliegende Spieler (Player-Missile-Grafik): P0 Umriss und Auge (schwarz), P1 Haut, P2 Hemd, P3 Hose, je 8 Farbtakte breit.
     Der Held ist deshalb schmaler als auf dem C64 (6 Mehrfarbpunkte Koerper + Umriss). Gegner = die vier Missiles als "5. Spieler" in COLPF3 (gruen).
   * Schrift: eigene 4-Punkte-Schrift A.FONT4 (aus dem 5x7-Zeichen waere N/M/H, O/0/D nicht mehr unterscheidbar).
 
 Was erzeugt wird (alles unter examples/atari/jumprun):
   graphics/chars.vcchar   Zeichensatz (128 Zeichen zu 4 x 8 Mehrfarbpixeln, Profil atari.char.antic4)
-  graphics/hg.vctiles        Kachelsatz (Kachel = 2 x 2 Zeichen, 21 Kacheln)
-  graphics/levels.vcscreen   Screen-Bank mit den vier Bildern (20 x 12 Kacheln je Bild)
+  graphics/hg.vctiles        Tileset (Tile = 2 x 2 Zeichen, 21 Tiles)
+  graphics/levels.vcscreen   Screen-Bank mit den vier Bildern (20 x 12 Tiles je Bild)
   graphics/title.vcscreen    Titelbild (24 x 40 Zeichencodes)
   music/tune.vcsong          Musik (3 Stimmen, Kanal 4 bleibt frei)
   lib/levels.inc                Tabellen und Spielerdaten fuer den Assembler (nicht von Hand aendern)
-Die Beschreibungsdateien (.vcchar, .vctiles, .vcscreen, .vcsong; Inhalt JSON) werden von der IDE beim Bauen nach build/export/*.asm exportiert; die Zeichen- und Pixelwerte
+Die Beschreibungsdateien (.vcchar, .vctiles, .vcscreen, .vcsong; Inhalt JSON) werden von der IDE beim Build nach build/export/*.asm exportiert; die Zeichen- und Pixelwerte
 sind Zahlen 0..3, wobei im Mehrfarbtext jedes Pixel (4 je Zeichenzeile) zwei Bit belegt:
   0 = COLBK (Hintergrund), 1 = COLPF0, 2 = COLPF1, 3 = COLPF2 (bzw. COLPF3, wenn Bit 7 des Zeichencodes gesetzt ist).
-Alle Kunstdaten (Kacheln, Figuren, Wege, Schrift) stammen aus tools/jumprun_art.py und sind fuer alle Systeme gleich; dieses Skript
+Alle Kunstdaten (Tiles, Figuren, Wege, Schrift) stammen aus tools/jumprun_art.py und sind fuer alle Systeme gleich; dieses Skript
 rechnet sie nur in die Atari-Formate um.
 Aufruf: python3 tools/gen_jumprun_atari.py   (im Repository-Wurzelverzeichnis)"""
 import json, os, sys
@@ -35,20 +35,20 @@ def w(rel, obj):
     p = os.path.join(OUT, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, 'w', encoding='utf-8').write(json.dumps(obj, indent=1, ensure_ascii=False) + '\n')
 
-# AMAP: Farbrolle der Kunstdaten (Buchstabe in den Kachelbildern von jumprun_art) ->
-# Pixelwert 0..3 je Kachelsymbol.  Nicht aufgefuehrte Rollen werden zu 0 (Hintergrund).
-# Rolle -> Pixelwert (0 Hintergrund, 1 COLPF0, 2 COLPF1, 3 COLPF2 bzw. COLPF3 bei gesetztem Zeichenbit 7), je Kachel
+# AMAP: Farbrolle der Kunstdaten (Buchstabe in den Tile-Bildern von jumprun_art) ->
+# Pixelwert 0..3 je Tile-Symbol.  Nicht aufgefuehrte Rollen werden zu 0 (Hintergrund).
+# Rolle -> Pixelwert (0 Hintergrund, 1 COLPF0, 2 COLPF1, 3 COLPF2 bzw. COLPF3 bei gesetztem Zeichenbit 7), je Tile
 AMAP = {'G': {'g': 3, 'G': 3, 'e': 1, 'E': 2}, 'D': {'e': 1, 'E': 2, 's': 3}, 'B': {'r': 2, 'E': 1, 'o': 3}, 'S': {'L': 3, 'S': 1, 's': 2}, 'H': {'e': 2, 'E': 1, 'o': 3},
         'P': {'o': 3, 'e': 2, 'E': 1}, 'C': {'w': 3, 'L': 3}, 'c': {'w': 3, 'L': 3}, 'W': {'c': 3, 'w': 3, 'b': 2, 'B': 1}, 'E': {'E': 1, 'e': 2, 'y': 3}, 'o': {'y': 2, 'w': 3, 'o': 1},
         'b': {'g': 3, 'G': 1}, 'f': {'G': 1, 'r': 3, 'y': 2}, 'k': {'S': 1, 'k': 0}, 'T': {'e': 1, 'y': 3, 'o': 2, 'k': 0}, 'x': {'w': 3, 'c': 2, 'v': 1, 'k': 0},
         'M': {'L': 3, 's': 2, 'S': 1}, 'F': {'e': 1, 'r': 2, 'w': 3}, 'm': {'y': 2, 'w': 3}, '*': {'w': 3, 'y': 3}}
-# Kachelsymbole 'G' (Gras) und 'b' (Busch): ihre Zeichen bekommen Bit 7 (0x80), der Pixelwert 3 erscheint dann in COLPF3 = gruen, das in allen Bildern gleich bleibt
-GREEN = {'G', 'b'}                       # Kacheln mit gesetztem Zeichenbit 7 (Farbe 3 = COLPF3 = gruen)
-# Zeichenbelegung: 0 leer; 1..80 die 20 Kacheln zu je 4 Zeichen; 81 Vollflaeche Farbe 3; 82.. Schrift; 127 Vollflaeche Farbe 2
+# Tile-Symbole 'G' (Gras) und 'b' (Busch): ihre Zeichen bekommen Bit 7 (0x80), der Pixelwert 3 erscheint dann in COLPF3 = gruen, das in allen Bildern gleich bleibt
+GREEN = {'G', 'b'}                       # Tiles mit gesetztem Zeichenbit 7 (Farbe 3 = COLPF3 = gruen)
+# Zeichenbelegung: 0 leer; 1..80 die 20 Tiles zu je 4 Zeichen; 81 Vollflaeche Farbe 3; 82.. Schrift; 127 Vollflaeche Farbe 2
 CH_BLANK, CH_SOLID3, CH_FONT, CH_SOLID2 = 0, 81, 82, 127   # 127: Vollflaeche in Farbe 1 (Titelbuchstaben "HUGO")
 
 def tile_chars(sym):
-    # Zerlegt das 16 x 16 Punkte grosse Kachelbild in 4 Zeichen (oben links, oben rechts, unten links, unten rechts). Waagerecht werden je zwei
+    # Zerlegt das 16 x 16 Punkte grosse Tile-Bild in 4 Zeichen (oben links, oben rechts, unten links, unten rechts). Waagerecht werden je zwei
     # logische Punkte zu einem Mehrfarbpixel zusammengefasst (x * 2): die Zeichen sind 4 Pixel = 8 logische Punkte breit.
     g = A.tile_grid(sym); m = AMAP.get(sym, {}); out = []
     for cy in (0, 1):
@@ -63,7 +63,7 @@ def font_char(ch):
 def text_codes(s): return [CH_FONT + A.FONT_CHARS.index(c) for c in s.upper()]
 
 def charset():
-    # Alle 128 Zeichen: zunaechst leer (0000 = vier Hintergrundpixel), dann Kachelzeichen, zwei Vollflaechen und die Schrift.
+    # Alle 128 Zeichen: zunaechst leer (0000 = vier Hintergrundpixel), dann Tile-Zeichen, zwei Vollflaechen und die Schrift.
     # 'colors' sind nur Vorschaufarben fuer den Editor (Atari-Farbwerte als Zahl: 14 = grau-hell usw.), nicht die Farben im Spiel.
     fr = [["0000"] * 8 for _ in range(128)]
     for t, sym in enumerate([s[0] for s in A.TILES][1:]):
@@ -73,7 +73,7 @@ def charset():
     return {"format": 1, "kind": "charset", "profile": "atari.char.antic4", "name": "chars", "colors": {"fg": 14, "bg": 0, "mc1": 34, "mc2": 42}, "frames": [{"rows": f} for f in fr]}
 
 def tileset():
-    # Kachelsatz "hg": 21 Kacheln zu 2 x 2 Zeichen, einmal für alle vier Bilder (wie beim C64). Eigenschaften: "solid" (Bit 0, tragend) und "ladder" (Bit 1, Leiter);
+    # Tileset "hg": 21 Tiles zu 2 x 2 Zeichen, einmal für alle vier Bilder (wie beim C64). Eigenschaften: "solid" (Bit 0, tragend) und "ladder" (Bit 1, Leiter);
     # die Werte 1 und 2 sind dieselben wie die frühere Tabelle tile_attr. Gras und Busch tragen in jeder Zelle "sel" (Zeichenbit 7 = Farbe COLPF3, gruen): der Export
     # setzt das Bit selbst, die Hilfstabelle tile_hi entfaellt. pins: alle 128 Zeichen behalten ihre Nummer, der Zielzeichensatz hg_chars ist also chars.vcchar.
     tiles = []
@@ -89,7 +89,7 @@ def tileset():
             "propDefs": [{"name": "solid", "bit": 0}, {"name": "ladder", "bit": 1}], "tiles": tiles}
 
 def bank():
-    # Screen-Bank "levels" mit den vier Bildern lv1..lv4 (je 20 x 12 Kacheln = 40 x 24 Zeichen).
+    # Screen-Bank "levels" mit den vier Bildern lv1..lv4 (je 20 x 12 Tiles = 40 x 24 Zeichen).
     screens = []
     for i in range(4):
         grid = A.LEVELS[i]()
@@ -196,11 +196,11 @@ def enemy_pm():
     return out
 
 def inc():
-    # Erzeugt lib/levels.inc als Text: Kacheleigenschaften, Bit 7 je Kachel, Farben je Bild, Startpositionen, Autopilot-Skripte, Texte und
+    # Erzeugt lib/levels.inc als Text: Tile-Eigenschaften, Bit 7 je Tile, Farben je Bild, Startpositionen, Autopilot-Skripte, Texte und
     # die Spielerdaten.  Die Farbwerte in 'pal' sind Atari-Farben (Farbton * 16 + Helligkeit), je Bild (COLPF0, COLPF1, COLPF2) und sechs Himmelsbalken;
     # Bild 2 (Hoehle) hat schwarzen Himmel (00), Bild 4 (Wolken) endet im untersten Balken mit schwarz.
     L = ["; levels.inc - ERZEUGT von tools/gen_jumprun_atari.py (Spielwege aus tools/jumprun_art.py) - nicht von Hand aendern", ""]
-    L.append("; Kacheleigenschaften (0 leer, 1 tragend, 2 Leiter) und Zeichenbit 7 (Gras, Busch) stehen im Kachelsatz graphics/hg.vctiles (Export: hg_props, hg_p_solid, hg_p_ladder)")
+    L.append("; Tile-Eigenschaften (0 leer, 1 tragend, 2 Leiter) und Zeichenbit 7 (Gras, Busch) stehen im Tileset graphics/hg.vctiles (Export: hg_props, hg_p_solid, hg_p_ladder)")
     # Farben je Bild: COLPF0, COLPF1, COLPF2 und sechs Himmelsbalken (COLBK); Atari-Farbwert = Farbton * 16 + Helligkeit
     pal = [((0x24, 0x2a, 0x0e), [0x9c, 0x9a, 0x98, 0x96, 0x94, 0x92]), ((0x04, 0x08, 0x0e), [0x00] * 6),
            ((0x34, 0x3a, 0x0e), [0x84, 0x86, 0x88, 0x8a, 0x8c, 0x8c]), ((0x84, 0x8a, 0x0e), [0x72, 0x72, 0x74, 0x74, 0x76, 0x00])]
@@ -235,7 +235,7 @@ def main():
     _ap = argparse.ArgumentParser(
         description="""Erzeugt die Assets des Atari-Beispiels examples/atari/jumprun aus den gemeinsamen Kunstdaten (tools/jumprun_art.py).
 
-Schreibt im Projektordner examples/atari/jumprun (UTF-8, vorhandene Dateien werden überschrieben, fehlende Ordner angelegt): Zeichensatz (graphics/chars.vcchar), Kachelsatz (graphics/hg.vctiles), Screen-Bank (graphics/levels.vcscreen), Titelbild (graphics/title.vcscreen), Song (music/tune.vcsong) und lib/levels.inc. Die JSON-Dateien sind normale Projektdateien der Editoren. Pfade werden relativ zum Ort des Skripts bestimmt; der Arbeitsordner ist egal.""",
+Schreibt im Projektordner examples/atari/jumprun (UTF-8, vorhandene Dateien werden überschrieben, fehlende Ordner angelegt): Zeichensatz (graphics/chars.vcchar), Tileset (graphics/hg.vctiles), Screen-Bank (graphics/levels.vcscreen), Titelbild (graphics/title.vcscreen), Song (music/tune.vcsong) und lib/levels.inc. Die JSON-Dateien sind normale Projektdateien der Editoren. Pfade werden relativ zum Ort des Skripts bestimmt; der Arbeitsordner ist egal.""",
         epilog="""Beispiele:
   python3 tools/gen_jumprun_atari.py
   cd tools && python3 gen_jumprun_atari.py

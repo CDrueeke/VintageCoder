@@ -2,14 +2,29 @@
 ; asm_block.bas - assembler directly in the BASIC text (#asm name ... #endasm)
 ; =====================================================================================================================
 ; WHAT YOU SEE
-;   Border and background change through the 16 hues. The colour values are set by two small assembler routines that
-;   are written directly in this text. BASIC passes the colour with POKE into a data byte of the routine.
+;   Border and background change through the 16 hues.
 ;
-; HOW IT WORKS
-;   #asm name ... #endasm   writes assembler directly into the text. The name forms a namespace of its own: asm.name.label is
-;                           the address of a label in the block (the build inserts the number). The build puts a .org asm_base in front.
-;   The code lies as DATA lines below $A000; POKE 106 protects it from screen memory (before GRAPHICS 0).
-;   GOSUB @asm_name         calls the loader of the program, once is enough, best at the start of the program.
+; WHAT THE EXAMPLE SHOWS
+;   You write assembler (machine code) directly between the BASIC lines. Two small routines set the colours: "rahmen" for the
+;   border, "grund" for the background. BASIC passes the colour with POKE and starts the routine with USR.
+;
+; STEP BY STEP
+;   1. #asm rahmen ... #endasm   Assembler stands between these lines. "rahmen" is the name of the routine.
+;   2. When building (F5), VintageCoder translates the block into machine code and puts the bytes as DATA lines after the end of
+;      the program. On the Atari this always happens; a "data" behind the name is not needed.
+;   3. POKE 106, asm.rahmen.base_page   protects the space for the code (below $A000). This must happen BEFORE GRAPHICS 0,
+;      otherwise the screen puts its memory there.
+;   4. GOSUB @asm_rahmen   calls the loader. The loader is a small piece of BASIC that the build generates: it reads the
+;      DATA lines and writes the bytes to their address with POKE. Every block has its own loader. Call it once,
+;      best at the start of the program.
+;   5. X = USR(asm.rahmen.setzen)   starts the routine. It begins with "pla" because with USR BASIC pushes the number of
+;      arguments onto the stack and it must come off again before the "rts".
+;
+; LABEL AND NAMESPACE
+;   A label is a name for a place in the assembler code, here "setzen:" (start of the routine) and "farbe:" (the data byte).
+;   asm.NAME.LABEL is the address of that label, for example asm.rahmen.farbe: the label "farbe" in the part "rahmen". The build
+;   inserts the number (asm.rahmen.farbe becomes 40712). Every name has its own namespace: "setzen" and "farbe"
+;   exist in "rahmen" and in "grund" without getting in each other's way.
 ;
 ; BUILD AND RUN
 ;   F5 builds and starts the program.

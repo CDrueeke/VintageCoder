@@ -9,7 +9,7 @@
 //   input_poll        A = Maske (Joystick und Tastatur vereint); veraendert X, Y
 //   input_joy / input_key   A = Joystickmaske / Tastaturmaske
 //   input_char        A = ASCII-Zeichen einer neu gedrueckten Taste (A-Z, 0-9, Leerzeichen, -, .), $0D RETURN, $14 DEL, sonst 0
-//   input_wait_release  wartet, bis keine Aktion mehr aktiv ist
+//   input_wait_release  wartet, bis keine Aktion mehr aktiv ist (auch Feuer losgelassen); A = 0
 // Tasten: Z links, X rechts, Q hoch, A runter, Leertaste Feuer, P Pause, RUN/STOP Abbruch.
 // Zeropage (4 Byte, -D IN_ZP=... verschiebbar): in_state, in_prev, in_pad, in_src
 //
@@ -17,7 +17,7 @@
 //   joy_read      = jsr input_poll; A = Maske
 //   fire_pressed  = input_poll, dann and #IN_FIRE: Z=0, wenn Feuer neu gedrückt wurde (A = Maske & IN_FIRE)
 //   wait_fire     wartet, bis Feuer neu gedrückt wird (Joystick oder Taste je nach Quelle)
-// Veränderte Register: input_init, input_select: A; input_poll und die Kurzmakros: A, X, Y (und die Flags).
+// Veränderte Register: input_init: A; input_poll und die Kurzmakros: A, X, Y (und die Flags).
 // Am echten Gerät nicht geprüft; im Emulator mit einem .vctest-Test geprüft.
 //
 // VC-20-Besonderheit: Bit 7 von $9120 ist zugleich die Joystick-Leitung RECHTS.  Fuer die Tastatur muss die ganze Datenrichtung $9122 = $FF (alle Ausgang),
@@ -195,9 +195,11 @@ input_poll:
         lda in_state
         rts
 
+// Wartet, bis alles losgelassen ist.  Geprueft wird der Rohzustand, den input_poll in X (und in_prev) hinterlaesst: in A meldet
+// input_poll ein gehaltenes Feuer nur beim ersten Aufruf.
 input_wait_release:
 -       jsr input_poll
-        and #$ff
+        cpx #0
         bne -
         rts
 

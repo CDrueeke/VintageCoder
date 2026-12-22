@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Die Mediendateien der Beispiele liegen im Format, das die Anwendung beim Speichern schreibt: Öffnen und Speichern ohne Änderung verändert keine Datei (byte-gleich).
-//! Gilt für die Dateien des Pixel-Editors (Sprites, Player/Missile, Zeichensätze, Kacheln); andere Editoren haben ihren eigenen Schreiber.
+//! Gilt für die Dateien des Pixel-Editors (Sprites, Player/Missile, Zeichensätze, Tiles); andere Editoren haben ihren eigenen Schreiber.
 //! Mit `VC_BEISPIELE_NORMALISIEREN=1` schreibt der Test die abweichenden Dateien im App-Format neu.
 use std::path::{Path, PathBuf};
 

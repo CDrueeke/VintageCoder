@@ -16,7 +16,7 @@ Eigenstaendiges Arcade-Beispiel fuer VCASM: Eine Figur faehrt die Linien eines G
 | `charset.asm` | 64 Zeichen ($1C00) |
 | `data.inc` | Tabellen (zur Uebersetzungszeit erzeugt) |
 
-Bauen: `vcc build`. Varianten per `vcc asm main.asm --target vic20 -D NAME=1`: `AUTOPLAY=1` (der Rechner spielt selbst, kein Titelbild), zusaetzlich `AUTOGOD=1` (dauernd unverwundbar, fuer den Dauerlauf). Test: `vcc test --backend vice` (`troxx.vctest`: statische Pruefungen und Routinen im Emulator; `troxx_regel0.vctest`: Regel abgeschaltet (Programm `build0/main.prg`, gebaut mit `vcc asm main.asm --target vic20 -D ENEMY_DESTROYS_LINES=0 --debug build0/main.vcdbg -o build0/main.prg`); `troxx_kurz.vctest`: sehr kurze Routinen, die der Testlaeufer gelegentlich nicht bestaetigt). Lauf: `xvic` ohne Speichererweiterung.
+Build: `vcc build`. Varianten per `vcc asm main.asm --target vic20 -D NAME=1`: `AUTOPLAY=1` (der Rechner spielt selbst, kein Titelbild), zusaetzlich `AUTOGOD=1` (dauernd unverwundbar, fuer den Dauerlauf). Test: `vcc test --backend vice` (`troxx.vctest`: statische Pruefungen und Routinen im Emulator; `troxx_regel0.vctest`: Regel abgeschaltet (Programm `build0/main.prg`, gebaut mit `vcc asm main.asm --target vic20 -D ENEMY_DESTROYS_LINES=0 --debug build0/main.vcdbg -o build0/main.prg`); `troxx_kurz.vctest`: sehr kurze Routinen, die der Testlaeufer gelegentlich nicht bestaetigt). Lauf: `xvic` ohne Speichererweiterung.
 
 Bedienung: Titelbild: links/rechts waehlt das Tempo 1-9, Feuer startet; im Spiel Feuer = Pause; Joystick im Anschluss, die Figur laeuft nur, solange eine Richtung gehalten wird (an Knoten abbiegen).
 

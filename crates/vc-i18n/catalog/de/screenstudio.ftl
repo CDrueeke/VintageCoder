@@ -5,13 +5,13 @@
 screenstudio-gespeichert-rel = Gespeichert: { $rel }
 
 # Kontext: screenstudio.rs, ok_or_else
-screenstudio-fuer-p1-gibt-es-kein-kachelsatz = Für { $p1 } gibt es kein Kachelsatz-Profil
+screenstudio-fuer-p1-gibt-es-kein-kachelsatz = Für { $p1 } gibt es kein Tileset-Profil
 
 # Kontext: screenstudio.rs, Text
-screenstudio-p1-kacheln-p2-zellen-patches-p3 = { $p1 } Kacheln, { $p2 } Zellen-Patches, { $p3 } → { $p4 } Byte
+screenstudio-p1-kacheln-p2-zellen-patches-p3 = { $p1 } Tiles, { $p2 } Zellen-Patches, { $p3 } → { $p4 } Byte
 
 # Kontext: screenstudio.rs, Text
-screenstudio-in-kacheln-zerlegt-tw-th-info = In Kacheln zerlegt ({ $tw }×{ $th }): { $info }; neu: { $satz }, { $bank }
+screenstudio-in-kacheln-zerlegt-tw-th-info = In Tiles zerlegt ({ $tw }×{ $th }): { $info }; neu: { $satz }, { $bank }
 
 # Kontext: screenstudio.rs, Text
 screenstudio-zerlegen-nicht-moeglich-e = Zerlegen nicht möglich: { $e }
@@ -119,7 +119,7 @@ screenstudio-info = Info
 screenstudio-zerlegen = Zerlegen …
 
 # Kontext: screenstudio.rs, tb
-screenstudio-in-kacheln-zerlegen-vorschau-kachelsatz-und = In Kacheln zerlegen (Vorschau, Kachelsatz und Bank entstehen neben dem Bildschirm)
+screenstudio-in-kacheln-zerlegen-vorschau-kachelsatz-und = In Tiles zerlegen (Vorschau, Tileset und Bank entstehen neben dem Bildschirm)
 
 # Kontext: screenstudio.rs, tb
 screenstudio-exportieren = Exportieren …
@@ -152,13 +152,13 @@ screenstudio-ansicht = Ansicht
 screenstudio-a-b = { $a }×{ $b }
 
 # Kontext: screenstudio.rs, text
-screenstudio-in-kacheln-zerlegen = In Kacheln zerlegen
+screenstudio-in-kacheln-zerlegen = In Tiles zerlegen
 
 # Kontext: screenstudio.rs, text
-screenstudio-gleiche-bloecke-werden-zu-kacheln-kachelsatz = Gleiche Blöcke werden zu Kacheln. Kachelsatz und Bank entstehen neben dem Bildschirm, der Bildschirm bleibt unverändert.
+screenstudio-gleiche-bloecke-werden-zu-kacheln-kachelsatz = Gleiche Blöcke werden zu Tiles. Tileset und Bank entstehen neben dem Bildschirm, der Bildschirm bleibt unverändert.
 
 # Kontext: screenstudio.rs, text
-screenstudio-kachelgroesse = Kachelgröße
+screenstudio-kachelgroesse = Tile-Größe
 
 # Kontext: screenstudio.rs, tb
 screenstudio-abbrechen = Abbrechen
@@ -170,7 +170,7 @@ screenstudio-dialog-schliessen = Dialog schließen
 screenstudio-zerlegen-2 = Zerlegen
 
 # Kontext: screenstudio.rs, tb
-screenstudio-kachelsatz-und-bank-anlegen = Kachelsatz und Bank anlegen
+screenstudio-kachelsatz-und-bank-anlegen = Tileset und Bank anlegen
 
 # Kontext: screenstudio.rs, ok_or
 screenstudio-kein-bildschirm = kein Bildschirm

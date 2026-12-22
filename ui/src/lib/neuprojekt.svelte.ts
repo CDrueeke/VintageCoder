@@ -27,8 +27,7 @@ function align(): void {
   if (f.disk && !o.disks.includes(f.disk)) f.disk = "";
   if (f.emulator && !o.emulators.some((e) => e.id === f.emulator)) f.emulator = "";   // leer = aus den Einstellungen
   f.startOn = o.globalStart;   // Startziel wird im Dialog nicht gewählt (Projekt ▸ Einstellungen); gleich wie global heißt: kein Eintrag in der Projektdatei
-  if (f.system === "vic20" && !f.memory) f.memory = o.memory[0]?.id ?? "";
-  if (f.system !== "vic20") f.memory = "";
+  if (!o.memory.some((m) => m.id === f.memory)) f.memory = o.memory.length ? o.memoryDefault : "";
 }
 
 let timer: ReturnType<typeof setTimeout> | null = null;
@@ -45,7 +44,7 @@ export async function openNewProject(): Promise<void> {
   } catch (e) { toast(e instanceof CoreError ? errorText(e.code, e.args) : String(e), true); }
 }
 onLangChange(async () => { if (!np.open) return; try { const i = await call("newproj_info"); np.info = i; np.opt = await call("newproj_system", { system: np.form.system }); } catch { /* alter Stand bleibt */ } });
-export async function setSystem(id: string): Promise<void> { np.form.system = id; np.form.card = null; np.opt = await call("newproj_system", { system: id }).catch(() => null); align(); refreshPreview(); }
+export async function setSystem(id: string): Promise<void> { np.form.system = id; np.form.card = null; np.form.memory = ""; np.opt = await call("newproj_system", { system: id }).catch(() => null); align(); refreshPreview(); }
 export function setBasic(b: boolean): void { np.form.basic = b; np.form.card = null; align(); refreshPreview(); }
 export function setCard(i: number): void { np.form.card = i; align(); refreshPreview(); }
 export function setField<K extends keyof NewProjForm>(k: K, v: NewProjForm[K]): void { np.form[k] = v; np.error = ""; refreshPreview(); }

@@ -9,13 +9,19 @@ An **assembler** translates programs that you write in readable abbreviations su
 | Page | Contents |
 |---|---|
 | **this page** | My first program, structure of a line, addressing modes, undocumented instructions |
+| [Conventions and structure](help:asm-conventions) | notation, examples, target systems and CPUs |
+| [Source code and lexical rules](help:asm-lexis) | structure of a line, names, characters, strings, comments |
 | [Expressions and functions](help:asm-expr) | Number formats, operators and precedence, `<` and `>`, built-in functions, lists, `.function` |
 | [Directives](help:asm-directives) | `.org`, data, constants and variables, `.if`, `.repeat`, `.for`, `.include`, `.basicstub`, `.cycles` ... |
 | [Text and character sets](help:asm-text) | `.petscii`, `.screencode`, `.atascii`, `.text`, `.encoding`, special characters `{clr}` |
 | [Labels, macros, scopes, structures](help:asm-macros) | local and anonymous labels, `.macro`, `{ }`, `.struct`, `.enum` |
 | [Segments, banks, modules](help:cartridges) | `.segment`, `.bank`, `.cartridge` |
 | [System library](help:asm-library) | `#include <c64/hardware.asm>` and ready-made macros |
+| [Including media files](help:asm-media) | sprites, character sets, screens, tiles, palettes, songs |
+| [Command line](help:asm-cli) | `vcc asm`, `vcc build`, options and exit codes |
+| [Glossary](help:asm-glossary) | the terms of the manual |
 | [Cheat sheet and error codes](help:asm-index) | all directives in one table, all error codes |
+| [Errors and warnings](help:asm-errors) | cause, remedy and example for every code |
 
 The target systems are described in [VIC-20](help:vic20), [C128 and Plus/4](help:c128-plus4) and [MEGA65](help:mega65). To build and run, see [Build and run](help:build).
 
@@ -85,12 +91,12 @@ start:  lda #$00        ; label with colon
 ```
 
 - **Label:** a name with a colon at the start of the line. `start:` names the address. `.loop:` is a *local* label (see [Labels](help:asm-macros)). Without a colon, the assembler treats the word as an instruction.
-- **Instruction:** an abbreviation of the processor (`lda`, `sta`, `jmp` ...). Uppercase and lowercase do not matter. For the CPU instructions, a card with the description appears when you point at the word with the mouse.
+- **Instruction:** an abbreviation of the processor (`lda`, `sta`, `jmp` ...). Uppercase and lowercase do not matter. For the CPU instructions, a card shows the description when you hold **Alt** (Mac: **Option**) and point at the word with the mouse.
 - **Directive:** starts with a period and is an instruction to the assembler (see [Directives](help:asm-directives)).
 - **Assignment:** `NAME = expression` defines a constant, `*= address` sets the address (like `.org`).
 - **Comment:** `;` or `//` up to the end of the line (not inside quotation marks).
 - A line contains only **one** instruction. There is no separator such as `:` between several instructions.
-- Chip registers are available as `chip.register` (`vic2.border`); the description appears when you point at it with the mouse.
+- Chip registers are available as `chip.register` (`vic2.border`); with **Alt** (Mac: **Option**) held, the description appears when you point at it with the mouse.
 
 ## Addressing modes
 
@@ -149,6 +155,6 @@ The 6502 family has instructions that were never officially described but work (
 - **Output:** The bytes are in **segments** (one for each `.org`). Depending on the target system, the result is a PRG (load address + data), an Atari XEX, a cartridge (`.crt`, `.car`) or a disk.
 - **Output files:** listing (`.lst`), symbol table (`.sym.txt`), VICE labels (`.vs`), debug info (`.vcdbg`).
 - **Command line:** `vcc asm file.asm -o output --target c64 --format prg` translates a single file. `-I folder` adds to the include search (`vcc asm` also includes media files of the project), `-D NAME=value` defines a constant (for `.ifdef`/`.if`), `--illegals deny|warn|allow` sets the default. `--no-warn W218,W219` turns warnings off (errors never; in a project `"assembler": { "no_warn": [...] }` in the target). `--warn-deprecated` reports deprecated directive names with **W222** (in a project `"assembler": { "warn_deprecated": true }`; this also covers `#asm` blocks in BASIC, and `vcc basic` has the same switch); `vcc help directives` lists all names and marks the deprecated ones. `--export-symbols block.inc` writes the symbols of the program as an includable file (only `.const` lines; local labels with a dot are left out): a separately built block includes it with `#include "block.inc"` and so knows the entry points and table addresses of the main program. `vcc build` builds a whole project.
-- **Error messages:** `error[E...]` and `warning[W...]` with file and line. The [cheat sheet](help:asm-index) explains the codes.
+- **Error messages:** `error[E...]` and `warning[W...]` with file and line. The page [errors and warnings](help:asm-errors) explains the codes.
 
-If you point the mouse at a directive, an instruction or a chip register, a card with the matching description appears.
+If you hold **Alt** (Mac: **Option**) and point the mouse at a directive, an instruction or a chip register, a card with the matching description appears. When it appears is set under **Settings ▸ Editor** at **Command help** (With Alt / Option, Delayed, Immediate, Off); **Cmd/Ctrl+Alt+.** (**Help for the word at the cursor**) opens it at the cursor, even with "Off". Cards for errors and warnings on squiggles always appear.

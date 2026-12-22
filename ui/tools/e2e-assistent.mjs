@@ -17,7 +17,7 @@ const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log("FEHLER:", m); 
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message); });
 const snap = async (name) => { if (shots) await page.screenshot({ path: join(shots, name + ".png") }); };
 const warte = (ms = 400) => page.waitForTimeout(ms); const wz = () => page.evaluate(() => window.__vc.wz.data);
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await page.evaluate(async () => { await window.__vc.setLanguage("de"); window.__vc.setTheme("dark"); });
 
 // 1) Erster Start: der Assistent öffnet sich nicht von selbst, er startet auf Anforderung (Karte der Startseite)
@@ -73,7 +73,7 @@ await page.keyboard.press("Escape"); await warte(500); ok(!(await page.locator("
 // 9) „Neues erkannt“: Stand zurückdrehen (bekannte Programme leer), Startseite zeigt die Neufunde; „Als bekannt merken“ räumt sie weg
 const wizFile = join(home, ".config", "vintagecoder", "wizard.json"); const wj = JSON.parse(readFileSync(wizFile, "utf8")); wj.known_programs = []; wj.no_news_hint = false; writeFileSync(wizFile, JSON.stringify(wj));
 await page.evaluate(async () => { await window.__vc.runCommand("startseite"); }); await warte(400);
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready); await warte(1200);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready); await warte(1200);
 const nw = await page.evaluate(() => window.__vc.call("wiz_stand")); await page.evaluate(() => { window.__vc.wz.open = false; window.__vc.ui.extra = null; }); await warte(300);
 if (nw.news?.length) {
   ok(await page.locator("[data-start=news]").count() === 1, "Neues erkannt: Karte auf der Startseite (" + nw.news.map((x) => x.kind).join(", ") + ")");

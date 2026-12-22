@@ -3,7 +3,7 @@
 //! sie einschaltet (Einstellungen ▸ Allgemein, Einstellung `debug_log`, Umgebungsvariable `VC_DEBUG_LOG`), liegt lokal im Konfigurationsordner
 //! (`logs/vintagecoder.log`) und wird weder gesendet noch angehängt: Der Anwender hängt sie selbst an seine Feedback-Mail (siehe [`crate::feedback`]).
 //!
-//! **Inhalt:** Kopf mit den Angaben der Feedback-Mail, Befehle und Meldungen der IDE (Bau- und Startaufrufe samt Ausgang), Fehler und Abstürze
+//! **Inhalt:** Kopf mit den Angaben der Feedback-Mail, Befehle und Meldungen der IDE (Build- und Startaufrufe samt Ausgang), Fehler und Abstürze
 //! (Panic mit Rückverfolgung). Pfade im persönlichen Ordner stehen als `~`, Passwörter, Tokens und Schlüssel werden durch `***` ersetzt.
 //! Meldungen des Projekts (Dateinamen, Fehlermeldungen des Assemblers) können vorkommen; deshalb vor dem Weitergeben ansehen.
 //! **Format:** JSON Lines, eine Zeile je Ereignis, damit sich die Datei automatisch auswerten lässt (`vcc debuglog <datei>` fasst sie zusammen,

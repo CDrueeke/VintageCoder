@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Einstellungen ›BASIC · Zahlen‹: Farben, Schreibweise im erzeugten Programm, `_`-Trenner, `DATA`, Bereichsprüfung.
-//! Sie liegen in `prefs.json` (Schlüssel `numbers`); die Werte des Zahlenpasses setzt `vc_basic::numbers::set_defaults` für Editor und Bauen.
+//! Sie liegen in `prefs.json` (Schlüssel `numbers`); die Werte des Zahlenpasses setzt `vc_basic::numbers::set_defaults` für Editor und Build.
 use vc_basic::numbers::{defaults, set_defaults, RangeCheck};
 
 /// Ausgabe im erzeugten Programm für Dialekte, die Literale selbst lesen (BASIC 65, Turbo-BASIC XL)

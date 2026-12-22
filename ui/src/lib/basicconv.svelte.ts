@@ -17,6 +17,9 @@ export const bc = $state({
   includes: true,
   from: "" as string,
   to: "" as string,
+  /** Start und Schrittweite (nur „Neu nummerieren“); leer: Werte aus Projekt oder Datei */
+  start: "" as string,
+  step: "" as string,
   busy: false,
   result: null as BasicConvResult | null,
   /** Fehler beim Anwenden (z. B. eingebundene Datei hat ungespeicherte Änderungen) */
@@ -26,6 +29,23 @@ export const bc = $state({
 let seq = 0;
 const num = (s: string): number | undefined => { const n = Number(s.trim()); return s.trim() !== "" && Number.isInteger(n) && n >= 0 ? n : undefined; };
 
+/** Optionen für „Neu nummerieren“: Bereich nur vollständig, Start und Schrittweite nur, wenn sie lesbar sind */
+function renumberArgs(): { from?: number; to?: number; start?: number; step?: number } {
+  if (bc.kind !== "renumber") return {};
+  const from = num(bc.from), to = num(bc.to), start = num(bc.start), step = num(bc.step);
+  return { ...(from !== undefined && to !== undefined ? { from, to } : {}), ...(start !== undefined ? { start } : {}), ...(step !== undefined ? { step } : {}) };
+}
+
+/** Erste und letzte Zeilennummer der markierten Zeilen (ein Markierungsende am Zeilenanfang zählt die Zeile nicht mit) */
+export function selectedNumbers(text: string, a: number, b: number): { from: number; to: number } | null {
+  if (a === b) return null;
+  const start = text.lastIndexOf("\n", a - 1) + 1;
+  const end = text[b - 1] === "\n" ? b - 1 : b;
+  const stop = text.indexOf("\n", end);
+  const nums = text.slice(start, stop < 0 ? text.length : stop).split("\n").map((l) => /^\s*(\d+)/.exec(l)?.[1]).filter((n): n is string => !!n).map(Number);
+  return nums.length ? { from: nums[0]!, to: nums[nums.length - 1]! } : null;
+}
+
 /** Ist der aktive Reiter eine BASIC-Datei des Projekts (nicht unbenannt)? */
 export function basicActive(): boolean { const tb = ed.tabs.find((x) => x.rel === ed.active); return !!tb && tb.lang === "basic" && !tb.scratch && !tb.rel.toLowerCase().endsWith(".sbas"); }
 
@@ -33,16 +53,23 @@ export async function openConv(kind: Exclude<BasicConvKind, "mode">): Promise<vo
   const rel = ed.active; const tb = ed.tabs.find((x) => x.rel === rel);
   if (!rel || !tb || tb.scratch || tb.lang !== "basic") { toast(t("basicconv-nur-basic"), true); return; }
   const text = textOf(rel); if (text === null) return;
-  Object.assign(bc, { open: true, kind, rel, text, includes: true, from: "", to: "", result: null, error: "", busy: false });
+  Object.assign(bc, { open: true, kind, rel, text, includes: true, from: "", to: "", start: "", step: "", result: null, error: "", busy: false });
+  if (kind === "renumber") {
+    const sel = getView()?.state.selection.main;
+    const n = sel ? selectedNumbers(text, sel.from, sel.to) : null;
+    if (n) Object.assign(bc, { from: String(n.from), to: String(n.to), start: String(n.from) });
+  }
   await refresh();
+  // Vorgaben aus Projekt oder Datei sichtbar in die Felder schreiben
+  const v = bc.result?.numbering;
+  if (kind === "renumber" && v) { if (bc.start === "") bc.start = String(v.start); if (bc.step === "") bc.step = String(v.step); }
 }
 
 /** Vorschau neu berechnen (nach einer Änderung der Optionen) */
 export async function refresh(): Promise<void> {
   const my = ++seq; bc.busy = true; bc.error = "";
-  const r = bc.kind === "renumber" ? { from: num(bc.from), to: num(bc.to) } : {};
   try {
-    const res = await call("basic_convert", { kind: bc.kind, rel: bc.rel, text: bc.text, includes: bc.includes, ...(r.from !== undefined && r.to !== undefined ? { from: r.from, to: r.to } : {}) });
+    const res = await call("basic_convert", { kind: bc.kind, rel: bc.rel, text: bc.text, includes: bc.includes, ...renumberArgs() });
     if (my === seq) bc.result = res;
   } catch (e) { if (my === seq) { bc.result = null; fail(e); } }
   finally { if (my === seq) bc.busy = false; }
@@ -68,8 +95,7 @@ export async function applyConv(): Promise<void> {
   if (cur !== bc.text) { bc.error = t("basicconv-text-geaendert"); await refresh(); return; }
   bc.busy = true;
   try {
-    const r = bc.kind === "renumber" ? { from: num(bc.from), to: num(bc.to) } : {};
-    const done = await call("basic_convert", { kind: bc.kind, rel: bc.rel, text: bc.text, includes: bc.includes, apply: true, ...(r.from !== undefined && r.to !== undefined ? { from: r.from, to: r.to } : {}) });
+    const done = await call("basic_convert", { kind: bc.kind, rel: bc.rel, text: bc.text, includes: bc.includes, apply: true, ...renumberArgs() });
     if (!done.ok || done.text === undefined) { bc.result = done; bc.error = done.error ?? ""; return; }
     const ch = minimalChange(cur, done.text);
     if (ch) view.dispatch({ changes: ch, userEvent: "input.convert", annotations: isolateHistory.of("full"), scrollIntoView: true });

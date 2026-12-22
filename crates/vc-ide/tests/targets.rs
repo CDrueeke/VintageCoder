@@ -71,3 +71,16 @@ fn targets_roundtrip_and_old_files_still_load() {
     let old: Settings = serde_json::from_str(r#"{"machines":[{"id":"x","kind":"ultimate64"}]}"#).unwrap();
     assert!(old.machines[0].run_after && !old.machines[0].reset_before && old.targets.is_empty());
 }
+
+#[test]
+fn zweites_anbinden_legt_keinen_gleichen_leeren_eintrag_an() {
+    // dev#127: solange der Eintrag leer ist, liefert „anbinden“ ihn wieder; erst mit Eintrag entsteht ein weiterer
+    let mut s = vc_ide::settings::Settings::default();
+    let a = s.add_machine("mega65", "mega65");
+    assert_eq!(s.add_machine("mega65", "mega65"), a); assert_eq!(s.machines.len(), 1);
+    s.machines[0].device = "/dev/cu.a".into();
+    let b = s.add_machine("mega65", "mega65");
+    assert_ne!(a, b); assert_eq!(s.machines.len(), 2);
+    // anderes System oder andere Sorte: eigener Eintrag
+    assert_ne!(s.add_machine("c64", "ultimate64"), a); assert_eq!(s.machines.len(), 3);
+}

@@ -1,10 +1,25 @@
 {
  "source": "targets/plus4.target.json",
  "entries": {
+  "/memory/configs/16k/label": {
+   "de": "16 KB",
+   "en": "16 KB",
+   "status": "maschinell"
+  },
+  "/memory/configs/32k/label": {
+   "de": "32 KB",
+   "en": "32 KB",
+   "status": "maschinell"
+  },
+  "/memory/configs/64k/label": {
+   "de": "64 KB",
+   "en": "64 KB",
+   "status": "maschinell"
+  },
   "/regions/0/note": {
-   "de": "64 KB RAM",
-   "en": "64 KB RAM",
-   "status": "unverändert"
+   "de": "64 KB RAM (16 und 32 KB: ramEnd der Speicherstufe)",
+   "en": "64 KB RAM (16 and 32 KB: ramEnd of the memory size)",
+   "status": "maschinell"
   },
   "/regions/1/note": {
    "de": "$00/$01: Prozessorport",
@@ -22,8 +37,8 @@
    "status": "maschinell"
   },
   "/regions/4/note": {
-   "de": "BASIC-3.5-Programme beginnen bei $1001",
-   "en": "BASIC 3.5 programs start at $1001",
+   "de": "BASIC-3.5-Programme beginnen bei $1001; Ende je Speicherstufe (ramEnd)",
+   "en": "BASIC 3.5 programs start at $1001; the end depends on the memory size (ramEnd)",
    "status": "maschinell"
   },
   "/regions/7/note": {

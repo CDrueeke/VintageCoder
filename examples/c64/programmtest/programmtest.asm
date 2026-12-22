@@ -10,11 +10,11 @@
 ;   wird nur von den Tests benutzt. Danach endet das Programm in einer Endlosschleife.
 ;
 ; Bedienung (im Repository-Wurzelverzeichnis):
-;   vcc build examples/c64/programmtest              ; baut programmtest.prg und programmtest_postfach.prg
+;   vcc build examples/c64/programmtest              ; erzeugt programmtest.prg und programmtest_postfach.prg
 ;   vcc test examples/c64/programmtest               ; nur die statischen Prüfungen (ohne Emulator)
 ;   vcc test examples/c64/programmtest --backend vice   ; zusätzlich die Tests im Emulator (VICE, nur ein Emulator zugleich)
 ; Die Prüfungen stehen in programmtest.vctest: size (Segment und Programm gesamt, mit Endadresse), zeropage (verboten: $02-$1F), overlap,
-; cycles (Zyklenblock `irq`, Marken irq_handler, next_color, clear_text, start; das Budget 18 für next_color ist knapp bemessen und
+; cycles (Zyklenblock `irq`, Labels irq_handler, next_color, clear_text, start; das Budget 18 für next_color ist knapp bemessen und
 ; zeigt den Hinweis „Budget überschritten“ – der längere Weg braucht 19 Takte; für clear_text und start meldet die Prüfung „nicht
 ; bestimmbar“ wegen Schleife bzw. JSR), expr (Programmgröße unter $2000) sowie vier Tests im Emulator (next_color mit 15 und 3,
 ; irq_handler mit Rückkehr per RTI, clear_text). Der zweite Prüfling im Projekt, programmtest_postfach.asm, hat seine eigene Testdatei.
@@ -26,7 +26,7 @@
 ;   selbst auf den Stack und springt mit JMP hin. Der Emulator-Test ruft irq_handler über die Testfälle mit `"return": "rti"` auf.
 ;   next_color wird vom Programm selbst nie aufgerufen, nur von den Tests.
 ;
-; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Bauen):
+; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Build):
 ;   .target      für welches System übersetzt wird
 ;   .cpu         Prozessor; illegals = deny/warn/allow regelt undokumentierte Befehle
 ;   .org         ab dieser Adresse liegt der folgende Code im Speicher

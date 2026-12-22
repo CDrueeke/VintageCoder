@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Randfälle des Assemblers, die das heutige Verhalten festhalten (0.4.0, ohne Änderung der Sprache): Makro-Rekursion, doppeltes `.else`, Makroargumente mit Kommas
-//! (W8), `.ifdef`-Randfälle, Zeropage bei Vorwärtsreferenzen, mehrstufige anonyme Labels (W20, Gegenprüfung) und die bitgleiche Wiederholung eines Baus.
+//! (W8), `.ifdef`-Randfälle, Zeropage bei Vorwärtsreferenzen, mehrstufige anonyme Labels (W20, Gegenprüfung) und die bitgleiche Wiederholung eines Builds.
 use std::path::PathBuf;
 use vc_asm::{assemble, listing, to_prg, Options, Policy};
 use vc_target::load_cpu;
@@ -96,4 +96,43 @@ fn zweites_else_und_elseif_nach_else_ergeben_w221_und_lassen_sich_abschalten() {
     assert!(warn(".if 1\n nop\n.elseif 0\n inx\n.else\n iny\n.endif", &[]).is_empty(), "regulär: kein W221");
     assert!(warn(".if 1\n nop\n.else\n inx\n.else\n iny\n.endif", &["W221"]).is_empty(), "abschaltbar");
     assert_eq!(warn(".macro m\n.if 1\n nop\n.else\n inx\n.else\n iny\n.endif\n.endmacro\n m\n m", &[]).len(), 1, "je Zeile nur einmal, auch bei mehrfacher Makroexpansion");
+}
+
+#[test]
+fn pc_zuweisung_warnt_und_aendert_keine_bytes() {
+    let cpu = vc_target::load_cpu(std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data")), "6510").unwrap();
+    let bauen = |src: &str, aus: &[&str]| { let mut o = vc_asm::Options::new("t.asm", vc_asm::Policy::Warn); o.no_warn = aus.iter().map(|s| s.to_string()).collect(); vc_asm::assemble(src, &cpu, &o).unwrap() };
+    let mit = bauen(" .org $1000\n .pc = $2000\n rts\n", &[]);
+    let ohne = bauen(" .org $1000\n rts\n", &[]);
+    assert_eq!(mit.segments.iter().map(|s| (s.start, s.bytes.clone())).collect::<Vec<_>>(), ohne.segments.iter().map(|s| (s.start, s.bytes.clone())).collect::<Vec<_>>());
+    assert_eq!(mit.warnings.iter().map(|w| (w.code.to_string(), w.line)).collect::<Vec<_>>(), [("W223".to_string(), 2)]);
+    // auch ohne Leerzeichen, in Großschreibung, mit += und in einer Schleife nur einmal je Zeile
+    for src in [" .org $1000\n.PC=$2000\n rts\n", " .org $1000\n .for i = 0, i < 3, i += 1\n .pc = $2000\n .endfor\n rts\n"] {
+        assert_eq!(bauen(src, &[]).warnings.iter().filter(|w| w.code == "W223").count(), 1, "{src}");
+    }
+    assert!(bauen(" .org $1000\n .pc = $2000\n rts\n", &["W223"]).warnings.is_empty(), "abschaltbar");
+    // `.pc` als Label und die richtigen Schreibweisen bleiben still
+    assert!(bauen(" .org $1000\nstart:\n.pc: rts\n jmp .pc\n *= $2000\n rts\n", &[]).warnings.is_empty());
+}
+
+/// Regression dev#66 (öffentlich #37): `.basicstub` ohne Argument stürzte ab. Jede Direktive ohne Argument (und mit leerem Argument nach Komma)
+/// darf höchstens eine Meldung liefern, nie eine Panik.
+#[test]
+fn direktiven_ohne_argument_paniken_nicht() {
+    let namen = ".addr .align .assert .atascii .bank .basicstub .be16 .be32 .branchlong .break .byte .cartridge .const .continue .cpu .cycles .db .dw .dword .else .elseif .encoding .endcycles .endenum .endfor .endif .endmacro .endrelocate .endrepeat .endstruct .enum .error .exitmacro .fill .for .function .hex .if .ifdef .ifndef .incbin .lohitable .long .macro .org .petscii .relocate .repeat .retaddr .run .screencode .segment .set .struct .target .text .textlen .textnull .textshift .var .warning .word";
+    let mut panik = vec![];
+    for n in namen.split_whitespace() {
+        for arg in ["", " ,", " ,,", " \"\"", " 1,"] {
+            let src = format!(".org $0801\n{n}{arg}\n nop\n");
+            let r = std::panic::catch_unwind(|| assemble(&src, &cpu_von("6510"), &Options::new("t.asm", Policy::Warn)).map(|_| ()).map_err(|d| d.len()));
+            if r.is_err() { panik.push(format!("{n}{arg}")); }
+        }
+    }
+    assert!(panik.is_empty(), "Panik bei: {panik:?}");
+}
+
+#[test]
+fn basicstub_ohne_argument_ist_fehler() {
+    let f = fehlercodes("6510", ".basicstub");
+    assert_eq!(f, ["E202"], "{f:?}");
 }

@@ -1,0 +1,31 @@
+=== lautstaerke
+        lda #%00001111          ; designer: VOL=15
+        sta sid.mode_vol        ; $D418 Filtermodus und Lautstärke
+; designer: 5 Bytes, 6 Takte
+!! sid.mode_vol: Das Register lässt sich nicht gefahrlos zurücklesen; die nicht gewählten Bits bekommen den Standardwert $00.
+=== filter
+        lda #%00011111          ; designer: LP=1 VOL=15
+        sta sid.mode_vol        ; $D418 Filtermodus und Lautstärke
+        lda #%10000001          ; designer: RES=8 FILT1=1
+        sta sid.res_filt        ; $D417 Resonanz/Filterzuordnung
+; designer: 10 Bytes, 12 Takte
+!! sid.mode_vol: Das Register lässt sich nicht gefahrlos zurücklesen; die nicht gewählten Bits bekommen den Standardwert $00.
+!! sid.res_filt: Das Register lässt sich nicht gefahrlos zurücklesen; die nicht gewählten Bits bekommen den Standardwert $00.
+=== stimme_1
+        lda #%00001001          ; designer: ATTACK=0 DECAY=9
+        sta sid.v1_ad           ; $D405 Stimme 1 Attack/Decay
+        lda #%00000000          ; designer: SUSTAIN=0 RELEASE=0
+        sta sid.v1_sr           ; $D406 Stimme 1 Sustain/Release
+        lda #%01100111          ; designer: sid.v1_freq_lo = 103
+        sta sid.v1_freq_lo      ; $D400 Stimme 1 Frequenz Low
+        lda #%00010001          ; designer: sid.v1_freq_hi = 17
+        sta sid.v1_freq_hi      ; $D401 Stimme 1 Frequenz High
+        lda #%01000001          ; designer: PULSE=1 GATE=1
+        sta sid.v1_ctrl         ; $D404 Stimme 1 Steuerung (Wellenform, Gate)
+; designer: 25 Bytes, 30 Takte
+!! sid.v1_ctrl: Das Register lässt sich nicht gefahrlos zurücklesen; die nicht gewählten Bits bekommen den Standardwert $00.
+=== nur_gate
+        lda #%00000000          ; designer: GATE=0
+        sta sid.v2_ctrl         ; $D40B Stimme 2 Steuerung (Wellenform, Gate)
+; designer: 5 Bytes, 6 Takte
+!! sid.v2_ctrl: Das Register lässt sich nicht gefahrlos zurücklesen; die nicht gewählten Bits bekommen den Standardwert $00.

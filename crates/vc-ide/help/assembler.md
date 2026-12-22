@@ -9,15 +9,21 @@ Ein **Assembler** übersetzt Programme, die du in lesbaren Kürzeln wie `lda #$0
 | Seite | Inhalt |
 |---|---|
 | **diese Seite** | Mein erstes Programm, Aufbau einer Zeile, Adressierungsarten, undokumentierte Befehle |
+| [Konventionen und Aufbau](help:asm-conventions) | Schreibweisen, Beispiele, Zielsysteme und CPUs |
+| [Quelltext und Lexik](help:asm-lexis) | Zeilenaufbau, Namen, Zeichen, Zeichenketten, Kommentare |
 | [Ausdrücke und Funktionen](help:asm-expr) | Zahlenformate, Operatoren und Vorrang, `<` und `>`, eingebaute Funktionen, Listen, `.function` |
 | [Direktiven](help:asm-directives) | `.org`, Daten, Konstanten und Variablen, `.if`, `.repeat`, `.for`, `.include`, `.basicstub`, `.cycles` … |
 | [Texte und Zeichensätze](help:asm-text) | `.petscii`, `.screencode`, `.atascii`, `.text`, `.encoding`, Sonderzeichen `{clr}` |
 | [Labels, Makros, Scopes, Strukturen](help:asm-macros) | lokale und anonyme Labels, `.macro`, `{ }`, `.struct`, `.enum` |
 | [Segmente, Bänke, Module](help:cartridges) | `.segment`, `.bank`, `.cartridge` |
 | [Systembibliothek](help:asm-library) | `#include <c64/hardware.asm>` und fertige Makros |
+| [Mediendateien einbinden](help:asm-media) | Sprites, Zeichensätze, Bildschirme, Tiles, Paletten, Songs |
+| [Kommandozeile](help:asm-cli) | `vcc asm`, `vcc build`, Optionen und Rückgabewerte |
+| [Glossar](help:asm-glossary) | die Begriffe des Handbuchs |
 | [Spickzettel und Fehlercodes](help:asm-index) | alle Direktiven in einer Tabelle, alle Fehlercodes |
+| [Fehler und Warnungen](help:asm-errors) | Ursache, Abhilfe und Beispiel zu jedem Code |
 
-Die Zielsysteme beschreiben [VC-20](help:vic20), [C128 und Plus/4](help:c128-plus4) und [MEGA65](help:mega65). Zum Bauen und Starten siehe [Bauen und Starten](help:build).
+Die Zielsysteme beschreiben [VC-20](help:vic20), [C128 und Plus/4](help:c128-plus4) und [MEGA65](help:mega65). Zum Build und Starten siehe [Build und Starten](help:build).
 
 ## Mein erstes Programm
 
@@ -25,7 +31,7 @@ Das kleinste sinnvolle Programm färbt den Bildschirmrahmen rot und schreibt ein
 
 1. **Projekt anlegen:** *Datei ▸ Neues Projekt …* (Cmd/Strg+Alt+N), Zielsystem **C64**, Vorlage **Assembler**. Oder auf der Kommandozeile: `vcc new hallo --target c64 --template asm-hello` (siehe [Startseite, Konfigurationsassistent und neues Projekt](help:wizard)). Die Vorlage legt die Datei `main.asm` im Projektordner an.
 2. **Quelltext ersetzen:** Öffne `main.asm` und schreibe das Programm unten hinein.
-3. **Bauen und starten:** **F7** baut das Projekt, **F5** baut und startet das Startprogramm im Emulator (siehe [Bauen und Starten](help:build)). Auf der Kommandozeile: `vcc build` im Projektordner.
+3. **Build und starten:** **F7** startet den Build des Projekts, **F5** startet den Build und dann das Startprogramm im Emulator (siehe [Build und Starten](help:build)). Auf der Kommandozeile: `vcc build` im Projektordner.
 
 ```asm roh
 ; Mein erstes Programm: roter Rahmen und ein Gruß auf dem Bildschirm
@@ -62,7 +68,7 @@ Zeile für Zeile:
 | `rts` | zurück zum Aufrufer (hier BASIC) |
 | `.screencode "hallo"` | legt die fünf Zeichen als **Bildschirmcodes** ab (siehe [Texte](help:asm-text)) |
 
-Nach dem Bauen entstehen im Ordner `build/` das Programm (`main.prg`), ein Listing (`main.lst`: Adresse, Bytes und Quelltext nebeneinander), die Symboltabelle und die Speicherbelegung. Das Listing zeigt, was der Assembler aus jeder Zeile gemacht hat:
+Nach dem Build entstehen im Ordner `build/` das Programm (`main.prg`), ein Listing (`main.lst`: Adresse, Bytes und Quelltext nebeneinander), die Symboltabelle und die Speicherbelegung. Das Listing zeigt, was der Assembler aus jeder Zeile gemacht hat:
 
 ```
 080d  a9 02      start:  lda #2
@@ -85,12 +91,12 @@ start:  lda #$00        ; Label mit Doppelpunkt
 ```
 
 - **Label:** ein Name mit Doppelpunkt am Zeilenanfang. `start:` benennt die Adresse; `.loop:` ist ein *lokales* Label (siehe [Labels](help:asm-macros)). Ohne Doppelpunkt hält der Assembler das Wort für einen Befehl.
-- **Befehl:** ein Kürzel des Prozessors (`lda`, `sta`, `jmp` …). Groß-/Kleinschreibung ist egal. Zu den Befehlen der CPU zeigt eine Karte beim Daraufzeigen mit der Maus die Beschreibung.
+- **Befehl:** ein Kürzel des Prozessors (`lda`, `sta`, `jmp` …). Groß-/Kleinschreibung ist egal. Zu den Befehlen der CPU zeigt eine Karte die Beschreibung, wenn du **Alt** (Mac: **Option**) hältst und mit der Maus darauf zeigst.
 - **Direktive:** beginnt mit einem Punkt und ist eine Anweisung an den Assembler (siehe [Direktiven](help:asm-directives)).
 - **Zuweisung:** `NAME = ausdruck` definiert eine Konstante, `*= adresse` setzt die Adresse (wie `.org`).
 - **Kommentar:** `;` oder `//` bis zum Zeilenende (nicht innerhalb von Anführungszeichen).
 - Auf einer Zeile steht nur **ein** Befehl; einen Trenner wie `:` zwischen mehreren Befehlen gibt es nicht.
-- Chip-Register stehen als `chip.register` zur Verfügung (`vic2.border`); beim Daraufzeigen mit der Maus erscheint die Beschreibung.
+- Chip-Register stehen als `chip.register` zur Verfügung (`vic2.border`); bei gedrückter Alt-/Option-Taste erscheint beim Daraufzeigen die Beschreibung.
 
 ## Adressierungsarten
 
@@ -145,10 +151,10 @@ Die 6502-Familie hat Befehle, die nie offiziell beschrieben wurden, aber funktio
 
 ## So arbeitet der Assembler
 
-- **Mehrere Durchläufe:** Der Assembler übersetzt den Quelltext mehrmals, bis alle Adressen feststehen. Deshalb darfst du Labels vor ihrer Definition benutzen. Die Anzahl der Durchläufe steht im [Bauprotokoll](help:build).
+- **Mehrere Durchläufe:** Der Assembler übersetzt den Quelltext mehrmals, bis alle Adressen feststehen. Deshalb darfst du Labels vor ihrer Definition benutzen. Die Anzahl der Durchläufe steht im [Build-Protokoll](help:build).
 - **Ausgabe:** Die Bytes liegen in **Segmenten** (je `.org` eines). Je nach Zielsystem entsteht ein PRG (Ladeadresse + Daten), ein Atari-XEX, ein Modul (`.crt`, `.car`) oder eine Diskette.
 - **Ausgabedateien:** Listing (`.lst`), Symboltabelle (`.sym.txt`), VICE-Labels (`.vs`), Debug-Info (`.vcdbg`).
-- **Kommandozeile:** `vcc asm datei.asm -o ausgabe --target c64 --format prg` übersetzt eine einzelne Datei; `-I ordner` ergänzt die Include-Suche (Mediendateien des Projekts bindet `vcc asm` ebenfalls ein), `-D NAME=wert` definiert eine Konstante (für `.ifdef`/`.if`), `--illegals deny|warn|allow` setzt die Voreinstellung. `--no-warn W218,W219` schaltet Warnungen ab (Fehler nie; im Projekt `"assembler": { "no_warn": [...] }` im Target). `--warn-deprecated` meldet veraltete Direktiven-Namen mit **W222** (im Projekt `"assembler": { "warn_deprecated": true }`; das gilt auch für `#asm`-Blöcke in BASIC, `vcc basic` hat denselben Schalter); `vcc help directives` listet alle Namen und kennzeichnet die veralteten. `--export-symbols block.inc` schreibt die Symbole des Programms als einbindbare Datei (nur `.const`-Zeilen; lokale Labels mit Punkt fehlen): ein getrennt gebauter Block bindet sie mit `#include "block.inc"` ein und kennt so die Einsprünge und Tabellenadressen des Hauptprogramms. `vcc build` baut ein ganzes Projekt.
-- **Fehlermeldungen:** `error[E…]` und `warning[W…]` mit Datei und Zeile; die Codes erklärt der [Spickzettel](help:asm-index).
+- **Kommandozeile:** `vcc asm datei.asm -o ausgabe --target c64 --format prg` übersetzt eine einzelne Datei; `-I ordner` ergänzt die Include-Suche (Mediendateien des Projekts bindet `vcc asm` ebenfalls ein), `-D NAME=wert` definiert eine Konstante (für `.ifdef`/`.if`), `--illegals deny|warn|allow` setzt die Voreinstellung. `--no-warn W218,W219` schaltet Warnungen ab (Fehler nie; im Projekt `"assembler": { "no_warn": [...] }` im Target). `--warn-deprecated` meldet veraltete Direktiven-Namen mit **W222** (im Projekt `"assembler": { "warn_deprecated": true }`; das gilt auch für `#asm`-Blöcke in BASIC, `vcc basic` hat denselben Schalter); `vcc help directives` listet alle Namen und kennzeichnet die veralteten. `--export-symbols block.inc` schreibt die Symbole des Programms als einbindbare Datei (nur `.const`-Zeilen; lokale Labels mit Punkt fehlen): ein getrennt per Build erzeugter Block bindet sie mit `#include "block.inc"` ein und kennt so die Einsprünge und Tabellenadressen des Hauptprogramms. `vcc build` führt den Build eines ganzen Projekts aus.
+- **Fehlermeldungen:** `error[E…]` und `warning[W…]` mit Datei und Zeile; die Codes erklärt die Seite [Fehler und Warnungen](help:asm-errors).
 
-Zeigst du mit der Maus auf eine Direktive, einen Befehl oder ein Chip-Register, erscheint eine Karte mit der passenden Beschreibung.
+Zeigst du bei gedrückter **Alt**- (Mac: **Option**-)Taste mit der Maus auf eine Direktive, einen Befehl oder ein Chip-Register, erscheint eine Karte mit der passenden Beschreibung. Wann sie erscheint, stellst du unter **Einstellungen ▸ Editor** bei **Befehlshilfe** ein (Mit Alt / Option, Verzögert, Sofort, Aus); mit **Cmd/Strg+Alt+.** (**Hilfe zum Wort am Cursor**) öffnest du sie am Cursor, auch bei „Aus“. Karten zu Fehlern und Warnungen an Wellenlinien erscheinen immer.

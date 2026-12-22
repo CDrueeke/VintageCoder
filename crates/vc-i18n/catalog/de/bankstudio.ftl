@@ -8,16 +8,16 @@ bankstudio-gespeichert-rel = Gespeichert: { $rel }
 bankstudio-screen-bank-n = Screen-Bank { $n }
 
 # Kontext: bankstudio.rs, tb
-bankstudio-kacheln = Kacheln
+bankstudio-kacheln = Tiles
 
 # Kontext: bankstudio.rs, tb
-bankstudio-kachelmodus-tab-wechselt = Kachelmodus (Tab wechselt)
+bankstudio-kachelmodus-tab-wechselt = Tile-Modus (Tab wechselt)
 
 # Kontext: bankstudio.rs, tb
 bankstudio-zeichen = Zeichen
 
 # Kontext: bankstudio.rs, tb
-bankstudio-zeichenmodus-freie-zellen-ueber-den-kacheln = Zeichenmodus: freie Zellen über den Kacheln (Tab wechselt)
+bankstudio-zeichenmodus-freie-zellen-ueber-den-kacheln = Zeichenmodus: freie Zellen über den Tiles (Tab wechselt)
 
 # Kontext: bankstudio.rs, tb
 bankstudio-rueckgaengig-cmd-z = Rückgängig (Cmd+Z)
@@ -38,7 +38,7 @@ bankstudio-einpassen = Einpassen
 bankstudio-flaeche-einpassen-0 = Fläche einpassen (0)
 
 # Kontext: bankstudio.rs, tb
-bankstudio-kachelgrenzen-zeigen = Kachelgrenzen zeigen
+bankstudio-kachelgrenzen-zeigen = Tile-Grenzen zeigen
 
 # Kontext: bankstudio.rs, tb
 bankstudio-zellgitter-zeigen = Zellgitter zeigen
@@ -80,7 +80,7 @@ bankstudio-nach-hinten = Nach hinten
 bankstudio-name = Name
 
 # Kontext: bankstudio.rs, text
-bankstudio-kachel-p1-p2 = Kachel { $p1 } { $p2 }
+bankstudio-kachel-p1-p2 = Tile { $p1 } { $p2 }
 
 # Kontext: bankstudio.rs, text
 bankstudio-zuletzt-p1 = zuletzt: { $p1 }
@@ -89,22 +89,22 @@ bankstudio-zuletzt-p1 = zuletzt: { $p1 }
 bankstudio-zellebene = Zellebene
 
 # Kontext: bankstudio.rs, text
-bankstudio-einzelne-zeichen-ueber-den-kacheln-patches = Einzelne Zeichen über den Kacheln (Patches, bis 255 je Screen). Zeichen rechts wählen.
+bankstudio-einzelne-zeichen-ueber-den-kacheln-patches = Einzelne Zeichen über den Tiles (Patches, bis 255 je Screen). Zeichen rechts wählen.
 
 # Kontext: bankstudio.rs, text
-bankstudio-kein-kachelsatz = Kein Kachelsatz
+bankstudio-kein-kachelsatz = Kein Tileset
 
 # Kontext: bankstudio.rs, text
-bankstudio-neue-kachel-aus-den-zellen-ab = Neue Kachel aus den Zellen ab { $p1 },{ $p2 }
+bankstudio-neue-kachel-aus-den-zellen-ab = Neues Tile aus den Zellen ab { $p1 },{ $p2 }
 
 # Kontext: bankstudio.rs, text
-bankstudio-es-gibt-schon-kachel-dp-mit = Es gibt schon Kachel { $dp } mit gleichem Inhalt: sie wird benutzt, es entsteht keine neue.
+bankstudio-es-gibt-schon-kachel-dp-mit = Es gibt schon Tile { $dp } mit gleichem Inhalt: es wird benutzt, es entsteht kein neues.
 
 # Kontext: bankstudio.rs, label
-bankstudio-zellen-im-screen-durch-den-kachelverweis = Zellen im Screen durch den Kachelverweis ersetzen
+bankstudio-zellen-im-screen-durch-den-kachelverweis = Zellen im Screen durch den Tile-Verweis ersetzen
 
 # Kontext: bankstudio.rs, text
-bankstudio-ausgegraut-die-zellen-liegen-nicht-auf = Ausgegraut: Die Zellen liegen nicht auf dem Kachelraster. Die Kachel entsteht trotzdem, der Screen bleibt unverändert.
+bankstudio-ausgegraut-die-zellen-liegen-nicht-auf = Ausgegraut: Die Zellen liegen nicht auf dem Tile-Raster. Das Tile entsteht trotzdem, der Screen bleibt unverändert.
 
 # Kontext: bankstudio.rs, knopf
 bankstudio-benutzen = Benutzen
@@ -116,13 +116,13 @@ bankstudio-anlegen = Anlegen
 bankstudio-abbrechen = Abbrechen
 
 # Kontext: bankstudio.rs, text
-bankstudio-kein-kachelsatz-2 = Kein Kachelsatz.
+bankstudio-kein-kachelsatz-2 = Kein Tileset.
 
 # Kontext: bankstudio.rs, kopf
-bankstudio-kachelsatz = Kachelsatz
+bankstudio-kachelsatz = Tileset
 
 # Kontext: bankstudio.rs, text
-bankstudio-keine-kachelsaetze-fuer-dieses-system-im = Keine Kachelsätze für dieses System im Projekt
+bankstudio-keine-kachelsaetze-fuer-dieses-system-im = Keine Tilesets für dieses System im Projekt
 
 # Kontext: bankstudio.rs, kopf
 bankstudio-screen = Screen
@@ -152,7 +152,7 @@ bankstudio-ursprung-nach-oben = Ursprung nach oben
 bankstudio-ursprung-nach-unten = Ursprung nach unten
 
 # Kontext: bankstudio.rs, text
-bankstudio-kachelraster-cols-rows-p3 = Kachelraster { $cols }×{ $rows }{ $p3 }
+bankstudio-kachelraster-cols-rows-p3 = Tile-Raster { $cols }×{ $rows }{ $p3 }
 
 # Kontext: bankstudio.rs, kopf
 bankstudio-hintergrund = Hintergrund
@@ -167,7 +167,7 @@ bankstudio-vordergrund-helligkeit = Vordergrund (Helligkeit)
 bankstudio-zeichen-zellebene = Zeichen (Zellebene)
 
 # Kontext: bankstudio.rs, text
-bankstudio-der-kachelsatz-hat-keinen-zeichensatz = Der Kachelsatz hat keinen Zeichensatz.
+bankstudio-der-kachelsatz-hat-keinen-zeichensatz = Das Tileset hat keinen Zeichensatz.
 
 # Kontext: bankstudio.rs, text
 bankstudio-zeichen-p1-p2 = Zeichen { $p1 } (${ $p2 })
@@ -185,7 +185,7 @@ bankstudio-eigenschaften-ebene = Eigenschaften-Ebene
 bankstudio-ebene-ausblenden = Ebene ausblenden
 
 # Kontext: bankstudio.rs, tb
-bankstudio-kacheln-mit-dieser-eigenschaft-einfaerben = Kacheln mit dieser Eigenschaft einfärben
+bankstudio-kacheln-mit-dieser-eigenschaft-einfaerben = Tiles mit dieser Eigenschaft einfärben
 
 # Kontext: bankstudio.rs, tb
 bankstudio-gefuellt = gefüllt
@@ -194,10 +194,10 @@ bankstudio-gefuellt = gefüllt
 bankstudio-rechteck-fuellen = Rechteck füllen
 
 # Kontext: bankstudio.rs, tb
-bankstudio-als-kachel-anlegen = Als Kachel anlegen …
+bankstudio-als-kachel-anlegen = Als Tile anlegen …
 
 # Kontext: bankstudio.rs, tb
-bankstudio-die-zellen-ab-der-linken-oberen = Die Zellen ab der linken oberen Ecke der Auswahl werden eine Kachel
+bankstudio-die-zellen-ab-der-linken-oberen = Die Zellen ab der linken oberen Ecke der Auswahl werden ein Tile
 
 # Kontext: bankstudio.rs, tb
 bankstudio-kopieren-stempel = Kopieren (Stempel)
@@ -212,7 +212,7 @@ bankstudio-leeren = Leeren
 bankstudio-auswahl-leeren-entf = Auswahl leeren (Entf)
 
 # Kontext: bankstudio.rs, Text
-bankstudio-kachel-p1-p2-p3 = Kachel { $p1 },{ $p2 } → { $p3 }
+bankstudio-kachel-p1-p2-p3 = Tile { $p1 },{ $p2 } → { $p3 }
 
 # Kontext: bankstudio.rs, Text
 bankstudio-zelle-p1-p2 = Zelle { $p1 },{ $p2 }
@@ -233,7 +233,7 @@ bankstudio-fuers-zeichnen-nicht-in-der-datei = fürs Zeichnen · nicht in der Da
 bankstudio-dokument = Dokument
 
 # Kontext: bankstudio.rs, karte
-bankstudio-kachelsatz-screen-farben-wird-gespeichert = Kachelsatz, Screen, Farben · wird gespeichert
+bankstudio-kachelsatz-screen-farben-wird-gespeichert = Tileset, Screen, Farben · wird gespeichert
 
 # Kontext: bankstudio.rs, karte
 bankstudio-info = Info
@@ -275,7 +275,7 @@ bankstudio-restzellen-in-der-zellebene = · Restzellen in der Zellebene
 bankstudio-einpassen-2 = Einpassen ·
 
 # Kontext: manuell
-bankstudio-beschreibung = Screen { $cur } von { $n } „{ $name }“, { $w }×{ $h } Zellen, { $patches } Patches, Modus { $modus }, Werkzeug { $werkzeug }, Kachelsatz { $satz }
+bankstudio-beschreibung = Screen { $cur } von { $n } „{ $name }“, { $w }×{ $h } Zellen, { $patches } Patches, Modus { $modus }, Werkzeug { $werkzeug }, Tileset { $satz }
 
 # Kontext: manuell
 bankstudio-schmaler = schmaler

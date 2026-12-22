@@ -45,9 +45,7 @@ zielui-laedt-p1-p2-p3-mb-von = Downloads { $p1 } { $p2 } ({ $p3 } MB) from { $p4
 zielui-laedt-und-installiert = downloading and installing ...
 zielui-laeuft = running ...
 zielui-leer-automatisch-suchen = empty = search automatically
-zielui-leer-im-path-suchen = empty = search in PATH
 zielui-leer-kein-netzwerkpasswort = empty = no network password
-zielui-leer-oberste-ebene-z-b-vintagecoder = empty = top level, e.g. VintageCoder
 zielui-loeschen = Delete
 zielui-maschine-vorher-zuruecksetzen = Reset the machine first
 zielui-n-hardware = { $n } (hardware)
@@ -71,7 +69,6 @@ zielui-ports-scannen = Scan ports
 zielui-programm-startargumente-und-standard-emulator-dieses = Program, start arguments and default emulator of this system. Empty paths are searched automatically (PATH and usual folders).
 zielui-pruefe = checking ...
 zielui-schnittstelle = Interface
-zielui-sd-ordner = SD folder
 zielui-start = Start
 zielui-starten = Run
 zielui-startet = starting ...

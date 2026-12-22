@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Assembler-Optionen aus den Einstellungen (Toolchain) wirken beim Bauen in der IDE: Konstante, Include-Ordner, Illegale Opcodes.
+//! Assembler-Optionen aus den Einstellungen (Toolchain) wirken beim Build in der IDE: Konstante, Include-Ordner, Illegale Opcodes.
 use std::path::PathBuf;
 use vc_ide::build::{build, Ctx};
 use vc_ide::settings::{set, AsmCfg, Settings};

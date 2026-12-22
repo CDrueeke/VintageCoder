@@ -5,10 +5,10 @@
 tilesetdoc-rel-e = { $rel }: { $e }
 
 # Kontext: tilesetdoc.rs, Text
-tilesetdoc-kachel-i-geloescht-n-bank-en = Kachel { $i } gelöscht, { $n } Bank(en) angepasst
+tilesetdoc-kachel-i-geloescht-n-bank-en = Tile { $i } gelöscht, { $n } Bank(en) angepasst
 
 # Kontext: tilesetdoc.rs, Text
-tilesetdoc-kachel-s-mit-j-zusammengefuehrt-n = Kachel { $s } mit { $j } zusammengeführt, { $n } Bank(en) angepasst
+tilesetdoc-kachel-s-mit-j-zusammengefuehrt-n = Tile { $s } mit { $j } zusammengeführt, { $n } Bank(en) angepasst
 
 # Kontext: manuell
 tilesetdoc-gespeichert = gespeichert

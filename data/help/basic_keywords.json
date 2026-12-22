@@ -46,11 +46,11 @@
    }
   },
   "IF": {
-   "text": "Bedingte Ausführung: `if bedingung then anweisung`. Statt einer Anweisung darf eine Zeilennummer oder Marke stehen. Mehrzeilig mit `else`/`endif` nur in Turbo BASIC XL; BASIC 3.5/7/65 kennen `else` in einer Zeile.",
+   "text": "Bedingte Ausführung: `if bedingung then anweisung`. Statt einer Anweisung darf eine Zeilennummer oder ein Label stehen. Mehrzeilig mit `else`/`endif` nur in Turbo BASIC XL; BASIC 3.5/7/65 kennen `else` in einer Zeile.",
    "example": "if x > 3 then print \"gross\"\nif x > 3 then @gross",
    "dialects": {
     "basic35,basic7,basic65": {
-     "text": "Bedingte Ausführung: `if bedingung then anweisung`, auf Wunsch `else` in derselben Zeile (davor ein `:`). Statt der Anweisung darf eine Zeilennummer oder Marke stehen.",
+     "text": "Bedingte Ausführung: `if bedingung then anweisung`, auf Wunsch `else` in derselben Zeile (davor ein `:`). Statt der Anweisung darf eine Zeilennummer oder ein Label stehen.",
      "example": "if x > 3 then print \"gross\" : else print \"klein\""
     },
     "turbo_basic_xl": {
@@ -60,7 +60,7 @@
    }
   },
   "THEN": {
-   "text": "Folgt auf `if`; danach eine Anweisung, eine Zeilennummer oder eine Marke.",
+   "text": "Folgt auf `if`; danach eine Anweisung, eine Zeilennummer oder ein Label.",
    "example": "if a = 1 then goto @ende\nif a = 1 then 200"
   },
   "ELSE": {
@@ -100,12 +100,12 @@
   },
   "GOTO": {
    "syntax": "goto zeile",
-   "text": "Springt zu einer Zeile. Mit Marke (`@name:` am Zeilenanfang) braucht es keine Zeilennummern; der Bau setzt die Nummer ein.",
+   "text": "Springt zu einer Zeile. Mit Label (`@name:` am Zeilenanfang) braucht es keine Zeilennummern; der Build setzt die Nummer ein.",
    "example": "goto @start\ngoto 100"
   },
   "GOSUB": {
    "syntax": "gosub zeile",
-   "text": "Ruft ein Unterprogramm auf; Rückkehr mit `return`. Ziel als Marke oder Zeilennummer.",
+   "text": "Ruft ein Unterprogramm auf; Rückkehr mit `return`. Ziel als Label oder Zeilennummer.",
    "example": "gosub @zeichnen\ngosub 9000"
   },
   "RETURN": {
@@ -114,7 +114,7 @@
   },
   "ON": {
    "syntax": "on x goto|gosub ziel1, ziel2 …",
-   "text": "Verzweigung nach Wert: `on x goto a, b, c` (x = 1, 2, 3) oder `on x gosub …`. Ziele als Marken oder Zeilennummern.",
+   "text": "Verzweigung nach Wert: `on x goto a, b, c` (x = 1, 2, 3) oder `on x gosub …`. Ziele als Labels oder Zeilennummern.",
    "example": "on x goto @a, @b, @c\non x gosub 100, 200, 300"
   },
   "END": {
@@ -157,7 +157,7 @@
    "example": "restore",
    "dialects": {
     "basic35,basic7,basic65,atari_basic,turbo_basic_xl": {
-     "text": "Setzt den `data`-Zeiger zurück, auf Wunsch auf eine bestimmte Zeile (Nummer oder Marke).",
+     "text": "Setzt den `data`-Zeiger zurück, auf Wunsch auf eine bestimmte Zeile (Nummer oder Label).",
      "example": "restore\nrestore @daten"
     }
    }
@@ -539,12 +539,12 @@
   },
   "TRAP": {
    "syntax": "trap zeile",
-   "text": "Fehler abfangen: springt bei einem Fehler zur Zeile (Atari, C128, Plus/4, MEGA65). Ziel als Marke oder Zeilennummer.",
+   "text": "Fehler abfangen: springt bei einem Fehler zur Zeile (Atari, C128, Plus/4, MEGA65). Ziel als Label oder Zeilennummer.",
    "example": "trap @fehler\ntrap 1000",
    "dialects": {
     "turbo_basic_xl": {
      "syntax": "trap zeile | trap #name",
-     "text": "Fehler abfangen: springt bei einem Fehler zur Zeile oder zur Marke `# name`.",
+     "text": "Fehler abfangen: springt bei einem Fehler zur Zeile oder zum Label `# name`.",
      "example": "trap 1000"
     }
    }
@@ -656,11 +656,11 @@
    "example": "exec zeichne"
   },
   "INCLUDE": {
-   "text": "Direktive des Übersetzers (kein BASIC-Befehl): `#include \"datei.bas\"` in einer eigenen Zeile fügt die Datei beim Bauen ein. Pfad relativ zur einbindenden Datei. Für Assets (Sprites, Zeichensätze, Songs) bindest du die Mediendatei ein, z. B. `graphics/hero.vcsprite`; sie wird beim Bauen zu DATA-Zeilen.",
+   "text": "Direktive des Übersetzers (kein BASIC-Befehl): `#include \"datei.bas\"` in einer eigenen Zeile fügt die Datei beim Build ein. Pfad relativ zur einbindenden Datei. Für Assets (Sprites, Zeichensätze, Songs) bindest du die Mediendatei ein, z. B. `graphics/hero.vcsprite`; sie wird beim Build zu DATA-Zeilen.",
    "example": "#include \"teile/ausgabe.bas\"\n#include \"graphics/hero.vcsprite\""
   },
   "LONGNAMES": {
-   "text": "Nicht mehr nötig: lange Variablennamen gelten von selbst; `#longnames` erzwingt sie. Auf C64, VC-20, C128, Plus/4 und MEGA65 unterscheidet BASIC nur 2 Zeichen; der Bau bildet lange Namen auf freie Kurznamen ab und warnt bei Kollisionen (W313).",
+   "text": "Nicht mehr nötig: lange Variablennamen gelten von selbst; `#longnames` erzwingt sie. Auf C64, VC-20, C128, Plus/4 und MEGA65 unterscheidet BASIC nur 2 Zeichen; der Build bildet lange Namen auf freie Kurznamen ab und warnt bei Kollisionen (W313).",
    "example": "punkte = 10\npunkt = 5"
   },
   "GRAPHIC": {
@@ -783,7 +783,7 @@
   },
   "GO": {
    "syntax": "go to zeile",
-   "text": "Nur als `go to`: gleichbedeutend mit `goto`. Der Bau und das Gerät verstehen beide Schreibweisen.",
+   "text": "Nur als `go to`: gleichbedeutend mit `goto`. Der Build und das Gerät verstehen beide Schreibweisen.",
    "example": "go to 100"
   },
   "RGR": {
@@ -1845,12 +1845,12 @@
   },
   "GO#": {
    "syntax": "go# name",
-   "text": "Turbo BASIC XL: springt zu der Marke, die mit `# name` gesetzt wurde.",
+   "text": "Turbo BASIC XL: springt zu dem Label, das mit `# name` gesetzt wurde.",
    "example": "go# ende"
   },
   "#": {
    "syntax": "# name",
-   "text": "Turbo BASIC XL: setzt eine benannte Marke für `go#`, `trap #name` und `restore #name`.",
+   "text": "Turbo BASIC XL: setzt ein benanntes Label für `go#`, `trap #name` und `restore #name`.",
    "example": "# ende"
   },
   "CLS": {

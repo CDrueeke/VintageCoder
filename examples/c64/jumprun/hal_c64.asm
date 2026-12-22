@@ -6,12 +6,12 @@
 ; die C64-Chips.
 ;
 ; SCHNITTSTELLE (vollstaendig in core.asm beschrieben; hier, was diese HAL dazu liefert und braucht)
-;   fuer den Kern:           hal_sfx (A = Effekt 0..7), hal_put_tile (= tile_put der Kachel-Bibliothek: X = Spalte, Y = Zeile,
-;                            A = Kachel), hal_score_draw, sfx_on (Byte: ungleich 0, solange ein Effekt klingt)
+;   fuer den Kern:           hal_sfx (A = Effekt 0..7), hal_put_tile (= tile_put der Tile-Bibliothek: X = Spalte, Y = Zeile,
+;                            A = Tile), hal_score_draw, sfx_on (Byte: ungleich 0, solange ein Effekt klingt)
 ;   fuer das Hauptprogramm:  hal_init, hal_wait_frame, hal_blank, hal_unblank, hal_title, hal_load_level (A = Bild),
 ;                            hal_update_sprites; ausserdem die Konstanten SCREEN und COLOR und die Tabelle skyc (von show_title benutzt)
 ;   Die HAL liest vom Kern: lvl, sc0..sc2 und die Ausgabewerte h_px_l/h/h_py/h_fr, e_px_l/h/e_py/e_fr; aus lib/levels.inc: lvl_mc1,
-;   lvl_mc2, lvl_sky0..5, txt_hud, txt_lv_lo/hi, CH_DIGIT0, CH_STAR; aus dem Export: title_chars, title_attrs; aus der Kachel-
+;   lvl_mc2, lvl_sky0..5, txt_hud, txt_lv_lo/hi, CH_DIGIT0, CH_STAR; aus dem Export: title_chars, title_attrs; aus dem Tile-
 ;   Bibliothek: tile_put, screen_select_a, screen_draw_all.  Sie veraendert nur eigene Zeropage-Zellen und darf in allen Routinen
 ;   A, X, Y und die Flags beliebig aendern.  Die Musik (lib/music.inc) liest sfx_on, um Stimme 3 waehrend eines Effekts auszulassen.
 ;   Unterschiede zu den anderen Systemen (Sprites, Klang, Start): siehe core.asm, Abschnitt "Unterschiede".
@@ -36,10 +36,10 @@
 ; SPEICHERPLAN (VIC-Bank 0, Adressen $0000-$3FFF sieht der VIC; $1000-$1FFF ist dort das Zeichen-ROM und daher unbrauchbar)
 ;     $0400-$07E7  Bildschirmspeicher         $07F8-$07FF  Sprite-Zeiger (Blocknummer = Adresse / 64)
 ;     $2000-$27FF  Zeichensatz                $2800-$31FF  Sprites (Held 14+14 Bilder, Gegner 6+6 Bilder)
-;     $D800-$DBE7  Farb-RAM                   $C000-$C0EF  Bildkarte (LMAP, von der Spiellogik benutzt)
+;     $D800-$DBE7  Farb-RAM                   $C000-$C0EF  Bild-Map (LMAP, von der Spiellogik benutzt)
 ;
 ; ZEIGER IM ZEROPAGE-BEREICH: $50-$56 (sp, cp: Bildschirm- und Farb-RAM-Zeiger; pt0-pt2: Hilfsspeicher dieser Datei).
-;   Frei von Ueberschneidung mit der Spiellogik ($10-$43), der Kachel-Bibliothek ($58-$5F) und der Musik ($F7-$FA).
+;   Frei von Ueberschneidung mit der Spiellogik ($10-$43), der Tile-Bibliothek ($58-$5F) und der Musik ($F7-$FA).
 ;   Der Rasterinterrupt (irq, music_play, sfx_update) benutzt nur Zellen der Musik und eigene Speicherstellen, keine der Spiellogik.
 ; =====================================================================================================================
 
@@ -179,13 +179,13 @@ hal_unblank:
         sta $d011
         rts
 
-; ---------------------------------------------------------------- Kacheln
-; Eine Kachel besteht aus 2 x 2 Zeichen (16 x 16 Bildpunkte).  Kachel (Spalte c, Zeile k) liegt auf dem Bildschirm in den Zeichenzellen
-; (2c, 2k), (2c+1, 2k), (2c, 2k+1), (2c+1, 2k+1).  Das Zeichnen uebernimmt die Kachel-Bibliothek (#include <c64/tiles.asm>, in jumprun.asm
-; eingebunden und mit tiles_use an den Kachelsatz hg und die Screen-Bank levels gebunden):
-;   hal_put_tile   = tile_put: eine Kachel legen.  Eingang X = Spalte (0..19), Y = Zeile (0..11), A = Kachelnummer.  Zeichen und Farbe der Kachel
-;                    (Farb-RAM-Wert: Bit 3 = Mehrfarbe, Bits 0-2 = Zeichenfarbe) kommen aus den Tabellen des Kachelsatzes (hg_c0..hg_c3, hg_col).
-;   screen_select_a: A = Bildnummer; kopiert die Karte des Bildes nach LMAP (TILE_MAPRAM): die Spiellogik loescht Muenzen aus dieser Kopie.
+; ---------------------------------------------------------------- Tiles
+; Ein Tile besteht aus 2 x 2 Zeichen (16 x 16 Bildpunkte).  Tile (Spalte c, Zeile k) liegt auf dem Bildschirm in den Zeichenzellen
+; (2c, 2k), (2c+1, 2k), (2c, 2k+1), (2c+1, 2k+1).  Das Zeichnen uebernimmt die Tile-Bibliothek (#include <c64/tiles.asm>, in jumprun.asm
+; eingebunden und mit tiles_use an das Tileset hg und die Screen-Bank levels gebunden):
+;   hal_put_tile   = tile_put: ein Tile legen.  Eingang X = Spalte (0..19), Y = Zeile (0..11), A = Tile-Nummer.  Zeichen und Farbe des Tiles
+;                    (Farb-RAM-Wert: Bit 3 = Mehrfarbe, Bits 0-2 = Zeichenfarbe) kommen aus den Tabellen des Tilesets (hg_c0..hg_c3, hg_col).
+;   screen_select_a: A = Bildnummer; kopiert die Map des Bildes nach LMAP (TILE_MAPRAM): die Spiellogik loescht Muenzen aus dieser Kopie.
 ;   screen_draw_all: zeichnet das ganze Bild aus LMAP (12 Zeilen x 20 Spalten).  Dauert einige Bilder lang; deshalb bei abgeschaltetem Bildschirm.
 .const hal_put_tile = tile_put
 
@@ -229,9 +229,9 @@ copy1000:                        ; 1000 Byte von (sp) nach (cp)
         rts
 
 ; ---------------------------------------------------------------- Bild laden
-; hal_load_level: A = Bildnummer.  Setzt die Mehrfarb-Farben 1 und 2 des Bildes ($D022/$D023: so sehen dieselben Kachel-
+; hal_load_level: A = Bildnummer.  Setzt die Mehrfarb-Farben 1 und 2 des Bildes ($D022/$D023: so sehen dieselben Tile-
 ;   zeichen auf Wiese, in der Hoehle, in der Burg und am Himmel verschieden aus), die sechs Himmelsbalken (skyc),
-;   kopiert die Kachelkarte nach LMAP (screen_select_a), zeichnet sie (screen_draw_all) und die Statuszeile.
+;   kopiert die Tilemap nach LMAP (screen_select_a), zeichnet sie (screen_draw_all) und die Statuszeile.
 hal_load_level:
         sta pt0
         tax
@@ -251,7 +251,7 @@ hal_load_level:
         sta skyc+4
         lda lvl_sky5,x
         sta skyc+5
-        ; Karte nach LMAP kopieren und das Bild zeichnen (Bildnummer = Screen-Nummer der Bank levels)
+        ; Map nach LMAP kopieren und das Bild zeichnen (Bildnummer = Screen-Nummer der Bank levels)
         lda pt0
         jsr screen_select_a
         jsr screen_draw_all

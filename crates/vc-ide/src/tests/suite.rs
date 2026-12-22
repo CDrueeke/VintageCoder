@@ -141,11 +141,12 @@ pub fn launch_hardware(hw: &Hardware, target: &str, program: &Path) -> Result<Bo
 }
 
 pub fn launch_program(backend: &str, target: &str, program: &Path) -> Result<Box<dyn Backend>, String> {
-    let variant: Vec<String> = if target == "c16" { vec!["-model".into(), "c16".into()] } else { vec![] };
+    // ohne Projekt bestimmt die Kennung die Speicherstufe (wie `launch::project_args`)
+    let variant: Vec<String> = match target { "c16" => &["-model", "c16", "-ramsize", "16"][..], "plus4" => &["-model", "plus4", "-ramsize", "64"][..], _ => &[] }.iter().map(|s| s.to_string()).collect();
     launch_program_with(backend, target, program, &variant)
 }
 
-/// VICE-Argumente der Variante für die Testdatei `file` (C16-Modell, VC-20-Speicherausbau des Projekts), wie beim Starten
+/// VICE-Argumente der Variante für die Testdatei `file` (Modell und Speicher bei Plus/4 und C16, VC-20-Speicherausbau), wie beim Starten
 pub fn variant_args(data: &Path, file: &Path, target: &str) -> Vec<String> {
     let abs = std::fs::canonicalize(file).unwrap_or_else(|_| file.to_path_buf());
     crate::launch::project_args(data, &crate::launch::project_root_of(&abs), target)

@@ -4,7 +4,7 @@ import { ed } from "./editor.svelte";
 import { anzeige, bereichVon, docBreiteVerdraengt, klasse, klemme, leseGemerkt, STAPEL_UNTER, umschaltenMax, VORGABE, type Area, type Gemerkt, type Klasse, type Show, type SizeKey } from "./layout";
 import { ui } from "./state.svelte";
 
-export const lay = $state({ max: null as Area | null, dockH: VORGABE.dockH, panelW: VORGABE.panelW, sideW: VORGABE.sideW, mainW: 1440, docsW: 1440 });
+export const lay = $state({ max: null as Area | null, dockWahl: VORGABE.dock as Gemerkt["dock"], dockH: VORGABE.dockH, panelW: VORGABE.panelW, sideW: VORGABE.sideW, mainW: 1440, docsW: 1440 });
 const KEY = "layout";
 
 const openFlags = (): Record<Area, boolean> => ({ seitenleiste: ui.sidebar, dokument: true, schublade: ed.dock !== null, panel: ui.panel });
@@ -13,10 +13,18 @@ export const show = (a: Area): Show => anzeige(a, openFlags(), lay.max);
 export function toggleMax(a: Area): void { lay.max = umschaltenMax(lay.max, a); }
 /** Fokus-Maximieren (⌘⇧Enter): der Bereich unter dem Tastaturfokus */
 export function focusMax(): void { toggleMax(bereichVon(typeof document === "undefined" ? null : document.activeElement)); }
+/** Ablage durch den Inhaber ändern (Reiter, Streifen, Schließen, Befehl): wird gemerkt */
+export function dockSetzen(id: Gemerkt["dock"]): void { ed.dock = id; lay.dockWahl = id; }
+/** Ablage öffnet von selbst (Build, Fehler, Ausgabe, Test): wird nicht gemerkt, bleibt aber offen, bis der Inhaber sie schließt. Zen und „maximiert“ bleiben unberührt; `nurWennZu`: ein geöffneter Reiter bleibt */
+export function dockAuto(id: NonNullable<Gemerkt["dock"]>, nurWennZu = false): void {
+  if (ui.zen || lay.max) return;
+  if (nurWennZu && ed.dock) return;
+  ed.dock = id;
+}
 export function setSize(k: SizeKey, v: number): void { lay[k] = klemme(k, v); }
 
-function snapshot(): Gemerkt { return { sidebar: ui.sidebar, dock: ed.dock, panel: ui.panel, dockH: lay.dockH, panelW: lay.panelW, sideW: lay.sideW }; }
-function apply(g: Gemerkt): void { ui.sidebar = g.sidebar; ed.dock = g.dock; ui.panel = g.panel; lay.dockH = g.dockH; lay.panelW = g.panelW; lay.sideW = g.sideW; }
+function snapshot(): Gemerkt { return { sidebar: ui.sidebar, dock: lay.dockWahl, panel: ui.panel, dockH: lay.dockH, panelW: lay.panelW, sideW: lay.sideW }; }
+function apply(g: Gemerkt): void { ui.sidebar = g.sidebar; ed.dock = g.dock; lay.dockWahl = g.dock; ui.panel = g.panel; lay.dockH = g.dockH; lay.panelW = g.panelW; lay.sideW = g.sideW; }
 function write(): void { try { localStorage.setItem(KEY, JSON.stringify(snapshot())); } catch { /* ohne Speicher weiter */ } }
 
 /** Layout zurücksetzen: alles auf die Vorgabe, Maximierung und Zen enden */
@@ -48,8 +56,4 @@ export const cls = (): Klasse => klasse(docBreiteVerdraengt(lay.mainW, ui.sideba
 export const overlay = (): boolean => cls() === "schmal" && lay.max === null;
 /** Geteilte Ansicht: unter dieser Breite stehen die Hälften untereinander */
 export const stacked = (): boolean => lay.docsW < STAPEL_UNTER;
-/** Aktion: meldet die Breite eines Elements (Größenänderung) */
-export function watchWidth(node: HTMLElement, set: (w: number) => void): { destroy(): void } {
-  const ro = new ResizeObserver(() => set(Math.round(node.clientWidth))); ro.observe(node); set(Math.round(node.clientWidth));
-  return { destroy: () => ro.disconnect() };
-}
+export { watchWidth } from "./breite";

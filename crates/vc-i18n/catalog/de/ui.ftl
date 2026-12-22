@@ -29,13 +29,17 @@ nav-grafik-sprites = Sprites
 nav-grafik-zeichensatz = Zeichensatz
 
 # Kontext: zweite Reihe Grafik
-nav-grafik-kacheln = Kacheln
+nav-grafik-kacheln = Tiles
+# Suchbegriffe der Befehlspalette (kein sichtbarer Text): das alte Wort kachel bleibt als Suchwort, auch wenn die Oberfläche „Tile“ sagt
+nav-grafik-kacheln-suche = kachel kacheln kachelsatz
 
 # Kontext: zweite Reihe Grafik
 nav-grafik-bildschirm = Bildschirm
 
 # Kontext: zweite Reihe Grafik
-nav-grafik-karten = Karten
+nav-grafik-karten = Maps
+# Suchbegriffe der Befehlspalette (kein sichtbarer Text): das alte Wort karte bleibt als Suchwort, auch wenn die Oberfläche „Map“ sagt
+nav-grafik-karten-suche = karte karten
 
 # Kontext: zweite Reihe Grafik
 nav-grafik-palette = Palette
@@ -65,13 +69,13 @@ view-title-sprites = Sprite-Editor
 view-title-zeichensatz = Zeichensatz-Editor
 
 # Kontext: Titel des Bereichs
-view-title-kacheln = Kachel-Editor
+view-title-kacheln = Tile-Editor
 
 # Kontext: Titel des Bereichs
 view-title-bildschirm = Bildschirm-Editor
 
 # Kontext: Titel des Bereichs
-view-title-karten = Karten-Editor
+view-title-karten = Map-Editor
 
 # Kontext: Titel des Bereichs
 view-title-palette = Palette
@@ -114,6 +118,7 @@ titlebar-language = Sprache
 
 # Kontext: Knopf für Hell und Dunkel
 titlebar-theme = Farbschema
+titlebar-mehr = Weitere Funktionen
 
 # Kontext: Sprachwahl: Systemsprache
 lang-choice-auto = Automatisch
@@ -147,11 +152,14 @@ palette-count = { $n ->
     [one] 1 Treffer
    *[other] { $n } Treffer
  }
+export-routine-rem = Daten laden: GOSUB @{ $label }_load liest die DATA-Zeilen ab dem aktuellen Zeiger in den Speicher ab { $addr }
+export-routine-rem-farben = Die Farben kommen ins Farb-RAM ab { $addr }
 
 # Kontext: Statuszeile rechts, neben dem Kürzel der Befehlspalette
 status-keys-hint = Alle Befehle
+status-pfad-label = Projektpfad: { $pfad }
 
-# Kontext: Kontext: name = Befehlsname; Befehl der neuen Oberfläche noch nicht gebaut
+# Kontext: Kontext: name = Befehlsname; Befehl der neuen Oberfläche noch nicht umgesetzt
 toast-not-yet = „{ $name }“ folgt in einer späteren Etappe.
 
 # Kontext: Knopf einer Meldung
@@ -584,6 +592,20 @@ tree-neu-einlesen = Neu einlesen
 
 # Kontext: Menü im Projektbaum und am Reiter
 tree-als-include = Als Include einfügen
+tree-mit-loader = Mit Loader einfügen …
+tree-als-programm = Als Programm aufnehmen
+tree-als-start-programm = Als Start-Programm
+tree-ist-start-programm = Ist das Start-Programm
+tree-marke-start = START
+tree-marke-prg = PRG
+tree-marke-inc = INC
+tree-marke-off = AUS
+tree-tip-start = Start-Programm: wird gebaut und mit F5 gestartet.
+tree-tip-prg = Programm des Projekts: wird mitgebaut (Weitere Programme).
+tree-tip-inc = Eingebunden: kein eigenes Programm, wird von einem Programm per #include geholt.
+tree-tip-off = Nicht aktiv: kein Programm und nirgends eingebunden. Rechtsklick ▸ „Als Programm aufnehmen“.
+tree-tip-off-inc = Nicht aktiv: nirgends eingebunden.
+tree-nur-aktive = Nur aktive
 tree-pfad-kopieren = Pfad kopieren
 
 # Kontext: Menü im Projektbaum und am Reiter
@@ -626,7 +648,7 @@ tree-art-notiz = Notiz (.md)
 editor-extern-neu = „{ $name }“ wurde außerhalb geändert und neu eingelesen.
 
 # Kontext: Meldung bei Änderung von außen
-editor-extern-konflikt = „{ $name }“ wurde außerhalb geändert, hier gibt es ungespeicherte Änderungen. Beim Speichern wird die Datei überschrieben.
+editor-extern-konflikt = „{ $name }“ wurde außerhalb geändert, hier gibt es ungespeicherte Änderungen. Beim Speichern wirst du gefragt, welche Fassung gilt.
 
 # Kontext: Meldung bei Änderung von außen
 editor-extern-geloescht = „{ $name }“ wurde außerhalb gelöscht.
@@ -691,6 +713,18 @@ diag-sev-4 = Tipp
 lsp-keine-dienste = Für diesen Reiter gibt es keine Sprachdienste.
 lsp-keine-korrektur = Für diese Zeile gibt es keine Korrektur.
 lsp-keine-definition = Keine Definition gefunden.
+basicfix-klein = In Kleinbuchstaben umwandeln
+basicfix-klein-alle = Alle Zeichenketten der Datei umwandeln ({ $n })
+system-leiste = Systembibliothek { $name }: schreibgeschützt. Du kannst lesen, suchen und kopieren.
+system-reiter = { $name } – Systembibliothek, schreibgeschützt
+system-nur-lesen = schreibgeschützt
+system-schreibgeschuetzt = Diese Datei gehört zur Systembibliothek und ist schreibgeschützt.
+system-haltepunkt = In Dateien der Systembibliothek lassen sich keine Haltepunkte setzen.
+erzeugt-leiste = Erzeugte Datei { $name }: schreibgeschützt. Der nächste Build überschreibt sie.
+erzeugt-reiter = { $name } – vom Build erzeugt, schreibgeschützt
+erzeugt-schreibgeschuetzt = Diese Datei erzeugt der Build; sie ist schreibgeschützt.
+erzeugt-haltepunkt = In erzeugten Dateien lassen sich keine Haltepunkte setzen.
+hilfe-cursor-keine = Zum Wort am Cursor gibt es keine Hilfe.
 
 # Kontext: Liste Probleme unter dem Editor und Zähler in der Statuszeile
 problems-none = Keine Probleme.
@@ -725,6 +759,12 @@ dock-problems = Probleme
 dock-search = Suche
 dock-outline = Gliederung
 dock-close = Ablage schließen
+dock-open = Ablage öffnen
+dock-strip-name = Ablage
+dock-strip-probleme = { $n ->
+    [one] 1 Problem
+   *[other] { $n } Probleme
+}
 
 # Kontext: Suche im Projekt (Ablage unter dem Editor)
 search-label = Suche im Projekt
@@ -788,56 +828,68 @@ problems-projekt = Projekt: { $n } Meldungen in { $m ->
    *[other] { $f } Dateien
 }
 
-# Kontext: Bauen und Starten (Kopfzeile, Ausgabe, Meldungen)
-bau-erst-speichern = Bauen: erst alle geänderten Dateien speichern.
-bau-log-bauen = Bauen: { $rel } …
+# Kontext: Build und Starten (Kopfzeile, Ausgabe, Meldungen)
+bau-erst-speichern = Build: erst alle geänderten Dateien speichern.
+bau-medien-titel = Ungespeicherte Änderungen in Medien-Editoren
+bau-medien-text = { $n ->
+    [one] Diese Datei hat ungespeicherte Änderungen. Gebaut wird aus dem gespeicherten Stand, sie fehlen sonst im Programm:
+   *[other] Diese { $n } Dateien haben ungespeicherte Änderungen. Gebaut wird aus dem gespeicherten Stand, sie fehlen sonst im Programm:
+ }
+bau-medien-speichern = Speichern und bauen
+bau-medien-ohne = Ohne Speichern bauen
+bau-log-bauen = Build: { $rel } …
 bau-log-spruenge = { $n } zu weite Sprünge automatisch verlängert (`.branchlong auto`).
 bau-log-fehler = Fehler: { $e }
 bau-log-disk = Diskette { $file } ({ $size } Bytes): { $programs }
 bau-log-disk-fehler = Diskette: { $e }
 bau-log-fertig = Fertig: { $size } Bytes in { $artifact }
 bau-fehlgeschlagen = { $n ->
-    [one] Bauen fehlgeschlagen (1 Fehler). Siehe Probleme.
-   *[other] Bauen fehlgeschlagen ({ $n } Fehler). Siehe Probleme.
+    [one] Build fehlgeschlagen (1 Fehler). Siehe Probleme.
+   *[other] Build fehlgeschlagen ({ $n } Fehler). Siehe Probleme.
  }
 run-log-gestartet = Gestartet: { $line }
 run-log-fehler = Start fehlgeschlagen: { $e }
 run-log-beendet = Programm beendet.
 run-fehlgeschlagen = Starten fehlgeschlagen: { $e }
 run-ersetzen-log = Auf der SD-Karte liegt „{ $name }“ mit anderem Inhalt. Es wurde nichts geschrieben.
-run-ersetzen-log-ungeprueft = Ob „{ $name }“ schon auf der SD-Karte liegt, lässt sich nicht prüfen. Es wurde nichts geschrieben.
 run-ersetzen-titel = Diskette auf der SD-Karte ersetzen?
 run-ersetzen-text = Auf der SD-Karte des MEGA65 liegt „{ $name }“ mit anderem Inhalt. Beim Ersetzen geht verloren, was auf dem MEGA65 in diesem Abbild gespeichert wurde (zum Beispiel Spielstände oder Programme).
-run-ersetzen-text-ungeprueft = Mit den eingetragenen Fremdwerkzeugen lässt sich nicht prüfen, ob „{ $name }“ schon auf der SD-Karte des MEGA65 liegt. Eine gleichnamige Datei wird überschrieben; was auf dem MEGA65 darin gespeichert wurde, geht verloren.
 run-ersetzen-ok = Ersetzen
 run-ersetzen-abgebrochen = „{ $name }“ nicht ersetzt. Der MEGA65 wartet noch auf Daten: Reset-Knopf drücken.
-run-ersetzen-abgebrochen-ungeprueft = „{ $name }“ nicht kopiert.
 run-beendet = Emulator beendet.
 run-nichts-laeuft = Es läuft nichts.
-err-bau-laeuft = Es wird schon gebaut.
-err-nichts-zu-starten = Nichts zu starten: erst bauen.
-err-keine-quelle = Keine Quelldatei zum Bauen: im Projekt gibt es keine .asm- oder BASIC-Datei (oder die aktive Datei ist keine).
+err-bau-laeuft = Es läuft schon ein Build.
+err-nichts-zu-starten = Nichts zu starten: erst den Build starten.
+err-keine-quelle = Keine Quelldatei für den Build: im Projekt gibt es keine .asm- oder BASIC-Datei (oder die aktive Datei ist keine).
 err-daten-fehlen = Der Datenordner mit den Zieltabellen wurde nicht gefunden.
-bar-bauen = Bauen
+bar-bauen = Build
 bar-starten = Starten
 bar-stopp = Beenden
-bar-baut = baut …
-bar-kopiert = Startdiskette wird auf die SD-Karte kopiert: { $p } %
-bar-gebaut = gebaut: { $size } Bytes
+bar-baut = Build läuft …
+bar-kopiert = Diskette wird auf die SD-Karte kopiert: { $p } %
+bar-gebaut = Build fertig: { $size } Bytes
 bar-fehler = { $n ->
-    [one] Bau: 1 Fehler
-   *[other] Bau: { $n } Fehler
+    [one] Build: 1 Fehler
+   *[other] Build: { $n } Fehler
  }
 bar-laeuft = läuft
 bar-ziel = Startziel
+bar-debuggen = Debuggen
+bar-baut-kurz = Baut …
+bar-lauf-label = Lauf
+bar-lauf-menue = Weitere Lauf-Befehle
+bar-grund-laeuft = Das Programm läuft. Beende es zuerst.
+bar-grund-sitzung = Eine Debug-Sitzung läuft. Beende sie zuerst.
+bar-grund-startet = Es startet gerade etwas. Warte einen Moment.
+bar-ziel-ohne-debug = kein Debuggen
 dock-output = Ausgabe
-output-leer = Noch keine Ausgabe. Bauen mit F7.
+output-leer = Noch keine Ausgabe. Build mit F7.
 output-kopieren = Kopieren
 output-leeren = Leeren
 output-kopiert = Ausgabe kopiert.
-problems-bau = Bauergebnis
+problems-bau = Build-Ergebnis
 
-# Kontext: Statuszeile: Speicherstreifen des gebauten Programms
+# Kontext: Statuszeile: Speicherstreifen des Programms aus dem Build
 bar-speicher = Belegter Speicher: { $segs }
 
 # Kontext: Probleme: Meldungen nach dem Kopieren und Beschriftung des Kontextmenüs
@@ -845,14 +897,14 @@ problems-kopiert = In die Zwischenablage kopiert.
 problems-keine-wahl = Kein Problem gewählt.
 problems-title-menu = Problem
 
-# Kontext: Maschine-Panel (rechts): Zustand und Bauergebnis
+# Kontext: Maschine-Panel (rechts): Zustand und Build-Ergebnis
 machine-title = Maschine
 machine-system = System
 machine-ziel = Startziel
 machine-zustand = Zustand
 machine-laeuft = läuft
 machine-bereit = bereit
-machine-bau = Letzter Bau
+machine-bau = Letzter Build
 machine-quelle = Quelle
 machine-datei = Programm
 machine-groesse = Größe
@@ -862,7 +914,7 @@ machine-segment = Nr
 machine-von = von
 machine-bis = bis
 machine-laenge = Länge
-machine-kein-bau = Noch nicht gebaut. Bauen mit F7.
+machine-kein-bau = Noch kein Build. Starte ihn mit F7.
 machine-spaeter = Während einer Debug-Sitzung zeigt dieses Panel Register, Flags und das Bild der Maschine.
 
 # Kontext: Tests (Ablage unter dem Editor)
@@ -962,12 +1014,11 @@ disk-abbilder = Diskettenabbilder
 disk-leer-titel = Keine Diskette geöffnet
 disk-leer-text = Öffne ein Diskettenabbild (D64, D71, D81 oder ATR) oder doppelklicke eine solche Datei im Projektbaum.
 disk-leer-projekt = Disketten dieses Projekts
-disk-leer-nicht-gebaut = noch nicht gebaut (F7)
+disk-leer-nicht-gebaut = noch kein Build (F7)
 err-disk-unlesbar = Das Diskettenabbild lässt sich nicht lesen: { $detail }
 disk-karte-diskette = Diskette
 disk-belegung = Belegung
 disk-belegt-frei = { $used } Blöcke belegt · { $free } frei
-disk-aktionen = Aktionen
 disk-schliessen = Diskette schließen
 disk-verzeichnis = Verzeichnis
 disk-n-dateien = { $n ->
@@ -1004,7 +1055,6 @@ disk-vm-basic = BASIC
 disk-ablegen = Dateien ablegen …
 disk-pruefen = Prüfen
 disk-uebernehmen = Ins Projekt übernehmen
-disk-speichern = Speichern
 disk-speichern-unter = Speichern unter …
 disk-neu = Neue Diskette …
 disk-ungespeichert = Image ungespeichert
@@ -1035,7 +1085,6 @@ err-disk-verschieben = { $detail }
 err-disk-loeschen = { $detail }
 disk-datei-hoch = Nach oben
 disk-datei-loeschen = Datei löschen
-disk-datei-loeschen-taste = Gewählte Datei löschen (Entf)
 disk-datei-runter = Nach unten
 disk-ordnen-hinweis = Reihenfolge im Verzeichnis: Zeile ziehen oder Alt+Pfeil hoch/runter
 disk-ordnen-zeile = Eintrag { $name } verschieben
@@ -1051,7 +1100,7 @@ sprite-leer-kein-projekt = Zum Bearbeiten von Sprites muss ein Projekt geöffnet
 sprite-keine-dateien = Dieses Projekt enthält noch keine Sprite-Dateien.
 sprite-oeffnen = Sprite-Datei öffnen …
 zeichensatz-leer-oeffnen = Zeichensatz öffnen …
-kacheln-leer-oeffnen = Kachelsatz öffnen …
+kacheln-leer-oeffnen = Tileset öffnen …
 palette-leer-oeffnen = Palette öffnen …
 tracker-leer-oeffnen = Song öffnen …
 sprite-dateien = Sprite-Dateien
@@ -1062,7 +1111,6 @@ sprite-zelle = x { $x } y { $y }
 sprite-zelle-ansage = Zelle { $x }, { $y }: { $wert }
 sprite-wert = Wert { $n }
 sprite-wert-gewaehlt = Farbwert { $n }: { $name }
-sprite-karte-farben = Farben
 sprite-farbe-fuer = Farbe für „{ $name }“
 sprite-durchsichtig = Dieser Wert ist durchsichtig und hat keine Farbe.
 sprite-palette = Palette: { $name }
@@ -1073,7 +1121,6 @@ sprite-zoom-plus = Vergrößern
 sprite-zoom-minus = Verkleinern
 sprite-zoom-einpassen = Einpassen
 sprite-zoom-text = { $z } %
-sprite-fuss = { $name } · { $w } × { $h } · Bild { $i } von { $n }
 sprite-kurz-wert = Farbwert
 sprite-kurz-zoom = Zoom
 sprite-frage-titel = Ungespeicherte Sprite-Datei
@@ -1089,7 +1136,6 @@ err-pixel-zwischenablage-leer = Die Zwischenablage des Sprite-Editors ist leer.
 
 sprite-spiegeln-h = Waagerecht spiegeln
 sprite-spiegeln-v = Senkrecht spiegeln
-sprite-verschieben = Verschieben
 sprite-links = Nach links
 sprite-rechts = Nach rechts
 sprite-oben = Nach oben
@@ -1107,9 +1153,9 @@ sprite-bilder-n = { $n ->
     [one] 1 Bild
    *[other] { $n } Bilder
  }
-sprite-bild-neu = Neu
-sprite-bild-dupl = Duplizieren
-sprite-bild-loeschen = Löschen
+sprite-bild-neu = Neues Bild
+sprite-bild-dupl = Bild duplizieren
+sprite-bild-loeschen = Bild löschen
 sprite-bild-ansage = Bild { $i } von { $n }
 sprite-onion = Onion Skin
 sprite-karte-sprite = Sprite
@@ -1121,10 +1167,7 @@ sprite-im-spiel = { $n ->
     [one] Im Spiel auf 1 Punkt
    *[other] Im Spiel auf { $n } Punkte
  }
-sprite-karte-vorschau = Vorschau im Spiel
-sprite-speicher = { $bytes } Byte je Bild · { $n } Bilder · { $total } Byte
 
-export-routine-rem = Daten laden: GOSUB @{ $label }_load liest die DATA-Zeilen ab dem aktuellen Zeiger in den Speicher ab { $addr }
 export-format-unbekannt = Unbekanntes Exportformat.
 export-routine-braucht-adresse = Für die Einleseroutine wird eine gültige Adresse gebraucht, z. B. $2000.
 err-export-fehler = Der Export schlägt fehl: { $detail }
@@ -1144,7 +1187,7 @@ export-name = Name
 export-adresse = Adresse
 export-ladeadresse = Ladeadresse
 export-routine = Einleseroutine mitliefern
-export-routine-hinweis = Die Routine liest die DATA-Zeilen mit POKE ab der Adresse in den Speicher. Aufruf mit GOSUB.
+export-routine-hinweis = Die Routine liest alle DATA-Zeilen mit POKE ab der Adresse in den Speicher, bei einem Bildschirm die Farben ins Farb-RAM. Aufruf mit GOSUB.
 export-vorschau = Vorschau
 export-tab-text = Text
 export-tab-hex = Hex
@@ -1159,9 +1202,37 @@ export-testen = Im Emulator testen
 export-speichern = In Projekt speichern
 export-include = Als Include einfügen
 export-kopieren = In Quelltext kopieren
+export-aktionen = Export-Aktionen
 export-gespeichert = Gespeichert im Projekt: { $files }
 export-eingefuegt = In { $doc } eingefügt: { $line }
 export-kopiert = In { $doc } kopiert
+export-loader = Loader mitliefern
+export-loader-aktivieren = Gleich aktivieren
+export-loader-platz = Speicherplatz
+export-loader-platz-auto = Automatisch
+export-loader-platz-eigen = Eigene Adresse
+export-loader-belegung = Belegung
+export-loader-ziel = Ziel
+export-loader-schutz = Schutz
+export-loader-ohne-schutz = nicht nötig
+export-loader-zeichen = Zeichen
+export-loader-zeichen-gekuerzt = nur die ersten { $n }
+export-loader-frei = Danach frei
+export-loader-zuwachs = Programm
+export-loader-ladezeit = Ladezeit
+export-loader-aufruf = Aufruf
+export-loader-byte = { $n } Byte
+export-loader-sekunden = { $n ->
+    [0] unter 1 s
+   *[other] etwa { $n } s
+}
+export-loader-geschaetzt = Geschätzt, ohne dein Programm gerechnet.
+export-loader-warnung = Warnung
+# Hinweis „experimentell“ beim Anlegen eines Loaders; mit dem Etikett je Stufe entfernen (Schlüssel und Verwendung in ExportDialog.svelte)
+export-loader-experimentell = Der DATA-Loader ist experimentell: Prüfe das Ergebnis im Emulator, bevor du dich darauf verlässt.
+export-loader-kein-medium = Den Loader gibt es für Sprites, Player/Missile, Zeichensätze, Bildschirme und Paletten. Wähle eine solche Datei im Projektbaum.
+export-eingefuegt-aufruf = In { $doc } eingefügt: { $line } – Aufruf: { $call }
+export-angehaengt = Loader ans Ende von { $doc } angehängt – Aufruf: { $call }
 export-nichts = Zum Exportieren muss ein Editor mit einer Mediendatei offen sein.
 
 err-pixel-anim = Die Animation lässt sich nicht ändern: { $detail }
@@ -1169,7 +1240,7 @@ err-pixel-png = Das Bild lässt sich nicht laden: { $detail }
 sprite-png-laden = PNG-Bild laden
 
 sprite-zeitleiste = Zeitleiste
-sprite-keine-animation = Keine Animation. Lege im Reiter Animationen eine an.
+sprite-keine-animation = Keine Animation. Lege unter „Animationen“ eine an.
 sprite-abspielen = Abspielen
 sprite-stopp = Anhalten
 sprite-ablauf = Ablauf umschalten
@@ -1179,12 +1250,11 @@ sprite-ablauf-once = Einmal
 sprite-anim-dauer = { $ticks } Bilder · { $s } s
 sprite-anim-schritte = Schritte der Animation
 sprite-schritt-titel = Schritt { $i }: Bild { $f }, { $d } Bilder lang
-sprite-reiter-bilder = Bilder
 sprite-reiter-anim = Animationen
-sprite-anim-neu = Neu
-sprite-anim-loeschen = Löschen
+sprite-anim-neu = Neue Animation
+sprite-anim-loeschen = Animation löschen
 sprite-anim-name = Name der Animation
-sprite-anim-keine = Noch keine Animation. „Neu“ legt eine mit dem gewählten Bild an.
+sprite-anim-keine = Noch keine Animation. „Neue Animation“ legt eine mit dem gewählten Bild an.
 sprite-anim-anhaengen = Gewähltes Bild anhängen
 sprite-anim-hoch = Schritt nach oben
 sprite-anim-runter = Schritt nach unten
@@ -1293,11 +1363,8 @@ zeichensatz-ansage = Zeichen { $n }, { $hex }
 zeichensatz-flaeche-label = Zeichen bearbeiten
 zeichensatz-umgebung = Umgebung
 zeichensatz-chip = Zeichen { $n } · { $hex }
-zeichensatz-fuss = { $name } · Zeichen { $n } ({ $hex })
-zeichensatz-vorschau-titel = Vorschau im Bild
 zeichensatz-vorschau-label = Vorschau eines Textes in diesem Zeichensatz
 zeichensatz-text-label = Text für die Vorschau
-zeichensatz-karte-zeichen = Zeichen
 zeichensatz-nummer = Nummer
 zeichensatz-nummer-hinweis = Bildschirmcode
 zeichensatz-position = Position im Satz
@@ -1330,6 +1397,8 @@ zeichensatz-aenderungen = { $n ->
 zeichensatz-neu = Neuer Zeichensatz …
 zeichensatz-neu-titel = Neuer Zeichensatz
 zeichensatz-neu-name = zeichensatz
+zeichensatz-marke = Zeichensatz
+zeichensatz-kasten-vorschau = Vorschau und Belegung
 err-pixel-vorlage = Die Vorlage lässt sich nicht laden: { $detail }
 zeichensatz-uebersicht-kurz = Zeichen
 nav-main-projekt = Projekt
@@ -1352,8 +1421,8 @@ projekt-fehlt = fehlt
 projekt-als-start = Als Start
 projekt-nach-oben = { $f } nach oben
 projekt-nach-unten = { $f } nach unten
-projekt-letzter-bau = Letzter Bau
-projekt-noch-nicht-gebaut = Noch nicht gebaut.
+projekt-letzter-bau = Letzter Build
+projekt-noch-nicht-gebaut = Noch kein Build.
 projekt-kopieren-titel = Projekt kopieren
 projekt-kopieren-text = Eine Kopie des Projektordners anlegen.
 projekt-kopieren-knopf = Projekt kopieren …
@@ -1366,7 +1435,7 @@ palette-blau = Blau
 palette-art-sprite = Sprite
 palette-art-pmg = Player/Missile
 palette-art-zeichensatz = Zeichensatz
-palette-art-kacheln = Kacheln
+palette-art-kacheln = Tiles
 palette-art-bildschirm = Bildschirm
 palette-leer-titel = Keine Palette geöffnet
 palette-leer-kein-projekt = Zum Bearbeiten von Paletten muss ein Projekt geöffnet sein.
@@ -1386,6 +1455,11 @@ palette-raster-label = { $n ->
  }
 palette-farbe-ansage = Farbe { $n }, { $hex }, { $farbe }
 palette-farbe-titel = Farbe { $n }
+palette-art-marke = Palette
+palette-kasten-mischer = Mischer
+palette-kasten-name = Name
+palette-kasten-farben = Farben
+palette-kasten-werte = Werte
 palette-farbfeld = Gewählte Farbe { $hex }
 palette-regler = Farbkanäle
 palette-hexwert = Hexwert
@@ -1395,22 +1469,20 @@ palette-nicht-im-einsatz = Diese Farbe wird in keiner Mediendatei des Projekts v
 palette-ausgabe = Ausgabe
 palette-ausgabe-text = Als Assembler-Daten, { $n } Byte
 palette-fuss = { $name } · Farbe { $n } ({ $hex }) von { $count }
-kacheln-leer-titel = Kein Kachelsatz geöffnet
-kacheln-leer-kein-projekt = Zum Bearbeiten von Kacheln muss ein Projekt geöffnet sein.
-kacheln-leer-text = Wähle einen Kachelsatz (.vctiles) aus dem Projekt oder öffne einen anderen.
-kacheln-dateien = Kachelsätze
-kacheln-keine-dateien = Das Projekt enthält noch keinen Kachelsatz.
-kacheln-satz-titel = Kachelsatz · { $name }
-kacheln-neu = Neue Kachel
+kacheln-leer-titel = Kein Tileset geöffnet
+kacheln-leer-kein-projekt = Zum Bearbeiten von Tiles muss ein Projekt geöffnet sein.
+kacheln-leer-text = Wähle ein Tileset (.vctiles) aus dem Projekt oder öffne einen anderen.
+kacheln-dateien = Tilesets
+kacheln-keine-dateien = Das Projekt enthält noch kein Tileset.
+kacheln-neu = Neues Tile
 kacheln-liste-label = { $n ->
-    [one] Kachelsatz mit 1 Kachel; Pfeiltasten wählen eine Kachel
-   *[other] Kachelsatz mit { $n } Kacheln; Pfeiltasten wählen eine Kachel
+    [one] Tileset mit 1 Tile; Pfeiltasten wählen ein Tile
+   *[other] Tileset mit { $n } Tiles; Pfeiltasten wählen ein Tile
  }
-kacheln-ansage = Kachel { $n }, { $name }, { $uses } mal verwendet
-kacheln-doppelt = Gleich wie Kachel { $j }
-kacheln-flaeche-label = Kachel bearbeiten
-kacheln-werkzeuge = Werkzeuge der Kachel
-kacheln-drehen = Kachel drehen
+kacheln-ansage = Tile { $n }, { $name }, { $uses } mal verwendet
+kacheln-doppelt = Gleich wie Tile { $j }
+kacheln-flaeche-label = Tile bearbeiten
+kacheln-drehen = Tile drehen
 kacheln-rollen-links = Zellen nach links rollen
 kacheln-rollen-rechts = Zellen nach rechts rollen
 kacheln-rollen-oben = Zellen nach oben rollen
@@ -1421,29 +1493,33 @@ kacheln-pinsel-beides = Zeichen und Farbe
 kacheln-pinsel-zeichen = Nur Zeichen
 kacheln-pinsel-farbe = Nur Farbe
 kacheln-chip = { $w }×{ $h } Zellen · Zeichensatz { $cs }
-kacheln-zellen-label = Zellen der Kachel ({ $w } × { $h }); Pfeiltasten bewegen, Enter setzt das Zeichen, I nimmt es auf
+kacheln-marke = Tileset
+kacheln-liste-titel = Tiles
+kacheln-drehen-grund = nur bei quadratischen Tiles
+kacheln-kasten-zeichen = Zeichen und Farbe
+kacheln-kasten-speicher = Speicher
+kacheln-zeichensaetze-kurz = Zeichensätze
+kacheln-fuss-zelle = Zelle { $x }, { $y }
+kacheln-zellen-label = Zellen des Tiles ({ $w } × { $h }); Pfeiltasten bewegen, Enter setzt das Zeichen, I nimmt es auf
 kacheln-zelle-ansage = Zelle { $x }, { $y }: Zeichen { $code }, { $hex }
-kacheln-zeichen-waehlen = Zeichen wählen
-kacheln-zeichensaetze = Zeichensätze des Kachelsatzes
+kacheln-zeichensaetze = Zeichensätze des Tilesets
 kacheln-tafel-label = Zeichentafel mit { $n } Zeichen; Pfeiltasten wählen ein Zeichen
 kacheln-tafel-hinweis = Ein Klick setzt das Zeichen in die markierte Zelle.
 kacheln-bit7 = Zeichenbit 7 setzen (Farbwahl des Zeichens)
-kacheln-fuss = { $name } · Kachel Nr. { $n } · { $count } Kacheln
-kacheln-karte-titel = Kachel
-kacheln-name = Name der Kachel
-kacheln-farbe-titel = Farbe
+kacheln-fuss = Tile Nr. { $n } · { $count } Tiles
+kacheln-name = Name des Tiles
 kacheln-farbmodus = Farbe gilt
-kacheln-farbe-je-kachel = Je Kachel
+kacheln-farbe-je-kachel = Je Tile
 kacheln-farbe-je-zelle = Je Zelle
 kacheln-farbe-ohne = Ohne
-kacheln-kachelfarbe = Farbe der Kachel
+kacheln-kachelfarbe = Farbe des Tiles
 kacheln-pinselfarbe = Pinselfarbe
 kacheln-hintergrund = Hintergrundfarbe
 kacheln-eigenschaften = Eigenschaften
 kacheln-keine-eigenschaften = Der Satz hat noch keine Eigenschaften.
 kacheln-eigenschaft-neu = Neue Eigenschaft
 kacheln-hinzufuegen = Hinzufügen
-kacheln-groesse = Größe der Kacheln
+kacheln-groesse = Größe der Tiles
 kacheln-breite = Breite
 kacheln-hoehe = Höhe
 kacheln-uebernehmen = Übernehmen
@@ -1451,26 +1527,26 @@ kacheln-zielzeichensatz = Zielzeichensatz
 kacheln-fuellstand-label = Belegte Zeichen des Zielzeichensatzes
 kacheln-fuellstand = von { $max } Zeichen belegt · { $frei } frei
 kacheln-fuellstand-hinweis = Doppelte Zeichen werden beim Export zusammengeführt. Angepinnte Zeichen behalten ihre Nummer.
-kacheln-zeichensatz-hinzu = Zeichensatz zum Kachelsatz hinzufügen
+kacheln-zeichensatz-hinzu = Zeichensatz zum Tileset hinzufügen
 kacheln-zeichensatz-benutzt = Wird von Zellen verwendet
 kacheln-entfernen = { $name } entfernen
 kacheln-banken = { $n ->
     [one] Der Satz wird in 1 Bildschirmbank verwendet.
    *[other] Der Satz wird in { $n } Bildschirmbanken verwendet.
  }
-kacheln-satz-aktionen = Kachel
+kacheln-satz-aktionen = Tile
 kacheln-duplizieren = Duplizieren
 kacheln-zusammenfuehren = Zusammenführen
 kacheln-loeschen = Löschen
-kacheln-loeschen-titel = Kachel löschen?
-kacheln-loeschen-text = Kachel { $i } wird { $uses } mal in Bildschirmbanken verwendet. Beim Löschen zeigen diese Stellen danach auf Kachel 0, höhere Kacheln rücken nach, der Satz wird gespeichert.
+kacheln-loeschen-titel = Tile löschen?
+kacheln-loeschen-text = Tile { $i } wird { $uses } mal in Bildschirmbanken verwendet. Beim Löschen zeigen diese Stellen danach auf Tile 0, höhere Tiles rücken nach, der Satz wird gespeichert.
 kacheln-groesse-titel = Größe ändern?
 kacheln-groesse-text = Bei { $w } × { $h } Zellen gehen belegte Zellen verloren. Rückgängig holt sie zurück.
-err-kacheln-unlesbar = Der Kachelsatz „{ $rel }“ lässt sich nicht öffnen: { $detail }
-err-kacheln-zwischenablage = Es gibt nichts einzufügen: erst eine Kachel kopieren (gleiche Größe).
+err-kacheln-unlesbar = Das Tileset „{ $rel }“ lässt sich nicht öffnen: { $detail }
+err-kacheln-zwischenablage = Es gibt nichts einzufügen: erst ein Tile kopieren (gleiche Größe).
 err-kacheln-eigenschaft = Die Eigenschaft „{ $name }“ lässt sich nicht anlegen: Name leer oder schon vorhanden, oder alle acht Plätze sind belegt.
 palette-frage-titel = Ungespeicherte Palette
-kacheln-frage-titel = Ungespeicherter Kachelsatz
+kacheln-frage-titel = Ungespeichertes Tileset
 zeichensatz-frage-titel = Ungespeicherter Zeichensatz
 bildschirm-werkzeug-zeichen = Zeichen setzen
 bildschirm-werkzeug-rahmen = Rahmen
@@ -1490,7 +1566,7 @@ bildschirm-farbe-titel = Zeichenfarbe
 bildschirm-zeichenfarbe = Farbe der neuen Zeichen
 bildschirm-flaeche-label = Bildschirm bearbeiten
 bildschirm-werkzeuge = Werkzeuge des Bildschirms
-bildschirm-zerlegen = In Kacheln zerlegen …
+bildschirm-zerlegen = In Tiles zerlegen …
 bildschirm-text-hinweis = Text tippen: Zelle anklicken, dann schreiben; Pfeiltasten bewegen den Cursor, Esc beendet.
 bildschirm-rahmen-hinweis = Rahmen: mit Enter die zweite Ecke setzen, Esc bricht ab.
 bildschirm-zeichen-hinweis = Klick setzt das gewählte Zeichen, die rechte Maustaste löscht; mit Enter setzt du es an der Cursorzelle.
@@ -1508,19 +1584,20 @@ bildschirm-zeichen-rolle = Zeichen
 bildschirm-zeichensatz = Zeichensatz
 bildschirm-ausgabe = Ausgabe
 bildschirm-ausgabe-text = Als Assembler-Daten, { $n } Zeichen
-bildschirm-zerlegen-titel = In Kacheln zerlegen
-bildschirm-zerlegen-text = Gleiche Blöcke werden Kacheln. Kachelsatz und Bildschirmbank entstehen neben dem Bildschirm, der Bildschirm bleibt unverändert.
-bildschirm-kachelgroesse = Kachelgröße
+bildschirm-zerlegen-titel = In Tiles zerlegen
+bildschirm-zerlegen-text = Gleiche Blöcke werden Tiles. Tileset und Bildschirmbank entstehen neben dem Bildschirm, der Bildschirm bleibt unverändert.
+bildschirm-kachelgroesse = Tile-Größe
 bildschirm-zerlegen-los = Zerlegen
 bildschirm-frage-titel = Ungespeicherter Bildschirm
 err-bildschirm-unlesbar = Der Bildschirm „{ $rel }“ lässt sich nicht öffnen: { $detail }
-err-bildschirm-zerlegen = Das Zerlegen in Kacheln ist nicht möglich: { $detail }
+err-karten-zu-gross = So groß kann eine Map nicht werden (höchstens 4096 Zellen je Richtung und 1048576 zusammen).
+err-bildschirm-zerlegen = Das Zerlegen in Tiles ist nicht möglich: { $detail }
 tracker-leer-titel = Kein Song geöffnet
 tracker-leer-kein-projekt = Zum Bearbeiten von Songs muss ein Projekt geöffnet sein.
 tracker-leer-text = Wähle einen Song (.vcsong oder .vcplay) aus dem Projekt oder öffne einen anderen.
 tracker-dateien = Songs
 tracker-keine-dateien = Das Projekt enthält noch keinen Song.
-tracker-liste-titel = Song
+tracker-liste-titel = Reihenfolge, Muster und Instrumente
 tracker-muster-neu = Neues Muster
 tracker-muster-nr = Muster { $n }
 tracker-reihenfolge = Reihenfolge
@@ -1548,7 +1625,6 @@ tracker-instrument-ansage = Instrument { $i }: { $name }
 tracker-instrument-neu = Neues Instrument
 tracker-instrument-loeschen-hinweis = Nur das letzte, unbenutzte Instrument lässt sich löschen
 tracker-raster-label = Muster bearbeiten
-tracker-werkzeuge = Werkzeuge des Trackers
 tracker-tempo = Tempo
 tracker-zeilen = Zeilen
 tracker-oktave = Oktave
@@ -1563,7 +1639,6 @@ tracker-zelle-ansage = Reihe { $r }, Stimme { $c }: { $note }, Instrument { $ins
 tracker-reihe = Reihe { $r }
 tracker-kanal = Stimme { $c }
 tracker-tasten-hinweis = Z–M, Q–I: Noten · 1: Notenende · Entf: löschen · , .: Oktave · [ ]: Instrument
-tracker-instrument-titel = Instrument
 tracker-instrument-titel-n = Instrument { $n } · { $name }
 tracker-instrument-name = Name des Instruments
 tracker-klangform = Klangform
@@ -1616,21 +1691,22 @@ tracker-klaviatur = Klaviatur
 tracker-klaviatur-label = Klaviatur ab Oktave { $o }
 tracker-taste-ansage = Taste { $note }
 tracker-klaviatur-hinweis = Klick spielt die Note mit dem gewählten Instrument vor, trägt aber nichts ein. Beschriftet ist die Computertaste.
-err-debug-kein-bau = Zum Debuggen muss das Programm erst gebaut sein.
+err-debug-kein-bau = Zum Debuggen muss erst ein Build vorliegen.
 err-debug-fehler = Debuggen nicht möglich: { $detail }
 err-debug-testlauf = Im Testlauf wird keine Debug-Sitzung gestartet.
 err-debug-nur-usb = { $name }: Debuggen geht nur über USB, nicht über Ethernet.
+err-debug-ziel-ohne-debug = { $grund }
 err-debug-keine-sitzung = Es läuft keine Debug-Sitzung.
 err-debug-keine-erkennung = Erst den Snapshot erkennen.
+err-basicdbg-punkt = { $detail }
 err-debug-zeile-ohne-code = Die Zeile { $zeile } hat keinen Code: dorthin lässt sich nicht laufen.
 dbgui-adresse = Adresse ($D020 oder Symbol)
-dbgui-angehalten = ANGEHALTEN
 dbgui-art = Art des Punkts
 dbgui-art-access = Zugriff
 dbgui-art-exec = Ausführen
 dbgui-art-read = Lesen
 dbgui-art-write = Schreiben
-dbgui-bau-fehlt = Der letzte Bau ist fehlgeschlagen. Erst die Fehler beheben.
+dbgui-bau-fehlt = Der letzte Build ist fehlgeschlagen. Erst die Fehler beheben.
 dbgui-bedingung = Bedingung (z. B. a == 5)
 dbgui-beendet = Debug-Sitzung beendet.
 dbgui-beob-eingabe = Ausdruck, Adresse oder Symbol
@@ -1641,7 +1717,6 @@ dbgui-bild-alt = Bild des Emulators
 dbgui-bild-auto = Bei jedem Halt aktualisieren
 dbgui-bild-leer = Noch kein Bild. „Bild aktualisieren“ holt eines.
 dbgui-bild-live = Live (Zeitlupe)
-dbgui-bild-nicht = Dieser Emulator liefert kein Bild.
 dbgui-bild-quelle = Bildquelle
 dbgui-bildschirm = Bildschirm
 dbgui-bildschirm-bei = Bildschirm bei
@@ -1655,27 +1730,28 @@ dbgui-haltepunkte = Haltepunkte
 dbgui-hierher-hinweis = Cursor in eine Quelldatei setzen, dann „Bis hierher ausführen“.
 dbgui-hinzufuegen = Hinzufügen
 dbgui-ignorieren = Ignorieren
+dbgui-treffer = Treffer { $n }
 dbgui-keine-beobachtungen = Nichts beobachtet. Ein Ausdruck zeigt hier seinen Wert, wenn das Programm angehalten ist.
 dbgui-keine-punkte = Keine Haltepunkte. Ein Klick links neben eine Zeile setzt einen.
 dbgui-laeuft-hinweis = Das Programm läuft. Anhalten zeigt Register, Disassembler und Speicher.
 dbgui-leer-hinweis = Haltepunkte setzt du im Editor am linken Rand (oder F9) und im Disassembler.
-dbgui-leer-text = Baut das Programm und startet es im Emulator mit einer Debug-Sitzung: Haltepunkte, Einzelschritt, Register, Speicher.
+dbgui-leer-text = Führt den Build aus und startet das Programm im Startziel mit einer Debug-Sitzung: Haltepunkte, Einzelschritt, Register, Speicher.
 dbgui-leer-titel = Keine Debug-Sitzung
-dbgui-links = Haltepunkte, Beobachten, Snapshot
+dbgui-links = Haltepunkte und Beobachten
 dbgui-mehrfarbig = mehrfarbig
 dbgui-mem-eingabe = Adresse oder Symbol
 dbgui-mem-los = Anzeigen
-dbgui-mitte = Ablauf, Disassembler und Speicher
+dbgui-mitte = Quelltext und Speicher
 dbgui-moment = Snapshot
 dbgui-moment-halt = Der Snapshot geht nur, wenn das Programm angehalten ist.
-dbgui-moment-kacheln = Kacheln aus dem Bildschirm bilden
+dbgui-moment-kacheln = Tiles aus dem Bildschirm bilden
 dbgui-moment-name = Name des Snapshots
 dbgui-moment-rom = Zeichensatz aus dem ROM holen
 dbgui-moment-sichern = Als Dateien sichern
 dbgui-moment-sprites = Sprites übernehmen
 dbgui-punkt-adresse = Das ist keine Adresse. Beispiele: $D020, 0x0400 oder ein Symbol wie start.
 dbgui-punkt-loeschen = Punkt löschen
-dbgui-rechts = Register, Stack und Bild
+dbgui-rechts = Bildschirm, CPU und Chips
 dbgui-register = Register
 dbgui-speicher = Speicher ab
 dbgui-sprites-n = { $n ->
@@ -1686,14 +1762,14 @@ dbgui-stapel = Stack
 dbgui-stapel-leer = Stack leer
 dbgui-start = Debuggen starten
 dbgui-startet = Debug-Sitzung startet …
+dbgui-build-zeit = Der Build ist nach fünf Minuten noch nicht fertig. Die Debug-Sitzung wurde nicht gestartet.
+dbgui-ziel-ohne-debug = Mit dem Startziel „{ $ziel }“ kannst du nicht debuggen. Wähle in der Kopfzeile ein anderes Startziel.
 dbgui-status-halt = Angehalten bei ${ $pc } { $ort }
 dbgui-status-laeuft = Läuft
 dbgui-status-startet = Startet …
 dbgui-status-wartet = Wartet auf den Emulator
 dbgui-text-eingabe = Text an den Emulator senden
 dbgui-text-senden = Senden
-dbgui-treffer = Treffer
-dbgui-werkzeuge = Debug-Werkzeuge
 dbgui-zeichensatz-bei = Zeichensatz bei ${ $a }
 dbgui-zeichensatz-rom = Zeichensatz im ROM
 dbgui-zeichensatz-unbekannt = Zeichensatz unbekannt
@@ -1749,8 +1825,8 @@ spk-hinweis = Pfeiltasten wählen eine Seite. Der Balken im Kästchen zeigt, wie
 spk-kaestchen = Jedes Kästchen = 256 Byte
 spk-karte = Speicherkarte
 spk-karte-label = Speicherkarte, 256 Seiten
-spk-leer-text = Die Karte entsteht aus dem letzten Bau. Erst bauen ({ $taste }).
-spk-leer-titel = Noch nichts gebaut
+spk-leer-text = Die Karte entsteht aus dem letzten Build. Starte erst den Build ({ $taste }).
+spk-leer-titel = Noch kein Build
 spk-programm = Programm
 spk-programm-belegt = Vom Programm belegt
 spk-programm-titel = Programm
@@ -1766,11 +1842,17 @@ einst-assembler = Assembler
 einst-assembler-eingebaut = Eingebaut (vc-asm). Kein weiteres Programm nötig.
 einst-basic-dialekt = BASIC-Dialekt je Zielsystem
 einst-basic-hinweis = Das BASIC eines Projekts folgt dem Zielsystem. Zeilennummern sind optional (Projekt ▸ Quellen).
+einst-befehlshilfe = Befehlshilfe
+einst-befehlshilfe-alt = Mit { $taste }
+einst-befehlshilfe-aus = Aus
+einst-befehlshilfe-hinweis = Wann die Karte mit Beschreibung, Opcode und Zyklen erscheint, wenn du mit der Maus über einem Befehl, Register oder einer Zahl ruhst. Fehler und Warnungen an Wellenlinien zeigen ihre Karte immer. Mit { $kuerzel } öffnest du die Hilfe zum Wort am Cursor, auch bei „Aus“.
+einst-befehlshilfe-sofort = Sofort
+einst-befehlshilfe-verzoegert = Verzögert
 einst-bilder-fragen = Fragen
 einst-bilder-immer = Immer laden
 einst-bilder-nie = Nie laden
 einst-darstellung-zurueck = Darstellung zurückgesetzt.
-einst-darstellung-zuruecksetzen = Darstellung zurücksetzen (Farbschema, Zoom, Editor)
+einst-darstellung-zuruecksetzen = Darstellung zurücksetzen (Farbschema, Zoom, Editor; ohne Syntaxfarben)
 einst-datei = Einstellungsdatei
 einst-datei-zeigen = Im Ordner zeigen
 einst-debuglog = Debug-Protokoll in eine Datei schreiben
@@ -1778,6 +1860,8 @@ einst-debuglog-hinweis = Hilft bei der Fehlersuche. Die Datei bleibt auf diesem 
 einst-fehlersuche = Fehlersuche
 einst-hilfe = Hilfe
 einst-hilfe-bilder = Fehlende Handbuchbilder online laden
+einst-hilfe-eigenes-fenster = Hilfe immer im eigenen Fenster öffnen
+einst-hilfe-eigenes-fenster-hinweis = Aus: die Hilfe erscheint in der Arbeitsfläche, solange du sie nicht herauslöst. An: jeder Weg zur Hilfe öffnet das Hilfe-Fenster.
 einst-hilfe-url = Anderer Ort der Handbuchbilder
 einst-hilfe-url-leer = leer = mitgelieferte Bilder
 einst-include-suche = Include-Suche: 1. Ordner des Projekts, 2. zusätzliche Ordner (-I), 3. Systemdateien von VintageCoder.
@@ -1824,10 +1908,17 @@ einst-upd-woechentlich = Wöchentlich
 einst-updates = Updates
 einst-verwerfen = Verwerfen
 einst-waehlen = Wählen …
+einst-zeilenabstand = Zeilenabstand im Editor
+einst-zeilenabstand-hinweis = Wie viel Platz eine Zeile im Quelltext bekommt. Kompakt zeigt die meisten Zeilen.
+einst-zeilenabstand-kompakt = Kompakt
+einst-zeilenabstand-locker = Locker
+einst-zeilenabstand-standard = Standard
 einst-zoom = Zoom
 einst-zoom-groesser = Größer
 einst-zoom-hinweis = Cmd/Strg + Plus, Minus und 0 stellen den Zoom ein.
 einst-zoom-kleiner = Kleiner
+einst-zyklen = Zyklen anzeigen
+einst-zyklen-hinweis = Nach einem Build steht die Zyklenzahl jeder Zeile ganz links im Rand, vor der Zeilennummer.
 konfig-exportieren = Konfiguration exportieren …
 konfig-exportiert = Exportiert nach { $path } (ohne Passwörter).
 konfig-hinweis = Zielsysteme, Emulatoren, Maschinen, Hilfe und Update-Wahl lassen sich sichern und auf einem anderen Rechner übernehmen. Passwörter der Maschinen sind nie dabei.
@@ -1862,7 +1953,7 @@ ziele-baud = Baudrate (leer = 2000000)
 ziele-emu-hinzu = Emulator hinzufügen …
 ziele-emulatoren = Emulatoren
 ziele-entfernen = Entfernen
-ziele-eth-ungeprueft = Starten über Ethernet und die eigene Übertragung von Disketten auf die SD-Karte sind an einem MEGA65 geprüft (nur mit einer Zweitkarte). Vor dem ersten Kopieren die Karte sichern.
+ziele-eth-ungeprueft = Starten über Ethernet und die eigene Übertragung von D81-Disketten auf die SD-Karte sind an einem MEGA65 geprüft (nur mit einer Zweitkarte). Vor dem ersten Kopieren die Karte sichern.
 ziele-eth-debug-usb = Starten und Disketten laufen über Ethernet. Debuggen (F6) geht nur über USB: Ist oben eine serielle Schnittstelle eingetragen, nimmt F6 von selbst diese.
 ziele-usb-kann = Über USB: Programme starten (F5) und debuggen (F6). Disketten gehen nicht mit, dafür braucht es Ethernet.
 ziele-link-eigen = Für diese Maschine sind aus einer früheren Einstellung abweichende Verbindungen je Aktion gespeichert. Sie gehen der Auswahl oben vor.
@@ -1891,8 +1982,11 @@ ziele-pw-zeigen = Zeigen
 ziele-reset-vor = Maschine vor der Übertragung zurücksetzen
 ziele-rom = ROM (atari800: Betriebssystem, Xemu: Ordner mit MEGA65.ROM)
 ziele-run-nach = Nach der Übertragung RUN ausführen
-ziele-schnittstelle = Netzwerkschnittstelle des Rechners
 ziele-sd-ordner = Ordner auf der SD-Karte
+ziele-sd-ordner-hinweis = Leer: oberste Ebene. Sonst ein vorhandener Ordner, Namen nach 8.3, Ebenen mit / getrennt, zum Beispiel SPIELE/VC.
+ziele-sd-ohne-frage = Diskette auf der SD-Karte ohne Rückfrage ersetzen
+ziele-sd-ohne-frage-hinweis = Gespeichertes im Abbild auf dem MEGA65 (Spielstände, Programme) geht beim Ersetzen verloren. Aus: VintageCoder fragt vorher.
+ziele-schnittstelle = Netzwerkschnittstelle des Rechners
 ziele-standard = Standard
 ziele-start-emulator = Emulator (Standard des Systems)
 ziele-start-hinweis = Das Startziel gilt für F5 und den Start-Knopf dieses Systems.
@@ -1903,6 +1997,34 @@ ziele-system-weg = System entfernen
 ziele-systeme = Zielsysteme
 ziele-testen = Testen
 ziele-testet = Testet …
+ziele-zf-abweichend = { $feld }: Die Einträge unterscheiden sich
+ziele-zf-angebot = Du hast getrennte MEGA65-Einträge für USB und Ethernet. Gehören zwei davon zum selben Gerät, kannst du sie zu einem Eintrag mit der Verbindung „Automatisch“ zusammenführen.
+ziele-zf-baud = Baudrate
+ziele-zf-eintrag-eth = Eintrag mit Ethernet
+ziele-zf-eintrag-usb = Eintrag mit USB
+ziele-zf-entfaellt = Das entfällt
+ziele-zf-ergebnis = Der gemeinsame Eintrag
+ziele-zf-gleich = VintageCoder kann nicht erkennen, ob beide Einträge derselbe MEGA65 sind. Führe sie nur dann zusammen.
+ziele-zf-iface-auto = Netzwerkschnittstelle automatisch
+ziele-zf-ja = ja
+ziele-zf-ja-knopf = Zusammenführen
+ziele-zf-knopf = Zu einem Eintrag zusammenführen …
+ziele-zf-leer = nicht eingetragen
+ziele-zf-nein = nein
+ziele-zf-oberste = oberste Ebene
+ziele-zf-offen = Wähle beide Einträge und bei jedem abweichenden Wert, welcher gelten soll.
+ziele-zf-ohne-schnittstelle = keine serielle Schnittstelle
+ziele-zf-ohne-usb = Keiner der beiden Einträge hat eine serielle Schnittstelle: Zum Debuggen (F6) trägst du sie danach noch ein.
+ziele-zf-speichern = Gespeichert wird erst mit „Speichern“; bis dahin stellt „Verwerfen“ den gespeicherten Stand wieder her.
+ziele-zf-startziel = Startziele, die einen der beiden Einträge nennen, auch die in Projekten, gelten für den gemeinsamen Eintrag. Wo bisher über USB gestartet wurde, startet es danach über Ethernet.
+ziele-zf-titel = MEGA65-Einträge zusammenführen
+ziele-zf-vom-eth = { $wert } (vom Ethernet-Eintrag)
+ziele-zf-vom-usb = { $wert } (vom USB-Eintrag)
+ziele-zf-was = Aus zwei Einträgen wird einer mit der Verbindung „Automatisch“ und eingeschaltetem Ethernet: Starten und Disketten laufen über Ethernet, Debuggen über USB.
+ziele-zf-weg-eintrag = Der zweite Eintrag.
+ziele-zf-weg-je-aktion = Die eigenen Verbindungen je Aktion (Starten, Kopieren, Debuggen) aus einer früheren Einstellung.
+ziele-zf-weg-passwort = Eines der beiden abweichenden Netzwerkpasswörter (das vom USB-Eintrag bleibt).
+ziele-zf-weg-werte = Bei abweichenden Werten der nicht gewählte.
 ziele-usb = USB
 # Kontext: Hinweis bei der USB-Verbindung eines MEGA65 (Hardwarevoraussetzung)
 ziele-usb-jtag = Für USB muss im MEGA65 ein JTAG-Adapter verbaut sein (z. B. Trenz TE0790-03). Es gelten die gleichen Voraussetzungen wie bei den offiziellen mega65-tools.
@@ -2006,7 +2128,7 @@ startui-n-projekte = { $n ->
 startui-neues-sub = Aus Vorlage für ein Zielsystem
 startui-oeffnen-sub = Ordner oder Projektdatei wählen
 startui-system-filter = Beispiele nach System filtern
-einst-assembler-optionen = Assembler-Optionen beim Bauen
+einst-assembler-optionen = Assembler-Optionen beim Build
 ziele-args-titel = Startparameter
 args-an = an
 args-aus = aus
@@ -2121,7 +2243,7 @@ md-vorschau = Vorschau
 md-quelltext = Quelltext
 md-leiste = Markdown
 md-ansicht = Ansicht
-bau-abgestuerzt = Der Bau ist intern abgestürzt ({ $was }). Das Programm läuft weiter; bitte noch einmal bauen.
+bau-abgestuerzt = Der Build ist intern abgestürzt ({ $was }). Das Programm läuft weiter; bitte den Build noch einmal starten.
 # Kontext: Fehlercode extern-ausfuehrbar (Datei würde beim Öffnen ein Programm ausführen; die Oberfläche fragt nach)
 err-extern-ausfuehrbar = { $rel } ist ein ausführbares Programm. Öffnen würde es starten.
 rf-papierkorb-titel = Papierkorb nicht verfügbar
@@ -2158,6 +2280,10 @@ projekt-karte-system = System und Start
 projekt-zielsystem = Zielsystem
 projekt-weitere-ziele = (und { $n } weitere, siehe „Erweitert“)
 projekt-videonorm = Videonorm
+projekt-speicher = Speicher
+projekt-speicher-von = Speicher von { $s }
+projekt-speicher-hinweis-16k = C16 und C116: kein Benutzerport
+projekt-speicher-unbekannt = Unbekannte Speichergröße: { $v }
 projekt-emulator = Emulator
 projekt-aus-einstellungen = aus den Einstellungen
 projekt-aus-einstellungen-klammer = aus den Einstellungen ({ $e })
@@ -2165,14 +2291,21 @@ projekt-aus-einstellungen-wert = { $e } (aus den Einstellungen)
 projekt-emulator-aus-projekt = { $e } (für dieses Projekt)
 projekt-startziel-f5 = Startziel (F5)
 projekt-weitere-programme = Weitere Programme
-projekt-weitere-programme-text = Werden mitgebaut, wenn das Projekt eine Diskette hat. Jede Datei ist ein eigenes Programm; Teile eines Programms bindest du mit #include ein.
-projekt-keine-weiteren-programme = Keine. Gebaut wird nur das Start-Programm.
+projekt-weitere-programme-text = Der Build erzeugt sie mit, wenn das Projekt eine Diskette hat. Jede Datei ist ein eigenes Programm; Teile eines Programms bindest du mit #include ein.
+projekt-keine-weiteren-programme = Keine. Der Build erzeugt nur das Start-Programm.
 projekt-spalte-nr = Nr.
 projekt-spalte-datei = Datei
 projekt-spalte-art = Art
 projekt-spalte-groesse = Größe
 projekt-spalte-zeit = Zeit
 projekt-programm-hinzu = + Programm hinzufügen …
+projekt-programm-keine-datei = Wähle zuerst eine Datei im Projektbaum.
+projekt-programm-ist-start = „{ $f }“ ist schon das Start-Programm.
+projekt-programm-schon-da = „{ $f }“ ist schon ein Programm des Projekts.
+projekt-programm-aufgenommen = „{ $f }“ ist jetzt ein Programm des Projekts.
+projekt-programm-aufgenommen-start = „{ $f }“ ist jetzt ein Programm des Projekts und das Start-Programm.
+projekt-start-gesetzt = „{ $f }“ ist jetzt das Start-Programm.
+projekt-startdatei-fehlt-hinweis = Eine Datei fehlt hier? Nimm sie im Projektbaum per Rechtsklick ▸ „Als Programm aufnehmen“ auf.
 projekt-datei-aus-projekt = Datei aus dem Projekt
 projekt-abbrechen = Abbrechen
 projekt-erweitert = Erweitert
@@ -2180,18 +2313,20 @@ projekt-erweitert-inhalt = illegale Opcodes · Sitzung wiederherstellen · Proje
 projekt-ziele-dieses-projekts = Zielsysteme dieses Projekts
 projekt-ziele-hinweis = Weitere Ziele lassen sich nicht hinzufügen. Das letzte Ziel bleibt.
 projekt-sitzung-wiederherstellen = Sitzung wiederherstellen (offene Reiter)
-projekt-projektbild = Projektbild beim Bauen erzeugen
+projekt-projektbild = Projektbild beim Build erzeugen
 
 # Kontext: Projekt ▸ Einstellungen ▸ Erweitert, Hinweis unter dem Schalter
-projekt-projektbild-hinweis = Nach dem Bauen läuft das Programm kurz unsichtbar in VICE; sein Bild wird als projektbild.png gespeichert und auf der Startseite gezeigt. Eine eigene projektbild.png bleibt unberührt. Aus: Es wird keines erzeugt und keines angezeigt.
+projekt-projektbild-hinweis = Nach dem Build läuft das Programm kurz unsichtbar in VICE; sein Bild wird als projektbild.png gespeichert und auf der Startseite gezeigt. Eine eigene projektbild.png bleibt unberührt. Aus: Es wird keines erzeugt und keines angezeigt.
 
 # Kontext: Projekt ▸ Einstellungen ▸ Erweitert, System ohne Bildschirmfoto
-projekt-projektbild-nicht-moeglich = Für dieses Zielsystem entsteht kein Bild beim Bauen (nur C64, C128, C16, Plus/4 und VC-20 mit VICE). Eine eigene projektbild.png wird auf der Startseite gezeigt, solange der Schalter an ist.
+projekt-projektbild-nicht-moeglich = Für dieses Zielsystem entsteht kein Bild beim Build (nur C64, C128, C16, Plus/4 und VC-20 mit VICE). Eine eigene projektbild.png wird auf der Startseite gezeigt, solange der Schalter an ist.
 projekt-ort = Ort
 projekt-heute = heute, { $z }
-projekt-bau-erfolgreich = Letzter Bau erfolgreich
-projekt-bau-fehlgeschlagen = Letzter Bau fehlgeschlagen (Fehler: { $n })
-projekt-zuletzt-gebaut = Zuletzt gebaut
+zeit-uhr = { $z } Uhr
+zeit-datum-uhr = { $d } { $z } Uhr
+projekt-bau-erfolgreich = Letzter Build erfolgreich
+projekt-bau-fehlgeschlagen = Letzter Build fehlgeschlagen (Fehler: { $n })
+projekt-zuletzt-gebaut = Zeitpunkt
 projekt-hinweise = Hinweise
 projekt-hinweis-fehlt = Datei fehlt: { $f }
 projekt-zur-ausgabe = Zur Ausgabe ›
@@ -2200,6 +2335,13 @@ projekt-erzeugte-dateien = Erzeugte Dateien
 projekt-art-programm = Programm
 projekt-art-listing = Listing
 projekt-art-symbole = Symbole
+projekt-art-labels = Labels
+projekt-art-variablen = Variablen
+projekt-art-belegung = Speicherbelegung
+projekt-art-quelltext = Quelltext
+projekt-oeffnen = Öffnen
+projekt-ausgabe-oeffnen = { $datei } nur lesend öffnen
+projekt-ausgabe-zeigen = { $datei } im Ordner zeigen
 projekt-art-abbild = Diskettenabbild
 projekt-im-ordner-zeigen = Im Ordner zeigen
 projekt-diskette = Disketten
@@ -2207,14 +2349,14 @@ projekt-abbilddatei = Abbilddatei
 projekt-diskette-start = Startdiskette
 projekt-diskette-hinzu = + Diskette
 projekt-als-startdiskette = Als Startdiskette
-projekt-belegung = Belegung (letzter Bau)
+projekt-belegung = Belegung (letzter Build)
 projekt-belegt-bloecke = { $n } von { $m } Blöcken
 projekt-belegt-sektoren = { $n } von { $m } Sektoren
 projekt-spalte-bloecke = Blöcke
 projekt-spalte-sektoren = Sektoren
 projekt-schon-auf = schon auf { $name }
 projekt-disk-hat-problem = Diese Diskette hat ein Problem
-projekt-disk-nicht-geschrieben = So wird beim Bauen kein Abbild geschrieben; die vorhandenen bleiben erhalten.
+projekt-disk-nicht-geschrieben = So wird beim Build kein Abbild geschrieben; die vorhandenen bleiben erhalten.
 projekt-name-hinweis-ordner = Der Name ist auch der Name von Ordner und Projektdatei.
 projekt-name-regel = Name: Buchstaben (auch ä, ö, ü, ß), Ziffern, „-“ und „_“, ohne Leerzeichen, höchstens 48 Zeichen.
 projekt-ordner-nicht-umbenennbar = Dieser Projektordner lässt sich nicht umbenennen.
@@ -2226,9 +2368,9 @@ projekt-umbenennen-ordner = Ordner
 projekt-umbenennen-datei = Projektdatei
 projekt-umbenennen-nie = Ein vorhandener Ordner wird nie überschrieben.
 projekt-umbenennen-knopf = Umbenennen
-projekt-umbenennen-beschaeftigt = Während eines Baus oder einer Debug-Sitzung lässt sich das Projekt nicht umbenennen.
+projekt-umbenennen-beschaeftigt = Während eines Builds oder einer Debug-Sitzung lässt sich das Projekt nicht umbenennen.
 projekt-umbenannt = Projekt in „{ $name }“ umbenannt.
-toast-flaeche-nicht-hier = Diesen Befehl gibt es im Sprite-, Zeichensatz- und Karten-Editor.
+toast-flaeche-nicht-hier = Diesen Befehl gibt es im Sprite-, Zeichensatz- und Map-Editor.
 toast-onion-nicht-hier = Onion Skin gibt es im Sprite-Editor ab dem zweiten Bild.
 projekt-diskliste-leer = Die Diskette braucht mindestens einen Eintrag. Ohne Diskette: „Diskette entfernen“.
 projekt-spalte-eintrag = Eintrag
@@ -2240,12 +2382,12 @@ projekt-eintrag-daten = Editor-Daten
 projekt-disk-adresse-von = Ladeadresse von { $f }
 projekt-disk-unveraendert = unverändert
 projekt-spalte-reihenfolge = Reihenfolge
-projekt-eintrag-programm = Gebautes Programm
+projekt-eintrag-programm = Programm aus dem Build
 projekt-eintrag-datei = Projektdatei
-projekt-plus-programm = + Gebautes Programm
+projekt-plus-programm = + Programm aus dem Build
 projekt-plus-datei = + Projektdatei …
 projekt-disk-ziehen = Ziehen, um die Reihenfolge zu ändern
-projekt-disk-reihenfolge-hinweis = Wird beim Bauen in dieser Reihenfolge geschrieben.
+projekt-disk-reihenfolge-hinweis = Wird beim Build in dieser Reihenfolge geschrieben.
 projekt-disk-name-von = Name auf der Diskette für { $f }
 projekt-disk-typ-von = Typ von { $f }
 projekt-disk-eintrag-entfernen = { $f } von der Diskette nehmen
@@ -2253,7 +2395,7 @@ projekt-hinweis-fehlt-diskette = Datei fehlt: { $f } (Eintrag der Diskette)
 projekt-disk-beim-start = Beim Start einlegen
 projekt-disk-nicht-einlegen = nicht
 projekt-disk-laufwerk = Laufwerk { $n }
-projekt-disk-laufwerk-hinweis = Die Startdiskette liegt dann in Laufwerk 8. Gilt für den Start in VICE; Xemu und echte Geräte legen weitere Disketten nicht ein.
+projekt-disk-laufwerk-hinweis = Gilt für den Start in VICE (Startdiskette in Laufwerk 8). Xemu und ein echter MEGA65 (Ethernet) legen nur Laufwerk 9 ein, andere echte Geräte keine weiteren Disketten.
 projekt-disk-laufwerk-hinweis-atari = Die Startdiskette liegt dann in D1:. Gilt für den Start in atari800 (Laufwerke ohne Lücke); Altirra und echte Geräte legen weitere Disketten nicht ein.
 dbgui-status-angehalten = Angehalten
 dbgui-nicht-verfuegbar = Nicht verfügbar: Dieses Gerät liefert das nicht.
@@ -2265,7 +2407,7 @@ ziele-fujisan-debugger = Debugger für Atari
 ziele-fujisan-auto = Automatisch (Fujisan, wenn gefunden)
 
 # Kontext: Projekt ▸ Einstellungen ▸ Karte „Editoren“ (je Projekt abschaltbar), Namen auch in Meldungen
-release-editor-tiles = Kachel- und Karten-Editor
+release-editor-tiles = Tile- und Map-Editor
 release-editor-screen = Bildschirm-Editor
 release-editor-palette = Palette-Editor
 release-editor-tracker = Tracker
@@ -2279,3 +2421,516 @@ projekt-ohne-editor = „{ $name }“ öffnet als Text: Der { $editor } ist in d
 # Kontext: Meldung, wenn ein Befehl eines abgeschalteten Editors aufgerufen wird
 projekt-editor-aus-befehl = Der { $editor } ist in diesem Projekt abgeschaltet (Projekt ▸ Einstellungen ▸ Editoren).
 projekt-editor-ungespeichert = Im { $editor } sind noch Änderungen ungespeichert. Speichere zuerst, dann lässt er sich abschalten.
+
+# Speichern über eine außerhalb geänderte Datei (Rückfrage)
+extern-titel = Datei wurde außerhalb geändert
+extern-text = „{ $name }“ wurde seit dem letzten Laden oder Speichern an anderer Stelle geändert. „Meine Fassung speichern“ überschreibt diese Änderungen, „Fremde Fassung laden“ verwirft deine. Beides lässt sich nicht zurückholen.
+extern-meine = Meine Fassung speichern
+extern-fremde = Fremde Fassung laden
+paketui-erst-speichern = Paket: erst alle geänderten Dateien speichern.
+err-datei-extern-geaendert = „{ $name }“ wurde außerhalb geändert. Speichere zuerst im Editor; dort wählst du, welche Fassung gilt.
+
+# Gemeinsamer Rahmen der Arbeitsansichten und Bausteine (DESIGN.md §4, §11)
+rahmen-neu = Neu …
+rahmen-oeffnen = Öffnen …
+rahmen-mehr = Weitere Aktionen
+rahmen-dateiaktionen = Datei
+rahmen-werkzeuge = Werkzeugleiste
+rahmen-seitenspalte = Seitenspalte
+rahmen-ungespeichert = ungespeichert
+rahmen-art-werkzeug = Werkzeug
+rahmen-art-dokument = Dokument
+rahmen-art-info = Info
+zahlenfeld-mehr = Erhöhen
+zahlenfeld-weniger = Verringern
+zahlenfeld-erwartet = Gib eine Zahl von { $min } bis { $max } ein.
+sprite-liste-titel = Bilder und Animationen
+sprite-bild-aktionen = Bild bearbeiten
+sprite-gruppe-umformen = Umformen
+sprite-gruppe-ansicht = Ansicht
+sprite-onion-grund = erst ab dem zweiten Bild
+sprite-kasten-zeichenfarbe = Zeichenfarbe
+sprite-kasten-vorschau = Vorschau und Speicher
+sprite-info-je-bild = je Bild
+sprite-info-gesamt = gesamt ({ $n ->
+    [one] { $n } Bild
+   *[other] { $n } Bilder
+})
+sprite-info-byte = { $n } Byte
+gallery-bausteine-label = Bausteine des Rahmens
+gallery-ankreuz-a = Mehrfachauswahl A
+gallery-ankreuz-b = Mehrfachauswahl B
+gallery-ankreuz-hinweis = Wirkt erst bei der Übernahme.
+gallery-liste-label = Mehrzeilenliste
+gallery-liste-lang = Ein sehr langer Eintrag, der in einer schmalen Spalte umbricht und nie abgeschnitten wird
+gallery-button-danger = Löschen
+tracker-marke = Song
+tracker-marke-play = PLAY
+tracker-muster = Muster
+tracker-gruppe-wiedergabe = Wiedergabe
+tracker-gruppe-umformen = Umformen
+tracker-kasten-eingabe = Eingabe
+tracker-kasten-info = Überblick
+disk-marke = Diskette
+disk-liste-titel = Disketten des Projekts
+disk-liste-keine = Das Projekt enthält noch keine Diskette.
+disk-flaeche-label = Verzeichnis und Belegungskarte
+disk-format = Format
+disk-groesse = Größe
+hexui-marke = Hex
+hexui-suche-titel = Suche
+hexui-name = Name
+hexui-groesse = Größe
+spk-marke = Speicher
+spk-bedienung = Bedienung
+
+# Debugger im Rahmen (0.5.0, Etappe 2)
+dbgui-marke = Debug
+dbgui-keine-sitzung = Keine Debug-Sitzung
+dbgui-grund-ohne-register = Dieses Gerät liefert keine CPU-Register.
+dbgui-zeile = Zeile
+dbgui-lauf = Lauf
+dbgui-schritte = Schritte
+dbgui-ansicht = Ansicht
+dbgui-ansicht-code = Code
+dbgui-ansicht-codedis = Code + Disassembly
+dbgui-ziel = Ziel
+dbgui-ende-knopf = Debuggen beenden
+dbgui-kurz-weiter = Weiter
+dbgui-kurz-pause = Anhalten
+dbgui-kurz-ende = Beenden
+dbgui-kurz-ueber = Über
+dbgui-kurz-hinein = Hinein
+dbgui-kurz-raus = Hinaus
+dbgui-kurz-rueck = Rückblick
+dbgui-punkt-neu = Haltepunkt anlegen
+dbgui-beob-neu = Beobachtung anlegen
+dbgui-zum-quelltext = Zum Quelltext
+dbgui-speicher-titel = Speicher
+dbgui-cpu = CPU
+dbgui-ohne-quelle = Für diese Stelle gibt es keinen Quelltext (zum Beispiel im ROM). Die Disassembly zeigt sie.
+dbgui-im-editor = Im Editor öffnen
+dbgui-quelle = Quelltext { $datei }
+dbgui-quelle-fehlt = Die Datei { $datei } lässt sich nicht lesen.
+dbgui-haltepunkt-zeile = Haltepunkt in Zeile { $n }
+dbgui-zeile-waehlen = Quelltextzeile { $n } wählen
+
+# Debugger: Aufrufkette, Namen, Werte (Etappe 2, M2)
+dbgui-kette = Aufrufkette
+dbgui-kette-hinweis = Klick auf eine Ebene zeigt dort den Quelltext.
+dbgui-ebene-von = Ebene { $n } von { $m }
+dbgui-zurueck-pc = Zurück zum PC
+dbgui-ret-hier = kommt hierher zurück
+dbgui-namen = Namen
+dbgui-namen-label = Namen statt Zahlen
+dbgui-stack-tab = Stack
+dbgui-stack-bytes = Bytes
+dbgui-stack-bedeutung = Bedeutung
+dbgui-stack-jsr = JSR geprüft
+dbgui-stack-system = Systemstart
+dbgui-stack-unklar = unklar
+dbgui-stack-hinweis = Die Kette wird aus den Rücksprungadressen erraten: vor dem Ziel muss ein JSR stehen. Selbst abgelegte Werte (PHA) und Sprungtabellen mit RTS erscheinen als „unklar“ und nicht als Aufruf.
+dbgui-springt = springt
+dbgui-springt-nicht = springt nicht
+dbgui-bild-mehr = Mehr
+dbgui-unten-zu = Ablage zuklappen
+dbgui-unten-auf = Ablage aufklappen
+
+# Debugger: Speicher folgt, Sperren (Etappe 2, M3)
+dbgui-folgen = Folgen
+dbgui-folgen-liest = nächster Zugriff: liest ${ $a } { $name }
+dbgui-folgen-schreibt = nächster Zugriff: schreibt ${ $a } { $name }
+dbgui-folgen-gesperrt = „Folgen“ ist gesperrt: Zugriffe lassen sich nur aus den Registern berechnen.
+dbgui-kette-nicht-titel = Aufrufkette – nicht verfügbar
+dbgui-kette-nicht = Dieses Gerät liefert keinen Stackpointer.
+dbgui-punkte-nicht-titel = Haltepunkte – nicht verfügbar
+dbgui-punkte-nicht = Dieses Gerät kennt keine Haltepunkte. Starte dafür mit VICE.
+dbgui-ohne-register-titel = Keine laufende Zeile, keine Werte
+dbgui-ohne-register = Der Quelltext bleibt zum Nachschlagen. Ohne CPU-Register weiß VintageCoder nicht, wo das Programm steht.
+dbgui-status-live = läuft · Speicher wird auf Knopfdruck gelesen
+
+# Debugger: VICE vor 3.10, Zugriffe (Etappe 2, M4)
+dbgui-vice-einrichten = Emulatoren einrichten
+dbgui-zugriffe = Zugriffe
+# Kontext: Fehlercode projekt-schreibgeschuetzt (#59)
+err-projekt-schreibgeschuetzt = Dieses Projekt liegt in einem schreibgeschützten Ordner ({ $path }). Build und Speichern sind dort nicht möglich. Lege eine Kopie an und arbeite in der Kopie.
+
+# Kontext: Hinweis beim ersten Build oder Ändern in einem schreibgeschützten Projekt (#59)
+schreibschutz-titel = Schreibgeschütztes Projekt
+schreibschutz-text = Dieses Projekt liegt in einem schreibgeschützten Bereich ({ $path }). Änderungen und Build sind dort nicht möglich. Lege eine Kopie an und arbeite in der Kopie.
+schreibschutz-kopie = Kopie anlegen …
+schreibschutz-ansehen = Nur ansehen
+
+# Debugger E2 „Bild“: Ansicht, Strahl, „Was liegt dort?“ (Konzept-Debugger-Aufwertung, Ideen 5 und 6)
+dbgui-ansicht-bild = Bild
+dbgui-bild-kein-geraet = Kein Bild von diesem Gerät
+dbgui-bild-kein-geraet-text = Dieses Gerät liefert kein Bild. Der Quelltext bleibt deine Hauptansicht; Register, Speicher und Haltepunkte gehen wie gewohnt.
+dbgui-bild-vom-halt = Das Programm läuft: Das Bild ist das vom letzten Halt.
+dbgui-bild-vergroessern = Vergrößern
+dbgui-bild-verkleinern = Verkleinern
+dbgui-bild-gross-label = Bild des Emulators. Pfeiltasten wählen einen Bildpunkt, Eingabe hält ihn fest, Esc geht zurück.
+dbgui-strahl-anzeigen = Strahl anzeigen
+dbgui-strahl-zeile = Strahl: Zeile { $zeile } · Zyklus { $zyklus }
+dbgui-strahl-laeuft = Der Strahl wird beim Halt gelesen.
+dbgui-strahl-nicht = Der Strahl wird nur für VICE 3.10 mit PAL eingezeichnet.
+dbgui-strahl-keiner = Beim letzten Halt wurde kein Strahl gelesen.
+dbgui-strahl-titel = Strahl
+dbgui-strahl-zeile-lbl = Zeile
+dbgui-strahl-zyklus-lbl = Zyklus
+dbgui-von = von
+dbgui-strahl-seit = seit Bildanfang
+dbgui-takte = Takte
+dbgui-strahl-bereich = Bereich
+dbgui-bereich-oben = Oberer Rand
+dbgui-bereich-unten = Unterer Rand
+dbgui-bereich-text = Textzeile { $z }
+dbgui-strahl-alt = Unter der Linie steht noch das vorige Bild (abgedunkelt). Die Zeile des Strahls selbst ist noch nicht gezeichnet.
+dbgui-unter-zeiger = Unter dem Zeiger
+dbgui-gewaehlt = Gewählter Punkt
+dbgui-was-nicht = „Was liegt dort?“ gibt es nur für den C64 mit VICE 3.10 (PAL) und nur, wenn das Programm angehalten ist.
+dbgui-was-hinweis = Zeige oder klicke auf einen Punkt im Bild, oder wähle ihn mit den Pfeiltasten.
+dbgui-pixel = Bildpunkt
+dbgui-zelle = Zelle
+dbgui-zelle-wert = Spalte { $spalte }, Zeile { $zeile }
+dbgui-zeichen = Zeichencode
+dbgui-farbbyte = Farbbyte
+dbgui-farb-ram = Farb-RAM
+dbgui-bitmap-bei = Bitmap bei
+dbgui-zeichenform = Zeichenform bei
+dbgui-zeichen-rom = Zeichen-ROM
+dbgui-bereich = Bereich
+dbgui-rand = Rahmen
+dbgui-modus = Betriebsart
+dbgui-modus-text = Text
+dbgui-modus-mehrfarbtext = Mehrfarbtext
+dbgui-modus-ecm = Text mit erweitertem Hintergrund (ECM)
+dbgui-modus-bitmap = Bitmap
+dbgui-modus-mehrfarbbitmap = Mehrfarben-Bitmap
+dbgui-modus-ungueltig = ungültige Kombination (schwarz)
+dbgui-sprites-hier = Sprites hier
+dbgui-zeiger = Zeiger
+dbgui-keine = keine
+dbgui-und = und
+dbgui-bild-halte-aenderung = Halte an, wenn das jemand ändert
+dbgui-bild-im-speicher = Im Speicher zeigen
+dbgui-bild-beobachtet = Beobachtet Schreibzugriffe auf { $a }.
+dbgui-bild-beobachten-fehlt = Die Beobachtung ließ sich nicht setzen. Prüfe die Liste der Haltepunkte.
+dbgui-was-grenze = Gedeutet wird der Zustand von jetzt (VIC-Bank, $D011, $D016, $D018, Sprite-Register). Wechselt dein Programm das mitten im Bild (Raster-Splits, Sprite-Multiplexer), kann die Zuordnung abweichen.
+dbgui-fuss-bild = Zeiger: Zeile { $zeile } · Zyklus { $zyklus }
+dbgui-c64-farben = Schwarz|Weiß|Rot|Cyan|Violett|Grün|Blau|Gelb|Orange|Braun|Hellrot|Dunkelgrau|Mittelgrau|Hellgrün|Hellblau|Hellgrau
+
+# Kontext: Projekt ▸ Projektstruktur (dev#79): wer bindet wen ein
+nav-projekt-struktur = Projektstruktur
+view-title-projekt-struktur = Projekt: Projektstruktur
+tree-in-struktur-zeigen = In Projektstruktur zeigen
+struktur-laedt = Die Projektstruktur wird gelesen …
+struktur-leer-titel = Noch keine Programme im Projekt
+struktur-leer-text = Nimm im Projektbaum per Rechtsklick eine Quelldatei als Programm auf („Als Programm aufnehmen“). Dann siehst du hier, welche Dateien sie einbindet.
+struktur-leer-knopf = Projekt-Einstellungen …
+struktur-leiste = Projektstruktur
+struktur-ansicht = Ansicht
+struktur-ansicht-liste = Liste
+struktur-ansicht-graph = Graph
+struktur-nicht-aktive = Nicht aktive zeigen
+struktur-alles-auf = Alles aufklappen
+struktur-alles-zu = Alles zuklappen
+struktur-gross = Vergrößern
+struktur-klein = Verkleinern
+struktur-zahlen = { $p ->
+    [one] 1 Programm
+   *[other] { $p } Programme
+ } · { $e } eingebunden · { $n } nicht aktiv
+struktur-zahl-fehlend = { $n ->
+    [one] 1 Datei fehlt
+   *[other] { $n } Dateien fehlen
+ }
+struktur-zahl-zyklen = { $n ->
+    [one] 1 Zyklus
+   *[other] { $n } Zyklen
+ }
+struktur-label = Projektstruktur nach Einbindung
+struktur-graph-label = Graph der Include-Beziehungen
+struktur-graph-tasten = Pfeiltasten verschieben den Graphen, Plus und Minus zoomen, 0 passt ein. Tab springt zu den Dateien: dort wechseln die Pfeiltasten zwischen verbundenen Dateien, Eingabe öffnet die Datei, Esc geht zurück zum Graphen.
+struktur-zoom = Zoom
+struktur-zoom-plus = Hineinzoomen
+struktur-zoom-minus = Herauszoomen
+struktur-einpassen = Einpassen
+struktur-marke-medium = MED
+struktur-marke-missing = FEHLT
+struktur-marke-zyklus = ZYKLUS
+struktur-tip-medium = Medium (Sprite, Zeichensatz, Musik …): wird beim Einbinden in Quelltext umgewandelt, hat selbst keine Includes.
+struktur-tip-missing = Datei nicht gefunden: Der Pfad im Quelltext führt ins Leere. Der Build meldet das als Fehler.
+struktur-tip-zyklus = Zyklus: Die Datei bindet sich selbst oder eine Datei ein, die sie wieder einbindet. Weiter aufklappen geht nicht.
+struktur-zustand-start = Start-Programm
+struktur-zustand-prg = Programm
+struktur-zustand-inc = Eingebunden
+struktur-zustand-off = Nicht aktiv
+struktur-zustand-medium = Medium
+struktur-zustand-missing = Datei nicht gefunden
+struktur-zeile = Zeile { $n }
+struktur-keine-includes = In den Programmen steht keine Include-Anweisung.
+struktur-detail-titel = Einzelheiten
+struktur-detail-leer = Wähle eine Datei, dann siehst du, was sie einbindet und wer sie einbindet.
+struktur-bindet-ein = Bindet ein
+struktur-eingebunden-von = Eingebunden von
+struktur-nichts = nichts
+struktur-fehlt-meldung = Datei nicht gefunden: { $f }
+struktur-fehlt-pruefen = Warum fehlt die Datei?
+struktur-leg-pfeil = bindet ein
+struktur-leg-zyklus = Zyklus
+struktur-leg-fehlt = Datei fehlt
+struktur-grenzen = Nur Include-Anweisungen im Quelltext mit Pfad in Anführungszeichen; nicht erfasst: .incbin, Systembibliotheken in spitzen Klammern, Pfade aus Makros und Bedingungen.
+struktur-grenzen-knopf = Grenzen dieser Ansicht
+# Debugger E3 „Zeit“: Rückblick und Takte (Konzept-Debugger-Aufwertung, Ideen 7 und 9; Versionssperre dev#83)
+dbgui-rb-kopf = { $n ->
+    [0] Rückblick: am Halt
+    [one] Rückblick: 1 Befehl vor dem Halt
+   *[other] Rückblick: { $n } Befehle vor dem Halt
+ }
+dbgui-rb-nur-lesen = Nur lesen: Register und Befehle von damals, Speicher und Bild von jetzt. Nichts wird zurückgespult.
+dbgui-rb-zurueck = Zurück zum Jetzt
+dbgui-rb-regler = Rückblick: Befehle vor dem Halt
+dbgui-rb-jetzt = jetzt
+dbgui-rb-liste = Verlauf
+dbgui-rb-puffer = Geladen: { $n } Befehle. VICE merkt sich höchstens { $puffer }; ältere Befehle gibt es nicht.
+dbgui-rb-puffer-vorgabe = Geladen: { $n } Befehle. Die Puffergröße von VICE ließ sich nicht lesen; angenommen sind { $puffer }.
+dbgui-rb-nur-zeilen = Angezeigt werden die letzten { $max } Befehle, der Regler reicht weiter zurück.
+dbgui-rb-spalte-schritt = Schritt
+dbgui-rb-spalte-adresse = Adresse
+dbgui-rb-spalte-befehl = Befehl
+dbgui-rb-spalte-takt = Takt
+dbgui-rb-leer = Der Verlauf ist noch leer. Er füllt sich, sobald das Programm Befehle ausgeführt hat.
+dbgui-rb-laeuft = Das Programm läuft. Der Verlauf wird beim nächsten Halt gelesen.
+dbgui-rb-laedt = Der Verlauf wird gelesen …
+dbgui-rb-fehler = Der Verlauf ließ sich nicht lesen: { $text }
+dbgui-rb-tabelle = Letzte Befehle, neueste oben. Pfeil hoch und runter wählen, Pos1 geht zum Halt, Esc zurück zum Jetzt.
+dbgui-rb-cpu-damals = CPU damals
+dbgui-rb-vor-befehl = vor dem Befehl { $befehl }
+dbgui-rb-danach = Danach
+dbgui-rb-danach-nichts = Der Befehl hat kein Register und kein Flag geändert.
+dbgui-rb-bildschirm-jetzt = Bildschirm (jetzt)
+dbgui-rb-fuss = Rückblick { $k } von { $n } · Pfeiltasten: ein Befehl · Esc: zurück zum Jetzt
+dbgui-rb-quelle = Zeile des Befehls aus dem Rückblick
+dbgui-rb-ohne-zeile = Dieser Befehl liegt außerhalb deines Programms (ROM, KERNAL oder Daten): keine Quellzeile.
+dbgui-ansicht-takte = Takte
+dbgui-tk-titel = Takte im Verlauf
+dbgui-tk-statistik = { $n } Befehle · { $takte } Takte
+dbgui-tk-zeilen-nur = ≈ { $zeilen } Rasterzeilen
+dbgui-tk-an-der-zeile = Takte an der Zeile
+dbgui-tk-leiste = Verteilung der Takte auf die Routinen
+dbgui-tk-leiste-rest = alles übrige
+dbgui-tk-routinen = Routinen
+dbgui-tk-spalte-nr = Nr.
+dbgui-tk-spalte-routine = Routine
+dbgui-tk-spalte-aufrufe = Aufrufe
+dbgui-tk-spalte-takte = Takte
+dbgui-tk-spalte-zeilen = Zeilen
+dbgui-tk-spalte-anteil = Anteil
+dbgui-tk-system = System (außerhalb deines Programms)
+dbgui-tk-hinweis = Die Takte eines Befehls zählen zu der Routine, in der er steht. Ein Interrupt erscheint deshalb als eigene Zeile. „Zeilen“ sind Rasterzeilen (PAL: 63 Takte). Gemessen wird am Taktzähler von VICE, gestohlene Takte der Grafik sind mit drin.
+dbgui-tk-puffer = VICE merkt sich höchstens { $puffer } Befehle; geladen sind { $n }. Das reicht für ungefähr { $anteil } % eines PAL-Bildes.
+dbgui-tk-luecken = { $n } Sprünge des Taktzählers wurden nicht mitgerechnet (zum Beispiel nach einem Reset).
+dbgui-tk-leer = Noch keine Befehle im Verlauf. Lass das Programm laufen und halte es an.
+dbgui-tk-laeuft = Das Programm läuft. Die Takte werden beim nächsten Halt gelesen.
+dbgui-tk-laedt = Der Verlauf wird gelesen …
+dbgui-tk-gesperrt-titel = Takte gehen mit dieser Version nicht
+dbgui-tk-gesperrt-geraet-titel = Takte gehen mit diesem Gerät nicht
+dbgui-tk-gesperrt-text = Die Takte und der Rückblick lesen den CPU-Verlauf von VICE. Alles andere im Debugger funktioniert wie gewohnt. Du kannst eine neuere Version einrichten oder die Laufzeit einzelner Routinen wie bisher in den Tests messen.
+dbgui-tk-gesperrt-geraet-text = Die Takte und der Rückblick lesen den CPU-Verlauf von VICE. Dieses Gerät hat keinen. Alles andere im Debugger funktioniert, soweit das Gerät es kann.
+dbgui-tk-kasten-titel = Takte
+dbgui-tk-kasten-gesperrt = Takte – nicht verfügbar
+dbgui-tk-seit-halt = Seit dem vorigen Halt
+dbgui-tk-seit-halt-wert = { $takte } Takte
+dbgui-tk-seit-halt-nochnicht = Erst nach dem zweiten Halt.
+dbgui-tk-zaehler = Taktzähler
+dbgui-tk-genau = Der letzte Befehl zählt mit seinen Tabellentakten; Sprünge und Seitenwechsel können 1 bis 2 Takte mehr brauchen.
+dbgui-tk-kasten-laeuft = Die Takte werden beim Halt gelesen.
+dbgui-tk-ansehen = Takte ansehen
+dbgui-tk-einheit = Tk
+
+# Debugger: Haltepunkt auf Rasterzeile (Versionssperre `rasterhalt`, VICE ab 3.10)
+dbgui-art-raster = Rasterzeile
+dbgui-raster-zeile = Rasterzeile (0–{ $max })
+dbgui-raster-zyklus = Ab Zyklus (optional, 0–{ $max })
+dbgui-raster-eintrag = Zeile { $n }
+dbgui-raster-eintrag-zyklus = Zeile { $n } ab Zyklus { $c }
+dbgui-raster-hinweis = Hält am Befehl, der in dieser Zeile läuft, nicht genau in der Zeile: je Bild einmal, am ersten Befehl der Zeile (mit Zyklus: am ersten Befehl ab diesem Zyklus).
+dbgui-raster-zeile-bereich = Rasterzeile: eine ganze Zahl von 0 bis { $max }.
+dbgui-raster-zyklus-bereich = Zyklus: eine ganze Zahl von 0 bis { $max }.
+dbgui-raster-zeile-fehlt = Gib eine Rasterzeile an.
+dbgui-raster-nicht-gemessen = Haltepunkte auf Rasterzeilen gibt es nur für den C64 mit VICE (x64sc); nur dort sind sie gemessen.
+dbgui-raster-gesperrt-titel = Rasterzeile – nicht verfügbar
+
+# BASIC-Debugger
+dbgui-var-titel = Variablen
+dbgui-var-name = Name
+dbgui-var-typ = Typ
+dbgui-var-wert = Wert
+dbgui-var-typ-num = Zahl
+dbgui-var-typ-int = Integer
+dbgui-var-typ-str = String
+dbgui-var-typ-fn = Funktion
+dbgui-var-suchen = Variable suchen
+dbgui-var-leer = Noch keine Variablen.
+dbgui-var-nichts = Keine Variable passt.
+dbgui-var-geaendert = seit dem vorigen Halt geändert
+dbgui-var-elemente = { $n } Elemente
+dbgui-var-string = Länge { $n } · { $a }
+dbgui-var-gekuerzt = Gezeigt: { $n } von { $m } Elementen.
+dbgui-basic-zeile = Zeile { $n }
+dbgui-basic-anweisung = Anweisung { $n }
+dbgui-basic-halt = BASIC angehalten · { $ort }
+dbgui-basic-mitten = BASIC angehalten mitten in der Anweisung · { $ort }
+dbgui-basic-maschine = Maschinencode aus Zeile { $n } · PC ${ $pc }
+dbgui-basic-direkt = BASIC: kein Programm läuft
+dbgui-basic-beendet = BASIC-Programm beendet
+dbgui-basic-hier = Hier
+dbgui-basic-for = bis { $bis } Schritt { $schritt }
+dbgui-basic-gesperrt-titel = BASIC-Ansicht – nicht verfügbar
+dbgui-basic-rom-unbekannt = Unbekannte BASIC-Version: nur Maschinenebene.
+dbgui-basic-rom-unbestaetigt = BASIC-Version unbestätigt: Variablen und Aufrufkette sind eine Deutung.
+dbgui-basic-experimentell = BASIC-Debugger – experimentell: Nur für den C64, BASIC V2 und VICE 3.10 unter macOS gebaut; die Bedienung ist noch nicht von Hand geprüft.
+dbgui-basic-version = Mit VICE { $v } ist die BASIC-Ansicht nicht gemessen (nur VICE 3.10 unter macOS).
+dbgui-basic-abweichung = Das Programm im Emulator weicht vom Build ab: keine Quellzeilen.
+dbgui-basic-kein-unterprogramm = Du bist in keinem Unterprogramm.
+dbgui-basic-nur-maschine = Nur im Maschinencode (SYS, #asm).
+dbgui-basic-verlauf-leer = Noch keine Halte.
+dbgui-basic-verlauf-hinweis = Die Anweisungen der bisherigen Halte, neueste oben. Nur lesen.
+dbgui-basic-maschine-an = CPU und Chips zeigen
+dbgui-basic-maschine-aus = CPU und Chips verbergen
+dbgui-art-zeile = BASIC
+# Kontext: Haltepunktliste, BASIC
+dbgui-art-basic-zeile = BASIC-Zeile
+dbgui-punkt-bearbeiten = Bedingung und Ignorieren ändern
+dbgui-punkt-uebernehmen = Übernehmen
+dbgui-basic-feld-zeile = Zeilennummer
+dbgui-basic-feld-bedingung = Bedingung (leer: immer)
+dbgui-basic-bedingung-beispiel = z. B. a>5 and n$="x"
+dbgui-basic-bedingung-hinweis = Schreib sie wie nach IF. Mit Bedingung oder Ignorieren hält der Emulator bei jedem Durchlauf der Zeile kurz an: Das Programm läuft dann langsamer.
+dbgui-schritt-anweisung = Anweisung
+dbgui-schritt-anweisung-lang = Schritt: Anweisung
+dbgui-schritt-zeile = Zeile
+dbgui-schritt-zeile-lang = Schritt: Zeile
+status-debug-basic = Debug: angehalten in Zeile { $n }
+
+# Zusatzfenster (dev#116): herausgelöste Ansichten
+fenster-titel-hilfe = Hilfe
+fenster-ins-haupt = Ins Hauptfenster
+fenster-themen = Themen
+fenster-titel-sprites = Sprite-Editor
+fenster-titel-zeichensatz = Zeichensatz-Editor
+fenster-titel-kacheln = Tile-Editor
+fenster-titel-karten = Map-Editor
+fenster-titel-bildschirm = Bildschirm-Editor
+fenster-titel-palette = Palette-Editor
+fenster-titel-tracker = Tracker
+fenster-titel-disk = Disk-Editor
+fenster-titel-debugger = Debugger
+fenster-titel-hex = Hex-Ansicht
+fenster-titel-speicher = Speicherkarte
+fenster-titel-register = Register-Designer
+fenster-geloest-titel = { $name } ist in einem eigenen Fenster
+fenster-geloest-text = Die Datei wird dort bearbeitet und gespeichert. Ein Klick im Projektbaum öffnet Dateien dieser Art dort.
+fenster-geloest-zeigen = Fenster zeigen
+fenster-geloest-text-debug = Die Debug-Sitzung läuft dort weiter. Schritte, Haltepunkte und die Ausführungszeile im Code gelten weiter wie bisher.
+fenster-geloest-debug-keine = Keine Debug-Sitzung aktiv
+fenster-geloest-text-hex = Die Datei liest du dort; verändert wird sie nie. Ein Klick auf eine Binärdatei im Projektbaum öffnet sie dort.
+fenster-geloest-text-speicher = Die Karte zeigt dort den Stand des letzten Builds und folgt jedem neuen Build.
+fenster-geloest-text-register = Auswahl und die bestimmten Bits bleiben dort erhalten. Lesen aus dem Quelltext und Einfügen in den Editor wirken weiter auf deine Quelltext-Reiter.
+fenster-geloest-disk = Ziehe eine Datei aus dem Projektbaum hierher, um sie auf die dort offene Diskette zu legen.
+fenster-disk-abgelegt = { $name }: { $text } (noch nicht gespeichert)
+fenster-disk-nicht = { $name }: { $text }
+fenster-disk-oeffnet = { $name } wird im Disk-Fenster geöffnet
+fenster-nichts-hier = Wähle im Menü der Statuszeile, welches Fenster zurückkommen soll
+fenster-bleibt-offen = { $name } bleibt offen: dort sind Änderungen noch nicht gespeichert
+fenster-belegt = { $name } bleibt im eigenen Fenster: speichere zuerst die Datei, die hier im selben Editor offen ist
+err-fenster-nicht-gespeichert = Die Datei konnte von hier nicht gespeichert werden. Speichere sie in ihrem Fenster
+fenster-nichts-loesbar = Diese Ansicht lässt sich nicht in einem eigenen Fenster öffnen. Das geht mit der Hilfe (F1) und mit Ansichten, die dafür einen Knopf in der Kopfzeile haben.
+fenster-nichts-offen = Es ist kein Zusatzfenster offen.
+fenster-status = { $n ->
+    [one] 1 Fenster
+   *[other] { $n } Fenster
+}
+fenster-liste = Zusatzfenster
+fenster-zeigen = { $name } zeigen
+fenster-holen = { $name } ins Hauptfenster holen
+fenster-ziehen-tip = Aus dem Fenster ziehen öffnet die Ansicht in einem eigenen Fenster.
+fenster-ziehen-los = Loslassen: eigenes Fenster
+fenster-tour = Geführte Tour im Hauptfenster starten
+# Kontext: Fehlercode fenster-fehler
+err-fenster-fehler = Das Fenster ließ sich nicht öffnen: { $detail }
+
+# Systembibliothek: eigene Kopie im Projekt und Absprung (Wunsch 2026-12-15)
+include-system-kopieren = Systembibliothek ins Projekt kopieren
+include-system-oeffnen = Systembibliothek öffnen (schreibgeschützt)
+system-kopiert = { $path } ist jetzt eine Datei im Projekt; die Include-Zeile zeigt darauf.
+system-kopie-schon-da = { $path } gab es schon (gleicher Inhalt); die Include-Zeile zeigt darauf.
+system-kopie-nur-kopiert = Kopie liegt als { $path } im Projekt.
+system-kopieren-knopf = Ins Projekt kopieren
+# Kontext: Fehlercode system-kopie-existiert
+err-system-kopie-existiert = { $rel } gibt es schon und ist anders als die Systembibliothek. Sie wird nicht überschrieben; benenne die Datei um oder lösche sie.
+
+# Code-Fenster (dev#116, E3a): Text-Reiter in einem eigenen Fenster
+fenster-titel-code = Code
+code-fenster-leer-titel = { $n ->
+    [one] 1 Datei ist im Code-Fenster
+   *[other] { $n } Dateien sind im Code-Fenster
+}
+code-fenster-leer-text = Öffne hier eine Datei oder hole die Reiter zurück. Eine Datei, die im Code-Fenster offen ist, öffnet sich dort.
+code-fenster-alle-holen = Alle Reiter ins Hauptfenster
+code-fenster-leer = Keine Datei offen. Öffne eine Datei im Hauptfenster oder ziehe einen Reiter hierher.
+tab-eigenes-fenster = In eigenem Fenster öffnen
+tab-ins-hauptfenster = Ins Hauptfenster
+code-fenster-ins-haupt = Aktiven Reiter ins Hauptfenster
+code-fenster-eigenes = Aktiven Reiter in eigenem Fenster öffnen
+code-fenster-geoeffnet = { $name } im Code-Fenster geöffnet
+code-haupt-geoeffnet = { $name } im Hauptfenster geöffnet
+code-umzug-nicht = { $name } ließ sich nicht in das andere Fenster übergeben und bleibt hier
+code-umzug-system = Dieser Reiter ist schreibgeschützt und bleibt, wo er ist
+tab-ziehen-tip = Aus dem Fenster ziehen öffnet die Datei in einem eigenen Fenster.
+tab-ziehen-tip-code = Aus dem Fenster ziehen öffnet die Datei im Code-Fenster.
+tab-ziehen-tip-haupt = Aus dem Fenster ziehen schickt die Datei ins Hauptfenster.
+tab-zug-eigenes = Loslassen: eigenes Fenster · Esc bricht ab
+tab-zug-code = Loslassen: ins Code-Fenster · Esc bricht ab
+tab-zug-haupt = Loslassen: ins Hauptfenster · Esc bricht ab
+tab-zug-letzter = Loslassen: ins Hauptfenster · das Code-Fenster schließt sich · Esc bricht ab
+tab-zug-ansage = { $name } wird gezogen.
+tab-jetzt-code = { $name } ist jetzt im Code-Fenster
+tab-jetzt-haupt = { $name } ist jetzt im Hauptfenster
+tab-jetzt-haupt-mehrere = { $n } Reiter sind jetzt im Hauptfenster
+tab-unterwegs = Der Reiter ist unterwegs
+code-fuss-kurz = { $line }:{ $col }
+code-fuss-probleme = { $n ->
+    [0] Keine Probleme
+    [one] 1 Problem
+   *[other] { $n } Probleme
+}
+code-notfall = Das Code-Fenster hat nicht geantwortet. { $namen } kam aus der Zwischenkopie ins Hauptfenster zurück.
+sicherung-titel = Ungespeicherte Änderungen wiederherstellen?
+sicherung-text = Beim letzten Mal wurde VintageCoder beendet, ohne dass alles gespeichert war: { $namen }. Die Änderungen liegen als Zwischenkopie vor.
+sicherung-wiederherstellen = Wiederherstellen
+sicherung-verwerfen = Verwerfen
+sicherung-fertig = { $n ->
+    [one] 1 Datei aus der Zwischenkopie wiederhergestellt (noch nicht gespeichert)
+   *[other] { $n } Dateien aus der Zwischenkopie wiederhergestellt (noch nicht gespeichert)
+}
+err-fenster-reiter-unterwegs = Der Reiter wechselt gerade das Fenster. Versuche es gleich noch einmal.
+err-fenster-reiter-fremd = Die Datei gehört dem anderen Fenster.
+err-fenster-antwortet-nicht = Das Fenster { $fenster } hat nicht geantwortet.
+code-fuss-label = Fußzeile des Code-Fensters
+# E3-Nachbesserung: Maschine-Panel bei offenem Debugger-Fenster, Punkte nur für die Sitzung
+machine-fern-halt = Angehalten bei ${ $pc }
+machine-fern-basic = Angehalten in Zeile { $n }
+machine-fern-beendet = Beendet
+machine-fern-keine = Keine Sitzung
+machine-fern-hinweis = Das volle Panel mit Registern, Flags und Bild steht im Debugger-Fenster.
+dbgui-nur-sitzung = Nur in dieser Sitzung
+dbgui-nur-sitzung-text = Nur in dieser Sitzung: Die Datei gehört nicht zum Projekt. Der Haltepunkt wird nicht gemerkt und ist mit der Sitzung weg.
+# Zeitlupe: aktuelle Zeile mitlaufen lassen (dev#158)
+dbgui-zeit-pc = Aktuelle Zeile mitlaufen lassen
+dbgui-zeit-pc-grund-aus = Gilt nur mit „Live (Zeitlupe)“.
+dbgui-zeit-pc-grund-geraet = Dieses Gerät liefert den Program Counter nicht mit dem Bild.
+dbgui-zeit-pc-grund-basic = Im BASIC-Debugger gibt es diese Zeile nicht: Dort zählt die BASIC-Zeile beim Halt.
+dbgui-zeit-marke = Zeitlupe: Stichprobe, kein Halt
+dbgui-zeit-marke-datei = Zeitlupe: { $datei }, Zeile { $n } (Stichprobe, kein Halt)
+dbgui-zeit-marke-ohne = Zeitlupe: ${ $pc } ohne Quelltextzeile (Stichprobe, kein Halt)

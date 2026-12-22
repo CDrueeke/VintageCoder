@@ -203,3 +203,52 @@ crates/vc-emu/src/mega65.rs	== Beenden: angehalten
 
 # Importpfad eines Moduls, kein Anzeigetext
 ui/src/views/DiskView.svelte	../lib/projekt.svelte
+
+# Kennungen der Anker der geführten Tour (data-tour), nie angezeigt (Konzept Guided Tour)
+ui/src/lib/tour/anker.ts	*
+ui/src/lib/programme.svelte.ts	./projekt.svelte
+ui/src/lib/components/ProjectTree.svelte	../projekt.svelte
+ui/src/lib/editor.svelte.ts	./projekt.svelte
+# Projektstruktur (dev#79): Importpfade und Bereichskennung `projekt` (Kennungen, nie angezeigt)
+ui/src/lib/struktur.svelte.ts	projekt
+ui/src/views/projekt/Struktur.svelte	projekt
+
+# Geführte Tour: Kennungen (Anker, Befehle der Befehlstabelle, Feld in tour.json), kein Anzeigetext
+ui/src/App.svelte	kopf.bauen
+ui/src/lib/components/TourKarte.svelte	bauen
+ui/src/lib/components/TourKarte.svelte	starten
+ui/src/lib/tour/tour.svelte.ts	hinweis
+ui/src/lib/tour/tour.svelte.ts	nein
+ui/src/lib/commands.ts	neu
+ui/src/lib/components/TourKarte.svelte	neu
+ui/src/lib/components/TourKasten.svelte	neu
+ui/src/lib/components/TourKasten.svelte	zeile
+ui/src/lib/components/TourKasten.svelte	zeile bereiche
+ui/src/lib/tour/tour.svelte.ts	neu
+ui/src/lib/tour/tour.svelte.ts	fertig
+ui/src/lib/tour/tour.svelte.ts	projekt
+
+# Zusatzfenster (dev#116): Befehlskennungen der Befehlstabelle, kein Anzeigetext
+ui/src/EditorFenster.svelte	speichern
+ui/src/EditorFenster.svelte	bauen
+ui/src/EditorFenster.svelte	starten
+ui/src/DebuggerFenster.svelte	bauen
+ui/src/DebuggerFenster.svelte	starten
+ui/src/lib/api.ts	speichern
+ui/src/lib/fenster-haupt.svelte.ts	speichern
+ui/src/lib/editoren.ts	speichern
+ui/src/EditorFenster.svelte	von
+ui/src/lib/api.ts	starten
+
+# Code-Fenster (dev#116, E3a): Befehlskennungen der Befehlstabelle und Namen von Ereignissen und Fragen zwischen den Fenstern, kein Anzeigetext
+ui/src/CodeFenster.svelte	bauen
+ui/src/CodeFenster.svelte	starten
+ui/src/CodeFenster.svelte	speichern
+ui/src/lib/api.ts	text:zeile
+ui/src/lib/textfenster.svelte.ts	speichern
+ui/src/lib/textfenster.svelte.ts	ungespeichert
+ui/src/lib/textfenster.svelte.ts	text:zeile
+
+# Lauf-Gruppe der Kopfzeile: Kennungen der Befehlstabelle (`taste("bauen")`), kein Anzeigetext
+ui/src/lib/components/Laufgruppe.svelte	bauen
+ui/src/lib/components/Laufgruppe.svelte	starten

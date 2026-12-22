@@ -1,6 +1,6 @@
 # Sprite-/PMG-Editor
 
-Zeichenfläche für C64-Sprites (hires 24×21, multicolor 12×21) und Atari Player/Missiles (8 Pixel breit, 4 Frames). Du findest den Editor im Hauptbereich **Grafik** in der zweiten Reihe unter **Sprites**; ein Doppelklick auf eine `.vcsprite`- oder `.vcpmg`-Datei im Projektbaum öffnet sie ebenfalls dort.
+Zeichenfläche für C64-Sprites (hires 24×21, multicolor 12×21) und Atari Player/Missiles (8 Pixel breit, 4 Frames). Du findest den Editor im Hauptbereich **Grafik** im Menü unter **Sprites**; ein Doppelklick auf eine `.vcsprite`- oder `.vcpmg`-Datei im Projektbaum öffnet sie ebenfalls dort.
 
 ## Aufbau
 | Bereich | Was er zeigt |
@@ -9,7 +9,7 @@ Zeichenfläche für C64-Sprites (hires 24×21, multicolor 12×21) und Atari Play
 | Mitte | die Werkzeugleiste, die **Zeichenfläche** mit dem gewählten Bild, darunter die Zeitleiste der Animation und die Fußzeile |
 | Rechts | die Karten **Farben**, **Palette**, bei Atari **Player/Missile**, **Sprite**, **Vorschau im Spiel** und **Verschieben** |
 
-![Der Reiter Grafik mit der Seite „Sprites“ und der Datei bit.vcsprite: links die Sprite-Dateien und vier Bilder, in der Mitte das 12x21 Pixel große Multicolor-Sprite einer Roboterfigur in Blau und Weiß, rechts die Karten „Farben“, „Sprite“ (Mehrfarbig an), „Vorschau im Spiel“ und „Verschieben“. Unter der Zeichenfläche steht der Hinweis „Keine Animation“.](bild:sprite-c64 "Der Sprite-Editor mit einem Multicolor-Sprite.")
+![Der Bereich „Grafik“ mit der Seite „Sprites“ und der Datei bit.vcsprite: links die vier Bilder (Frames) und die Liste der Animationen (noch leer), in der Mitte das 12x21 Pixel große Multicolor-Sprite einer Roboterfigur in Blau und Weiß, rechts die Karten „ZEICHENFARBE“, „SPRITE“ (Mehrfarbig an) und „VORSCHAU UND SPEICHER“. Unter der Zeichenfläche steht der Hinweis „Keine Animation“.](bild:sprite-c64 "Der Sprite-Editor mit einem Multicolor-Sprite.")
 
 - **Werkzeuge:** **Stift** (D), **Radierer** (E), **Pipette** (I), **Füllen** (F), **Linie** (L), **Rechteck** (R) und **Auswahl** (S: aufziehen, Cmd/Strg+C/X/V, Entf). Dazu **Waagerecht spiegeln** (X), **Senkrecht spiegeln** (Y), Rückgängig, Wiederholen, **Onion Skin** (O), **Raster** (G) und der Zoom (Verkleinern, Einpassen, Vergrößern).
 - **Rechte Maustaste** löscht.
@@ -18,6 +18,9 @@ Zeichenfläche für C64-Sprites (hires 24×21, multicolor 12×21) und Atari Play
 - **Verschieben:** vier Pfeilknöpfe schieben das Bild um einen Punkt; **Bild leeren** löscht alle Punkte.
 - **Export:** **Exportieren …** (Werkzeugleiste, Cmd/Strg+Umschalt+E), siehe [Export](help:export): 64 Bytes je Sprite-Frame; im Programm den Zeiger auf `adresse / 64` setzen.
 - Alle Werkzeuge, Zoom, Raster und Onion Skin erreichst du auch über die Befehlspalette (Cmd/Strg+K), Zoom, Raster und Onion Skin außerdem im Menü **Ansicht ▸ Editor**. Die Einzeltasten stehen unter [Tastenkürzel](help:shortcuts).
+
+## Im eigenen Fenster
+Den Sprite-Editor kannst du in ein eigenes Fenster legen, etwa auf den zweiten Bildschirm: mit dem Knopf **In eigenem Fenster öffnen** ganz rechts in der Kopfzeile, mit Cmd/Strg+Alt+A oder indem du die Überschrift aus dem Fenster ziehst. Die Datei bleibt geladen, samt Rückgängig. Im Hauptfenster steht an ihrer Stelle ein Hinweis; ein Klick auf eine Sprite-Datei im Projektbaum öffnet sie im Sprite-Fenster. **Zurück ins Hauptfenster** oder das Schließen des Fensters bringt sie zurück. Beim Beenden fragt VintageCoder auch nach ungespeicherten Änderungen im Sprite-Fenster. Jedes Projekt merkt sich seine Fenster und öffnet sie bei der Rückkehr wieder. **Exportieren …** zeigt den Dialog im Sprite-Fenster. F5 speichert von hier aus nur die Datei dieses Fensters (und wie immer die Quelltexte); Cmd/Strg+Alt+S speichert aus jedem Fenster alles. Ebenso lassen sich Zeichensatz-, Tile-, Map-, Bildschirm- und Palette-Editor, Tracker und Disk-Editor in eigene Fenster legen.
 
 ## Neue Sprite-Datei
 **Neue Sprite-Datei …** (links unter der Dateiliste, auch auf der leeren Seite des Editors) öffnet einen Dialog: Unter **Art und System** wählst du das Profil, gibst den **Namen** ein (Buchstaben, Ziffern, `_` und `-`), prüfst den **Ordner im Projekt** (Vorgabe `graphics`) und klickst auf **Anlegen**. Die Profile gibt es nur für die Zielsysteme des Projekts.

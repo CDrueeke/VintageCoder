@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Einrückung (nur im Quelltext, beim Bauen entfernt) und Bauoption „kompakt“ (Leerzeichen innerhalb der Anweisung, mit Prüfung).
+//! Einrückung (nur im Quelltext, beim Build entfernt) und Build-Option „kompakt“ (Leerzeichen innerhalb der Anweisung, mit Prüfung).
 use std::path::{Path, PathBuf};
 use vc_basic::compact::{compact_line, same_tokens};
 use vc_basic::{compile_plain_cbm, Dialect, PlainOptions};

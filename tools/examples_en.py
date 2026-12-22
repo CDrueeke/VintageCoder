@@ -11,7 +11,7 @@ Zwei Arten von Projekten:
 Aufruf:
   python3 tools/examples_en.py anlegen    Kopien der Dateien mit deutschem Text im Spiegel anlegen (vorhandene bleiben)
   python3 tools/examples_en.py pruefen    prüft den Spiegel: Code gleich, nur Kommentare/Zeichenketten/Beschreibung verschieden, keine deutschen Reste
-  python3 tools/examples_en.py bauen      baut deutsche und englische Fassung (Binärdatei `vcc` nötig) und vergleicht die Ausgabe
+  python3 tools/examples_en.py bauen      erzeugt per Build die deutsche und die englische Fassung (Binärdatei `vcc` nötig) und vergleicht die Ausgabe
 Rückgabewert 1 bei Funden."""
 import json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -174,7 +174,7 @@ def vcc():
 
 
 def bauen():
-    """Jedes Spiegelprojekt: deutsche Fassung und englische Fassung bauen (vcc build); wo nur Kommentare abweichen, müssen die Bytes gleich sein"""
+    """Jedes Spiegelprojekt: Build der deutschen und der englischen Fassung (vcc build); wo nur Kommentare abweichen, müssen die Bytes gleich sein"""
     out = []
     exe = vcc()
     seen = sorted({(p.parts[0], p.parts[1]) for p in (f.relative_to(EN) for f in EN.rglob("*") if f.is_file()) if len(p.parts) >= 3 and gewaehlt(p)})

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! BASIC mit Maschinencode: `blob "player.asm" with "song.asm"` legt den Code **hinter den BASIC-Text** ins PRG.
-//! Zweistufiger Bau: Die Adresse des Codes hängt von der Länge des BASIC-Teils ab, und dessen Länge von den Zahlen,
+//! Zweistufiger Build: Die Adresse des Codes hängt von der Länge des BASIC-Teils ab, und dessen Länge von den Zahlen,
 //! die der Übersetzer für die Einsprungadressen einsetzt. Darum wird wiederholt, bis die Adresse stabil ist.
 use std::path::{Path, PathBuf};
 use vc_asm::{assemble, Options as AsmOptions, Policy};

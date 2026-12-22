@@ -1,6 +1,6 @@
 # Character set editor
 
-Edits 256 characters (C64) or 128 characters (Atari ANTIC 2), each 8x8 pixels; multicolor as 4x8 with double-width pixels. You find the editor in the main section **Graphics**, in the second row under **Character set**. A double-click on a `.vcchar` file in the project tree also opens it there.
+Edits 256 characters (C64) or 128 characters (Atari ANTIC 2), each 8x8 pixels; multicolor as 4x8 with double-width pixels. You find the editor in the main section **Graphics**, in the menu under **Character set**. A double-click on a `.vcchar` file in the project tree also opens it there.
 
 - Select a character on the left in the **Character overview** (the arrow keys move through the grid), set pixels in the middle.
 - The order is that of the **screen codes** (not ASCII): C64 `@`=0, `A`=1 ...; Atari: space=0, digits from 16, capital letters from 33.
@@ -15,7 +15,7 @@ The editor has three areas side by side. In narrow windows, the right one moves 
 | Middle | toolbar, number of the character, the drawing area with the **Neighbors** (the character before and after) and the footer |
 | Right | **Preview in the picture**, **Template** with **Origin**, **Character** (number and position), **Colors** and **Shift** |
 
-![The character set editor in the area 'Graphics' with the file chars.vcchar. On the left is the character matrix 'CHARS' with 256 characters and the ranges 'All', 'Letters', 'Digits', 'Punctuation' and 'Custom'. In the middle is the large drawing area with a toolbar. On the right are the cards 'PREVIEW IN THE PICTURE', 'TEMPLATE', 'CHARACTER', 'COLORS' and 'SHIFT'.](bild:zeichensatz-ueberblick "The character set editor with the character matrix, drawing area and the cards on the right.")
+![The character set editor in the Graphics area with the file chars.vcchar. On the left the character matrix CHARACTERS with 256 characters and the RANGES All, Letters, Digits, Punctuation and Custom. In the middle the large drawing area with a toolbar and the neighbor characters below it, on the right the cards DRAWING COLOR, CHARSET with a template, and PREVIEW AND USAGE.](bild:zeichensatz-ueberblick "The character set editor with the character matrix, drawing area and the cards on the right.")
 
 The toolbar contains **Pen** (D), **Eraser** (E), **Eyedropper** (I), **Fill** (F), **Line** (L), **Rectangle** (R), **Selection** (S), Undo, Redo, **Flip horizontally** (X), **Flip vertically** (Y), **Grid** (G), the zoom and the file buttons **New charset …**, **Load PNG …**, **Export ...** and **Save**. **Export ...** (Cmd/Ctrl+Shift+E) opens the [export dialog](help:export). The single keys are listed under [Keyboard shortcuts](help:shortcuts).
 
@@ -27,7 +27,7 @@ The file then contains only `"base": "rom:c64/chargen#upper"` and **your changes
 
 The card **Origin** says in words where the characters come from, with a label (**OWN**, **OWN, CHANGED**, **FROM YOUR ROM** or **ROM MISSING**). Changed characters have a small dot in the overview; **Reset character to template** brings back the original of the chosen character.
 
-![The character set editor for font.vcchar. On the left is the grid of 256 characters with the range buttons 'All', 'Letters', 'Digits', 'Punctuation' and 'Custom' and the character set files. In the middle is the large drawing area for character 1 (A). On the right are the preview, the template card with a C64 character set choice and a 'Load template' button, the note 'Designed by you, no template loaded', and the character and color cards.](bild:zeichensatz-standard "The character set editor with the Template card on the right; shown here is a set of your own with only a few characters so far.")
+![The character set editor for font.vcchar: on the left the grid of 256 characters with the ranges, in the middle the large drawing area for character 1 (A), on the right the cards DRAWING COLOR, CHARSET with the template 'C64 Character set: Uppercase' and 'Load template', and PREVIEW AND USAGE showing the characters H, A and B.](bild:zeichensatz-standard "The character set editor with the Template card on the right; shown here is a set of your own with only a few characters so far.")
 
 ## Standard character sets
 The command line creates the standard character sets for the target systems of the project (with a reference to your ROM, `VC-Standard` as own copy): `vcc media std-charset` (list of sources with status) and `vcc media std-charset rom:c64/chargen#upper [--profile ID] [--copy]`. In the user interface the dialog **Add character set** does this (menu **File**: **Add standard character set ...**, **Import character set from ROM ...**, **Import character set from PNG grid ...**). It also reads a ROM file of your own or a PNG grid (16 characters per row) and puts the file into `graphics/`. A new project from the dialog **Create new project** gets its character set by itself (your ROM as a reference, otherwise the own set), see [Start page, setup assistant and new project](help:wizard).

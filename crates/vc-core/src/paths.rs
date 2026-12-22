@@ -14,9 +14,23 @@ pub fn rel_path(root: &Path, path: &Path) -> String {
     }
 }
 
+/// Windows: `std::fs::canonicalize` liefert `\\?\C:\proj`, `std::path::absolute` dagegen `C:\proj`. Für den Vergleich fällt das Vorspannstück vor einem Laufwerk weg, sonst fände
+/// `rel_str` keinen gemeinsamen Anfang und Meldungen nennen den vollen Pfad statt des Projektpfads (dev#143)
+fn ohne_verbatim(s: &str) -> &str {
+    let t = s.strip_prefix(r"\\?\").or_else(|| s.strip_prefix("//?/"));
+    match t { Some(r) if r.len() >= 2 && r.as_bytes()[0].is_ascii_alphabetic() && r.as_bytes()[1] == b':' => r, _ => s }
+}
+
+/// Doppelte Trennzeichen zusammenfassen (`/tmp//x` → `/tmp/x`): die Sprachdienste liefern bereinigte Pfade, der Projektordner kann `//` enthalten (etwa aus `$TMPDIR` mit `/` am Ende)
+fn einfach(s: &str) -> String {
+    let mut o = slashes(ohne_verbatim(s));
+    while o.contains("//") { o = o.replace("//", "/"); }
+    o
+}
+
 /// Wie [`rel_path`] auf Text: `Some(rel)`, wenn `path` unter `root` liegt (Laufwerksbuchstaben ohne Beachtung der Groß-/Kleinschreibung)
 pub fn rel_str(root: &str, path: &str) -> Option<String> {
-    let (r, p) = (slashes(root), slashes(path));
+    let (r, p) = (einfach(root), einfach(path));
     let r = r.trim_end_matches('/');
     let same = |a: &str, b: &str| if is_drive(r) { a.eq_ignore_ascii_case(b) } else { a == b };
     if p.len() > r.len() && p.is_char_boundary(r.len()) && same(&p[..r.len()], r) && p.as_bytes()[r.len()] == b'/' { Some(p[r.len() + 1..].to_string()) } else { None }
@@ -57,6 +71,13 @@ mod tests {
     use super::*;
 
     #[test]
+    fn verbatim_pfad_und_gewoehnlicher_pfad_sind_vergleichbar_dev143() {
+        assert_eq!(rel_str(r"\\?\C:\Users\x\Temp\vc-handbuch-1", r"C:\Users\x\Temp\vc-handbuch-1\graphics\bit.vcsprite").as_deref(), Some("graphics/bit.vcsprite"));
+        assert_eq!(rel_str(r"C:\Users\x\Temp\p", r"\\?\c:\Users\x\Temp\p\graphics\bit.vcsprite").as_deref(), Some("graphics/bit.vcsprite"));
+        assert_eq!(rel_path(Path::new(r"\\?\C:\p"), Path::new(r"C:\p\a\b.asm")), "a/b.asm");
+    }
+
+    #[test]
     fn windows_pfade_als_text() {
         assert_eq!(slashes(r"sub\x.asm"), "sub/x.asm");
         assert_eq!(rel_str(r"C:\proj", r"C:\proj\sub\x.asm").as_deref(), Some("sub/x.asm"));
@@ -65,6 +86,9 @@ mod tests {
         assert_eq!(rel_str(r"C:\proj", r"D:\proj\x.asm"), None);
         assert_eq!(rel_str("/home/u/p", "/home/u/p/a/b.asm").as_deref(), Some("a/b.asm"));
         assert_eq!(rel_str("/home/u/p", "/home/u/P/a.asm"), None);   // Unix: Groß-/Kleinschreibung zählt
+        // Projektordner mit `//`, Pfad der Sprachdienste bereinigt (und umgekehrt): sonst fallen ihre Meldungen weg (dev#98)
+        assert_eq!(rel_str("/tmp/T//x/p", "/tmp/T/x/p/a.asm").as_deref(), Some("a.asm"));
+        assert_eq!(rel_str("/tmp/T/x/p", "/tmp/T//x/p//sub/a.asm").as_deref(), Some("sub/a.asm"));
     }
 
     #[test]

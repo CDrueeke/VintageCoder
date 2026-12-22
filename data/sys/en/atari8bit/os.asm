@@ -83,20 +83,20 @@
 .const IOCB5                 = $0390   // Channel 5
 .const IOCB6                 = $03A0   // Channel 6
 .const IOCB7                 = $03B0   // Channel 7
-.const ICHID                 = $0340   // Offset: device identifier
-.const ICDNO                 = $0341   // Offset: device number
-.const ICCOM                 = $0342   // Offset: command
-.const ICSTA                 = $0343   // Offset: status
-.const ICBAL                 = $0344   // Offset: buffer address low
-.const ICBAH                 = $0345   // Offset: buffer address high
-.const ICPTL                 = $0346   // Offset: PUT routine low
-.const ICPTH                 = $0347   // Offset: PUT routine high
-.const ICBLL                 = $0348   // Offset: buffer length low
-.const ICBLH                 = $0349   // Offset: buffer length high
-.const ICAX1                 = $034A   // Offset: auxiliary 1 (open mode)
-.const ICAX2                 = $034B   // Offset: auxiliary 2
-.const ICAX3                 = $034C   // Offset: auxiliary 3
-.const ICAX4                 = $034D   // Offset: auxiliary 4
+.const ICHID                 = $0340   // Field (channel 0): device identifier
+.const ICDNO                 = $0341   // Field (channel 0): device number
+.const ICCOM                 = $0342   // Field (channel 0): command
+.const ICSTA                 = $0343   // Field (channel 0): status
+.const ICBAL                 = $0344   // Field (channel 0): buffer address low
+.const ICBAH                 = $0345   // Field (channel 0): buffer address high
+.const ICPTL                 = $0346   // Field (channel 0): PUT routine low
+.const ICPTH                 = $0347   // Field (channel 0): PUT routine high
+.const ICBLL                 = $0348   // Field (channel 0): buffer length low
+.const ICBLH                 = $0349   // Field (channel 0): buffer length high
+.const ICAX1                 = $034A   // Field (channel 0): auxiliary 1 (open mode)
+.const ICAX2                 = $034B   // Field (channel 0): auxiliary 2
+.const ICAX3                 = $034C   // Field (channel 0): auxiliary 3
+.const ICAX4                 = $034D   // Field (channel 0): auxiliary 4
 
 // ---- CIO commands and modes
 .const CIO_OPEN              = $0003   // OPEN
@@ -124,6 +124,11 @@
 .const XITVBV                = $E462   // Exit jump for deferred VBI
 .const WARMSV                = $E474   // Warm start
 .const COLDSV                = $E477   // Cold start
+
+// ---- Start and cold-start cells (page 2)
+.const COLDST                = $0244   // Cold start flag (0 = warm start possible)
+.const RUNAD                 = $02E0   // Start address of the loaded program (2 bytes, XEX)
+.const INITAD                = $02E2   // Init address of the loaded segment (2 bytes, XEX)
 
 // ---- Floating-point package of the operating system (6-byte BCD: byte 0 = sign + exponent to base 100 (excess $40), bytes 1-5 = digit pairs)
 .const FR0                   = $00D4   // Floating-point register 0 (6 bytes); integer input/output: FR0 low, FR0+1 high

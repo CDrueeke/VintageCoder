@@ -8,7 +8,7 @@ const MAX_UNPINNED: usize = 12;
 
 /// Kurzname eines Zielsystems für Marken
 pub fn short_name(system: &str) -> String {
-    match system { "c64" => "C64".into(), "c128" => "C128".into(), "plus4" => vc_i18n::t!("recent-plus-4"), "c16" => "C16".into(), "vic20" => "VC-20".into(), "atari8" => vc_i18n::t!("recent-atari-8-bit"), "mega65" => "MEGA65".into(), _ => "?".into() }
+    match system { "c64" => "C64".into(), "c128" => "C128".into(), "plus4" | "c16" => vc_i18n::t!("recent-plus-4"), "vic20" => "VC-20".into(), "atari8" => vc_i18n::t!("recent-atari-8-bit"), "mega65" => "MEGA65".into(), "pet" => "PET".into(), _ => "?".into() }
 }
 
 pub fn dialect_label(id: &str) -> &'static str {
@@ -17,7 +17,7 @@ pub fn dialect_label(id: &str) -> &'static str {
 
 /// BASIC-Dialekt, den ein Target von sich aus nutzt (`basic.dialect` in `data/targets/<id>.target.json`)
 pub fn target_dialect(data: &Path, system: &str) -> Option<String> {
-    let t = std::fs::read_to_string(data.join("targets").join(format!("{system}.target.json"))).ok()?;
+    let t = std::fs::read_to_string(data.join("targets").join(format!("{}.target.json", vc_target::canonical_id(system)))).ok()?;
     serde_json::from_str::<Value>(&t).ok()?["basic"]["dialect"].as_str().map(String::from)
 }
 
@@ -55,7 +55,7 @@ pub fn read_info(root: &Path, data: Option<&Path>) -> Info {
     let Ok(pf) = vc_ide::projfile::ProjectFile::load(&f) else { return Info::default() };
     let mut info = Info { no_preview: pf.no_preview, ..Default::default() };
     for t in &pf.targets {
-        let sys = if t.system.is_empty() { t.id.clone() } else { t.system.clone() };
+        let sys = vc_target::canonical_id(if t.system.is_empty() { &t.id } else { &t.system }).to_string();
         if !info.systems.iter().any(|(s, _)| *s == sys) { info.systems.push((sys, t.variant.clone())); }
     }
     for s in &pf.sources {
@@ -162,6 +162,7 @@ mod tests {
 #[cfg(test)]
 mod schluessel_tests {
     use super::*;
+    #[test] fn pet_hat_einen_anzeigenamen() { assert_eq!(short_name("pet"), "PET"); }
     #[test] fn pfadschluessel_vereinheitlicht_trenner_und_schluss() {
         assert_eq!(schluessel(Path::new("a/b/")), schluessel(Path::new("a/b")));
         assert_eq!(schluessel(Path::new("a\\b")), schluessel(Path::new("a/b")));

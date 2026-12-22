@@ -1,5 +1,5 @@
 {
-  "$schema": "https://vintagecoder.dev/schema/chip-1.json",
+  "$schema": "https://vintagecoder.dev/schema/chip-2.json",
   "id": "vic2e",
   "name": "VIC-IIe (C128-Erweiterung)",
   "window": {
@@ -7,8 +7,23 @@
     "start": "$D02F",
     "end": "$D030"
   },
+  "source": [
+    "data/sys/c128/hardware.asm und data/sys/c128/kernal.asm (Registeradressen, Namen, Kurztexte, Standardkonfigurationen des Registers $FF00), bisher als chip-1 in data/chips geführt",
+    "Registerbitlagen, Wertebereiche und Startwerte sind NICHT gegen ein Datenblatt oder Handbuch abgeglichen (keine Quelle im Repository oder in den freigegebenen Quellen); deshalb verified: false"
+  ],
+  "verified": false,
+  "groups": [
+    {
+      "id": "keys",
+      "label": "Tastatur"
+    },
+    {
+      "id": "clock",
+      "label": "Takt"
+    }
+  ],
   "regs": [
-    {"name": "keys", "addr": "$D02F", "access": "rw", "doc": "Zusätzliche Tastaturleitungen K0-K2 (Bit 0-2)"},
-    {"name": "clk", "addr": "$D030", "access": "rw", "doc": "Bit 0: 2-MHz-Modus (VIC-Bildschirm aus); Bit 1: Test"}
+    {"name": "keys", "addr": "$D02F", "access": "rw", "doc": "Zusätzliche Tastaturleitungen K0-K2 (Bit 0-2)", "group": "keys", "bits": [{"name": "K0", "bit": 0, "doc": "Tastaturleitung K0"}, {"name": "K1", "bit": 1, "doc": "Tastaturleitung K1"}, {"name": "K2", "bit": 2, "doc": "Tastaturleitung K2"}]},
+    {"name": "clk", "addr": "$D030", "access": "rw", "doc": "Bit 0: 2-MHz-Modus (VIC-Bildschirm aus); Bit 1: Test", "group": "clock", "bits": [{"name": "TEST", "bit": 1, "doc": "Testbit"}, {"name": "FAST", "bit": 0, "doc": "2-MHz-Modus (VIC-Bildschirm aus)"}]}
   ]
 }

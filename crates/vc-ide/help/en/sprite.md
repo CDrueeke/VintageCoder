@@ -1,6 +1,6 @@
 # Sprite/PMG editor
 
-Drawing area for C64 sprites (hires 24x21, multicolor 12x21) and Atari players/missiles (8 pixels wide, 4 frames). You find the editor in the main section **Graphics**, in the second row under **Sprites**. A double-click on a `.vcsprite` or `.vcpmg` file in the file tree also opens it there.
+Drawing area for C64 sprites (hires 24x21, multicolor 12x21) and Atari players/missiles (8 pixels wide, 4 frames). You find the editor in the main section **Graphics**, in the menu under **Sprites**. A double-click on a `.vcsprite` or `.vcpmg` file in the file tree also opens it there.
 
 ## Layout
 | Area | What it shows |
@@ -9,7 +9,7 @@ Drawing area for C64 sprites (hires 24x21, multicolor 12x21) and Atari players/m
 | Middle | the toolbar, the **Drawing area** with the chosen frame, below it the timeline of the animation and the footer |
 | Right | the cards **Colors**, **Palette**, on the Atari **Player/missile**, **Sprite**, **Preview in the game** and **Shift** |
 
-![The 'Graphics' area with the 'Sprites' page and the file bit.vcsprite: on the left the sprite files and four frames, in the middle the 12x21 pixel multicolor sprite of a robot figure in blue and white, on the right the cards 'Colors', 'Sprite' ('Multicolor' on), 'Preview in the game' and 'Shift'. Below the drawing area a note says there is no animation.](bild:sprite-c64 "The sprite editor with a multicolor sprite.")
+![The Graphics area with the Sprites page and the file bit.vcsprite: on the left the four frames and the (still empty) list of animations, in the middle the 12x21 pixel multicolor sprite of a robot figure in blue and white, on the right the cards DRAWING COLOR, SPRITE (Multicolor on) and PREVIEW AND MEMORY. A note below the drawing area says there is no animation.](bild:sprite-c64 "The sprite editor with a multicolor sprite.")
 
 - **Tools:** **Pen** (D), **Eraser** (E), **Eyedropper** (I), **Fill** (F), **Line** (L), **Rectangle** (R) and **Selection** (S: drag, Cmd/Ctrl+C/X/V, Del). Also **Flip horizontally** (X), **Flip vertically** (Y), Undo, Redo, **Onion Skin** (O), **Grid** (G) and the zoom (Zoom out, Fit, Zoom in).
 - The **right mouse button** erases.
@@ -18,6 +18,9 @@ Drawing area for C64 sprites (hires 24x21, multicolor 12x21) and Atari players/m
 - **Shift:** four arrow buttons move the frame by one dot; **Clear frame** deletes all dots.
 - **Export:** **Export ...** (toolbar, Cmd/Ctrl+Shift+E), see [Export](help:export): 64 bytes per sprite frame. In the program, set the pointer to `address / 64`.
 - You can also reach all tools, zoom, grid and Onion Skin through the command palette (Cmd/Ctrl+K), and zoom, grid and Onion Skin also in the menu **View > Editor**. The single keys are listed under [Keyboard shortcuts](help:shortcuts).
+
+## In its own window
+You can move the sprite editor into its own window, for example to a second screen: with the button **Open in own window** at the far right of the header, with Cmd/Ctrl+Alt+A, or by dragging the title out of the window. The file stays loaded, including undo. The main window shows a note in its place; a click on a sprite file in the project tree opens it in the sprite window. **Back to the main window** or closing the window brings it back. When you quit, VintageCoder also asks about unsaved changes in the sprite window. Each project remembers its windows and opens them again when you return. **Export …** shows the dialog in the sprite window. From here, F5 saves only the file of this window (and, as always, the source files); Cmd/Ctrl+Alt+S saves everything from any window. The charset, tile, map, screen and palette editors, the tracker and the disk editor can be moved into their own windows in the same way.
 
 ## New sprite file
 **New sprite file …** (on the left below the file list, also on the empty page of the editor) opens a dialog: Under **Type and system** you choose the profile, enter the **Name** (letters, digits, `_` and `-`), check the **Folder in the project** (default `graphics`) and click **Create**. The profiles exist only for the target systems of the project.

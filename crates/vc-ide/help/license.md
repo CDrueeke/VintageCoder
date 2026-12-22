@@ -18,4 +18,4 @@ VintageCoder enthält Teile anderer Projekte. Name, Urheber, Lizenz und Links st
 - **JetBrains Mono** (Schrift), **CodeMirror** (Editor), **Project Fluent** (Texte), **Tauri** (Anwendungsrahmen) und die Rust-Bibliotheken.
 - Die Emulatoren VICE, atari800, Altirra, Fujisan und Xemu (vom Anwender installiert, von VintageCoder gestartet) und MEGA65 core als Quelle technischer Daten.
 
-Beim Bauen weist VintageCoder auf Quelltext unter einer Copyleft-Lizenz hin, siehe [Lizenzhinweis beim Übersetzen](help:license-build).
+Beim Build weist VintageCoder auf Quelltext unter einer Copyleft-Lizenz hin, siehe [Lizenzhinweis beim Übersetzen](help:license-build).

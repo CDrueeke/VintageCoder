@@ -13,7 +13,7 @@ teil: Teil V: Disketten, Systeme, Hardware
 
 **Ziel:** Du startest deine Programme nicht nur im Emulator, sondern auf einem echten **MEGA65** oder auf einem **Ultimate 64 / Ultimate II+**, und du weißt, was über welche Verbindung geht.
 
-Dieses Kapitel gehört zur Stufe „Fortgeschritten“: Du solltest ein Programm bauen und im Emulator starten können (siehe [Bauen und Starten](kapitel:bauen-starten)).
+Dieses Kapitel gehört zur Stufe „Fortgeschritten“: Du solltest den Build eines Programms starten und es im Emulator ausführen können (siehe [Build und Starten](kapitel:bauen-starten)).
 
 ## Das brauchst du
 
@@ -39,7 +39,7 @@ Dieses Kapitel gehört zur Stufe „Fortgeschritten“: Du solltest ein Programm
 
 ## Überblick
 
-Das **Startziel** eines Systems bestimmt, wohin **F5** dein Programm schickt: in den Emulator oder auf eine eingerichtete Maschine. Der Bau selbst ist in beiden Fällen derselbe. Entwickle deshalb zuerst im Emulator und wechsle für die Probe auf das Gerät nur das Startziel.
+Das **Startziel** eines Systems bestimmt, wohin **F5** dein Programm schickt: in den Emulator oder auf eine eingerichtete Maschine. Der Build selbst ist in beiden Fällen derselbe. Entwickle deshalb zuerst im Emulator und wechsle für die Probe auf das Gerät nur das Startziel.
 
 | Gerät | Zielsystem | Verbindung | Starten | Debuggen |
 |---|---|---|---|---|
@@ -87,11 +87,11 @@ VintageCoder greift beim Start der Oberfläche nicht auf deine Geräte zu. Eine 
 | **Serielle Schnittstelle** | der USB-Anschluss; die Liste bietet gefundene Schnittstellen an (Beispiele: `COM3`, `/dev/ttyUSB0`, `/dev/cu.usbserial-…`) |
 | **Baudrate (leer = 2000000)** | leer lassen |
 | **Netzwerkschnittstelle des Rechners** | z. B. `en0` (macOS) oder `eth0` (Linux), unter Windows die Nummer der Schnittstelle; oft darf das Feld leer bleiben |
-| **etherload**, **mega65_ftp** | leer lassen (nur für Fremdwerkzeuge, siehe unten) |
-| **Ordner auf der SD-Karte** | leer lassen |
 | **Nach der Übertragung RUN ausführen** | aus: das Programm wird nur geladen |
 
-Bei **Automatisch** wählt die IDE je Aktion den Weg: Starten und Disketten über Ethernet, wenn es eingeschaltet ist, sonst über USB; Debuggen über USB, wenn eine serielle Schnittstelle eingetragen ist. Maschinen, die du früher angelegt hast, behalten ihre Einstellung. Weist die Karte auf abweichende Verbindungen je Aktion aus einer früheren Einstellung hin, räumt **Abweichungen entfernen** sie weg.
+Bei **Automatisch** wählt die IDE je Aktion den Weg: Starten und Disketten über Ethernet, wenn es eingeschaltet ist, sonst über USB; Debuggen über USB, wenn eine serielle Schnittstelle eingetragen ist. Maschinen, die du früher angelegt hast, behalten ihre Einstellung, bis du sie änderst oder zusammenführst (nächster Absatz). Weist die Karte auf abweichende Verbindungen je Aktion aus einer früheren Einstellung hin, räumt **Abweichungen entfernen** sie weg.
+
+**Alte getrennte Einträge zusammenführen:** Hast du für dein Gerät noch einen Eintrag fest auf **USB** und einen fest auf **Ethernet**, bietet die Seite **Ziele und Hardware** unter den Maschinen **Zu einem Eintrag zusammenführen …** an. VintageCoder kann nicht erkennen, ob beide derselbe MEGA65 sind; das entscheidest du. Bei mehreren Einträgen wählst du die beiden aus, bei abweichenden Werten (zum Beispiel Name oder SD-Ordner), welcher gilt. Die Rückfrage nennt auch, was entfällt. Startziele, die einen der alten Einträge nennen, auch in Projekten, gelten für den gemeinsamen Eintrag; wo bisher über USB gestartet wurde, startet es danach über Ethernet. Gespeichert wird erst mit **Speichern**.
 
 ### Ethernet am Gerät vorbereiten
 
@@ -156,6 +156,8 @@ Am echten Gerät ist **genau ein Haltepunkt** möglich. Die Hardware hält **vor
 
 Hat dein Projekt eine Diskette und läuft der Start über Ethernet, geht bei **F5** die **Startdiskette** auf die SD-Karte, wird in Laufwerk 8 eingehängt, und danach wird das Programm übertragen und gestartet.
 
+Hat eine weitere Diskette im Projekt **Beim Start einlegen: 9**, geht sie mit und wird in Laufwerk 9 eingehängt (am Gerät noch nicht geprüft). Scheitert etwas mit Laufwerk 9, wird das Programm nicht gestartet, und die Meldung sagt es.
+
 > **Achtung:** Sichere die SD-Karte vor dem ersten Versuch, am besten als ganzes Abbild (zum Beispiel mit Win32 Disk Imager oder `dd`), oder verwende eine zweite Karte. Eine zweite Karte bereitest du mit dem Formatierer des MEGA65 und den offiziellen Dateien vor, einschließlich `ETHLOAD.M65`. Eine Karte im äußeren microSD-Schacht hat Vorrang vor der inneren. Die Übertragung ist bisher nur mit einer zweiten Karte geprüft, nie mit einer täglich benutzten.
 
 ### Übung: BASIC-Beispiel von der Diskette
@@ -163,28 +165,28 @@ Hat dein Projekt eine Diskette und läuft der Start über Ethernet, geht bei **F
 1. Wähle auf der Startseite beim Beispiel `hello_basic` für den MEGA65 **Kopieren …**, nenne die Kopie `hallo65` und öffne sie.
 2. Klicke im Hauptbereich **Projekt** auf der Seite **Ausgabe** in der Karte **Disketten** auf den Knopf zum Erzeugen eines D81-Abbilds.
 3. Drücke **F7**. *Erwartet:* Im Reiter **Ausgabe** steht eine Zeile zur Diskette `build/hallo65.d81` mit `HELLO_BASIC`.
-4. Setze den MEGA65 zurück, drücke **Shift + £** und dann **F5**. *Erwartet:* Die Statusleiste zeigt „Startdiskette wird auf die SD-Karte kopiert: … %“ (bei 1,6 MiB etwa 35 Sekunden). Danach meldet die IDE `HALLO65.D81` auf der Karte, eingehängt, Programm gestartet, und das Programm läuft.
+4. Setze den MEGA65 zurück, drücke **Shift + £** und dann **F5**. *Erwartet:* Die Statusleiste zeigt „Diskette wird auf die SD-Karte kopiert: … %“ (bei 1,6 MiB etwa 35 Sekunden). Danach meldet die IDE `HALLO65.D81` auf der Karte, eingehängt, Programm gestartet, und das Programm läuft.
 5. Starte nach Reset und **Shift + £** noch einmal. *Erwartet:* „war schon gleich, nichts geschrieben“; das Abbild wird nur eingehängt.
 
 ### Regeln für die SD-Karte
 
 | Thema | Verhalten |
 |---|---|
-| Welche Diskette | nur die **Startdiskette**, nur **D81**; weitere Disketten gehen nicht mit |
-| Ablageort | immer die oberste Ebene der Karte |
+| Welche Diskette | die **Startdiskette** und die Diskette für **Laufwerk 9**; D81 (D64 am Gerät nicht geprüft) |
+| Ablageort | die oberste Ebene der Karte oder der **Ordner auf der SD-Karte** aus den Einstellungen |
 | Name | auf der Karte im Format 8.3. Passt der Dateiname nicht, entsteht aus den ersten vier Zeichen und vier Hexziffern ein kurzer Name, bei jedem Lauf derselbe; die Meldung nennt ihn |
 | gleiche Datei vorhanden | wird nur eingehängt |
 | anderer Inhalt vorhanden | Rückfrage „Diskette auf der SD-Karte ersetzen?“; erst **Ersetzen** überschreibt. Was auf dem MEGA65 in das Abbild gespeichert wurde, geht dabei verloren |
 | `MEGA65.D81` | wird nie ersetzt |
 | Schutz | geschrieben wird nur in die FAT32-Partition; jeder Sektor wird zurückgelesen und verglichen |
 
+Willst du die Rückfrage nicht, schalte in den Einstellungen unter **Ziele und Hardware** beim MEGA65 **Diskette auf der SD-Karte ohne Rückfrage ersetzen** ein. Dann ist alles, was auf dem MEGA65 in diesem Abbild gespeichert wurde, beim nächsten Kopieren ohne Vorwarnung weg.
+
+**Ordner auf der SD-Karte:** In den Einstellungen unter **Ziele und Hardware** kannst du beim MEGA65 einen Ordner eintragen, zum Beispiel `SPIELE/VC`. Die Disketten werden dorthin kopiert und von dort eingehängt. Der Ordner muss vorhanden sein (lege ihn am PC oder im Dateimanager des MEGA65 an), jede Ebene braucht einen Namen im Format 8.3, höchstens sechs Ebenen; versteckte Ordner und Systemordner gehen nicht. Am Gerät ist der Ordner noch nicht geprüft. Nach dem Freezer kann eine Diskette aus einem Ordner aus dem Laufwerk verschwunden sein, weil der MEGA65 sie dann in der obersten Ebene sucht: Starte dann neu mit **F5**.
+
 Brichst du die Rückfrage ab, wartet der MEGA65 noch auf Daten: Drücke den Reset-Knopf. Schalte den MEGA65 während der Übertragung nicht aus.
 
-Kann die Diskette nicht mitgehen (falsches Format, Ordner eingetragen, Werkzeug fehlt, Start über USB), wird nur das Programm übertragen, und die IDE nennt den Grund. Im Disk-Editor gibt es noch keinen Knopf zum Kopieren auf den MEGA65.
-
-### Fremdwerkzeuge
-
-Du brauchst keine. Wer trotzdem `etherload` und `mega65_ftp` aus dem Paket mega65-tools verwenden will (nicht mitgeliefert), trägt ihre Pfade ein. Dann fragt die IDE vor **jedem** Kopieren, weil sie den Inhalt der Karte nicht vergleichen kann, und Dateinamen dürfen keine Leerzeichen enthalten. Dieser Weg ist am Gerät nicht geprüft.
+Kann die Diskette nicht mitgehen (falsches Format, falsche Länge des Abbilds, Start über USB), wird nur das Programm übertragen, und die IDE nennt den Grund. Im Disk-Editor gibt es noch keinen Knopf zum Kopieren auf den MEGA65.
 
 ## Was beim Starten passiert
 
@@ -269,7 +271,7 @@ Auf dem **Ultimate 64** (nicht auf dem Ultimate II+) kann `programmtest_zyklen.v
 | „… der MEGA65-Monitor antwortet nicht.“ | richtige Schnittstelle? MEGA65 aus- und wieder einschalten |
 | „… unlesbare Antwort“ | Baudrate leer lassen (2000000) |
 | „Programm geladen, aber nicht gestartet: Der MEGA65 hat RUN nicht gelesen.“ | bis `READY.` zurücksetzen und erneut starten |
-| „Programm geladen, aber nicht gestartet: Bei $… liegt für die CPU gerade ROM.“ | Programm ab `$2001` mit BASIC-Starter bauen oder auf dem MEGA65 selbst starten |
+| „Programm geladen, aber nicht gestartet: Bei $… liegt für die CPU gerade ROM.“ | Programm ab `$2001` mit BASIC-Starter im Build erzeugen oder auf dem MEGA65 selbst starten |
 | „… Debuggen geht nur über USB, nicht über Ethernet.“ | serielle Schnittstelle eintragen (JTAG-Adapter nötig) |
 
 Schlägt der Test über USB fehl, weist die IDE zusätzlich auf den JTAG-Adapter hin.
@@ -282,9 +284,9 @@ Schlägt der Test über USB fehl, weist die IDE zusätzlich auf den JTAG-Adapter
 | „„…“ liegt schon auf der SD-Karte und hat einen anderen Inhalt“ | mit **Ersetzen** bestätigen oder die Diskette anders nennen |
 | „… ist aber anders groß oder nicht zusammenhängend“ | die Datei am PC löschen oder umbenennen |
 | „… gehört zum System des MEGA65“ | der Diskette einen anderen Namen geben |
+| „Den Ordner „…“ gibt es nicht auf der SD-Karte“ | den Ordner anlegen oder die Angabe **Ordner auf der SD-Karte** berichtigen (leer = oberste Ebene) |
 | „Auf den MEGA65 lassen sich nur D81-Abbilder legen.“ | Format der Startdiskette auf D81 stellen |
 | „… kein zusammenhängender freier Platz“ oder „… kein Eintrag mehr frei“ | am PC Platz schaffen |
-| „… nur in die oberste Ebene der SD-Karte“ | Feld **Ordner auf der SD-Karte** leeren |
 | „Die Diskette … geht NICHT mit“ | Verbindung auf Ethernet stellen oder den genannten Grund beheben |
 | „… liest sich anders als geschrieben“ oder „SD-Karte des MEGA65: …“ | Reset-Knopf drücken, Karte am PC prüfen |
 

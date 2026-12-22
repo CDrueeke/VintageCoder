@@ -1,4 +1,4 @@
-﻿; =====================================================================================================================
+; =====================================================================================================================
 ; hiscore.asm - Bestenliste (zehn Eintraege) auf der SD-Karte, Namenseingabe
 ; =====================================================================================================================
 ; Herkunft: Aufbau und Dateiformat wie die MEGA65-Fassung von Prallball (examples/mega65/prallball/lib/hiscore.asm; fuer Troxx kopiert und umbenannt:

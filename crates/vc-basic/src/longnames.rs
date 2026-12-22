@@ -5,7 +5,7 @@
 //!
 //! Lange Namen gelten von selbst, sobald ein Name mehr als zwei Zeichen hat und die Quelle mit getrennten Wörtern geschrieben ist
 //! ([`detect`]). Klebt ein Befehl an einem Namen oder einer Zahl (`FORI=1TO10`), bleibt alles klassisch (Warnung B169). Die Zeile
-//! `#longnames` erzwingt lange Namen (Bestandsschutz). Namen aus Buchstaben, Ziffern und `_` sind dann beliebig lang. Beim Bauen werden sie
+//! `#longnames` erzwingt lange Namen (Bestandsschutz). Namen aus Buchstaben, Ziffern und `_` sind dann beliebig lang. Beim Build werden sie
 //! je Dialekt auf Kurznamen abgebildet, wenn der Dialekt nur die ersten Zeichen unterscheidet (CBM: 2 Zeichen, `varSigChars`):
 //!
 //! - Ein Wort ist immer ein ganzer Name: entweder genau ein Schlüsselwort des Dialekts (`TOTAL`, `FORM`, `SCORE` sind Namen,
@@ -152,7 +152,7 @@ impl Target<'_> {
 pub struct NameEntry {
     /// wie im Quelltext (kleingeschrieben, mit `$`/`%`)
     pub long: String,
-    /// Kurzname im gebauten Programm (großgeschrieben, mit `$`/`%`)
+    /// Kurzname im Programm aus dem Build (großgeschrieben, mit `$`/`%`)
     pub short: String,
     /// `Zahl`, `Ganzzahl`, `Text` oder `Funktion`
     pub kind: &'static str,

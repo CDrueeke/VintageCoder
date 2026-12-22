@@ -11,6 +11,8 @@ describe("Kürzel", () => {
   });
   it("vergleicht nach physischer Taste, auf dem Mac mit Cmd, sonst Strg", () => {
     expect(matchesSpec(ev({ metaKey: true }), "Cmd+S", true)).toBe(true);
+    expect(matchesSpec(ev({ metaKey: true, altKey: true, code: "Period" }), "Cmd+Alt+.", true)).toBe(true);   // Hilfe zum Wort am Cursor
+    expect(matchesSpec(ev({ metaKey: true, code: "Period" }), "Cmd+Alt+.", true)).toBe(false);
     expect(matchesSpec(ev({ ctrlKey: true }), "Cmd+S", true)).toBe(false);
     expect(matchesSpec(ev({ ctrlKey: true }), "Cmd+S", false)).toBe(true);
     expect(matchesSpec(ev({ ctrlKey: true, shiftKey: true }), "Cmd+S", false)).toBe(false);

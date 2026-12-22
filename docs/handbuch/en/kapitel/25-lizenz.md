@@ -8,7 +8,7 @@ siehe_auch: [willkommen, assembler, bauen-starten, kuerzel-faq]
 referenz: [license, license-build, about]
 teil: Part VI: Reference
 i18n_status: maschinell
-i18n_quelle: 5c8cd3879b6c
+i18n_quelle: b64ce8a96b52
 ---
 
 # License and acknowledgements

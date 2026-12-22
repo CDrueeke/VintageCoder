@@ -1,5 +1,5 @@
 {
-  "$schema": "https://vintagecoder.dev/schema/chip-1.json",
+  "$schema": "https://vintagecoder.dev/schema/chip-2.json",
   "id": "mmu128",
   "name": "MMU 8722 (C128)",
   "window": {
@@ -7,18 +7,37 @@
     "start": "$D500",
     "end": "$D50B"
   },
+  "source": [
+    "data/sys/c128/hardware.asm und data/sys/c128/kernal.asm (Registeradressen, Namen, Kurztexte, Standardkonfigurationen des Registers $FF00), bisher als chip-1 in data/chips geführt",
+    "Registerbitlagen, Wertebereiche und Startwerte sind NICHT gegen ein Datenblatt oder Handbuch abgeglichen (keine Quelle im Repository oder in den freigegebenen Quellen); deshalb verified: false"
+  ],
+  "verified": false,
+  "groups": [
+    {
+      "id": "config",
+      "label": "Konfiguration"
+    },
+    {
+      "id": "mode",
+      "label": "Betriebsart"
+    },
+    {
+      "id": "layout",
+      "label": "RAM-Aufteilung"
+    }
+  ],
   "regs": [
-    {"name": "cr", "addr": "$D500", "access": "rw", "doc": "Konfiguration (Bank, ROM-Auswahl, E/A)"},
-    {"name": "pcra", "addr": "$D501", "access": "rw", "doc": "Vorkonfiguration A"},
-    {"name": "pcrb", "addr": "$D502", "access": "rw", "doc": "Vorkonfiguration B"},
-    {"name": "pcrc", "addr": "$D503", "access": "rw", "doc": "Vorkonfiguration C"},
-    {"name": "pcrd", "addr": "$D504", "access": "rw", "doc": "Vorkonfiguration D"},
-    {"name": "mcr", "addr": "$D505", "access": "rw", "doc": "Modus (40/80-Spalten, C64-Modus, 8502/Z80)"},
-    {"name": "rcr", "addr": "$D506", "access": "rw", "doc": "RAM-Konfiguration (Common RAM, VIC-Bank)"},
-    {"name": "p0l", "addr": "$D507", "access": "rw", "doc": "Zeropage-Zeiger Low"},
-    {"name": "p0h", "addr": "$D508", "access": "rw", "doc": "Zeropage-Zeiger High"},
-    {"name": "p1l", "addr": "$D509", "access": "rw", "doc": "Stack-Zeiger Low"},
-    {"name": "p1h", "addr": "$D50A", "access": "rw", "doc": "Stack-Zeiger High"},
-    {"name": "vr", "addr": "$D50B", "access": "r", "doc": "Version"}
+    {"name": "cr", "addr": "$D500", "access": "rw", "doc": "Konfiguration (Bank, ROM-Auswahl, E/A)", "group": "config", "guard": "Schaltet Bank, ROM-Sicht und E/A um; ein falscher Wert blendet den laufenden Code oder das E/A aus."},
+    {"name": "pcra", "addr": "$D501", "access": "rw", "doc": "Vorkonfiguration A", "group": "config"},
+    {"name": "pcrb", "addr": "$D502", "access": "rw", "doc": "Vorkonfiguration B", "group": "config"},
+    {"name": "pcrc", "addr": "$D503", "access": "rw", "doc": "Vorkonfiguration C", "group": "config"},
+    {"name": "pcrd", "addr": "$D504", "access": "rw", "doc": "Vorkonfiguration D", "group": "config"},
+    {"name": "mcr", "addr": "$D505", "access": "rw", "doc": "Modus (40/80-Spalten, C64-Modus, 8502/Z80)", "group": "mode", "guard": "Schaltet die Betriebsart um (40/80 Spalten, C64-Modus, Prozessor)."},
+    {"name": "rcr", "addr": "$D506", "access": "rw", "doc": "RAM-Konfiguration (Common RAM, VIC-Bank)", "group": "layout", "guard": "Verändert den gemeinsamen RAM-Bereich und die VIC-Bank."},
+    {"name": "p0l", "addr": "$D507", "access": "rw", "doc": "Zeropage-Zeiger Low", "group": "layout", "guard": "Verlegt die Zeropage (Zeiger niedrig)."},
+    {"name": "p0h", "addr": "$D508", "access": "rw", "doc": "Zeropage-Zeiger High", "group": "layout", "guard": "Verlegt die Zeropage (Zeiger hoch, Bank)."},
+    {"name": "p1l", "addr": "$D509", "access": "rw", "doc": "Stack-Zeiger Low", "group": "layout", "guard": "Verlegt die Stackseite (Zeiger niedrig)."},
+    {"name": "p1h", "addr": "$D50A", "access": "rw", "doc": "Stack-Zeiger High", "group": "layout", "guard": "Verlegt die Stackseite (Zeiger hoch, Bank)."},
+    {"name": "vr", "addr": "$D50B", "access": "r", "doc": "Version", "group": "config"}
   ]
 }

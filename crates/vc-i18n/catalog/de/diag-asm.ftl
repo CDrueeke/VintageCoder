@@ -135,6 +135,42 @@ diag-asm-e202-unexpected-operator = unerwarteter Operator '{ $op }'
 # Fehler E202: Ausdruck fehlt (Teil von E202)
 diag-asm-e202-empty = Ausdruck fehlt
 
+# Fehler E202: Befehl oder Makroaufruf ohne Wert im Operanden
+# $name: Befehl oder Makro | Beispiel: lda
+diag-asm-e202-missing-operand = { $name }: hier fehlt ein Wert
+
+# Fehler E202: Zuweisung ohne Wert (Teil von E202)
+# $name: Name links vom = | Beispiel: border
+diag-asm-e202-missing-assigned = nach '{ $name } =' fehlt der Wert
+
+# Fehler E202: Direktive ohne Adresse
+# $directive: Direktive | Beispiel: .org
+diag-asm-e202-missing-address = { $directive } erwartet eine Adresse
+
+# Fehler E202: Direktive ohne Ausrichtung
+# $directive: Direktive | Beispiel: .align
+diag-asm-e202-missing-alignment = { $directive } erwartet eine Ausrichtung (Anzahl Bytes)
+
+# Fehler E202: Direktive ohne Banknummer
+# $directive: Direktive | Beispiel: .bank
+diag-asm-e202-missing-bank = { $directive } erwartet eine Banknummer
+
+# Fehler E202: Direktive ohne Bedingung
+# $directive: Direktive | Beispiel: .if
+diag-asm-e202-missing-condition = { $directive } erwartet eine Bedingung
+
+# Fehler E202: Direktive ohne Anzahl
+# $directive: Direktive | Beispiel: .repeat
+diag-asm-e202-missing-count = { $directive } erwartet eine Anzahl
+
+# Fehler E202: Direktive ohne Wert nach =
+# $directive: Direktive | Beispiel: .const
+diag-asm-e202-missing-value = { $directive } erwartet einen Wert nach '='
+
+# Fehler E202: an einer Stelle der Argumente fehlt ein Ausdruck
+# $directive: Direktive | Beispiel: .fill
+diag-asm-e202-missing-part = { $directive }: hier fehlt ein Ausdruck (prüfe Kommas und '=')
+
 # Fehler E202: Zeichen nach dem Ausdruck (Teil von E202)
 diag-asm-e202-trailing = unerwartete Zeichen am Ausdrucksende
 
@@ -210,6 +246,10 @@ diag-asm-e203-text-too-long = Text länger als 255 Zeichen
 # Fehler E203: leerer Text (Teil von E203)
 diag-asm-e203-text-empty = leerer Text
 
+# Fehler E208: Anführungszeichen in einer Zeichenkette
+# $text: die Zeichenkette wie im Quelltext | Beispiel: "a""b"
+diag-asm-e208-string-quote = in einer Zeichenkette gibt es kein Anführungszeichen: { $text }. Trenne zwei Zeichenketten mit einem Komma; das Anführungszeichen selbst schreibst du bei .byte als Zahl 34
+
 # Fehler E204: Symbol mehrfach definiert
 # $name: Name des Symbols | Beispiel: schleife
 diag-asm-e204-symbol = Symbol '{ $name }' doppelt definiert
@@ -229,6 +269,16 @@ diag-asm-e204-function = Funktion '{ $name }' doppelt definiert
 # Fehler E205: unbekannter Befehl
 # $mn: Befehl (Mnemonic) | Beispiel: LDA
 diag-asm-e205 = unbekannter Befehl '{ $mn }'
+
+# Fehler E206: q als Operand auf einer CPU ohne Q-Register, und es gibt kein Symbol q; Befehl ohne Akkumulator-Form
+# $name: wie geschrieben | Beispiel: q
+# $mn: Befehl | Beispiel: LDA
+diag-asm-e206-q-register = { $mn } { $name }: diese CPU hat kein Q-Register (das hat nur der 45GS02), und ein Label oder eine Konstante „{ $name }“ ist nicht definiert
+
+# Fehler E206: wie oben, der Befehl hat eine Akkumulator-Form
+# $name: wie geschrieben | Beispiel: q
+# $mn: Befehl | Beispiel: ASL
+diag-asm-e206-q-register-acc = { $mn } { $name }: diese CPU hat kein Q-Register (das hat nur der 45GS02), und ein Label oder eine Konstante „{ $name }“ ist nicht definiert. Für den Akkumulator schreibe { $mn } a
 
 # Fehler E206: Befehl braucht einen Operanden
 # $mn: Befehl (Mnemonic) | Beispiel: LDA
@@ -274,6 +324,10 @@ diag-asm-e207-assert-message = Assertion fehlgeschlagen: { $message }
 # Fehler E207: Fehler aus .error (Text vom Programmierer)
 # $text: Text hinter .error | Beispiel: Speicher voll
 diag-asm-e207-user = { $text }
+
+# Fehler E207: .error ohne Text
+# $directive: Direktive | Beispiel: .error
+diag-asm-e207-no-text = { $directive } ohne Meldungstext
 
 # Fehler E208: .var/.set ohne NAME = Ausdruck
 # $dir: Direktive | Beispiel: .var
@@ -370,6 +424,10 @@ diag-asm-e208-function-syntax = .function erwartet: .function name(param, …) =
 # Fehler E208: .function: ungültiger Name
 # $name: Funktionsname | Beispiel: 9f
 diag-asm-e208-function-name = .function: ungültiger Name '{ $name }'
+
+# Fehler E208: Name fehlt
+# $directive: Direktive | Beispiel: .struct
+diag-asm-e208-name-missing = { $directive } erwartet einen Namen
 
 # Fehler E208: ungültiger Name hinter as beim Include
 # $first: Direktive | Beispiel: .include
@@ -468,6 +526,10 @@ diag-asm-e210-unexpected = unerwartetes { $directive }
 # $name: Name des Blocks | Beispiel: irq
 diag-asm-e210-cycles-unclosed = .cycles '{ $name }' ohne .endcycles
 
+# Fehler E210: .cycles ohne Name und ohne .endcycles
+# ohne Parameter
+diag-asm-e210-cycles-unclosed-unnamed = .cycles ohne .endcycles
+
 # Fehler E211: Include zu tief verschachtelt
 diag-asm-e211-include-depth = Include zu tief verschachtelt (Zyklus?)
 
@@ -478,6 +540,10 @@ diag-asm-e211-macro-depth = Makro '{ $name }' zu tief verschachtelt
 # Fehler E212: Include-Datei nicht gefunden
 # $name: Dateiname | Beispiel: lib.inc
 diag-asm-e212-include-missing = Include-Datei '{ $name }' nicht gefunden
+
+# Fehler E212: Dateiname ist leer
+# $directive: Direktive | Beispiel: .include
+diag-asm-e212-filename-empty = { $directive }: der Dateiname ist leer
 
 # Fehler E212: .incbin-Datei nicht gefunden
 # $name: Dateiname | Beispiel: bild.bin
@@ -590,6 +656,10 @@ diag-asm-w105 = { $mn } ist ein instabiler undokumentierter Opcode
 # $text: Text hinter .warning | Beispiel: Tabelle fast voll
 diag-asm-w200 = { $text }
 
+# Warnung W200: .warning ohne Text
+# $directive: Direktive | Beispiel: .warning
+diag-asm-w200-no-text = { $directive } ohne Meldungstext
+
 # Warnung W201: Zyklenbudget überschritten
 # $name: Name des Blocks | Beispiel: irq
 # $max: Zyklen im ungünstigsten Fall | Beispiel: 120
@@ -652,10 +722,10 @@ diag-asm-w219 = { $reg } hat nach dem LDQ in Zeile { $line } nicht mehr den alte
 # $code: der unbekannte Code | Beispiel: W999
 diag-asm-w220 = Unbekannter Warnungscode „{ $code }“ im Warnungsfilter (no_warn): bekannte Codes stehen in der Hilfe „Assembler: Spickzettel und Fehlercodes“ (zum Beispiel W218, W219)
 
-# --- Meldungen ohne Code: Bau der Modulformate und Ausgabe (to_prg, to_crt, to_car, …); sie sind keine Diagnostic
+# --- Meldungen ohne Code: Build der Modulformate und Ausgabe (to_prg, to_crt, to_car, …); sie sind keine Diagnostic
 
 # Kopfzeile der Datei von vcc asm --export-symbols ($source: Dateiname des Quelltexts)
-asm-export-symbols-header = Symbole von { $source } (vcc asm --export-symbols): nur .const-Zeilen zum Einbinden in getrennt gebaute Blöcke
+asm-export-symbols-header = Symbole von { $source } (vcc asm --export-symbols): nur .const-Zeilen zum Einbinden in getrennt per Build erzeugte Blöcke
 
 # Ausgabe leer
 asm-out-empty = keine Ausgabe
@@ -733,7 +803,7 @@ asm-cart-vic20-outside = VC-20-Modul: Code außerhalb ${ $from }-${ $to }
 asm-cart-vic20-id = VC-20-Modul bei $A000: Kennung A0CBM bei $A004 fehlt (.byte $41,$30,$c3,$c2,$cd; davor die Start-Vektoren .word kalt, warm)
 
 # Fehler E219: Medium (Sprite, Zeichensatz, Song …) lässt sich nicht einbinden
-# $error: Meldung des Exporters | Beispiel: Medium graphics/hero.vcsprite ist für c64, das Ziel des Baus ist atari8
+# $error: Meldung des Exporters | Beispiel: Medium graphics/hero.vcsprite ist für c64, das Ziel des Builds ist atari8
 diag-asm-e219-media = { $error }
 
 # Warnung W208: alter Include-Pfad auf eine Exportdatei im Build-Ordner
@@ -751,3 +821,6 @@ diag-asm-w221-elseif = `.elseif` nach `.else`: es wird ignoriert, sein Zweig ble
 # $name: veralteter Name | Beispiel: .rta
 # $instead: Ersatz | Beispiel: .retaddr
 diag-asm-w222 = `{ $name }` ist veraltet, nimm `{ $instead }`
+
+# Warnung W223: .pc = adresse setzt keine Adresse
+diag-asm-w223 = `.pc =` setzt keine Adresse: der Code bleibt an der bisherigen Stelle. Nimm `.org adresse` oder `*= adresse`

@@ -10,10 +10,13 @@ pub use dynamisch::{Befehl, Zeile};
 pub enum Cmd {
     ProjektOeffnen, NeuerReiter, NeueNotiz, DateiOeffnen, Speichern, AlleSpeichern, DateiSchliessen,
     Rueckgaengig, Wiederholen, Suchen, Ersetzen, GeheZuZeile, InProjektSuchen,
-    Palette, ProjektBereich, StudioVergroessern, StudioVerkleinern, StudioEinpassen, StudioRaster, StudioZwiebel, TrackerNoten, TrackerInstrumente, TrackerAblauf, Seitenleiste, Schublade, Panel, Zen, MdUmschalten, BasicNachAsm, Zahlenwerkzeuge, ZoomPlus, ZoomMinus, ZoomNull, AlsInclude, AlleAuswaehlen, AllesFalten, AllesEntfalten, Vervollstaendigen, LesezeichenUmschalten, NaechstesLesezeichen, VorigesLesezeichen, Korrigieren, ZurKlammer, LeerzeichenEntfernen, ZeilenSortieren, KommentarUmschalten, ProblemSpringen, ProblemKopieren, ProblemeAlleKopieren, ProtokollKopieren, ProtokollLeeren, ZeileFormatieren, DateiFormatieren, EditorSchriftGroesser, EditorSchriftKleiner, DarstellungZuruecksetzen, HellDunkel, HoherKontrast, Umbruch, Einstellungen, Startseite, ProjektSchliessen, Zeilenende, Kodierung, Beenden, ProjektNeu, Assistent, Ueber, Feedback, UpdatePruefen, ProjektOrdnerOeffnen, ProjektKopieren,  PaketSichern, PaketOeffnen, ProjektEinstellungen, DiskOeffnen, TurboBereitstellen, TurboImDiskEditor, TurboPruefen,
-    Bauen, Starten, Debuggen, BauenAktiv, StartenAktiv, DebuggenAktiv, MdFett, MdKursiv, MdCode, MdDurchgestrichen, MdLink, MdBild, MdUeberschriftTiefer, MdUeberschriftHoeher, MdAufzaehlung, MdNummerierung, MdAufgaben, MdZitat, MdAufgabeUmschalten, MdTabelleNeu, MdTabelleAusrichten, MdAlsMarkdown, HilfeImReiter, ArtText, ArtAsm, ArtBasic, HexVorschlaege, StdZeichensatz, ZeichensatzAusRom, ZeichensatzAusPng, AssistentRoms, AssistentEmulatoren, AssistentHardware, AssistentDesign, AssistentNeues, DebugWeiter, DebugPause, DebugUeber, DebugHinein, DebugRaus, DebugEnde, DebugHierher, TestsAusfuehren, Exportieren, PngLaden, NaechstesProblem, VorigesProblem,
+    TourStart, TourAnsicht, TourNeu, TourZurKarte, Palette, ProjektBereich, StudioVergroessern, StudioVerkleinern, StudioEinpassen, StudioRaster, StudioZwiebel, TrackerNoten, TrackerInstrumente, TrackerAblauf, Seitenleiste, Schublade, Panel, Zen, MdUmschalten, BasicNachAsm, Zahlenwerkzeuge, ZoomPlus, ZoomMinus, ZoomNull, AlsInclude, MitLoader, AlsProgramm, AlsStartProgramm, AlleAuswaehlen, AllesFalten, AllesEntfalten, Vervollstaendigen, LesezeichenUmschalten, NaechstesLesezeichen, VorigesLesezeichen, Korrigieren, HilfeAmCursor, ZurKlammer, LeerzeichenEntfernen, ZeilenSortieren, KommentarUmschalten, ProblemSpringen, ProblemKopieren, ProblemeAlleKopieren, ProtokollKopieren, ProtokollLeeren, ZeileFormatieren, DateiFormatieren, EditorSchriftGroesser, EditorSchriftKleiner, DarstellungZuruecksetzen, HellDunkel, HoherKontrast, Umbruch, ZyklenAnzeigen, Einstellungen, Startseite, ProjektSchliessen, Zeilenende, Kodierung, Beenden, ProjektNeu, Assistent, Ueber, Feedback, UpdatePruefen, ProjektOrdnerOeffnen, ProjektKopieren, BeispielZuruecksetzen,  PaketSichern, PaketOeffnen, ProjektEinstellungen, DiskOeffnen, TurboBereitstellen, TurboImDiskEditor, TurboPruefen,
+    Bauen, Starten, Debuggen, BauenAktiv, StartenAktiv, DebuggenAktiv, MdFett, MdKursiv, MdCode, MdDurchgestrichen, MdLink, MdBild, MdUeberschriftTiefer, MdUeberschriftHoeher, MdAufzaehlung, MdNummerierung, MdAufgaben, MdZitat, MdAufgabeUmschalten, MdTabelleNeu, MdTabelleAusrichten, MdAlsMarkdown, HilfeImReiter, ArtText, ArtAsm, ArtBasic, HexVorschlaege, StdZeichensatz, ZeichensatzAusRom, ZeichensatzAusPng, AssistentRoms, AssistentEmulatoren, AssistentHardware, AssistentDesign, AssistentNeues, DebugWeiter, DebugPause, DebugUeber, DebugHinein, DebugRaus, StartenEnde, DebugHierher, DebugRueckblick, DebugTakte, DebugRasterhalt, TestsAusfuehren, Exportieren, PngLaden, NaechstesProblem, VorigesProblem, TodosZeigen, NaechstesTodo, VorigesTodo, TodoSpringen, TodoKopieren, TodosAlleKopieren, TodoDateiErzeugen,
     NaechsterReiter, VorigerReiter, NeueDatei, NeuerOrdner, NeueNotizDialog, ZielOeffnen, DateiUmbenennen, DateiLoeschen, PfadKopieren, ImOrdnerZeigen, HexAnsicht, BaumRueckgaengig, Ausschneiden, Kopieren, Einfuegen, GeheZuDefinition, HaltepunktUmschalten, ReiterAndereHaelfte, Teilen, ReiterLinks, ReiterRechts, MaximiereFokus, SpalteMax, DokumentMax, SchubladeMax, PanelMax, LayoutZuruecksetzen, Hilfe,
     BasicInLabels, BasicInNummern, BasicNeuNummerieren,
+    RegisterOeffnen, RegisterEinfuegen, RegisterKopieren, RegisterZuruecksetzen, RegisterUebernehmen,
+    StrukturOeffnen, StrukturGross, InStrukturZeigen,
+    FensterHerausloesen, FensterEinfuegen, FensterAlle,
 }
 
 /// Wann ein Befehl nutzbar ist (sonst ausgegraut, mit Grund)
@@ -24,6 +27,8 @@ pub struct Info { pub cmd: Cmd, pub menue: &'static str, pub tasten: &'static st
 impl Info {
     /// Name des Befehls in der aktuellen Sprache (Katalog `cmd-<Kennung>`)
     pub fn name(&self) -> String { vc_i18n::translate(&format!("cmd-{}", self.id), &[]) }
+    /// Suchtext der Palette: Name plus Suchbegriffe (Schlüssel `cmd-<id>-suche`, z. B. „bauen“ für den Befehl „Build starten“)
+    pub fn suche(&self) -> String { let k = format!("cmd-{}-suche", self.id); if vc_i18n::has_key(&k) { format!("{} {}", self.name(), vc_i18n::translate(&k, &[])) } else { self.name() } }
 }
 
 const fn i(cmd: Cmd, id: &'static str, menue: &'static str, tasten: &'static str, braucht: Braucht) -> Info { Info { cmd, menue, tasten, braucht, id } }
@@ -34,6 +39,10 @@ pub const BEFEHLE: &[Info] = &[
     i(Cmd::Feedback, "feedback", "Hilfe", "", Nichts),
     i(Cmd::UpdatePruefen, "update_pruefen", "Hilfe", "", Nichts),
     i(Cmd::Assistent, "assistent", "Hilfe", "", Nichts),
+    i(Cmd::TourStart, "tour_start", "Hilfe", "", Nichts),
+    i(Cmd::TourAnsicht, "tour_ansicht", "Hilfe", "", Nichts),
+    i(Cmd::TourNeu, "tour_neu", "Hilfe", "", Nichts),
+    i(Cmd::TourZurKarte, "tour_zur_karte", "Hilfe", "", Nichts),
     i(Cmd::MdFett, "md_fett", "Bearbeiten", "", Editor),
     i(Cmd::MdKursiv, "md_kursiv", "Bearbeiten", "Cmd+I", Editor),
     i(Cmd::MdCode, "md_code", "Bearbeiten", "Cmd+E", Editor),
@@ -65,10 +74,13 @@ pub const BEFEHLE: &[Info] = &[
     i(Cmd::AssistentDesign, "assistent_design", "Hilfe", "", Nichts),
     i(Cmd::ProjektNeu, "projekt_neu", "Datei", "Cmd+Alt+N", Nichts),
     i(Cmd::ProjektEinstellungen, "projekt_einstellungen", "Projekt", "", Projekt),
+    i(Cmd::StrukturOeffnen, "struktur_oeffnen", "Projekt", "Cmd+Alt+G", Projekt),
+    i(Cmd::StrukturGross, "struktur_gross", "Projekt", "", Projekt),
     i(Cmd::TurboBereitstellen, "turbo_bereitstellen", "Projekt", "", Projekt),
     i(Cmd::TurboPruefen, "turbo_pruefen", "Projekt", "", Projekt),
     i(Cmd::TurboImDiskEditor, "turbo_im_disk_editor", "Projekt", "", Projekt),
     i(Cmd::ProjektKopieren, "projekt_kopieren", "Datei", "", Projekt),
+    i(Cmd::BeispielZuruecksetzen, "beispiel_zuruecksetzen", "Projekt", "", Projekt),
     i(Cmd::PaketSichern, "paket_sichern", "Datei", "", Projekt),
     i(Cmd::PaketOeffnen, "paket_oeffnen", "Datei", "", Nichts),
     i(Cmd::DiskOeffnen, "disk_oeffnen", "Baum", "", Nichts),
@@ -87,10 +99,14 @@ pub const BEFEHLE: &[Info] = &[
     i(Cmd::DateiUmbenennen, "datei_umbenennen", "Baum", "", Projekt),
     i(Cmd::DateiLoeschen, "datei_loeschen", "Baum", "", Projekt),
     i(Cmd::AlsInclude, "als_include", "Baum", "", Projekt),
+    i(Cmd::MitLoader, "mit_loader", "Baum", "", Projekt),
+    i(Cmd::AlsProgramm, "als_programm", "Baum", "", Projekt),
+    i(Cmd::AlsStartProgramm, "als_start_programm", "Baum", "", Projekt),
     i(Cmd::PfadKopieren, "pfad_kopieren", "Baum", "", Projekt),
     i(Cmd::ImOrdnerZeigen, "im_ordner_zeigen", "Baum", "", Projekt),
     i(Cmd::BaumRueckgaengig, "baum_rueckgaengig", "Baum", "", Projekt),
     i(Cmd::HexAnsicht, "hex_ansicht", "Baum", "", Projekt),
+    i(Cmd::InStrukturZeigen, "in_struktur_zeigen", "Baum", "", Projekt),
     i(Cmd::Ausschneiden, "ausschneiden", "Bearbeiten", "", Editor),
     i(Cmd::Kopieren, "kopieren", "Bearbeiten", "", Editor),
     i(Cmd::Einfuegen, "einfuegen", "Bearbeiten", "", Editor),
@@ -119,6 +135,7 @@ pub const BEFEHLE: &[Info] = &[
     i(Cmd::AllesEntfalten, "alles_entfalten", "Bearbeiten", "", Editor),
     i(Cmd::Vervollstaendigen, "vervollstaendigen", "Bearbeiten", "", Editor),
     i(Cmd::Korrigieren, "korrigieren", "Bearbeiten", "Cmd+.", Editor),
+    i(Cmd::HilfeAmCursor, "hilfe_am_cursor", "Bearbeiten", "Cmd+Alt+.", Editor),
     i(Cmd::ZurKlammer, "zur_klammer", "Bearbeiten", "", Editor),
     i(Cmd::LeerzeichenEntfernen, "leerzeichen_entfernen", "Bearbeiten", "", Editor),
     i(Cmd::ZeilenSortieren, "zeilen_sortieren", "Bearbeiten", "", Editor),
@@ -126,6 +143,13 @@ pub const BEFEHLE: &[Info] = &[
     i(Cmd::ProblemSpringen, "problem_springen", "Projekt", "", Nichts),
     i(Cmd::ProblemKopieren, "problem_kopieren", "Projekt", "", Nichts),
     i(Cmd::ProblemeAlleKopieren, "probleme_alle_kopieren", "Projekt", "", Nichts),
+    i(Cmd::TodosZeigen, "todos_zeigen", "Projekt", "", Projekt),
+    i(Cmd::NaechstesTodo, "naechstes_todo", "Projekt", "Cmd+Alt+L", Projekt),
+    i(Cmd::VorigesTodo, "voriges_todo", "Projekt", "Cmd+Alt+Umschalt+L", Projekt),
+    i(Cmd::TodoSpringen, "todo_springen", "Projekt", "", Nichts),
+    i(Cmd::TodoKopieren, "todo_kopieren", "Projekt", "", Nichts),
+    i(Cmd::TodosAlleKopieren, "todos_alle_kopieren", "Projekt", "", Nichts),
+    i(Cmd::TodoDateiErzeugen, "todo_datei_erzeugen", "Projekt", "", Projekt),
     i(Cmd::ProtokollKopieren, "protokoll_kopieren", "Projekt", "", Nichts),
     i(Cmd::ProtokollLeeren, "protokoll_leeren", "Projekt", "", Nichts),
     i(Cmd::ZeileFormatieren, "zeile_formatieren", "Bearbeiten", "", Editor),
@@ -133,6 +157,9 @@ pub const BEFEHLE: &[Info] = &[
     i(Cmd::BasicNachAsm, "basic_nach_asm", "Datei", "", Projekt),
     i(Cmd::MdUmschalten, "md_umschalten", "Ansicht", "", Projekt),
     i(Cmd::Seitenleiste, "seitenleiste", "Ansicht", "Cmd+B", Nichts),
+    i(Cmd::FensterHerausloesen, "fenster_herausloesen", "Ansicht", "Cmd+Alt+A", Nichts),
+    i(Cmd::FensterEinfuegen, "fenster_einfuegen", "Ansicht", "", Nichts),
+    i(Cmd::FensterAlle, "fenster_alle", "Ansicht", "", Nichts),
     i(Cmd::Schublade, "schublade", "Ansicht", "Cmd+J", Nichts),
     i(Cmd::Panel, "panel", "Ansicht", "Cmd+Alt+B", Nichts),
     i(Cmd::ZoomPlus, "zoom_plus", "Ansicht", "Cmd+Plus", Nichts),
@@ -149,6 +176,7 @@ pub const BEFEHLE: &[Info] = &[
     i(Cmd::Kodierung, "kodierung", "Bearbeiten", "", Editor),
     i(Cmd::HoherKontrast, "hoher_kontrast", "Ansicht", "", Nichts),
     i(Cmd::Umbruch, "umbruch", "Ansicht", "", Editor),
+    i(Cmd::ZyklenAnzeigen, "zyklen_anzeigen", "Ansicht", "", Editor),
     i(Cmd::NaechsterReiter, "naechster_reiter", "Ansicht", "Cmd+Alt+Rechts", Nichts),
     i(Cmd::VorigerReiter, "voriger_reiter", "Ansicht", "Cmd+Alt+Links", Nichts),
     i(Cmd::ReiterAndereHaelfte, "reiter_andere_haelfte", "Ansicht", "", Editor),
@@ -176,8 +204,11 @@ pub const BEFEHLE: &[Info] = &[
     i(Cmd::DebugUeber, "debug_ueber", "Projekt", "F10", Projekt),
     i(Cmd::DebugHinein, "debug_hinein", "Projekt", "F11", Projekt),
     i(Cmd::DebugRaus, "debug_raus", "Projekt", "Umschalt+F11", Projekt),
-    i(Cmd::DebugEnde, "debug_ende", "Projekt", "Umschalt+F5", Projekt),
+    i(Cmd::StartenEnde, "starten_ende", "Projekt", "Umschalt+F5", Projekt),
     i(Cmd::DebugHierher, "debug_hierher", "Projekt", "", Editor),
+    i(Cmd::DebugRueckblick, "debug_rueckblick", "Projekt", "Cmd+Alt+R", Projekt),
+    i(Cmd::DebugTakte, "debug_takte", "Projekt", "", Projekt),
+    i(Cmd::DebugRasterhalt, "debug_rasterhalt", "Projekt", "", Projekt),
     i(Cmd::TestsAusfuehren, "tests_ausfuehren", "Projekt", "Alt+F8", Projekt),
     i(Cmd::Exportieren, "exportieren", "Datei", "Cmd+Umschalt+E", Projekt),
     i(Cmd::PngLaden, "png_laden", "Bearbeiten", "", Projekt),
@@ -187,13 +218,18 @@ pub const BEFEHLE: &[Info] = &[
     i(Cmd::BasicInLabels, "basic_in_labels", "Bearbeiten", "", Editor),
     i(Cmd::BasicInNummern, "basic_in_nummern", "Bearbeiten", "", Editor),
     i(Cmd::BasicNeuNummerieren, "basic_neu_nummerieren", "Bearbeiten", "", Editor),
+    i(Cmd::RegisterOeffnen, "register_oeffnen", "Ansicht", "", Projekt),
+    i(Cmd::RegisterEinfuegen, "register_einfuegen", "Ansicht", "", Projekt),
+    i(Cmd::RegisterKopieren, "register_kopieren", "Ansicht", "", Projekt),
+    i(Cmd::RegisterZuruecksetzen, "register_zuruecksetzen", "Ansicht", "", Projekt),
+    i(Cmd::RegisterUebernehmen, "register_uebernehmen", "Ansicht", "", Editor),
 ];
 
 /// Untermenüs der langen Menüs in der Reihenfolge der Anzeige (Menüleiste im Fenster und Menü des Macs); Datei und Hilfe bleiben flach
 pub const UNTERMENUES: &[(&str, &[&str])] = &[
     ("Bearbeiten", &["Suchen und Ersetzen", "Markdown", "Zahlen und BASIC", "Falten", "Art und Kodierung", "Formatieren"]),
-    ("Ansicht", &["Bereiche", "Zoom und Schrift", "Farbschema", "Studio", "Tracker", "Reiter und Teilen"]),
-    ("Projekt", &["Probleme und Protokoll", "Debuggen", "Aktive Datei"]),
+    ("Ansicht", &["Bereiche", "Zoom und Schrift", "Farbschema", "Studio", "Tracker", "Register", "Reiter und Teilen"]),
+    ("Projekt", &["Probleme und Protokoll", "ToDo", "Debuggen", "Aktive Datei"]),
 ];
 /// Befehle der Tabelle, die in dieser Version noch keine Funktion haben: Menü und Befehlspalette zeigen sie nicht (die Tabelle bleibt vollständig, damit Kennungen
 /// und Katalogtexte stehen). Liste und Begründung: docs/befehle-ohne-funktion.md. Ein Befehl kommt hier heraus, sobald `ui/src/lib/commands.ts` ihn ausführt.
@@ -222,14 +258,16 @@ pub fn untermenue(c: Cmd) -> &'static str {
         AllesFalten | AllesEntfalten => "Falten",
         ArtText | ArtAsm | ArtBasic | Zeilenende | Kodierung => "Art und Kodierung",
         ZeileFormatieren | DateiFormatieren | LeerzeichenEntfernen | ZeilenSortieren | KommentarUmschalten => "Formatieren",
-        Seitenleiste | Schublade | Panel | ProjektBereich | MaximiereFokus | SpalteMax | DokumentMax | SchubladeMax | PanelMax | LayoutZuruecksetzen => "Bereiche",
+        Seitenleiste | Schublade | Panel | FensterHerausloesen | FensterEinfuegen | FensterAlle | ProjektBereich | MaximiereFokus | SpalteMax | DokumentMax | SchubladeMax | PanelMax | LayoutZuruecksetzen => "Bereiche",
         ZoomPlus | ZoomMinus | ZoomNull | EditorSchriftGroesser | EditorSchriftKleiner | DarstellungZuruecksetzen => "Zoom und Schrift",
         HellDunkel | HoherKontrast => "Farbschema",
         StudioVergroessern | StudioVerkleinern | StudioEinpassen | StudioRaster | StudioZwiebel => "Studio",
         TrackerNoten | TrackerInstrumente | TrackerAblauf => "Tracker",
+        RegisterOeffnen | RegisterEinfuegen | RegisterKopieren | RegisterZuruecksetzen | RegisterUebernehmen => "Register",
         NaechsterReiter | VorigerReiter | ReiterAndereHaelfte | Teilen | ReiterLinks | ReiterRechts => "Reiter und Teilen",
         ProblemSpringen | ProblemKopieren | ProblemeAlleKopieren | ProtokollKopieren | ProtokollLeeren => "Probleme und Protokoll",
-        DebugWeiter | DebugPause | DebugUeber | DebugHinein | DebugRaus | DebugEnde | DebugHierher => "Debuggen",
+        TodosZeigen | NaechstesTodo | VorigesTodo | TodoSpringen | TodoKopieren | TodosAlleKopieren | TodoDateiErzeugen => "ToDo",
+        DebugWeiter | DebugPause | DebugUeber | DebugHinein | DebugRaus | StartenEnde | DebugHierher | DebugRueckblick | DebugTakte | DebugRasterhalt => "Debuggen",
         BauenAktiv | StartenAktiv | DebuggenAktiv => "Aktive Datei",
         _ => "",
     }
@@ -269,6 +307,11 @@ pub fn menue_buchstaben() -> Vec<(&'static str, char)> {
 pub fn menue_buchstabe(m: &str) -> Option<char> { menue_buchstaben().into_iter().find(|(k, _)| *k == m).map(|(_, c)| c) }
 
 pub fn info(c: Cmd) -> &'static Info { BEFEHLE.iter().find(|i| i.cmd == c).expect("Befehl fehlt in BEFEHLE") }
+/// Befehle, die eine Funktion der **Versionssperre** brauchen (dev#83): Befehl → Kennung in `vc_emu::versionen::FUNKTIONEN`. Ist die angebundene Komponente zu alt
+/// oder ein anderes Gerät, sperrt die Oberfläche den Befehl **sichtbar** (Palette, Knopf) und nennt den Grund aus der Versionstabelle; ohne Debug-Sitzung bleibt er wie alle Debug-Befehle erreichbar und sagt, dass keine Sitzung läuft.
+pub const SPERRE_FUNKTION: &[(&str, &str)] = &[("debug_rueckblick", "rueckblick"), ("debug_takte", "takte"), ("debug_rasterhalt", "rasterhalt")];
+/// Kennung der Funktion, die der Befehl braucht ([`SPERRE_FUNKTION`])
+pub fn sperre_funktion(id: &str) -> Option<&'static str> { SPERRE_FUNKTION.iter().find(|(b, _)| *b == id).map(|(_, f)| *f) }
 pub fn nach_id(id: &str) -> Option<Cmd> { BEFEHLE.iter().find(|i| i.id == id).map(|i| i.cmd) }
 
 /// Kürzel eines Befehls auf dieser Plattform: F10, F11 und Umschalt+F11 sind am Mac vom System belegt (Lautstärke, Desktop anzeigen),
@@ -298,7 +341,7 @@ pub fn plattform_text_fuer(text: &str, mac: bool) -> String { if mac || !text.co
 /// Unscharfe Suche für die Palette: alle Wörter müssen vorkommen (Groß/Klein egal), Treffer am Wortanfang zuerst
 pub fn filtere(frage: &str) -> Vec<&'static Info> {
     let q = frage.to_lowercase(); let w: Vec<&str> = q.split_whitespace().collect();
-    let mut v: Vec<(u8, &Info)> = BEFEHLE.iter().filter_map(|i| { let n = i.name().to_lowercase(); if w.iter().all(|x| n.contains(x)) { Some((if w.first().map_or(true, |x| n.starts_with(x)) { 0 } else { 1 }, i)) } else { None } }).collect();
+    let mut v: Vec<(u8, &Info)> = BEFEHLE.iter().filter_map(|i| { let n = i.suche().to_lowercase(); if w.iter().all(|x| n.contains(x)) { Some((if w.first().map_or(true, |x| n.starts_with(x)) { 0 } else { 1 }, i)) } else { None } }).collect();
     v.sort_by_key(|x| x.0); v.into_iter().map(|x| x.1).collect()
 }
 
@@ -327,6 +370,11 @@ mod tests {
         }
         assert_eq!(tasten_fuer("bauen", "F7", true), "F7");
     }
+    #[test] fn beenden_gilt_je_nach_zustand_fuer_programm_oder_debug_sitzung() {
+        // Lauf-Gruppe (DESIGN.md 11.28): ein Befehl „Beenden“ auf Umschalt+F5; es gibt keinen zweiten Befehl auf dieser Taste
+        let i = info(Cmd::StartenEnde); assert_eq!((i.id, i.tasten, i.menue), ("starten_ende", "Umschalt+F5", "Projekt")); assert_eq!(untermenue(Cmd::StartenEnde), "Debuggen");
+        assert_eq!(nach_id("debug_ende"), None); assert_eq!(tasten_fuer("starten_ende", i.tasten, true), "Umschalt+F5");
+    }
     #[test] fn menues_stimmen_und_jeder_befehl_hat_ein_menue() {
         for i in BEFEHLE { assert!(MENUES.contains(&i.menue) || i.menue == "Baum", "{} hat unbekanntes Menü {}", i.name(), i.menue) }
         // Untermenüs: jeder Befehl eines Menüs steht genau einmal (oben oder in genau einem erklärten Untermenü), kein leeres Untermenü
@@ -336,7 +384,7 @@ mod tests {
         for m in ["Bearbeiten", "Ansicht", "Projekt"] { assert!(menue_eintraege(m, "").count() + untermenues(m).len() <= 18, "{m}: oberste Ebene zu lang") }
         // Menü „Datei“ bleibt übersichtlich; die Baum-Befehle stehen im Kontextmenü des Dateibaums
         assert!(BEFEHLE.iter().filter(|i| i.menue == "Datei").count() <= 20, "Menü Datei zu lang");   // 20: dazu „Als Paket sichern“ und „Paket öffnen“
-        for c in [Cmd::DateiUmbenennen, Cmd::DateiLoeschen, Cmd::PfadKopieren, Cmd::ImOrdnerZeigen, Cmd::HexAnsicht, Cmd::AlsInclude, Cmd::ZielOeffnen, Cmd::NeuerOrdner, Cmd::NeueNotizDialog] { assert_eq!(info(c).menue, "Baum", "{:?}", c) }
+        for c in [Cmd::DateiUmbenennen, Cmd::DateiLoeschen, Cmd::PfadKopieren, Cmd::ImOrdnerZeigen, Cmd::HexAnsicht, Cmd::AlsInclude, Cmd::MitLoader, Cmd::AlsProgramm, Cmd::AlsStartProgramm, Cmd::ZielOeffnen, Cmd::NeuerOrdner, Cmd::NeueNotizDialog] { assert_eq!(info(c).menue, "Baum", "{:?}", c) }
         for m in MENUES { assert!(BEFEHLE.iter().any(|i| i.menue == *m), "leeres Menü {m}") }
     }
     #[test] fn jeder_befehl_und_jedes_untermenue_hat_deutsche_und_englische_texte() {
@@ -364,6 +412,10 @@ mod tests {
         // Ausschneiden, Kopieren, Einfügen, Alles auswählen bleiben dem Editor; Cmd+B ist die Seitenleiste, daher kein Fett
         for k in ["Cmd+X", "Cmd+C", "Cmd+V", "Cmd+A"] { assert!(!BEFEHLE.iter().any(|i| i.tasten == k), "{k} ist reserviert") }
     }
+    #[test] fn sperrbefehle_gibt_es_und_ihre_funktion_steht_in_der_tabelle() {
+        for (b, f) in SPERRE_FUNKTION { assert!(nach_id(b).is_some(), "{b}"); assert!(vc_emu::versionen::funktion(f).is_some(), "{f}"); assert_eq!(sperre_funktion(b), Some(*f)); }
+        assert_eq!(sperre_funktion("debug_ueber"), None);
+    }
     #[test] fn ids_sind_eindeutig_und_findbar() {
         let mut ids: Vec<&str> = BEFEHLE.iter().map(|i| i.id).collect(); ids.sort(); let n = ids.len(); ids.dedup(); assert_eq!(n, ids.len());
         assert_eq!(nach_id("bauen"), Some(Cmd::Bauen)); assert_eq!(info(Cmd::Palette).tasten, "Cmd+K");
@@ -374,7 +426,7 @@ mod tests {
         assert_eq!(plattform_text_fuer("Auch mit Cmd + und −, zurück mit Cmd 0 (Cmd/Strg+Z)", false), "Auch mit Strg + und −, zurück mit Strg 0 (Strg+Z)"); assert_eq!(plattform_text_fuer("Rückgängig (Cmd+Z)", true), "Rückgängig (Cmd+Z)");
     }
     #[test] fn palette_filtert() {
-        assert_eq!(filtere("bauen")[0].cmd, Cmd::Bauen); assert!(filtere("zzz").is_empty()); assert!(filtere("").len() == BEFEHLE.len());
+        for q in ["bauen", "bau", "build"] { let t: Vec<Cmd> = filtere(q).iter().map(|i| i.cmd).collect(); assert!(t.contains(&Cmd::Bauen) && t.contains(&Cmd::BauenAktiv), "Suche „{q}“ findet beide Build-Befehle"); } assert!(filtere("zzz").is_empty()); assert!(filtere("").len() == BEFEHLE.len());
         assert!(filtere("projekt suchen").iter().any(|i| i.cmd == Cmd::InProjektSuchen));
     }
 }

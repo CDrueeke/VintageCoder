@@ -146,7 +146,7 @@ fn asm(args: &[String]) -> ExitCode {
     if let Some((id, line)) = &declared {
         if vc_target::load_target(&data, id).is_err() {
             vorab.push(vc_core::Diagnostic::warning("W217", &input, *line, vc_core::msg!("diag-asm-w217", declared = id.as_str(), actual = tgt.id.as_str())));
-        } else if *id != tgt.id {
+        } else if vc_target::canonical_id(id) != tgt.id {
             vorab.push(vc_core::Diagnostic::warning("W215", &input, *line, vc_core::msg!("diag-asm-w215", declared = id.as_str(), actual = tgt.id.as_str())));
         }
     }
@@ -337,7 +337,7 @@ fn basic(args: &[String]) -> ExitCode {
     let mut memory = None::<String>;
     let (mut suggest, mut apply) = (false, None::<String>);
     let (mut convert, mut write_back, mut preview, mut range) = (None::<&str>, false, false, None::<(u32, u32)>);
-    let (mut check_only, mut no_check, mut disabled, mut compact) = (false, false, Vec::<String>::new(), false);
+    let (mut check_only, mut no_check, mut disabled, mut compact, mut strip_rem) = (false, false, Vec::<String>::new(), false, false);
     let mut warn_deprecated = false;
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -346,7 +346,7 @@ fn basic(args: &[String]) -> ExitCode {
             "--to-labels" => convert = Some("labels"), "--to-numbers" => convert = Some("numbers"), "--renumber" => convert = Some("renumber"),
             "--write" => write_back = true, "--preview" => preview = true,
             "--warn-deprecated" => warn_deprecated = true,
-            "--compact" => compact = true, "--check" => check_only = true, "--no-check" => no_check = true, "--disable" => disabled.extend(val().unwrap_or_default().split(',').map(|c| c.trim().to_ascii_uppercase()).filter(|c| !c.is_empty())),
+            "--compact" => compact = true, "--strip-rem" => strip_rem = true, "--check" => check_only = true, "--no-check" => no_check = true, "--disable" => disabled.extend(val().unwrap_or_default().split(',').map(|c| c.trim().to_ascii_uppercase()).filter(|c| !c.is_empty())),
             "--range" => match val().and_then(|r| r.split_once('-').and_then(|(a, b)| Some((a.trim().parse().ok()?, b.trim().parse().ok()?)))) { Some(r) => range = Some(r), None => return fail_msg(vc_core::msg!("cli-convert-range-expected")) },
             "--suggest-hex" => suggest = true, "--apply" => apply = val(),
             "-o" => output = val(), "--target" => target = val().unwrap_or(target.clone()), "--dialect" => dialect_id = val(), "--data-dir" => data_dir = val(), "--memory" => memory = val(),
@@ -378,7 +378,7 @@ fn basic(args: &[String]) -> ExitCode {
     if let Some(kind) = convert { return basic_convert(kind, &input, output, write_back, preview, &data, &did, &tgt.id, (start, step), range); }
     // Natives BASIC (Endung .bas/.lst oder --plain): Zeilennummern und/oder @label, keine strukturierten Erweiterungen
     let plain = plain || (mode == "compile" && (input.ends_with(".bas") || input.ends_with(".lst") || input.ends_with(".tur")));
-    if plain && mode == "compile" { return basic_plain(&input, output, &data, &did, &tgt, (start, step), vc_basic::check::CheckOptions { disabled, off: no_check }, check_only, &defs, compact, warn_deprecated); }
+    if plain && mode == "compile" { return basic_plain(&input, output, &data, &did, &tgt, (start, step), vc_basic::check::CheckOptions { disabled, off: no_check }, check_only, &defs, (compact, strip_rem), warn_deprecated); }
     if vc_basic::dialect_family(&data, &did).as_deref() == Ok("atari") {
         return basic_atari(mode, &input, output, &data, &did, (start, step), dirs, defs);
     }
@@ -409,7 +409,7 @@ fn basic(args: &[String]) -> ExitCode {
             let mut o = vc_basic::Options::new(input.clone());
             (o.start, o.step, o.pack, o.load_addr, o.include_dirs) = (start, step, pack, Some(load), dirs);
             o.consts = defs;
-            o.system = Some(target.clone());
+            o.system = Some(tgt.system_name().to_string());
             if let Some(l) = labels { match label_consts(&l, "asm") { Ok(c) => o.consts.extend(c), Err(e) => return fail(e) } }
             let root = o.include_dirs.first().cloned().unwrap_or_else(|| PathBuf::from("."));
             match vc_ide::blob::compile_with_blobs(&src, &d, &o, &root, &data, &tgt) {
@@ -558,7 +558,9 @@ fn disk(args: &[String]) -> ExitCode {
             for spec in &adds {
                 let (path, name, ft) = match disk_add_spec(spec) { Ok(t) => t, Err(e) => return fail(e) };
                 let bytes = match std::fs::read(&path) { Ok(b) => b, Err(e) => return fail(format!("{path}: {e}")) };
-                if let Err(e) = d.add_typed(&name, &bytes, ft) { return fail(e); }
+                // GEOS-Datei im CVT-Format ohne ausdrücklichen Typ: mit ihrer Struktur anlegen (Name aus der Datei, sofern keiner genannt ist)
+                let angelegt = if vc_disk::is_cvt(&bytes) && spec.split(':').count() < 3 { d.add_geos(&bytes, spec.split(':').nth(1)).map(|_| ()) } else { d.add_typed(&name, &bytes, ft) };
+                if let Err(e) = angelegt { return fail(e); }
             }
             match std::fs::write(&out, d.to_bytes()) { Ok(()) => { println!("{}", vc_i18n::t!("cli-disk-written", out = &out, bytes = d.to_bytes().len(), free = d.free_blocks())); ExitCode::SUCCESS } Err(e) => fail_msg(vc_core::msg!("cli-file-error-out", out = &out, e = &e)) }
         }
@@ -569,7 +571,9 @@ fn disk(args: &[String]) -> ExitCode {
             for spec in &adds {
                 let (path, name, ft) = match disk_add_spec(spec) { Ok(t) => t, Err(e) => return fail(e) };
                 let bytes = match std::fs::read(&path) { Ok(b) => b, Err(e) => return fail(format!("{path}: {e}")) };
-                if let Err(e) = d.add_typed(&name, &bytes, ft) { return fail(e); }
+                // GEOS-Datei im CVT-Format ohne ausdrücklichen Typ: mit ihrer Struktur anlegen (Name aus der Datei, sofern keiner genannt ist)
+                let angelegt = if vc_disk::is_cvt(&bytes) && spec.split(':').count() < 3 { d.add_geos(&bytes, spec.split(':').nth(1)).map(|_| ()) } else { d.add_typed(&name, &bytes, ft) };
+                if let Err(e) = angelegt { return fail(e); }
             }
             match std::fs::write(&out, d.to_bytes()) { Ok(()) => { println!("{}", vc_i18n::t!("cli-disk-written", out = &out, bytes = d.to_bytes().len(), free = d.free_blocks())); ExitCode::SUCCESS } Err(e) => fail_msg(vc_core::msg!("cli-file-error-out", out = &out, e = &e)) }
         }
@@ -820,7 +824,7 @@ fn add_cmd(args: &[String]) -> ExitCode {
 }
 
 /// `vcc organize`: Dateien nach `layout`, `rules` und `assets` der Projektdatei umsortieren. Pfade in `.include`/`.incbin` und die Projektdatei
-/// werden nachgeführt, vorher entsteht eine Sicherung in `.vcbackup/`; mit Prüfbau (vorher/nachher gleiche Bytes) außer mit `--no-check`.
+/// werden nachgeführt, vorher entsteht eine Sicherung in `.vcbackup/`; mit Prüf-Build (vorher/nachher gleiche Bytes) außer mit `--no-check`.
 fn organize_cmd(args: &[String]) -> ExitCode {
     let (mut path, mut dry, mut subdirs, mut check, mut data_dir, mut yes, mut rewrite) = (None, false, false, true, None, false, true);
     let mut it = args.iter();
@@ -917,7 +921,7 @@ fn new_project(args: &[String]) -> ExitCode {
     }
 }
 
-/// `vcc build`: alle Quellen eines Projekts bauen (Reihenfolge und Targets aus der `.vcprj`), danach die Diskette
+/// `vcc build`: den Build aller Quellen eines Projekts ausführen (Reihenfolge und Targets aus der `.vcprj`), danach die Diskette
 /// `vcc test`: statische Prüfungen aus `*.vctest` (Stufe 1)
 /// Pfad für die Ausgabe: immer mit `/`, auch unter Windows (dort mischt `join` sonst `/` und `\`)
 fn show_path(p: &Path) -> String { vc_core::paths::slashes(&p.to_string_lossy()) }
@@ -1104,7 +1108,7 @@ fn build_cmd(args: &[String]) -> ExitCode {
     for x in r["results"].as_array().into_iter().flatten() {
         for d in x["diagnostics"].as_array().into_iter().flatten() {
             if d["severity"] == "info" { eprintln!("{}", d["message"].as_str().unwrap_or("")); continue; }
-            // `--json`: jede Meldung als JSON-Zeile mit `code` und `args` (fehlen die Parameter in der Bauantwort, bleibt `args` leer)
+            // `--json`: jede Meldung als JSON-Zeile mit `code` und `args` (fehlen die Parameter in der Build-Antwort, bleibt `args` leer)
             if json_mode() { let mut j = d.clone(); if j.get("args").is_none() { j["args"] = serde_json::json!({}); } eprintln!("{j}"); continue; }
             eprintln!("{}:{}: {} {}: {}", d["file"].as_str().unwrap_or(""), d["line"], d["severity"].as_str().unwrap_or(""), d["code"].as_str().unwrap_or(""), d["message"].as_str().unwrap_or(""));
         }
@@ -1178,12 +1182,15 @@ fn basic_include_hooks(input: &str, data: &Path, target: &str) -> vc_basic::incl
     let abs = std::fs::canonicalize(input).unwrap_or_else(|_| PathBuf::from(input));
     let (root, data, target) = (vc_ide::launch::project_root_of(&abs), data.to_path_buf(), target.to_string());
     let (r1, r2) = (root.clone(), root);
+    let (data_for_loader, t2) = (data.clone(), target.clone());
     let provider: vc_basic::include::IncludeProvider = Arc::new(move |p: &Path| {
         if !vc_media::include::is_media_path(&p.to_string_lossy()) { return None; }
         Some(vc_media::include::resolve_include(&r1, &data, p, vc_media::include::IncFormat::Data, Some(&target)).map(|x| x.text).map_err(|e| e.to_string()))
     });
+    let (r3, d3, t3) = (r2.clone(), data_for_loader, t2);
+    let loader: vc_basic::include::LoaderProvider = Arc::new(move |p: &Path| vc_ide::basicmedia::loader_source(&r3, &d3, p, &t3));
     let legacy: vc_basic::include::LegacyHint = Arc::new(move |p: &Path| vc_media::include::legacy_media(&r2, p));
-    vc_basic::include::IncludeHooks { provider: Some(provider), legacy_hint: Some(legacy) }
+    vc_basic::include::IncludeHooks { provider: Some(provider), legacy_hint: Some(legacy), loader: Some(loader) }
 }
 
 /// `vcc basic --to-labels|--to-numbers|--renumber`: Zeilennummern ↔ Labels, Neu-Nummerieren (Datei samt eingebundener Dateien)
@@ -1219,12 +1226,27 @@ fn basic_convert(kind: &str, input: &str, output: Option<String>, write_back: bo
     }
 }
 
+type BasicOut = (Vec<u8>, &'static str, Vec<(String, u32)>, Vec<vc_basic::longnames::NameEntry>, Vec<vc_core::Diagnostic>);
+
+/// DATA-Zeiger der Loader eintragen und das Programmende prüfen (nach dem Übersetzen)
+fn apply_loader(prep: &Option<vc_basic::loader::Prepared>, mut r: vc_basic::PlainCbm, load: u16, code: &[(u16, usize)], file: &str, data: Option<&vc_basic::loader::SystemData>) -> Result<BasicOut, Vec<vc_core::Diagnostic>> {
+    if let Some(p) = prep { p.apply(&mut r, load, code, file, data)?; }
+    Ok((r.prg, "prg", r.labels, r.names, r.warnings))
+}
+
+/// Wie [`apply_loader`], für die tokenisierte Atari-Datei
+fn apply_loader_atari(prep: &Option<vc_basic::loader::Prepared>, mut r: vc_basic::PlainAtari, code: &[(u16, usize)], file: &str, data: Option<&vc_basic::loader::SystemData>) -> Result<BasicOut, Vec<vc_core::Diagnostic>> {
+    if let Some(p) = prep { p.apply_atari(&mut r, code, file, data)?; }
+    Ok((r.file, "bas", r.labels, r.names, r.warnings))
+}
+
 /// Natives BASIC (nummeriert und/oder mit `@label`) → `.prg` (CBM) bzw. `.bas` (Atari, SAVE-Format)
-fn basic_plain(input: &str, output: Option<String>, data: &Path, did: &str, tgt: &vc_target::Target, (start, step): (u32, u32), check: vc_basic::check::CheckOptions, check_only: bool, defs: &[(String, i64)], compact: bool, warn_deprecated: bool) -> ExitCode {
+fn basic_plain(input: &str, output: Option<String>, data: &Path, did: &str, tgt: &vc_target::Target, (start, step): (u32, u32), check: vc_basic::check::CheckOptions, check_only: bool, defs: &[(String, i64)], (compact, strip_rem): (bool, bool), warn_deprecated: bool) -> ExitCode {
     let src = match vc_core::textfile::read_source(input) { Ok(s) => s, Err(e) => return fail(format!("{input}: {e}")) };
     // `#include` (Dateien und Medien) einbinden; Meldungen des Übersetzers zeigen danach auf Datei und Zeile der Quelle
     let exp = match vc_basic::expand_includes_with(&src, input, &basic_include_hooks(input, data, &tgt.id)) { Ok(e) => e, Err(ds) => { ds.iter().for_each(print_diag); return ExitCode::FAILURE; } };
-    let (src, map, media_count) = (exp.text, exp.map, exp.media.len());
+    let (mut src, mut map, mut media_count) = (exp.text, exp.map, exp.media.len());
+    let loaders = exp.loaders;
     for w in &exp.warnings { print_diag(w); }
     let write = |bytes: &[u8], ext: &str| -> ExitCode {
         let p = output.clone().unwrap_or_else(|| Path::new(input).with_extension(ext).to_string_lossy().into_owned());
@@ -1232,29 +1254,47 @@ fn basic_plain(input: &str, output: Option<String>, data: &Path, did: &str, tgt:
         match std::fs::write(&p, bytes) { Ok(()) => { println!("{p}: {} Bytes", bytes.len()); ExitCode::SUCCESS } Err(e) => fail(format!("{p}: {e}")) }
     };
     let family = match vc_basic::dialect_family(data, did) { Ok(f) => f, Err(e) => return fail(e) };
+    // `#include … loader`: Speicherplatz wählen und die Loader samt DATA ans Programmende hängen
+    let loader_cbm = if family == "atari" { None } else { vc_basic::Dialect::load(data, did).ok() };
+    let sysdata = match vc_ide::basicmedia::loader_data(data, tgt, did) { Ok(s) => s, Err(e) => return fail(e) };
+    let mut prep = None;
+    if !loaders.is_empty() {
+        let mut o = vc_basic::PlainOptions::new(input, if family == "atari" { 32767 } else { 63999 }); o.system = Some(tgt.system_name().to_string()); o.defines = defs.iter().map(|(n, v)| (n.clone(), v.to_string())).collect();
+        let keywords = match &loader_cbm {
+            Some(d) => vc_basic::loader::keywords(d),
+            None => vc_basic::atari::AtariDialect::load(data, did).map(|d| d.statements.iter().chain(d.functions.iter()).map(|(k, _)| k.trim_end_matches(|c| matches!(c, '(' | '#' | '$')).to_ascii_uppercase()).collect()).unwrap_or_default(),
+        };
+        match vc_basic::loader::prepare(&src, &map, &loaders, &o, keywords, &vc_ide::basicmedia::loader_machine(&tgt.id, did, tgt), sysdata.as_ref()) {
+            Ok(p) => { if p.has_loaders() { (src, map, media_count) = (p.text.clone(), p.map.clone(), media_count.max(1)); prep = Some(p); } }
+            Err(ds) => { for x in &vc_basic::remap_diagnostics(&ds, input, &map) { print_diag(x); } return ExitCode::FAILURE; }
+        }
+    }
+    let mut code: Vec<(u16, usize)> = vec![];
     // Maschinencode (`#asm "datei.asm"`): der Code wird mit der Technik des strukturierten BASIC übersetzt und hinter den Text bzw. in DATA-Zeilen gelegt
     let has_blob = src.lines().any(vc_basic::blob::is_blob_directive);
     let infos: std::cell::RefCell<Vec<vc_ide::blob::BlobInfo>> = std::cell::RefCell::new(vec![]);
     let root = Path::new(input).parent().map(Path::to_path_buf).unwrap_or_default();
-    let mut asm = |reqs: &[vc_basic::BlobReq], addr: usize, strict: bool| vc_ide::blob::assemble_blobs(reqs, addr, &tgt.id, &root, data, tgt, strict, warn_deprecated)
+    let mut asm = |reqs: &[vc_basic::BlobReq], addr: usize, strict: bool| vc_ide::blob::assemble_blobs(reqs, addr, tgt.system_name(), &root, data, tgt, strict, warn_deprecated)
         .map(|(bytes, symbols, i, chunks)| { let chunk_counts = i.iter().map(|b| b.nchunks).collect(); *infos.borrow_mut() = i; vc_basic::blob::Assembled { bytes, symbols, chunks, chunk_counts } });
     let result = if has_blob && family == "atari" {
         let d = match vc_basic::atari::AtariDialect::load(data, did) { Ok(d) => d, Err(e) => return fail(e) };
-        let mut o = vc_basic::PlainOptions::new(input, 32767); (o.start, o.step) = (start, step); o.check = check; o.compact = compact; o.system = Some(tgt.id.clone()); o.media = media_count; o.defines = defs.iter().map(|(n, v)| (n.clone(), v.to_string())).collect();
-        vc_basic::blob::compile_plain_atari_blobs(&src, &d, &o, &mut asm).map(|r| (r.built.file, "bas", r.built.labels, r.built.names, r.built.warnings))
+        let mut o = vc_basic::PlainOptions::new(input, 32767); (o.start, o.step) = (start, step); o.check = check; o.compact = compact; o.strip_rem = strip_rem; o.system = Some(tgt.system_name().to_string()); o.free = tgt.memory_config().and_then(|m| m.basic_free); o.media = media_count; o.defines = defs.iter().map(|(n, v)| (n.clone(), v.to_string())).collect();
+        vc_basic::blob::compile_plain_atari_blobs(&src, &d, &o, &mut asm).and_then(|r| { code = r.chunks; apply_loader_atari(&prep, r.built, &code, input, sysdata.as_ref()) })
     } else if has_blob {
         let d = match vc_basic::Dialect::load(data, did) { Ok(d) => d, Err(e) => return fail(e) };
-        let mut o = vc_basic::PlainOptions::new(input, 63999); (o.start, o.step) = (start, step); o.check = check; o.compact = compact; o.system = Some(tgt.id.clone()); o.media = media_count; o.defines = defs.iter().map(|(n, v)| (n.clone(), v.to_string())).collect();
+        let mut o = vc_basic::PlainOptions::new(input, 63999); (o.start, o.step) = (start, step); o.check = check; o.compact = compact; o.strip_rem = strip_rem; o.system = Some(tgt.system_name().to_string()); o.free = tgt.memory_config().and_then(|m| m.basic_free); o.media = media_count; o.defines = defs.iter().map(|(n, v)| (n.clone(), v.to_string())).collect();
         let place = if tgt.id == "mega65" { vc_basic::blob::Placement::Data(Some(vc_ide::blob::MEGA65_BLOB_BASE)) } else if tgt.id == "c64" { vc_basic::blob::Placement::BehindOrTop { ceiling: 0xA000 } } else { vc_basic::blob::Placement::Behind };
-        vc_basic::blob::compile_plain_cbm_blobs(&src, &d, &o, tgt.basic_load_addr.unwrap_or(d.load_addr), place, &mut asm).map(|r| (r.built.prg, "prg", r.built.labels, r.built.names, r.built.warnings))
+        let load = tgt.basic_load_addr.unwrap_or(d.load_addr);
+        vc_basic::blob::compile_plain_cbm_blobs(&src, &d, &o, load, place, &mut asm).and_then(|r| { code = r.chunks; apply_loader(&prep, r.built, load, &code, input, sysdata.as_ref()) })
     } else if family == "atari" {
         let d = match vc_basic::atari::AtariDialect::load(data, did) { Ok(d) => d, Err(e) => return fail(e) };
-        let mut o = vc_basic::PlainOptions::new(input, 32767); (o.start, o.step) = (start, step); o.check = check; o.compact = compact; o.system = Some(tgt.id.clone()); o.media = media_count; o.defines = defs.iter().map(|(n, v)| (n.clone(), v.to_string())).collect();
-        vc_basic::compile_plain_atari(&src, &d, &o).map(|r| (r.file, "bas", r.labels, r.names, r.warnings))
+        let mut o = vc_basic::PlainOptions::new(input, 32767); (o.start, o.step) = (start, step); o.check = check; o.compact = compact; o.strip_rem = strip_rem; o.system = Some(tgt.system_name().to_string()); o.free = tgt.memory_config().and_then(|m| m.basic_free); o.media = media_count; o.defines = defs.iter().map(|(n, v)| (n.clone(), v.to_string())).collect();
+        vc_basic::compile_plain_atari(&src, &d, &o).and_then(|r| apply_loader_atari(&prep, r, &code, input, sysdata.as_ref()))
     } else {
         let d = match vc_basic::Dialect::load(data, did) { Ok(d) => d, Err(e) => return fail(e) };
-        let mut o = vc_basic::PlainOptions::new(input, 63999); (o.start, o.step) = (start, step); o.check = check; o.compact = compact; o.system = Some(tgt.id.clone()); o.media = media_count; o.defines = defs.iter().map(|(n, v)| (n.clone(), v.to_string())).collect();
-        vc_basic::compile_plain_cbm(&src, &d, &o, tgt.basic_load_addr.unwrap_or(d.load_addr)).map(|r| (r.prg, "prg", r.labels, r.names, r.warnings))
+        let mut o = vc_basic::PlainOptions::new(input, 63999); (o.start, o.step) = (start, step); o.check = check; o.compact = compact; o.strip_rem = strip_rem; o.system = Some(tgt.system_name().to_string()); o.free = tgt.memory_config().and_then(|m| m.basic_free); o.media = media_count; o.defines = defs.iter().map(|(n, v)| (n.clone(), v.to_string())).collect();
+        let load = tgt.basic_load_addr.unwrap_or(d.load_addr);
+        vc_basic::compile_plain_cbm(&src, &d, &o, load).and_then(|r| apply_loader(&prep, r, load, &code, input, sysdata.as_ref()))
     };
     match result {
         Ok((bytes, ext, labels, names, warnings)) => {

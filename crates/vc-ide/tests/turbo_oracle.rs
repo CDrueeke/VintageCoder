@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Orakel Turbo BASIC XL starten (E2): Projekt bauen → `build/<name>.atr` in atari800 booten (ohne eingebautes BASIC, XL-ROM) → Turbo BASIC XL lädt
+//! Orakel Turbo BASIC XL starten (E2): Projekt-Build → `build/<name>.atr` in atari800 booten (ohne eingebautes BASIC, XL-ROM) → Turbo BASIC XL lädt
 //! `AUTORUN.BAS` selbst und führt es aus → gelesen wird der Bildschirmspeicher.
 //! Nur mit `VC_EMU_TESTS=1` und der Diskette des Inhabers (`VC_TURBO_ATR` oder `assets/disks/atari8/Programmiersprachen/Turbo_Basic_XL.atr`, nicht im
 //! Repository), atari800 und seinem XL-ROM in ~/.atari800.cfg; immer mit `--test-threads=1` (je Test startet ein Emulator). Die Diskette wird nur kopiert.

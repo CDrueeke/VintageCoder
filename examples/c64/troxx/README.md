@@ -58,7 +58,7 @@ Am Kopf von `main.asm` stehen die Schalter (`.const`, mit `-D NAME=0` überschre
 | `FX_FLASH` | 1 | Aufblitzen beim Füllen |
 | `FX_PWM` | 1 | Pulsbreitenmodulation und Filterlauf der Titelmusik |
 
-Test- und Dauerlaufschalter: `AUTOPLAY=1` (der Rechner spielt selbst, kein Titelbild), `AUTO_PLAYERS=2` (dabei zwei Spieler), `AUTOGOD=1` (unverwundbar), `TESTDEMO=1` (Zähler im RAM ab `$C020` und hexadezimal in Zeile 24: Bilder, Spiele, höchste Stufe), `LIVES0=n`, `TESTSCORE=$nn` (Startpunkte), `SCRIPT=1` oder `2` (Joystickeingaben aus `tools/script*.inc`, siehe unten), `TESTPAD=1` (Hüllen für die kurzen Testroutinen). Bauen einer Variante:
+Test- und Dauerlaufschalter: `AUTOPLAY=1` (der Rechner spielt selbst, kein Titelbild), `AUTO_PLAYERS=2` (dabei zwei Spieler), `AUTOGOD=1` (unverwundbar), `TESTDEMO=1` (Zähler im RAM ab `$C020` und hexadezimal in Zeile 24: Bilder, Spiele, höchste Stufe), `LIVES0=n`, `TESTSCORE=$nn` (Startpunkte), `SCRIPT=1` oder `2` (Joystickeingaben aus `tools/script*.inc`, siehe unten), `TESTPAD=1` (Hüllen für die kurzen Testroutinen). Build einer Variante:
 
 ```bash
 vcc asm main.asm --target c64 --cpu 6510 --illegals deny -o /tmp/troxx_auto.prg -D AUTOPLAY=1 -D AUTOGOD=1 -D TESTDEMO=1
@@ -116,12 +116,12 @@ Das Werkzeug vergleicht die Kopien nach Entfernen von Kommentaren und Leerzeilen
 ## Tests
 
 ```bash
-vcc build                                   # baut build/main.prg und build/disk.d64
+vcc build                                   # erzeugt build/main.prg und build/disk.d64
 python3 tools/gen_tests.py                  # erzeugt troxx.vctest und troxx_kurz.vctest neu (nur nötig nach Änderungen an den Zeropage-Adressen)
 vcc test --backend vice                     # troxx.vctest: statische Prüfungen (Größe, Überlappung, Zeropage) und Routinen im Emulator
-tools/build_pad.sh vcc                      # baut build/pad.prg (mit Hüllen, siehe tools/testpad.inc)
+tools/build_pad.sh vcc                      # erzeugt build/pad.prg (mit Hüllen, siehe tools/testpad.inc)
 vcc test troxx_kurz.vctest --backend vice   # sehr kurze Routinen
-tools/build_regel0.sh vcc                   # baut build/regel0.prg (alte Regel)
+tools/build_regel0.sh vcc                   # erzeugt build/regel0.prg (alte Regel)
 vcc test troxx_regel0.vctest --backend vice # Test mit ENEMY_DESTROYS_LINES = 0
 ```
 

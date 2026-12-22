@@ -8,7 +8,7 @@ siehe_auch: [projekte, bauen-starten, disketten, lizenz]
 referenz: [overview, cli, license]
 teil: Part V: Disks, systems, hardware
 i18n_status: maschinell
-i18n_quelle: 2fda40d1cb0c
+i18n_quelle: 6de607d9d413
 ---
 
 # Passing on a project

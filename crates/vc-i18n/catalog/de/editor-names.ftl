@@ -7,4 +7,4 @@ editor-names-auch-als-feld = , auch als Feld
 # Kontext: editor_names.rs, Text
 editor-names-feld = , Feld
 
-editor-names-langer-name-beim-bauen-umgesetzt = langer Name, beim Bauen umgesetzt
+editor-names-langer-name-beim-bauen-umgesetzt = langer Name, beim Build umgesetzt

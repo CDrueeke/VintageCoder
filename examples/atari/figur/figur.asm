@@ -4,7 +4,7 @@
 ; Der Atari hat PLAYER: senkrechte Streifen, 8 Punkte breit, die über dem Bild liegen. Bit ist aus VIER Playern
 ; zusammengesetzt: 0 und 1 zeichnen nebeneinander das weiße Gesicht, 2 und 3 darunter den ganzen Körper in Orange.
 ; Ein "Display-List-Interrupt" (DLI) färbt ab einer bestimmten Zeile den Hintergrund grün: der Boden.
-; Bedienung: F5 baut und startet. Joystick oder die Tasten Z (links), X (rechts), Q (hoch), A (runter). RESET beendet.
+; Bedienung: F5 startet den Build und dann das Programm. Joystick oder die Tasten Z (links), X (rechts), Q (hoch), A (runter). RESET beendet.
 ;
 ; DIESE DIREKTIVEN UND FUNKTIONEN VON VINTAGECODER (VCASM) KOMMEN VOR:
 ;   .include "….vcpmg"  Mediendatei aus dem Sprite-Editor: vier Player zu je 256 Byte und die Konstanten
@@ -188,7 +188,7 @@ keys:   .byte 0
 #include <atari8bit/timing.asm>
 
 .assert * <= $3000, "Programm zu groß"
-; Die beiden Laufbilder aus dem Sprite-Editor. Jede Datei legt eine Marke mit ihrem Namen an.
+; Die beiden Laufbilder aus dem Sprite-Editor. Jede Datei legt ein Label mit ihrem Namen an.
 .org $3000
 .include "graphics/bit1.vcpmg"
 .include "graphics/bit2.vcpmg"

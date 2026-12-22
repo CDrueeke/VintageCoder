@@ -4,6 +4,7 @@
 import { webkit } from "playwright";
 import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { auswahlEintraege, auswahlSetzen } from "./rahmen-pruefen.mjs";
 const DOC_END = process.platform === "darwin" ? "Meta+ArrowDown" : "Control+End", DOC_START = process.platform === "darwin" ? "Meta+ArrowUp" : "Control+Home";   // Textanfang und -ende
 const MOD = process.platform === "darwin" ? "Meta" : "Control";   // Kürzel: Befehlstaste (macOS) bzw. Strg
 
@@ -16,7 +17,7 @@ const fails = []; let n = 0; const csp = [];
 const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log("FEHLER:", m); } else console.log("ok:", m); };
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message, String(e.stack).slice(0, 600)); });
 page.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) csp.push(m.text()); });
-await page.goto("http://127.0.0.1:1420/?bridge=17420");
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`);
 await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await page.evaluate(async ([p]) => { await window.__vc.setLanguage("de"); await window.__vc.openProject(p); }, [proj]);
 const snap = async (name) => { if (shots) await page.screenshot({ path: join(shots, name + ".png") }); };
@@ -125,7 +126,7 @@ ok(folds > 0, "Faltmarken im Rand: " + folds);
 await page.getByRole("button", { name: "Neue Datei" }).click();
 await page.waitForSelector("dialog[open]");
 await page.keyboard.type("lib/neu.asm"); await page.keyboard.press("Enter");
-await page.waitForSelector('.tab.on[title="lib/neu.asm"]');
+await page.waitForSelector('.tab.on[data-rel="lib/neu.asm"]');
 ok(existsSync(join(proj, "lib/neu.asm")), "Neue Datei lib/neu.asm angelegt und als Reiter offen");
 await page.keyboard.type("rts");
 await page.evaluate(() => window.__vc.runCommand("speichern")); await page.waitForTimeout(300);
@@ -134,7 +135,7 @@ const it = page.getByRole("treeitem", { name: /neu\.asm/ }).first();
 await it.focus(); await page.keyboard.press("F2");
 await page.waitForSelector("dialog[open]");
 await page.keyboard.press(MOD + "+a"); await page.keyboard.type("neu2.asm"); await page.keyboard.press("Enter");
-await page.waitForSelector('.tab[title="lib/neu2.asm"]');
+await page.waitForSelector('.tab[data-rel="lib/neu2.asm"]');
 ok(existsSync(join(proj, "lib/neu2.asm")) && !existsSync(join(proj, "lib/neu.asm")), "Umbenennen: Reiter und Datei folgen");
 // Verschieben per Ziehen in die Wurzel
 await page.getByRole("treeitem", { name: /neu2\.asm/ }).first().dragTo(page.locator(".treebox"), { targetPosition: { x: 20, y: 400 } });
@@ -145,7 +146,7 @@ await page.getByRole("treeitem", { name: /neu2\.asm/ }).first().focus(); await p
 await page.waitForSelector("dialog[open]"); await page.getByRole("button", { name: "Löschen" }).last().click();
 await page.waitForTimeout(400);
 ok(!existsSync(join(proj, "neu2.asm")), "Löschen entfernt die Datei, Reiter schließt");
-ok((await page.locator('.tab[title$="neu2.asm"]').count()) === 0, "Reiter ist weg");
+ok((await page.locator('.tab[data-rel$="neu2.asm"]').count()) === 0, "Reiter ist weg");
 // Schließen mit ungespeicherten Änderungen
 await page.locator(".cm-content").click(); await page.keyboard.type("x");
 await page.evaluate(() => window.__vc.runCommand("datei_schliessen"));
@@ -160,7 +161,8 @@ await snap("04-nach-schliessen");
 await page.evaluate(async () => { const c = window.__vc.call; await c("file_create", { rel: "lib/t1.inc" }); await c("file_write", { rel: "lib/t1.inc", text: "nop\n", eol: "lf" }); await c("file_create", { rel: "lib/t2.asm" }); await c("file_write", { rel: "lib/t2.asm", text: '.include "t1.inc"\n', eol: "lf" }); await window.__vc.call("tree_reload"); });
 await page.evaluate(async () => { const r = await window.__vc.call("tree_reload"); window.__vc.ui.project.tree = r.tree; });
 await page.evaluate(async () => { await window.__vc.openFile("lib/t2.asm"); });
-await page.getByRole("treeitem", { name: /^lib/ }).first().click().catch(() => {});
+// Das Öffnen von lib/t2.asm klappt lib auf (Elternordner der Auswahl, #50); ein Klick auf den Ordner würde ihn jetzt wirklich zuklappen. Nur aufklappen, wenn t1.inc nicht zu sehen ist.
+if ((await page.getByRole("treeitem", { name: /t1\.inc/ }).count()) === 0) await page.getByRole("treeitem", { name: /^lib/ }).first().click();
 await page.getByRole("treeitem", { name: /t1\.inc/ }).first().dragTo(page.locator(".treebox"), { targetPosition: { x: 20, y: 500 } });
 await page.waitForTimeout(600);
 ok(existsSync(join(proj, "t1.inc")) && !existsSync(join(proj, "lib/t1.inc")), "Verschieben in die Wurzel");
@@ -184,19 +186,19 @@ ok(existsSync(join(proj, "lib/t1.inc")) && readFileSync(join(proj, "lib/t2.asm")
 // Speichern unter: Dateiart wählbar (auch ohne Endung), Art folgt der Endung, freier Namensvorschlag
 await page.evaluate(() => window.__vc.runCommand("neue_notiz")); await page.waitForSelector(".tab.on"); await page.keyboard.type("n1");
 await page.evaluate(() => window.__vc.runCommand("speichern")); await page.waitForSelector("dialog[open]");
-ok((await page.locator("dialog[open] #nameart option").allInnerTexts()).some((x) => /Ohne Endung/.test(x)), "Speichern unter bietet die Auswahl „Ohne Endung“");
+ok((await auswahlEintraege(page, "dialog[open] #nameart")).some((x) => /Ohne Endung/.test(x)), "Speichern unter bietet die Auswahl „Ohne Endung“");
 ok((await page.locator("dialog[open] #nameinp").inputValue()) === "notiz.md", "Vorschlag für eine Notiz: notiz.md");
-await page.keyboard.press("Enter"); await page.waitForTimeout(500);
+await page.locator("dialog[open] #nameinp").press("Enter"); await page.waitForTimeout(500);
 await page.evaluate(() => window.__vc.runCommand("neue_notiz")); await page.waitForSelector(".tab.on"); await page.keyboard.type("n2");
 await page.evaluate(() => window.__vc.runCommand("speichern")); await page.waitForSelector("dialog[open]");
 ok((await page.locator("dialog[open] #nameinp").inputValue()) === "notiz-2.md", "Vorschlag wählt einen freien Namen: " + await page.locator("dialog[open] #nameinp").inputValue());
-await page.locator("dialog[open] #nameart").selectOption("none"); await page.locator("dialog[open] #nameinp").fill("ohneendung"); await page.keyboard.press("Enter"); await page.waitForTimeout(500);
+await auswahlSetzen(page, "dialog[open] #nameart", "none"); await page.locator("dialog[open] #nameinp").fill("ohneendung"); await page.keyboard.press("Enter"); await page.waitForTimeout(500);
 ok(existsSync(join(proj, "ohneendung")), "Art „Ohne Endung“ legt die Datei ohne Endung an: " + (await page.locator(".toast").last().innerText().catch(() => "-")));
 await page.evaluate(() => { void window.__vc.runCommand("neue_datei"); }); await page.waitForSelector("dialog[open]");
 await page.locator("dialog[open] #nameinp").fill("x.bas");
-ok((await page.locator("dialog[open] #nameart").inputValue()) === "basic", "Eigene Endung .bas stellt die Art auf BASIC");
+ok((await page.locator("dialog[open] #nameart").getAttribute("data-wert")) === "basic", "Eigene Endung .bas stellt die Art auf BASIC");
 await page.locator("dialog[open] #nameinp").fill("y.md");
-ok((await page.locator("dialog[open] #nameart").inputValue()) === "notiz", "Eigene Endung .md stellt die Art auf Notiz");
+ok((await page.locator("dialog[open] #nameart").getAttribute("data-wert")) === "notiz", "Eigene Endung .md stellt die Art auf Notiz");
 await page.keyboard.press("Escape"); await page.waitForTimeout(200);
 // Reiter-Menü: „Nach rechts“ ordnet um und öffnet kein weiteres Menü
 await page.locator(".tab").nth(0).click({ button: "right" }); await page.waitForSelector(".ctx");
@@ -239,20 +241,20 @@ ok(await page.evaluate(() => document.activeElement?.classList.contains("cm-cont
 // Faltung deutlich
 await page.evaluate(() => window.__vc.runCommand("alles_falten")); await page.waitForTimeout(300);
 ok((await page.locator(".vc-fold-closed").count()) > 0 && (await page.locator(".cm-foldPlaceholder").count()) > 0, "Gefaltet: Dreieck und Platzhalter sind hervorgehoben (" + await page.locator(".vc-fold-closed").count() + ")");
-const fs = await page.evaluate(() => document.querySelector(".vc-fold").getBoundingClientRect().width); ok(fs >= 18, "Faltmarke ist groß genug (" + fs + " px breit)");
+const fs = await page.evaluate(() => document.querySelector(".vc-fold").getBoundingClientRect().width); ok(fs >= 16, "Faltmarke ist groß genug (DESIGN.md 6.2: 16 × 18 px, " + fs + " px breit)");
 await snap("07-faltung"); await page.evaluate(() => window.__vc.runCommand("alles_entfalten"));
 // Lesezeichen: Umschalt+Klick, Befehle, Sprung
-const bm0 = await page.locator(".mk-bookmark").count();
+const bm0 = await page.locator(".cm-lineNumbers .vc-bm").count();
 await page.locator(".cm-line").nth(2).click(); await page.evaluate(() => window.__vc.runCommand("lesezeichen_umschalten")); await page.waitForTimeout(150);
 await page.locator(".cm-line").nth(8).click(); await page.evaluate(() => window.__vc.runCommand("lesezeichen_umschalten")); await page.waitForTimeout(150);
-ok((await page.locator(".mk-bookmark").count()) === bm0 + 2, "Lesezeichen setzen (Befehl)");
+ok((await page.locator(".cm-lineNumbers .vc-bm").count()) === bm0 + 2, "Lesezeichen setzen (Befehl)");
 await page.locator(".cm-line").nth(1).click(); await page.evaluate(() => window.__vc.runCommand("naechstes_lesezeichen")); await page.waitForTimeout(150);
 ok(/Zeile 3,/.test(await page.locator("footer.status").innerText()), "Nächstes Lesezeichen springt (Zeile 3)");
 await page.evaluate(() => window.__vc.runCommand("voriges_lesezeichen")); await page.waitForTimeout(150);
 ok(/Zeile 9,/.test(await page.locator("footer.status").innerText()), "Voriges Lesezeichen springt rundum (Zeile 9)");
-const gb = await page.locator(".cm-gutter-marks").boundingBox(), lb = await page.locator(".cm-line").nth(5).boundingBox();
-await page.keyboard.down("Shift"); await page.mouse.click(gb.x + gb.width / 2, lb.y + lb.height / 2); await page.keyboard.up("Shift"); await page.waitForTimeout(150);
-ok((await page.locator(".mk-bookmark").count()) === bm0 + 3, "Umschalt+Klick im Rand setzt ein Lesezeichen");
+const gb = await page.locator(".cm-lineNumbers").boundingBox(), lb = await page.locator(".cm-line").nth(5).boundingBox();
+await page.keyboard.down("Shift"); await page.mouse.click(gb.x + gb.width - 10, lb.y + lb.height / 2); await page.keyboard.up("Shift"); await page.waitForTimeout(150);
+ok((await page.locator(".cm-lineNumbers .vc-bm").count()) === bm0 + 3, "Umschalt+Klick auf die Zeilennummer setzt ein Lesezeichen");
 // eigenes Kontextmenü, übersetzt
 await page.locator(".cm-line").nth(2).click({ button: "right" }); await page.waitForSelector(".vc-fixmenu button", { timeout: 3000 }).catch(() => {});
 const cmn = await page.locator(".vc-fixmenu button").allInnerTexts();
@@ -276,7 +278,7 @@ await page.waitForSelector("dialog[open]");
 await page.keyboard.press(MOD + "+a"); await page.keyboard.type("scratch1.asm"); await page.keyboard.press("Enter");
 await page.waitForTimeout(500);
 ok(readFileSync(join(proj, "scratch1.asm"), "utf8") === "lda #1", "Speichern unter legt die Datei an");
-ok((await page.locator('.tab.on[title="scratch1.asm"]').count()) === 1, "Reiter trägt jetzt den Dateinamen");
+ok((await page.locator('.tab.on[data-rel="scratch1.asm"]').count()) === 1, "Reiter trägt jetzt den Dateinamen");
 
 // Art umschalten: Text -> keine Färbung, Assembler -> Färbung
 await page.evaluate(() => window.__vc.runCommand("art_text")); await page.waitForTimeout(300);
@@ -313,14 +315,18 @@ await page.evaluate(() => window.dispatchEvent(new Event("focus"))); await page.
 ok(await page.getByRole("treeitem", { name: /von_aussen\.txt/ }).count() > 0, "Von außen angelegte Datei erscheint im Projektbaum beim Zurückkehren ins Fenster");
 writeFileSync(join(proj, "scratch1.asm"), "ldx #3 ; zweite Aenderung\n");
 await page.evaluate(() => window.dispatchEvent(new Event("focus"))); await page.waitForTimeout(600);
-ok((await page.locator(".toast").allInnerTexts()).join(" ").includes("überschrieben"), "Konflikt (ungespeichert und von außen geändert): Hinweis erscheint");
+ok((await page.locator(".toast").allInnerTexts()).join(" ").includes("wirst du gefragt"), "Konflikt (ungespeichert und von außen geändert): Hinweis erscheint");
 
 // Nichttext
 const bin = (await page.evaluate(() => { const f = (ns) => ns.flatMap((x) => (x.kind === "dir" ? f(x.children ?? []) : [x])); return f(window.__vc.ui.project.tree).map((x) => x.rel).find((r) => /\.(png|bin|prg|sid)$/i.test(r)); }));
-if (bin) { await page.evaluate((b) => window.__vc.openFile(b), bin); await page.waitForTimeout(300); ok((await page.locator('.tab[title="' + bin + '"]').count()) === 0, "Nichttext „" + bin + "“ öffnet keinen Reiter"); }
+if (bin) { await page.evaluate((b) => window.__vc.openFile(b), bin); await page.waitForTimeout(300); ok((await page.locator('.tab[data-rel="' + bin + '"]').count()) === 0, "Nichttext „" + bin + "“ öffnet keinen Reiter"); }
 
 // Kontextmenü mit der Maus: Umbenennen, Löschen (Befunde I, J, K des Handtests)
-await page.evaluate(() => window.__vc.runCommand("speichern")); await page.waitForTimeout(300);
+await page.evaluate(() => { void window.__vc.runCommand("speichern"); });   // wartet auf die Rückfrage, deshalb nicht abwarten
+await page.waitForSelector('dialog[open] [data-rf="alt"]');
+ok(readFileSync(join(proj, "scratch1.asm"), "utf8").includes("zweite Aenderung"), "Speichern im Konflikt fragt und überschreibt nicht ungefragt");
+await page.locator('dialog[open] [data-rf="confirm"]').click(); await page.waitForTimeout(300);
+ok(!readFileSync(join(proj, "scratch1.asm"), "utf8").includes("zweite Aenderung"), "„Meine Fassung speichern“ schreibt die eigene Fassung");
 await page.getByRole("treeitem", { name: /scratch1\.asm/ }).first().click({ button: "right" });
 await page.getByRole("menuitem", { name: "Umbenennen" }).click();
 await page.waitForSelector("dialog[open] input");
@@ -336,7 +342,7 @@ ok(!existsSync(join(proj, "ctx2.asm")), "Kontextmenü ▸ Löschen (Maus)");
 await page.getByRole("treeitem", { name: /^lib/ }).first().click({ button: "right" });
 await page.getByRole("menuitem", { name: "Neue Datei" }).click();
 await page.waitForSelector("dialog[open] input");
-await page.keyboard.type("neu3"); await page.locator("dialog[open] select").selectOption("basic"); await page.keyboard.press("Enter");
+await page.keyboard.type("neu3"); await auswahlSetzen(page, "dialog[open] #nameart", "basic"); await page.locator("dialog[open] #nameinp").press("Enter");
 await page.waitForTimeout(500);
 ok(existsSync(join(proj, "lib/neu3.bas")), "Neue Datei im Ordner über das Kontextmenü, Art BASIC");
 // Projekt schließen über die Palette

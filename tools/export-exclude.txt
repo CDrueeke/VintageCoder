@@ -10,6 +10,11 @@ docs/test-vorversuch.md
 docs/test-trap-modus.md
 docs/test-debug-strom.md
 docs/linux-vm-checkliste.md
+docs/basic-debugger-m0.md
+docs/data-loader-s1.md
+docs/data-loader-s4.md
+docs/data-loader-s5.md
+docs/handpruefung-mega65-d64-usb.md
 # Entwuerfe und Notizen zu noch nicht Veroeffentlichtem
 docs/entwuerfe/*
 
@@ -17,3 +22,8 @@ docs/entwuerfe/*
 # die internen Muster, die es entfernt (alter Ordnername der Editor-Erweiterung, interne Beispieladresse, Entwicklerpfade).
 tools/source_archive.py
 tools/test_source_archive.py
+
+# Systemreferenz: bleibt privat und erscheint erst zum Release als PDF (Quellen, Generator, Prueflauf).
+# `*` gilt auch fuer Unterordner. tools/export_check.py meldet den Ordner zusaetzlich, falls diese Zeilen je fehlen.
+docs/referenz/*
+tools/check_referenz.py

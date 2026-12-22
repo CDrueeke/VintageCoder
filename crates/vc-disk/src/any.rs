@@ -191,9 +191,12 @@ impl AnyDisk {
     pub fn has_filesystem(&self) -> bool { match self { AnyDisk::Atr(a) => a.has_dos2(), _ => true } }
     pub fn check(&self) -> Vec<String> { match self { AnyDisk::D64(d) => d.check(), AnyDisk::Cbm(d) => d.check(), AnyDisk::Atr(a) => a.dos2_check() } }
 
-    /// Legt eine Datei an: Commodore als PRG (Name bis 16 Zeichen), Atari nach DOS-2-Regeln (Name wird bereinigt: Großbuchstaben, 8.3)
+    /// Legt eine Datei an: Commodore als PRG (Name bis 16 Zeichen), Atari nach DOS-2-Regeln (Name wird bereinigt: Großbuchstaben, 8.3).
+    /// Eine GEOS-Datei im CVT-Format wird auf Commodore-Disketten mit ihrer Struktur angelegt, unter dem Namen aus ihrem Kopf
     pub fn add_file(&mut self, name: &str, data: &[u8]) -> Result<String, String> {
         match self {
+            AnyDisk::D64(d) if crate::is_cvt(data) => d.add_geos(data, None),
+            AnyDisk::Cbm(d) if crate::is_cvt(data) => d.add_geos(data, None),
             AnyDisk::D64(d) => { d.add_prg(name, data)?; Ok(name.to_ascii_uppercase()) }
             AnyDisk::Cbm(d) => { d.add_prg(name, data)?; Ok(name.to_ascii_uppercase()) }
             AnyDisk::Atr(a) => { let n = dos2_name(name); a.dos2_add(&n, data)?; Ok(n) }
@@ -291,6 +294,11 @@ impl AnyDisk {
                 if matches!(cells[nx.track - 1][nx.sector], Some(Cell::File(j)) if j == i) { break; }   // Kreis: schon besucht
                 a = nx;
             }
+        }
+        // GEOS: Info-Block und VLIR-Records hängen nicht an der Kette des Verzeichniseintrags
+        for i in 0..files.len() {
+            let zusatz = match self { AnyDisk::D64(d) => d.geos_zusatz(i), AnyDisk::Cbm(d) => d.geos_zusatz(i), AnyDisk::Atr(_) => vec![] };
+            for (track, sector) in zusatz { set(&mut cells, Addr { track, sector }, Cell::File(i)); }
         }
         let (mut free, mut used) = (0, 0);
         let cells: Vec<Vec<Cell>> = cells.into_iter().enumerate().map(|(ti, row)| row.into_iter().enumerate().map(|(s, c)| {

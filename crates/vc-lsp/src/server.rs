@@ -2,13 +2,13 @@
 //! LSP-Server: Dokumentverwaltung, Analyse und Antworten auf Editor-Anfragen.
 use crate::docs::{directive_doc_in, directive_names, mnemonic_doc_in};
 use serde_json::{json, Value};
-use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
 use crate::project::{DiskCache, Project};
-use vc_asm::{assemble, line_parts, norm_path, outline, OutlineKind, Options, Output, PartKind, Policy};
+use vc_asm::{assemble, line_parts, norm_path, outline, Options, OutlineItem, OutlineKind, Output, PartKind, Policy};
 use vc_core::{msg, Diagnostic, Msg};
 use vc_i18n::{Choice, Lang};
-use vc_target::{load_chip, load_cpu, load_target, Chip, Cpu, Target};
+use vc_target::{load_cpu, load_target, Chip, Cpu, Target};
 
 struct Ctx { cpu: Cpu, #[allow(dead_code)] target: Target, chips: Vec<Chip>, predefined: Vec<(String, i64)> }
 
@@ -74,6 +74,11 @@ fn word_at(chars: &[char], ch: usize) -> Option<(usize, usize)> {
     Some((s, e))
 }
 
+/// Passt der Gliederungseintrag zum Wort? Makronamen unterscheiden Groß und klein nicht, Labels und Konstanten schon.
+fn passt(i: &OutlineItem, word: &str) -> bool {
+    i.name == word || (i.kind == OutlineKind::Macro && i.name.eq_ignore_ascii_case(word))
+}
+
 fn detect_target(text: &str) -> Option<String> {
     text.lines().find_map(|l| {
         let (_, p) = line_parts(l);
@@ -111,7 +116,7 @@ impl Server {
     }
 
     /// Sprache der Serverinstanz festlegen (z. B. wenn der Server in der Oberfläche läuft und nicht über `initialize` angesprochen wird)
-    pub fn set_language(&mut self, lang: Lang) { self.lang = lang; }
+    pub fn set_language(&mut self, lang: Lang) { if lang != self.lang { self.ctxs.clear(); } self.lang = lang; }
     pub fn language(&self) -> Lang { self.lang }
 
     fn context(&mut self, target: &str) -> Result<&Ctx, Msg> {
@@ -120,7 +125,7 @@ impl Server {
             let load = |e: String| msg!("diag-lsp-e000-load", detail = e);
             let t = load_target(&data, target).map_err(load)?;
             let cpu = load_cpu(&data, &t.cpu).map_err(load)?;
-            let chips = t.chips.iter().filter_map(|c| load_chip(&data, c).ok()).collect();
+            let chips = t.chips.iter().filter_map(|c| vc_target::load_chip_in(self.lang, &data, c).ok()).collect();
             let predefined = vc_target::chip_symbols(&data, &t).map_err(load)?;
             self.ctxs.insert(target.to_string(), Ctx { cpu, target: t, chips, predefined });
         }
@@ -136,7 +141,7 @@ impl Server {
         let (line, ch) = (p["position"]["line"].as_u64().unwrap_or(0) as usize, p["position"]["character"].as_u64().unwrap_or(0) as usize);
         match method.as_str() {
             "initialize" => {
-                if let Some(l) = p["locale"].as_str().and_then(lang_of_locale) { self.lang = l; }
+                if let Some(l) = p["locale"].as_str().and_then(lang_of_locale) { self.set_language(l); }
                 self.root = p["rootUri"].as_str().map(|u| PathBuf::from(uri_to_path(u))).or_else(|| p["rootPath"].as_str().map(PathBuf::from));
                 let opts = &p["initializationOptions"];
                 if let Some(t) = opts["target"].as_str() { self.default_target = t.to_string(); }
@@ -224,7 +229,7 @@ impl Server {
                 let mut o = Options::new(root.to_string(), Policy::Warn);
                 if let Some(r) = &defines_root { o.defines = vc_target::project_defines(r, &tid); o.no_warn = vc_target::project_no_warn(r, &tid); o.warn_deprecated = vc_target::project_warn_deprecated(r, &tid); }
                 o.include_dirs = dirs;
-                // Medien als Include: wie beim Bau umwandeln (sonst läse der Assembler die Mediendatei als Text)
+                // Medien als Include: wie beim Build umwandeln (sonst läse der Assembler die Mediendatei als Text)
                 if let Some((r, d)) = &media_ctx {
                     let hooks = vc_media::include::asm_hooks_with(r, d, &tid, vc_media::include::CacheMode::Memory);
                     (o.include_provider, o.legacy_hint) = (Some(hooks.provider), Some(hooks.legacy));
@@ -352,13 +357,22 @@ impl Server {
             let mut md = crate::value_hover_in(lang, &text, v);
             if let Some(ctx) = ctx { if let Some((chip, r)) = ctx.chips.iter().find_map(|chip| chip.regs.iter().find(|r| r.addr as i64 == v).map(|r| (chip, r))) {
                 md.push_str(&format!("\n{}", msg!("lsp-hover-register-short", chip = chip.id.as_str(), reg = r.name.as_str(), doc = r.doc.as_str()).text_in(lang)));
+                md.push_str(&crate::reghover::details(lang, chip, r, crate::reghover::stored_value(&doc.text, line)));
             } }
             return json!({ "contents": { "kind": "markdown", "value": md }, "range": range(line, ls, le) });
         }
-        let Some((s, e)) = word_at(&chars, ch) else { return Value::Null };
-        let word: String = chars[s..e].iter().collect();
+        // `#include` ist eine Direktive wie `.include`: der Hover gilt für das ganze Wort samt `#`, auch wenn der Zeiger auf dem `#` steht
+        let ch = if chars.get(ch) == Some(&'#') && chars.get(ch + 1).is_some_and(|c| is_ident(*c)) { ch + 1 } else { ch };
+        let Some((mut s, e)) = word_at(&chars, ch) else { return Value::Null };
+        let mut word: String = chars[s..e].iter().collect();
+        if s > 0 && chars[s - 1] == '#' && chars[..s - 1].iter().all(|c| c.is_whitespace()) { s -= 1; word.insert(0, '#'); }
         let (_, part) = line_parts(l);
         let mut md = String::new(); let mut mode_json: Option<Value> = None;
+        // `#include` liest der Parser als Befehl `#INCLUDE`; für den Hover ist es die Direktive `.include` (mit Alias `#include`)
+        let part = part.filter(|p| !(p.kind == PartKind::Instruction && p.name.eq_ignore_ascii_case("#include")));
+        if word.eq_ignore_ascii_case("#include") && part.is_none() {
+            if let Some(d) = directive_doc_in(lang, ".include") { md = format!("**#include**\n\n{d}"); }
+        }
         if let Some(p) = &part {
             if p.kind == PartKind::Instruction && p.name.eq_ignore_ascii_case(&word) {
                 if let Some(ctx) = ctx {
@@ -371,7 +385,7 @@ impl Server {
                         let chosen = self.line_mode(doc, line, &p.name, &ctx.cpu);
                         md.push_str(&msg!("lsp-hover-table-head").text_in(lang)); md.push('\n');
                         for o in ops {
-                            let cy = format!("{}{}{}", o.cycles, if o.page_cross { "+1" } else { "" }, if o.branch { "+1/+2" } else { "" });
+                            let cy = o.cycles_text();
                             let tag = if o.group == "official" { String::new() } else if o.group == "illegal.unstable" { format!(" {}", msg!("lsp-hover-tag-unstable").text_in(lang)) } else { format!(" {}", msg!("lsp-hover-tag-undocumented").text_in(lang)) };
                             let hit = matches!(&chosen, LineMode::Chosen { opcode, .. } if *opcode == o.opcode);
                             md.push_str(&format!("| {}{} | ${:02X} | {} | {}{} |\n", if hit { "▶ " } else { "" }, o.mode.label(), o.opcode, o.bytes, cy, tag));
@@ -384,12 +398,13 @@ impl Server {
                         }
                     }
                 }
-            } else if p.kind == PartKind::Directive && vc_asm::directives::normalize(&word.to_ascii_lowercase(), "").0 == p.name {
+            } else if p.kind == PartKind::Directive && vc_asm::directives::normalize(&word.to_ascii_lowercase(), "").0 == vc_asm::directives::normalize(&p.name.to_ascii_lowercase(), "").0 {
+                let pname = vc_asm::directives::normalize(&p.name.to_ascii_lowercase(), "").0;
                 // ein Alias zeigt dieselbe Seite wie der kanonische Name, darunter „Auch: …“
-                if let Some(d) = directive_doc_in(lang, &p.name) {
-                    md = format!("**{}**\n\n{}", p.name, d);
-                    if let Some(e) = vc_asm::directives::entry(&p.name) {
-                        let names: Vec<String> = if e.name == p.name { e.aliases.iter().filter(|a| a.starts_with('.')).cloned().collect() } else { e.end_aliases.iter().filter(|a| a.starts_with('.')).cloned().collect() };
+                if let Some(d) = directive_doc_in(lang, &pname) {
+                    md = format!("**{}**\n\n{}", pname, d);
+                    if let Some(e) = vc_asm::directives::entry(&pname) {
+                        let names: Vec<String> = if e.name == pname { e.aliases.iter().filter(|a| a.starts_with('.')).cloned().collect() } else { e.end_aliases.iter().filter(|a| a.starts_with('.')).cloned().collect() };
                         if !names.is_empty() { md.push_str(&format!("\n\n{}", msg!("lsp-hover-also", names = names.iter().map(|n| format!("`{n}`")).collect::<Vec<_>>().join(", ")).text_in(lang))); }
                     }
                     if let Some((_, instead)) = vc_asm::directives::deprecation(&word.to_ascii_lowercase()) {
@@ -404,6 +419,7 @@ impl Server {
                     if let Some(r) = chip.regs.iter().find(|r| word == format!("{}.{}", chip.id, r.name)) {
                         let acc = match r.access.as_str() { "r" => msg!("lsp-hover-access-read"), "w" => msg!("lsp-hover-access-write"), _ => msg!("lsp-hover-access-rw") }.text_in(lang);
                         md = msg!("lsp-hover-register", chip = chip.id.as_str(), reg = r.name.as_str(), addr = format!("${:04X}", r.addr), access = acc, doc = r.doc.as_str(), name = chip.name.as_str()).text_in(lang);
+                        md.push_str(&crate::reghover::details(lang, chip, r, crate::reghover::stored_value(&doc.text, line)));
                     }
                 }
             }
@@ -518,8 +534,28 @@ impl Server {
             let uri_f = if Path::new(f).is_absolute() || f.contains('/') { path_to_uri(f) } else { uri.to_string() };
             return json!({ "uri": uri_f, "range": range(ln.saturating_sub(1), 0, 0) });
         }
-        outline(&doc.text).into_iter().find(|i| i.name == word)
-            .map_or(Value::Null, |i| json!({ "uri": uri, "range": range(i.line - 1, 0, 0) }))
+        if let Some(i) = outline(&doc.text).into_iter().find(|i| passt(i, &word)) { return json!({ "uri": uri, "range": range(i.line - 1, 0, 0) }); }
+        self.definition_in_includes(doc, &word)
+    }
+
+    /// Suche in den eingebundenen Dateien (auch mittelbar, auch Systembibliothek): Makros stehen nicht in `defs`, und bei Fehlern im Programm fehlt der Lauf ganz.
+    fn definition_in_includes(&self, doc: &Doc, word: &str) -> Value {
+        let dirs = self.include_dirs();
+        let texts = self.open_texts();
+        let (mut seen, mut queue) = (HashSet::from([doc.root.clone()]), VecDeque::from([doc.root.clone()]));
+        while let Some(f) = queue.pop_front() {
+            let Some(text) = texts.get(&f).cloned().or_else(|| vc_core::textfile::read_source(&f).ok()) else { continue };
+            if f != doc.path {
+                if let Some(i) = outline(&text).into_iter().find(|i| passt(i, word)) { return json!({ "uri": path_to_uri(&f), "range": range(i.line - 1, 0, 0) }); }
+            }
+            for n in vc_asm::include_names(&text) {
+                if let Some(r) = vc_asm::resolve_include(&f, &n, &dirs) {
+                    let r = norm_path(&r.to_string_lossy());
+                    if seen.insert(r.clone()) { queue.push_back(r); }
+                }
+            }
+        }
+        Value::Null
     }
 
     fn document_symbols(&self, uri: &str) -> Value {

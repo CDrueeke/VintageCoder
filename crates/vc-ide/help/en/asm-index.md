@@ -1,6 +1,6 @@
 # Assembler: cheat sheet and error codes
 
-A short version for looking things up. The detailed explanation is on the pages [Assembler](help:assembler), [Expressions and functions](help:asm-expr), [Directives](help:asm-directives), [Text and character sets](help:asm-text), [Labels, macros, scopes](help:asm-macros) and [System library](help:asm-library).
+A short version for looking things up. The detailed explanation is on the pages [Assembler](help:assembler), [Expressions and functions](help:asm-expr), [Directives](help:asm-directives), [Text and character sets](help:asm-text), [Labels, macros, scopes](help:asm-macros), [Source code and lexical rules](help:asm-lexis), [Media files](help:asm-media), [Command line](help:asm-cli) and [System library](help:asm-library).
 
 The VCASM language is free to use: anyone may implement it in their own tools, see [License and acknowledgements](help:license). The build reports which licenses appear in the included files, see [License notice when translating](help:license-build) (messages `L001` and `L002`).
 
@@ -104,15 +104,17 @@ From highest to lowest precedence: signs `- + ! ~ < >` in front of a value; `* /
 
 Errors stop the build, warnings do not. The message gives the file, line and code.
 
+Cause, remedy and an example for every code are on the page [errors and warnings](help:asm-errors).
+
 | Code | Meaning | Typical cause |
 |---|---|---|
-| **E101** | the line cannot be read | invalid operand, for example a wrongly bracketed indirect form or `($nn,sp)` without `,y` |
+| **E101** | the line cannot be read | reserved for lines that cannot be taken apart; faulty operands report E202 or E206 |
 | **E201** | undocumented opcode not allowed | `lax` with `illegals = deny` |
 | **E202** | error in an expression | unknown symbol, missing parenthesis, division by 0, wrong number of arguments for a function, list instead of number |
 | **E203** | value out of range | `lda #256`, `.org` outside 0-65535, branch too far, `.incbin` beyond the end of the file |
 | **E204** | name defined twice | two identical labels, constant with a new value, label in `.repeat` without a scope |
 | **E205** | unknown instruction | typo, label without a colon, macro not defined |
-| **E206** | operand does not fit the instruction | `lda` without an operand, `sta #1`, addressing mode does not exist |
+| **E206** | operand does not fit the instruction | `lda` without an operand, `sta #1`, addressing mode does not exist, `($nn,sp)` without `,y` |
 | **E207** | `.assert` failed or `.error` reached | your own checks |
 | **E208** | wrong notation of a directive | missing quotation marks, invalid name, unknown directive, unknown special character `{...}` |
 | **E209** | macro: wrong number of arguments or name like an instruction | `m 1, 2` for one parameter |
@@ -147,5 +149,6 @@ Errors stop the build, warnings do not. The message gives the file, line and cod
 | **W220** | unknown code in the warning filter (`--no-warn`, `no_warn`): usually a typo | `--no-warn W21` |
 | **W221** | second `.else` in the same `.if` or `.elseif` after `.else`: ignored, the branch stays off (an error later) | `.else` … `.else` |
 | **W222** | deprecated directive name, only on request (`--warn-deprecated`, `warn_deprecated`) | `.rta start` |
+| **W223** | `.pc = …` does not set an address (the code stays where it was); use `.org` or `*=` | `.pc = $2000` |
 
 The BASIC translation ([BASIC](help:basic)) also assigns numbers from E301 on for its own errors (for example `E320 TYPE MISMATCH`). The texts on the BASIC page apply there. Errors when creating a cartridge (`crt`, `car`, `rom`, `a0`) appear without a code as plain text, for example "standard cartridge: code must be in $8000-$BFFF"; see [Cartridges](help:cartridges).

@@ -20,7 +20,8 @@
     for (let i = 0; i < view.frames; i++) {
       const th = view.thumbs[i]; if (!th) continue; const cx = (i % COLS) * zelle, cy = Math.floor(i / COLS) * zelle; const h = th.pixels.length / th.w;
       if (th.colors[0]) { g.fillStyle = th.colors[0]; g.fillRect(cx, cy, zelle, zelle); }   // Hintergrundfarbe des Satzes wie auf dem Bildschirm
-      const k = Math.max(1, Math.floor((zelle - 2) / Math.max(th.w * th.aspect, h))); const ox = cx + Math.floor((zelle - th.w * th.aspect * k) / 2), oy = cy + Math.floor((zelle - h * k) / 2);
+      // ganze Gerätepunkte: so bleiben die Zeichen auch in der schmalen Liste lesbar
+      const k = Math.max(1, Math.floor((zelle >= 16 ? zelle - 2 : zelle) * dpr / Math.max(th.w * th.aspect, h)) / dpr); const ox = cx + Math.floor((zelle - th.w * th.aspect * k) / 2), oy = cy + Math.floor((zelle - h * k) / 2);
       for (let y = 0; y < h; y++) for (let x = 0; x < th.w; x++) { const v = th.pixels[y * th.w + x] ?? 0; if (v === 0) continue; g.fillStyle = th.colors[v] ?? text; g.fillRect(ox + x * th.aspect * k, oy + y * k, th.aspect * k, k); }
       if (changed?.[i]) { g.fillStyle = akzent; g.beginPath(); g.arc(cx + zelle - 4, cy + 4, 2.2, 0, Math.PI * 2); g.fill(); }   // Punkt: weicht von der Vorlage ab
       if (marked.includes(i)) { g.fillStyle = akzent + "33"; g.fillRect(cx, cy, zelle, zelle); }
@@ -55,7 +56,7 @@
 </div>
 
 <style>
-  .wrap { width: 100%; } canvas { display: block; border-radius: 6px; }
+  .wrap { width: 100%; } canvas { display: block; border-radius: var(--r-sm); }
   .gridbox { position: relative; } .ov { position: absolute; inset: 0; }
   .ov { display: grid; } .zl { cursor: pointer; }
   .zl:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }

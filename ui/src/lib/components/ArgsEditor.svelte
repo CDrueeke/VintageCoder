@@ -1,5 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import Switch from "./Switch.svelte";
+  import Auswahl from "./Auswahl.svelte";
+  import Zahlenfeld from "./Zahlenfeld.svelte";
+  import { hinweis } from "../tip";
   import { call, type ArgsInfo, type ArgParam } from "../api";
   import { t } from "../i18n.svelte";
   import { fail } from "../state.svelte";
@@ -30,11 +34,12 @@
         <button type="button" class="gk" aria-expanded={gruppen[g.id] ?? nGruppe(g.id) > 0} data-args="gruppe" onclick={() => (gruppen[g.id] = !(gruppen[g.id] ?? nGruppe(g.id) > 0))}>{(gruppen[g.id] ?? nGruppe(g.id) > 0) ? "▾" : "▸"} {g.label}{#if nGruppe(g.id)}<span class="dim"> · {t("args-n-gesetzt", { n: nGruppe(g.id) })}</span>{/if}</button>
         {#if gruppen[g.id] ?? nGruppe(g.id) > 0}
           {#each info.catalog.params.filter((p) => p.group === g.id) as p (p.id)}
-            <div class="pz" title={tip(p)} data-args="param" data-p={p.id}>
-              {#if p.type === "switch" && !p.off_flag}<label class="r"><input type="checkbox" checked={opts[p.id] === "on"} onchange={(e) => setze(p.id, e.currentTarget.checked ? "on" : "")} />{p.label}</label>
-              {:else if p.type === "switch"}<span>{p.label}</span><select class="inp s" aria-label={p.label} value={opts[p.id] ?? ""} onchange={(e) => setze(p.id, e.currentTarget.value)}><option value="">{t("args-standard")}</option><option value="on">{t("args-an")}</option><option value="off">{t("args-aus")}</option></select>
-              {:else if p.type === "choice"}<span>{p.label}</span><select class="inp s" aria-label={p.label} value={opts[p.id] ?? ""} onchange={(e) => setze(p.id, e.currentTarget.value)}><option value="">{t("args-standard")}</option>{#each p.choices as c (c.value)}<option value={c.value}>{c.label} ({c.value})</option>{/each}</select>
-              {:else}<span>{p.label}</span><input class="inp s" aria-label={p.label} type={p.type === "number" ? "number" : "text"} placeholder={p.example ?? ""} value={opts[p.id] ?? ""} onfocus={() => (fokus.key = p.id)} oninput={(e) => setze(p.id, e.currentTarget.value)} />{/if}
+            <div class="pz" use:hinweis={tip(p)} data-args="param" data-p={p.id}>
+              {#if p.type === "switch" && !p.off_flag}<Switch checked={opts[p.id] === "on"} label={p.label} gesteuert onchange={(an) => setze(p.id, an ? "on" : "")} />
+              {:else if p.type === "switch"}<span>{p.label}</span><span class="s"><Auswahl value={opts[p.id] ?? ""} label={p.label} onchange={(v) => setze(p.id, String(v))} optionen={[{ id: "", label: t("args-standard") }, { id: "on", label: t("args-an") }, { id: "off", label: t("args-aus") }]} /></span>
+              {:else if p.type === "choice"}<span>{p.label}</span><span class="s"><Auswahl value={opts[p.id] ?? ""} label={p.label} onchange={(v) => setze(p.id, String(v))} optionen={[{ id: "", label: t("args-standard") }, ...p.choices.map((c) => ({ id: c.value, label: `${c.label} (${c.value})` }))]} /></span>
+              {:else if p.type === "number"}<span>{p.label}</span><Zahlenfeld value={opts[p.id] && Number.isFinite(Number(opts[p.id])) ? Number(opts[p.id]) : null} min={p.min ?? -2147483647} max={p.max ?? 2147483647} start={p.min ?? 0} label={p.label} breite={196} platzhalter={p.example ?? ""} onchange={(n) => setze(p.id, String(n))} onleer={() => setze(p.id, "")} />
+              {:else}<span>{p.label}</span><input class="inp s" aria-label={p.label} type="text" placeholder={p.example ?? ""} value={opts[p.id] ?? ""} onfocus={() => (fokus.key = p.id)} oninput={(e) => setze(p.id, e.currentTarget.value)} />{/if}
               <span class="mono small dim">{markiert(p)}</span>{#if gesetzt(p.id)}<button type="button" class="ibtn sm" aria-label={t("args-zuruecksetzen-eins")} onclick={() => setze(p.id, "")}>×</button>{/if}
             </div>
           {/each}
@@ -42,7 +47,7 @@
       {/if}{/each}
     {:else}<p class="small dim">{t("args-kein-katalog")}</p>{/if}
     <label class="small dim">{t("args-weitere")}<input class="inp mono" data-args="free" value={frei} oninput={(e) => { owner[feld] = e.currentTarget.value; }} /></label>
-    <div class="row small"><span class="dim">{t("args-variable-einfuegen")}</span>{#each info.placeholders as p (p.name)}<button type="button" class="btn sm" title={`${p.hint}${p.example ? ` — ${p.example}` : ""}`} data-args="ph" onclick={() => { if (fokus.key && opts[fokus.key] !== undefined) setze(fokus.key, (opts[fokus.key] ?? "") + `{${p.name}}`); else owner[feld] = (frei && !frei.endsWith(" ") ? frei + " " : frei) + `{${p.name}}`; }}>{`{${p.name}}`}</button>{/each}</div>
+    <div class="row small"><span class="dim">{t("args-variable-einfuegen")}</span>{#each info.placeholders as p (p.name)}<button type="button" class="btn sm" use:hinweis={`${p.hint}${p.example ? ` — ${p.example}` : ""}`} data-args="ph" onclick={() => { if (fokus.key && opts[fokus.key] !== undefined) setze(fokus.key, (opts[fokus.key] ?? "") + `{${p.name}}`); else owner[feld] = (frei && !frei.endsWith(" ") ? frei + " " : frei) + `{${p.name}}`; }}>{`{${p.name}}`}</button>{/each}</div>
     {#if info.migratable > 0}<p class="small"><span class="dim">{t("args-migrierbar", { n: info.migratable })}</span> <button type="button" class="btn sm" data-args="migrieren" onclick={() => void migrieren()}>{t("args-uebernehmen")}</button></p>{/if}
     {#each info.issues as i (i.text)}<p class={`small is ${i.level}`} data-args="issue"><span aria-hidden="true">{symbol(i.level)}</span> {i.text}</p>{/each}
     <div class="vor"><span class="small dim">{t("args-vorschau")}</span><code data-args="vorschau">{info.preview}</code></div>
@@ -51,8 +56,8 @@
 </div>
 
 <style>
-  .ae { display: flex; flex-direction: column; gap: 6px; } .kopf, .gk { text-align: left; font-weight: 600; padding: 4px 6px; border-radius: 6px; } .gk { font-size: 12.5px; padding-left: 14px; } .kopf:hover, .gk:hover { background: var(--hover); }
-  .pz { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 2px 6px 2px 24px; font-size: 12.5px; } .r { display: flex; align-items: center; gap: 6px; flex-direction: row; } .inp.s { width: 220px; flex: none; }
-  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; } .small { font-size: 12px; margin: 0; } .dim { color: var(--dim); } .n { font-weight: 400; } label { display: flex; flex-direction: column; gap: 4px; } .inp { width: 100%; }
-  .is.error { color: var(--err); } .is.warn { color: var(--warn); } .is.info { color: var(--dim); } .vor { background: var(--card); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 3px; } code { font-family: var(--font-mono, monospace); font-size: 12px; word-break: break-all; }
+  .ae { display: flex; flex-direction: column; gap: var(--s-1); } .kopf, .gk { text-align: left; font-weight: 600; padding: var(--s-1) var(--s-1); border-radius: var(--r-sm); } .gk { font-size: var(--fs-2); padding-left: var(--s-3); } .kopf:hover, .gk:hover { background: var(--hover); }
+  .pz { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: var(--s-1) var(--s-1) var(--s-1) var(--s-4); font-size: var(--fs-2); } .r { display: flex; align-items: center; gap: var(--s-1); flex-direction: row; } .inp.s, span.s { width: 220px; flex: none; } span.s { display: flex; } .s :global(.aw) { flex: 1; }
+  .row { display: flex; gap: var(--s-1); flex-wrap: wrap; align-items: center; } .small { font-size: var(--fs-2); margin: 0; } .dim { color: var(--dim); } .n { font-weight: 400; } label { display: flex; flex-direction: column; gap: 4px; } .inp { width: 100%; }
+  .is.error { color: var(--err); } .is.warn { color: var(--warn); } .is.info { color: var(--dim); } .vor { background: var(--card); border-radius: var(--r-ctl); padding: 8px; display: flex; flex-direction: column; gap: var(--s-1); } code { font-family: var(--font-mono, monospace); font-size: var(--fs-2); word-break: break-all; }
 </style>

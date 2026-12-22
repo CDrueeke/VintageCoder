@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Ablauftest in englischer Oberfläche (0.3.0 ist zweisprachig): Startseite, Projekt anlegen, Bauen, Sprite öffnen, Sprache zur Laufzeit wechseln, Hilfe öffnen.
+// Ablauftest in englischer Oberfläche (0.3.0 ist zweisprachig): Startseite, Projekt anlegen, Build, Sprite öffnen, Sprache zur Laufzeit wechseln, Hilfe öffnen.
 // Beschriftungen kommen aus dem Katalog (katalog.mjs, Sprache en), nicht aus festem Text. Aufruf: VC_E2E_LANG=en node tools/e2e-en.mjs <Kopie c64/jumprun> <Kopie c64/sprite_demo> <Ordner für neue Projekte> <Kopie c64/gfx_demo> <Kopie mega65/pal_demo> <Kopie c64/musik>
 import { webkit } from "playwright";
 import { existsSync, mkdirSync } from "node:fs";
@@ -13,8 +13,8 @@ const fails = []; let n = 0; const ok = (c, m) => { n++; if (!c) { fails.push(m)
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message); });
 const warte = (ms = 450) => page.waitForTimeout(ms);
 const text = () => page.locator("body").innerText();
-const DEUTSCH = /Neues Projekt|Projekt öffnen|Beispiel öffnen|Zuletzt geöffnet|Einstellungen|Datei speichern|Bauen und Starten|Wählen …/;
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+const DEUTSCH = /Neues Projekt|Projekt öffnen|Beispiel öffnen|Zuletzt geöffnet|Einstellungen|Datei speichern|Build und Starten|Wählen …/;
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await page.evaluate(async () => { await window.__vc.setLanguage("en"); }); await warte(800);
 // 1) Startseite
 ok(await page.getByRole("button", { name: T("startui-neues-projekt") }).count() >= 1 && await page.getByRole("button", { name: T("startui-projekt-oeffnen") }).count() >= 1, "Startseite englisch: " + T("startui-neues-projekt") + " / " + T("startui-projekt-oeffnen"));
@@ -26,13 +26,13 @@ const dlg = await page.locator("dialog[open]").innerText();
 ok(R("np-zielsystem").test(dlg) && R("np-vorlage").test(dlg), "Neues-Projekt-Dialog englisch: " + T("np-zielsystem") + ", " + T("np-vorlage"));
 ok(!/Zielsystem|Vorlage|Dateistruktur/.test(dlg), "Dialog ohne deutsche Beschriftungen");
 await page.keyboard.press("Escape"); await warte(300);
-// 3) Projekt öffnen und bauen
+// 3) Projekt öffnen und den Build starten
 await page.evaluate(async (p) => { await window.__vc.openProject(p); await window.__vc.openFile("jumprun.asm"); }, proj); await warte(900);
 await page.evaluate(() => { void window.__vc.runCommand("bauen"); }); await page.waitForFunction(() => !window.__vc.bs?.running, null, { timeout: 90000 }).catch(() => {}); await warte(2000);
 await page.evaluate(() => { window.__vc.ed.dock = "output"; }); await warte(500);
 const ausgabe = await text();
-ok(/Done: \d+ bytes|\d+ Bytes? in build/i.test(ausgabe) || R("bar-bauen").test(ausgabe), "Bauen: Ausgabe/Statusleiste englisch");
-ok(!/^\s*Fertig:|^\s*Warnung \S+:\d+|\d+ zu weite Sprünge/m.test(ausgabe), "Bauprotokoll ohne deutsche Meldungen");
+ok(/Done: \d+ bytes|\d+ Bytes? in build/i.test(ausgabe) || R("bar-bauen").test(ausgabe), "Build: Ausgabe/Statusleiste englisch");
+ok(!/^\s*Fertig:|^\s*Warnung \S+:\d+|\d+ zu weite Sprünge/m.test(ausgabe), "Build-Protokoll ohne deutsche Meldungen");
 await page.evaluate(() => { window.__vc.ed.dock = null; });
 // 4) Sprite öffnen
 await page.evaluate(async (p) => { await window.__vc.openProject(p); await window.__vc.openFile("graphics/hero.vcsprite"); }, sprites); await warte(1000);

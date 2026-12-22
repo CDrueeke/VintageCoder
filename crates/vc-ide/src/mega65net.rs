@@ -1,21 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Programme und Disketten über **Ethernet** auf einen echten MEGA65 bringen (`etherload`, `mega65_ftp`), Konzept
-//! `Konzept-MEGA65-Netzwerk.md`, Stufen 1b und 2.
+//! Programme und Disketten über **Ethernet** auf einen echten MEGA65 bringen, Konzept `Konzept-MEGA65-Netzwerk.md`, Stufen 1b und 2.
 //!
-//! **Teilweise geprüft:** Das Starten über Ethernet (eigene Umsetzung) lief an einem MEGA65; Disketten und die Fremdwerkzeuge sind nur
-//! gegen Attrappen-Befehle (Skripte, die Argumente prüfen) getestet. Die Aufrufzeilen stehen in `data/mega65/tools.json` (eingebaut; ein Ersatz liegt als `mega65-tools.json` im
-//! Konfigurationsordner) und sind aus Wiki und GitHub übernommen. Beim ersten Test am Gerät gegen `--help` der installierten Werkzeuge prüfen.
+//! Alles läuft über die eigene Umsetzung (`vc_emu::m65eth`, `vc_emu::m65sd`); Fremdwerkzeuge werden nicht aufgerufen.
+//!
+//! **Teilweise geprüft:** Das Starten über Ethernet und D81-Disketten liefen an einem MEGA65, D64 und Laufwerk 9 noch nicht.
 //!
 //! Die Verbindung wird je Maschine als Standard (`Machine::link`) festgelegt und je Aktion (Starten, Kopieren, Debuggen) überschrieben.
-//! USB (eigener Monitor, siehe `vc_emu::Mega65`) ist der Weg für Starten und der einzige für Debuggen; Dateien auf die SD-Karte kopiert nur Ethernet
-//! (eine eigene USB-Übertragung ist zurückgestellt). Ohne eingetragene Fremdwerkzeuge läuft alles über die eigene Umsetzung
-//! (`vc_emu::m65eth`, `vc_emu::m65sd`).
-use crate::settings::{expand_home, Machine};
-use serde::Deserialize;
-use std::io::Read;
+//! USB (eigener Monitor, siehe `vc_emu::Mega65`) ist der Weg für Starten und der einzige für Debuggen; Dateien auf die SD-Karte kopiert Ethernet
+//! (USB nur ungeprüft und abgeschaltet, siehe [`crate::mega65usb`]).
+use crate::settings::Machine;
 use std::path::Path;
-use std::process::{Command, Stdio};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// Kennzeichnung für Oberfläche, Hilfe und Meldungen
 /// Hinweis hinter den Meldungen der Ethernet-Anbindung, die noch nicht an einem echten MEGA65 geprüft ist
@@ -73,53 +68,6 @@ pub fn debug_schnittstelle(m: &Machine) -> Result<String, DebugSperre> {
     crate::settings::mega65_spec(m).map_err(DebugSperre::Angaben)
 }
 
-#[derive(Clone, Debug, Deserialize)]
-pub struct Etherload { pub exe: String, pub iface_args: Vec<String>, pub run: Vec<String>, pub load: Vec<String>, pub mount: Vec<String>, pub mount_run: Vec<String>, pub timeout_s: u64 }
-#[derive(Clone, Debug, Deserialize)]
-pub struct Ftp { pub exe: String, pub iface_args: Vec<String>, pub base: Vec<String>, pub mkdir: String, pub put: Vec<String>, pub put_root: Vec<String>, pub dir: Vec<String>, pub timeout_s: u64, pub test_timeout_s: u64 }
-#[derive(Clone, Debug, Deserialize)]
-pub struct Hints { pub nicht_erreichbar: String, pub schnittstelle: String }
-
-/// Aufrufzeilen der Fremdwerkzeuge (Datendatei `data/mega65/tools.json`)
-#[derive(Clone, Debug, Deserialize)]
-pub struct Tools { pub etherload: Etherload, pub mega65_ftp: Ftp, pub hinweise: Hints }
-
-const BUILTIN: &str = include_str!("../../../data/mega65/tools.json");
-
-impl Tools {
-    pub fn builtin() -> Tools {
-        let mut v: serde_json::Value = serde_json::from_str(BUILTIN).expect("data/mega65/tools.json");
-        vc_i18n::localize_json(&mut v, "mega65/tools.json");
-        serde_json::from_value(v).expect("data/mega65/tools.json")
-    }
-    /// Ersatzdatei `mega65-tools.json` im Konfigurationsordner, sonst die eingebauten Vorlagen
-    pub fn load() -> Tools {
-        vc_core::userdirs::config_dir().map(|d| d.join("mega65-tools.json")).and_then(|p| std::fs::read_to_string(p).ok())
-            .and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_else(Tools::builtin)
-    }
-}
-
-/// Vorlage ausfüllen: `{iface_args}` wird durch die Schnittstellenargumente ersetzt (oder entfällt), `{name}` usw. durch `vars`
-pub fn expand(tpl: &[String], vars: &[(&str, &str)], iface_args: &[String]) -> Vec<String> {
-    let mut out = vec![];
-    for t in tpl {
-        if t == "{iface_args}" { out.extend(iface_args.iter().cloned()); continue; }
-        out.push(fill(t, vars));
-    }
-    out
-}
-
-fn fill(t: &str, vars: &[(&str, &str)]) -> String {
-    let mut s = t.to_string();
-    for (k, v) in vars { s = s.replace(&format!("{{{k}}}"), v); }
-    s
-}
-
-fn iface_args(tpl: &[String], m: &Machine) -> Vec<String> {
-    let i = m.eth_iface.trim();
-    if i.is_empty() { vec![] } else { tpl.iter().map(|a| fill(a, &[("iface", i)])).collect() }
-}
-
 fn read_built(p: &Path) -> Result<Vec<u8>, String> {
     std::fs::read(p).map_err(|e| vc_i18n::t!("mega65net-p1-datei-nicht-gefunden-erst-bauen", p1 = format!("{}: {e}", p.display())))
 }
@@ -142,13 +90,19 @@ fn verbinden(m: &Machine) -> Result<(vc_emu::m65eth::Lader<vc_emu::m65eth::UdpSt
 fn disk_vorbereiten(m: &Machine, image: &Path) -> Result<(String, Vec<u8>), String> {
     is_mega65(m)?;
     if m.link_for(Action::Copy) != Link::Eth { return Err(vc_i18n::t!("mega65net-kopieren-auf-die-sd-karte-geht").into()); }
-    if !sd_folder(m).is_empty() { return Err(vc_i18n::t!("mega65net-eigen-sd-nur-stamm", dir = sd_folder(m))); }
     let daten = read_built(image)?;
     let datei = image.file_name().map(|n| n.to_string_lossy().into_owned()).ok_or_else(|| vc_i18n::t!("mega65net-p1-kein-dateiname", p1 = image.display()))?;
     let name = vc_emu::m65sd::sd_name(&datei);
     vc_emu::m65sd::pruefen(&name, &daten)?;
+    sd_ordner(m)?;
     Ok((name, daten))
 }
+
+/// Der eingetragene Ordner auf der SD-Karte in seinen Ebenen (leer = oberste Ebene)
+pub(crate) fn sd_ordner(m: &Machine) -> Result<Vec<String>, String> { vc_emu::m65sd::ordner_aus(&m.sd_dir) }
+
+/// Pfad auf der Karte, wie er in den Meldungen steht
+pub(crate) fn sd_pfad(ordner: &[String], name: &str) -> String { format!("/{}", vc_emu::m65sd::mit_ordner(ordner, name)) }
 
 pub use vc_emu::m65sd::Fehler;
 
@@ -159,7 +113,7 @@ static FORTSCHRITT: std::sync::Mutex<Option<FortschrittFn>> = std::sync::Mutex::
 /// Setzt oder löscht den Empfänger; gemeldet wird nur beim Wechsel des vollen Prozents, nie öfter als nötig
 pub fn fortschritt_melden(f: Option<FortschrittFn>) { *FORTSCHRITT.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = f; }
 
-fn fortschritt_weitergeben(i: u32, n: u32, zuletzt: &mut u32) {
+pub(crate) fn fortschritt_weitergeben(i: u32, n: u32, zuletzt: &mut u32) {
     let prozent = if n == 0 { 100 } else { (u64::from(i) * 100 / u64::from(n)) as u32 };
     if prozent == *zuletzt { return; }
     *zuletzt = prozent;
@@ -184,14 +138,41 @@ fn verbinden_wartend(m: &Machine) -> Result<(vc_emu::m65eth::Lader<vc_emu::m65et
     verbinden(m)
 }
 
+/// Auf der Karte bestätigte Namen (Maschine, Name): Bei zwei Disketten kommt je Datei eine eigene Rückfrage, jede Antwort gilt weiter,
+/// bis der nächste Start ohne Bestätigung beginnt.
+static BESTAETIGT: std::sync::Mutex<Vec<(String, String)>> = std::sync::Mutex::new(Vec::new());
+
+/// Antwort auf die Rückfrage merken; liefert die für diese Maschine bisher bestätigten Namen
+pub(crate) fn bestaetigte(m: &Machine, ersetzen: Option<&str>) -> Vec<String> {
+    let mut b = BESTAETIGT.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    match ersetzen { None => b.retain(|e| e.0 != m.id), Some(n) => b.push((m.id.clone(), n.to_string())) }
+    b.iter().filter(|e| e.0 == m.id).map(|e| e.1.clone()).collect()
+}
+
+/// Kann die zweite Diskette (Laufwerk 9) mitgehen? Prüft alles, was ohne das Gerät geht.
+pub fn zweite_moeglich(m: &Machine, erste: &Path, zweite: &Path) -> Result<(), String> {
+    zweite_vorbereiten(m, erste, zweite).map(|_| ())
+}
+
+fn zweite_vorbereiten(m: &Machine, erste: &Path, zweite: &Path) -> Result<(String, Vec<u8>), String> {
+    let (name, daten) = disk_vorbereiten(m, zweite)?;
+    if disk_vorbereiten(m, erste)?.0 == name { return Err(vc_i18n::t!("mega65net-lw9-gleicher-name", name = &name).to_string()); }
+    Ok((name, daten))
+}
+
 /// `ersetzen`: der Name auf der Karte, dessen Ersetzen der Nutzer bestätigt hat
-fn diskette_eigen(m: &Machine, image: &Path, einhaengen: bool, programm: Option<(&[u8], bool)>, ersetzen: Option<&str>) -> Result<(vc_emu::m65sd::Kopie, String), Fehler> {
+fn diskette_eigen(m: &Machine, image: &Path, einhaengen: bool, programm: Option<(&[u8], bool)>, ersetzen: Option<&str>, zweite: Option<&Path>) -> Result<(vc_emu::m65sd::Kopie, String, Option<String>), Fehler> {
     let (name, daten) = disk_vorbereiten(m, image)?;
+    let neun = zweite.map(|z| zweite_vorbereiten(m, image, z)).transpose()?;
+    let ordner = sd_ordner(m)?;
+    let bestaetigt = bestaetigte(m, ersetzen);
+    // bestätigt ist immer der Pfad auf der Karte: dieselbe Datei in einem anderen Ordner fragt neu
+    let darf = |n: &str| m.sd_overwrite || bestaetigt.iter().any(|b| *b == vc_emu::m65sd::mit_ordner(&ordner, n));
     let (mut lader, adr) = verbinden_wartend(m)?;
-    let auftrag = vc_emu::m65sd::Auftrag { name: &name, daten: &daten, einhaengen, programm, ersetzen: ersetzen == Some(name.as_str()) };
+    let auftrag = vc_emu::m65sd::Auftrag { ordner: &ordner, name: &name, daten: &daten, einhaengen, programm, ersetzen: darf(&name), zweite: neun.as_ref().map(|(n, d)| vc_emu::m65sd::Zweite { name: n, daten: d, ersetzen: darf(n) }) };
     let mut zuletzt = u32::MAX;
     match vc_emu::m65sd::diskette(&mut lader, &auftrag, &mut |i, n| fortschritt_weitergeben(i, n, &mut zuletzt)) {
-        Ok(kopie) => Ok((kopie, format!("/{name}"))),
+        Ok(kopie) => Ok((kopie, sd_pfad(&ordner, &name), neun.map(|(n, _)| sd_pfad(&ordner, &n)))),
         Err(e) => {
             if matches!(e, Fehler::Verschieden { .. }) { *WARTEND.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some((m.id.clone(), adr)); }
             Err(e)
@@ -199,102 +180,26 @@ fn diskette_eigen(m: &Machine, image: &Path, einhaengen: bool, programm: Option<
     }
 }
 
-fn kopie_text(k: &vc_emu::m65sd::Kopie) -> String {
+/// Zusatz zur Erfolgsmeldung, wenn auch Laufwerk 9 belegt wurde
+pub(crate) fn lw9_text(k: &vc_emu::m65sd::Kopie, sd: Option<&str>) -> String {
+    match (sd, &k.zweite) { (Some(sd), Some(z)) => format!(" {}", vc_i18n::t!("mega65net-lw9-eingelegt", sd = sd, kopie = kopie_text(z))), _ => String::new() }
+}
+
+/// D81 ist am Gerät geprüft (2026-12-09), D64 noch nicht
+fn eigen_hinweis(sd: &str) -> String { if sd.ends_with(".D64") { vc_i18n::t!("mega65net-d64-ungeprueft") } else { String::new() } }
+
+pub(crate) fn kopie_text(k: &vc_emu::m65sd::Kopie) -> String {
     let n = k.geschrieben.to_string();
     if !k.neu && k.geschrieben == 0 { vc_i18n::t!("mega65net-eigen-sd-gleich") } else if k.neu { vc_i18n::t!("mega65net-eigen-sd-neu", n = n) } else { vc_i18n::t!("mega65net-eigen-sd-ersetzt", n = n) }
 }
 
-/// Eigene Umsetzung ohne Fremdwerkzeuge: Abbild in die oberste Ebene der SD-Karte legen (UNGEPRÜFT); liefert den Pfad auf der Karte
-pub fn copy_eigen(m: &Machine, image: &Path) -> Result<String, String> { diskette_eigen(m, image, false, None, None).map(|r| r.1).map_err(|e| e.to_string()) }
-
-/// Eigene Umsetzung: ein Abbild aus der obersten Ebene der SD-Karte einhängen und ins BASIC zurückkehren (UNGEPRÜFT)
-pub fn mount_eigen(m: &Machine, sd_image: &str) -> Result<String, String> {
-    is_mega65(m)?;
-    let name = sd_image.trim_start_matches('/').to_uppercase();
-    if name.is_empty() || name.contains('/') { return Err(vc_i18n::t!("mega65net-eigen-sd-nur-stamm", dir = sd_image)); }
-    let (mut lader, _) = verbinden(m)?;
-    vc_emu::m65sd::einhaengen(&mut lader.sitzung, &name)?;
-    vc_emu::m65sd::nach_basic(&mut lader)?;
-    Ok(vc_i18n::t!("mega65net-p1-sd-image-eingebunden-unchecked", p1 = who(m), sd_image = sd_image, UNCHECKED = unchecked()))
-}
-
-/// Programm der Werkzeuge: eingetragener Pfad, sonst Suche (PATH und übliche Ordner)
-fn find_tool(configured: &str, exe: &str) -> Result<String, String> {
-    let c = configured.trim();
-    if !c.is_empty() {
-        let p = expand_home(c);
-        return if Path::new(&p).is_file() { Ok(p) } else { Err(vc_i18n::t!("mega65net-p-nicht-gefunden-pfad-unter-einstellungen", p = &p)) };
-    }
-    vc_emu::find_program(exe, &["/opt/homebrew/bin", "/usr/local/bin"])
-        .ok_or_else(|| vc_i18n::t!("mega65net-exe-nicht-gefunden-pfad-unter-einstellungen", exe = &exe))
-}
-
-struct Out { code: Option<i32>, text: String }
-
-/// Startet ein Werkzeug und sammelt Ausgabe (stdout und stderr); nach `limit` wird es beendet
-fn run_tool(exe: &str, args: &[String], limit: Duration) -> Result<Out, String> {
-    let mut child = Command::new(exe).args(args).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(|e| vc_i18n::t!("mega65net-exe-e", exe = &exe, e = &e))?;
-    let (tx, rx) = std::sync::mpsc::channel::<String>();
-    let n = [child.stdout.take().map(|s| Box::new(s) as Box<dyn Read + Send>), child.stderr.take().map(|s| Box::new(s) as Box<dyn Read + Send>)].into_iter().flatten()
-        .map(|mut r| { let tx = tx.clone(); std::thread::spawn(move || { let mut b = vec![]; let _ = r.read_to_end(&mut b); let _ = tx.send(String::from_utf8_lossy(&b).into_owned()); }); }).count();
-    drop(tx);
-    let t0 = Instant::now();
-    let status = loop {
-        if let Some(s) = child.try_wait().map_err(|e| e.to_string())? { break Some(s); }
-        if t0.elapsed() > limit { let _ = child.kill(); let _ = child.wait(); break None; }
-        std::thread::sleep(Duration::from_millis(20));
-    };
-    // Nach einem Abbruch kann ein Kindprozess die Pipes noch offen halten: nur kurz auf die Ausgabe warten
-    let wait = if status.is_some() { Duration::from_secs(5) } else { Duration::from_millis(300) };
-    let text = (0..n).filter_map(|_| rx.recv_timeout(wait).ok()).collect::<Vec<_>>().join("\n");
-    match status { Some(s) => Ok(Out { code: s.code(), text }), None => Err(vc_i18n::t!("mega65net-keine-antwort-innerhalb-von-p1-s", p1 = limit.as_secs(), p2 = tail(&text))) }
-}
-
-fn tail(t: &str) -> String {
-    let l: Vec<&str> = t.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
-    let n = l.len().saturating_sub(3);
-    l[n..].join(" / ")
-}
-
-/// Fehlerhinweis passend zur Ausgabe
-fn hint(tools: &Tools, text: &str) -> String {
-    let t = text.to_lowercase();
-    if t.contains("no such device") || t.contains("interface") || t.contains("unreachable") || t.contains("ipv6") { tools.hinweise.schnittstelle.clone() } else { tools.hinweise.nicht_erreichbar.clone() }
-}
-
-fn check(tools: &Tools, what: &str, r: Result<Out, String>) -> Result<String, String> {
-    match r {
-        Ok(o) if o.code == Some(0) => Ok(tail(&o.text)),
-        Ok(o) => Err(vc_i18n::t!("mega65net-what-endete-mit-p2-p3-unchecked", what = &what, p2 = o.code.map_or(vc_i18n::t!("mega65net-signal").to_string(), |c| vc_i18n::t!("mega65net-code-c", c = &c)), p3 = tail(&o.text), UNCHECKED = unchecked(), p5 = hint(tools, &o.text))),
-        Err(e) => Err(vc_i18n::t!("mega65net-what-e-p3-unchecked", what = &what, e = &e, p3 = &tools.hinweise.nicht_erreichbar, UNCHECKED = unchecked())),
-    }
-}
-
 fn is_mega65(m: &Machine) -> Result<(), String> { if m.kind == "mega65" { Ok(()) } else { Err(vc_i18n::t!("mega65net-ethernet-uebertragung-gibt-es-nur-fuer").into()) } }
-
-fn plain_name(p: &Path) -> Result<String, String> {
-    let n = p.file_name().map(|n| n.to_string_lossy().into_owned()).ok_or_else(|| vc_i18n::t!("mega65net-p1-kein-dateiname", p1 = p.display()))?;
-    if n.contains(char::is_whitespace) || n.contains('"') { return Err(vc_i18n::t!("mega65net-n-dateiname-mit-leerzeichen-oder-anfuehrungszeichen", n = &n)); }
-    Ok(n)
-}
-
-/// Ordner auf der SD-Karte ohne führende und folgende Schrägstriche (leer = oberste Ebene)
-pub fn sd_folder(m: &Machine) -> String { m.sd_dir.trim().trim_matches('/').to_string() }
-
-/// Pfad einer kopierten Datei auf der SD-Karte
-pub fn sd_path(m: &Machine, name: &str) -> String { let d = sd_folder(m); if d.is_empty() { format!("/{name}") } else { format!("/{d}/{name}") } }
 
 fn who(m: &Machine) -> &str { m.display_name() }
 
-/// Programm über Ethernet laden (und starten, wenn `run_after`). UNGEPRÜFT. Ist für die Maschine ein Pfad zu `etherload` eingetragen, wird
-/// dieses Werkzeug aufgerufen (Übergang), sonst arbeitet die eigene Umsetzung ([`start_eigen`]).
-pub fn start(m: &Machine, prg: &Path) -> Result<String, String> {
-    if m.etherload.trim().is_empty() { start_eigen(m, prg) } else { start_with(&Tools::load(), m, prg) }
-}
-
-/// Eigene Umsetzung ohne Fremdwerkzeuge: Gerät suchen, wecken, `ETHLOAD.M65` anpingen, Programm in den Speicher schreiben und (bei
+/// Programm über Ethernet laden: Gerät suchen, wecken, `ETHLOAD.M65` anpingen, Programm in den Speicher schreiben und (bei
 /// `run_after`) wie nach RUN starten (Programme ab $2001) bzw. zur SYS-Adresse springen. Am Gerät geprüft (R6, Core 0.97).
-pub fn start_eigen(m: &Machine, prg: &Path) -> Result<String, String> {
+pub fn start(m: &Machine, prg: &Path) -> Result<String, String> {
     is_mega65(m)?;
     let bytes = read_built(prg)?;
     let (mut lader, _) = verbinden(m)?;
@@ -302,128 +207,55 @@ pub fn start_eigen(m: &Machine, prg: &Path) -> Result<String, String> {
     let ladeadresse = lader.programm(&bytes, m.run_after)?;
     Ok(vc_i18n::t!("mega65net-eigen-programm-uebertragen", name = who(m), aktion = if m.run_after { vc_i18n::t!("mega65net-gestartet") } else { vc_i18n::t!("mega65net-geladen") }, adresse = format!("${ladeadresse:04X}"), bytes = bytes.len()))
 }
-pub fn start_with(tools: &Tools, m: &Machine, prg: &Path) -> Result<String, String> {
+
+/// Abbild in den eingetragenen Ordner der SD-Karte legen (sonst die oberste Ebene); liefert den Pfad auf der Karte
+pub fn copy(m: &Machine, image: &Path) -> Result<String, String> { diskette_eigen(m, image, false, None, None, None).map(|r| r.1).map_err(|e| e.to_string()) }
+
+/// Ein Abbild von der SD-Karte (Pfad wie von [`copy`], mit Ordnern) einhängen und ins BASIC zurückkehren (UNGEPRÜFT)
+pub fn mount(m: &Machine, sd_image: &str) -> Result<String, String> {
     is_mega65(m)?;
-    let exe = find_tool(&m.etherload, &tools.etherload.exe)?;
-    let tpl = if m.run_after { &tools.etherload.run } else { &tools.etherload.load };
-    let args = expand(tpl, &[("file", &prg.to_string_lossy())], &iface_args(&tools.etherload.iface_args, m));
-    let out = check(tools, "etherload", run_tool(&exe, &args, Duration::from_secs(tools.etherload.timeout_s)))?;
-    Ok(vc_i18n::t!("mega65net-p1-programm-ueber-ethernet-p2-unchecked", p1 = who(m), p2 = if m.run_after { vc_i18n::t!("mega65net-gestartet") } else { vc_i18n::t!("mega65net-geladen") }, UNCHECKED = unchecked(), exe = &exe, p5 = args.join(" "), p6 = if out.is_empty() { String::new() } else { format!("\n{out}") }))
+    let pfad = sd_image.trim_start_matches('/');
+    let (ordner, name) = pfad.rsplit_once('/').unwrap_or(("", pfad));
+    let (ordner, name) = (vc_emu::m65sd::ordner_aus(ordner)?, name.to_uppercase());
+    if name.is_empty() { return Err(vc_i18n::t!("emu-m65sd-name-ungueltig", name = sd_image)); }
+    let (mut lader, _) = verbinden(m)?;
+    vc_emu::m65sd::einhaengen(&mut lader.sitzung, &ordner, &name, 8)?;
+    vc_emu::m65sd::nach_basic(&mut lader)?;
+    Ok(vc_i18n::t!("mega65net-p1-sd-image-eingebunden-unchecked", p1 = who(m), sd_image = sd_image, UNCHECKED = unchecked()))
 }
 
-/// Diskimage auf die SD-Karte kopieren; liefert den Pfad auf der Karte. Ohne eingetragenes `mega65_ftp` die eigene Umsetzung
-/// ([`copy_eigen`]). UNGEPRÜFT.
-pub fn copy(m: &Machine, image: &Path) -> Result<String, String> { if m.ftp_tool.trim().is_empty() { copy_eigen(m, image) } else { copy_with(&Tools::load(), m, image) } }
-pub fn copy_with(tools: &Tools, m: &Machine, image: &Path) -> Result<String, String> {
-    is_mega65(m)?;
-    if m.link_for(Action::Copy) != Link::Eth {
-        return Err(vc_i18n::t!("mega65net-kopieren-auf-die-sd-karte-geht").into());
-    }
-    if !image.is_file() { return Err(vc_i18n::t!("mega65net-p1-datei-nicht-gefunden-erst-bauen", p1 = image.display())); }
-    let name = plain_name(image)?;
-    let local = image.parent().map(|p| p.to_string_lossy().into_owned()).unwrap_or_else(|| ".".into());
-    let exe = find_tool(&m.ftp_tool, &tools.mega65_ftp.exe)?;
-    let ia = iface_args(&tools.mega65_ftp.iface_args, m);
-    let dir = sd_folder(m);
-    if dir.contains(char::is_whitespace) { return Err(vc_i18n::t!("mega65net-sd-ordner-dir-enthaelt-leerzeichen-bitte", dir = &dir)); }
-    let call = |cmds: &[String], vars: &[(&str, &str)]| -> Vec<String> {
-        let mut a = expand(&tools.mega65_ftp.base, vars, &ia);
-        for c in cmds { a.push("-c".into()); a.push(fill(c, vars)); }
-        a
-    };
-    let vars = [("dir", dir.as_str()), ("localdir", local.as_str()), ("name", name.as_str())];
-    let limit = Duration::from_secs(tools.mega65_ftp.timeout_s);
-    // Ordner anlegen (gibt es ihn schon, meldet das Werkzeug womöglich einen Fehler: ignorieren)
-    if !dir.is_empty() {
-        let _ = run_tool(&exe, &call(&[tools.mega65_ftp.mkdir.clone(), "quit".into()], &vars), Duration::from_secs(tools.mega65_ftp.test_timeout_s));
-    }
-    let put = if dir.is_empty() { &tools.mega65_ftp.put_root } else { &tools.mega65_ftp.put };
-    let args = call(put, &vars);
-    check(tools, "mega65_ftp", run_tool(&exe, &args, limit))?;
-    Ok(sd_path(m, &name))
-}
-
-/// Diskimage von der SD-Karte einbinden. Ohne eingetragenes `etherload` die eigene Umsetzung ([`mount_eigen`]). UNGEPRÜFT.
-pub fn mount(m: &Machine, sd_image: &str) -> Result<String, String> { if m.etherload.trim().is_empty() { mount_eigen(m, sd_image) } else { mount_with(&Tools::load(), m, sd_image) } }
-pub fn mount_with(tools: &Tools, m: &Machine, sd_image: &str) -> Result<String, String> {
-    is_mega65(m)?;
-    let exe = find_tool(&m.etherload, &tools.etherload.exe)?;
-    let args = expand(&tools.etherload.mount, &[("image", sd_image)], &iface_args(&tools.etherload.iface_args, m));
-    check(tools, "etherload", run_tool(&exe, &args, Duration::from_secs(tools.etherload.timeout_s)))?;
-    Ok(vc_i18n::t!("mega65net-p1-sd-image-eingebunden-unchecked", p1 = who(m), sd_image = &sd_image, UNCHECKED = unchecked()))
-}
-
-/// Fremdwerkzeuge nur, wenn eines eingetragen ist; sonst läuft alles mit der eigenen Umsetzung
-fn eigene_umsetzung(m: &Machine) -> bool { m.etherload.trim().is_empty() && m.ftp_tool.trim().is_empty() }
-
-/// Diskette kopieren und einbinden; eine abweichende Datei auf der Karte wird nicht ersetzt. UNGEPRÜFT.
+/// Diskette kopieren und einbinden; eine abweichende Datei auf der Karte wird nicht ersetzt
 pub fn copy_and_mount(m: &Machine, image: &Path) -> Result<String, String> { copy_and_mount_confirmed(m, image, None).map_err(|e| e.to_string()) }
 
-/// Wie [`copy_and_mount`]; `ersetzen` nennt den Namen auf der Karte, dessen Ersetzen der Nutzer nach [`Fehler::Verschieden`] bestätigt hat.
-/// Mit eingetragenen Fremdwerkzeugen gibt es diese Prüfung nicht: `mega65_ftp` überschreibt eine gleichnamige Datei.
+/// Wie [`copy_and_mount`]; `ersetzen` nennt den Namen auf der Karte, dessen Ersetzen der Nutzer nach [`Fehler::Verschieden`] bestätigt hat
 pub fn copy_and_mount_confirmed(m: &Machine, image: &Path, ersetzen: Option<&str>) -> Result<String, Fehler> {
-    if !eigene_umsetzung(m) { return Ok(copy_and_mount_with(&Tools::load(), m, image)?); }
-    let (kopie, sd) = diskette_eigen(m, image, true, None, ersetzen)?;
-    Ok(vc_i18n::t!("mega65net-eigen-sd-eingehaengt", name = who(m), sd = &sd, kopie = kopie_text(&kopie), ungeprueft = String::new()))   // eigene Übertragung: am Gerät geprüft (2026-12-09)
-}
-pub fn copy_and_mount_with(tools: &Tools, m: &Machine, image: &Path) -> Result<String, String> {
-    let sd = copy_with(tools, m, image)?;
-    let r = mount_with(tools, m, &sd)?;
-    Ok(vc_i18n::t!("mega65net-p1-p2-kopiert-nach-sd-r", p1 = who(m), p2 = image.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(), sd = &sd, r = &r))
+    let (kopie, sd, _) = diskette_eigen(m, image, true, None, ersetzen, None)?;
+    Ok(vc_i18n::t!("mega65net-eigen-sd-eingehaengt", name = who(m), sd = &sd, kopie = kopie_text(&kopie), ungeprueft = eigen_hinweis(&sd)))
 }
 
-/// Was sich ohne das Gerät prüfen lässt, bevor die Diskette mitgehen kann: nur D81 und, je nach Weg, oberste Ebene der SD-Karte
-/// bzw. vorhandene Fremdwerkzeuge
+/// Was sich ohne das Gerät prüfen lässt, bevor die Diskette mitgehen kann: D81 oder D64 in passender Länge, kein Systemabbild
 pub fn diskette_moeglich(m: &Machine, image: &Path) -> Result<(), String> {
-    if !image.extension().is_some_and(|e| e.eq_ignore_ascii_case("d81")) { return Err(vc_i18n::t!("mega65net-nur-d81").to_string()); }
-    if eigene_umsetzung(m) { return disk_vorbereiten(m, image).map(|_| ()); }
-    let tools = Tools::load();
-    plain_name(image)?;
-    find_tool(&m.etherload, &tools.etherload.exe)?;
-    find_tool(&m.ftp_tool, &tools.mega65_ftp.exe)?;
-    Ok(())
+    if !["d81", "d64"].iter().any(|f| image.extension().is_some_and(|e| e.eq_ignore_ascii_case(f))) { return Err(vc_i18n::t!("mega65net-nur-d81-d64").to_string()); }
+    disk_vorbereiten(m, image).map(|_| ())
 }
 
-/// Diskette kopieren, einbinden und das Programm `prg` starten. UNGEPRÜFT. Eine abweichende Datei gleichen Namens auf der Karte wird
-/// nur mit `ersetzen` (ihr Name, nach Rückfrage) überschrieben. Mit Fremdwerkzeugen lässt sich das nicht prüfen: dann wird vor jedem
-/// Kopieren gefragt ([`Fehler::Ungeprueft`]).
-pub fn start_disk(m: &Machine, image: &Path, prg: &Path, ersetzen: Option<&str>) -> Result<String, Fehler> {
+/// Diskette kopieren, einbinden und das Programm `prg` starten. Eine abweichende Datei gleichen Namens auf der Karte wird nur mit
+/// `ersetzen` (ihr Name, nach Rückfrage) überschrieben. `zweite`: Abbild für Laufwerk 9 (vorher mit [`zweite_moeglich`] prüfen).
+pub fn start_disk(m: &Machine, image: &Path, prg: &Path, ersetzen: Option<&str>, zweite: Option<&Path>) -> Result<String, Fehler> {
     is_mega65(m)?;
     let bytes = read_built(prg)?;
-    if !eigene_umsetzung(m) {
-        let name = plain_name(image)?;
-        if ersetzen != Some(name.as_str()) { return Err(Fehler::Ungeprueft { name }); }
-        return Ok(start_disk_with(&Tools::load(), m, image, prg)?);
-    }
-    let (kopie, sd) = diskette_eigen(m, image, true, Some((&bytes, m.run_after)), ersetzen)?;
-    Ok(vc_i18n::t!("mega65net-eigen-sd-gestartet", name = who(m), sd = &sd, kopie = kopie_text(&kopie), aktion = if m.run_after { vc_i18n::t!("mega65net-gestartet") } else { vc_i18n::t!("mega65net-geladen") }, ungeprueft = String::new()))
-}
-pub fn start_disk_with(tools: &Tools, m: &Machine, image: &Path, prg: &Path) -> Result<String, String> {
-    let sd = copy_with(tools, m, image)?;
-    let exe = find_tool(&m.etherload, &tools.etherload.exe)?;
-    let args = expand(&tools.etherload.mount_run, &[("image", &sd), ("file", &prg.to_string_lossy())], &iface_args(&tools.etherload.iface_args, m));
-    check(tools, "etherload", run_tool(&exe, &args, Duration::from_secs(tools.etherload.timeout_s)))?;
-    Ok(vc_i18n::t!("mega65net-p1-diskette-nach-sd-kopiert-eingebunden", p1 = who(m), sd = &sd, UNCHECKED = unchecked()))
+    let (kopie, sd, neun) = diskette_eigen(m, image, true, Some((&bytes, m.run_after)), ersetzen, zweite)?;
+    let meldung = vc_i18n::t!("mega65net-eigen-sd-gestartet", name = who(m), sd = &sd, kopie = kopie_text(&kopie), aktion = if m.run_after { vc_i18n::t!("mega65net-gestartet") } else { vc_i18n::t!("mega65net-geladen") }, ungeprueft = eigen_hinweis(&sd));
+    Ok(format!("{}{}", meldung.trim_end(), lw9_text(&kopie, neun.as_deref())))
 }
 
-/// Verbindungstest über Ethernet: beide Werkzeuge vorhanden, `mega65_ftp dir` antwortet. UNGEPRÜFT.
-/// Verbindung prüfen. Ohne eingetragenes `etherload` die eigene Umsetzung: nur auf das Lebenszeichen des MEGA65 hören (sendet nichts).
-pub fn test(m: &Machine) -> Result<String, String> { if m.etherload.trim().is_empty() { test_eigen(m) } else { test_with(&Tools::load(), m) } }
-pub fn test_eigen(m: &Machine) -> Result<String, String> {
+/// Verbindung prüfen: nur auf das Lebenszeichen des MEGA65 hören (sendet nichts)
+pub fn test(m: &Machine) -> Result<String, String> {
     use vc_emu::m65eth;
     is_mega65(m)?;
     let ifc = if m.eth_iface.trim().is_empty() { None } else { Some(m65eth::schnittstelle_nummer(&m.eth_iface).ok_or_else(|| vc_i18n::t!("mega65net-eigen-keine-schnittstelle-gefunden", name = m.eth_iface.trim()).to_string())?) };
     let adr = m65eth::suchen(Duration::from_secs(5), ifc)?;
     Ok(vc_i18n::t!("mega65net-eigen-geraet-gefunden", name = who(m), adresse = adr.ip().to_string()))
-}
-pub fn test_with(tools: &Tools, m: &Machine) -> Result<String, String> {
-    is_mega65(m)?;
-    let el = find_tool(&m.etherload, &tools.etherload.exe)?;
-    let ftp = find_tool(&m.ftp_tool, &tools.mega65_ftp.exe)?;
-    let mut args = expand(&tools.mega65_ftp.base, &[], &iface_args(&tools.mega65_ftp.iface_args, m));
-    for c in &tools.mega65_ftp.dir { args.push("-c".into()); args.push(c.clone()); }
-    check(tools, "mega65_ftp", run_tool(&ftp, &args, Duration::from_secs(tools.mega65_ftp.test_timeout_s)))?;
-    Ok(vc_i18n::t!("mega65net-ethernet-werkzeuge-gefunden-el-ftp-mega65", el = &el, ftp = &ftp, UNCHECKED = unchecked()))
 }
 
 #[cfg(test)]

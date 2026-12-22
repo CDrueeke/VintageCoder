@@ -1,6 +1,6 @@
 # Kommandozeile: vcc
 
-Alles, was die Oberfläche tut, geht auch auf der Kommandozeile: `vcc` übersetzt, baut Projekte, legt Disketten an und führt Tests aus. Das ist nützlich für Skripte, automatische Prüfungen und Rechner ohne Oberfläche. Die Oberfläche selbst heißt `vintagecoder`, der Sprachserver für andere Editoren `vc-lsp`; beide kennen `--help` und `--version`.
+Alles, was die Oberfläche tut, geht auch auf der Kommandozeile: `vcc` übersetzt, führt Builds von Projekten aus, legt Disketten an und führt Tests aus. Das ist nützlich für Skripte, automatische Prüfungen und Rechner ohne Oberfläche. Die Oberfläche selbst heißt `vintagecoder`, der Sprachserver für andere Editoren `vc-lsp`; beide kennen `--help` und `--version`.
 
 ## Hilfe im Terminal
 
@@ -17,14 +17,14 @@ Die Hilfe nennt je Befehl den Aufruf, alle Argumente und Optionen mit Standardwe
 
 ## Befehle
 
-### Programme bauen
+### Builds
 
 | Befehl | Zweck |
 |---|---|
 | `vcc asm` | Assembler-Quelltext übersetzen |
 | `vcc basic` | BASIC tokenisieren, zurücklesen, als Syntaxbaum ausgeben |
 | `vcc basic2asm` | BASIC-Programm in Assembler-Quelltext umwandeln |
-| `vcc build` | Projekt laut .vcprj bauen |
+| `vcc build` | Build des Projekts laut .vcprj |
 
 ### Projekte
 
@@ -114,4 +114,4 @@ Alle diese Ausgaben entstehen aus denselben Beschreibungen unter `data/cli`; Tes
 
 ## Siehe auch
 
-[Bauen und Starten](help:build) · [Tests mit vcc test](help:tests) · [ROM-Dateien](help:roms) · [Disk-Editor](help:disks) · [Linux](help:linux)
+[Build und Starten](help:build) · [Tests mit vcc test](help:tests) · [ROM-Dateien](help:roms) · [Disk-Editor](help:disks) · [Linux](help:linux)

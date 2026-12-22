@@ -154,7 +154,7 @@ ind:    jmp ($0314)
     assert_eq!(o[5].measured.as_deref(), Some("12 bis 13"), "{:?}", o[5]);      // lda zp,x 4 + bcc (2 nicht genommen | 3 genommen) + rts 6
     assert_eq!(o[6].measured.as_deref(), Some("17 bis 18"), "{:?}", o[6]);      // nop 2 + jmp 3 + far
     assert_eq!(o[7].state, State::Skipped); assert!(o[7].detail.contains("indirekt"), "{:?}", o[7]);
-    assert!(o[8].is_error() && o[8].detail.contains("Marke"));
+    assert!(o[8].is_error() && o[8].detail.contains("Label"));
     std::fs::remove_dir_all(&dir).ok();
 }
 
@@ -173,7 +173,7 @@ fn setup_problems_are_errors_not_passes() {
     let dir = project("setup", "c64", ".target c64\n.org $0801\ns: rts\n");
     let t = |json: &str| run(&dir, json, false);
     let o = t(r#"{ "target": "c64", "program": "build/fehlt.prg", "static": [ { "check": "overlap" } ] }"#);
-    assert!(o.len() == 1 && o[0].is_error() && o[0].detail.contains("zuerst bauen"), "{o:?}");
+    assert!(o.len() == 1 && o[0].is_error() && o[0].detail.contains("zuerst den Build starten"), "{o:?}");
     let o = t(r#"{ "target": "c99", "program": "build/p.prg", "static": [ { "check": "overlap" } ] }"#);
     assert!(o.len() == 1 && o[0].is_error(), "{o:?}");
     // Programm ohne lesbare Opcodes (rohes Binärformat): Zugriffe und Zyklen sind „übersprungen“, nie „bestanden“

@@ -22,7 +22,7 @@ teil: Teil II: Programmieren
 
 ### BASIC bleibt BASIC
 
-In VintageCoder schreibst du BASIC **im Originaldialekt des Zielsystems**: BASIC V2 auf C64 und VC-20, BASIC 7.0 auf dem C128, BASIC 3.5 auf dem Plus/4, BASIC 65 auf dem MEGA65, Atari BASIC (oder Turbo BASIC XL) auf dem Atari. Es gibt keine eigene Sprache und keine neuen Befehle. Was der Computer versteht, darfst du schreiben, und das gebaute Programm ist das, was der Computer selbst aus deinem Text gemacht hätte.
+In VintageCoder schreibst du BASIC **im Originaldialekt des Zielsystems**: BASIC V2 auf C64 und VC-20, BASIC 7.0 auf dem C128, BASIC 3.5 auf dem Plus/4, BASIC 65 auf dem MEGA65, Atari BASIC (oder Turbo BASIC XL) auf dem Atari. Es gibt keine eigene Sprache und keine neuen Befehle. Was der Computer versteht, darfst du schreiben, und das Programm aus dem Build ist das, was der Computer selbst aus deinem Text gemacht hätte.
 
 Die Erleichterungen betreffen nur das **Drumherum**:
 
@@ -48,7 +48,7 @@ print "summe ="; summe
 goto @ende
 ```
 
-2. Drücke **F5** (Startprogramm starten; ist die BASIC-Datei das Startprogramm des Projekts, wie bei der Vorlage). VintageCoder baut das Programm und startet es im Emulator. Auf dem C64 erscheint „HALLO WELT“ und „SUMME = 55“.
+2. Drücke **F5** (Startprogramm starten; ist die BASIC-Datei das Startprogramm des Projekts, wie bei der Vorlage). VintageCoder startet den Build und dann das Programm im Emulator. Auf dem C64 erscheint „HALLO WELT“ und „SUMME = 55“.
 
 Zeile für Zeile:
 
@@ -59,7 +59,7 @@ Zeile für Zeile:
 - `print "summe ="; summe` gibt Text und Zahl zusammen aus.
 - `@ende:` ist ein **Label**. `goto @ende` springt dorthin; hier springt das Programm auf sich selbst und bleibt stehen, damit die Ausgabe auf dem Bildschirm bleibt.
 
-> **Info:** In den Quelltexten dieses Kapitels sind die Zeilen **ohne Nummer**. Beim Bauen bekommt jede Zeile automatisch die nächste Nummer (10, 20, 30 …); Kommentarzeilen und leere Zeilen bekommen keine. Das gebaute Programm sieht so aus:
+> **Info:** In den Quelltexten dieses Kapitels sind die Zeilen **ohne Nummer**. Beim Build bekommt jede Zeile automatisch die nächste Nummer (10, 20, 30 …); Kommentarzeilen und leere Zeilen bekommen keine. Das Programm aus dem Build sieht so aus:
 
 ```text
 10 print "{clr}hallo welt"
@@ -73,7 +73,7 @@ Zeile für Zeile:
 
 Aus der Variable `summe` ist `su` geworden: Der C64 unterscheidet nur die ersten zwei Zeichen eines Namens, deshalb setzt VintageCoder lange Namen auf Kurznamen um (siehe den Abschnitt „Lange Variablennamen“). Der Text in Anführungszeichen bleibt, wie er ist.
 
-> **Achtung:** Der Übersetzer prüft **keine Syntax**. Er macht aus deinem Text die Befehle des Dialekts, versteht aber die Sätze nicht. Ein Tippfehler wie `x = 5 +` baut ohne Meldung und der Computer meldet den Fehler erst beim Ausführen (`?SYNTAX ERROR IN 10`). Probiere dein Programm deshalb immer im Emulator aus.
+> **Achtung:** Der Übersetzer prüft **keine Syntax**. Er macht aus deinem Text die Befehle des Dialekts, versteht aber die Sätze nicht. Bei einem Tippfehler wie `x = 5 +` läuft der Build ohne Meldung durch und der Computer meldet den Fehler erst beim Ausführen (`?SYNTAX ERROR IN 10`). Probiere dein Programm deshalb immer im Emulator aus.
 
 ## Labels statt Zeilennummern
 
@@ -93,7 +93,7 @@ goto @ende
 
 - Ein Label beginnt mit `@` und endet in der Definition mit einem **Doppelpunkt** (`@schleife:`). Die Zeile enthält sonst nichts; das Label gilt für die nächste Anweisung.
 - `goto @schleife` (und genauso `gosub @name`, `then @name`) springt zum Label.
-- Beim Bauen ersetzt VintageCoder `@schleife` durch die Zeilennummer. Das gebaute Programm sieht so aus:
+- Beim Build ersetzt VintageCoder `@schleife` durch die Zeilennummer. Das Programm aus dem Build sieht so aus:
 
 ```text
 10 print "{clr}"
@@ -104,9 +104,9 @@ goto @ende
 60 goto 60
 ```
 
-Welche Zeile ein Label bekommen hat (`@schleife = Zeile 30`), siehst du im gebauten Programm; es liegt als Text in `build/<name>.classic.txt`. Willst du doch eine Zeile selbst nummerieren, schreibst du die Nummer wie gewohnt davor; beides lässt sich mischen.
+Welche Zeile ein Label bekommen hat (`@schleife = Zeile 30`), siehst du im Programm aus dem Build; es liegt als Text in `build/<name>.classic.txt`. Willst du doch eine Zeile selbst nummerieren, schreibst du die Nummer wie gewohnt davor; beides lässt sich mischen.
 
-![Der BASIC-Quelltext hello_basic.bas ohne Zeilennummern: oben erklärende Kommentare, die Zeilen #numbering, #longnames und #define, weiter unten das Label @neu.](bild:basic-marken "Labels (@name) im Quelltext; die Zeilennummern vergibt der Bau.")
+![Der BASIC-Quelltext hello_basic.bas ohne Zeilennummern: oben erklärende Kommentare, die Zeilen #numbering, #longnames und #define, weiter unten das Label @neu.](bild:basic-marken "Labels (@name) im Quelltext; die Zeilennummern vergibt der Build.")
 
 Besitzt du schon ein Programm mit Zeilennummern, oder willst du für eine Weitergabe wieder Nummern haben, wandelst du es um. Wie das geht, steht weiter unten im Abschnitt „Umwandeln: Labels, Nummern, neu nummerieren“.
 
@@ -114,7 +114,7 @@ Besitzt du schon ein Programm mit Zeilennummern, oder willst du für eine Weiter
 
 Auf dem C64, VC-20, C128, Plus/4 und MEGA65 unterscheidet das BASIC an einem Variablennamen nur die **ersten zwei Zeichen**. Dort wären `punkte` und `punkt` **dieselbe** Variable, nämlich `PU`. Dieser Fehler ist hinterhältig, weil das Programm läuft und nur falsch rechnet. Dazu kommt: Das BASIC erkennt Befehle mitten im Wort. In `total` steckt `TO`, in `score` steckt `OR`, in `form` steckt `FOR`; das Gerät meldet dann `?SYNTAX ERROR`.
 
-VintageCoder nimmt dir beides ab: Lange, sprechende Namen gelten **von selbst**. Beim Bauen setzt der Übersetzer sie auf Kurznamen um und achtet darauf, dass keine Namen kollidieren und keine Schlüsselwörter entstehen:
+VintageCoder nimmt dir beides ab: Lange, sprechende Namen gelten **von selbst**. Beim Build setzt der Übersetzer sie auf Kurznamen um und achtet darauf, dass keine Namen kollidieren und keine Schlüsselwörter entstehen:
 
 ```basic
 ; Zwei verschiedene Variablen, obwohl sie gleich beginnen
@@ -126,7 +126,7 @@ print "punkt ="; punkt
 goto @ende
 ```
 
-Beim Bauen meldet VintageCoder eine Warnung (auf der Seite **Probleme** der Ablage unter dem Editor) und legt die Zuordnung ab:
+Beim Build meldet VintageCoder eine Warnung (auf der Seite **Probleme** der Ablage unter dem Editor) und legt die Zuordnung ab:
 
 ```text
 Lange Namen → Kurznamen:
@@ -134,9 +134,9 @@ Lange Namen → Kurznamen:
   punkt                      →  PN         (Zahl)
 ```
 
-Die Warnung (W313) sagt nur: Die beiden Namen unterscheiden sich erst nach den ersten zwei Zeichen, und VintageCoder hat sie für dich getrennt. Das gebaute Programm benutzt `PU` und `PN`. Die Zuordnungstabelle liegt außerdem als Datei im Ordner `build/` (`….vars.txt`).
+Die Warnung (W313) sagt nur: Die beiden Namen unterscheiden sich erst nach den ersten zwei Zeichen, und VintageCoder hat sie für dich getrennt. Das Programm aus dem Build benutzt `PU` und `PN`. Die Zuordnungstabelle liegt außerdem als Datei im Ordner `build/` (`….vars.txt`).
 
-![Der BASIC-Quelltext punkte.bas mit langen Variablennamen wie zaehler% und punkte; der Kommentar am Anfang erklärt, welche Kurznamen der Bau daraus bildet.](bild:basic-langenamen "Lange Namen im Quelltext; beim Bauen entstehen eindeutige Kurznamen.")
+![Der BASIC-Quelltext punkte.bas mit langen Variablennamen wie zaehler% und punkte; der Kommentar am Anfang erklärt, welche Kurznamen der Build daraus bildet.](bild:basic-langenamen "Lange Namen im Quelltext; beim Build entstehen eindeutige Kurznamen.")
 
 ### Wann die Umsetzung gilt
 
@@ -145,19 +145,19 @@ Die Umsetzung gilt automatisch, wenn beides zutrifft:
 - Mindestens ein Name ist länger als zwei Zeichen oder enthält `_`.
 - Kein Befehl klebt an einem Namen oder einer Zahl.
 
-Klebt irgendwo ein Befehl, wie in `FORI=1TO3` oder `GOTO100`, hält VintageCoder das Programm für klassisches BASIC und lässt **alle** Namen, wie sie sind. Enthält ein solches Programm lange Namen, warnt der Bau mit **B169** und nennt die Stelle. Schreibe dann Leerzeichen um die Befehle. Auch Programme mit `TIME` oder `STATUS` gelten als klassisch.
+Klebt irgendwo ein Befehl, wie in `FORI=1TO3` oder `GOTO100`, hält VintageCoder das Programm für klassisches BASIC und lässt **alle** Namen, wie sie sind. Enthält ein solches Programm lange Namen, warnt der Build mit **B169** und nennt die Stelle. Schreibe dann Leerzeichen um die Befehle. Auch Programme mit `TIME` oder `STATUS` gelten als klassisch.
 
-Mit der Zeile `#longnames` erzwingst du die Umsetzung. Umbenannt werden nur Namen, die irgendwo einen Wert bekommen (`name =`, `FOR`, `DIM`, `INPUT`, `READ`, `GET`, `DEF FN`). Ein Name ohne solche Stelle bleibt stehen, und der Bau warnt mit **B179**; häufig steckt ein Tippfehler dahinter. Beim **Atari** zählen alle Zeichen eines Namens; dort wird nur der Unterstrich ersetzt. Alle Einzelheiten stehen in der Hilfeseite [Lange Variablennamen](hilfe:basic-names).
+Mit der Zeile `#longnames` erzwingst du die Umsetzung. Umbenannt werden nur Namen, die irgendwo einen Wert bekommen (`name =`, `FOR`, `DIM`, `INPUT`, `READ`, `GET`, `DEF FN`). Ein Name ohne solche Stelle bleibt stehen, und der Build warnt mit **B179**; häufig steckt ein Tippfehler dahinter. Beim **Atari** zählen alle Zeichen eines Namens; dort wird nur der Unterstrich ersetzt. Alle Einzelheiten stehen in der Hilfeseite [Lange Variablennamen](hilfe:basic-names).
 
 ## Hex- und Binärzahlen
 
-Zahlen darfst du im Quelltext hexadezimal (`$D020`) und binär (`%00001110`) schreiben: `poke $d020,%00001110`. Beim Bauen entsteht daraus das, was der Dialekt versteht (`poke 53280,14`); die Schreibweise ändert das Programm nicht. In Zeichenketten und nach `rem` bleibt alles, wie es ist; in `data`-Zeilen werden vollständige Zahlen umgewandelt. `a$` und `a%` sind weiter Variablennamen. Als Sprungziel (`goto $0100`) sind sie nicht erlaubt: nimm ein Label.
+Zahlen darfst du im Quelltext hexadezimal (`$D020`) und binär (`%00001110`) schreiben: `poke $d020,%00001110`. Beim Build entsteht daraus das, was der Dialekt versteht (`poke 53280,14`); die Schreibweise ändert das Programm nicht. In Zeichenketten und nach `rem` bleibt alles, wie es ist; in `data`-Zeilen werden vollständige Zahlen umgewandelt. `a$` und `a%` sind weiter Variablennamen. Als Sprungziel (`goto $0100`) sind sie nicht erlaubt: nimm ein Label.
 
-Im Editor haben Hex, Binär und Dezimal eigene Farben. Lässt du die Maus kurz über einer Zahl ruhen, zeigt eine Karte alle Schreibweisen und bei Adressen das Chipregister mit Name, Zugriff und Bedeutung der Bits. Steht die Zahl hinter `poke`, zerlegt die Karte auch den Wert in seine Bitfelder. Im Menü **Bearbeiten** findest du außerdem die **Zahlenwerkzeuge** (Umrechnen mit Bit-Editor) und die **Hex-Vorschläge**: Sie listen Dezimaladressen bekannter Register in der offenen BASIC-Datei und schreiben die angekreuzten als `$D020`. Die Hilfeseite [BASIC](hilfe:basic) beschreibt das BASIC im Ganzen.
+Im Editor haben Hex, Binär und Dezimal eigene Farben. Hältst du Alt (Mac: Option) und lässt die Maus kurz über einer Zahl ruhen, zeigt eine Karte alle Schreibweisen und bei Adressen das Chipregister mit Name, Zugriff und Bedeutung der Bits. Steht die Zahl hinter `poke`, zerlegt die Karte auch den Wert in seine Bitfelder. Im Menü **Bearbeiten** findest du außerdem die **Zahlenwerkzeuge** (Umrechnen mit Bit-Editor) und die **Hex-Vorschläge**: Sie listen Dezimaladressen bekannter Register in der offenen BASIC-Datei und schreiben die angekreuzten als `$D020`. Die Hilfeseite [BASIC](hilfe:basic) beschreibt das BASIC im Ganzen.
 
 ## Hilfe zu einem Befehl
 
-Ruht die Maus kurz auf einem BASIC-Wort, zeigt eine Karte Schreibweise, Erklärung, Beispiel und die Dialekte, die das Wort kennen. Sie richtet sich nach dem Dialekt der Datei; ein Befehl eines anderen Dialekts wird als solcher benannt. **F1** schlägt das Wort unter dem Cursor in der Hilfe nach.
+Ruht die Maus bei gedrückter Alt-/Option-Taste kurz auf einem BASIC-Wort, zeigt eine Karte Schreibweise, Erklärung, Beispiel und die Dialekte, die das Wort kennen. Sie richtet sich nach dem Dialekt der Datei; ein Befehl eines anderen Dialekts wird als solcher benannt. **F1** schlägt das Wort unter dem Cursor in der Hilfe nach.
 
 ## Direktiven im BASIC
 
@@ -180,7 +180,7 @@ poke RAHMEN, 2
 #endif
 ```
 
-Nach dem Bauen steht dort `poke 53280, 2`. Andere `#`-Zeilen kennt der Übersetzer nicht; er behandelt sie als gewöhnliche BASIC-Zeile, und das Gerät meldet beim Ausführen einen Syntaxfehler.
+Nach dem Build steht dort `poke 53280, 2`. Andere `#`-Zeilen kennt der Übersetzer nicht; er behandelt sie als gewöhnliche BASIC-Zeile, und das Gerät meldet beim Ausführen einen Syntaxfehler.
 
 ## Umwandeln: Labels, Nummern, neu nummerieren
 
@@ -188,16 +188,16 @@ Ein BASIC-Programm hat entweder Zeilennummern oder Labels, und du kannst jederze
 
 - **BASIC: In Labels umwandeln …** ersetzt Zeilennummern und die Sprungziele dahinter durch Labels (`@name`). Namen, die du selbst vergeben hast, bleiben erhalten. Neue Namen leitet VintageCoder aus Kommentaren ab und kennzeichnet sie mit einer Markerzeile.
 - **BASIC: In Nummern umwandeln …** vergibt Zeilennummern nach Start und Schrittweite und ersetzt die Labels in den Sprungzielen durch Nummern. Die Namen bleiben in Markerzeilen (`;@name`) erhalten, damit du später wieder in Labels umwandeln kannst.
-- **BASIC: Neu nummerieren …** vergibt die Zeilennummern neu nach Start und Schrittweite und passt alle Sprungziele an. Mit einem Bereich werden nur die Zeilen von einer Nummer bis zu einer anderen neu nummeriert.
+- **BASIC: Neu nummerieren …** vergibt die Zeilennummern neu nach Start und Schrittweite und passt alle Sprungziele an. Markierst du vorher einen Block, wird nur er neu nummeriert.
 
 Du findest die Befehle im Menü **Bearbeiten ▸ Zahlen und BASIC**, im Rechtsklickmenü einer BASIC-Datei und in der Befehlspalette. Sie arbeiten in einer BASIC-Datei des Projekts; in einem unbenannten Reiter meldet VintageCoder „Das geht nur in einer BASIC-Datei des Projekts.“
 
 ### Schritt für Schritt: Ein Programm in Nummern umwandeln
 
 1. Öffne die `.bas`-Datei und wähle **Bearbeiten ▸ Zahlen und BASIC ▸ In Nummern umwandeln …**. Der Dialog öffnet sich und rechnet gleich eine Vorschau.
-2. Oben steht eine kurze Erklärung und der **Modus** des Programms: Zeilennummern, Labels, gemischt oder noch unbestimmt. Daneben stehen Start und Schrittweite, zum Beispiel „Start 10, Schrittweite 10“.
+2. Oben steht der **Modus** des Programms: Zeilennummern, Labels, gemischt oder noch unbestimmt. Beim Umwandeln steht darüber eine kurze Erklärung und daneben Start und Schrittweite, zum Beispiel „Start 10, Schrittweite 10“.
 3. Bindet das Programm andere BASIC-Dateien ein, gibt es das Kästchen **Eingebundene Dateien mitumwandeln** mit der Zahl der Dateien. Eingebundene Medien zeigt der Dialog nur an („werden nicht verändert“).
-4. Bei **Neu nummerieren** kannst du unter **Bereich** die Zeilen **Von** und **Bis** angeben. Lässt du beide Felder leer, wird das ganze Programm neu nummeriert. Gibst du nur eines an, bittet der Dialog dich, beide auszufüllen.
+4. Bei **Neu nummerieren** stehen unter **Nummerierung und Bereich** die Felder **Start**, **Schrittweite**, **Von** und **Bis**. Start und Schrittweite sind mit den Werten des Projekts oder der Zeile `#numbering` vorbelegt; was du hier eingibst, gilt nur für diesen Lauf und wird nicht gespeichert. Hast du im Editor Zeilen markiert, stehen in **Von** und **Bis** die erste und letzte Zeilennummer des Blocks und in **Start** seine bisherige erste Nummer. Sind **Von** und **Bis** leer, wird das ganze Programm neu nummeriert; nur eines davon reicht nicht. Die neuen Nummern eines Blocks müssen zwischen die Zeile davor und die Zeile danach passen. Passen sie nicht, nennt der Dialog die störende Zeile (B161) und ändert nichts; VintageCoder sortiert keine Zeilen um.
 5. Unter **Meldungen** stehen Warnungen und Fehler des Umwandlers mit Code und Zeile. Die **Vorschau** listet jede geänderte Zeile mit alter und neuer Fassung und fasst zusammen: „n Zeilen ändern sich, k neue Labels“, oder „Nichts zu ändern.“
 6. Klicke auf **Anwenden**. Die Änderung ist ein einziger Schritt für Rückgängig (Cmd/Strg+Z) in dieser Datei. Mit **Abbrechen** schließt du den Dialog, ohne etwas zu ändern.
 
@@ -205,7 +205,9 @@ Du findest die Befehle im Menü **Bearbeiten ▸ Zahlen und BASIC**, im Rechtskl
 
 > **Achtung:** Hat eine eingebundene Datei, die mitumgewandelt wird, ungespeicherte Änderungen, bricht VintageCoder ab und nennt die Datei: Speichere sie zuerst, oder schalte **Eingebundene Dateien mitumwandeln** aus. Eingebundene Dateien schreibt VintageCoder direkt; ihr Rückgängig gilt dann nicht über Reiter hinweg. Ändert sich der Text, während der Dialog offen ist, rechnet er die Vorschau neu.
 
-Start und Schrittweite für das Bauen stellst du auf der Seite **Einstellungen** im Bereich **Projekt** in der Karte **BASIC** ein (Abschnitt **Zeilennummern**, Knopf **Speichern**). Dort liegen auch **Kompakt bauen**, die **Syntaxprüfung beim Bauen** und die **abgeschalteten Meldungen**. Eine Zeile `#numbering start=… step=…` in der Datei geht diesen Werten vor.
+Start und Schrittweite für den Build stellst du auf der Seite **Einstellungen** im Bereich **Projekt** in der Karte **BASIC** ein (Abschnitt **Zeilennummern**, Knopf **Speichern**). Dort liegen auch **Kompakt-Build**, **REM beim Build weglassen**, die **Syntaxprüfung beim Build** und die **abgeschalteten Meldungen**. Eine Zeile `#numbering start=… step=…` in der Datei geht diesen Werten vor.
+
+**REM beim Build weglassen** (standardmäßig aus) übernimmt REM-Kommentare nicht in das Programm, das der Build erzeugt; der Quelltext bleibt unverändert. `REM` hinter Anweisungen fällt samt Doppelpunkt weg, Zeilen nur mit `REM` entfallen. Ist eine solche Zeile Sprungziel (`GOTO`, `GOSUB`, `THEN`, `RESTORE`, `TRAP` und so weiter), bleibt sie als leeres `REM` stehen, damit kein Sprung ins Leere geht. Berechnet ein Atari- oder Turbo-BASIC-XL-Programm ein Sprungziel (`GOTO X*10`), bleiben alle reinen `REM`-Zeilen als leeres `REM` stehen. Zeichenketten und `DATA` bleiben unverändert. Schalte die Option nicht ein, wenn dein Programm den Text einer `REM`-Zeile liest, zum Beispiel Maschinencode in `REM`-Zeilen. Auf der Kommandozeile heißt sie `--strip-rem`.
 
 ## Dialekte: Welches BASIC ist es?
 
@@ -228,11 +230,12 @@ Den Dialekt deines Start-Programms wählst du auf der Seite **Einstellungen** im
 
 Für eine einzelne Datei, auch für ein weiteres Programm mit anderem Dialekt, gilt eine Zeile `#dialect <kennung>` am Anfang der Datei.
 
-> **Achtung:** Wählst du den falschen Dialekt, bleibt der Bau **ohne Meldung**. Ein Befehl, den der Dialekt nicht kennt, wird einfach als Buchstabenfolge übersetzt, also wie ein Variablenname. Ein Beispiel: `GRAPHIC 1,1` baut im C64-Projekt, weil `GRAPHIC` für BASIC V2 kein Befehl ist (andere Dialekte wie BASIC 7.0 kennen ihn). Du merkst es erst im Emulator. Prüfe deshalb, ob der richtige Dialekt eingestellt ist (Bereich **Projekt**, Seite **Einstellungen**, Karte **System und Start**, Feld **Dialekt**).
+> **Achtung:** Wählst du den falschen Dialekt, bleibt der Build **ohne Meldung**. Ein Befehl, den der Dialekt nicht kennt, wird einfach als Buchstabenfolge übersetzt, also wie ein Variablenname. Ein Beispiel: Für `GRAPHIC 1,1` läuft der Build im C64-Projekt durch, weil `GRAPHIC` für BASIC V2 kein Befehl ist (andere Dialekte wie BASIC 7.0 kennen ihn). Du merkst es erst im Emulator. Prüfe deshalb, ob der richtige Dialekt eingestellt ist (Bereich **Projekt**, Seite **Einstellungen**, Karte **System und Start**, Feld **Dialekt**).
 
 Einige Regeln, die du dir merken solltest:
 
 - **Groß- und Kleinschreibung:** Befehle und Namen darfst du klein, groß oder gemischt schreiben. In Anführungszeichen zählt sie: Auf dem C64 erscheinen **Kleinbuchstaben als Großschrift**, **Großbuchstaben als Grafikzeichen**. Willst du Großschrift auf dem Bildschirm, schreibe den Text **klein**.
+- **Warnung B202:** Bei Großbuchstaben in einer Zeichenkette warnen Editor und Build (C64, C128, VC-20, Plus/4, C16); **Korrigieren** (Cmd/Strg+.) wandelt sie in Kleinbuchstaben um. Schaltet dein Programm selbst auf Klein-/Großschrift um (`{lower}`, `CHR$(14)`, `POKE 53272,23`), entfällt die Warnung. Abschalten kannst du sie wie die anderen Meldungen mit `B202`.
 - **Umlaute** wie `ö` und `ß` gibt es im Zeichensatz des C64 nicht. `print "größe"` führt zum Fehler B100: *Zeichen 'ö' hat keine PETSCII-Entsprechung*.
 - **Steuerzeichen** schreibst du in geschweiften Klammern: `{clr}`, `{home}`, `{wht}` (weiß), `{down*3}` (dreimal Cursor runter). Auch `{$93}` für ein beliebiges Byte geht. Die Namen unterscheiden sich je System; sie stehen in der Hilfeseite [Dialekte und Zielsysteme](hilfe:basic-dialects).
 - **Mehrere Anweisungen** in einer Zeile trennt `:`.
@@ -248,9 +251,9 @@ Turbo BASIC XL läuft auf dem Atari von einer **Diskette**, die du selbst besitz
 2. Drücke **F5**. Ohne Diskette erscheint über dem Editor das Banner „Dieses Projekt braucht eine Turbo-BASIC-XL-Diskette. Sie gehört nicht zum Lieferumfang.“ Klicke auf **Bereitstellen …**. Dasselbe erreichst du über **Projekt ▸ Turbo-BASIC-Diskette bereitstellen …**, über die Karte **Turbo BASIC XL** auf der Seite **Ausgabe** im Bereich **Projekt** oder über die Befehlspalette.
 3. Im Assistenten klickst du bei Schritt **1 · Datei wählen** auf **Datei wählen …** und suchst deine Diskette (ein Diskettenabbild, `.atr`). Arbeite am besten mit einer **Kopie**; das Original bleibt auf jeden Fall unverändert.
 4. Schritt **2 · Prüfung** zeigt zum Beispiel „Turbo BASIC XL 1.5 erkannt“ und die freien Sektoren. Sieht die Datei nicht nach Turbo BASIC XL aus, fragt der Assistent „Sieht nicht nach Turbo BASIC XL aus. Trotzdem verwenden?“ Du wählst **Ja, trotzdem verwenden** oder **Nein, andere Datei wählen**.
-5. Bei Schritt **3 · Kopieren** entscheidest du über das **Verkleinern**: **Ja, in der Projektkopie verkleinern** oder **Nicht verkleinern**. Auf der Originaldiskette sind nur etwa 12,9 KB frei; verkleinert (nur die Kopie im Projekt, auf `DOS.SYS`, `DUP.SYS`, `AUTORUN.SYS`) sind es etwa 60 KB. Zu große Programme melden beim Nichtverkleinern den Fehler erst beim Bauen.
+5. Bei Schritt **3 · Kopieren** entscheidest du über das **Verkleinern**: **Ja, in der Projektkopie verkleinern** oder **Nicht verkleinern**. Auf der Originaldiskette sind nur etwa 12,9 KB frei; verkleinert (nur die Kopie im Projekt, auf `DOS.SYS`, `DUP.SYS`, `AUTORUN.SYS`) sind es etwa 60 KB. Zu große Programme melden beim Nichtverkleinern den Fehler erst beim Build.
 6. Klicke auf **Kopieren**. Die Kopie liegt dann in `turbo/`, der Projektbaum markiert sie mit „Diskette (Anwender)“, und `turbo/*.atr` steht in der `.gitignore`. Das Fenster meldet „Fertig“ mit der Zahl der freien Sektoren.
-7. Drücke **F5**. VintageCoder baut `build/<name>.atr` (dein Programm als `AUTORUN.BAS`) und bootet sie im Emulator atari800. Am Programmende zeigt Turbo BASIC XL `READY` und wartet auf Eingaben.
+7. Drücke **F5**. Der Build erzeugt `build/<name>.atr` (dein Programm als `AUTORUN.BAS`) und bootet sie im Emulator atari800. Am Programmende zeigt Turbo BASIC XL `READY` und wartet auf Eingaben.
 
 ![Der Dialog „Turbo-BASIC-Diskette bereitstellen“ mit einem Hinweis zur Herkunft der Diskette, dem Schritt „1 · Datei wählen“ mit dem Knopf „Datei wählen …“ und den Knöpfen „Abbrechen“ und „Kopieren“.](bild:turbo-diskette-assistent "Der Dialog stellt die Turbo-BASIC-XL-Diskette für das Projekt bereit.")
 
@@ -260,7 +263,7 @@ Die Karte **Turbo BASIC XL** (Bereich **Projekt**, Seite **Ausgabe**) zeigt den 
 
 ## Medien aus den Editoren einbinden
 
-Sprites, Zeichensätze, Bildschirme und Songs zeichnest du in den Editoren (siehe [Grafik und Klang im Überblick](kapitel:grafik-ueberblick)). Für BASIC bindest du die **Mediendatei** selbst ein: VintageCoder macht daraus beim Bauen `DATA`-Zeilen, die du mit `READ` liest.
+Sprites, Zeichensätze, Bildschirme und Songs zeichnest du in den Editoren (siehe [Grafik und Klang im Überblick](kapitel:grafik-ueberblick)). Für BASIC bindest du die **Mediendatei** selbst ein: VintageCoder macht daraus beim Build `DATA`-Zeilen, die du mit `READ` liest.
 
 ```
 #include "graphics/hero.vcsprite"
@@ -275,9 +278,40 @@ Sprites, Zeichensätze, Bildschirme und Songs zeichnest du in den Editoren (sieh
 
 Ein vollständiges Beispiel mit Sprite steht in der Hilfeseite [Direktiven, Dateien und Assets](hilfe:basic-directives). Wichtig auf dem C64: Das BASIC V2 liest `DATA` **streng der Reihe nach**. Binde die Medien deshalb in der Reihenfolge ein, in der du sie liest. Mehrere Medien zusammen mit `RESTORE @name` meldet VintageCoder auf dem C64 und VC-20 mit **B196**; auf C128, Plus/4, MEGA65 und Atari geht `RESTORE @name`.
 
+### DATA-Loader: ohne eigene Leseschleife
+
+> **Experimentell:** Der DATA-Loader ist neu und noch nicht an Geräten erprobt. Prüfe das Ergebnis im Emulator, bevor du dich darauf verlässt.
+
+Mit dem Zusatz `loader` musst du `READ` und `POKE` nicht selbst schreiben. Der Build hängt ans Programmende ein `END`, den Loader und die `DATA`-Zeilen an:
+
+```
+GOSUB @load_hero
+PRINT "LOS GEHT'S"
+END
+#include "graphics/hero.vcsprite" loader
+```
+
+`GOSUB @load_<name>` lädt die Daten und zeigt sie an. Mit `noactivate` lädt der Aufruf nur, `GOSUB @show_<name>` zeigt später an; mit `at=$3000` bestimmst du die Adresse selbst. Rufe die Loader **am Programmanfang** auf: Sie halten den Speicher für die Daten frei, bevor Zeichenketten entstehen.
+
+| System | Der Loader lädt |
+| --- | --- |
+| C64, C128 | Sprites, Zeichensätze, Textbildschirme, Tile-Bänke (C64 auch Tracker-Lieder) |
+| Plus/4, C16 | Zeichensätze, Textbildschirme, Tile-Bänke |
+| VC-20 | Textbildschirme; Zeichensätze (64 Zeichen) nur ohne Erweiterung oder mit 3 KB |
+| MEGA65 | Sprites, Zeichensätze, Textbildschirme (40 Spalten), Paletten, Tile-Bänke, PLAY-Lieder |
+| Atari BASIC, Turbo BASIC XL | Zeichensätze, Textbildschirme, ein Player/Missile-Medium, Tile-Bänke |
+
+Bei einer Tile-Bank lädt der Loader den zusammengesetzten Zeichensatz und zeigt den ersten Screen der Bank an. Ein Tracker-Lied auf dem C64 startet er als Rasterinterrupt, BASIC läuft weiter; den Klang hat VintageCoder bisher nicht geprüft. PLAY-Lieder (MEGA65) sind BASIC-Zeilen ohne `DATA`; der Export-Dialog erzeugt dafür keinen Loader.
+
+Ein fertiges Beispiel ist `bit_basic.bas` in den Beispielprojekten **figur** (C64, C128, MEGA65, Atari). Für den PET gibt es keinen Loader. Alle Regeln, Meldungen (**B197** bis **B201**) und die Unterschiede je System stehen in der Hilfeseite [Direktiven, Dateien und Assets](hilfe:basic-directives).
+
+Im Export-Dialog schaltest du im Format **BASIC DATA** mit **Loader mitliefern** den Loader zu; die Karte **Belegung** zeigt dann Ziel, Schutz, den freien Speicher danach, die Größe des Programms, die Ladezeit und den Aufruf.
+
+![Der Export-Dialog für graphics/bit.vcsprite im Format BASIC DATA: Name und Ziel im Quelltext, die Schalter „Loader mitliefern“ und „Gleich aktivieren“ mit dem Hinweis „experimentell“, die Wahl des Speicherplatzes (Automatisch) und die Karte „Belegung“ mit Ziel $3F00-$3FFF, Schutz $3F00, Danach frei 12.650 Byte, Programm +1.146 Byte, Ladezeit etwa 2 s und Aufruf GOSUB @load_bit. Rechts steht der erzeugte BASIC-Text.](bild:export-data-loader "Mit „Loader mitliefern“ zeigt der Export-Dialog die Belegung des Speichers und den Aufruf des Loaders.")
+
 ## Maschinencode im BASIC: `#asm`
 
-BASIC ist bequem, aber an manchen Stellen zu langsam: beim Verschieben großer Speicherbereiche, beim Abspielen von Musik oder wenn etwas im Takt des Bildschirms geschehen muss. Mit `#asm` schreibst du genau diesen Teil in Assembler (VCASM), und der Rest bleibt BASIC. VintageCoder übersetzt den Assembler beim Bauen, legt den Maschinencode an einen passenden Platz und setzt dir die Adressen ins BASIC ein. Du rechnest keine Adresse aus und tippst keine `DATA`-Zahlen ab.
+BASIC ist bequem, aber an manchen Stellen zu langsam: beim Verschieben großer Speicherbereiche, beim Abspielen von Musik oder wenn etwas im Takt des Bildschirms geschehen muss. Mit `#asm` schreibst du genau diesen Teil in Assembler (VCASM), und der Rest bleibt BASIC. VintageCoder übersetzt den Assembler beim Build, legt den Maschinencode an einen passenden Platz und setzt dir die Adressen ins BASIC ein. Du rechnest keine Adresse aus und tippst keine `DATA`-Zahlen ab.
 
 Der Weg ist gedacht für ein Programm, das im Kern BASIC bleibt. Willst du das ganze Programm als Maschinencode, wandelst du es um (nächster Abschnitt).
 
@@ -293,14 +327,14 @@ Den Assembler gibst du auf eine von zwei Arten an. Beide führen zum selben Erge
 Die eckigen Klammern heißen „darf fehlen“ und werden nicht mitgetippt.
 
 - **Name:** Buchstaben, Ziffern und Unterstrich, am Anfang keine Ziffer. Groß- und Kleinschreibung spielt keine Rolle, und jeder Name darf nur einmal vorkommen. Ein Block hat immer einen Namen; bei einer Datei vergibst du ihn mit `as`.
-- **Anfang des Codes:** Eine Assemblerdatei muss mit `.org asm_base` beginnen. `asm_base` ist die Adresse, die VintageCoder für dieses Programm vergibt. In einem Block setzt der Bau diese Zeile selbst davor.
+- **Anfang des Codes:** Eine Assemblerdatei muss mit `.org asm_base` beginnen. `asm_base` ist die Adresse, die VintageCoder für dieses Programm vergibt. In einem Block setzt der Build diese Zeile selbst davor.
 - **`with "song.asm"`** (nur Dateiform) gibt dem Programm eine zweite Quelle mit, zum Beispiel einen Song zu einem Abspielprogramm; auch ein Medium wie `music/tune.vcsong` ist möglich. Die Assemblerdatei bindet sie mit `.include "{song_file}"` ein.
 - **`data`** legt fest, dass der Code als `DATA`-Zeilen ins Programm kommt (siehe unten).
 - Im Block gelten die Einfärbung, der Formatierer, die Falten und die Karten des Assemblers. Fehler im Block erscheinen schon beim Tippen, mit der Zeilennummer der BASIC-Datei. Die Umwandel- und Nummerierbefehle lassen den Block unverändert.
 
 ### Labels aufrufen
 
-Jedes Label des Maschinencodes steht im BASIC als Zahl zur Verfügung. Beim Bauen ersetzt VintageCoder den Ausdruck durch die Adresse; im fertigen Programm steht also nur die Zahl.
+Jedes Label des Maschinencodes steht im BASIC als Zahl zur Verfügung. Beim Build ersetzt VintageCoder den Ausdruck durch die Adresse; im fertigen Programm steht also nur die Zahl.
 
 | Im BASIC | Bedeutung |
 |---|---|
@@ -311,7 +345,7 @@ Jedes Label des Maschinencodes steht im BASIC als Zahl zur Verfügung. Beim Baue
 
 Ohne Namen entfällt der mittlere Teil (`asm.base_addr`). In Zeichenketten, in `rem` und in `data`-Zeilen wird nichts ersetzt.
 
-Aufgerufen wird die Routine wie jeder Maschinencode: auf Commodore-Systemen mit `SYS asm.name.label`, auf dem Atari mit `X=USR(asm.name.label)`. Für jedes benannte Programm legt der Bau außerdem einen **Lader** an. Du rufst ihn mit `GOSUB @asm_name` einmal am Programmanfang auf. Er bringt den Code an seinen Platz; wo der Code schon beim Laden dort liegt, kehrt er sofort zurück.
+Aufgerufen wird die Routine wie jeder Maschinencode: auf Commodore-Systemen mit `SYS asm.name.label`, auf dem Atari mit `X=USR(asm.name.label)`. Für jedes benannte Programm legt der Build außerdem einen **Lader** an. Du rufst ihn mit `GOSUB @asm_name` einmal am Programmanfang auf. Er bringt den Code an seinen Platz; wo der Code schon beim Laden dort liegt, kehrt er sofort zurück.
 
 ### Schritt für Schritt: Farben wechseln mit zwei Routinen
 
@@ -347,10 +381,10 @@ NEXT F
 GOTO @neu
 ```
 
-2. Drücke **F7** (Bauen). *Erwartet:* Die Ausgabe nennt für jedes Programm Adresse und Größe: `rahmen` liegt bei `$9F00` (8 Bytes), `grund` direkt dahinter bei `$9F08`.
+2. Drücke **F7** (Build). *Erwartet:* Die Ausgabe nennt für jedes Programm Adresse und Größe: `rahmen` liegt bei `$9F00` (8 Bytes), `grund` direkt dahinter bei `$9F08`.
 3. Drücke **F5**. *Erwartet:* Rahmen und Hintergrund wechseln laufend die Farbe.
 
-Das gebaute Programm liegt als Text in `build/<name>.classic.txt`. So sieht es aus:
+Das Programm aus dem Build liegt als Text in `build/<name>.classic.txt`. So sieht es aus:
 
 ```text
 10 gosub 120
@@ -387,7 +421,7 @@ Das gebaute Programm liegt als Text in `build/<name>.classic.txt`. So sieht es a
 | Zeilen | Was dort steht |
 |---|---|
 | 10 bis 100 | dein BASIC; aus `asm.rahmen.farbe` ist `40711` geworden, aus `asm.rahmen.setzen` die `40704` |
-| 110 | ein `END`, das der Bau einfügt, damit das Programm nicht in die Lader läuft |
+| 110 | ein `END`, das der Build einfügt, damit das Programm nicht in die Lader läuft |
 | 120 bis 160 | der Lader von `rahmen`: Er senkt die Obergrenze des BASIC-Speichers unter den Code, sucht seine Daten und schreibt sie in den Speicher |
 | 170 bis 200 | der Code von `rahmen`: erst Adresse und Anzahl, dann die Bytes (höchstens 16 je Zeile), am Ende eine `0` |
 | 210 bis 290 | dasselbe für `grund` |
@@ -473,7 +507,7 @@ Zu C64, MEGA65 und Atari liegt je ein Paar bei. Die englischen Fassungen mit gle
 
 ### Fehlermeldungen
 
-Der Bau prüft, ob der Code im erlaubten Speicher liegt und ob sich Programme überlappen.
+Der Build prüft, ob der Code im erlaubten Speicher liegt und ob sich Programme überlappen.
 
 | Code | Meldung (gekürzt) | Ursache und Abhilfe |
 |---|---|---|
@@ -502,14 +536,14 @@ BASIC ist bequem, aber langsam. VintageCoder kann ein BASIC-Programm in lesbaren
 
 Der Befehl **Datei ▸ BASIC in Assembler umwandeln** steht in der Oberfläche in dieser Version noch nicht zur Verfügung. Du hast zwei andere Wege:
 
-- **Beim Bauen.** Du trägst in der Projektdatei (`.vcprj`) im Abschnitt `sources` beim Eintrag der BASIC-Datei einen Eintrag `convert` ein. Dann übersetzt VintageCoder die Quelle bei jedem Bauen zuerst nach Assembler und baut das Ergebnis; die `.bas`-Datei bleibt die Quelle:
+- **Beim Build.** Du trägst in der Projektdatei (`.vcprj`) im Abschnitt `sources` beim Eintrag der BASIC-Datei einen Eintrag `convert` ein. Dann übersetzt VintageCoder die Quelle bei jedem Build zuerst nach Assembler und führt dann den Build des Ergebnisses aus; die `.bas`-Datei bleibt die Quelle:
 
   ```text
   { "targets": ["c64"], "kind": "basic", "convert": { "target": "c64" }, "files": ["main.bas"] }
   ```
 
   Ohne weitere Angaben legt der Übersetzer die Datei `<name>_asm.asm` neben der Quelle ab.
-- **Auf der Kommandozeile.** `vcc basic2asm programm.bas --target c64 -o programm.asm` erzeugt die Assembler-Datei, die du dann wie jeden Quelltext baust. Alle Schalter stehen in der Hilfeseite [Werkzeuge](hilfe:basic-tools).
+- **Auf der Kommandozeile.** `vcc basic2asm programm.bas --target c64 -o programm.asm` erzeugt die Assembler-Datei, für die du dann wie bei jedem Quelltext den Build startest. Alle Schalter stehen in der Hilfeseite [Werkzeuge](hilfe:basic-tools).
 
 Der Konverter wählt die nötige Genauigkeit selbst. Braucht dein Programm nur Ganzzahlen, rechnet es mit 16-Bit-Zahlen (Stufe 1); der Konverter weist darauf hin (Hinweis I110: *Variable A ist im Original eine Fließkommazahl; Stufe 1 rechnet mit 16-Bit-Ganzzahlen*). Das ist ein Hinweis und kein Fehler. Brüche, Dezimalzahlen und Funktionen wie `SIN` führen automatisch zur Fließkomma-Stufe.
 
@@ -517,15 +551,15 @@ Der Konverter wählt die nötige Genauigkeit selbst. Braucht dein Programm nur G
 
 ## Fehlerfälle
 
-- **Der Bau meldet nichts, aber das Programm macht Unsinn oder meldet `?SYNTAX ERROR`.** Der Übersetzer prüft keine Syntax. Prüfe Tippfehler und den eingestellten Dialekt.
+- **Der Build meldet nichts, aber das Programm macht Unsinn oder meldet `?SYNTAX ERROR`.** Der Übersetzer prüft keine Syntax. Prüfe Tippfehler und den eingestellten Dialekt.
 - **`print "größe"` bricht ab.** Umlaute gibt es im Zeichensatz des C64 nicht; schreibe `groesse`.
-- **Die Variable hat den falschen Wert.** Auf dem C64 zählen nur die ersten zwei Zeichen des Namens. Warnt der Bau mit **B169**, klebt irgendwo ein Befehl an einem Namen oder einer Zahl: Setze Leerzeichen, dann gelten lange Namen wieder von selbst.
+- **Die Variable hat den falschen Wert.** Auf dem C64 zählen nur die ersten zwei Zeichen des Namens. Warnt der Build mit **B169**, klebt irgendwo ein Befehl an einem Namen oder einer Zahl: Setze Leerzeichen, dann gelten lange Namen wieder von selbst.
 - **Der Text erscheint in Grafikzeichen.** In Anführungszeichen werden **Großbuchstaben** zu Grafikzeichen. Schreibe Text klein.
 - **Eine unbekannte `#`-Zeile.** Der Übersetzer kennt nur die Direktiven aus der Tabelle weiter oben. Alles andere (zum Beispiel `#blob`, `#ifdef`) behandelt er als gewöhnliche BASIC-Zeile, und das Gerät meldet beim Ausführen einen Syntaxfehler.
 - **Der Dialog „Umwandeln“ weigert sich.** Prüfe, ob der Reiter eine BASIC-Datei des Projekts zeigt und ob eingebundene Dateien ungespeicherte Änderungen haben.
 - **Ein Label wird nicht gefunden.** Labels beginnen mit `@` und enden in der Definition mit `:`; beim Sprung steht `@name` ohne Doppelpunkt. Doppelt vergebene Labels meldet der Übersetzer (Fehler B111).
-- **Die Zeile ist zu lang.** Eine Zeile darf nach dem Übersetzen höchstens 250 Byte (Commodore) bzw. 255 Byte (Atari) haben; sonst meldet der Bau B102.
+- **Die Zeile ist zu lang.** Eine Zeile darf nach dem Übersetzen höchstens 250 Byte (Commodore) bzw. 255 Byte (Atari) haben; sonst meldet der Build B102.
 
 ## Wie geht es weiter?
 
-Als Nächstes lernst du, wie du dein Programm [baust und startest](kapitel:bauen-starten) und die Meldungen liest. Wenn dich der Weg über Assembler reizt, lies [Assembler (VCASM) für Einsteiger](kapitel:assembler). Zum Nachschlagen: die Hilfeseiten [BASIC](hilfe:basic), [Labels und Zeilennummern](hilfe:basic-labels) und [Lange Variablennamen](hilfe:basic-names).
+Als Nächstes lernst du, wie du den [Build startest und das Programm ausführst](kapitel:bauen-starten) und die Meldungen liest. Wenn dich der Weg über Assembler reizt, lies [Assembler (VCASM) für Einsteiger](kapitel:assembler). Zum Nachschlagen: die Hilfeseiten [BASIC](hilfe:basic), [Labels und Zeilennummern](hilfe:basic-labels) und [Lange Variablennamen](hilfe:basic-names).

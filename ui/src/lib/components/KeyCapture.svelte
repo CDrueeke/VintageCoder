@@ -20,7 +20,7 @@
   void codeLabel;
 </script>
 
-<span class="row" style="display:inline-flex;align-items:center;gap:8px">
+<span class="row" style="display:inline-flex;align-items:center;gap:var(--s-2)">
   <button type="button" class="btn wrap" aria-label={label} aria-pressed={listening} onclick={() => (listening = !listening)} onkeydown={down} onblur={() => (listening = false)}>
     {#if listening}{t("keycapture-active")}{:else if combo}<Kbd {parts} />{:else}{t("keycapture-idle")}{/if}
   </button>

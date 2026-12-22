@@ -8,6 +8,7 @@ use std::path::Path;
 use std::sync::OnceLock;
 use vc_ide_model::lang::Lang;
 use vc_ide_model::syntax::{self, Kind};
+use vc_ide_model::todo;
 
 /// Befehlsnamen für die Färbung: alle Mnemonics der Prozessortabellen (`data/cpus/*.cpu.json`: NMOS 6502 samt illegalen Befehlen, 45GS02 samt Quad-Befehlen)
 const CPUS: &[&str] = &[include_str!("../../../data/cpus/nmos6502.cpu.json"), include_str!("../../../data/cpus/45gs02.cpu.json")];
@@ -60,7 +61,10 @@ pub fn schreiben(root: &Path, rel: &str, text: &str, eol: &str) -> Result<(), Fe
     let rel = vc_ide_model::fileops::safe_rel(rel).map_err(|e| Fehler::mit("pfad-ungueltig", json!({ "detail": e })))?;
     let ziel = vc_ide::safepath::resolve(root, &rel).map_err(|e| Fehler::mit("pfad-ungueltig", json!({ "detail": e })))?;
     let out = if eol == "crlf" { text.replace('\n', "\r\n") } else { text.to_string() };
-    vc_core::atomar::schreiben(&ziel, out.as_bytes()).map_err(|e| io(&rel, &e))
+    vc_core::atomar::schreiben(&ziel, out.as_bytes()).map_err(|e| {
+        // Ordner schreibgeschützt (Beispiel im Installationsordner, schreibgeschützter Mount): Klartext statt „Keine Berechtigung (os error 13)“ (#59)
+        if vc_ide::schreibschutz::schreibfehler_klartext(root, &ziel).is_some() { Fehler::mit("projekt-schreibgeschuetzt", json!({ "path": root.to_string_lossy() })) } else { io(&rel, &e) }
+    })
 }
 
 /// Byte-Offset in einer Zeile → UTF-16-Einheiten (CodeMirror zählt so)
@@ -70,19 +74,56 @@ fn u16_at(line: &str, byte: usize) -> usize { line[..byte.min(line.len())].encod
 pub fn faerbung(text: &str, lang: &str) -> Value { faerbung_q(text, lang, true) }
 
 /// Wie [`faerbung`]; `quote`: `'` ist im BASIC ein Kommentar (Commodore: nein)
-pub fn faerbung_q(text: &str, lang: &str, quote: bool) -> Value {
+pub fn faerbung_q(text: &str, lang: &str, quote: bool) -> Value { faerbung_m(text, lang, quote, &[]) }
+
+/// Wie [`faerbung_q`]; `marken` (aus `vc_ide_model::todo::marken_norm`, leer = aus): Steht eine Marke am Anfang eines Kommentars, bekommt sie die Art `todo` oder `fixme`
+pub fn faerbung_m(text: &str, lang: &str, quote: bool, marken: &[String]) -> Value {
     if lang == "markdown" { return md_faerbung(text); }
     let l = sprache_aus(lang);
     if l.is_text() { return json!([]); }
     let mut out = vec![];
-    // Zeilen in `#asm`-Blöcken färbt der Assembler
+    zeilen_token(text, l, quote, |i, line, toks| {
+        let mut v: Vec<Value> = vec![];
+        for (a, b, k) in toks {
+            if k == Kind::Plain { continue; }
+            if k == Kind::Comment && !marken.is_empty() {
+                if let Some((ma, me, m)) = todo::finde(&line[a..b], marken) {
+                    if ma > 0 { v.push(json!([u16_at(line, a), u16_at(line, a + ma), "comment"])); }
+                    v.push(json!([u16_at(line, a + ma), u16_at(line, a + me), todo::rolle(&m)]));
+                    if a + me < b { v.push(json!([u16_at(line, a + me), u16_at(line, b), "comment"])); }
+                    continue;
+                }
+            }
+            v.push(json!([u16_at(line, a), u16_at(line, b), art(k)]));
+        }
+        if !v.is_empty() { out.push(json!([i, v])); }
+    });
+    Value::Array(out)
+}
+
+/// Token je Zeile (Zeilen in `#asm`-Blöcken färbt der Assembler); `f(Zeile ab 0, Zeilentext, Token)`
+fn zeilen_token(text: &str, l: Lang, quote: bool, mut f: impl FnMut(usize, &str, Vec<(usize, usize, Kind)>)) {
     let asm = if l == Lang::Basic { vc_ide_model::blockasm::asm_lines(text) } else { vec![] };
+    let ctx = if l == Lang::Basic { syntax::BasicCtx::of(text, quote) } else { syntax::BasicCtx { quote_comment: quote, ..Default::default() } };
     for (i, line) in text.split('\n').enumerate() {
         let li = if asm.get(i).copied().unwrap_or(false) { Lang::Asm } else { l };
-        let toks: Vec<Value> = syntax::tokens_q(line, li, mnemonics(), None, quote).into_iter().filter(|t| t.2 != Kind::Plain).map(|(a, b, k)| json!([u16_at(line, a), u16_at(line, b), art(k)])).collect();
-        if !toks.is_empty() { out.push(json!([i, toks])); }
+        f(i, line, syntax::tokens_c(line, li, mnemonics(), None, &ctx));
     }
-    Value::Array(out)
+}
+
+/// ToDo-Einträge eines Textes (Kommentare mit Marke am Anfang); Markdown und Text bleiben außen vor. `col` zählt Zeichen.
+pub fn todo_eintraege(rel: &str, text: &str, lang: &str, quote: bool, marken: &[String]) -> Vec<todo::Eintrag> {
+    let l = sprache_aus(lang); let mut out = vec![];
+    if l.is_text() { return out; }
+    zeilen_token(text, l, quote, |i, line, toks| {
+        for (a, b, k) in toks {
+            if k != Kind::Comment { continue; }
+            if let Some((ma, me, m)) = todo::finde(&line[a..b], marken) {
+                out.push(todo::Eintrag { rel: rel.to_string(), line: i + 1, col: line[..a + ma].chars().count(), marke: m, text: todo::text_nach_marke(&line[a..b], me) });
+            }
+        }
+    });
+    out
 }
 
 /// Markdown: Farben je Zeile mit Zustand über die Zeilen (Zaunblöcke, Front Matter); Arten mit Vorsatz `md-`
@@ -177,7 +218,7 @@ pub fn block_karte(data: &Path, sys: &str, rel: &str, text: &str, line: usize, c
         if !ops[0].affects.is_empty() { md.push_str(&format!("{}\n\n", vc_i18n::t!("lsp-hover-flags", flags = ops[0].affects.chars().map(|c| c.to_string()).collect::<Vec<_>>().join(" ")))); }
         md.push_str(&vc_i18n::t!("lsp-hover-table-head")); md.push('\n');
         for o in ops {
-            let cy = format!("{}{}{}", o.cycles, if o.page_cross { "+1" } else { "" }, if o.branch { "+1/+2" } else { "" });
+            let cy = o.cycles_text();
             md.push_str(&format!("| {} | ${:02X} | {} | {} |\n", o.mode.label(), o.opcode, o.bytes, cy));
         }
         return antwort(md, s, e);
@@ -241,6 +282,19 @@ mod tests {
     use super::*;
     const BLOCK: &str = "10 PRINT 1\n#asm eins\nstart: lda   #1\n   sta $d020 ; Rahmen\n   rts\n#endasm\n20 END\n";
     fn daten() -> std::path::PathBuf { std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data") }
+    /// #59: Speichern in einem schreibgeschützten Projektordner meldet `projekt-schreibgeschuetzt` statt „os error 13“
+    #[cfg(unix)]
+    #[test] fn speichern_im_schreibgeschuetzten_ordner_meldet_klartext() {
+        use std::os::unix::fs::PermissionsExt;
+        let d = std::env::temp_dir().join(format!("vc_text_ro_{}", std::process::id())); let _ = std::fs::remove_dir_all(&d); std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(d.join("a.asm"), "nop\n").unwrap();
+        std::fs::set_permissions(&d, std::fs::Permissions::from_mode(0o555)).unwrap();
+        let als_root = std::fs::write(d.join(".x"), b"").is_ok(); let _ = std::fs::remove_file(d.join(".x"));
+        let r = schreiben(&d, "a.asm", "rts\n", "lf");
+        std::fs::set_permissions(&d, std::fs::Permissions::from_mode(0o755)).unwrap();
+        if !als_root { let e = r.unwrap_err(); assert_eq!(e.code, "projekt-schreibgeschuetzt"); assert_eq!(e.args["path"], d.to_string_lossy().as_ref()); }
+        std::fs::remove_dir_all(d).ok();
+    }
     #[test] fn block_im_basic_wird_als_assembler_gefaerbt_formatiert_und_gefaltet() {
         // Färbung: `lda` im Block ist ein Befehl, im BASIC-Teil nicht
         let f = faerbung_q(BLOCK, "basic", false);
@@ -345,4 +399,33 @@ mod tests {
         assert_eq!(zeichennamen(&data, "cbm_v2", "asm", "lda {c", 5), json!([]), "außerhalb einer Zeichenkette keine Namen");
     }
     #[test] fn faltung_findet_makro_block() { let v = faltung(".macro m\n nop\n.endmacro\n", "asm", true); assert_eq!(v, json!([[0, 2]])); }
+
+    #[test]
+    fn todo_faerbung_und_liste() {
+        let m = todo::marken_norm(&[]);
+        let t = "lda #1 ; TODO: Sprite\n; Todos sind das nicht\n  jmp x // FIXME kaputt\n.text \"; TODO\"\n";
+        let f = faerbung_m(t, "asm", true, &m);
+        assert_eq!(f[0][1].as_array().unwrap()[2..], [json!([7, 9, "comment"]), json!([9, 13, "todo"]), json!([13, 21, "comment"])]);
+        assert_eq!(f[1], json!([1, [[0, 22, "comment"]]]), "Todos ist kein ToDo");
+        assert_eq!(f[2][0], json!(2)); assert_eq!(f[2][1][3], json!([11, 16, "fixme"]));
+        assert!(!f.to_string().contains("\"todo\"") || f.to_string().matches("\"todo\"").count() == 1, "die Zeichenkette ist kein ToDo");
+        // ohne Marken (Funktion aus) bleibt alles Kommentar
+        assert_eq!(faerbung_m(t, "asm", true, &[])[0][1].as_array().unwrap()[2], json!([7, 21, "comment"]));
+        let e = todo_eintraege("a.asm", t, "asm", true, &m);
+        assert_eq!(e.iter().map(|x| (x.line, x.marke.as_str(), x.text.as_str())).collect::<Vec<_>>(), vec![(1, "TODO", "Sprite"), (3, "FIXME", "kaputt")]);
+        assert_eq!(e[0].col, 9);
+    }
+    #[test]
+    fn todo_in_basic_und_asm_block() {
+        let m = todo::marken_norm(&[]);
+        let t = "10 PRINT 1 : REM TODO Zahl\n20 PRINT \"REM TODO\"\n30 DATA REM,1\n#asm blk\n lda #0 ; HACK x\n#endasm\n";
+        let e = todo_eintraege("a.bas", t, "basic", false, &m);
+        let k: Vec<_> = e.iter().map(|x| (x.line, x.marke.as_str())).collect();
+        assert_eq!(k, vec![(1, "TODO"), (5, "HACK")], "{e:?}");
+        // Atari/strukturiert: ' und -- sind Kommentare, bei Commodore nicht
+        let a = "10 PRINT 1 ' TODO a\n20 X=1 : -- FIXME b\n";
+        assert_eq!(todo_eintraege("a.bas", a, "basic", true, &m).len(), 2);
+        assert_eq!(todo_eintraege("a.bas", "10 PRINT 1 ' TODO a\n", "basic", false, &m).len(), 0);
+        assert!(todo_eintraege("a.md", "<!-- TODO -->", "markdown", true, &m).is_empty());
+    }
 }

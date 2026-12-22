@@ -22,3 +22,4 @@
 # Eigene ROM-Dateien neben dem Programm (portabler Modus) oder im Arbeitsbaum: nie einchecken
 /roms/
 .claude/
+tools/ecke.klar.json

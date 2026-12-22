@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Turbo BASIC XL starten, Etappen E0–E2 (Prüfung, Bereitstellen, Bau; Konzept „Turbo BASIC XL starten“): selbst gebaute Abbilder, keine Fremddatei im Repository.
+//! Turbo BASIC XL starten, Etappen E0–E2 (Prüfung, Bereitstellen, Build; Konzept „Turbo BASIC XL starten“): selbst gebaute Abbilder, keine Fremddatei im Repository.
 //! Die Tests mit der Diskette des Inhabers (`VC_TURBO_ATR` oder `assets/disks/atari8/Programmiersprachen/Turbo_Basic_XL.atr`) arbeiten nur auf Kopien und
 //! überspringen sich ohne Abbild. Der Emulator-Orakeltest steht in `turbo_oracle.rs`.
 use std::path::{Path, PathBuf};
@@ -89,7 +89,7 @@ fn pruefung_der_diskette_des_inhabers() {
     assert!(r.lines().iter().any(|l| l.contains("103")));
 }
 
-// ---- Bau ----
+// ---- Build ----
 
 #[test]
 fn bau_schreibt_autorun_bas_bitgleich_und_die_zusatzdateien() {
@@ -243,7 +243,7 @@ fn bereitstellen_kopiert_traegt_ein_und_laesst_das_original_unberuehrt() {
     assert_eq!(std::fs::read_to_string(root.join(".gitignore")).unwrap().matches("turbo/*.atr").count(), 1);
     // die Quelle darf nicht die Kopie selbst sein
     assert!(turbo::provide(&root, &root.join(&p.disk), &turbo::ProvideOpts { replace: true, ..Default::default() }).is_err());
-    // danach baut das Projekt
+    // danach gelingt der Build des Projekts
     let r = build(&root);
     assert_eq!(r["ok"], true, "{r}");
     assert!(r["turbo"]["version"] == "1.5");

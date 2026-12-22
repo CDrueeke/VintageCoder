@@ -51,6 +51,10 @@ pub struct Machine {
     #[serde(default)] pub target: String,
     /// Nach der Übertragung `RUN` ausführen (sonst nur laden)
     #[serde(default = "yes")] pub run_after: bool,
+    /// MEGA65: eine abweichende Diskette gleichen Namens auf der SD-Karte ohne Rückfrage ersetzen (Standard: nachfragen)
+    #[serde(default)] pub sd_overwrite: bool,
+    /// MEGA65: Ordner auf der SD-Karte für Disketten, Namen 8.3, Ebenen mit `/` (leer = oberste Ebene); er muss vorhanden sein
+    #[serde(default, skip_serializing_if = "String::is_empty")] pub sd_dir: String,
     /// Ultimate: vor der Übertragung die Maschine zurücksetzen
     #[serde(default)] pub reset_before: bool,
     /// MEGA65: Standardverbindung `usb` (leer = USB) oder `eth` (Ethernet); gilt für alle Aktionen ohne eigene Wahl.
@@ -64,17 +68,14 @@ pub struct Machine {
     #[serde(default, skip_serializing_if = "String::is_empty")] pub link_debug: String,
     /// MEGA65, Ethernet: Netzwerkschnittstelle des PCs (z. B. `en0`)
     #[serde(default, skip_serializing_if = "String::is_empty")] pub eth_iface: String,
-    /// MEGA65, Ethernet: Pfade von `etherload` und `mega65_ftp` (leer = im PATH suchen)
-    #[serde(default, skip_serializing_if = "String::is_empty")] pub etherload: String,
-    #[serde(default, skip_serializing_if = "String::is_empty")] pub ftp_tool: String,
-    /// MEGA65, Ethernet: Ordner auf der SD-Karte, in den Disketten kopiert werden (leer = oberste Ebene)
-    #[serde(default, skip_serializing_if = "String::is_empty")] pub sd_dir: String,
+    /// Kennungen von Einträgen, die in diesem aufgegangen sind (siehe [`crate::mega65merge`]). Sie gelten weiter, etwa als Startziel in Projekten.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")] pub former_ids: Vec<String>,
 }
 
 fn yes() -> bool { true }
 
 impl Default for Machine {
-    fn default() -> Machine { Machine { id: String::new(), name: String::new(), kind: String::new(), host: String::new(), password: String::new(), device: String::new(), baud: String::new(), target: String::new(), run_after: true, reset_before: false, link: String::new(), eth_on: false, link_start: String::new(), link_copy: String::new(), link_debug: String::new(), eth_iface: String::new(), etherload: String::new(), ftp_tool: String::new(), sd_dir: String::new() } }
+    fn default() -> Machine { Machine { id: String::new(), name: String::new(), kind: String::new(), host: String::new(), password: String::new(), device: String::new(), baud: String::new(), target: String::new(), run_after: true, sd_overwrite: false, sd_dir: String::new(), reset_before: false, link: String::new(), eth_on: false, link_start: String::new(), link_copy: String::new(), link_debug: String::new(), eth_iface: String::new(), former_ids: Vec::new() } }
 }
 
 impl Machine {
@@ -111,6 +112,8 @@ pub struct HelpPrefs {
     #[serde(default, skip_serializing_if = "String::is_empty")] pub images: String,
     /// Ordner oder Adresse der Bilder (`<Basis>/<Kennung>.png`); leer = Standardadresse (siehe `help_images`). `VC_HELP_IMAGES` hat Vorrang.
     #[serde(default, skip_serializing_if = "String::is_empty")] pub images_url: String,
+    /// Die Hilfe immer im eigenen Fenster öffnen (Standard: aus; fehlt der Schlüssel, gilt aus)
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")] pub always_window: bool,
 }
 
 /// Update-Prüfung (siehe `update`): nur Entscheidungen des Anwenders; Zeitpunkte und Befund stehen in `updates/state.json` im Konfigurationsordner
@@ -149,9 +152,54 @@ pub struct Settings {
     /// Zielsysteme mit ihren Emulatoren und dem Standard-Startziel
     #[serde(default, skip_serializing_if = "Vec::is_empty")] pub targets: Vec<crate::targets::TargetCfg>,
     #[serde(default)] pub machines: Vec<Machine>,
-    /// Einstellungen des Assemblers beim Bauen in der IDE (Katalog `vcc-asm`)
+    /// Einstellungen des Assemblers beim Build in der IDE (Katalog `vcc-asm`)
     #[serde(default, skip_serializing_if = "is_default")] pub assembler: AsmCfg,
+    /// ToDo-Anmerkungen im Editor (dev#112)
+    #[serde(default, skip_serializing_if = "is_default")] pub todo: TodoPrefs,
+    /// Frei gewählte Syntaxfarben (dev#115): Schema (`dark`, `light`) → Rolle (`comment` …) → `#rrggbb`; nur geänderte Rollen. Hoher Kontrast bleibt fest.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")] pub syntax_colors: std::collections::BTreeMap<String, std::collections::BTreeMap<String, String>>,
     #[serde(flatten)] pub extra: Map<String, Value>,
+}
+
+/// ToDo-Anmerkungen: Marken, Hervorhebung und die erzeugte Datei (Voreinstellung: an, `TODO FIXME HACK XXX NOTE`, Datei nur auf Befehl)
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct TodoPrefs {
+    /// hervorheben und auflisten
+    pub enabled: bool,
+    /// eigene Markenliste; leer = `TODO FIXME HACK XXX NOTE`
+    pub marks: Vec<String>,
+    /// Dateiname der Sammeldatei (projektrelativ); leer = `TODO.md`
+    pub file: String,
+    /// je Marke eine Datei (`TODO.md`, `FIXME.md`, …) statt einer Sammeldatei
+    pub per_mark: bool,
+    /// beim Speichern automatisch erzeugen
+    pub on_save: bool,
+    /// beim Bauen automatisch erzeugen
+    pub on_build: bool,
+}
+impl Default for TodoPrefs { fn default() -> Self { TodoPrefs { enabled: true, marks: vec![], file: String::new(), per_mark: false, on_save: false, on_build: false } } }
+
+/// Rollen der Syntaxfarben, die der Anwender wählen darf (Kennung wie die CSS-Variable `--tok-<Kennung>`)
+pub const SYNTAX_ROLLEN: [&str; 11] = ["comment", "string", "number", "directive", "keyword", "mnemonic", "label", "register", "symbol", "todo", "fixme"];
+
+/// Syntaxfarben prüfen: nur bekannte Schemata und Rollen, nur `#rgb` und `#rrggbb` (gespeichert als `#rrggbb` klein)
+pub fn syntax_colors_clean(v: &std::collections::BTreeMap<String, std::collections::BTreeMap<String, String>>) -> std::collections::BTreeMap<String, std::collections::BTreeMap<String, String>> {
+    let mut out = std::collections::BTreeMap::new();
+    for (schema, rollen) in v {
+        if !matches!(schema.as_str(), "dark" | "light") { continue; }
+        let mut m = std::collections::BTreeMap::new();
+        for (r, c) in rollen {
+            if !SYNTAX_ROLLEN.contains(&r.as_str()) { continue; }
+            let h = c.trim().trim_start_matches('#');
+            if !(h.len() == 3 || h.len() == 6) || !h.chars().all(|x| x.is_ascii_hexdigit()) { continue; }
+            let h = h.to_ascii_lowercase();
+            let h = if h.len() == 3 { h.chars().flat_map(|x| [x, x]).collect::<String>() } else { h };
+            m.insert(r.clone(), format!("#{h}"));
+        }
+        if !m.is_empty() { out.insert(schema.clone(), m); }
+    }
+    out
 }
 
 /// Assembler-Optionen der IDE: Auswahl aus dem Katalog und freies Feld (wie bei den Emulatoren)
@@ -174,7 +222,9 @@ pub fn file() -> Option<PathBuf> {
 impl Settings {
     pub fn load_from(path: &Path) -> Result<Settings, String> {
         let t = match std::fs::read_to_string(path) { Ok(t) => t, Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Settings::default()), Err(e) => return Err(format!("{}: {e}", path.display())) };
-        serde_json::from_str(&t).map_err(|e| format!("{}: {e}", path.display()))
+        let mut s: Settings = serde_json::from_str(&t).map_err(|e| format!("{}: {e}", path.display()))?;
+        s.merge_c16();
+        Ok(s)
     }
     /// Schreibt die Datei; sie enthält Passwörter und ist nur für den Benutzer lesbar (0600)
     pub fn save_to(&self, path: &Path) -> Result<(), String> {
@@ -196,7 +246,10 @@ impl Settings {
         let mut t = serde_json::to_string_pretty(self).map_err(|e| e.to_string())?; t.push('\n');
         write_atomic(path, t.as_bytes())
     }
-    pub fn machine(&self, id: &str) -> Option<&Machine> { self.machines.iter().find(|m| m.id == id) }
+    /// Maschine zur Kennung; auch zur Kennung eines Eintrags, der in ihr aufgegangen ist ([`Machine::former_ids`])
+    pub fn machine(&self, id: &str) -> Option<&Machine> { self.machine_exact(id).or_else(|| self.machines.iter().find(|m| m.former_ids.iter().any(|f| f == id))) }
+    /// Maschine mit genau dieser Kennung (zum Vergleichen und Übernehmen von Einstellungsständen)
+    pub fn machine_exact(&self, id: &str) -> Option<&Machine> { self.machines.iter().find(|m| m.id == id) }
 }
 
 /// Schreibt `bytes` atomar nach `path` (Nachbardatei, Rechte 0600 vor dem Inhalt, `fsync`, Umbenennen)
@@ -320,7 +373,7 @@ pub fn test_machine(m: &Machine) -> Result<String, String> {
     }
 }
 
-/// Verbindungstest einer MEGA65 über eine bestimmte Verbindung: USB (Monitor antwortet) oder Ethernet (Werkzeuge gefunden, `mega65_ftp dir`; UNGEPRÜFT)
+/// Verbindungstest einer MEGA65 über eine bestimmte Verbindung: USB (Monitor antwortet) oder Ethernet (Lebenszeichen des MEGA65)
 pub fn test_machine_link(m: &Machine, link: crate::mega65net::Link) -> Result<String, String> {
     match link {
         crate::mega65net::Link::Usb => { let spec = mega65_spec(m)?; vc_emu::Mega65::connect(&spec).map(|_| vc_i18n::t!("settings-usb-monitor-antwortet").to_string()).map_err(|e| format!("{e} {}", vc_i18n::t!("settings-usb-braucht-jtag"))) }
@@ -355,4 +408,24 @@ pub fn serial_ports() -> Vec<String> {
         if open.is_ok() || open.err().map_or(false, |e| e.kind() == std::io::ErrorKind::PermissionDenied) { v.push(vc_i18n::t!("settings-com-n", n = &n)); }
     }
     v.sort(); v
+}
+
+#[cfg(test)]
+mod todo_farben_tests {
+    use super::*;
+    #[test] fn alte_dateien_ohne_felder_bleiben_gueltig() {
+        let s: Settings = serde_json::from_str(r#"{"language":"de"}"#).unwrap();
+        assert!(s.todo.enabled && s.todo.marks.is_empty() && !s.todo.on_save && !s.todo.on_build && !s.todo.per_mark && s.syntax_colors.is_empty());
+        let j = serde_json::to_value(&s).unwrap(); assert!(j.get("todo").is_none() && j.get("syntax_colors").is_none(), "Voreinstellung wird nicht geschrieben");
+        let t: Settings = serde_json::from_str(r#"{"todo":{"on_save":true}}"#).unwrap(); assert!(t.todo.on_save && t.todo.enabled, "fehlende Felder = Voreinstellung");
+    }
+    #[test] fn farben_werden_geprueft() {
+        let mut d = std::collections::BTreeMap::new();
+        d.insert("dark".to_string(), [("comment", "#ABC"), ("todo", "ff0000"), ("bogus", "#fff"), ("string", "#12"), ("number", "rot")].iter().map(|(a, b)| (a.to_string(), b.to_string())).collect());
+        d.insert("contrast".to_string(), [("comment", "#fff")].iter().map(|(a, b)| (a.to_string(), b.to_string())).collect());
+        let c = syntax_colors_clean(&d);
+        assert_eq!(c.len(), 1); let m = &c["dark"];
+        assert_eq!(m.get("comment").map(String::as_str), Some("#aabbcc")); assert_eq!(m.get("todo").map(String::as_str), Some("#ff0000")); assert_eq!(m.len(), 2);
+        let s: Settings = serde_json::from_str(&serde_json::to_string(&Settings { syntax_colors: c.clone(), ..Default::default() }).unwrap()).unwrap(); assert_eq!(s.syntax_colors, c);
+    }
 }

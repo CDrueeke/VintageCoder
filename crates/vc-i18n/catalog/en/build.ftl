@@ -173,6 +173,19 @@ build-expanded-head = ; Source after the includes were inserted (created by Vint
 build-sym-head = ; Symbols (name, value in hexadecimal, decimal)
 build-nummerierung-start-p1-schritt-p2-projekt = Numbering from the project: start { $p1 }, step { $p2 }
 build-bauoption-kompakt-aus-der-projektdatei = Build option “compact” from the project file
+build-bauoption-rem-weglassen = Build option “Omit REM” from the project file
 build-medium-umgewandelt-p1 = Media file converted: { $p1 }
 build-medium-aus-zwischenspeicher-p1 = Media file from cache: { $p1 }
 build-medium-als-data-zeilen-eingebunden-p1 = Medium included as DATA lines: { $p1 }
+
+schreibschutz-klartext = This project is in a write-protected folder ({ $path }). Building and saving are not possible there. Create a copy (Start page: “Copy”) and work in the copy.
+
+build-loader-medium = Loader load_{ $name }: { $ziele }
+
+# VIC-20: only part of the character set
+build-loader-zeichen = Character set: only the first { $n } characters are loaded (codes 0 to 63)
+build-loader-schutz = The loader protects memory ({ $grenze }); free up to there: { $frei } bytes
+build-loader-ohne-schutz = The loader needs no memory protection; free: { $frei } bytes
+build-loader-ladezeit = Loading takes about { $sekunden } s
+
+build-zwischendatei-bmap = Intermediate file: BASIC lines → source

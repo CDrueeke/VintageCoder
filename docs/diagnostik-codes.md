@@ -15,7 +15,7 @@ Erzeugt von `tools/diag_codes_doc.py` aus `crates/vc-i18n/catalog/de|en/diag-*.f
 
 Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlagen, `args` als Fluent-Variablen übergeben; verschachtelte Parameter zuerst formatieren und als Text einsetzen. Fehlt `key`, den `message`-Text anzeigen.
 
-470 Meldungen.
+512 Meldungen.
 
 ## B100
 
@@ -546,7 +546,7 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 |---|---|---|
 | `name` | Dateiname | fehlt.bas |
 
-- de: #include "fehlt.bas": Datei nicht gefunden (bei exportierten Dateien: erst bauen bzw. exportieren)
+- de: #include "fehlt.bas": Datei nicht gefunden (bei exportierten Dateien: erst den Build starten bzw. exportieren)
 - en: #include "fehlt.bas": file not found (for exported files: build or export first)
 
 ## B121
@@ -654,11 +654,12 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 
 ## B134
 
-### `diag-basic-b134-address-range` (Fehler): Adresse außerhalb 0–65535 (Warnung, wenn die Prüfung auf Warnung steht)
+### `diag-basic-b134-address-range` (Fehler): Adresse außerhalb des Bereichs (Warnung, wenn die Prüfung auf Warnung steht)
 
 | Parameter | Bedeutung | Beispiel |
 |---|---|---|
 | `v` | der Wert | 70000 |
+| `max` | größte Adresse des Dialekts | 65535 |
 
 - de: Adresse 70000 außerhalb 0–65535
 - en: address 70000 is outside 0-65535
@@ -701,7 +702,7 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 
 ### `diag-basic-b138-jump-target` (Fehler): Hex- oder Binärzahl als Sprungziel
 
-- de: Hex/Binär als Sprungziel: Zeilennummern entstehen beim Bauen, Label verwenden (@name)
+- de: Hex/Binär als Sprungziel: Zeilennummern entstehen beim Build, Label verwenden (@name)
 - en: hex/binary as a jump target: line numbers are created when building, use a label (@name)
 
 ## B139
@@ -720,7 +721,7 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 | `t` | das Literal | $FF |
 | `file` | Name der Quelldatei | spiel.bas |
 
-- de: $FF wird im klassischen Weg nicht umgewandelt, der Dialekt kennt keine Hex-/Binärzahlen (als natives BASIC bauen: vcc basic spiel.bas, oder Dezimalzahl schreiben)
+- de: $FF wird im klassischen Weg nicht umgewandelt, der Dialekt kennt keine Hex-/Binärzahlen (den Build als natives BASIC starten: vcc basic spiel.bas, oder Dezimalzahl schreiben)
 - en: $FF is not converted in the classic path, the dialect has no hex/binary numbers (build as native BASIC: vcc basic spiel.bas, or write a decimal number)
 
 ## B150
@@ -868,6 +869,27 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 - de: Umwandlung in Labels nicht möglich: 2 berechnete(s) Sprungziel(e)
 - en: conversion to labels is not possible: 2 computed jump target(s)
 
+### `diag-basic-b161-range-after` (Fehler): der neu nummerierte Block reicht bis in die Zeilen dahinter
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `first` | erste neue Nummer | 100 |
+| `num` | letzte neue Nummer | 130 |
+| `other` | erste Zeile nach dem Block | 120 |
+
+- de: Der Block bekäme die Nummern 100 bis 130, danach folgt aber schon Zeile 120. Wähle einen kleineren Start oder eine kleinere Schrittweite. Es wurde nichts geändert.
+- en: the block would get the numbers 100 to 130, but line 120 already follows. Choose a smaller start or a smaller step. Nothing was changed.
+
+### `diag-basic-b161-range-before` (Fehler): der neue Startwert des Blocks liegt nicht hinter der Zeile davor
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `num` | neuer Start | 20 |
+| `other` | Zeile davor | 30 |
+
+- de: Start 20 liegt nicht hinter Zeile 30 vor dem Block. Wähle einen größeren Start. Es wurde nichts geändert.
+- en: start 20 is not after line 30 before the block. Choose a larger start. Nothing was changed.
+
 ### `diag-basic-b161-range-labels` (Fehler): Neu-Nummerieren eines Bereichs nicht möglich, weil Zeilen ohne Nummer vorkommen
 
 - de: Bereich neu nummerieren geht nur im Nummernmodus (es gibt Zeilen ohne Nummer)
@@ -955,8 +977,8 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 |---|---|---|
 | `word` | die Stelle | fori |
 
-- de: Lange Variablennamen bleiben aus: in 'fori' klebt ein Befehl (nur die ersten 2 Zeichen eines Namens zählen). Mit Leerzeichen um die Befehle gelten sie von selbst
-- en: long variable names stay off: in 'fori' a command sticks to a name or number (only the first 2 characters of a name count). With spaces around the commands they apply by themselves
+- de: In 'fori' fehlt ein Leerzeichen vor oder nach einem Befehl, deshalb zählen nur die ersten 2 Zeichen eines Variablennamens. Setze Leerzeichen um die Befehle, dann gelten die langen Namen
+- en: in 'fori' a space is missing before or after a command, so only the first 2 characters of a variable name count. Put spaces around the commands and the long names apply
 
 ## B170
 
@@ -1065,7 +1087,7 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 
 ### `diag-basic-b177-blob-here` (Fehler): #asm ist hier nicht möglich (Übersetzen ohne Anbindung des Assemblers)
 
-- de: #asm braucht den Bau mit Maschinencode (vcc basic bzw. Bauen in der IDE mit Assembler-Anbindung)
+- de: #asm braucht den Build mit Maschinencode (vcc basic bzw. Build in der IDE mit Assembler-Anbindung)
 - en: #asm needs the build with machine code (vcc basic, or building in the IDE with the assembler attached)
 
 ### `diag-basic-b177-blob-name-twice` (Fehler): Zwei Programme aus #asm haben denselben Namen
@@ -1169,7 +1191,7 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 | `word` | Kurzname | co |
 | `long` | langer Name | count |
 
-- de: 'co' bekommt nirgends einen Wert; im gebauten Programm ist es dieselbe Variable wie 'count'
+- de: 'co' bekommt nirgends einen Wert; im Programm aus dem Build ist es dieselbe Variable wie 'count'
 - en: 'co' is never given a value; in the built program it is the same variable as 'count'
 
 ## B180
@@ -1464,6 +1486,193 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 
 - de: 2 Medien eingebunden, aber cbm_v2 kennt kein RESTORE auf eine Zeile: READ liest streng der Reihe nach; die Medien in Lesereihenfolge einbinden
 - en: 2 media included, but cbm_v2 has no RESTORE to a line: READ reads strictly in order; include the media in reading order
+
+## B197
+
+### `diag-basic-b197-loader-not-here` (Fehler): loader an einer Stelle ohne Projekt
+
+- de: „loader“ braucht einen Build mit Projekt
+- en: “loader” needs a build with a project
+
+### `diag-basic-b197-loader-not-media` (Fehler): loader an einer Datei, die kein Medium ist
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `name` | Pfad im #include | lib/text.bas |
+
+- de: „loader“ geht nur bei Medien (Sprite, Zeichensatz, Bildschirm), „lib/text.bas“ ist keins
+- en: “loader” works only with media (sprite, character set, screen), “lib/text.bas” is not one
+
+### `diag-basic-b197-loader-syntax` (Fehler): Zusatz hinter #include wird nicht verstanden
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `text` | Text hinter dem Pfad | loader fix |
+
+- de: Zusatz hinter #include nicht verstanden: „loader fix“. Erlaubt sind loader, at=Adresse und noactivate
+- en: text behind #include not understood: “loader fix”. Allowed are loader, at=address and noactivate
+
+### `diag-basic-b197-loader-twice` (Fehler): derselbe Loader zweimal mit verschiedenen Zusätzen
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `name` | Pfad im #include | graphics/hero.vcsprite |
+
+- de: #include "graphics/hero.vcsprite" loader steht zweimal mit verschiedenen Zusätzen; behalte eine der beiden Zeilen
+- en: #include "graphics/hero.vcsprite" loader appears twice with different options; keep one of the two lines
+
+## B198
+
+### `diag-basic-b198-loader-dialect` (Fehler): Dialekt ohne Loader
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `dialect` | Dialekt | basic7 |
+
+- de: Den Loader gibt es für basic7 nicht; er erzeugt das BASIC, das zum System gehört
+- en: There is no loader for basic7; it generates the BASIC that comes with the system
+
+### `diag-basic-b198-loader-kind` (Fehler): diese Art von Medium lädt der Loader hier nicht
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `system` | Zielsystem | plus4 |
+
+- de: Auf plus4 lädt der Loader diese Art von Medium nicht. Ohne „loader“ bindet #include nur die DATA-Zeilen ein
+- en: On plus4 the loader does not load this kind of media. Without “loader” #include only adds the DATA lines
+
+### `diag-basic-b198-loader-system` (Fehler): Loader für das System noch nicht vorhanden
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `system` | Zielsystem | atari8 |
+
+- de: Den Loader gibt es für atari8 noch nicht; die Speicherplätze sind dort nicht geprüft. Ohne „loader“ bindet #include nur die DATA-Zeilen ein
+- en: There is no loader for atari8 yet; its memory locations are not verified. Without “loader” #include only adds the DATA lines
+
+### `diag-basic-b198-loader-vic20-charset` (Fehler): VC-20 mit 8 KB oder mehr, eigener Zeichensatz gesperrt
+
+- de: Auf dem VC-20 ab 8 KB ist der Loader für Zeichensätze gesperrt: Der VIC sieht nur den Grundspeicher, der Schutz ließe BASIC nur rund 2,4 KB
+- en: on the VIC-20 with 8 KB or more the loader for character sets is locked: the VIC only sees the base memory, protecting it would leave BASIC only about 2.4 KB
+
+## B199
+
+### `diag-basic-b199-loader-address` (Fehler): Adresse hinter at= passt nicht
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `name` | Name des Mediums | font |
+| `addr` | Adresse hexadezimal | 3100 |
+
+- de: at=$3100 passt nicht zu „font“: Die Adresse muss frei, richtig ausgerichtet und für den Grafikchip sichtbar sein (Hilfe „DATA-Loader“)
+- en: at=$3100 does not fit “font”: the address has to be free, aligned correctly and visible to the video chip (help “DATA loader”)
+
+### `diag-basic-b199-loader-code` (Fehler): Code aus #asm liegt im Ziel eines Loaders
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `name` | Name des Mediums | font |
+| `code` | Adresse hexadezimal | 3800 |
+
+- de: „font“ würde den Maschinencode ab $3800 überschreiben
+- en: “font” would overwrite the machine code at $3800
+
+### `diag-basic-b199-loader-lost` (Fehler): Loader-Zeilen nicht mehr auffindbar
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `name` | Name | hero |
+
+- de: Die erzeugten Zeilen von load_hero fehlen im Programm; prüfe #define und #if um die Loader-Zeile
+- en: the generated lines of load_hero are missing from the program; check #define and #if around the loader line
+
+### `diag-basic-b199-loader-name-twice` (Fehler): zwei Loader mit demselben Namen
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `name` | Name | hero |
+
+- de: Zwei Medien heißen „hero“; die Labels load_hero wären doppelt. Benenne eines um
+- en: two media are called “hero”; the labels load_hero would be duplicated. Rename one of them
+
+### `diag-basic-b199-loader-no-space` (Fehler): kein Platz
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `name` | Name des Mediums | font |
+| `bytes` | Größe in Byte | 2048 |
+
+- de: Für „font“ (2048 Byte) ist kein passender Speicher frei. Nimm weniger Medien, at=Adresse oder noactivate
+- en: no suitable memory is free for “font” (2048 bytes). Use fewer media, at=address or noactivate
+
+### `diag-basic-b199-loader-pmg` (Fehler): zwei Player/Missile-Medien
+
+- de: Der Loader setzt die vier Player nur einmal; binde ein einziges Player/Missile-Medium mit Loader ein
+- en: The loader sets up the four players only once; include a single player/missile medium with a loader
+
+### `diag-basic-b199-loader-program` (Fehler): Programm samt DATA reicht ins Ziel
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `end` | Programmende hexadezimal | 3A10 |
+| `target` | erstes Ziel hexadezimal | 3800 |
+| `bytes` | zu viele Byte | 528 |
+
+- de: Das Programm samt DATA und Loader reicht bis $3A10 und damit in das Ziel ab $3800 (528 Byte zu viel). Weniger Medien, kleinere Medien oder #asm verwenden
+- en: the program with DATA and loader reaches $3A10 and so into the target at $3800 (528 bytes too many). Use fewer or smaller media, or #asm
+
+### `diag-basic-b199-loader-screen-at` (Fehler): Bildschirm mit at= und sofortiger Anzeige
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `name` | Name des Mediums | title |
+
+- de: „title“: Angezeigt wird ein Bildschirm immer im Textbildschirm; eine eigene Adresse geht nur mit noactivate
+- en: “title”: a screen is always shown in text screen memory; an address of your own works only with noactivate
+
+### `diag-basic-b199-loader-song` (Fehler): Lied lässt sich für den gewählten Platz nicht übersetzen
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `name` | Name | tune |
+| `reason` | Meldung des Assemblers | Ladeadresse C000 erwartet |
+
+- de: Das Lied „tune“ lässt sich für den gewählten Platz nicht übersetzen: Ladeadresse C000 erwartet
+- en: The song “tune” cannot be assembled for the chosen place: Ladeadresse C000 erwartet
+
+### `diag-basic-b199-loader-sprites` (Fehler): mehr als acht Sprites
+
+- de: Es gibt acht Hardwaresprites; mehr Sprite-Medien mit Loader gehen nicht
+- en: There are eight hardware sprites; more sprite media with a loader are not possible
+
+## B200
+
+### `diag-basic-b200-loader-variable` (Warnung): Variable des Programms, die der Loader überschreibt
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `name` | Variablenname | ZAHL |
+
+- de: Der Loader benutzt die Variablen ZA und ZB; „ZAHL“ ist für BASIC V2 eine davon und wird beim Laden überschrieben
+- en: the loader uses the variables ZA and ZB; to BASIC V2 “ZAHL” is one of them and will be overwritten while loading
+
+## B201
+
+### `diag-basic-b201-loader-memory` (Warnung): wenig freier Speicher
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `free` | freie Byte | 612 |
+
+- de: Zwischen Programm und Schutzgrenze bleiben nur 612 Byte für Variablen und Zeichenketten
+- en: only 612 bytes are left between the program and the protected limit for variables and strings
+
+## B202
+
+### `diag-basic-b202-uppercase-in-string` (Warnung): Großbuchstaben in einer Zeichenkette (Commodore, Startzeichensatz)
+
+- de: Großbuchstaben in der Zeichenkette sind im Startzeichensatz Grafikzeichen. Für Großschrift auf dem Bildschirm schreibst du sie klein.
+- en: uppercase letters in the string are graphic characters in the power-on character set. Write them in lowercase to get uppercase on the screen.
 
 ## E100
 
@@ -1981,6 +2190,87 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 - de: Liste zu lang (höchstens 65536 Elemente)
 - en: list too long (at most 65536 elements)
 
+### `diag-asm-e202-missing-address` (Fehler): Direktive ohne Adresse
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `directive` | Direktive | .org |
+
+- de: .org erwartet eine Adresse
+- en: .org expects an address
+
+### `diag-asm-e202-missing-alignment` (Fehler): Direktive ohne Ausrichtung
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `directive` | Direktive | .align |
+
+- de: .align erwartet eine Ausrichtung (Anzahl Bytes)
+- en: .align expects an alignment (number of bytes)
+
+### `diag-asm-e202-missing-assigned` (Fehler): Zuweisung ohne Wert (Teil von E202)
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `name` | Name links vom = | border |
+
+- de: nach 'border =' fehlt der Wert
+- en: the value after 'border =' is missing
+
+### `diag-asm-e202-missing-bank` (Fehler): Direktive ohne Banknummer
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `directive` | Direktive | .bank |
+
+- de: .bank erwartet eine Banknummer
+- en: .bank expects a bank number
+
+### `diag-asm-e202-missing-condition` (Fehler): Direktive ohne Bedingung
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `directive` | Direktive | .if |
+
+- de: .if erwartet eine Bedingung
+- en: .if expects a condition
+
+### `diag-asm-e202-missing-count` (Fehler): Direktive ohne Anzahl
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `directive` | Direktive | .repeat |
+
+- de: .repeat erwartet eine Anzahl
+- en: .repeat expects a count
+
+### `diag-asm-e202-missing-operand` (Fehler): Befehl oder Makroaufruf ohne Wert im Operanden
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `name` | Befehl oder Makro | lda |
+
+- de: lda: hier fehlt ein Wert
+- en: lda: a value is missing
+
+### `diag-asm-e202-missing-part` (Fehler): an einer Stelle der Argumente fehlt ein Ausdruck
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `directive` | Direktive | .fill |
+
+- de: .fill: hier fehlt ein Ausdruck (prüfe Kommas und '=')
+- en: .fill: an expression is missing (check commas and '=')
+
+### `diag-asm-e202-missing-value` (Fehler): Direktive ohne Wert nach =
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `directive` | Direktive | .const |
+
+- de: .const erwartet einen Wert nach '='
+- en: .const expects a value after '='
+
 ### `diag-asm-e202-next-zero` (Fehler): next(n) mit n kleiner 1 (Teil von E202)
 
 - de: next(n): n muss größer als 0 sein
@@ -2284,6 +2574,26 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 - de: 32-Bit-Zeiger [..] gibt es auf dieser CPU nicht
 - en: 32-bit pointers [..] do not exist on this CPU
 
+### `diag-asm-e206-q-register` (Fehler): q als Operand auf einer CPU ohne Q-Register, und es gibt kein Symbol q; Befehl ohne Akkumulator-Form
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `name` | wie geschrieben | q |
+| `mn` | Befehl | LDA |
+
+- de: LDA q: diese CPU hat kein Q-Register (das hat nur der 45GS02), und ein Label oder eine Konstante „q“ ist nicht definiert
+- en: LDA q: this CPU has no Q register (only the 45GS02 has one), and no label or constant 'q' is defined
+
+### `diag-asm-e206-q-register-acc` (Fehler): wie oben, der Befehl hat eine Akkumulator-Form
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `name` | wie geschrieben | q |
+| `mn` | Befehl | ASL |
+
+- de: ASL q: diese CPU hat kein Q-Register (das hat nur der 45GS02), und ein Label oder eine Konstante „q“ ist nicht definiert. Für den Akkumulator schreibe ASL a
+- en: ASL q: this CPU has no Q register (only the 45GS02 has one), and no label or constant 'q' is defined. For the accumulator write ASL a
+
 ### `diag-asm-e206-quad-mode` (Fehler): Adressierungsart beim Q-Befehl nicht unterstützt
 
 | Parameter | Bedeutung | Beispiel |
@@ -2314,6 +2624,15 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 
 - de: Assertion fehlgeschlagen: x muss kleiner 10 sein
 - en: assertion failed: x muss kleiner 10 sein
+
+### `diag-asm-e207-no-text` (Fehler): .error ohne Text
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `directive` | Direktive | .error |
+
+- de: .error ohne Meldungstext
+- en: .error without a message text
 
 ### `diag-asm-e207-user` (Fehler): Fehler aus .error (Text vom Programmierer)
 
@@ -2454,6 +2773,15 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 - de: .lohitable erwartet: .lohitable anzahl, ausdruck(i)
 - en: .lohitable expects: .lohitable count, expression(i)
 
+### `diag-asm-e208-name-missing` (Fehler): Name fehlt
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `directive` | Direktive | .struct |
+
+- de: .struct erwartet einen Namen
+- en: .struct expects a name
+
 ### `diag-asm-e208-segment-name` (Fehler): .segment ohne Namen
 
 - de: .segment erwartet einen Namen in Anführungszeichen
@@ -2463,6 +2791,15 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 
 - de: Zeichenkette in Anführungszeichen erwartet
 - en: string in quotation marks expected
+
+### `diag-asm-e208-string-quote` (Fehler): Anführungszeichen in einer Zeichenkette
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `text` | die Zeichenkette wie im Quelltext | "a""b" |
+
+- de: in einer Zeichenkette gibt es kein Anführungszeichen: "a""b". Trenne zwei Zeichenketten mit einem Komma; das Anführungszeichen selbst schreibst du bei .byte als Zahl 34
+- en: a string cannot contain a quotation mark: "a""b". Separate two strings with a comma; write the quotation mark itself as the number 34 with .byte
 
 ### `diag-asm-e208-strings-expected` (Fehler): Zeichenketten erwartet
 
@@ -2652,6 +2989,11 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 - de: .cycles 'irq' ohne .endcycles
 - en: .cycles 'irq' without .endcycles
 
+### `diag-asm-e210-cycles-unclosed-unnamed` (Fehler): .cycles ohne Name und ohne .endcycles
+
+- de: .cycles ohne .endcycles
+- en: .cycles without .endcycles
+
 ### `diag-asm-e210-endcycles` (Fehler): .endcycles ohne .cycles
 
 - de: .endcycles ohne .cycles
@@ -2741,6 +3083,15 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 
 - de: daten/bild.bin: (Systemtext)
 - en: daten/bild.bin: (Systemtext)
+
+### `diag-asm-e212-filename-empty` (Fehler): Dateiname ist leer
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `directive` | Direktive | .include |
+
+- de: .include: der Dateiname ist leer
+- en: .include: the file name is empty
 
 ### `diag-asm-e212-incbin-missing` (Fehler): .incbin-Datei nicht gefunden
 
@@ -2891,10 +3242,10 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 
 | Parameter | Bedeutung | Beispiel |
 |---|---|---|
-| `error` | Meldung des Exporters | Medium graphics/hero.vcsprite ist für c64, das Ziel des Baus ist atari8 |
+| `error` | Meldung des Exporters | Medium graphics/hero.vcsprite ist für c64, das Ziel des Builds ist atari8 |
 
-- de: Medium graphics/hero.vcsprite ist für c64, das Ziel des Baus ist atari8
-- en: Medium graphics/hero.vcsprite ist für c64, das Ziel des Baus ist atari8
+- de: Medium graphics/hero.vcsprite ist für c64, das Ziel des Builds ist atari8
+- en: Medium graphics/hero.vcsprite ist für c64, das Ziel des Builds ist atari8
 
 ## E300
 
@@ -3407,6 +3758,15 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 - de: Ausgabedatei 'spiel.txt' muss auf .asm enden
 - en: Output file 'spiel.txt' must end in .asm
 
+### `diag-ide-e330-plus4-memory` (Fehler): basic2asm ist beim Plus/4 nur mit 64 KB geprüft
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `memory` | gewählter Speicher in KB | 16 |
+
+- de: basic2asm gibt es beim Plus/4 nur mit 64 KB; dieses Projekt hat 16 KB (C16 und C116 gehören dazu)
+- en: basic2asm works on the Plus/4 with 64 KB only; this project has 16 KB (this includes the C16 and C116)
+
 ### `diag-ide-e330-target-unsupported` (Fehler): Zielsystem der Konvertierung nicht umgesetzt
 
 | Parameter | Bedeutung | Beispiel |
@@ -3609,6 +3969,15 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 - de: Tabelle fast voll
 - en: Tabelle fast voll
 
+### `diag-asm-w200-no-text` (Warnung): .warning ohne Text
+
+| Parameter | Bedeutung | Beispiel |
+|---|---|---|
+| `directive` | Direktive | .warning |
+
+- de: .warning ohne Meldungstext
+- en: .warning without a message text
+
 ## W201
 
 ### `diag-asm-w201` (Warnung): Zyklenbudget überschritten
@@ -3788,6 +4157,13 @@ Formatieren in der Oberfläche: Vorlage `key` im Katalog der Sprache nachschlage
 
 - de: `.rta` ist veraltet, nimm `.retaddr`
 - en: `.rta` is deprecated, use `.retaddr`
+
+## W223
+
+### `diag-asm-w223` (Warnung): .pc = adresse setzt keine Adresse
+
+- de: `.pc =` setzt keine Adresse: der Code bleibt an der bisherigen Stelle. Nimm `.org adresse` oder `*= adresse`
+- en: `.pc =` does not set an address: the code stays where it was. Use `.org address` or `*= address`
 
 ## W312
 

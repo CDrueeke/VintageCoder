@@ -2,311 +2,356 @@
  "source": "sys/mega65/kernal.asm",
  "entries": {
   "/L6": {
+   "de": "MEGA65-Erweiterungen ($FF2F-$FF4A; $FF38 und $FF3E sind reserviert)",
+   "en": "MEGA65 extensions ($FF2F-$FF4A; $FF38 and $FF3E are reserved)",
+   "status": "maschinell"
+  },
+  "/L7": {
+   "de": "ROM-Versionsnummer ins Q-Register (A, X, Y, Z als 32 Bit, niederwertig zuerst)",
+   "en": "ROM version number into the Q register (A, X, Y, Z as 32 bits, least significant first)",
+   "status": "maschinell"
+  },
+  "/L8": {
+   "de": "Neustart mit Option: A = 0 Warmstart, 1 Hypervisor-Reset, 2 Warmstart und BASIC-Programm ab $2001 mit RUN starten; kehrt nicht zurück",
+   "en": "Restart with option: A = 0 warm start, 1 hypervisor reset, 2 warm start and RUN the BASIC program at $2001; does not return",
+   "status": "maschinell"
+  },
+  "/L9": {
+   "de": "Blinkenden Cursor ein/aus: C = 0 ein, C = 1 aus",
+   "en": "Blinking cursor on/off: C = 0 on, C = 1 off",
+   "status": "maschinell"
+  },
+  "/L10": {
+   "de": "SAVE mit Flags: A = Zeiger auf Startadresse (Zeropage), X/Y = Ende + 1, Z Bit 6 = ohne 2-Byte-Adresskopf; C = 1 bei Fehler",
+   "en": "SAVE with flags: A = zero-page pointer to start address, X/Y = end + 1, Z bit 6 = omit the 2-byte address header; C = 1 on error",
+   "status": "maschinell"
+  },
+  "/L11": {
+   "de": "Aktuelle Ein-/Ausgabegeräte: X = Eingabe, Y = Ausgabe (0 Tastatur, 3 Bildschirm)",
+   "en": "Current input/output devices: X = input, Y = output (0 keyboard, 3 screen)",
+   "status": "maschinell"
+  },
+  "/L12": {
+   "de": "Dateiparameter lesen: A = logische Datei, X = Gerät, Y = Sekundäradresse ($FF = keine)",
+   "en": "Read file parameters: A = logical file, X = device, Y = secondary address ($FF = none)",
+   "status": "maschinell"
+  },
+  "/L13": {
+   "de": "Tastatursperren lesen (C = 1) oder setzen (C = 0, A = Wert); Bits 0-3 reserviert, erst lesen",
+   "en": "Read (C = 1) or set (C = 0, A = value) the keyboard locks; bits 0-3 reserved, read first",
+   "status": "maschinell"
+  },
+  "/L14": {
+   "de": "PETSCII-Code (A) in den Tastaturpuffer legen; C = 1, wenn der Puffer voll ist",
+   "en": "Add the PETSCII code in A to the keyboard buffer; C = 1 if the buffer is full",
+   "status": "maschinell"
+  },
+  "/L16": {
    "de": "Erweiterungen (C65/C128-artig)",
    "en": "Extensions (C65/C128 style)",
    "status": "maschinell"
   },
-  "/L7": {
+  "/L17": {
    "de": "Schnelle serielle Ports",
    "en": "Fast serial ports",
    "status": "maschinell"
   },
-  "/L8": {
+  "/L18": {
    "de": "Alle Dateien eines Geräts schließen",
    "en": "Close all files of a device",
    "status": "maschinell"
   },
-  "/L9": {
+  "/L19": {
    "de": "In den C64-Modus wechseln",
    "en": "Switch to C64 mode",
    "status": "maschinell"
   },
-  "/L10": {
+  "/L20": {
    "de": "Monitor aufrufen",
    "en": "Call the monitor",
    "status": "maschinell"
   },
-  "/L11": {
+  "/L21": {
    "de": "Bootsektor laden und starten",
    "en": "Load and start boot sector",
    "status": "maschinell"
   },
-  "/L12": {
+  "/L22": {
    "de": "Funktionsmodule starten",
    "en": "Start function modules",
    "status": "maschinell"
   },
-  "/L13": {
+  "/L23": {
    "de": "Logische Dateinummer nachschlagen",
    "en": "Look up logical file number",
    "status": "maschinell"
   },
-  "/L14": {
+  "/L24": {
    "de": "Sekundäradresse nachschlagen",
    "en": "Look up secondary address",
    "status": "maschinell"
   },
-  "/L15": {
+  "/L25": {
    "de": "Bildschirmbreite umschalten",
    "en": "Switch screen width",
    "status": "maschinell"
   },
-  "/L16": {
+  "/L26": {
    "de": "Funktionstaste belegen",
    "en": "Define function key",
    "status": "maschinell"
   },
-  "/L17": {
+  "/L27": {
    "de": "Bank für LOAD/SAVE setzen",
    "en": "Set bank for LOAD/SAVE",
    "status": "maschinell"
   },
-  "/L18": {
+  "/L28": {
    "de": "Unterprogramm in anderer Bank aufrufen",
    "en": "Call subroutine in another bank",
    "status": "maschinell"
   },
-  "/L19": {
+  "/L29": {
    "de": "In andere Bank springen",
    "en": "Jump to another bank",
    "status": "maschinell"
   },
-  "/L20": {
+  "/L30": {
    "de": "Byte aus anderer Bank holen",
    "en": "Fetch byte from another bank",
    "status": "maschinell"
   },
-  "/L21": {
+  "/L31": {
    "de": "Byte in andere Bank schreiben",
    "en": "Write byte to another bank",
    "status": "maschinell"
   },
-  "/L22": {
+  "/L32": {
    "de": "Byte aus anderer Bank vergleichen",
    "en": "Compare byte from another bank",
    "status": "maschinell"
   },
-  "/L23": {
+  "/L33": {
    "de": "Text hinter dem JSR ausgeben",
    "en": "Print text following the JSR",
    "status": "maschinell"
   },
-  "/L25": {
+  "/L35": {
    "de": "C64-kompatibler Teil",
    "en": "C64-compatible part",
    "status": "maschinell"
   },
-  "/L26": {
+  "/L36": {
    "de": "Bildschirm-Editor initialisieren",
    "en": "Initialize screen editor",
    "status": "maschinell"
   },
-  "/L27": {
+  "/L37": {
    "de": "E/A-Bausteine initialisieren",
    "en": "Initialize I/O chips",
    "status": "maschinell"
   },
-  "/L28": {
+  "/L38": {
    "de": "RAM-Test und Zeiger setzen",
    "en": "RAM test and set pointers",
    "status": "maschinell"
   },
-  "/L29": {
+  "/L39": {
    "de": "Vektoren auf Standard",
    "en": "Reset vectors to default",
    "status": "maschinell"
   },
-  "/L30": {
+  "/L40": {
    "de": "Vektoren lesen/setzen",
    "en": "Read/set vectors",
    "status": "maschinell"
   },
-  "/L31": {
+  "/L41": {
    "de": "Systemmeldungen steuern",
    "en": "Control system messages",
    "status": "maschinell"
   },
-  "/L32": {
+  "/L42": {
    "de": "Sekundäradresse nach LISTEN",
    "en": "Secondary address after LISTEN",
    "status": "maschinell"
   },
-  "/L33": {
+  "/L43": {
    "de": "Sekundäradresse nach TALK",
    "en": "Secondary address after TALK",
    "status": "maschinell"
   },
-  "/L34": {
-   "de": "Speicherobergrenze lesen/setzen",
-   "en": "Read/set top of memory",
+  "/L44": {
+   "de": "Speicherobergrenze - laut Buch reserviert, am MEGA65 nicht aufrufen (die C65-Quelle kennt die Funktion, Widerspruch ungeprüft)",
+   "en": "Top of memory - reserved according to the book, do not call on the MEGA65 (the C65 source has the routine, conflict unverified)",
    "status": "maschinell"
   },
-  "/L35": {
-   "de": "Speicheruntergrenze lesen/setzen",
-   "en": "Read/set bottom of memory",
+  "/L45": {
+   "de": "Speicheruntergrenze - laut Buch reserviert, am MEGA65 nicht aufrufen (die C65-Quelle kennt die Funktion, Widerspruch ungeprüft)",
+   "en": "Bottom of memory - reserved according to the book, do not call on the MEGA65 (the C65 source has the routine, conflict unverified)",
    "status": "maschinell"
   },
-  "/L36": {
-   "de": "Tastatur abtasten",
-   "en": "Scan keyboard",
+  "/L46": {
+   "de": "Nur Sondertasten (Mega+Shift, No Scroll, Ctrl-S), liefert keine Tasten: Tasten mit GETIN lesen",
+   "en": "Special keys only (Mega+Shift, No Scroll, Ctrl-S), returns no keys: read keys with GETIN",
    "status": "maschinell"
   },
-  "/L37": {
-   "de": "IEEE-Timeout",
-   "en": "IEEE timeout",
+  "/L47": {
+   "de": "Nicht aufrufen: kein SETTMO am MEGA65, hier liegt der Ausstieg des Monitors",
+   "en": "Do not call: there is no SETTMO on the MEGA65, this is the exit of the monitor",
    "status": "maschinell"
   },
-  "/L38": {
+  "/L48": {
    "de": "Byte vom IEC-Bus holen",
    "en": "Read byte from IEC bus",
    "status": "maschinell"
   },
-  "/L39": {
+  "/L49": {
    "de": "Byte auf IEC-Bus senden",
    "en": "Send byte to IEC bus",
    "status": "maschinell"
   },
-  "/L40": {
+  "/L50": {
    "de": "UNTALK senden",
    "en": "Send UNTALK",
    "status": "maschinell"
   },
-  "/L41": {
+  "/L51": {
    "de": "UNLISTEN senden",
    "en": "Send UNLISTEN",
    "status": "maschinell"
   },
-  "/L42": {
+  "/L52": {
    "de": "Gerät als Hörer aufrufen",
    "en": "Command device to listen",
    "status": "maschinell"
   },
-  "/L43": {
+  "/L53": {
    "de": "Gerät als Sprecher aufrufen",
    "en": "Command device to talk",
    "status": "maschinell"
   },
-  "/L44": {
+  "/L54": {
    "de": "Statuswort lesen",
    "en": "Read status word",
    "status": "maschinell"
   },
-  "/L45": {
+  "/L55": {
    "de": "Logische Datei, Gerät, Sekundäradresse setzen",
    "en": "Set logical file, device, secondary address",
    "status": "maschinell"
   },
-  "/L46": {
+  "/L56": {
    "de": "Dateinamen setzen",
    "en": "Set file name",
    "status": "maschinell"
   },
-  "/L47": {
+  "/L57": {
    "de": "Datei öffnen",
    "en": "Open file",
    "status": "maschinell"
   },
-  "/L48": {
+  "/L58": {
    "de": "Datei schließen",
    "en": "Close file",
    "status": "maschinell"
   },
-  "/L49": {
+  "/L59": {
    "de": "Eingabekanal setzen",
    "en": "Set input channel",
    "status": "maschinell"
   },
-  "/L50": {
+  "/L60": {
    "de": "Ausgabekanal setzen",
    "en": "Set output channel",
    "status": "maschinell"
   },
-  "/L51": {
+  "/L61": {
    "de": "Kanäle zurücksetzen",
    "en": "Reset channels",
    "status": "maschinell"
   },
-  "/L52": {
+  "/L62": {
    "de": "Zeichen holen",
    "en": "Get character",
    "status": "maschinell"
   },
-  "/L53": {
+  "/L63": {
    "de": "Zeichen ausgeben",
    "en": "Output character",
    "status": "maschinell"
   },
-  "/L54": {
+  "/L64": {
    "de": "Datei laden",
    "en": "Load file",
    "status": "maschinell"
   },
-  "/L55": {
+  "/L65": {
    "de": "Speicher sichern",
    "en": "Save memory",
    "status": "maschinell"
   },
-  "/L56": {
-   "de": "Systemuhr setzen",
-   "en": "Set system clock",
+  "/L66": {
+   "de": "Tageszeituhr der CIA 1 stellen: Y Stunden, X Minuten, A Sekunden (BCD), Z Zehntel",
+   "en": "Set the CIA 1 time-of-day clock: Y hours, X minutes, A seconds (BCD), Z tenths",
    "status": "maschinell"
   },
-  "/L57": {
-   "de": "Systemuhr lesen",
-   "en": "Read system clock",
+  "/L67": {
+   "de": "Tageszeituhr der CIA 1 lesen: Y Stunden, X Minuten, A Sekunden (BCD), Z Zehntel",
+   "en": "Read the CIA 1 time-of-day clock: Y hours, X minutes, A seconds (BCD), Z tenths",
    "status": "maschinell"
   },
-  "/L58": {
+  "/L68": {
    "de": "STOP-Taste prüfen",
    "en": "Check STOP key",
    "status": "maschinell"
   },
-  "/L59": {
+  "/L69": {
    "de": "Taste aus Puffer holen",
    "en": "Get key from buffer",
    "status": "maschinell"
   },
-  "/L60": {
+  "/L70": {
    "de": "Alle Dateien schließen",
    "en": "Close all files",
    "status": "maschinell"
   },
-  "/L61": {
-   "de": "Systemuhr weiterzählen",
-   "en": "Advance system clock",
+  "/L71": {
+   "de": "STOP-Taste abfragen (A = $7F gedrückt, $FF nicht); zählt keine Uhr",
+   "en": "Scan the STOP key (A = $7F pressed, $FF not); does not advance a clock",
    "status": "maschinell"
   },
-  "/L62": {
+  "/L72": {
    "de": "Bildschirmgröße holen",
    "en": "Get screen size",
    "status": "maschinell"
   },
-  "/L63": {
+  "/L73": {
    "de": "Cursorposition lesen/setzen",
    "en": "Read/set cursor position",
    "status": "maschinell"
   },
-  "/L64": {
-   "de": "Adresse der E/A-Bausteine (CIA 1)",
-   "en": "Address of the I/O chips (CIA 1)",
+  "/L74": {
+   "de": "Laut Buch reserviert; liefert X/Y = $D000 (E/A-Bereich), nicht die CIA 1",
+   "en": "Reserved according to the book; returns X/Y = $D000 (I/O area), not CIA 1",
    "status": "maschinell"
   },
-  "/L66": {
+  "/L76": {
    "de": "Hardwarevektoren",
    "en": "Hardware vectors",
    "status": "maschinell"
   },
-  "/L67": {
+  "/L77": {
    "de": "NMI-Vektor",
    "en": "NMI vector",
    "status": "maschinell"
   },
-  "/L68": {
+  "/L78": {
    "de": "RESET-Vektor",
    "en": "RESET vector",
    "status": "maschinell"
   },
-  "/L69": {
+  "/L79": {
    "de": "IRQ/BRK-Vektor",
    "en": "IRQ/BRK vector",
    "status": "maschinell"

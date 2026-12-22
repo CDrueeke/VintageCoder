@@ -4,7 +4,7 @@ VintageCoder is a development environment for 6502 systems: **C64**, **C128**, *
 
 ## Quick start
 1. On the **start page** (area **Code**, as long as no project is open), open a project from the list **Recently opened projects**, choose **Open project** or **Open example** (list from the folder `examples/`), or open the dialog **Create new project** with **New project** (see [Start page, setup assistant and new project](help:wizard)). The project tree then shows what the project contains; the [project overview](help:overview) summarizes its state.
-2. Open an `.asm` or `.bas` file in the project tree.
+2. On opening, the Code area shows a source file right away: the start program, otherwise the one you opened last, otherwise the project's first source file. Open other files in the project tree.
 3. **F7** builds, **F5** builds and runs the start program on the run target (emulator, see [Settings](help:settings)). **F6** runs the program with a debug session in the area **Debug** (see [Debugger](help:debugger)).
 4. **Cmd/Ctrl+K** opens the command palette: it finds all commands and files of the project.
 

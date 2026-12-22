@@ -146,8 +146,8 @@ fn run_with_missing_build_marks_tests_skipped_and_static_failed() {
     std::fs::write(dir.join("programmtest.vctest"), TESTS).unwrap();
     let req = RunRequest { root: dir.clone(), data: data(), backend: Some("vice".into()), strict: false, only: Only::All, hardware: None };
     let (_, s) = collect(&req, false);
-    assert!(s.groups[0].items.iter().any(|i| i.outcome.is_error() && i.outcome.detail.contains("zuerst bauen")), "{:?}", s.groups[0]);
-    assert!(s.groups[1].items.iter().all(|i| i.outcome.state == State::Skipped && i.outcome.detail.contains("nicht gebaut")), "{:?}", s.groups[1].items);
+    assert!(s.groups[0].items.iter().any(|i| i.outcome.is_error() && i.outcome.detail.contains("zuerst den Build starten")), "{:?}", s.groups[0]);
+    assert!(s.groups[1].items.iter().all(|i| i.outcome.state == State::Skipped && i.outcome.detail.contains("nicht aus einem Build")), "{:?}", s.groups[1].items);
     assert!(s.groups[1].backend.as_deref() == Some("VICE x64sc"));
     std::fs::remove_dir_all(&dir).ok();
 }

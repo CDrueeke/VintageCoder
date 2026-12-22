@@ -1,7 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Emulator-Anbindung: einheitliche Schnittstelle (`Backend`) und Adapter für VICE (Binary Monitor) und atari800 (Text-Monitor).
 pub mod asciipfad;
+#[cfg(any(test, feature = "attrappe"))]
+pub mod basicfake;
+mod bedingung;
+pub use bedingung::{Bedingung, Vergleich};
+pub mod bildgeo;
+pub mod cpuverlauf;
+pub mod versionen;
 mod atari800;
+mod kinder;
+pub use kinder::{bewachen_gruppe, Wache};
 pub mod fake;
 pub mod framestream;
 pub mod fujisan;
@@ -14,13 +23,17 @@ mod vice;
 
 pub use atari800::Atari800;
 pub use fujisan::Fujisan;
-pub use mega65::{xemu_startet_mit_run, Mega65, XemuStart};
+pub use mega65::{open_roms_ohne_basic65, xemu_startet_mit_run, Mega65, XemuStart};
 pub mod fat32;
 pub mod m65eth;
 pub mod m65sd;
+pub mod m65usbsd;
 pub mod m65pruef;
 pub use ultimate::{Info as UltimateInfo, Ultimate64, UltimateCaps};
 pub use vice::Vice;
+pub use bildgeo::FrameGeometry;
+pub use cpuverlauf::{CpuVerlauf, Eintrag as VerlaufEintrag};
+pub use versionen::{Komponente, Verfuegbar};
 
 /// Startparameter für [`backend_for`]: was der Adapter zum Starten braucht (nicht jeder Adapter braucht alles)
 #[derive(Debug, Clone, Default)]
@@ -65,6 +78,10 @@ pub fn backend_for(id: &str, l: &Launch) -> Result<Box<dyn Backend>, String> {
 
 /// Kennungen, die [`backend_for`] kennt (für den Test gegen den Katalog)
 pub const BACKENDS: &[&str] = &["vice-binmon", "atari800-textmon", "fujisan-tcp", "xemu-monitor"];
+
+/// Stichprobe des Programmzählers beim Bildabruf (Zeitlupe): der PC und die Bytes ab dort (Sicht der CPU)
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct PcProbe { pub pc: u16, pub mem: Vec<u8> }
 
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Regs {
@@ -115,20 +132,54 @@ impl Cycles {
 
 /// Ursache des letzten Anhaltens, soweit der Adapter sie kennt.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Hit { Exec(u16), Watch(u32) }
+pub enum Hit { Exec(u16), Watch(u32), /** Rasterzeilen-Haltepunkt ([`Backend::set_raster_break`]) */ Raster }
 
 pub trait Backend: Send {
     fn caps(&self) -> Caps { Caps { registers: true, step: true, breakpoints: true, watch: false } }
+    /// Version des Emulators, falls er sie meldet (VICE: Monitor-Version); Grundlage für Sperren je Version
+    fn version(&self) -> Option<(u8, u8)> { None }
+    /// Welche Komponente ist angebunden (Grundlage der Versionssperre, siehe [`versionen`])? Standard: unbekannt, dann sind alle Funktionen der Tabelle „nicht mit diesem Gerät“
+    fn komponente(&self) -> Komponente { Komponente::Unbekannt }
+    /// CPU-Verlauf (die letzten ausgeführten Befehle mit Registern und Taktzähler, älteste zuerst), höchstens `n` Einträge; nur bei stehender Maschine.
+    /// Standard: nein. VICE ab 3.10: Binärmonitor 0x86 ([`cpuverlauf`]).
+    fn cpu_history(&mut self, _n: usize) -> Result<CpuVerlauf, String> { Err(vc_i18n::t!("emu-cpuverlauf-adapter").into()) }
     /// Kann der Adapter Speicher lesen, während das Programm läuft, ohne es anzuhalten (Ultimate: DMA)?
     fn reads_while_running(&self) -> bool { false }
     /// Adressen, deren Lesen den Zustand der Maschine ändert (echte Hardware quittiert dabei Meldeflags); die Oberfläche liest sie nicht von selbst
     fn destructive_reads(&self) -> &'static [u16] { &[] }
     /// Grund, warum der Einzelschritt mit diesem Emulator nicht geht (bekannte Einschränkung); `None`: erlaubt
     fn step_blocked(&self) -> Option<String> { None }
+    /// Rasterzeilen-Haltepunkt (Debugger E3): Zeilen je Bild des Rechners, wenn der Adapter „halte bei Rasterzeile N“ kann; `None`: nicht für diesen Adapter oder Rechner.
+    /// VICE ab 3.10, `x64sc` ([`versionen`], Funktion `rasterhalt`): Ausführungs-Haltepunkt über den ganzen Speicher mit Bedingung `RL == $nn`; der Monitor prüft sie je **Befehl**,
+    /// gehalten wird am ersten Befehl, der in der Zeile läuft (bei Zyklus `c` am ersten ab dort). Der Adapter schaltet nach einem Treffer bis zum Verlassen der Zeile um ([`Backend::raster_hit`]).
+    fn raster_lines(&mut self) -> Option<u32> { None }
+    /// Zyklen je Zeile für den Rasterzeilen-Haltepunkt (gültig sind `0..raster_cycles`); `None` wie bei [`Backend::raster_lines`]
+    fn raster_cycles(&mut self) -> Option<u32> { None }
+    /// Setzt den Rasterzeilen-Haltepunkt (höchstens einer; ein neuer ersetzt den alten) auf `line`, optional ab Zyklus `cycle` der Zeile.
+    fn set_raster_break(&mut self, _line: u32, _cycle: Option<u32>) -> Result<(), String> { Err(vc_i18n::t!("emu-rasterhalt-adapter").into()) }
+    fn clear_raster_break(&mut self) -> Result<(), String> { Ok(()) }
+    /// Der Halt gehörte dem Rasterzeilen-Haltepunkt: `true` = echter Treffer (anhalten), `false` = nur das Zeichen, dass die Zeile verlassen ist (der Adapter hat wieder scharf geschaltet, der Lauf geht weiter)
+    fn raster_hit(&mut self) -> Result<bool, String> { Ok(true) }
     /// Datenhaltepunkt auf `start..=end`; liefert eine Kennung zum Entfernen.
     fn set_watch(&mut self, _start: u16, _end: u16, _kind: WatchKind) -> Result<u32, String> { Err(vc_i18n::t!("emu-datenhaltepunkte-werden-von-diesem-adapter-nicht").into()) }
     fn clear_watch(&mut self, _id: u32) -> Result<(), String> { Ok(()) }
     fn last_hit(&mut self) -> Option<Hit> { None }
+    /// Schritt über das `jsr` bei `pc` auf eigenem Weg (MEGA65-Hardware: Einzelschritte, weil ihr Haltepunkt erst nach dem Befehl hält). `None`: nicht zuständig, der Aufrufer setzt einen
+    /// Haltepunkt hinter das `jsr`. `Some(Ok(true))`: fertig, der PC steht hinter dem `jsr`, dessen Befehl ist nicht ausgeführt. `Some(Ok(false))`: der Lauf bis dorthin läuft (Haltepunkt
+    /// gesetzt, der Aufrufer wartet); die Maschine hält dann **hinter** dem Befehl an der Rücksprungadresse.
+    /// Hinweis des Adapters zu einem Halt, der nicht ganz dem Gewünschten entspricht (einmal abholen)
+    fn take_hinweis(&mut self) -> Option<String> { None }
+    fn step_over_jsr(&mut self, _pc: u16) -> Option<Result<bool, String>> { None }
+    /// „Schritt hinaus“ auf eigenem Weg (MEGA65-Hardware: ein Einzelschritt dauert zu lange für lange Unterprogramme). `None`: nicht zuständig, der Aufrufer geht in Einzelschritten.
+    /// `Some(Ok(None))`: fertig, der Rücksprung ist ausgeführt. `Some(Ok(Some(ret)))`: der Lauf bis zur Rücksprungadresse `ret` läuft, der Haltepunkt dort ist gesetzt; der Aufrufer
+    /// wartet auf den Halt und entfernt ihn. Die Maschine hält dann **hinter** dem Befehl an `ret`.
+    fn step_out_frame(&mut self) -> Option<Result<Option<u16>, String>> { None }
+    /// „Schritt hinaus“ mit dem Lauf des Emulators statt in Einzelschritten (VICE: Monitorbefehl 0x73, atari800: `r`; beide zählen Aufrufe und Interrupts selbst, dev#131)?
+    fn can_step_out_run(&self) -> bool { false }
+    /// Die Maschine läuft und hält nach dem Rücksprung der laufenden Ebene (oder vorher an einem Halte-, Daten- oder Rasterpunkt); der Aufrufer wartet und prüft den Stackstand.
+    fn step_out_run(&mut self) -> Result<(), String> { Err("step_out_run".into()) }
+    /// Hält den Lauf von [`Backend::step_out_run`] an, wenn er nicht zurückkommt
+    fn step_out_abort(&mut self) -> Result<(), String> { self.pause() }
     /// Fähigkeiten für den Trap-Modus (Standard: keine)
     fn trap_caps(&self) -> TrapCaps { TrapCaps::default() }
     /// Setzt alle Register (PC, A, X, Y, SP, Flags). Der Emulator muss angehalten sein.
@@ -170,14 +221,27 @@ pub trait Backend: Send {
     fn set_breakpoint(&mut self, addr: u16) -> Result<(), String>;
     fn clear_breakpoint(&mut self, addr: u16) -> Result<(), String>;
     fn breakpoints(&self) -> Vec<u16>;
+    /// Zusätzlicher Ausführungs-Haltepunkt auf `addr`, der nur hält, wenn `bedingung` zutrifft (ohne Bedingung: immer); liefert eine Kennung zum Entfernen.
+    /// Mehrere auf derselben Adresse sind erlaubt und von [`Backend::set_breakpoint`] unabhängig. Ein Treffer meldet sich in [`Backend::last_hit`] als [`Hit::Exec`].
+    /// Grundlage des BASIC-Debuggers (Haltepunkt im ROM-Interpreter); Standard: nein.
+    fn set_breakpoint_if(&mut self, _addr: u16, _bedingung: Option<&Bedingung>) -> Result<u32, String> { Err(vc_i18n::t!("emu-bedingungshaltepunkte-werden-von-diesem-adapter-nicht").into()) }
+    fn clear_breakpoint_id(&mut self, _id: u32) -> Result<(), String> { Ok(()) }
     /// Kann der Adapter das Bild des Emulators liefern (`grab_frame`)? Standard: nein.
     fn can_grab_frame(&self) -> bool { false }
     /// Bildquellen des Emulators, z. B. `VIC-II` und `VDC` beim C128; leer: eine einzige Quelle
     fn frame_sources(&self) -> Vec<&'static str> { vec![] }
+    /// Zuordnung von Rasterzeile und Zyklus zu Bildpunkten im Rohbild von `grab_frame`, soweit sie für diesen Emulator gemessen ist ([`bildgeo`]); sonst `None`
+    /// (das Bild gibt es trotzdem, nur ohne Strahlmarkierung). Darf den Emulator anhalten, wird also nicht bei laufender Maschine gefragt.
+    fn frame_geometry(&mut self) -> Option<FrameGeometry> { None }
     /// Wählt die Bildquelle (Index in `frame_sources`)
     fn set_frame_source(&mut self, _index: usize) {}
     /// Holt das aktuelle Bild als RGBA. Ein laufender Emulator wird dafür kurz angehalten und danach fortgesetzt; ein stehender bleibt stehen.
     fn grab_frame(&mut self) -> Result<streams::video::Frame, String> { Err(vc_i18n::t!("emu-das-bild-des-emulators-ist-mit").into()) }
+    /// Kann der Adapter beim Bildabruf zugleich den Programmzähler lesen (`grab_frame_pc`)? Standard: nein.
+    fn can_grab_pc(&self) -> bool { false }
+    /// Wie [`Backend::grab_frame`], liest aber im selben Stillstand der Maschine den Programmzähler und `mem_len` Bytes ab dort (Zeitlupe, dev#158).
+    /// Eine Stichprobe je Bild, keine Verfolgung. Ein Fehler beim Lesen der Stichprobe lässt das Bild gelten (`None`). Standard: Bild ohne Stichprobe.
+    fn grab_frame_pc(&mut self, _mem_len: usize) -> Result<(streams::video::Frame, Option<PcProbe>), String> { self.grab_frame().map(|f| (f, None)) }
     /// Kann der Adapter Text über den Tastaturpuffer eingeben (`type_text`)? Standard: nein.
     fn can_type_text(&self) -> bool { false }
     /// Speist Zeichen (PETSCII) in den Tastaturpuffer des Emulators. Sie werden verarbeitet, sobald die Maschine läuft.
@@ -262,7 +326,7 @@ pub fn install_hint(pkg: &str) -> String {
 /// Windows: übliche Installationsordner unter `Programme`, deren Name zum Emulator passt (Xemu: „xemu“, VICE: „vice“, atari800: „atari800“), je auch mit `bin`
 #[cfg(windows)]
 fn windows_dirs(name: &str) -> Vec<std::path::PathBuf> {
-    let key = match name { "xmega65" => "xemu", "x64sc" | "x128" | "xplus4" | "xvic" => "vice", "atari800" => "atari800", "Fujisan" | "fujisan" => "fujisan", "Altirra64" | "Altirra" => "altirra", _ => return vec![] };
+    let key = match name { "xmega65" => "xemu", "x64sc" | "x128" | "xplus4" | "xvic" => "vice", "atari800" => "atari800", "Fujisan" | "fujisan" => "fujisan", "Altirra64" | "Altirra" => "altirra", "denise" | "Denise" => "denise", _ => return vec![] };
     let mut v = vec![];
     for var in ["ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"] {
         let Some(base) = (if var == "LOCALAPPDATA" { vc_core::userdirs::env_ordner(var) } else { std::env::var_os(var).map(std::path::PathBuf::from) }) else { continue };

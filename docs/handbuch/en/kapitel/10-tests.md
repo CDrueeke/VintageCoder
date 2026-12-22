@@ -8,7 +8,7 @@ siehe_auch: [debugger, bauen-starten, systeme]
 referenz: [tests, debugger]
 teil: Part III: Checking
 i18n_status: maschinell
-i18n_quelle: fd66b7d1b419
+i18n_quelle: 90ee04bbe102
 ---
 
 # Automatic testing
@@ -127,7 +127,7 @@ A typical error message looks like this: *Expectation "peekw($0200) == 90000" is
 
 If a test fails and you do not see why, select it and click **Debug this test**. The button exists only for emulator tests that use the trap, not for static checks, mailbox or measurement tests. VintageCoder starts a debug session with the "trap" of the test and opens the **Debug** area. There, next to the status, you see the note **Test session**. The program stops right at the start of the call, with the start values from the `setup`. From there you go on step by step and see registers, flags and memory (see [The debugger](kapitel:debugger)). This button does not build again: Build with **F7** first, so that the program matches the test. Debugging in trap mode does not exist for every target system; then VintageCoder reports this.
 
-![The debug area with the note 'Test session' next to the status 'Stopped at $C000'; the program is stopped at the start of the selected test.](bild:debug-test-sitzung "A debug session for a single test.")
+![The Debug area with 'Stopped at $C000 - Test session' in the title line (programmtest.asm); the program is stopped at the start of the selected test. The middle shows the view Code + Disassembly from $C000, and on the left is an Execute breakpoint at $C003.](bild:debug-test-sitzung "A debug session for a single test.")
 
 ## Step by step: read a failure
 

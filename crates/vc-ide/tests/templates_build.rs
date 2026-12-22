@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Jede Vorlage des Wizards (und jede ihrer Varianten) muss für jedes ihrer Systeme bauen (Assembler und natives BASIC).
+//! Jede Vorlage des Wizards (und jede ihrer Varianten) muss im Build für jedes ihrer Systeme gelingen (Assembler und natives BASIC).
 use std::path::PathBuf;
 use vc_media::wizard;
 use vc_ide::build::{build, Ctx};

@@ -9,7 +9,7 @@ mkdirSync(out, { recursive: true }); copyFileSync(bild_png, join(a, "projektbild
 const browser = await webkit.launch(); const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
 const liste = []; const bild = async (name, punkt, soll, voll = false) => { await page.waitForTimeout(500); await page.screenshot({ path: join(out, name + ".png"), fullPage: voll }); liste.push([punkt, name + ".png", soll]); };
 const V = (js, x) => page.evaluate(js, x); const w = (ms = 500) => page.waitForTimeout(ms);
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await V(async () => { await window.__vc.setLanguage("de"); window.__vc.setTheme("dark"); }); await w(700);
 await bild("start-01-leer", "S-1", "Erststart ohne zuletzt geöffnete Projekte: Kopf mit Logo, drei Aktionskarten, Hinweis, Beispielkarten, erkannte Emulatoren und Tastenkürzel");
 await V(async (p) => { await window.__vc.openProject(p); }, b); await w(500); await V(async (p) => { await window.__vc.openProject(p); }, a); await w(700);

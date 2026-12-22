@@ -68,7 +68,7 @@ Die Schriften sind unverändert eingebettet. Die OFL erlaubt Einbetten und Weite
 
 ### Pakete der neuen Oberfläche (`vc-gui`, `vc-gui-ui`, `vc-gui-editor`, `vc-i18n`)
 
-Erzeugt mit `python3 tools/gui_notices.py` aus `cargo metadata` (macOS, Windows, Linux, ohne Dev-Abhängigkeiten): **663 Pakete** außer den eigenen. Direkte Abhängigkeiten der drei Crates: `accesskit`, `accesskit_macos`, `cpal`, `fluent-bundle`, `iced`, `muda`, `objc2`, `objc2-foundation`, `raw-window-handle`, `rfd`, `serde`, `serde_json`, `tauri`, `tauri-build`, `tauri-plugin-dialog`, `tauri-plugin-single-instance`, `tokio`, `unic-langid`. Die Liste ist ein Auszug des Gesamtbestands oben und wird bei jeder Änderung der Abhängigkeiten neu erzeugt (Prüfung: `python3 -m unittest tools.test_gui_notices`).
+Erzeugt mit `python3 tools/gui_notices.py` aus `cargo metadata` (macOS, Windows, Linux, ohne Dev-Abhängigkeiten): **663 Pakete** außer den eigenen. Direkte Abhängigkeiten der drei Crates: `accesskit`, `accesskit_macos`, `cpal`, `fluent-bundle`, `gtk`, `iced`, `muda`, `objc2`, `objc2-foundation`, `raw-window-handle`, `rfd`, `serde`, `serde_json`, `tauri`, `tauri-build`, `tauri-plugin-dialog`, `tauri-plugin-single-instance`, `tokio`, `unic-langid`. Die Liste ist ein Auszug des Gesamtbestands oben und wird bei jeder Änderung der Abhängigkeiten neu erzeugt (Prüfung: `python3 -m unittest tools.test_gui_notices`).
 
 | Paket | Version | Lizenz | Quelle |
 |---|---|---|---|

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Daten (E11): Hex-Ansicht (Binärdateien nur lesen, seitenweise, Suche) und Speicherkarte (Belegung der 256 Seiten aus dem letzten Bau, Seitenplan je Bankumschaltung, Prüfungen).
+//! Daten (E11): Hex-Ansicht (Binärdateien nur lesen, seitenweise, Suche) und Speicherkarte (Belegung der 256 Seiten aus dem letzten Build, Seitenplan je Bankumschaltung, Prüfungen).
 //! Rechnen tut `vc_ide_model::memmap_facts`; hier steht nur die Aufbereitung als JSON.
 use crate::docstore::Fehler;
 use serde_json::{json, Value};
@@ -20,7 +20,7 @@ pub fn hex_dateien(root: &Path, rels: &[String]) -> Vec<Value> {
     }).collect()
 }
 
-/// Gebaute Dateien im Ordner `build/` (Programme, Diskettenabbilder, Rohdaten; bis zu drei Ebenen tief), relativ zum Projekt
+/// Dateien aus dem Build im Ordner `build/` (Programme, Diskettenabbilder, Rohdaten; bis zu drei Ebenen tief), relativ zum Projekt
 pub fn build_ergebnisse(root: &Path) -> Vec<String> {
     fn lauf(root: &Path, dir: &Path, tiefe: u32, out: &mut Vec<String>) {
         let Ok(rd) = std::fs::read_dir(dir) else { return };
@@ -77,7 +77,7 @@ pub fn hex_suche(root: &Path, rel: &str, anfrage: &str, von: usize) -> Result<Va
 fn art_schluessel(k: PageKind) -> &'static str { match k { PageKind::Ram => "ram", PageKind::Rom => "rom", PageKind::BasicRom => "basicrom", PageKind::KernalRom => "kernalrom", PageKind::CharRom => "charrom", PageKind::Io => "io", PageKind::Module => "module" } }
 fn kat_schluessel(c: PageCategory) -> &'static str { match c { PageCategory::Zeropage => "zeropage", PageCategory::Stack => "stack", PageCategory::Screen => "screen", PageCategory::Sprites => "sprites", PageCategory::Charset => "charset", PageCategory::Music => "music", PageCategory::Io => "io", PageCategory::Rom => "rom", PageCategory::Basic => "basic", PageCategory::Free => "free" } }
 
-/// Speicherkarte aus dem letzten Bau: Seitenplan (nach `preset`), Belegung, Legende, Prüfungen; `page`: Einzelheiten dieser Seite
+/// Speicherkarte aus dem letzten Build: Seitenplan (nach `preset`), Belegung, Legende, Prüfungen; `page`: Einzelheiten dieser Seite
 pub fn speicher(data: &Path, info: Option<&crate::bau::Info>, preset: Option<&str>, page: Option<u8>) -> Value {
     let Some(info) = info else { return json!({ "built": false }) };
     let banking = vc_target::load_target(data, &info.target).ok().and_then(|t| t.banking);

@@ -7,7 +7,7 @@ import { join } from "node:path";
 
 const [out, project] = process.argv.slice(2);
 if (!out || !project) { console.error("Aufruf: node tools/shots.mjs <Ausgabe> <Projektkopie>"); process.exit(2); }
-const URL = "http://127.0.0.1:1420/?bridge=17420";
+const URL = `http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`;
 const VIEWS = [
   { id: "01-start", project: false },
   { id: "02-code", mode: "code" },

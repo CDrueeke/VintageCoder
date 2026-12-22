@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! VC-20: Spielroutine für VIC-Songs (examples/vic20/musik). Das Beispiel wird gebaut (Medien werden dabei exportiert) und im 6502-Modell
+//! VC-20: Spielroutine für VIC-Songs (examples/vic20/musik). Das Beispiel wird per Build erzeugt (Medien werden dabei exportiert) und im 6502-Modell
 //! bildweise abgespielt; geprüft werden die Schreibzugriffe auf $900A-$900E.
 use std::path::{Path, PathBuf};
 use vc_ide::build::{build, Ctx};

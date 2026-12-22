@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Dateien neu ordnen: ein bestehendes Projekt nach `layout`, `rules` und den Kategorien in `assets` umsortieren.
 //! Ablauf: **Plan** (Vorschlag je Datei) → **Anwenden** (Sicherung in `.vcbackup/<Zeit>/`, Dateien verschieben, `.include`/`.incbin`-Pfade
-//! und die Projektdatei nachführen) → **Prüfbau** (gleiche Bytes wie vorher?) → bei Bedarf **Rückgängig**.
+//! und die Projektdatei nachführen) → **Prüf-Build** (gleiche Bytes wie vorher?) → bei Bedarf **Rückgängig**.
 //! Quellprogramme aus `sources`, `main` und `disk`, die üblichen Kopfdateien (README …) und Dateien in auf ein Target beschränkten Ordnern (`folders`) bleiben, wo sie sind.
 //! Studio-Dateien wandern nur, wenn `layout` einen Ordner für `studio` nennt; `.vctest`-Dateien nur in einen Ordner mit der Rolle „Tests“.
 use crate::importfiles::{self, apply_rules, dir_for, Category, Plan};
@@ -238,7 +238,7 @@ fn stamp() -> String {
 }
 
 /// Führt die Verschiebungen aus (Konflikte werden übersprungen). `file`: Pfad der `.vcprj`. Mit `data` (Hardware-Datenbank) wird vorher und
-/// nachher gebaut und verglichen. Bei einem Fehler mittendrin wird alles zurückgenommen.
+/// nachher per Build erzeugt und verglichen. Bei einem Fehler mittendrin wird alles zurückgenommen.
 pub fn apply(root: &Path, file: &Path, pf: &mut ProjectFile, moves: &[Move], data: Option<&Path>, rewrite: bool, progress: &dyn Fn(&str)) -> Result<Report, String> {
     let moves: Vec<Move> = moves.iter().filter(|m| !m.conflict && m.from != m.to).cloned().collect();
     if moves.is_empty() { return Err(vc_i18n::t!("reorganize-nichts-zu-verschieben").into()); }
@@ -249,7 +249,7 @@ pub fn apply(root: &Path, file: &Path, pf: &mut ProjectFile, moves: &[Move], dat
         if !importfiles::valid_dir(dir_of(&m.to)) { return Err(vc_i18n::t!("reorganize-p1-ungueltiger-zielordner", p1 = &m.to)); }
     }
     let rw = if rewrite { rewrites(root, &moves) } else { vec![] };
-    // Vorher bauen (nur zum Vergleich; scheitert es schon vorher, entfällt die Prüfung)
+    // Vorher der Build (nur zum Vergleich; scheitert es schon vorher, entfällt die Prüfung)
     if data.is_some() { progress(&vc_i18n::t!("reorganize-vorher-bauen")); }
     let before = data.map(|d| build_hashes(root, d, pf));
     progress(&vc_i18n::t!("reorganize-sicherung-anlegen"));
@@ -360,7 +360,13 @@ pub fn undo(root: &Path, backup: &Path) -> Result<usize, String> {
 
 fn sicherungsliste() -> Option<PathBuf> {
     #[cfg(test)]
-    let d = { let d = std::env::temp_dir().join(format!("vc_reorg_liste_{}", std::process::id())); let _ = std::fs::create_dir_all(&d); d };   // Tests nie in den echten Konfigurationsordner
+    let d = {   // Tests nie in den echten Konfigurationsordner
+        static LEEREN: std::sync::Once = std::sync::Once::new();
+        let d = std::env::temp_dir().join(format!("vc_reorg_liste_{}", std::process::id()));
+        // Liste eines früheren Laufs mit derselben Prozessnummer verwerfen, sonst gilt dessen Fingerabdruck als echt
+        LEEREN.call_once(|| { let _ = std::fs::remove_dir_all(&d); });
+        let _ = std::fs::create_dir_all(&d); d
+    };
     #[cfg(not(test))]
     // `VC_CONFIG_DIR` ersetzt den Konfigurationsordner (Tests anderer Pakete und Prozesse, die `apply` aufrufen)
     let d = match std::env::var_os("VC_CONFIG_DIR").filter(|d| !d.is_empty()) { Some(d) => PathBuf::from(d), None => vc_core::userdirs::config_dir()? };

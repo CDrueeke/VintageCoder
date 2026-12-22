@@ -9,7 +9,7 @@
 #   tools/linux-vm-test.sh rust      Rust über rustup installieren, falls `cargo` fehlt
 #   tools/linux-vm-test.sh build     Release-Build von vintagecoder und vcc
 #   tools/linux-vm-test.sh test      cargo test --workspace (Emulator-Tests laufen nur mit VC_EMU_TESTS=1)
-#   tools/linux-vm-test.sh smoke     Start prüfen: vcc baut ein Beispiel; die App rendert ein Bild und beendet sich (unter xvfb, falls kein DISPLAY)
+#   tools/linux-vm-test.sh smoke     Start prüfen: vcc führt den Build eines Beispiels aus; die App rendert ein Bild und beendet sich (unter xvfb, falls kein DISPLAY)
 #   tools/linux-vm-test.sh emus      Emulatoren (optional) installieren: VICE, atari800 und zeigen, was VintageCoder findet
 #   tools/linux-vm-test.sh all       deps, rust, build, test, smoke
 #

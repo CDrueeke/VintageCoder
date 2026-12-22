@@ -6,6 +6,7 @@
   import { artOfName, closeDecision, ed, leaveDecision, tabName } from "../editor.svelte";
   import { t } from "../i18n.svelte";
   import Dialog from "./Dialog.svelte";
+  import Auswahl from "./Auswahl.svelte";
   import BasicConvertDialog from "./BasicConvertDialog.svelte";
   // Zwei Dialoge des Editors: Name eingeben (Neu, Umbenennen, Löschen-Nachfrage) und „Ungespeicherte Änderungen“ beim Schließen eines Reiters
   let nameOpen = $state(false);
@@ -24,7 +25,10 @@
     nameOpen = false; ed.prompt = null; await p.onok(value, art);
   }
   const closeOpen = $derived(ed.closing !== null);
-  const leaveOpen = $derived(ed.leaving !== null);
+  // Esc schließt den Dialog von selbst: das zählt als „Abbrechen“, sonst bliebe die Nachfrage unbeantwortet (und wer darauf wartet, z. B. die Tour, hinge)
+  let leaveOpen = $state(false);
+  $effect(() => { leaveOpen = ed.leaving !== null; });
+  $effect(() => { if (!leaveOpen && ed.leaving) void leaveDecision("cancel"); });
 </script>
 
 {#if ed.prompt}
@@ -32,11 +36,11 @@
     {#snippet children()}
       <form onsubmit={(e) => { e.preventDefault(); void ok(); }} id="namefrm">
         {#if ed.prompt?.validate || ed.prompt?.value !== ""}
-          <label for="nameinp" style="display:block;margin-bottom:6px;color:var(--dim)">{ed.prompt!.label}</label>
+          <label for="nameinp" style="display:block;margin-bottom:var(--s-1);color:var(--dim)">{ed.prompt!.label}</label>
           <input id="nameinp" bind:this={input} bind:value class="inp" autocomplete="off" spellcheck="false" aria-invalid={err ? "true" : undefined} aria-describedby={err ? "nameerr" : undefined} />
-          {#if ed.prompt?.arts}<label for="nameart" style="display:block;margin:10px 0 6px;color:var(--dim)">{t("tree-art-label")}</label>
-            <select id="nameart" bind:value={art} class="inp">{#each ed.prompt.arts as a (a.id)}<option value={a.id}>{a.label}</option>{/each}</select>{/if}
-          {#if err}<p id="nameerr" role="alert" style="color:var(--err);margin-top:6px">{err}</p>{/if}
+          {#if ed.prompt?.arts}<span style="display:block;margin:var(--s-2) 0 var(--s-1);color:var(--dim)">{t("tree-art-label")}</span>
+            <Auswahl value={art} optionen={ed.prompt.arts.map((a) => ({ id: a.id, label: a.label }))} label={t("tree-art-label")} onchange={(id) => (art = String(id))} data={{ id: "nameart" }} />{/if}
+          {#if err}<p id="nameerr" role="alert" style="color:var(--err);margin-top:var(--s-1)">{err}</p>{/if}
         {:else}<p>{ed.prompt.label}</p>{/if}
       </form>
     {/snippet}
@@ -56,7 +60,7 @@
   {/snippet}
 </Dialog>
 
-<Dialog open={leaveOpen} title={t("leave-title")}>
+<Dialog bind:open={leaveOpen} title={t("leave-title")}>
   {#snippet children()}
     <p>{t("leave-frage", { n: ed.leaving?.items.length ?? 0 })}</p>
     <ul class="leave" aria-label={t("leave-title")}>{#each ed.leaving?.items ?? [] as it (it.name)}<li>{it.name}{#if it.scratch}&nbsp;<span class="dim">{t("leave-unbenannt")}</span>{/if}</li>{/each}</ul>
@@ -72,7 +76,7 @@
   {#snippet children()}
     <p>{t("scratch-frage", { n: sess.offer?.length ?? 0 })}</p>
     <ul class="leave">{#each sess.offer ?? [] as e (e.name)}<li>{e.name} <span class="dim">{t("scratch-zeichen", { n: e.text.length })}</span></li>{/each}</ul>
-    <p class="dim" style="font-size:12px">{t("scratch-hinweis")}</p>
+    <p class="dim" style="font-size:var(--fs-2)">{t("scratch-hinweis")}</p>
   {/snippet}
   {#snippet footer()}
     <button type="button" class="btn" onclick={() => void scratchAnswer(false)}>{t("close-verwerfen")}</button>
@@ -84,8 +88,7 @@
 <BasicConvertDialog />
 
 <style>
-  .leave { margin: 6px 0 0; padding-left: 20px; max-height: 220px; overflow: auto; }
-  .leave .dim { color: var(--dim); font-size: 12px; }
-  .inp { width: 100%; height: 32px; padding: 0 10px; border-radius: var(--r-ctl); border: 1px solid var(--line2); background: var(--raise); color: var(--text); font: inherit; }
-  .inp:focus-visible { box-shadow: var(--focus); outline: none; }
+  .leave { margin: var(--s-1) 0 0; padding-left: var(--s-4); max-height: 220px; overflow: auto; }
+  .leave .dim { color: var(--dim); font-size: var(--fs-2); }
+  .inp { width: 100%; }
 </style>

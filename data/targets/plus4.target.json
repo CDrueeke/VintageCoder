@@ -2,7 +2,7 @@
   "$schema": "https://vintagecoder.dev/schema/target-1.json",
   "target": {
     "id": "plus4",
-    "name": "Commodore Plus/4",
+    "name": "Plus/4 / C16",
     "cpu": "7501",
     "chips": [
       "ted",
@@ -27,13 +27,21 @@
     "dialect": "basic35",
     "loadAddr": "$1001"
   },
+  "memory": {
+    "default": "64k",
+    "configs": {
+      "16k": { "label": "16 KB", "ramEnd": "$3FFF", "viceModel": "c16",   "viceRamsize": 16, "basicFree": 12277 },
+      "32k": { "label": "32 KB", "ramEnd": "$7FFF", "viceModel": "c16",   "viceRamsize": 32, "basicFree": 28661 },
+      "64k": { "label": "64 KB", "ramEnd": "$FFFF", "viceModel": "plus4", "viceRamsize": 64, "basicFree": 60671 }
+    }
+  },
   "regions": [
     {
       "name": "ram",
       "start": "$0000",
       "end": "$FFFF",
       "kind": "ram",
-      "note": "64 KB RAM"
+      "note": "64 KB RAM (16 und 32 KB: ramEnd der Speicherstufe)"
     },
     {
       "name": "zeropage",
@@ -59,9 +67,9 @@
     {
       "name": "basic",
       "start": "$1001",
-      "end": "$7FFF",
+      "end": "$FCFF",
       "kind": "ram",
-      "note": "BASIC-3.5-Programme beginnen bei $1001"
+      "note": "BASIC-3.5-Programme beginnen bei $1001; Ende je Speicherstufe (ramEnd)"
     },
     {
       "name": "basic_rom",

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Rechtsklick (Auslieferungsbau): das Standardmenü der Webview (Neu laden, Autofill, …) erscheint nie; in Textfeldern kommt ein eigenes Menü
 // (Ausschneiden, Kopieren, Einfügen, Alles auswählen), sonst nichts. Ein geöffnetes Menü schließt, sobald ein anderes aufgeht.
-import { popupMenu } from "./cm-lsp";
+import { popupMenu } from "./popupmenu";
 import { t } from "./i18n.svelte";
 
 type Feld = HTMLInputElement | HTMLTextAreaElement;

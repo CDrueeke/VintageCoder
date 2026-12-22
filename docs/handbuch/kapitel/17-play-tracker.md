@@ -124,9 +124,9 @@ Längen, die sich nicht als eine Note schreiben lassen (zum Beispiel fünf Schri
 "main": "build/export/tune_play.bas"
 ```
 
-5. Baue mit **F7** und starte mit **F5**. Xemu startet und spielt das Stück.
+5. Starte den Build mit **F7** und das Programm mit **F5**. Xemu startet und spielt das Stück.
 
-> **Achtung:** Die BASIC-Datei muss **vor** dem Bauen existieren (Schritt 3); sonst meldet der Bau „Datei fehlt“. Nach jeder Änderung am Song exportierst du neu. Auf der Kommandozeile geht es mit `vcc media export music/tune_play.vcplay --format bas`.
+> **Achtung:** Die BASIC-Datei muss **vor** dem Build existieren (Schritt 3); sonst meldet der Build „Datei fehlt“. Nach jeder Änderung am Song exportierst du neu. Auf der Kommandozeile geht es mit `vcc media export music/tune_play.vcplay --format bas`.
 
 ## Hardware-Besonderheiten und Grenzen
 
@@ -139,14 +139,14 @@ Längen, die sich nicht als eine Note schreiben lassen (zum Beispiel fünf Schri
 
 1. **Exportieren …** (Werkzeugleiste oder **Cmd/Strg+Umschalt+E**) erzeugt `build/export/<name>.bas`.
 2. Trage die Datei als BASIC-Quelle ins Projekt ein (siehe das Beispiel oben) oder füge ihre Zeilen in ein eigenes BASIC-Programm ein.
-3. Mit **F7** bauen, mit **F5** im Emulator **Xemu** starten.
+3. Mit **F7** den Build starten, mit **F5** im Emulator **Xemu** starten.
 
 ## Fehlerfälle
 
 - **Der Klang im Editor weicht vom MEGA65 ab:** Er ist eine Näherung. Der erzeugte BASIC-Text wurde nicht auf echter Hardware geprüft.
 - **Eine Stimme bleibt stumm oder spielt falsch:** Prüfe, ob die Zelle wirklich eine Note enthält und ob die Hüllkurve (`T`) existiert.
 - **Das Stück ist zu schnell oder zu langsam:** Ändere in der Werkzeugleiste das **Tempo**. Es wird als `TEMPO` ins Programm geschrieben.
-- **Der Bau meldet „Datei fehlt“:** Der Export fehlt noch (siehe Achtung oben).
+- **Der Build meldet „Datei fehlt“:** Der Export fehlt noch (siehe Achtung oben).
 
 ## Wie geht es weiter?
 

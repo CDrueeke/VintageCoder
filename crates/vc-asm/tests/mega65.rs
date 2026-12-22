@@ -73,3 +73,39 @@ fn branchlong_jmp_keeps_far_branches_6502_compatible() {
     assert_eq!(&b[..5], &[0xD0, 0x03, 0x4C, 0xCD, 0x20]);
     assert_eq!(b.len(), 5 + 200 + 1);
 }
+
+/// Zyklen (nicht genommen, ungünstigster Fall) je Zeile; Messwerte am MEGA65 (ROM 920413), siehe tools/cpu45_messung.py
+fn zyklen(src: &str) -> Vec<(u8, u8)> {
+    let out = assemble(&format!(".org $2000\nl:\n{src}\n"), &cpu(), &Options::new("t.asm", Policy::Deny)).unwrap_or_else(|e| panic!("{src}: {e:?}"));
+    out.lines.iter().filter_map(|x| x.cycles).collect()
+}
+
+#[test]
+fn gemessene_zyklen_von_spruengen_und_q_befehlen() {
+    // Bxx: 2, genommen 4 (kein Seitenwechsel-Zuschlag); BRA immer 4; LBxx 4/5; LBRA 5; BBR/BBS 5/6
+    assert_eq!(zyklen("bne l"), vec![(2, 4)]);
+    assert_eq!(zyklen("bra l"), vec![(4, 4)]);
+    assert_eq!(zyklen("lbne l"), vec![(4, 5)]);
+    assert_eq!(zyklen("lbra l"), vec![(5, 5)]);
+    assert_eq!(zyklen("bbr0 $10,l"), vec![(5, 6)]);
+    assert_eq!(zyklen("bbs7 $10,l"), vec![(5, 6)]);
+    // Q-Befehle: eigene Werte inklusive Präfix; Flat-Form [zp],Z
+    assert_eq!(zyklen("ldq $10"), vec![(10, 10)]);
+    assert_eq!(zyklen("ldq [$10],z"), vec![(16, 16)]);
+    assert_eq!(zyklen("stq $1000"), vec![(10, 10)]);
+    assert_eq!(zyklen("aslq"), vec![(4, 4)]);
+    assert_eq!(zyklen("inq $10"), vec![(17, 17)]);
+    assert_eq!(zyklen("negq"), vec![(3, 3)]);
+}
+
+#[test]
+fn branchlong_auto_nimmt_zu_gross_geschaetzte_befehle_nicht_als_weiten_sprung() {
+    // dev#149: `lda zp` mit später definierter Zeropage-Konstante ist im ersten Lauf 3 Byte (absolut), am Ende 2 Byte. 60 davon = 180 Byte im ersten Lauf,
+    // 120 am Ende: der Sprung passt in die kurze Form und darf weder lang werden noch W203 melden.
+    let src = format!(".org $2000\n .branchlong auto\n beq done\n{}done: nop\nzp = $50\n", " lda zp\n".repeat(60));
+    let out = assemble(&src, &cpu(), &Options::new("t.asm", Policy::Deny)).unwrap();
+    let b = &out.segments[0].bytes;
+    assert_eq!(&b[..2], &[0xF0, 120], "kurzer BEQ mit Abstand 120");
+    assert_eq!(b.len(), 2 + 120 + 1);
+    assert!(out.warnings.iter().all(|w| w.code != "W203"), "{:?}", out.warnings);
+}

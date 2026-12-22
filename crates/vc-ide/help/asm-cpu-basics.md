@@ -77,7 +77,7 @@ Zyklen eines Blocks zählt VCASM mit `.cycles` (siehe [Direktiven](help:asm-dire
 ## Bekannte Eigenheiten (NMOS)
 
 - `jmp ($xxFF)` liest das High-Byte aus `$xx00` derselben Seite statt aus der nächsten.
-- Im Dezimalmodus sind nach `adc` und `sbc` die Flags N, V und Z nicht verlässlich.
+- Im Dezimalmodus sind nach `adc` die Flags N, V und Z nicht verlässlich; nach `sbc` stammen die Flags aus der Binärrechnung.
 - Die undokumentierten Befehle gehören nicht zum zugesicherten Befehlssatz, siehe [undokumentierte Befehle](help:asm-op-illegal).
 
 ```asm

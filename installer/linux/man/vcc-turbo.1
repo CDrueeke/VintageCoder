@@ -1,6 +1,6 @@
 .\" Erzeugt von "vcc man"; nicht von Hand ändern (Quelle: data/cli/*.json).
 .\" -*- coding: UTF-8 -*-
-.TH VCC\-TURBO 1 "" "VintageCoder 0.4.0" "VintageCoder Handbuch"
+.TH VCC\-TURBO 1 "" "VintageCoder 0.5.0" "VintageCoder Handbuch"
 .SH NAME
 vcc\-turbo \- Turbo BASIC XL: Diskette bereitstellen, prüfen, starten
 .SH ÜBERSICHT
@@ -15,7 +15,7 @@ vcc\-turbo \- Turbo BASIC XL: Diskette bereitstellen, prüfen, starten
 .SH BESCHREIBUNG
 Turbo BASIC XL: Diskette bereitstellen, prüfen, starten
 .PP
-Turbo BASIC XL läuft auf dem Atari von einer Diskette, die du selbst besitzen musst; VintageCoder liefert keine aus. Das Projekt bekommt eine Kopie davon (turbo/), beim Bauen entsteht daraus build/<name>.atr mit dem Programm als AUTORUN.BAS (vcc build), und vcc turbo run startet sie im Emulator.
+Turbo BASIC XL läuft auf dem Atari von einer Diskette, die du selbst besitzen musst; VintageCoder liefert keine aus. Das Projekt bekommt eine Kopie davon (turbo/), beim Build entsteht daraus build/<name>.atr mit dem Programm als AUTORUN.BAS (vcc build), und vcc turbo run startet sie im Emulator.
 .SH OPTIONEN
 .SS Form check
 Diskette prüfen: ist das Turbo BASIC XL?
@@ -63,7 +63,7 @@ Projektordner (mit .vcprj). Ohne Angabe gilt der aktuelle Ordner. (optional)
 \fB\-\-yes\fR
 Rückfrage überspringen.
 .SS Form run
-bauen und im Atari\-Emulator starten
+Build und Start im Atari\-Emulator
 .PP
 .TP
 \fIprojekt\fR
@@ -116,7 +116,7 @@ Turbo BASIC XL gehört nicht zum Lieferumfang von VintageCoder: Die Diskette mus
 .PP
 Entfernt in der Projektkopie alles außer DOS.SYS, DUP.SYS und AUTORUN.SYS (dann sind rund 480 statt 103 Sektoren frei; COMPILER.COM, RUNTIME.COM und die Beispielprogramme fallen weg). Dein Original bleibt unverändert.
 .PP
-Baut das Hauptprogramm, schreibt es als AUTORUN.BAS auf eine Kopie der Diskette (build/<name>.atr) und bootet sie im Standard\-Emulator des Atari (atari800; unter Windows auf Wunsch Altirra) in Laufwerk 1 ohne eingebautes BASIC. Nach dem Programmende (READY) wartet Turbo BASIC XL auf Eingaben. Altirra mit einer Turbo\-BASIC\-Diskette ist noch nicht geprüft.
+Erzeugt im Build das Hauptprogramm, schreibt es als AUTORUN.BAS auf eine Kopie der Diskette (build/<name>.atr) und bootet sie im Standard\-Emulator des Atari (atari800; unter Windows auf Wunsch Altirra) in Laufwerk 1 ohne eingebautes BASIC. Nach dem Programmende (READY) wartet Turbo BASIC XL auf Eingaben. Altirra mit einer Turbo\-BASIC\-Diskette ist noch nicht geprüft.
 .PP
 .SH RÜCKGABEWERT
 0 = sieht nach Turbo BASIC XL aus, keine Fehler, 1 = nicht erkannt, Fehler im Dateisystem oder Datei nicht lesbar, 2 = falscher Aufruf

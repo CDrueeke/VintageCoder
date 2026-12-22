@@ -8,7 +8,7 @@
   // Zeichenfläche (E3.1): Canvas mit lokalem Vorschaustrich. Beim Ziehen zeichnet die Fläche sofort selbst; beim Loslassen geht der ganze Strich als EIN Vorgang
   // an den Kern (ein Rückgängig-Schritt, Lücken werden dort mit Linien geschlossen). Textalternative: Pfeiltasten bewegen die Zellmarke, Eingabetaste setzt, die Zelle
   // wird angesagt (aria-live). Leertaste + Ziehen verschiebt die Fläche, Cmd/Strg + Mausrad zoomt.
-  let { view, fit = $bindable(8), fest = false }: { view: PixelView; fit?: number; fest?: boolean } = $props();   // fest: fester dunkler Hintergrund in allen Farbschemata (Sprite-Editor)
+  let { view, fit = $bindable(8), fest = false, marke = true }: { view: PixelView; fit?: number; fest?: boolean; marke?: boolean } = $props();   // fest: fester dunkler Hintergrund in allen Farbschemata (Sprite-Editor)
   let box: HTMLDivElement | undefined = $state();
   let cv: HTMLCanvasElement | undefined = $state();
   let W = $state(600), H = $state(400);
@@ -39,7 +39,7 @@
     const dpr = window.devicePixelRatio || 1; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     const g = cv.getContext("2d"); if (!g) return; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     const css = getComputedStyle(cv); const col = (n: string, f: string) => css.getPropertyValue(n).trim() || f;
-    const c1 = col("--check1", "#14171c"), c2 = col("--check2", "#1a1e25"), line = col("--line2", "rgba(255,255,255,.12)"), acc = col("--accent", "#8c7dff");
+    const c1 = col("--check1", "#14171c"), c2 = col("--check2", "#1a1e25"), line = col("--line2", "rgba(255,255,255,.12)"), acc = col("--accent", "#8c7dff"); // design-ok: Rückfallwerte der Zeichenfläche, falls die Variable fehlt
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const c = farbe(local[y * w + x] ?? 0);
       g.fillStyle = c ?? ((x + y) % 2 === 0 ? c1 : c2); g.fillRect(ox + x * cw, oy + y * ch, cw, ch);
@@ -193,13 +193,13 @@
   </div>
   <p id="sp-hilfe" class="sr">{t("sprite-flaeche-hilfe")}</p>
   <p class="sr" role="status" aria-live="polite" data-sp="ansage">{ansage}</p>
-  <span class="cur mono" data-sp="zelle" aria-hidden="true">{status}</span>
+  {#if marke}<span class="cur mono" data-sp="zelle" aria-hidden="true">{status}</span>{/if}
 </div>
 
 <style>
-  .area { position: relative; flex: 1; min-height: 0; min-width: 0; background: var(--canvas); border-radius: 10px; overflow: hidden; }
+  .area { position: relative; flex: 1; min-height: 0; min-width: 0; background: var(--canvas); border-radius: var(--r-ctl); overflow: hidden; }
   .wrap { position: absolute; inset: 0; outline: none; } .wrap:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
   canvas { display: block; touch-action: none; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .cur { position: absolute; right: 12px; bottom: 10px; padding: 3px 9px; border-radius: 12px; background: var(--card); border: 1px solid var(--line2); font-size: 12px; color: var(--dim); pointer-events: none; } .cur:empty { display: none; }
+  .cur { /* design-ok: Koordinatenanzeige auf der Zeichenfläche, DESIGN 11.30 */ position: absolute; right: 12px; bottom: 10px; padding: var(--s-1) var(--s-2); border-radius: var(--r-card); background: var(--card); border: 1px solid var(--line2); font-size: var(--fs-2); color: var(--dim); pointer-events: none; } .cur:empty { display: none; }
 </style>

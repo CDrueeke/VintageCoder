@@ -3,7 +3,7 @@
 ; ============================================================================================================
 ; Das Programm schreibt eine Begrüßung und alle 16 Farben mit Namen auf den Bildschirm und färbt den Rahmen
 ; Zeile für Zeile ein (Rasterstreifen).
-; Bedienung: mit F5 bauen und starten. Die Leertaste (oder der Feuerknopf) führt zurück zum BASIC.
+; Bedienung: mit F5 den Build und dann das Programm starten. Die Leertaste (oder der Feuerknopf) führt zurück zum BASIC.
 ;
 ; DIESES BEISPIEL ZEIGT DIESE ASSEMBLER-DIREKTIVEN UND -FUNKTIONEN VON VINTAGECODER (VCASM):
 ;   .target / .cpu      für welches System und welchen Prozessor übersetzt wird
@@ -14,8 +14,8 @@
 ;   .screencode         Text als Bildschirmcodes (so wie er im Bildschirmspeicher steht)
 ;   .fill               berechnete Tabelle; i ist die laufende Nummer
 ;   < und >             niedriges und hohes Byte einer Adresse
-;   .assert             Prüfung beim Bauen: bricht mit Meldung ab, wenn die Bedingung nicht stimmt
-;   lokale Marken       .name gilt nur bis zur nächsten Marke ohne Punkt
+;   .assert             Prüfung beim Build: bricht mit Meldung ab, wenn die Bedingung nicht stimmt
+;   lokale Labels       .name gilt nur bis zum nächsten Label ohne Punkt
 ; ============================================================================================================
 ; Zielsystem und Prozessor. "illegals = deny": undokumentierte Befehle sind hier ein Fehler.
 .target c64
@@ -36,8 +36,8 @@
 .basicstub start
 
 ; MAKRO: schreibt den Text bei "from" (Länge "length") nach Zeile "row", Spalte "col" in Farbe "color".
-; Beim Bauen wird an jeder Aufrufstelle der ganze Code eingesetzt und die Adresse ausgerechnet.
-; @loop ist eine Marke, die in jedem Aufruf neu ist.
+; Beim Build wird an jeder Aufrufstelle der ganze Code eingesetzt und die Adresse ausgerechnet.
+; @loop ist ein Label, die in jedem Aufruf neu ist.
 ; Die Klammern um (col) sind wichtig: Parameter werden als Text eingesetzt.
 ; Die Länge ergibt sich aus Anfang und Ende des Textes: du kannst ihn ändern, ohne etwas nachzuzählen.
 .macro print_at(row, col, from, to, color)
@@ -189,7 +189,7 @@ text19:  .screencode "leertaste: auf wiedersehen"
 text19_end:
 
 ; FARBTABELLE für die Streifen: .fill 256, Ausdruck, i erzeugt 256 Bytes; der Ausdruck wird für jedes i
-; (die Rasterzeile) beim BAUEN ausgerechnet. Das Programm selbst rechnet nichts.
+; (die Rasterzeile) beim BUILD ausgerechnet. Das Programm selbst rechnet nichts.
 bars:   .fill 256, (i >> 3) & 15, i
 
 ; Die Eingabebibliothek steht am Ende, weil hier echter Code eingefügt wird. Sie liefert input_init,
@@ -197,5 +197,5 @@ bars:   .fill 256, (i >> 3) & 15, i
 ; A runter, Leertaste Feuer.
 #include <c64/input.asm>
 
-; Prüfung beim Bauen: "*" ist die aktuelle Adresse. So fällt es auf, wenn das Programm zu groß wird.
+; Prüfung beim Build: "*" ist die aktuelle Adresse. So fällt es auf, wenn das Programm zu groß wird.
 .assert * <= $a000, "Programm passt nicht in den freien Speicher"

@@ -44,6 +44,7 @@ print "nur für den C64"
 ```
 
 - Die Bedingung ist `SYSTEM_` plus die Kennung des Zielsystems in Großbuchstaben (`SYSTEM_C64`, `SYSTEM_PLUS4`, `SYSTEM_ATARI8` …), ein mit `#define` festgelegter Name (wahr, wenn sein Wert nicht `0` ist) oder eines von beiden mit vorangestelltem `!` (nicht).
+- Beim Ziel Plus/4 / C16 gilt mit 16 KB Speicher `SYSTEM_C16`, mit 32 oder 64 KB `SYSTEM_PLUS4`.
 - `#else` ist wahlfrei, `#endif` schließt ab. Verschachteln ist erlaubt.
 - Ausgeschlossene Zeilen kommen nicht ins Programm. Meldungen zeigen trotzdem auf die richtige Zeile der Quelle.
 - Fehler im Aufbau (`#else` oder `#endif` ohne `#if`, zweites `#else`, `#if` ohne `#endif`, nicht lesbare Bedingung) melden **B175**.
@@ -61,7 +62,7 @@ Die Befehle der Dialekte unterscheiden sich. Ein `#if` hilft darum vor allem dor
 #include "pfad/datei.bas"
 ```
 
-- Die Zeile wird beim Bauen **durch den Inhalt der Datei ersetzt**, als hättest du ihn dort getippt. Labels, Zeilennummern und lange Namen der Datei gelten für das ganze Programm.
+- Die Zeile wird beim Build **durch den Inhalt der Datei ersetzt**, als hättest du ihn dort getippt. Labels, Zeilennummern und lange Namen der Datei gelten für das ganze Programm.
 - Der **Pfad** steht in Anführungszeichen und gilt **relativ zur Datei, die die Zeile enthält**. Eingebundene Dateien dürfen ihrerseits weitere einbinden, bis zu 8 Ebenen tief.
 - Die Zeile darf keine Zeilennummer tragen und muss allein stehen.
 - Zeilen der eingebundenen Datei ohne Nummer werden **mitnummeriert**, als ständen sie an der Stelle der `#include`-Zeile. Mit Nummer bleiben sie, wie sie sind.
@@ -96,7 +97,7 @@ Labels sind **für das ganze Programm eine einzige Namensliste**: `@zeig` aus de
 
 | Code | Meldung | Ursache |
 |---|---|---|
-| B120 | `#include "x": Datei nicht gefunden …` | Pfad falsch, oder die Datei entsteht erst beim Bauen (alter Exportpfad, siehe unten) |
+| B120 | `#include "x": Datei nicht gefunden …` | Pfad falsch, oder die Datei entsteht erst beim Build (alter Exportpfad, siehe unten) |
 | B121 | `#include "x": zu tief verschachtelt oder zyklisch` | Eine Datei bindet sich (über andere) selbst ein, oder mehr als 8 Ebenen |
 
 ```basic fehler
@@ -105,7 +106,7 @@ print "a"
 ```
 
 ```text
-main.bas:2: error B120: #include "gibtsnicht.bas": Datei nicht gefunden (bei exportierten Dateien: erst bauen bzw. exportieren)
+main.bas:2: error B120: #include "gibtsnicht.bas": Datei nicht gefunden (bei exportierten Dateien: erst den Build starten bzw. exportieren)
 ```
 
 ## Medien aus den Editoren einbinden
@@ -116,22 +117,63 @@ Sprites, Zeichensätze, Bildschirme und Songs entstehen in den Editoren (siehe [
 #include "graphics/hero.vcsprite"
 ```
 
-Du musst nichts exportieren: Beim Bauen wandelt VintageCoder das Medium selbst in DATA-Zeilen um und setzt sie an die Stelle der `#include`-Zeile. Das Ergebnis liegt zur Beschleunigung im Zwischenspeicher `build/.media-cache/` (eine lesbare Kopie heißt dort `<name>.data.bas`); du kannst den Ordner jederzeit löschen. Die Mediendatei bleibt unverändert, auch wenn du das Programm in Labels oder Nummern umwandelst (siehe [Werkzeuge](help:basic-tools)).
+Du musst nichts exportieren: Beim Build wandelt VintageCoder das Medium selbst in DATA-Zeilen um und setzt sie an die Stelle der `#include`-Zeile. Das Ergebnis liegt zur Beschleunigung im Zwischenspeicher `build/.media-cache/` (eine lesbare Kopie heißt dort `<name>.data.bas`); du kannst den Ordner jederzeit löschen. Die Mediendatei bleibt unverändert, auch wenn du das Programm in Labels oder Nummern umwandelst (siehe [Werkzeuge](help:basic-tools)).
 
 - Ein Medium wird je Programm nur **einmal** eingebunden. Ein zweites `#include` desselben Mediums überspringt der Übersetzer ohne Meldung.
-- Das Medium muss zum Zielsystem des Baus passen. Sonst, oder wenn die Datei fehlt oder kein Medium ist, meldet der Bau **B193** mit dem Grund.
+- Das Medium muss zum Zielsystem des Builds passen. Sonst, oder wenn die Datei fehlt oder kein Medium ist, meldet der Build **B193** mit dem Grund.
 - Mehrere Medien nebeneinander: Jedes bekommt sein Label `@<name>:`. Wie du die Daten liest, hängt vom Dialekt ab (siehe unten).
 - **Zeilennummer als Konstante:** Zu jedem Label `<name>` gibt es eine Konstante `<name>_line`, die beim Nummerieren durch die Zeilennummer des Labels ersetzt wird. Sie gilt nur, wenn mindestens ein Medium eingebunden ist, und nicht in Zeichenketten, `REM` und `DATA`. Bei Medien aus mehreren Teilen heißt sie `<medium>_<teil>_line` (zum Beispiel `font_chars_line`).
-- Im reinen Nummernmodus muss die Zeile, die auf das Medium folgt, eine größere Nummer tragen als die letzte Zeile des Mediums; sonst meldet der Bau **B100**.
-- Ist das Programm samt Medien größer als der freie Speicher, warnt **B195** (geprüft für C64: 38911 Byte, VC-20 ohne Erweiterung: 3583 Byte, Plus/4: 60671 Byte; andere Systeme sind nicht geprüft). Dann hilft Maschinencode mit `#asm` oder weniger DATA-Zeilen.
+- Im reinen Nummernmodus muss die Zeile, die auf das Medium folgt, eine größere Nummer tragen als die letzte Zeile des Mediums; sonst meldet der Build **B100**.
+- Ist das Programm samt Medien größer als der freie Speicher, warnt **B195** (geprüft für C64: 38911 Byte, VC-20 ohne Erweiterung: 3583 Byte, Plus/4 / C16: 12277, 28661 oder 60671 Byte je nach Speicher; andere Systeme sind nicht geprüft). Dann hilft Maschinencode mit `#asm` oder weniger DATA-Zeilen.
 
-Den `#include`-Eintrag musst du nicht tippen. Im Export-Dialog (Cmd/Strg+Umschalt+E) fügt **Als Include einfügen** die Zeile in den geöffneten Quelltext ein. Ist das Format dort **BASIC DATA**, kopiert **In Quelltext kopieren** die Daten in den Quelltext, mit angehaktem **Einleseroutine mitliefern** samt einer Einleseroutine.
+Den `#include`-Eintrag musst du nicht tippen. Im Export-Dialog (Cmd/Strg+Umschalt+E) fügt **Als Include einfügen** die Zeile in den geöffneten Quelltext ein. Ist das Format dort **BASIC DATA**, kopiert **In Quelltext kopieren** die Daten in den Quelltext, mit eingeschaltetem **Loader mitliefern** samt DATA-Loader.
 
-![Der Export-Dialog über dem Sprite-Editor mit der Datei graphics/bit.vcsprite im Format BASIC DATA, dem Ziel hello_basic.bas und den Knöpfen „Als Include einfügen“ und „In Quelltext kopieren“.](bild:basic-medium-include "Der Export-Dialog fügt die Include-Zeile in den Quelltext ein.")
+![Der Export-Dialog über dem Sprite-Editor mit der Datei graphics/bit.vcsprite im Format BASIC DATA, dem Ziel hello_basic.bas, dem ausgeschalteten Schalter „Loader mitliefern“ und den Knöpfen „Als Include einfügen“ und „In Quelltext kopieren“.](bild:basic-medium-include "Der Export-Dialog fügt die Include-Zeile in den Quelltext ein.")
+
+## DATA-Loader
+
+> **Experimentell:** Der DATA-Loader ist neu und noch nicht an Geräten erprobt. Prüfe das Ergebnis im Emulator, bevor du dich darauf verlässt.
+
+Mit dem Zusatz `loader` musst du keine Leseschleife schreiben. Der Build hängt ans Programmende ein `END`, den Loader und die `DATA`-Zeilen an:
+
+```
+GOSUB @load_hero
+PRINT "LOS GEHT'S"
+END
+#include "graphics/hero.vcsprite" loader
+```
+
+- **Aufruf:** `GOSUB @load_<name>` lädt die Daten und zeigt sie an, in einem Programm mit Zeilennummern `GOSUB load_<name>_line`. Mit `noactivate` lädt der Aufruf nur, `GOSUB @show_<name>` zeigt später an.
+- **Adresse:** Der Speicherplatz wird automatisch gewählt; mit `at=$3000` bestimmst du ihn selbst. Jedes System verlangt seine Ausrichtung; passt die Adresse nicht, nennt **B199** den Grund. Fahre mit der Maus über die `#include`-Zeile: Du siehst Ziel, Schutz, freien Speicher, Platz im Programm, Ladezeit und Aufruf.
+- **Speicherschutz:** Liegt ein Ziel im BASIC-Speicher, hält der Loader es frei, je nach System mit einer tieferen Obergrenze, der Grafik-Reservierung, `MEM` oder `RAMTOP`. Rufe die Loader deshalb **am Programmanfang** auf, bevor Zeichenketten entstehen.
+- **Variablen:** Der Loader benutzt `ZA` und `ZB`, auf dem Atari auch `ZS`. Eigene Variablen dieses Namens (in Commodore-BASIC zählen die ersten zwei Zeichen, zum Beispiel `ZAHL`) meldet der Build mit **B200**.
+- **DATA-Zeiger:** Der Build setzt ihn selbst; nach dem Laden steht er wieder am Anfang (`RESTORE`), deine eigenen `DATA` liest du wie gewohnt.
+- **Meldungen:** **B197** (Zusatz nicht verstanden), **B198** (System oder Art nicht vorhanden), **B199** (kein Platz, falsche Adresse, Programm reicht ins Ziel), **B201** (wenig freier Speicher).
+
+### Was der Loader je System lädt
+
+| System | Medien | Schutz |
+| --- | --- | --- |
+| C64 (BASIC V2) | Sprites (bis acht Dateien), Zeichensätze, Textbildschirme (40 × 25), Tile-Bänke, Tracker-Lieder | Obergrenze (`POKE 56`) |
+| C128 (BASIC 7.0) | Sprites, Zeichensätze, Textbildschirme (40 × 25), Tile-Bänke | `GRAPHIC 1` |
+| Plus/4 und C16 (BASIC 3.5) | Zeichensätze, Textbildschirme, Tile-Bänke | `GRAPHIC 1`, mit 16 KB die Obergrenze |
+| VC-20 (BASIC V2) | Zeichensätze (64 Zeichen, nur ohne Erweiterung oder mit 3 KB), Textbildschirme (22 × 23) | Obergrenze (`POKE 56`) |
+| MEGA65 (BASIC 65) | Sprites, Zeichensätze, Textbildschirme (40 Spalten), Paletten, Tile-Bänke, PLAY-Lieder | `MEM` |
+| Atari BASIC und Turbo BASIC XL | Zeichensätze (128 Zeichen), Textbildschirme (40 × 24), ein Player/Missile-Medium, Tile-Bänke | `RAMTOP` (`POKE 106`) |
+
+- **C128:** Bei Multicolor-Zeichensätzen setzt der Loader zusätzlich `POKE 216,255`; der Editor fasst den Videochip dann nicht mehr an.
+- **Atari:** Der erste Aufruf kann das Bild neu öffnen (`GRAPHICS 0`). Ein späteres `GRAPHICS` setzt Zeichensatz und Player zurück; rufe danach `GOSUB @show_<name>` erneut auf.
+- **Tile-Bänke:** Der Loader lädt den Zeichensatz, den der Build aus den Tiles zusammensetzt (bis zum höchsten benutzten Code), und zeigt den **ersten Screen** der Bank fertig an. Der Screen muss genau so breit wie der Textbildschirm des Systems und darf nicht höher sein, sonst meldet der Build einen Fehler; Zellen ohne Tile bekommen Code 0. Bei einem Zeichensatz, der größer ist als das System lädt (VC-20: 64 Zeichen), bricht der Build ab, statt zu kürzen. `at=` gilt für den Zeichensatz. Scrollen und weitere Screens sind Sache deines Programms.
+- **Lieder:** Ein **Tracker-Lied** (C64) übersetzt der Build samt Abspielroutine für den gewählten Platz (Standard `$C000`); `GOSUB @load_<name>` lädt es und startet es per `SYS` als Rasterinterrupt, BASIC läuft weiter (Zeropage `$F7`–`$FA`, PAL-Tabelle; die Uhr `TI` läuft dabei im Bildtakt). Ein Stopp-Aufruf ist nicht vorgesehen. Ein **PLAY-Lied** (MEGA65) wird als BASIC-Zeilen (`ENVELOPE`, `TEMPO`, `PLAY`) ohne `DATA` eingefügt. PLAY-Lieder sind BASIC-Zeilen ohne `DATA`; der Export-Dialog erzeugt dafür keinen Loader. Lieder anderer Systeme lädt der Loader nicht (**B198**); kann ein Tracker-Lied für den Platz nicht übersetzt werden, meldet **B199** den Grund.
+- **Nicht vorhanden:** PET. Dort meldet der Build **B198**.
+- **Geprüft:** in VICE, Xemu und atari800, nicht an Geräten. Das Tracker-Lied ist in VICE bis zum laufenden Rasterinterrupt geprüft, der Klang selbst nicht; das PLAY-Lied nur als erzeugter Text.
+- **Beispiel:** `bit_basic.bas` in den Beispielprojekten **figur** (C64, C128, MEGA65, Atari).
+
+Im Export-Dialog gibt es dasselbe als Schalter **Loader mitliefern**; wo es keinen Loader gibt, steht dort **Einleseroutine mitliefern** (siehe [Export](help:export)).
 
 ### Der alte Weg über `build/export`
 
-Früher hat der Bau jedes Medium nach `build/export/<name>.data.bas` exportiert, und du hast diese Datei eingebunden. Das geht noch, ist aber veraltet: Der Bau warnt mit **B194** und nennt die Mediendatei, die du stattdessen einbinden sollst. Die Kommandozeile stellt alte Projekte um: `vcc migrate includes` zeigt, was sich ändern würde, und `vcc migrate includes --apply` schreibt es.
+Früher hat der Build jedes Medium nach `build/export/<name>.data.bas` exportiert, und du hast diese Datei eingebunden. Das geht noch, ist aber veraltet: Der Build warnt mit **B194** und nennt die Mediendatei, die du stattdessen einbinden sollst. Die Kommandozeile stellt alte Projekte um: `vcc migrate includes` zeigt, was sich ändern würde, und `vcc migrate includes --apply` schreibt es.
 
 ### Aufbau der erzeugten DATA-Zeilen
 
@@ -215,15 +257,15 @@ Mit `#asm` legst du Maschinencode zum BASIC-Programm. Die Zeile nennt eine Assem
 #asm "player.asm" with "music/tune.vcsong"
 ```
 
-Beim Bauen übersetzt VintageCoder die Datei mit dem Assembler und legt den Code so ab:
+Beim Build übersetzt VintageCoder die Datei mit dem Assembler und legt den Code so ab:
 
-Die Assembler-Datei braucht eine Anfangsadresse, in der Regel `.org asm_base`: Diese Adresse setzt der Bau passend zum System ein. Ohne `.org` meldet der Assembler **E300**.
+Die Assembler-Datei braucht eine Anfangsadresse, in der Regel `.org asm_base`: Diese Adresse setzt der Build passend zum System ein. Ohne `.org` meldet der Assembler **E300**.
 
 
-- **Commodore (C64, VC-20, C128, Plus/4, C16):** hinter den BASIC-Text im Programm. Seine Adresse hängt von der Länge des Programms ab; der Bau rechnet sie aus und wiederholt das, bis sie stabil ist (höchstens acht Durchgänge, sonst **B177**).
+- **Commodore (C64, VC-20, C128, Plus/4, C16):** hinter den BASIC-Text im Programm. Seine Adresse hängt von der Länge des Programms ab; der Build rechnet sie aus und wiederholt das, bis sie stabil ist (höchstens acht Durchgänge, sonst **B177**).
 - **MEGA65 und Atari:** als **DATA-Zeilen** ab dem Label `@asm_data`. Das Programm lädt sie selbst an die feste Adresse (`RESTORE @asm_data`, dann lesen). Auf dem Atari liegt der Code unter `$A000` an einer Seitengrenze. Auf dem MEGA65 liegt er ab `$1800` (1792 Byte); ein größeres Programm setzt ein festes `.org` in `$8000`–`$BFFF`.
 
-Im Programmtext nennst du die Labels des Assembler-Codes mit dem Vorsatz `asm.`, zum Beispiel `SYS asm.start`. Der Bau setzt die Dezimaladresse ein (nicht in Zeichenketten, hinter `REM` und in `DATA`). Dazu gibt es `asm.base_addr` (Anfang des Codes) und `asm.base_page` (die Seite, zum Beispiel für `POKE 106` auf dem Atari). Setzt dein Code ein festes `.org`, nennen beide diese Adresse.
+Im Programmtext nennst du die Labels des Assembler-Codes mit dem Vorsatz `asm.`, zum Beispiel `SYS asm.start`. Der Build setzt die Dezimaladresse ein (nicht in Zeichenketten, hinter `REM` und in `DATA`). Dazu gibt es `asm.base_addr` (Anfang des Codes) und `asm.base_page` (die Seite, zum Beispiel für `POKE 106` auf dem Atari). Setzt dein Code ein festes `.org`, nennen beide diese Adresse.
 
 **Atari:** Eine Routine, die BASIC mit `USR` aufruft, muss zuerst mit `pla` die Anzahl der Argumente vom Stack holen (auch ohne Argumente), sonst stürzt der Rechner beim `rts` ab.
 
@@ -234,7 +276,7 @@ sys asm.start
 
 Mit `with` gibst du weitere Dateien mit, zum Beispiel einen Song; die Namen gehen unverändert an den Assembler, ein Medium löst er selbst auf (siehe [Direktiven des Assemblers](help:asm-directives)).
 
-Mehrere `#asm`-Zeilen sind erlaubt. Der Bau legt die Dateien in der Reihenfolge der Zeilen nacheinander ab. Alle ihre Labels stehen als `asm.label` zur Verfügung; heißt ein Label in zwei Dateien gleich, gilt das der ersten. Eine `#asm`-Zeile in einer mit `#include` eingebundenen Datei gilt für das ganze Programm.
+Mehrere `#asm`-Zeilen sind erlaubt. Der Build legt die Dateien in der Reihenfolge der Zeilen nacheinander ab. Alle ihre Labels stehen als `asm.label` zur Verfügung; heißt ein Label in zwei Dateien gleich, gilt das der ersten. Eine `#asm`-Zeile in einer mit `#include` eingebundenen Datei gilt für das ganze Programm.
 
 ### Programme mit Namen: `as name`
 
@@ -251,8 +293,8 @@ SYS asm.player.play
 
 - **Labels:** `asm.name.label`. Gleiche Labels in verschiedenen Programmen stören sich nicht. Dazu gibt es `asm.name.base_addr` und `asm.name.base_page`. Programme ohne Namen behalten `asm.label`; beides lässt sich mischen.
 - **Loader:** `GOSUB @asm_name` ruft den Loader auf, einmal genügt. Auf **Commodore** steht der Code beim Laden schon im Speicher, der Aufruf tut nichts (damit dasselbe Programm überall läuft). Auf **MEGA65** und **Atari** liest der Loader die DATA-Zeilen des Programms (`@asm_name_data`) in den Speicher. Auf dem MEGA65 beginnt er mit `BANK 0`, das bleibt danach gesetzt.
-- **Was der Bau dafür anfügt:** Hinter den Programmtext kommt ein `END` (das Programm läuft so nicht in einen Loader hinein), dann je Programm der Loader. Er benutzt die Variablen `ZA`, `ZN`, `ZI` und `ZB` (auf dem C64 mit `data` auch `ZS$`) und stellt mit `RESTORE` die DATA-Zeiger neu; lies eigene DATA-Zeilen danach mit einem eigenen `RESTORE @label`.
-- **Namen:** Buchstaben, Ziffern und `_`, nicht mit einer Ziffer am Anfang, ohne Unterschied zwischen Groß und Klein. Jeder Name nur einmal; sonst meldet der Bau **B177**.
+- **Was der Build dafür anfügt:** Hinter den Programmtext kommt ein `END` (das Programm läuft so nicht in einen Loader hinein), dann je Programm der Loader. Er benutzt die Variablen `ZA`, `ZN`, `ZI` und `ZB` (auf dem C64 mit `data` auch `ZS$`) und stellt mit `RESTORE` die DATA-Zeiger neu; lies eigene DATA-Zeilen danach mit einem eigenen `RESTORE @label`.
+- **Namen:** Buchstaben, Ziffern und `_`, nicht mit einer Ziffer am Anfang, ohne Unterschied zwischen Groß und Klein. Jeder Name nur einmal; sonst meldet der Build **B177**.
 
 ### Code als DATA-Zeilen auf dem C64: `data`
 
@@ -264,8 +306,8 @@ GOSUB @asm_rahmen
 SYS asm.rahmen.setzen
 ```
 
-- **Ort:** ganz oben im BASIC-Speicher, unter `$A000` an einer Seitengrenze. Der Bau rechnet die Adresse aus der Größe des Codes.
-- **Loader:** `GOSUB @asm_name` senkt zuerst die Obergrenze des BASIC-Speichers ab (`$37/$38`) und den Zeiger der Zeichenketten (`$33/$34`), damit Variablen und Zeichenketten den Code nicht überschreiben. Dann liest er die DATA-Zeilen. Ruf ihn **am Programmanfang** auf, bevor das Programm Zeichenketten erzeugt. Ein `CLR` nutzt er nicht, `GOSUB` und `RETURN` bleiben also heil. Weil BASIC V2 kein `RESTORE zeile` kennt, sucht er seine Daten über eine Zeichenkette als Marke im ersten DATA-Element; am Ende steht `RESTORE`, danach liest dein Programm seine DATA-Zeilen wieder von vorn.
+- **Ort:** ganz oben im BASIC-Speicher, unter `$A000` an einer Seitengrenze. Der Build rechnet die Adresse aus der Größe des Codes.
+- **Loader:** `GOSUB @asm_name` senkt zuerst die Obergrenze des BASIC-Speichers ab (`$37/$38`) und den Zeiger der Zeichenketten (`$33/$34`), damit Variablen und Zeichenketten den Code nicht überschreiben. Dann liest er die DATA-Zeilen. Ruf ihn **am Programmanfang** auf, bevor das Programm Zeichenketten erzeugt. Ein `CLR` nutzt er nicht, `GOSUB` und `RETURN` bleiben also heil. Weil BASIC V2 kein `RESTORE zeile` kennt, sucht er seine Daten über eine Zeichenkette als Kennung im ersten DATA-Element; am Ende steht `RESTORE`, danach liest dein Programm seine DATA-Zeilen wieder von vorn.
 - **Mehrere Programme:** Sobald eine `#asm`-Zeile `data` trägt, kommen alle Programme der Datei als DATA-Zeilen ins Programm; sie liegen nebeneinander unter `$A000`.
 - **Programme ohne Namen** (`#asm "datei.asm" data`) bekommen keinen Loader, nur die DATA-Zeilen ab `@asm_data`; du lädst sie selbst und senkst die Obergrenze mit `asm.base_page` ab.
 - **Systeme:** In dieser Version kennen C64, MEGA65 und Atari `data`. Auf MEGA65 und Atari ändert es nichts (dort sind DATA-Zeilen ohnehin der Normalfall). C128, Plus/4, C16 und VC-20 melden **B177** (noch nicht unterstützt).
@@ -286,15 +328,15 @@ POKE asm.rahmen.farbe, 5
 SYS asm.rahmen.setzen
 ```
 
-- Im Block gilt der Assembler von VintageCoder. Ein `.org asm_base` setzt der Bau selbst davor; du brauchst es nicht.
+- Im Block gilt der Assembler von VintageCoder. Ein `.org asm_base` setzt der Build selbst davor; du brauchst es nicht.
 - Auch der Block versteht `data`: `#asm rahmen data`.
-- Der Bau ist derselbe wie mit der Datei-Form. Fehler im Block melden die Zeile im BASIC-Text.
-- **Im Editor** ist der Block Assembler: Farben, Formatierer (Spalten für Marke, Befehl und Kommentar), Karten (Befehle mit den Adressierungsarten des Prozessors, Direktiven, Zahlen, Marken des Blocks) und Faltung gelten dort; Umnummerieren und die Umwandlung zwischen Zeilennummern und Labels lassen den Block unberührt.
+- Der Build ist derselbe wie mit der Datei-Form. Fehler im Block melden die Zeile im BASIC-Text.
+- **Im Editor** ist der Block Assembler: Farben, Formatierer (Spalten für Label, Befehl und Kommentar), Karten (Befehle mit den Adressierungsarten des Prozessors, Direktiven, Zahlen, Labels des Blocks) und Faltung gelten dort; Umnummerieren und die Umwandlung zwischen Zeilennummern und Labels lassen den Block unberührt.
 - Fehler: **B177** meldet einen fehlenden oder ungültigen Namen und ein fehlendes `#endasm`.
 
 ### Prüfung auf Konflikte
 
-Auf C64 (mit `data`), MEGA65 und Atari prüft der Bau, wo der Code liegt. Das Standardverfahren legt ihn selbst richtig ab. Ein festes `.org` im Code ist erlaubt, wenn es im freien Speicher des Systems liegt:
+Auf C64 (mit `data`), MEGA65 und Atari prüft der Build, wo der Code liegt. Das Standardverfahren legt ihn selbst richtig ab. Ein festes `.org` im Code ist erlaubt, wenn es im freien Speicher des Systems liegt:
 
 | System | erlaubt für Code als DATA-Zeilen |
 |---|---|
@@ -302,11 +344,11 @@ Auf C64 (mit `data`), MEGA65 und Atari prüft der Bau, wo der Code liegt. Das St
 | MEGA65 | `$1800`–`$1EFF` (Standardplatz, 1792 Byte), `$8000`–`$BFFF` (Bank 0) |
 | Atari | `$0600`–`$06FF`, `$4000`–`$9FFF` |
 
-Liegt der Code woanders (Bildschirm, E/A, ROM, Zeropage, Stack) oder überlappt er ein anderes Programm, meldet der Bau **B114** mit Adresse und erlaubten Bereichen. Reicht der BASIC-Text bis an den Code heran, meldet er auf C64 (mit `data`) und MEGA65 **B177**; auf dem Atari findet diese Prüfung nicht statt. Bei festem `.org` unterhalb der berechneten Adresse (C64 mit `data`) senkt der Loader die Obergrenze bis dorthin ab.
+Liegt der Code woanders (Bildschirm, E/A, ROM, Zeropage, Stack) oder überlappt er ein anderes Programm, meldet der Build **B114** mit Adresse und erlaubten Bereichen. Reicht der BASIC-Text bis an den Code heran, meldet er auf C64 (mit `data`) und MEGA65 **B177**; auf dem Atari findet diese Prüfung nicht statt. Bei festem `.org` unterhalb der berechneten Adresse (C64 mit `data`) senkt der Loader die Obergrenze bis dorthin ab.
 
 Fehler: **B177** meldet eine falsche Schreibweise (erwartet wird `#asm "datei.asm" [with "song.asm"] [as name] [data]`), ein Label `asm.name`, das der Code nicht festlegt, ein zu großes Programm samt Code (es endet über dem Speicher) und Code, der auf dem Atari nicht unter `$A000` passt. **B173** meldet, dass die Zeilennummern im Nummernmodus nicht für die DATA-Zeilen des Codes reichen. **B195** warnt, wenn das Programm nicht in den freien Speicher passt.
 
-![Der Code-Editor mit der BASIC-Datei test.bas, die Zeilen mit #define, #if, #else und #asm mit der Datei code.asm enthält. Über dem Text steht eine Hilfekarte zu „#asm datei.asm“, die erklärt, dass Maschinencode eingebunden wird und asm.name die Adresse eines Labels ergibt.](bild:basic-asm-direktive "Die Hilfekarte zur Direktive #asm im BASIC-Editor.")
+![Der Code-Editor mit der BASIC-Datei test.bas, die Zeilen mit #define, #if, #else, #endif und #asm mit der Datei code.asm enthält. In der letzten Zeile steht der Cursor hinter der gerade getippten Direktive #asm code.asm.](bild:basic-asm-direktive "Die Direktive #asm bindet eine Assembler-Datei in das BASIC-Programm ein.")
 
 Daneben gibt es zwei ältere Wege:
 

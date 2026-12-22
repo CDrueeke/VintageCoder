@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Media-Modell und Exporte: Sprites, Player-Missile-Grafik, Zeichensätze, Bildschirme und Kachelkarten.
+//! Media-Modell und Exporte: Sprites, Player-Missile-Grafik, Zeichensätze, Bildschirme und Tilemaps.
 //!
 //! Natives Format (`<name>.vc<art>`, z. B. `font.vcchar`): Pixel als Zeilen-Strings aus Hex-Ziffern (Palettenindex je Pixel), damit Git-Diffs lesbar bleiben.
 pub mod naming;
@@ -232,7 +232,7 @@ pub fn encode_screen(media: &Media, p: &Profile) -> Result<(Vec<u8>, Vec<u8>), S
     Ok((grid("chars")?, if p.raw["colorRam"].as_bool().unwrap_or(false) { grid("attrs")? } else { vec![] }))
 }
 
-/// Kachelkarte: (Kachelzeichen je Kachel (w×h Codes), Karte als Kachelindizes, Kachelfarben).
+/// Tilemap: (Tile-Zeichen je Tile (w×h Codes), Map als Tile-Indizes, Tile-Farben).
 pub fn encode_tilemap(media: &Media, p: &Profile) -> Result<(Vec<u8>, Vec<u8>, Vec<u8>), String> {
     let (tw, th) = (p.raw["tileWidth"].as_u64().unwrap_or(2) as usize, p.raw["tileHeight"].as_u64().unwrap_or(2) as usize);
     let tiles = media.root["tiles"].as_array().ok_or(vc_i18n::t!("media-tiles-fehlt"))?;

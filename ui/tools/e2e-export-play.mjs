@@ -12,7 +12,7 @@ const page = await (await browser.newContext({ viewport: { width: 1440, height: 
 const fails = []; let n = 0;
 const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log("FEHLER:", m); } else console.log("ok:", m); };
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message); });
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await page.evaluate(async (p) => { await window.__vc.setLanguage("de"); await window.__vc.openProject(p); }, proj); await page.waitForTimeout(900);
 await page.evaluate(() => window.__vc.openFile("music/tune_play.vcplay")); await page.waitForTimeout(1200);
 await page.keyboard.press("Escape"); await page.waitForTimeout(400);   // Willkommensdialog der leeren Konfiguration schließen

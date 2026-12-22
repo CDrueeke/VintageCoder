@@ -43,4 +43,4 @@ In dieser Fassung ist die Versionsliste **nicht signiert**. Deshalb kann sie nic
 
 ## Pakete ohne Update-Prüfung
 
-Ein Paket kann ohne die Update-Prüfung gebaut sein (Auswahl `IDE-UPDATE`, siehe [Release-Auswahl](help:release-auswahl)). Dann gibt es weder diesen Abschnitt noch eine solche Verbindung.
+Ein Paket kann ohne die Update-Prüfung erzeugt sein (Auswahl `IDE-UPDATE`, siehe [Release-Auswahl](help:release-auswahl)). Dann gibt es weder diesen Abschnitt noch eine solche Verbindung.

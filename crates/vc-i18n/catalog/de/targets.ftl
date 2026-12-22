@@ -17,16 +17,10 @@ targets-commodore-128 = Commodore 128
 targets-mos-8502-z80-vdc = MOS 8502 / Z80 · VDC
 
 # Kontext: targets.rs, Text
-targets-commodore-plus-4 = Commodore Plus/4
+targets-commodore-plus-4 = Plus/4 / C16
 
 # Kontext: targets.rs, Text
-targets-mos-7501-8501-ted = MOS 7501/8501 · TED
-
-# Kontext: targets.rs, Text
-targets-commodore-16-116 = Commodore 16 / 116
-
-# Kontext: targets.rs, Text
-targets-mos-7501-ted-16-kb = MOS 7501 · TED · 16 KB
+targets-mos-7501-8501-ted = MOS 7501/8501 · TED · auch C116
 
 # Kontext: targets.rs, Text
 targets-mos-6502-vic = MOS 6502 · VIC

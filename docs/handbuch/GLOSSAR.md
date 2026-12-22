@@ -12,7 +12,7 @@ Kurze Erklärungen der Begriffe, die im Handbuch vorkommen. Alphabetisch, in ein
 
 **Assembler** – ein Programm, das lesbare Kürzel wie `lda #2` in Maschinencode übersetzt. Auch die Sprache selbst heißt so. Der Assembler von VintageCoder heißt **VCASM** (`vcasm`).
 
-**Asset** – Alles, was nicht Programmtext ist: Sprite, Zeichensatz, Bildschirm, Kachelsatz, Palette, Song. Liegt als kleine Textdatei im Projekt. → [Grafik und Klang im Überblick](kapitel:grafik-ueberblick)
+**Asset** – Alles, was nicht Programmtext ist: Sprite, Zeichensatz, Bildschirm, Tileset, Palette, Song. Liegt als kleine Textdatei im Projekt. → [Grafik und Klang im Überblick](kapitel:grafik-ueberblick)
 
 **ATASCII** – der Zeichencode der Atari-8-Bit-Computer, Gegenstück zu PETSCII beim Commodore.
 
@@ -26,7 +26,7 @@ Kurze Erklärungen der Begriffe, die im Handbuch vorkommen. Alphabetisch, in ein
 
 **BASIC-Stub** – eine winzige BASIC-Zeile wie `10 SYS 2061` am Anfang eines Maschinenprogramms. Sie ruft das Maschinenprogramm auf, damit man es mit `RUN` starten kann. Im Assembler erzeugt sie die Direktive `.basicstub`.
 
-**Bauen** – aus dem Quelltext das fertige Programm für das Zielsystem erzeugen (Taste F7). Der Fachbegriff „kompilieren“ oder „assemblieren“ meint dasselbe.
+**Build** – aus dem Quelltext das fertige Programm für das Zielsystem erzeugen (Taste F7). Der Fachbegriff „kompilieren“ oder „assemblieren“ meint dasselbe.
 
 **Befehlspalette** – ein Suchfenster (Cmd/Strg+K), das Befehle, Dateien, zuletzt geöffnete Projekte und die Bereiche der Navigation findet. → [Die Oberfläche im Überblick](kapitel:oberflaeche)
 
@@ -54,21 +54,21 @@ Kurze Erklärungen der Begriffe, die im Handbuch vorkommen. Alphabetisch, in ein
 
 ## E
 
-**Editor** – ein Werkzeug in VintageCoder für eine Art von Datei: Code-Editor, Sprite-Editor, Zeichensatz-Editor, Kachel-Editor, Bildschirm-Editor, Palette-Editor, Disk-Editor und Tracker. Jeder Editor gehört zu einem Hauptbereich. → [Grafik und Klang im Überblick](kapitel:grafik-ueberblick)
+**Editor** – ein Werkzeug in VintageCoder für eine Art von Datei: Code-Editor, Sprite-Editor, Zeichensatz-Editor, Tile-Editor, Bildschirm-Editor, Palette-Editor, Disk-Editor und Tracker. Jeder Editor gehört zu einem Hauptbereich. → [Grafik und Klang im Überblick](kapitel:grafik-ueberblick)
 
-**Eigenschaft** (Kachel) – ein frei benanntes Merkmal einer Kachel, zum Beispiel „solide“; dein Programm kann es abfragen. → [Bildschirm und Kacheln](kapitel:bildschirm-kacheln)
+**Eigenschaft** (Tile) – ein frei benanntes Merkmal eines Tiles, zum Beispiel „solide“; dein Programm kann es abfragen. → [Bildschirm und Tiles](kapitel:bildschirm-kacheln)
 
 **Emulator** – ein Programm, das einen alten Computer auf dem heutigen Rechner nachbildet. VintageCoder startet dein Programm in einem Emulator wie VICE (Commodore), atari800 oder Altirra (Atari) und Xemu (MEGA65).
 
 ## F
 
-**Farb-RAM** – der Speicherbereich, der beim C64 die Farbe jeder Zelle des Textbildschirms enthält (ab `$D800`). → [Bildschirm und Kacheln](kapitel:bildschirm-kacheln)
+**Farb-RAM** – der Speicherbereich, der beim C64 die Farbe jeder Zelle des Textbildschirms enthält (ab `$D800`). → [Bildschirm und Tiles](kapitel:bildschirm-kacheln)
 
 **Frame** – Ein Einzelbild eines Sprites; mehrere Frames hintereinander ergeben eine Animation.
 
 ## H
 
-**Hauptbereich** – einer der sieben Bereiche, die in der Kopfzeile nebeneinander stehen: Startseite, Projekt, Code, Grafik, Musik, Daten und Debug. Bei Projekt, Grafik und Daten gibt es darunter eine zweite Reihe mit Unterbereichen. → [Die Oberfläche im Überblick](kapitel:oberflaeche)
+**Hauptbereich** – einer der sieben Bereiche, die in der Kopfzeile nebeneinander stehen: Startseite, Projekt, Code, Grafik, Musik, Daten und Debug. Bei Projekt, Grafik und Daten zeigt der aktive Knopf seinen Unterbereich („Grafik · Sprites ▾“); ein Klick darauf öffnet ein Menü mit den Unterbereichen. → [Die Oberfläche im Überblick](kapitel:oberflaeche)
 
 **Hexadezimal** – eine Schreibweise von Zahlen zur Basis 16 mit den Ziffern 0 bis 9 und a bis f. In Quelltexten steht ein `$` davor: `$ff` ist 255. Binär schreibt man mit `%`: `%1010` ist 10.
 
@@ -89,8 +89,6 @@ Kurze Erklärungen der Begriffe, die im Handbuch vorkommen. Alphabetisch, in ein
 **Interrupt Disable** (deutsch: Interruptsperre) – das Flag I des Prozessors. `sei` setzt es und sperrt damit den IRQ, `cli` gibt ihn wieder frei.
 
 ## K
-
-**Kachel (Tile) / Kachelsatz / Karte** – Eine Kachel ist ein Baustein aus mehreren Zeichen (z. B. 2×2). Ein Kachelsatz sammelt Kacheln, eine Karte (Screen-Bank) sagt, welche Kachel wo steht. → [Bildschirm- und Kachel-Editor](kapitel:bildschirm-kacheln)
 
 **KERNAL** – das Betriebssystem der Commodore-Computer, fest im ROM. Es bietet Routinen wie `CHROUT` (ein Zeichen ausgeben), die man mit `jsr` aufruft.
 
@@ -132,7 +130,7 @@ Kurze Erklärungen der Begriffe, die im Handbuch vorkommen. Alphabetisch, in ein
 
 **Palette** – Tabelle, die Farbnummern Farben zuordnet. Der MEGA65 hat 256 frei änderbare Einträge. → [Paletten](kapitel:paletten)
 
-**Panel Maschine** – das Panel rechts im Hauptbereich Code: Ziel, Zustand und Ergebnis des letzten Baus, in einer Debug-Sitzung auch Register, Flags und das Bild des Emulators (Cmd/Strg+Alt+B). → [Die Oberfläche im Überblick](kapitel:oberflaeche)
+**Panel Maschine** – das Panel rechts im Hauptbereich Code: Ziel, Zustand und Ergebnis des letzten Builds, in einer Debug-Sitzung auch Register, Flags und das Bild des Emulators (Cmd/Strg+Alt+B). → [Die Oberfläche im Überblick](kapitel:oberflaeche)
 
 **PETSCII** – der Zeichencode der Commodore-Computer (Buchstaben, Grafikzeichen, Steuerzeichen wie „Bildschirm löschen“).
 
@@ -146,7 +144,7 @@ Kurze Erklärungen der Begriffe, die im Handbuch vorkommen. Alphabetisch, in ein
 
 **Program Counter** (deutsch: Programmzähler) – das Register PC mit der Adresse des nächsten Befehls.
 
-**Projekt** – ein Ordner mit einer Projektdatei (`.vcprj`), deinen Quelltexten und den gebauten Programmen.
+**Projekt** – ein Ordner mit einer Projektdatei (`.vcprj`), deinen Quelltexten und den Programmen aus dem Build.
 
 **Projekt-Bereich** – der Hauptbereich **Projekt** (Cmd/Strg+Alt+0) mit den Unterbereichen Übersicht, Einstellungen, Ausgabe und Export. Hier stellst du ein, was für das ganze Projekt gilt. → [Projekte und Dateien](kapitel:projekte)
 
@@ -158,7 +156,7 @@ Kurze Erklärungen der Begriffe, die im Handbuch vorkommen. Alphabetisch, in ein
 
 **Register** – eine winzige Speicherzelle im Prozessor (A, X, Y) oder in einem Chip (zum Beispiel das Register der Rahmenfarbe bei `$d020`).
 
-**Restzelle** – eine Zelle des Bildschirms, die nicht in das Kachelraster passt. → [Bildschirm und Kacheln](kapitel:bildschirm-kacheln)
+**Restzelle** – eine Zelle des Bildschirms, die nicht in das Tile-Raster passt. → [Bildschirm und Tiles](kapitel:bildschirm-kacheln)
 
 **ROM** – fest eingebauter Speicher eines Computers mit Betriebssystem, BASIC und Zeichensatz. VintageCoder liefert keine Original-ROMs mit; du legst deine eigenen Abbilder bereit.
 
@@ -188,6 +186,8 @@ Kurze Erklärungen der Begriffe, die im Handbuch vorkommen. Alphabetisch, in ein
 
 **Target** – siehe *Zielsystem*. In der Projektdatei und im Quelltext (`.target c64`) steht die Kennung des Zielsystems.
 
+**Tile / Tileset / Map** – Ein Tile ist ein Baustein aus mehreren Zeichen (z. B. 2×2). Ein Tileset sammelt Tiles, eine Map (Screen-Bank) sagt, welches Tile wo steht. → [Bildschirm- und Tile-Editor](kapitel:bildschirm-kacheln)
+
 **Tracker** – Musikprogramm, in dem Noten in Tabellen stehen: Spalten sind Stimmen, Zeilen sind Zeitschritte. → [Der Tracker](kapitel:tracker)
 
 ## V
@@ -200,12 +200,12 @@ Kurze Erklärungen der Begriffe, die im Handbuch vorkommen. Alphabetisch, in ein
 
 **Zeichensatz** – die Tabelle, die jedem Bildschirmcode ein Bildpunktmuster (meist 8×8 Punkte) zuordnet. → [Zeichensatz-Editor](kapitel:zeichensatz)
 
-**Zelle** – ein Platz auf dem Textbildschirm (ein Zeichen groß); im Tracker ein Eintrag aus Note und Instrument. → [Bildschirm und Kacheln](kapitel:bildschirm-kacheln)
+**Zelle** – ein Platz auf dem Textbildschirm (ein Zeichen groß); im Tracker ein Eintrag aus Note und Instrument. → [Bildschirm und Tiles](kapitel:bildschirm-kacheln)
 
 **Zen-Modus** – blendet Seitenleiste, Ablage, Panel und Statusleiste aus, damit nur der Editor bleibt (Cmd/Strg+Alt+Z). → [Die Oberfläche im Überblick](kapitel:oberflaeche)
 
 **Zeropage** – die ersten 256 Bytes des Speichers (Adressen `$00` bis `$ff`). Der Prozessor erreicht sie mit kürzeren und schnelleren Befehlen.
 
-**Zielsystem** – der alte Computer, für den du programmierst: C64, C128, C16/Plus/4, VC-20, Atari 800 XL/XE oder MEGA65.
+**Zielsystem** – der alte Computer, für den du programmierst: C64, C128, Plus/4 / C16, VC-20, Atari 800 XL/XE oder MEGA65.
 
-**Zielzeichensatz** – Der Zeichensatz, der beim Export aus allen benutzten Zeichen aller Kacheln entsteht.
+**Zielzeichensatz** – Der Zeichensatz, der beim Export aus allen benutzten Zeichen aller Tiles entsteht.

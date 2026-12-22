@@ -1,0 +1,205 @@
+{
+ "source": "args/denise.json",
+ "entries": {
+  "/label": {
+   "de": "Denise (C64)",
+   "en": "Denise (C64)",
+   "status": "unverändert"
+  },
+  "/groups/0/label": {
+   "de": "Ablauf",
+   "en": "Run",
+   "status": "maschinell"
+  },
+  "/groups/1/label": {
+   "de": "Bild",
+   "en": "Video",
+   "status": "maschinell"
+  },
+  "/groups/2/label": {
+   "de": "Maschine",
+   "en": "Machine",
+   "status": "maschinell"
+  },
+  "/params/0/label": {
+   "de": "Vollbild",
+   "en": "Full screen",
+   "status": "maschinell"
+  },
+  "/params/0/hint": {
+   "de": "Startet im Vollbild.",
+   "en": "Starts in full screen.",
+   "status": "maschinell"
+  },
+  "/params/1/label": {
+   "de": "VIC-II 6569R3 (PAL)",
+   "en": "VIC-II 6569R3 (PAL)",
+   "status": "unverändert"
+  },
+  "/params/1/hint": {
+   "de": "Wählt den VIC-II 6569R3 und den PAL-Modus. Die Videonorm des Projekts hat Vorrang: passt das Modell nicht zu ihr, wird es nicht gesetzt und die Ausgabe sagt es.",
+   "en": "Selects the VIC-II 6569R3 and PAL mode. The project's video standard takes precedence: if the model does not match it, it is not set and the output says so.",
+   "status": "maschinell"
+  },
+  "/params/2/label": {
+   "de": "VIC-II 8565 (PAL)",
+   "en": "VIC-II 8565 (PAL)",
+   "status": "unverändert"
+  },
+  "/params/2/hint": {
+   "de": "Wählt den VIC-II 8565 und den PAL-Modus. Die Videonorm des Projekts hat Vorrang.",
+   "en": "Selects the VIC-II 8565 and PAL mode. The project's video standard takes precedence.",
+   "status": "maschinell"
+  },
+  "/params/3/label": {
+   "de": "VIC-II 6569R1 (PAL)",
+   "en": "VIC-II 6569R1 (PAL)",
+   "status": "unverändert"
+  },
+  "/params/3/hint": {
+   "de": "Wählt den VIC-II 6569R1 und den PAL-Modus. Die Videonorm des Projekts hat Vorrang.",
+   "en": "Selects the VIC-II 6569R1 and PAL mode. The project's video standard takes precedence.",
+   "status": "maschinell"
+  },
+  "/params/4/label": {
+   "de": "VIC-II 6572 (PAL)",
+   "en": "VIC-II 6572 (PAL)",
+   "status": "unverändert"
+  },
+  "/params/4/hint": {
+   "de": "Wählt den VIC-II 6572 und den PAL-Modus. Die Videonorm des Projekts hat Vorrang.",
+   "en": "Selects the VIC-II 6572 and PAL mode. The project's video standard takes precedence.",
+   "status": "maschinell"
+  },
+  "/params/5/label": {
+   "de": "VIC-II 6567R8 (NTSC)",
+   "en": "VIC-II 6567R8 (NTSC)",
+   "status": "unverändert"
+  },
+  "/params/5/hint": {
+   "de": "Wählt den VIC-II 6567R8 und den NTSC-Modus. Die Videonorm des Projekts hat Vorrang: passt das Modell nicht zu ihr, wird es nicht gesetzt und die Ausgabe sagt es.",
+   "en": "Selects the VIC-II 6567R8 and NTSC mode. The project's video standard takes precedence: if the model does not match it, it is not set and the output says so.",
+   "status": "maschinell"
+  },
+  "/params/6/label": {
+   "de": "VIC-II 8562 (NTSC)",
+   "en": "VIC-II 8562 (NTSC)",
+   "status": "unverändert"
+  },
+  "/params/6/hint": {
+   "de": "Wählt den VIC-II 8562 und den NTSC-Modus. Die Videonorm des Projekts hat Vorrang.",
+   "en": "Selects the VIC-II 8562 and NTSC mode. The project's video standard takes precedence.",
+   "status": "maschinell"
+  },
+  "/params/7/label": {
+   "de": "VIC-II 6567R56A (NTSC)",
+   "en": "VIC-II 6567R56A (NTSC)",
+   "status": "unverändert"
+  },
+  "/params/7/hint": {
+   "de": "Wählt den VIC-II 6567R56A und den NTSC-Modus. Die Videonorm des Projekts hat Vorrang.",
+   "en": "Selects the VIC-II 6567R56A and NTSC mode. The project's video standard takes precedence.",
+   "status": "maschinell"
+  },
+  "/params/8/label": {
+   "de": "VIC-II 6573 (NTSC mit PAL-Kodierung)",
+   "en": "VIC-II 6573 (NTSC with PAL encoding)",
+   "status": "maschinell"
+  },
+  "/params/8/hint": {
+   "de": "Wählt den VIC-II 6573: NTSC-Modus mit PAL-Farbkodierung. Die Videonorm des Projekts hat Vorrang.",
+   "en": "Selects the VIC-II 6573: NTSC mode with PAL colour encoding. The project's video standard takes precedence.",
+   "status": "maschinell"
+  },
+  "/params/9/label": {
+   "de": "SID 6581",
+   "en": "SID 6581",
+   "status": "unverändert"
+  },
+  "/params/9/hint": {
+   "de": "Wählt den SID 6581 (alte Bauform).",
+   "en": "Selects the SID 6581 (old version).",
+   "status": "maschinell"
+  },
+  "/params/10/label": {
+   "de": "SID 8580",
+   "en": "SID 8580",
+   "status": "unverändert"
+  },
+  "/params/10/hint": {
+   "de": "Wählt den SID 8580 (neue Bauform).",
+   "en": "Selects the SID 8580 (new version).",
+   "status": "maschinell"
+  },
+  "/params/11/label": {
+   "de": "CIA 8521",
+   "en": "CIA 8521",
+   "status": "unverändert"
+  },
+  "/params/11/hint": {
+   "de": "Wählt den CIA 8521.",
+   "en": "Selects the CIA 8521.",
+   "status": "maschinell"
+  },
+  "/params/12/label": {
+   "de": "CIA 6526",
+   "en": "CIA 6526",
+   "status": "unverändert"
+  },
+  "/params/12/hint": {
+   "de": "Wählt den CIA 6526.",
+   "en": "Selects the CIA 6526.",
+   "status": "maschinell"
+  },
+  "/params/13/label": {
+   "de": "REU (KB)",
+   "en": "REU (KB)",
+   "status": "unverändert"
+  },
+  "/params/13/hint": {
+   "de": "Schaltet eine REU mit dieser Größe in Kilobyte ein, zum Beispiel 512 oder 16384.",
+   "en": "Enables a REU of this size in kilobytes, for example 512 or 16384.",
+   "status": "maschinell"
+  },
+  "/params/14/label": {
+   "de": "GeoRAM (KB)",
+   "en": "GeoRAM (KB)",
+   "status": "unverändert"
+  },
+  "/params/14/hint": {
+   "de": "Schaltet eine GeoRAM mit dieser Größe in Kilobyte ein, zum Beispiel 512.",
+   "en": "Enables a GeoRAM of this size in kilobytes, for example 512.",
+   "status": "maschinell"
+  },
+  "/params/15/label": {
+   "de": "C64-Konfiguration laden",
+   "en": "Load C64 configuration",
+   "status": "maschinell"
+  },
+  "/params/15/hint": {
+   "de": "Lädt eine in Denise gespeicherte C64-Konfiguration.",
+   "en": "Loads a C64 configuration saved in Denise.",
+   "status": "maschinell"
+  },
+  "/params/16/label": {
+   "de": "Kassettenabbild",
+   "en": "Tape image",
+   "status": "maschinell"
+  },
+  "/params/16/hint": {
+   "de": "Legt ein Kassettenabbild in das Bandlaufwerk.",
+   "en": "Inserts a tape image into the tape drive.",
+   "status": "maschinell"
+  },
+  "/params/17/label": {
+   "de": "Aggressiver Warp",
+   "en": "Aggressive warp",
+   "status": "maschinell"
+  },
+  "/params/17/hint": {
+   "de": "Warp-Modus, der den VIC-Sequenzer nur alle 15 Bilder rechnet. Schneller, aber ungenauer.",
+   "en": "Warp mode that emulates the VIC sequencer only every 15 frames. Faster, but less accurate.",
+   "status": "maschinell"
+  }
+ }
+}

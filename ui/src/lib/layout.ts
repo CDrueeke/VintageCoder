@@ -24,9 +24,9 @@ export type SizeKey = keyof typeof SIZES;
 export const klemme = (k: SizeKey, v: number): number => Math.max(SIZES[k].min, Math.min(SIZES[k].max, Math.round(v)));
 
 /** Gemerkter Teil des Layouts (ohne „maximiert“ und Zen: beides wird nie gemerkt) */
-export interface Gemerkt { sidebar: boolean; dock: null | "problems" | "output" | "tests" | "search" | "outline"; panel: boolean; dockH: number; panelW: number; sideW: number }
+export interface Gemerkt { sidebar: boolean; dock: null | "problems" | "output" | "tests" | "search" | "outline" | "todo"; panel: boolean; dockH: number; panelW: number; sideW: number }
 export const VORGABE: Gemerkt = { sidebar: true, dock: null, panel: false, dockH: SIZES.dockH.def, panelW: SIZES.panelW.def, sideW: SIZES.sideW.def };
-const DOCKS = ["problems", "output", "tests", "search", "outline"];
+const DOCKS = ["problems", "output", "tests", "search", "outline", "todo"];
 /** Gelesenen Text prüfen: Unbrauchbares fällt auf die Vorgabe zurück */
 export function leseGemerkt(text: string | null): Gemerkt {
   const g: Gemerkt = { ...VORGABE };

@@ -5,12 +5,14 @@ mod atr;
 mod boot;
 mod cbm;
 mod d64;
+mod geos;
 
 pub use any::{Addr, AnyDisk, Analysis, AtrArt, Cell, FileInfo, Format};
 pub use atr::{Atr, DosKind, Dos2Entry, SectorRole};
 pub use boot::{boot_disk, xex_blocks, xex_segments};
 pub use cbm::{Disk, Kind};
 pub use d64::{sectors_in_track, D64, D64Entry};
+pub use geos::{cvt_blocks, cvt_name, is_cvt};
 
 /// Dateityp einer CBM-DOS-Datei beim Anlegen (REL braucht Side-Sektoren und wird nicht angelegt)
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

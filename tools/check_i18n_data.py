@@ -88,10 +88,9 @@ TEXT = {
     "setup": {"note"},
     "args": {"hint", "label"},
     "chars": {"desc"},
-    "chips": {"doc"},
+    "chips": {"doc", "warn", "label", "guard"},
     "templates": {"description", "name", "label"},
     "charsets": {("name", "saetze"), ("block", "klassen"), ("balken", "klassen"), ("muster", "klassen"), ("geometrisch", "klassen")},
-    "mega65": {("nicht_erreichbar", "hinweise"), ("schnittstelle", "hinweise")},
     "asm": {"args"},
     "help": {"text", "syntax", "example"},
 }
@@ -163,7 +162,6 @@ def sources():
     for area in TEXT:
         if area in ("help",): files = [d / "help/basic_keywords.json"]
         elif area == "asm": files = [d / "asm/directives.json"]
-        elif area == "mega65": files = [d / "mega65/tools.json"]
         elif area == "danksagungen": files = [d / "danksagungen.json"]
         elif area == "charsets": files = [d / "charsets/index.json", d / "charsets/ausnahmen.json"]
         else: files = sorted((d / area).glob("*.json"))

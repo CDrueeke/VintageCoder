@@ -7,9 +7,9 @@ texte-starten = ▶ Starten
 
 texte-debuggen = ● Debuggen
 
-texte-bauen = ▣ Bauen
+texte-bauen = ▣ Build
 
-texte-baut = … Baut
+texte-baut = … Build läuft
 
 texte-suchfeld = Befehl oder Datei suchen
 
@@ -175,7 +175,7 @@ texte-dbg-ausdruck = Ausdruck, z. B. $d020
 
 texte-karte = Karte
 
-texte-karte-leer = Noch nichts gebaut: Nach dem Bauen zeigt die Karte, wo dein Programm im Speicher liegt.
+texte-karte-leer = Noch kein Build: Nach dem Build zeigt die Karte, wo dein Programm im Speicher liegt.
 
 texte-dbg-moment = MOMENTAUFNAHME
 
@@ -183,7 +183,7 @@ texte-dbg-moment-erkennen = Bildschirm erkennen
 
 texte-dbg-moment-sprites = Sprites speichern
 
-texte-dbg-moment-kacheln = Zeichen als Kacheln
+texte-dbg-moment-kacheln = Zeichen als Tiles
 
 texte-dbg-moment-rom = Zeichensatz aus dem ROM lesen
 

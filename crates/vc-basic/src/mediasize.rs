@@ -1,21 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Platzbedarf und Lesereihenfolge bei eingebundenen Medien (Konzept „Include von Medien“, 3.5 und 3.7).
 //!
-//! * `B195`: das übersetzte Programm ist größer als der freie BASIC-Speicher des Zielsystems (Meldung des Baus statt erst beim Laden).
+//! * `B195`: das übersetzte Programm ist größer als der freie BASIC-Speicher des Zielsystems (Meldung des Builds statt erst beim Laden).
 //! * `B196`: mehrere Medien eingebunden, ein `RESTORE @marke` wird benutzt, aber der Dialekt kennt kein `RESTORE` auf eine Zeile (CBM V2): `READ` liest
 //!   streng der Reihe nach, die Medien müssen in Lesereihenfolge eingebunden sein.
 use vc_core::{msg, Diagnostic};
 
 /// Freier BASIC-Speicher in Byte beim Einschalten (Meldung „BYTES FREE“) für das Zielsystem, soweit eindeutig:
-/// C64 38911, VC-20 ohne Erweiterung 3583, Plus/4 60671. Andere Systeme: `None` (keine Prüfung).
+/// C64 38911, VC-20 ohne Erweiterung 3583, Plus/4 60671, C16 (Plus/4 mit 16 KB) 12277. Andere Systeme: `None` (keine Prüfung).
 pub fn free_bytes(system: &str) -> Option<u32> {
-    match system { "c64" => Some(38911), "vic20" => Some(3583), "plus4" => Some(60671), _ => None }
+    match system { "c64" => Some(38911), "vic20" => Some(3583), "plus4" => Some(60671), "c16" => Some(12277), _ => None }
 }
 
-/// Warnung `B195`, wenn `size` (Bytes des Programms ohne Ladeadresse) nicht in den freien Speicher passt
-pub fn check_size(size: usize, system: Option<&str>, file: &str) -> Option<Diagnostic> {
+/// Warnung `B195`, wenn `size` (Bytes des Programms ohne Ladeadresse) nicht in den freien Speicher passt.
+/// `stufe`: freier Speicher der gewählten Speicherstufe (Plus/4: 12277, 28661 oder 60671); `None`: Vorgabe des Systems.
+pub fn check_size(size: usize, system: Option<&str>, stufe: Option<u32>, file: &str) -> Option<Diagnostic> {
     let sys = system?;
-    let free = free_bytes(sys)?;
+    let free = stufe.or_else(|| free_bytes(sys))?;
     if size as u64 <= free as u64 { return None; }
     Some(Diagnostic::warning("B195", file, 1, msg!("diag-basic-b195-program-too-big", size = size, free = free, system = sys)))
 }

@@ -5,14 +5,14 @@ use serde_json::{json, Value};
 use std::path::Path;
 use vc_ide::projfile::{self, BasicSettings, ProjectFile};
 
-/// Größte Zeilennummer, die der Wertebereich-Prüfung zugrunde liegt (Commodore; für Atari-Dialekte prüft der Bau mit 32767 noch einmal, `B191`)
+/// Größte Zeilennummer, die der Wertebereich-Prüfung zugrunde liegt (Commodore; für Atari-Dialekte prüft der Build mit 32767 noch einmal, `B191`)
 const MAX_ZEILE: u32 = 63999;
 
 /// Zustand für die Oberfläche: `present` (das Projekt hat BASIC-Quellen), Werte und die Meldung der Wertebereichsprüfung (leer = gültig)
 pub fn zustand(root: &Path) -> Value {
     let s = projfile::basic_settings(root);
     let present = projfile::find(root).and_then(|f| ProjectFile::load(&f).ok()).map_or(false, |p| p.sources.iter().any(|x| x.kind == "basic"));
-    json!({ "present": present, "start": s.numbering.start, "step": s.numbering.step, "compact": s.compact, "check": !s.check_off, "disabled": s.disabled, "maxLine": MAX_ZEILE,
+    json!({ "present": present, "start": s.numbering.start, "step": s.numbering.step, "compact": s.compact, "stripRem": s.strip_rem, "check": !s.check_off, "disabled": s.disabled, "maxLine": MAX_ZEILE,
             "error": s.numbering.validate(MAX_ZEILE, "", 0).err().map(|d| d.message.to_string()) })
 }
 
@@ -23,6 +23,7 @@ pub fn setzen(root: &Path, a: &Value) -> Result<Value, String> {
     let s = BasicSettings {
         numbering: n,
         compact: a["compact"].as_bool().unwrap_or(false),
+        strip_rem: a["stripRem"].as_bool().unwrap_or(false),
         check_off: a["check"].as_bool() == Some(false),
         disabled: a["disabled"].as_array().map(|v| v.iter().filter_map(|c| c.as_str()).map(|c| c.trim().to_ascii_uppercase()).filter(|c| !c.is_empty()).collect()).unwrap_or_default(),
     };

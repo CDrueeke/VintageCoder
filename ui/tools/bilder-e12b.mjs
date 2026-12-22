@@ -4,6 +4,7 @@
 import { webkit } from "playwright";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { auswahlNr, auswahlSetzen } from "./rahmen-pruefen.mjs";
 const [out, modus, dir] = process.argv.slice(2);
 if (!out || !modus) { console.error("Aufruf: node tools/bilder-e12b.mjs <Ausgabe> roms|assistent <Ordner>"); process.exit(2); }
 mkdirSync(out, { recursive: true });
@@ -11,7 +12,7 @@ const browser = await webkit.launch(); const page = await (await browser.newCont
 const merk = join(out, ".liste.json"); const alt = existsSync(merk) ? JSON.parse(readFileSync(merk, "utf8")) : []; const liste = [];
 const w = (ms = 500) => page.waitForTimeout(ms);
 const bild = async (name, punkt, soll) => { await w(400); await page.screenshot({ path: join(out, name + ".png") }); liste.push([punkt, name + ".png", soll]); };
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await page.evaluate(async () => { await window.__vc.setLanguage("de"); window.__vc.setTheme("dark"); }); await w(600);
 if (modus === "roms") {
   await page.locator("[data-act=einstellungen]").click(); await w(500); await page.locator("[data-es=pagebtn][data-s=roms]").click(); await w(800);
@@ -21,8 +22,8 @@ if (modus === "roms") {
   await page.locator("[data-rm=cancel]").click().catch(() => {});
   await page.locator("[data-es=pagebtn][data-s=ziele]").click(); await w(700);
   await page.locator("[data-zl=system][data-s=atari8]").click().catch(() => {}); await w(300);
-  if (!(await page.locator("[data-zl=emu]").count())) { await page.locator("[data-zl=neue-art]").selectOption({ index: 1 }); await page.locator("[data-zl=emu-hinzu]").click(); await w(500); }
-  await page.locator("[data-zl=emu]").first().locator("select.art").selectOption("atari800"); await w(800);
+  if (!(await page.locator("[data-zl=emu]").count())) { await auswahlNr(page, page.locator("[data-zl=neue-art]"), 1); await page.locator("[data-zl=emu-hinzu]").click(); await w(500); }
+  await auswahlSetzen(page, page.locator("[data-zl=emu]").first().locator("[data-zl=art]"), "atari800"); await w(800);
   await bild("r-04-emu-angebot", "R-4", "Ziele: unter dem Emulator „Portabel installieren (Version) …“, geladen wird noch nichts");
   await page.locator("[data-zl=inst-start]").first().click(); await bild("r-05-emu-frage", "R-5", "Rückfrage nennt Version, Größe, Quelle und Zielordner; erst „Jetzt laden“ lädt");
   await page.locator("[data-zl=inst-ja]").click(); await page.waitForSelector("[data-zl=inst-meldung]", { timeout: 20000 }); await bild("r-06-emu-fertig", "R-6", "Nach dem Laden: „Installiert: …“ (hier eine lokale Attrappe, kein Netz)");
@@ -39,7 +40,7 @@ if (modus === "roms") {
   await bild("a-01-erstes-projekt", "A-1", "Letzter Schritt: „Erstes Projekt“ mit „Neues Projekt anlegen …“ und „Beispiel öffnen: …“");
   await page.locator("[data-wz=schliessen]").click(); await w(400);
   const wf = join(dir, ".config", "vintagecoder", "wizard.json"); const wj = JSON.parse(readFileSync(wf, "utf8")); wj.known_programs = []; wj.no_news_hint = false; writeFileSync(wf, JSON.stringify(wj));
-  await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready); await w(1500);
+  await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready); await w(1500);
   await bild("a-02-neues-erkannt", "A-2", "Startseite: Karte „Neues erkannt“ mit „Emulatoren einrichten“, „Als bekannt merken“, „Nicht mehr zeigen“ (setzt voraus, dass auf dem Rechner Emulatoren gefunden werden)");
 }
 const neu = new Set(liste.map((l) => l[1])); const alle = [...alt.filter((l) => !neu.has(l[1])), ...liste].sort((a, b) => a[1].localeCompare(b[1])); writeFileSync(merk, JSON.stringify(alle));

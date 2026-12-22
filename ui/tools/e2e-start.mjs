@@ -5,6 +5,7 @@
 import { webkit } from "playwright";
 import { existsSync, mkdirSync, readFileSync, renameSync } from "node:fs";
 import { join } from "node:path";
+import { auswahlEintraege, auswahlSetzen } from "./rahmen-pruefen.mjs";
 
 const [projA, projB, ziel, shots] = process.argv.slice(2);
 if (!projA || !projB || !ziel) { console.error("Aufruf: node tools/e2e-start.mjs <A> <B> <Zielordner> [Bilder]"); process.exit(2); }
@@ -18,7 +19,7 @@ const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log("FEHLER:", m); 
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message); });
 page.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) csp.push(m.text()); });
 const snap = async (name) => { if (shots) await page.screenshot({ path: join(shots, name + ".png") }); };
-const start = async () => { await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready); await page.evaluate(async () => { await window.__vc.setLanguage("de"); }); await page.waitForTimeout(500); };
+const start = async () => { await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready); await page.evaluate(async () => { await window.__vc.setLanguage("de"); }); await page.waitForTimeout(500); };
 await start();
 const dlg = page.getByRole("dialog");
 const nameA = projA.split("/").pop();
@@ -29,30 +30,30 @@ ok(await page.getByRole("button", { name: "Einrichtung starten" }).count() === 1
 await page.locator("[data-start=welcome-later]").click(); await page.waitForTimeout(200);
 ok(await page.locator("[data-start=welcome-card]").count() === 0, "„Später“ schließt das Fenster");
 // Hauptnavigation: „Startseite“ steht ganz links und ist auf der Startseite hervorgehoben; schmal nur Symbol für die anderen
-ok(await page.locator("nav .seg button[aria-current=page]").innerText().then((x) => /Startseite/.test(x)) && /Startseite/.test(await page.locator("nav .seg button").first().innerText()), "Startseite: „Startseite“ ist ganz links und in der Hauptnavigation hervorgehoben");
+ok(await page.locator("nav .seg button[aria-current=page]:visible").innerText().then((x) => /Startseite/.test(x)) && /Startseite/.test(await page.locator("nav .seg button:visible").first().innerText()), "Startseite: „Startseite“ ist ganz links und in der Hauptnavigation hervorgehoben");
 await page.setViewportSize({ width: 800, height: 700 }); await page.waitForTimeout(200);
-const sichtbar = await page.locator("nav .seg button:not([aria-current=page]) .nl").first().evaluate((el) => el.getBoundingClientRect().width);
+const sichtbar = await page.locator("nav .seg button:not([aria-current=page]):visible .nl").first().evaluate((el) => el.getBoundingClientRect().width);
 ok(sichtbar <= 2, "Schmal (800 px): nicht aktive Ziele zeigen nur das Symbol (Breite " + sichtbar + ")");
 ok(await page.locator("body").evaluate((b) => b.scrollWidth <= window.innerWidth + 1), "Schmal: kein waagerechtes Scrollen");
 await page.setViewportSize({ width: 1280, height: 800 });
 // Startbild: nur mit ?splash=1 in der Prüfbrücke; steht etwa drei Sekunden, schließt von selbst; Klick oder Taste beendet es früher
 // Die Zeiten laufen ab dem Erscheinen des Startbilds (nicht ab goto): auf langsamen Rechnern (Linux-Container) liegt zwischen Einbinden der Seite und
 // load-Ereignis oft mehr als die Reserve von 0,7 s, ein Messen ab goto täuschte „Startbild zu früh weg“ vor.
-await page.goto("http://127.0.0.1:1420/?bridge=17420&splash=1"); await page.waitForSelector("[data-splash]", { timeout: 10000 }); const t0 = Date.now();
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}&splash=1`); await page.waitForSelector("[data-splash]", { timeout: 10000 }); const t0 = Date.now();
 ok(await page.locator("[data-splash]").count() === 1, "Startbild erscheint");
 await new Promise((r) => setTimeout(r, Math.max(0, 1800 - (Date.now() - t0))));   // echte Zeit: VC_E2E_SLOW streckt waitForTimeout, das Startbild läuft aber in echter Zeit
 ok(await page.locator("[data-splash]").count() === 1, "… und steht nach 1,8 Sekunden noch (Dauer etwa drei Sekunden)");
 await page.waitForSelector("[data-splash]", { state: "detached", timeout: 6000 }).catch(() => {});
 ok(await page.locator("[data-splash]").count() === 0 && Date.now() - t0 >= 2200, "Startbild schließt nach etwa drei Sekunden von selbst (nach " + (Date.now() - t0) + " ms)");
-await page.goto("http://127.0.0.1:1420/?bridge=17420&splash=1"); await page.waitForTimeout(400);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}&splash=1`); await page.waitForTimeout(400);
 await page.mouse.click(300, 300); await page.waitForTimeout(300);
 ok(await page.locator("[data-splash]").count() === 0, "Klick beendet das Startbild früher");
-await page.goto("http://127.0.0.1:1420/?bridge=17420&splash=1"); await page.waitForTimeout(400);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}&splash=1`); await page.waitForTimeout(400);
 await page.keyboard.press("a"); await page.waitForTimeout(300);
 ok(await page.locator("[data-splash]").count() === 0, "Eine beliebige Taste beendet das Startbild früher");
 await start();
 ok(await page.getByRole("button", { name: "Neues Projekt" }).count() === 1 && await page.getByRole("button", { name: "Projekt öffnen" }).count() === 1, "Startseite: Neues Projekt und Projekt öffnen");
-ok(await page.getByRole("button", { name: /Projektdatei/ }).count() === 1, "… und Projektdatei wählen");
+ok(await page.getByRole("button", { name: /Projektdatei \(\.vcprj\)/ }).count() === 1, "… und Projektdatei wählen");
 const tools = await page.getByRole("region", { name: "Toolchain und Hardware" }).locator("li").allInnerTexts();
 ok(tools.length >= 3 && tools.every((x) => /bereit|nicht gefunden/.test(x)), "Erkannte Emulatoren mit Zustand: " + tools.map((x) => x.replace(/\s+/g, " ")).slice(0, 4).join(" | "));
 const keys = await page.getByRole("region", { name: "Schnellreferenz" }).locator("li").allInnerTexts();
@@ -106,10 +107,10 @@ await start(); ok(await liste().count() === vor - 1, "… auch nach einem Neusta
 await liste().first().locator(".name").click(); await page.waitForTimeout(600);
 ok(await page.evaluate(() => !!window.__vc.ui.project), "Klick auf den Namen öffnet das Projekt");
 // „Startseite“ ganz links in der Hauptnavigation: mit offenem Projekt erst Rückfrage
-await page.locator("nav .seg button", { hasText: "Startseite" }).click(); await page.waitForSelector("dialog[open]");
+await page.locator("nav .seg button:visible", { hasText: "Startseite" }).click(); await page.waitForSelector("dialog[open]");
 await page.locator("dialog[open]").getByRole("button", { name: "Abbrechen" }).first().click(); await page.waitForTimeout(300);
 ok(await page.evaluate(() => !!window.__vc.ui.project), "Navigation „Startseite“ mit Projekt: „Abbrechen“ lässt das Projekt offen");
-await page.locator("nav .seg button", { hasText: "Startseite" }).click(); await page.waitForSelector("dialog[open]");
+await page.locator("nav .seg button:visible", { hasText: "Startseite" }).click(); await page.waitForSelector("dialog[open]");
 await page.locator("dialog[open]").getByRole("button", { name: "Projekt schließen" }).click(); await page.waitForTimeout(600);
 ok(await page.evaluate(() => !window.__vc.ui.project && window.__vc.ui.mode === "code") && await page.locator("[data-start=welcome-card], [data-start=willkommen], .abschnitt").first().count() > 0, "… „Projekt schließen“ zeigt die Startseite");
 await page.evaluate(() => { void window.__vc.runCommand("projekt_schliessen"); }); await page.waitForTimeout(500);
@@ -122,7 +123,7 @@ await page.keyboard.press("Enter"); await page.waitForTimeout(700);
 ok(await page.evaluate(() => !!window.__vc.ui.project), "Enter in der Palette öffnet das Projekt");
 await page.evaluate(() => { void window.__vc.runCommand("projekt_schliessen"); }); await page.waitForTimeout(500);
 // Projektdatei wählen (Prüfbrücke liefert VC_TEST_PICK_FILE)
-await page.getByRole("button", { name: /Projektdatei/ }).click(); await page.waitForTimeout(700);
+await page.getByRole("button", { name: /Projektdatei \(\.vcprj\)/ }).click(); await page.waitForTimeout(700);
 ok(await page.evaluate(() => !!window.__vc.ui.project), "Projektdatei wählen öffnet das Projekt");
 await page.evaluate(() => { void window.__vc.runCommand("projekt_schliessen"); }); await page.waitForTimeout(500);
 // Beispiele: Startseite zeigt nur wenige empfohlene (Zuletzt-Liste steht darüber), „Alle Beispiele“ ist ein Dialog mit Suche und Gruppen
@@ -159,7 +160,7 @@ ok(await page.evaluate(() => window.__vc.ui.project?.root.endsWith("jumprun Kopi
 await page.evaluate(() => { void window.__vc.runCommand("projekt_kopieren"); }); await page.waitForSelector("dialog[open]");
 await dlg.getByRole("button", { name: "Wählen …" }).click(); await page.waitForTimeout(300);
 await dlg.getByLabel("Name der Kopie").fill("jumprun Atari"); await page.waitForTimeout(300);
-await dlg.locator("[data-kop=system]").selectOption("c64"); await page.waitForTimeout(200);
+await auswahlSetzen(page, "dialog[open] [data-kop=system]", "c64"); await page.waitForTimeout(200);
 ok(/Code wird nicht umgesetzt/.test(await dlg.locator("[data-kop=system-hinweis]").innerText()), "Anderes System: Hinweis, dass der Code nicht umgesetzt wird");
 await dlg.getByRole("button", { name: "Kopieren" }).click(); await page.waitForFunction(() => window.__vc.ui.project?.root.endsWith("jumprun Atari"), null, { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(500);
 const prj = readFileSync(join(ziel, "jumprun Atari", "jumprun Atari.vcprj"), "utf8");
@@ -179,7 +180,7 @@ for (const th of ["light", "dark"]) {
     const rgb = (c) => c.match(/[\d.]+/g).slice(0, 3).map(Number);
     const lum = (c) => { const [r, g, b] = rgb(c).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
     const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-    const page = getComputedStyle(document.querySelector(".start")).backgroundColor, card = getComputedStyle(document.querySelector(".tafel")).backgroundColor;
+    const page = getComputedStyle(document.querySelector(".start")).backgroundColor, card = getComputedStyle(document.querySelector(".unten .kasten")).backgroundColor;
     const row = document.querySelector(".proj"); const rb = getComputedStyle(row).backgroundColor, nm = getComputedStyle(row.querySelector(".name")).color, pa = getComputedStyle(row.querySelector(".path")).color;
     return { karte: cr(page, card), name: cr(nm, rb), pfad: cr(pa, rb), page, card, rb };
   });

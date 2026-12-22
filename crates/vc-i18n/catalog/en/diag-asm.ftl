@@ -73,6 +73,24 @@ diag-asm-e202-unexpected-operator = unexpected operator '{ $op }'
 
 diag-asm-e202-empty = expression missing
 
+diag-asm-e202-missing-operand = { $name }: a value is missing
+
+diag-asm-e202-missing-assigned = the value after '{ $name } =' is missing
+
+diag-asm-e202-missing-address = { $directive } expects an address
+
+diag-asm-e202-missing-alignment = { $directive } expects an alignment (number of bytes)
+
+diag-asm-e202-missing-bank = { $directive } expects a bank number
+
+diag-asm-e202-missing-condition = { $directive } expects a condition
+
+diag-asm-e202-missing-count = { $directive } expects a count
+
+diag-asm-e202-missing-value = { $directive } expects a value after '='
+
+diag-asm-e202-missing-part = { $directive }: an expression is missing (check commas and '=')
+
 diag-asm-e202-trailing = unexpected characters at end of expression
 
 diag-asm-e203-value-range = value { $value } outside { $lo }..{ $hi }
@@ -115,6 +133,8 @@ diag-asm-e203-text-too-long = text longer than 255 characters
 
 diag-asm-e203-text-empty = empty text
 
+diag-asm-e208-string-quote = a string cannot contain a quotation mark: { $text }. Separate two strings with a comma; write the quotation mark itself as the number 34 with .byte
+
 diag-asm-e204-symbol = symbol '{ $name }' defined twice
 
 diag-asm-e204-struct = '{ $name }' defined twice
@@ -124,6 +144,10 @@ diag-asm-e204-builtin-function = '{ $name }' is a built-in function
 diag-asm-e204-function = function '{ $name }' defined twice
 
 diag-asm-e205 = unknown instruction '{ $mn }'
+
+diag-asm-e206-q-register = { $mn } { $name }: this CPU has no Q register (only the 45GS02 has one), and no label or constant '{ $name }' is defined
+
+diag-asm-e206-q-register-acc = { $mn } { $name }: this CPU has no Q register (only the 45GS02 has one), and no label or constant '{ $name }' is defined. For the accumulator write { $mn } a
 
 diag-asm-e206-operand-needed = { $mn } needs an operand
 
@@ -147,6 +171,8 @@ diag-asm-e207-assert = assertion failed
 diag-asm-e207-assert-message = assertion failed: { $message }
 
 diag-asm-e207-user = { $text }
+
+diag-asm-e207-no-text = { $directive } without a message text
 
 diag-asm-e208-var-syntax = { $dir } expects NAME = expression
 
@@ -201,6 +227,8 @@ diag-asm-e208-function-syntax = .function expects: .function name(param, ...) = 
 
 diag-asm-e208-function-name = .function: invalid name '{ $name }'
 
+diag-asm-e208-name-missing = { $directive } expects a name
+
 diag-asm-e208-include-alias = { $first } ... as: invalid name '{ $name }' (letters, digits and _ only)
 
 diag-asm-e208-include-name = { $first } expects a file name in quotation marks or <angle brackets>
@@ -251,11 +279,15 @@ diag-asm-e210-unexpected = unexpected { $directive }
 
 diag-asm-e210-cycles-unclosed = .cycles '{ $name }' without .endcycles
 
+diag-asm-e210-cycles-unclosed-unnamed = .cycles without .endcycles
+
 diag-asm-e211-include-depth = include nested too deeply (cycle?)
 
 diag-asm-e211-macro-depth = macro '{ $name }' nested too deeply
 
 diag-asm-e212-include-missing = include file '{ $name }' not found
+
+diag-asm-e212-filename-empty = { $directive }: the file name is empty
 
 diag-asm-e212-incbin-missing = file '{ $name }' not found
 
@@ -310,6 +342,8 @@ diag-asm-w104 = { $mn } is an undocumented opcode (illegals=warn)
 diag-asm-w105 = { $mn } is an unstable undocumented opcode
 
 diag-asm-w200 = { $text }
+
+diag-asm-w200-no-text = { $directive } without a message text
 
 diag-asm-w201 = cycle budget '{ $name }' exceeded: worst case { $max } > { $limit } cycles
 
@@ -407,3 +441,6 @@ diag-asm-w221-elseif = `.elseif` after `.else`: it is ignored and its branch sta
 # $name: deprecated name | Example: .rta
 # $instead: replacement | Example: .retaddr
 diag-asm-w222 = `{ $name }` is deprecated, use `{ $instead }`
+
+# Warning W223: .pc = address does not set an address
+diag-asm-w223 = `.pc =` does not set an address: the code stays where it was. Use `.org address` or `*= address`

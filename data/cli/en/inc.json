@@ -1,5 +1,5 @@
 {
-  "i18n": { "status": "maschinell", "source_hash": "01a3494639b5" },
+  "i18n": { "status": "maschinell", "source_hash": "18cac4e5a60b" },
   "command": "inc",
   "group": "daten",
   "summary": "Print an include file with hardware constants",
@@ -25,7 +25,7 @@
           "short": "",
           "value": "system",
           "group": "inc",
-          "help": "Target system whose chips are printed.",
+          "help": "Target system whose chips are printed. c16 is an alias for plus4.",
           "choices": [
             "atari8",
             "c128",

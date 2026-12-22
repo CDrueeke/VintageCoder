@@ -13,7 +13,7 @@ pub struct PixelDok { pub doc: PixelDoc, data: PathBuf, root: PathBuf, /** gewä
 /// Videonorm der Projektdatei für das Ziel (`variant` im Eintrag des Ziels; sonst PAL)
 pub fn projektnorm(root: Option<&Path>, ziel: &str) -> &'static str {
     let Some(pf) = root.and_then(vc_ide::projfile::find).and_then(|f| vc_ide::projfile::ProjectFile::load(&f).ok()) else { return "pal" };
-    let v = pf.targets.iter().find(|t| t.system == ziel || (t.system.is_empty() && t.id == ziel)).map(|t| t.variant.to_ascii_lowercase());
+    let v = pf.targets.iter().find(|t| vc_target::canonical_id(if t.system.is_empty() { &t.id } else { &t.system }) == vc_target::canonical_id(ziel)).map(|t| t.variant.to_ascii_lowercase());
     if v.as_deref() == Some("ntsc") { "ntsc" } else { "pal" }
 }
 
@@ -102,6 +102,9 @@ impl PixelDok {
 }
 
 impl Dokument for PixelDok {
+    fn dateien(&self) -> Vec<(std::path::PathBuf, bool)> { vec![(self.doc.datei(), true)] }
+    fn pfad_wechseln(&mut self, root: &std::path::Path, alt: &str, neu: &str) -> bool { if self.doc.rel != alt { return false } self.doc.pfad_wechseln(root, neu); true }
+    fn schreibt(&self, op: &serde_json::Value) -> bool { matches!(op["kind"].as_str(), Some("save" | "png")) }
     fn art(&self) -> &'static str { "pixel" }
     fn view(&self) -> Value {
         let d = &self.doc; let pal = self.palette();
@@ -268,6 +271,29 @@ mod tests {
         std::fs::copy(wurzel().join("testdata/beispiele/c64/sprite_demo/graphics/hero.vcsprite"), dir.join("hero.vcsprite")).unwrap();
         let d = PixelDok::oeffnen(&dir, "hero.vcsprite", &wurzel().join("data"), None).unwrap(); (dir, d)
     }
+    /// dev#123: Umbenennen einer geöffneten, unveränderten Datei. Ohne Nachführen legt das Speichern die Datei unter dem alten Namen neu an;
+    /// mit `DocStore::umzug` folgt das Dokument, und der Dateistand zieht mit (kein falsches „extern geändert“).
+    #[test] fn umbenannte_datei_wird_nicht_unter_altem_namen_neu_angelegt() {
+        let aendern = |st: &mut crate::docstore::DocStore, id: u64| { st.apply(id, &json!({ "kind": "stroke", "points": [[0, 0]] })).unwrap(); st.apply(id, &json!({ "kind": "save" })) };
+        // ohne Nachführen: der Fehler
+        let (dir, d) = kopie("umzug_alt"); let mut st = crate::docstore::DocStore::default(); let id = st.insert(Box::new(d));
+        std::fs::rename(dir.join("hero.vcsprite"), dir.join("held.vcsprite")).unwrap();
+        aendern(&mut st, id).unwrap(); assert!(dir.join("hero.vcsprite").exists(), "ohne Nachführen entsteht die alte Datei neu (der Fehler)");
+        std::fs::remove_dir_all(&dir).ok();
+        // mit Nachführen
+        let (dir, d) = kopie("umzug_neu"); let mut st = crate::docstore::DocStore::default(); let id = st.insert(Box::new(d));
+        let vorher = std::fs::read(dir.join("hero.vcsprite")).unwrap();
+        std::fs::rename(dir.join("hero.vcsprite"), dir.join("held.vcsprite")).unwrap();
+        assert_eq!(st.umzug(&dir, &[("hero.vcsprite".into(), "held.vcsprite".into())]), vec![id]);
+        assert_eq!(st.get(id).unwrap().view()["rel"], "held.vcsprite");
+        aendern(&mut st, id).unwrap();
+        assert!(!dir.join("hero.vcsprite").exists(), "alter Name bleibt weg"); assert_ne!(std::fs::read(dir.join("held.vcsprite")).unwrap(), vorher, "die Änderung steht in der neuen Datei");
+        // ein zweiter Umzug (Ordner verschieben, dann Rückgängig) funktioniert ebenso
+        std::fs::create_dir_all(dir.join("g")).unwrap(); std::fs::rename(dir.join("held.vcsprite"), dir.join("g/held.vcsprite")).unwrap();
+        assert_eq!(st.umzug(&dir, &[("held.vcsprite".into(), "g/held.vcsprite".into())]), vec![id]); aendern(&mut st, id).unwrap(); assert!(dir.join("g/held.vcsprite").exists() && !dir.join("held.vcsprite").exists());
+        assert!(st.umzug(&dir, &[("anderes.vcsprite".into(), "x.vcsprite".into())]).is_empty());
+        std::fs::remove_dir_all(dir).ok();
+    }
     #[test] fn ansicht_hat_pixel_farben_und_palette() {
         let (dir, d) = kopie("ansicht"); let v = d.view();
         assert_eq!(v["width"], 12); assert_eq!(v["height"], 21); assert_eq!(v["pixels"].as_array().unwrap().len(), 12 * 21);
@@ -430,7 +456,7 @@ mod tests {
         let v = d.apply(&json!({ "kind": "pmg_size", "i": 1, "size": 0 })).unwrap(); let v = { let mut d3 = d; d3.apply(&json!({ "kind": "pmg_prior", "prior": 0 })).unwrap(); d3.view() }; assert!(v["pmg"]["sizes"] == json!([0, 0, 0, 0]));
         std::fs::remove_dir_all(dir).ok();
     }
-    fn vorschau_asm(dir: &std::path::Path, q: &crate::docstore::ExportQuelle) -> String { crate::export::kopiertext(dir, &wurzel().join("data"), q, false, "ship", "", false).unwrap() }
+    fn vorschau_asm(dir: &std::path::Path, q: &crate::docstore::ExportQuelle) -> String { crate::export::kopiertext(dir, &wurzel().join("data"), q, false, "ship", None, None).unwrap() }
     #[test] fn unveraenderte_datei_schreibt_byte_gleich_zurueck() {
         // Rundlauf: öffnen und speichern ohne Änderung liefert dieselben Bytes wie die formatierte Mediendatei (zweites Speichern ändert nichts mehr)
         let (dir, mut d) = kopie("byte"); d.save().unwrap(); let a = std::fs::read(dir.join("hero.vcsprite")).unwrap();

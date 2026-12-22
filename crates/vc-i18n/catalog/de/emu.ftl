@@ -431,7 +431,10 @@ emu-m65-laden-abweichung = Binäres Laden: zurückgelesene Daten weichen ab (VC_
 emu-m65-prg-zu-lang = Programm reicht über $FFFF hinaus und lässt sich nicht laden
 
 # Kontext: mega65.rs, Err
-emu-m65-start-verdeckt = Programm geladen, aber nicht gestartet: Bei ${ $addr } liegt für die CPU gerade ROM. Programm ab $2001 mit BASIC-Starter bauen oder auf dem MEGA65 selbst starten.
+emu-m65-start-verdeckt = Programm geladen, aber nicht gestartet: Bei ${ $addr } liegt für die CPU gerade ROM. Programm ab $2001 mit BASIC-Starter im Build erzeugen oder auf dem MEGA65 selbst starten.
+
+# Kontext: mega65.rs, Err
+emu-m65-nicht-am-prompt = Programm geladen, aber nicht gestartet: Auf dem MEGA65 läuft noch ein Programm (BASIC steht nicht am Prompt, vielleicht wartet es auf eine Taste). Es beenden oder den MEGA65 zurücksetzen (bis READY.) und erneut starten.
 
 # Kontext: mega65.rs, Err
 emu-m65-run-nicht-gelesen = Programm geladen, aber nicht gestartet: Der MEGA65 hat RUN nicht gelesen. Läuft dort noch ein Programm? Den MEGA65 zurücksetzen (bis READY.) und erneut starten.
@@ -459,15 +462,27 @@ emu-m65sd-partition-anzahl = SD-Karte des MEGA65: Erwartet wird genau eine FAT32
 emu-m65sd-dateisystem = SD-Karte des MEGA65: Dieses Dateisystem wird nicht unterstützt ({ $grund }). Abgebrochen.
 emu-m65sd-fat-kaputt = SD-Karte des MEGA65: Das Dateisystem ist nicht in Ordnung ({ $grund }). Karte am PC prüfen. Abgebrochen.
 emu-m65sd-verschieden = „{ $name }“ liegt schon auf der SD-Karte und hat einen anderen Inhalt. Ohne Bestätigung wird nicht ersetzt; es wurde nichts geschrieben.
-emu-m65sd-ungeprueft-ersetzen = Mit den eingetragenen Fremdwerkzeugen lässt sich nicht prüfen, ob „{ $name }“ schon auf der SD-Karte liegt. Ohne Bestätigung wird nicht kopiert; es wurde nichts geschrieben.
 emu-m65sd-fat-ungleich = SD-Karte des MEGA65: FAT 1 und FAT 2 sind verschieden, zum Beispiel nach einem abgebrochenen Kopieren. Es wurde nichts geschrieben. Karte in den PC stecken und reparieren lassen (Windows: chkdsk /f; macOS: Festplattendienstprogramm, Erste Hilfe; Linux: fsck.vfat).
 emu-m65sd-name-ungueltig = „{ $name }“ ist kein gültiger Name für die SD-Karte.
+emu-m65sd-ordner-angabe = „Ordner auf der SD-Karte“ geht so nicht: „{ $angabe }“. Jede Ebene braucht einen Namen in der Form 8.3 (höchstens 8 Zeichen, mit Endung zusätzlich Punkt und höchstens 3; Buchstaben, Ziffern, _ und -), höchstens 6 Ebenen, getrennt mit /.
+emu-m65sd-ordner-fehlt = Den Ordner „{ $ordner }“ gibt es nicht auf der SD-Karte. VintageCoder legt keine Ordner an: Bitte lege ihn am PC oder im Dateimanager des MEGA65 an. Es wurde nichts geschrieben.
+emu-m65sd-ordner-keine-datei = „{ $ordner }“ ist auf der SD-Karte eine Datei und kein Ordner. Es wurde nichts geschrieben.
+emu-m65sd-ordner-versteckt = Der Ordner „{ $ordner }“ ist versteckt oder ein Systemordner; der MEGA65 findet ihn nicht. Es wurde nichts geschrieben.
+emu-m65sd-ordner-name = Der Ordner „{ $ordner }“ hat neben seinem Kurznamen einen abweichenden langen Namen; der MEGA65 und VintageCoder verwenden nur Ordner, deren Name in die Form 8.3 passt. Es wurde nichts geschrieben.
+emu-m65sd-einhaengen-ordner = Der MEGA65 konnte nicht in den Ordner „{ $ordner }“ wechseln (Hypervisor-Fehler { $code }); es wurde nichts eingehängt.
 emu-m65sd-name-belegt = Auf der SD-Karte gibt es „{ $name }“ schon als etwas anderes (Ordner, schreibgeschützte oder versteckte Datei, anderer langer Name). Es wurde nichts geschrieben.
 emu-m65sd-datei-anders = „{ $name }“ liegt schon auf der SD-Karte, ist aber anders groß oder nicht zusammenhängend. Bitte dort löschen oder umbenennen. Es wurde nichts geschrieben.
 emu-m65sd-geschuetzt = „{ $name }“ gehört zum System des MEGA65 und wird nicht ersetzt. Gib der Diskette einen anderen Namen.
 emu-m65sd-keine-d81 = „{ $name }“ ist kein D81-Abbild mit 819200 Byte.
+emu-m65sd-keine-d64 = „{ $name }“ ist kein D64-Abbild mit 174848 Byte (35 Spuren ohne Fehlerbytes). Es wurde nichts geschrieben.
+emu-m65sd-d64-cluster = „{ $name }“: Die SD-Karte ist mit { $kb } KB großen Clustern formatiert. Eine D64 hängt der MEGA65 nur bei 2 oder 4 KB ein. Nimm eine D81 oder eine mit dem MEGA65 formatierte Karte. Es wurde nichts geschrieben.
+emu-m65usbsd-nicht-am-prompt = MEGA65: BASIC 65 steht nicht am READY-Prompt oder der Tastaturpuffer ist nicht leer. Beende das laufende Programm (oder drück Reset) und versuch es erneut. Es wurde nichts geschrieben.
+emu-m65usbsd-laden = MEGA65: Das Hilfsprogramm kam über USB nicht unverändert an. Nicht gestartet; auf die SD-Karte wurde nichts geschrieben.
+emu-m65usbsd-startet-nicht = MEGA65: Das Hilfsprogramm für die SD-Karte meldet sich nicht. Ist der MEGA65 im MEGA65-Modus (BASIC 65) am READY-Prompt? Auf die SD-Karte wurde nichts geschrieben.
+emu-m65usbsd-keine-antwort = MEGA65: Das Hilfsprogramm antwortet nicht mehr. Abgebrochen. Drück Reset und prüf die SD-Karte am PC, falls schon geschrieben wurde.
+emu-m65usbsd-uebertragung = MEGA65: Sektor { $sektor } kam über USB beschädigt an. Abgebrochen.
 emu-m65sd-kein-platz = Auf der SD-Karte ist kein zusammenhängender freier Platz für „{ $name }“. Es wurde nichts geschrieben.
-emu-m65sd-verzeichnis-voll = Im Stammverzeichnis der SD-Karte ist kein Eintrag mehr frei. Bitte am PC eine Datei entfernen. Es wurde nichts geschrieben.
+emu-m65sd-verzeichnis-voll = Im Zielverzeichnis der SD-Karte ist kein Eintrag mehr frei. Bitte am PC eine Datei daraus entfernen. Es wurde nichts geschrieben.
 emu-m65sd-bereich = Zugriff auf Sektor { $sektor } der SD-Karte verweigert (außerhalb der FAT32-Datenbereiche).
 emu-m65sd-rueckgelesen-anders = Sektor { $sektor } der SD-Karte liest sich anders als geschrieben. Abgebrochen; Karte am PC prüfen.
 emu-m65sd-geraet = SD-Karte des MEGA65: { $grund } (Sektor { $sektor }). Abgebrochen.
@@ -478,8 +493,25 @@ emu-m65sd-grund-bereich = Der Sektor liegt außerhalb des freigegebenen Bereichs
 emu-m65sd-grund-sdhc = Die Karte ist nicht im SDHC-Modus
 emu-m65sd-grund-unbekannt = Unerwartete Antwort { $code }
 emu-m65sd-einhaengen = Der MEGA65 konnte „{ $name }“ nicht einhängen (Hypervisor-Fehler { $code }: { $grund }).
+emu-m65sd-laufwerk9 = Laufwerk 9, das Programm wurde nicht gestartet: { $grund }
 emu-m65sd-hyppo-nicht-gefunden = Datei nicht gefunden
 emu-m65sd-hyppo-laenge = falsche Länge des Abbilds
 emu-m65sd-hyppo-zerstueckelt = das Abbild liegt nicht zusammenhängend
 emu-m65sd-hyppo-doppelt = schon im anderen Laufwerk eingehängt
 emu-m65sd-hyppo-sonst = unbekannter Grund
+
+# Versionssperre (dev#83) und CPU-Verlauf
+sperre-zu-alt = Braucht { $komponente } { $ab } oder neuer (gefunden: { $gefunden }).
+sperre-anderes-geraet = Nicht verfügbar mit diesem Gerät ({ $geraet }): Das gibt es nur mit { $komponente }.
+sperre-version-unbekannt = Die Version von { $komponente } ließ sich nicht ermitteln. Die Funktion braucht { $komponente } { $ab } oder neuer und kann mit einer älteren Version fehlschlagen.
+emu-cpuverlauf-zu-kurz = VICE-CPU-Verlauf: Antwort zu kurz
+emu-cpuverlauf-eintrag-unvollstaendig = VICE-CPU-Verlauf: Eintrag { $i } ist unvollständig
+emu-cpuverlauf-nicht-verfuegbar = Dieses VICE kennt den CPU-Verlauf nicht. Er braucht VICE 3.10 oder neuer, gebaut mit CPU-Verlauf.
+emu-cpuverlauf-adapter = Dieses Gerät liefert keinen CPU-Verlauf.
+emu-rasterhalt-adapter = Mit diesem Gerät gibt es keinen Haltepunkt auf einer Rasterzeile.
+emu-rasterhalt-zeile-ausser-bereich = Rasterzeile { $line } gibt es nicht: gültig sind 0 bis { $max }.
+emu-rasterhalt-zyklus-ausser-bereich = Zyklus { $cycle } gibt es nicht: gültig sind 0 bis { $max }.
+emu-m65-haltepunkt-im-unterprogramm = Der MEGA65-Haltepunkt hinter dem Aufruf hält im Unterprogramm an (bei ${ $addr }); Rücksprung nicht erreicht
+
+emu-bedingungshaltepunkte-werden-von-diesem-adapter-nicht = Haltepunkte mit Bedingung kann dieses Gerät nicht.
+emu-bedingung-zu-lang = Die Bedingung des Haltepunkts ist zu lang für den Monitor.

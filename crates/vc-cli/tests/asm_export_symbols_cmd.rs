@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! `vcc asm --export-symbols datei.inc` (W19): die Symbole eines Programms als einbindbare Datei (nur `.const`-Zeilen); ein getrennt gebauter Block bindet sie ein.
+//! `vcc asm --export-symbols datei.inc` (W19): die Symbole eines Programms als einbindbare Datei (nur `.const`-Zeilen); ein getrennt per Build erzeugter Block bindet sie ein.
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 

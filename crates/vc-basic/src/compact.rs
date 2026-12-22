@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Bauoption „kompakt“ (Konzept „BASIC-Editor und Dialekte“, 6.4, Entscheidung B16; Standard: aus): entfernt Leerzeichen innerhalb der Anweisungen,
+//! Build-Option „kompakt“ (Konzept „BASIC-Editor und Dialekte“, 6.4, Entscheidung B16; Standard: aus): entfernt Leerzeichen innerhalb der Anweisungen,
 //! **wo es nichts ändert**. Das Ergebnis spart Speicher und Laufzeit (Messung B0: 84 → 54 Bytes und rund 4 % Laufzeit bei sehr
 //! großzügig gesetzten Leerzeichen).
 //!

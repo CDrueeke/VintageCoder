@@ -7,6 +7,17 @@ VintageCoder runs and debugs programs in external emulators. The emulators are n
 <!-- EMULATOR-TABLE -->
 
 <!-- EMULATOR-SECTIONS -->
+## Denise (C64, run only)
+
+**Denise** is an additional C64 emulator you can choose for **running**: in the target menu of the header (next to “Emulator”) or as the default emulator in the settings. VICE stays the default of new projects.
+
+- **No debugging with Denise.** Denise can only run programs: if it is the chosen run target, **Start debugging** is off and names the reason; another emulator is never started silently. To debug, choose VICE in the header. “Insert” in the disk editor, the project image and tests also use VICE.
+- **Video standard:** PAL or NTSC come from the project (in the project settings). If you choose a VIC-II model in the start parameters that does not match the video standard, VintageCoder does not set it and says so in the output.
+- **Disks:** the start disk goes into drive 8 and the program (PRG) starts from there; if it is not a PRG, the start reports that. Further disks go into drives 9 to 11. One program runs per start.
+- **Duration:** Denise needs a few seconds up to about half a minute until a program runs, longer from a disk. Until then the window shows only the BASIC start screen.
+- **Installation:** on Windows VintageCoder downloads Denise as a portable copy on your click (**Install portable**). On macOS and Linux you enter the path or let VintageCoder search; the card lists the steps. On macOS VintageCoder looks in `/Applications/denise.app`. VintageCoder does not find the Flatpak by itself: enter a start script that calls `flatpak run` as the program.
+- **Version:** there is no version lock; Denise 3.0 is the measured one. Denise keeps its own settings itself.
+
 ## Install portably
 
 Where a package exists for your system, VintageCoder downloads a **fixed version** from the project's website on request, checks the SHA-256 sum and unpacks it below VintageCoder (`emulators/<emulator>/<version>` in the configuration folder, on Windows `%APPDATA%\VintageCoder`). Nothing is ever downloaded without your click, and nothing is changed outside this folder.

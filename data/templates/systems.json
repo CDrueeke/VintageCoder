@@ -23,21 +23,10 @@
       }
     },
     "plus4": {
-      "label": "Commodore Plus/4",
+      "label": "Plus/4 / C16",
       "target": {
         "id": "plus4",
         "system": "plus4",
-        "variant": "pal",
-        "cpu": "7501",
-        "illegals": "warn",
-        "emulator": "vice"
-      }
-    },
-    "c16": {
-      "label": "Commodore 16 / 116",
-      "target": {
-        "id": "c16",
-        "system": "c16",
         "variant": "pal",
         "cpu": "7501",
         "illegals": "warn",

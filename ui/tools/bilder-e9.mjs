@@ -3,13 +3,14 @@
 import { webkit } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { auswahlSetzen } from "./rahmen-pruefen.mjs";
 const [c64, atari, out] = process.argv.slice(2);
 if (!out) { console.error("Aufruf: node tools/bilder-e9.mjs <gfx_demo> <atari_gfx_demo> <Ausgabe>"); process.exit(2); }
 mkdirSync(out, { recursive: true });
 const browser = await webkit.launch(); const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
 const liste = []; const bild = async (name, punkt, soll) => { await page.waitForTimeout(500); await page.screenshot({ path: join(out, name + ".png") }); liste.push([punkt, name + ".png", soll]); };
 const V = (js, a) => page.evaluate(js, a);
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await V(async () => { await window.__vc.setLanguage("de"); window.__vc.setTheme("dark"); });
 const zelle = (x, y, w = 40) => page.locator(`[data-bs=zelle][data-k='${y * w + x}']`); const mid = (b) => [b.x + b.width / 2, b.y + b.height / 2];
 await V(async (p) => { await window.__vc.openProject(p); }, c64); await page.waitForTimeout(900);
@@ -24,9 +25,9 @@ await page.locator("[aria-label='Farbe der neuen Zeichen'] [data-idx='5']").clic
 await bild("e9-05-rahmen-farbe", "E9-4/5", "Grüner Rahmen (Zeichenfarbe 5) von Ecke zu Ecke");
 await page.locator("[data-tool=text]").click(); await zelle(3, 20).click(); await page.keyboard.type("HALLO WELT"); await page.waitForTimeout(900); await bild("e9-06-text", "E9-6", "Text „HALLO WELT“ als Bildschirmzeichen, Hinweiszeile zum Textwerkzeug");
 await page.locator("[data-tool=char]").click(); await page.locator("[aria-label='Rahmen'] [data-idx='2']").click(); await page.locator("[aria-label='Hintergrund'] [data-idx='0']").click(); await bild("e9-07-farben-system", "E9-8", "Rahmen rot, Hintergrund schwarz");
-await page.locator("[data-bs=zeichensatz]").selectOption(""); await bild("e9-08-ohne-zeichensatz", "E9-9", "Ohne Zeichensatz: keine Zeichen sichtbar, Tafel leer");
+await auswahlSetzen(page, "[data-bs=zeichensatz]", ""); await bild("e9-08-ohne-zeichensatz", "E9-9", "Ohne Zeichensatz: keine Zeichen sichtbar, Tafel leer");
 await page.locator("[data-act=undo]").click();
-await page.locator("[data-act=zerlegen]").click(); await page.waitForSelector("[data-bs=zerlegen-vorschau]"); await page.waitForTimeout(800); await bild("e9-09-zerlegen-dialog", "E9-10", "Dialog „In Kacheln zerlegen“ mit Kachelgröße und Vorschau „n Kacheln, m Patches, x → y Byte“");
+await page.locator("[data-act=zerlegen]").click(); await page.waitForSelector("[data-bs=zerlegen-vorschau]"); await page.waitForTimeout(800); await bild("e9-09-zerlegen-dialog", "E9-10", "Dialog „In Tiles zerlegen“ mit Tile-Größe und Vorschau „n Tiles, m Patches, x → y Byte“");
 await page.locator("[data-bs=zerlegen-abbrechen]").click();
 await page.setViewportSize({ width: 640, height: 900 }); await bild("e9-10-schmal-640", "E9-1", "Schmal (640 px): Tafel, Bildschirm und Karte untereinander"); await page.setViewportSize({ width: 1440, height: 900 });
 await V(() => window.__vc.setTheme("light")); await bild("e9-11-hell", "E9-1", "Helles Farbschema"); await V(async () => { window.__vc.setTheme("dark"); await window.__vc.setLanguage("en"); }); await bild("e9-12-englisch", "E9-1", "Englisch (maschinell, nicht abgenommen)"); await V(async () => { await window.__vc.setLanguage("de"); });

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Pfade aus Projektdateien (`.vcprj`) sind fremde Eingaben: Eine heruntergeladene Projektdatei darf beim Bauen nichts außerhalb des
+//! Pfade aus Projektdateien (`.vcprj`) sind fremde Eingaben: Eine heruntergeladene Projektdatei darf beim Build nichts außerhalb des
 //! Projektordners lesen oder überschreiben. Jeder Pfad, der aus der Projektdatei stammt, geht vor dem Zugriff durch [`resolve`].
 //!
 //! Erlaubt sind nur relative Pfade ohne `..`, ohne Laufwerk (`C:`), ohne UNC-Form (`\\server\share`) und ohne führenden Trenner.

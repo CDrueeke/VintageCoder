@@ -1,12 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Texts from the hands-on test findings (debug buttons, screen editor, sprite frame list)
-dbgui-knopf-weiter = Continue
-dbgui-knopf-pause = Pause
-dbgui-knopf-ueber = Step over
-dbgui-knopf-hinein = Step into
-dbgui-knopf-raus = Step out
-dbgui-knopf-ende = Stop
-dbgui-tooltip = { $name } ({ $taste })
 bildschirm-oeffnen = Open screen file …
 bildschirm-kachel-meldung = "{ $rel }" is a tile screen. You edit tile screens in the map editor (Graphics > Maps). Here you can open the file as text.
 bildschirm-als-text = Open as text

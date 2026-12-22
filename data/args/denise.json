@@ -1,0 +1,107 @@
+{
+  "program": "denise",
+  "label": "Denise (C64)",
+  "kinds": ["denise"],
+  "verified": "denise -h, Denise 3.0 (macOS arm64); Windows: gleiche Optionen, dort liefert -h nichts auf stdout, daher kommt die Liste aus diesem Katalog",
+  "groups": [
+    { "id": "run", "label": "Ablauf" },
+    { "id": "video", "label": "Bild" },
+    { "id": "machine", "label": "Maschine" }
+  ],
+  "reserved": [
+    "-attach8", "-attach9", "-attach10", "-attach11",
+    "-autostart-prg", "-binarymonitor", "-binarymonitoraddress", "-initbreak",
+    "-debugcart", "-limitcycles", "-exitscreenshot", "-fast-testbench",
+    "-no-gui", "-no-driver", "-help", "-version",
+    "-config-amiga", "-attachDF0", "-attachDF1", "-attachDF2", "-attachDF3"
+  ],
+  "debug_reserved": ["-binarymonitor", "-binarymonitoraddress", "-initbreak"],
+  "params": [
+    {
+      "id": "fullscreen", "group": "video", "type": "switch", "flag": "-fullscreen",
+      "label": "Vollbild", "hint": "Startet im Vollbild."
+    },
+    {
+      "id": "vic6569r3", "group": "video", "type": "switch", "flag": "-vic-6569R3",
+      "label": "VIC-II 6569R3 (PAL)", "hint": "Wählt den VIC-II 6569R3 und den PAL-Modus. Die Videonorm des Projekts hat Vorrang: passt das Modell nicht zu ihr, wird es nicht gesetzt und die Ausgabe sagt es.",
+      "conflicts": ["vic8565", "vic6569r1", "vic6572", "vic6567r8", "vic8562", "vic6567r56a", "vic6573"]
+    },
+    {
+      "id": "vic8565", "group": "video", "type": "switch", "flag": "-vic-8565",
+      "label": "VIC-II 8565 (PAL)", "hint": "Wählt den VIC-II 8565 und den PAL-Modus. Die Videonorm des Projekts hat Vorrang.",
+      "conflicts": ["vic6569r3", "vic6569r1", "vic6572", "vic6567r8", "vic8562", "vic6567r56a", "vic6573"]
+    },
+    {
+      "id": "vic6569r1", "group": "video", "type": "switch", "flag": "-vic-6569R1",
+      "label": "VIC-II 6569R1 (PAL)", "hint": "Wählt den VIC-II 6569R1 und den PAL-Modus. Die Videonorm des Projekts hat Vorrang.",
+      "conflicts": ["vic6569r3", "vic8565", "vic6572", "vic6567r8", "vic8562", "vic6567r56a", "vic6573"]
+    },
+    {
+      "id": "vic6572", "group": "video", "type": "switch", "flag": "-vic-6572",
+      "label": "VIC-II 6572 (PAL)", "hint": "Wählt den VIC-II 6572 und den PAL-Modus. Die Videonorm des Projekts hat Vorrang.",
+      "conflicts": ["vic6569r3", "vic8565", "vic6569r1", "vic6567r8", "vic8562", "vic6567r56a", "vic6573"]
+    },
+    {
+      "id": "vic6567r8", "group": "video", "type": "switch", "flag": "-vic-6567R8",
+      "label": "VIC-II 6567R8 (NTSC)", "hint": "Wählt den VIC-II 6567R8 und den NTSC-Modus. Die Videonorm des Projekts hat Vorrang: passt das Modell nicht zu ihr, wird es nicht gesetzt und die Ausgabe sagt es.",
+      "conflicts": ["vic6569r3", "vic8565", "vic6569r1", "vic6572", "vic8562", "vic6567r56a", "vic6573"]
+    },
+    {
+      "id": "vic8562", "group": "video", "type": "switch", "flag": "-vic-8562",
+      "label": "VIC-II 8562 (NTSC)", "hint": "Wählt den VIC-II 8562 und den NTSC-Modus. Die Videonorm des Projekts hat Vorrang.",
+      "conflicts": ["vic6569r3", "vic8565", "vic6569r1", "vic6572", "vic6567r8", "vic6567r56a", "vic6573"]
+    },
+    {
+      "id": "vic6567r56a", "group": "video", "type": "switch", "flag": "-vic-6567R56A",
+      "label": "VIC-II 6567R56A (NTSC)", "hint": "Wählt den VIC-II 6567R56A und den NTSC-Modus. Die Videonorm des Projekts hat Vorrang.",
+      "conflicts": ["vic6569r3", "vic8565", "vic6569r1", "vic6572", "vic6567r8", "vic8562", "vic6573"]
+    },
+    {
+      "id": "vic6573", "group": "video", "type": "switch", "flag": "-vic-6573",
+      "label": "VIC-II 6573 (NTSC mit PAL-Kodierung)", "hint": "Wählt den VIC-II 6573: NTSC-Modus mit PAL-Farbkodierung. Die Videonorm des Projekts hat Vorrang.",
+      "conflicts": ["vic6569r3", "vic8565", "vic6569r1", "vic6572", "vic6567r8", "vic8562", "vic6567r56a"]
+    },
+    {
+      "id": "sid6581", "group": "machine", "type": "switch", "flag": "-sid-6581",
+      "label": "SID 6581", "hint": "Wählt den SID 6581 (alte Bauform).",
+      "conflicts": ["sid8580"]
+    },
+    {
+      "id": "sid8580", "group": "machine", "type": "switch", "flag": "-sid-8580",
+      "label": "SID 8580", "hint": "Wählt den SID 8580 (neue Bauform).",
+      "conflicts": ["sid6581"]
+    },
+    {
+      "id": "cia8521", "group": "machine", "type": "switch", "flag": "-cia-8521",
+      "label": "CIA 8521", "hint": "Wählt den CIA 8521.",
+      "conflicts": ["cia6526"]
+    },
+    {
+      "id": "cia6526", "group": "machine", "type": "switch", "flag": "-cia-6526",
+      "label": "CIA 6526", "hint": "Wählt den CIA 6526.",
+      "conflicts": ["cia8521"]
+    },
+    {
+      "id": "reu", "group": "machine", "type": "number", "flag": "-reu",
+      "label": "REU (KB)", "hint": "Schaltet eine REU mit dieser Größe in Kilobyte ein, zum Beispiel 512 oder 16384.",
+      "example": "512", "min": 1
+    },
+    {
+      "id": "georam", "group": "machine", "type": "number", "flag": "-georam",
+      "label": "GeoRAM (KB)", "hint": "Schaltet eine GeoRAM mit dieser Größe in Kilobyte ein, zum Beispiel 512.",
+      "example": "512", "min": 1
+    },
+    {
+      "id": "config", "group": "machine", "type": "file", "flag": "-config-c64",
+      "label": "C64-Konfiguration laden", "hint": "Lädt eine in Denise gespeicherte C64-Konfiguration."
+    },
+    {
+      "id": "tape", "group": "run", "type": "file", "flag": "-attach1",
+      "label": "Kassettenabbild", "hint": "Legt ein Kassettenabbild in das Bandlaufwerk."
+    },
+    {
+      "id": "aggressivewarp", "group": "run", "type": "switch", "flag": "-aggressive-warp",
+      "label": "Aggressiver Warp", "hint": "Warp-Modus, der den VIC-Sequenzer nur alle 15 Bilder rechnet. Schneller, aber ungenauer."
+    }
+  ]
+}

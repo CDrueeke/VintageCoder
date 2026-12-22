@@ -1,4 +1,4 @@
-﻿; =====================================================================================================================
+; =====================================================================================================================
 ; grid.asm - Gitter: Datenmodell, Zeichnen, Faerben, Segmente, Rechtecke, Fuellen, Zerstoeren
 ; =====================================================================================================================
 ; Herkunft: examples/vic20/troxx/grid.asm und examples/c64/troxx/grid.asm, Stand Commit 4697d074 der Referenz.  Kopien (Pruefsumme, siehe KOPIEN.txt):
@@ -13,7 +13,7 @@
 ;   71 x 43 Zellen.  Linienzellen: gx mod 5 = 0 (senkrecht) oder gy mod 6 = 0 (waagerecht); Knoten: beides.  Innenraeume 4 x 5 Zellen.
 ;   Drei Ebenen, jede mit genau einem Zweck:
 ;   1. Schattengitter CELL ($C000, 80 Byte je Zeile): Zustand jeder Zelle (CS_*): Linienzelle unberuehrt, von Spieler 1 oder 2 abgefahren, gefuellt (dann die
-;      Kachelnummer).  Die Figuren sind Sprites und aendern CELL nicht.  Die Logik liest und schreibt nur CELL; render bringt eine Zelle auf den Bildschirm.
+;      Tile-Nummer).  Die Figuren sind Sprites und aendern CELL nicht.  Die Logik liest und schreibt nur CELL; render bringt eine Zelle auf den Bildschirm.
 ;   2. BOXCNT (98 Byte): je Rechteck die Zahl abgeschlossener Kanten; bei 4 wird gefuellt (Pruefung ohne Schleife ueber alle Rechtecke).
 ;   Ein Segment gilt als abgeschlossen, wenn alle seine Innenzeichen abgefahren sind (Zustand CS_DONE1 oder CS_DONE2); das tritt genau beim Faerben des
 ;   letzten unberuehrten Zeichens ein.  Der Spieler, der es faerbt, bekommt die Praemie und das ganze Segment seine Farbe (seg_recolor).
@@ -89,7 +89,7 @@ render: stx RT0
         lda (PTR_B),y                   ; Zustand
         beq .blank
         cmp #16
-        bcs .tile                       ; gefuellt: Kachelnummer
+        bcs .tile                       ; gefuellt: Tile-Nummer
         sta RT2
         ldy RT1
         lda ROWKIND,y
@@ -451,7 +451,7 @@ nodes_free:
         rts
 
 ; node_free: der Knoten (NODEX, NODEY).  Nur gefaerbte Knoten; steht eine Figur oder ein Gegner darauf, bleibt er.  Die acht Nachbarzellen im Gitter:
-;   abgefahren (CS_DONE1/2) oder Kachel (Zustand >= 16 = angrenzendes Rechteck gefuellt) = bleibt; sonst zurueck auf CS_LINE.
+;   abgefahren (CS_DONE1/2) oder Tile (Zustand >= 16 = angrenzendes Rechteck gefuellt) = bleibt; sonst zurueck auf CS_LINE.
 node_free:
         ldy NODEY
         jsr set_row
@@ -503,7 +503,7 @@ node_free:
         cmp #CS_DONE2 + 1
         bcc .out                        ; CS_DONE1 oder CS_DONE2: gefaerbte Nachbarzelle
         cmp #16
-        bcs .out                        ; Kachel: angrenzendes Rechteck gefuellt
+        bcs .out                        ; Tile: angrenzendes Rechteck gefuellt
 .nx:    inc SDM
         lda SDM
         cmp #2
@@ -618,7 +618,7 @@ legal_mask:
         and T7
         rts                             ; (nie leer: an jedem Knoten fuehrt mindestens eine Richtung ausser der Umkehr ins Gitter)
 
-; fill_tile: Kachelnummer der Fuellung fuer das Rechteck mit der Zeile r (T4) und der Innenzeile k (A): T_FILL + 5 * BOX_COLOR[r] + k.  A = Kachel.
+; fill_tile: Tile-Nummer der Fuellung fuer das Rechteck mit der Zeile r (T4) und der Innenzeile k (A): T_FILL + 5 * BOX_COLOR[r] + k.  A = Tile.
 fill_tile:
         sta T6
         ldy T4
@@ -634,7 +634,7 @@ fill_tile:
         rts
 
 ; fill_row: Schritt k der Fuellanimation eines Rechtecks.  X = Rechteckzeile r (0..6), Y = Rechteckspalte c (0..13), A = Schritt k (0..5):
-;   k < 5: Innenzeile k im Schattengitter fuellen und auf dem Bildschirm als Glanzzeile zeigen (per DMA); k > 0: die Zeile davor erhaelt ihre Fuellkachel
+;   k < 5: Innenzeile k im Schattengitter fuellen und auf dem Bildschirm als Glanzzeile zeigen (per DMA); k > 0: die Zeile davor erhaelt ihre Fuell-Tile
 ;   (ebenfalls per DMA).  Schritt 5 schliesst die letzte Zeile ab.  Veraendert A, X, Y, T0..T6, PTR_B und die DMA-Liste.
 .assert BOX_W == 4 && BOX_H == 5, "fill_row rechnet mit 5 * c und 6 * r"
 fill_row:
@@ -663,7 +663,7 @@ fill_row:
         cmp #BOX_H
         bcs .prev                       ; Schritt 5: nur die letzte Zeile abschliessen
         jsr fill_tile
-        sta T3                          ; Fuellkachel der Zeile
+        sta T3                          ; Fuell-Tile der Zeile
         lda T2
         clc
         adc T0

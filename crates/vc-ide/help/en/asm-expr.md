@@ -56,7 +56,7 @@ With `<` and `>` (see below) you take the low byte and the high byte out of a 16
 | program counter | `*` | address of the current instruction or of the current data line |
 | chip register | `vic2.border` | address according to the hardware database of the target system |
 | scope name | `init.loop`, `music.play` | symbol in a namespace |
-| `pi` | `pi` | the circle constant 3.14159... |
+| `pi` | `pi` | the circle constant 3.14159...; a symbol of your own called `pi` takes precedence |
 
 The asterisk has different meanings in different places: at the **start of a line** before `=` it means set the program counter (`*= $c000`), in an **expression** it means read the program counter, and between two numbers it is the multiplication sign.
 
@@ -129,6 +129,34 @@ There is no `**`, no `? :`, no `and`/`or`/`not`, and no single `=` as a comparis
 
 ```text
 error[E202]: division by 0 in '1 / 0'
+```
+
+### Unary operators and brackets
+
+Unary operators stand in front of the value and may pile up: `--3` is 3, `!!5` is 1, `<>$1234` is the low byte of the high byte (`$12`). An index in square brackets binds more tightly than the operator: `-t[0]` is the negated first element.
+
+```asm
+.var t = [1, 2]
+        .byte --3, !!5, <>$1234, -t[0]
+;= 03 01 12 ff
+```
+
+### Chained comparisons
+
+Comparisons are calculated from left to right like everything else. `1 < 2 < 1` is `(1 < 2) < 1`, that is `1 < 1`, that is 0. For "lies between" write `a < x && x < b`.
+
+```asm
+        .byte 1 < 2 < 1, 2 == 2 == 1
+;= 00 01
+```
+
+### Shifting and large values
+
+`>>` keeps the sign: `-5 >> 1` is -3. `<<` and `>>` shift by at most 63 places; larger counts are taken modulo 64. `+ - *` wrap around silently when they exceed 64 bits. You only notice it when the value does not fit into the cell. `~` inverts all 64 bits; in a byte the lower eight remain.
+
+```asm
+        .byte -5 >> 1, ~5
+;= fd fa
 ```
 
 ## Low byte and high byte: `<` and `>`
@@ -241,6 +269,36 @@ error[E202]: abs() expects 1 argument(s), got 2 in 'abs(1, 2)'
 ;= 01 01 03
 ```
 
+### Rounding compared
+
+| Value | `int` | `floor` | `ceil` | `round` |
+|---|---|---|---|---|
+| 2.5 | 2 | 2 | 3 | 3 |
+| -2.5 | -2 | -3 | -2 | -3 |
+| 2.9 | 2 | 2 | 3 | 3 |
+
+```asm
+        .byte int(-2.5), floor(-2.5), ceil(-2.5), round(-2.5)
+;= fe fd fe fd
+```
+
+A result that is not a finite number is reported as **E202**, for example `sqrt(-1)` or `log(0)`.
+
+```asm error
+ .byte sqrt(-1)
+```
+
+```text
+error[E202]: result is not a finite number in 'sqrt(-1)'
+```
+
+`range` also takes a negative step: `range(5, 0, -2)` gives `[5, 3, 1]`, and `range(2, 2)` is empty.
+
+```asm
+        .byte range(5, 0, -2), len(range(2, 2))
+;= 05 03 01 00
+```
+
 ### Sine table (example for decimal fractions and `.repeat`)
 
 A sine curve with 256 values from 1 to 255, as it is needed for sprite movements or raster bars:
@@ -286,9 +344,11 @@ Put calculations that repeat into your own function. It consists of **one** expr
 
 Rules:
 
-- The function applies from the line where it stands.
-- It sees its parameters, constants, variables, built-in functions and your own functions defined earlier.
-- **No recursion** (the function calls itself), no duplicate names and no names of the built-in functions - these are errors (**E204**, for recursion **E202**).
+- The function applies from the line where it stands. A call further up reports **E202**.
+- It sees its parameters, constants, variables, built-in functions and your own functions. It reads variables with the value they have **at the time of the call**; another function of your own must already be defined at the time of the call.
+- Names of your own functions distinguish upper and lower case. A function in a scope can still be called everywhere.
+- Parameters can be lists.
+- **No recursion** (the function calls itself) and no duplicate names. Do not use the name of a built-in function either; the assembler rejects every one of them, including `next` and `align`. These are errors (**E204**, for recursion **E202**).
 - Several statements in one function ("block function") do not exist. If you need this, use a [macro](help:asm-macros).
 - The number of arguments must match (**E202**).
 
@@ -299,6 +359,14 @@ Rules:
 
 ```text
 error[E202]: f() expects 1 argument(s), got 2 in 'f(1, 2)'
+```
+
+```asm
+.var base = 1
+.function f(a) = a + base
+.var base = 5
+        .byte f(1)          ; 5 counts, not 1
+;= 06
 ```
 
 ## Lists
@@ -327,8 +395,16 @@ A **list** is a sequence of numbers in square brackets. Lists exist only during 
 - Lists can contain lists; on output they are flattened.
 - A list is **not a number**: `lda #t` or `t + 1` are errors (**E202**). Only `list + list` and `list * number` work.
 - You cannot change single elements (`t[1] = 5`). Build the list again, for example with `t = t[:1] + [5] + t[2:]`.
-- An index outside the list is **E202**.
+- An index outside the list is **E202**. A slice, on the other hand, may reach past the end; it is then shorter or empty.
+- Negative numbers count from the end in slices too: `t[-2:]` are the last two, `t[:-1]` all but the last.
+- Lists cannot be compared with `==`.
 - `.const` takes only numbers; lists belong in `.var`.
+
+```asm
+.var t = [1, 2, 3]
+        .byte t[-2:], len(t[5:]), t[:-1]
+;= 02 03 00 01 02
+```
 
 You build a list in a loop (here for a table that is also good for further calculation):
 

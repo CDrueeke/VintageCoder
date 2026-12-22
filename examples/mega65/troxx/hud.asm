@@ -1,4 +1,4 @@
-﻿; =====================================================================================================================
+; =====================================================================================================================
 ; hud.asm - Anzeigen: Tafeln (Zeilen 43..48), Meldungszeile (Zeile 49), Texte, BCD-Punkte
 ; =====================================================================================================================
 ; Herkunft: examples/vic20/troxx/hud.asm und examples/c64/troxx/hud.asm, Stand Commit 4697d074 der Referenz.  Kopien (Pruefsumme, siehe KOPIEN.txt):
@@ -77,7 +77,7 @@ panel:  sta RT0
         adc RT0                         ; 9 * Thema
         clc
         adc #T_PANEL
-        sta RT0                         ; erste Tafelkachel des Themas
+        sta RT0                         ; erste Tafel-Tile des Themas
         stx RT1                         ; Spalte links
         sty RT2                         ; Zeile oben
         lda #0
@@ -248,7 +248,7 @@ update: lda #0                          ; Spieler 1: Punkte
         jsr bcd3
         jmp fields
 
-; hearts: A = Anzahl Leben (0..9): neun Herzfelder ab Spalte T6, Zeile T7 (volle und leere Kachel).  Veraendert A, X, Y, RT0, RT1, Z, sq, cq.
+; hearts: A = Anzahl Leben (0..9): neun Herzfelder ab Spalte T6, Zeile T7 (volles und leeres Tile).  Veraendert A, X, Y, RT0, RT1, Z, sq, cq.
 hearts: sta RT0
         ldx #0
 .h:     stx RT1

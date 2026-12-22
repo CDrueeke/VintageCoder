@@ -54,11 +54,11 @@ impl MediaCounts {
     }
 }
 
-/// Zusammenfassung des letzten Baus
+/// Zusammenfassung des letzten Builds
 #[derive(Debug, PartialEq)]
 pub struct BuildFacts { pub ok: bool, pub programs: usize, pub errors: usize, pub warnings: usize }
 
-/// `log`: (Datei, gelungen) je Programm; `problems`: (Datei, ist Fehler). `None`, solange es kein Bauprotokoll gibt.
+/// `log`: (Datei, gelungen) je Programm; `problems`: (Datei, ist Fehler). `None`, solange es kein Build-Protokoll gibt.
 pub fn build_facts(log: &[(String, bool)], problems: &[(String, bool)]) -> Option<BuildFacts> {
     if log.is_empty() { return None; }
     let errors = problems.iter().filter(|p| p.1).count();
@@ -71,7 +71,7 @@ pub enum SrcStatus { Missing, NotBuilt, Built, Warnings(usize), Errors(usize) }
 
 pub struct SrcRow { pub file: String, pub kind: String, pub dialect: String, pub converted: bool, pub target: String, pub main: bool, pub status: SrcStatus }
 
-/// Quellen in Baureihenfolge aus der `.vcprj`. `exists`: gibt es die Datei im Projekt?
+/// Quellen in Build-Reihenfolge aus der `.vcprj`. `exists`: gibt es die Datei im Projekt?
 pub fn source_rows(pf: &ProjectFile, exists: impl Fn(&str) -> bool, log: &[(String, bool)], problems: &[(String, bool)]) -> Vec<SrcRow> {
     let main = pf.main_file();
     let mut rows = vec![];
@@ -231,7 +231,7 @@ mod tests {
         assert_eq!(rows.iter().map(|r| &r.status).collect::<Vec<_>>(), vec![&SrcStatus::Built, &SrcStatus::Built, &SrcStatus::Warnings(1), &SrcStatus::Missing]);
         assert!(rows[0].main && !rows[1].main);
         assert_eq!(kind_chip(&rows[0]), "BASIC · turbo"); assert_eq!(kind_chip(&rows[1]), "vcasm");
-        // ohne Bau: nichts als gebaut ausgeben
+        // ohne Build: nichts als „Build gelungen“ ausgeben
         assert!(source_rows(&p, |_| true, &[], &[]).iter().all(|r| r.status == SrcStatus::NotBuilt));
         // Fehler schlagen Warnungen und Erfolg
         let rows = source_rows(&p, |_| true, &log, &[("player.asm".into(), true)]);

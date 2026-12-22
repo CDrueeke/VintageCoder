@@ -18,7 +18,7 @@ Die Seite gehört zum [Assembler-Handbuch](help:assembler). Zeilen der Form `;= 
 
 Frühere Namen gelten weiter und liefern dieselben Bytes: `.screen` = `.screencode`, `.null` = `.textnull`, `.ptext` = `.textlen`, `.shift` = `.textshift` (Tabelle aller alten Namen unter [Direktiven](help:asm-directives)). Diese vier kurzen Namen sind **veraltet**: sie bleiben gültig, sollten aber nicht mehr benutzt werden (Warnung **W222** nur auf Wunsch).
 
-Alle Textdirektiven nehmen eine oder mehrere Zeichenketten in Anführungszeichen. Ein Anführungszeichen **in** der Kette gibt es nicht (keine Fluchtfolgen wie `\"`); schreibe es als Zahl: `.byte "sag ", 34, "hallo", 34`. Kommas und Zahlen mischen kannst du nur mit `.byte` (zum Beispiel `.byte "ABC", 13`), nicht mit `.text` & Co. Zeichen außerhalb von ASCII (`ä`, `ß`, `€`) liegen als UTF-8 in der Quelldatei und werden als **mehrere** Bytes abgelegt (`ä` ergibt `$C3 $A4`); setze sie bei Bedarf über Zahlen (`{$..}`, siehe unten) oder eine eigene Tabelle.
+Alle Textdirektiven nehmen eine oder mehrere Zeichenketten in Anführungszeichen, durch Kommas getrennt; sie werden nacheinander abgelegt. Ein Anführungszeichen **in** der Kette gibt es nicht (keine Fluchtfolgen wie `\"`, auch `""` ist keine); der Assembler meldet es mit **E208**. Schreibe es als Zahl: `.byte "sag ", 34, "hallo", 34`. Kommas und Zahlen mischen kannst du nur mit `.byte` (zum Beispiel `.byte "ABC", 13`), nicht mit `.text` & Co. Zeichen außerhalb von ASCII (`ä`, `ß`, `€`) liegen als UTF-8 in der Quelldatei und werden als **mehrere** Bytes abgelegt (`ä` ergibt `$C3 $A4`); setze sie bei Bedarf über Zahlen (`{$..}`, siehe unten) oder eine eigene Tabelle.
 
 ## `.petscii` – für die C64-Textausgabe
 
@@ -41,6 +41,8 @@ Wenn dein Programm im **Standardmodus** startet (so schaltet der C64 ein), schre
 ;= 48 41 4c 4c 4f
 .petscii "Hi"
 ;= c8 49
+.petscii "ab", "c"
+;= 41 42 43
 ```
 
 ## `.screencode` – für den Bildschirmspeicher
@@ -63,6 +65,8 @@ Auf Zielsystemen mit ANTIC (Atari) wandelt `.screencode` in den Atari-Bildschirm
 ```asm
 .screencode "abc @"
 ;= 01 02 03 20 00
+.screencode "ab", "c"
+;= 01 02 03
 ```
 
 Beispiel – Text in den Bildschirm kopieren:
@@ -93,6 +97,8 @@ meldung_ende:
 ```asm
 .atascii "Hi{eol}"
 ;= 48 69 9b
+.atascii "ab", "c{eol}"
+;= 61 62 63 9b
 ```
 
 ## `.text` und `.encoding` – Kodierung wählen

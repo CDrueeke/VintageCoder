@@ -33,7 +33,7 @@ impl Package {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Info {
     pub version: String,
-    /// Kurzer Git-Commit des Baus (leer, wenn beim Bau unbekannt)
+    /// Kurzer Git-Commit des Builds (leer, wenn beim Build unbekannt)
     pub commit: Option<String>,
     /// z. B. „macOS 27.2“
     pub os: String,
@@ -180,7 +180,7 @@ pub struct Mail {
     pub too_long: bool,
 }
 
-/// Betreff: „VintageCoder 0.1.0 (Commit abc1234) · macOS 27.2 arm64 · Paket: Quellbau (cargo)“
+/// Betreff: „VintageCoder 0.1.0 (Commit abc1234) · macOS 27.2 arm64 · Paket: Build aus dem Quelltext (cargo)“
 pub fn subject(i: &Info) -> String {
     let commit = i.commit.as_deref().map(|c| format!(" ({})", vc_i18n::t!("feedback-mail-betreff-commit", c = c))).unwrap_or_default();
     format!("VintageCoder {}{commit} · {} {} · {}", i.version, i.os, i.arch, vc_i18n::t!("feedback-mail-betreff-paket", p = i.package.label()))
@@ -285,9 +285,9 @@ mod tests {
 
     #[test]
     fn betreff_ist_kompakt_und_lesbar() {
-        assert_eq!(subject(&info()), "VintageCoder 0.1.0 (Commit abc1234) · macOS 27.2 arm64 · Paket: Quellbau (cargo)");
+        assert_eq!(subject(&info()), "VintageCoder 0.1.0 (Commit abc1234) · macOS 27.2 arm64 · Paket: Build aus dem Quelltext (cargo)");
         let mut i = info(); i.commit = None;
-        assert_eq!(subject(&i), "VintageCoder 0.1.0 · macOS 27.2 arm64 · Paket: Quellbau (cargo)");
+        assert_eq!(subject(&i), "VintageCoder 0.1.0 · macOS 27.2 arm64 · Paket: Build aus dem Quelltext (cargo)");
     }
 
     #[test]
@@ -348,7 +348,7 @@ mod tests {
         // noch knapper: weitere Ordner entfallen der Reihe nach, Version/Commit/System/Art bleiben
         let winzig = build(&i, None, 10);
         assert_eq!(winzig.dropped, DROP_ORDER.to_vec());
-        assert!(winzig.too_long && winzig.body.contains("Version: 0.1.0") && winzig.body.contains("Installationsart: Quellbau"));
+        assert!(winzig.too_long && winzig.body.contains("Version: 0.1.0") && winzig.body.contains("Installationsart: Build aus dem Quelltext"));
         assert!(winzig.body.contains("Hinweis:") && winzig.body.contains("Installationsordner"));
         // Standardgrenze: eine normale Mail passt
         assert!(build(&info(), Some("/Users/anna"), MAX_URL).url.len() < MAX_URL);

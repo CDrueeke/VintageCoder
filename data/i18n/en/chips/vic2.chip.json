@@ -1,9 +1,34 @@
 {
  "source": "chips/vic2.chip.json",
  "entries": {
+  "/groups/0/label": {
+   "de": "Bildschirm",
+   "en": "Screen",
+   "status": "maschinell"
+  },
+  "/groups/1/label": {
+   "de": "Sprites",
+   "en": "Sprites",
+   "status": "unverändert"
+  },
+  "/groups/2/label": {
+   "de": "Farben",
+   "en": "Colors",
+   "status": "maschinell"
+  },
+  "/groups/3/label": {
+   "de": "Interrupt",
+   "en": "Interrupt",
+   "status": "unverändert"
+  },
   "/regs/0/doc": {
    "de": "Sprite 0 X (Bit 0-7)",
    "en": "Sprite 0 X (bits 0-7)",
+   "status": "maschinell"
+  },
+  "/regs/0/split/doc": {
+   "de": "Sprite 0 X-Position (9 Bit)",
+   "en": "Sprite 0 X position (9 bits)",
    "status": "maschinell"
   },
   "/regs/1/doc": {
@@ -16,6 +41,11 @@
    "en": "Sprite 1 X (bits 0-7)",
    "status": "maschinell"
   },
+  "/regs/2/split/doc": {
+   "de": "Sprite 1 X-Position (9 Bit)",
+   "en": "Sprite 1 X position (9 bits)",
+   "status": "maschinell"
+  },
   "/regs/3/doc": {
    "de": "Sprite 1 Y",
    "en": "Sprite 1 Y",
@@ -24,6 +54,11 @@
   "/regs/4/doc": {
    "de": "Sprite 2 X (Bit 0-7)",
    "en": "Sprite 2 X (bits 0-7)",
+   "status": "maschinell"
+  },
+  "/regs/4/split/doc": {
+   "de": "Sprite 2 X-Position (9 Bit)",
+   "en": "Sprite 2 X position (9 bits)",
    "status": "maschinell"
   },
   "/regs/5/doc": {
@@ -36,6 +71,11 @@
    "en": "Sprite 3 X (bits 0-7)",
    "status": "geprüft"
   },
+  "/regs/6/split/doc": {
+   "de": "Sprite 3 X-Position (9 Bit)",
+   "en": "Sprite 3 X position (9 bits)",
+   "status": "maschinell"
+  },
   "/regs/7/doc": {
    "de": "Sprite 3 Y",
    "en": "Sprite 3 Y",
@@ -44,6 +84,11 @@
   "/regs/8/doc": {
    "de": "Sprite 4 X (Bit 0-7)",
    "en": "Sprite 4 X (bits 0-7)",
+   "status": "maschinell"
+  },
+  "/regs/8/split/doc": {
+   "de": "Sprite 4 X-Position (9 Bit)",
+   "en": "Sprite 4 X position (9 bits)",
    "status": "maschinell"
   },
   "/regs/9/doc": {
@@ -56,6 +101,11 @@
    "en": "Sprite 5 X (bits 0-7)",
    "status": "maschinell"
   },
+  "/regs/10/split/doc": {
+   "de": "Sprite 5 X-Position (9 Bit)",
+   "en": "Sprite 5 X position (9 bits)",
+   "status": "maschinell"
+  },
   "/regs/11/doc": {
    "de": "Sprite 5 Y",
    "en": "Sprite 5 Y",
@@ -64,6 +114,11 @@
   "/regs/12/doc": {
    "de": "Sprite 6 X (Bit 0-7)",
    "en": "Sprite 6 X (bits 0-7)",
+   "status": "maschinell"
+  },
+  "/regs/12/split/doc": {
+   "de": "Sprite 6 X-Position (9 Bit)",
+   "en": "Sprite 6 X position (9 bits)",
    "status": "maschinell"
   },
   "/regs/13/doc": {
@@ -76,6 +131,11 @@
    "en": "Sprite 7 X (bits 0-7)",
    "status": "maschinell"
   },
+  "/regs/14/split/doc": {
+   "de": "Sprite 7 X-Position (9 Bit)",
+   "en": "Sprite 7 X position (9 bits)",
+   "status": "maschinell"
+  },
   "/regs/15/doc": {
    "de": "Sprite 7 Y",
    "en": "Sprite 7 Y",
@@ -84,6 +144,46 @@
   "/regs/16/doc": {
    "de": "Sprite X-Bit 8",
    "en": "Sprite X bit 8",
+   "status": "maschinell"
+  },
+  "/regs/16/bits/0/doc": {
+   "de": "Sprite 0: X-Position Bit 8",
+   "en": "Sprite 0: X position bit 8",
+   "status": "maschinell"
+  },
+  "/regs/16/bits/1/doc": {
+   "de": "Sprite 1: X-Position Bit 8",
+   "en": "Sprite 1: X position bit 8",
+   "status": "maschinell"
+  },
+  "/regs/16/bits/2/doc": {
+   "de": "Sprite 2: X-Position Bit 8",
+   "en": "Sprite 2: X position bit 8",
+   "status": "maschinell"
+  },
+  "/regs/16/bits/3/doc": {
+   "de": "Sprite 3: X-Position Bit 8",
+   "en": "Sprite 3: X position bit 8",
+   "status": "maschinell"
+  },
+  "/regs/16/bits/4/doc": {
+   "de": "Sprite 4: X-Position Bit 8",
+   "en": "Sprite 4: X position bit 8",
+   "status": "maschinell"
+  },
+  "/regs/16/bits/5/doc": {
+   "de": "Sprite 5: X-Position Bit 8",
+   "en": "Sprite 5: X position bit 8",
+   "status": "maschinell"
+  },
+  "/regs/16/bits/6/doc": {
+   "de": "Sprite 6: X-Position Bit 8",
+   "en": "Sprite 6: X position bit 8",
+   "status": "maschinell"
+  },
+  "/regs/16/bits/7/doc": {
+   "de": "Sprite 7: X-Position Bit 8",
+   "en": "Sprite 7: X position bit 8",
    "status": "maschinell"
   },
   "/regs/17/doc": {
@@ -126,6 +226,16 @@
    "en": "Raster line (bits 0-7) / compare value",
    "status": "maschinell"
   },
+  "/regs/18/pair/doc": {
+   "de": "Aktuelle Rasterzeile (Bit 0-7)",
+   "en": "Current raster line (bits 0-7)",
+   "status": "maschinell"
+  },
+  "/regs/18/split/doc": {
+   "de": "Rasterzeile (9 Bit)",
+   "en": "Raster line (9 bits)",
+   "status": "maschinell"
+  },
   "/regs/19/doc": {
    "de": "Lichtgriffel X",
    "en": "Light pen X",
@@ -139,6 +249,46 @@
   "/regs/21/doc": {
    "de": "Sprites aktivieren",
    "en": "Enable sprites",
+   "status": "maschinell"
+  },
+  "/regs/21/bits/0/doc": {
+   "de": "Sprite 0 an",
+   "en": "Sprite 0 on",
+   "status": "maschinell"
+  },
+  "/regs/21/bits/1/doc": {
+   "de": "Sprite 1 an",
+   "en": "Sprite 1 on",
+   "status": "maschinell"
+  },
+  "/regs/21/bits/2/doc": {
+   "de": "Sprite 2 an",
+   "en": "Sprite 2 on",
+   "status": "maschinell"
+  },
+  "/regs/21/bits/3/doc": {
+   "de": "Sprite 3 an",
+   "en": "Sprite 3 on",
+   "status": "maschinell"
+  },
+  "/regs/21/bits/4/doc": {
+   "de": "Sprite 4 an",
+   "en": "Sprite 4 on",
+   "status": "maschinell"
+  },
+  "/regs/21/bits/5/doc": {
+   "de": "Sprite 5 an",
+   "en": "Sprite 5 on",
+   "status": "maschinell"
+  },
+  "/regs/21/bits/6/doc": {
+   "de": "Sprite 6 an",
+   "en": "Sprite 6 on",
+   "status": "maschinell"
+  },
+  "/regs/21/bits/7/doc": {
+   "de": "Sprite 7 an",
+   "en": "Sprite 7 on",
    "status": "maschinell"
   },
   "/regs/22/doc": {
@@ -171,10 +321,65 @@
    "en": "Sprites Y expansion",
    "status": "maschinell"
   },
+  "/regs/23/bits/0/doc": {
+   "de": "Sprite 0: doppelte Höhe",
+   "en": "Sprite 0: double height",
+   "status": "maschinell"
+  },
+  "/regs/23/bits/1/doc": {
+   "de": "Sprite 1: doppelte Höhe",
+   "en": "Sprite 1: double height",
+   "status": "maschinell"
+  },
+  "/regs/23/bits/2/doc": {
+   "de": "Sprite 2: doppelte Höhe",
+   "en": "Sprite 2: double height",
+   "status": "maschinell"
+  },
+  "/regs/23/bits/3/doc": {
+   "de": "Sprite 3: doppelte Höhe",
+   "en": "Sprite 3: double height",
+   "status": "maschinell"
+  },
+  "/regs/23/bits/4/doc": {
+   "de": "Sprite 4: doppelte Höhe",
+   "en": "Sprite 4: double height",
+   "status": "maschinell"
+  },
+  "/regs/23/bits/5/doc": {
+   "de": "Sprite 5: doppelte Höhe",
+   "en": "Sprite 5: double height",
+   "status": "maschinell"
+  },
+  "/regs/23/bits/6/doc": {
+   "de": "Sprite 6: doppelte Höhe",
+   "en": "Sprite 6: double height",
+   "status": "maschinell"
+  },
+  "/regs/23/bits/7/doc": {
+   "de": "Sprite 7: doppelte Höhe",
+   "en": "Sprite 7: double height",
+   "status": "maschinell"
+  },
   "/regs/24/doc": {
    "de": "Speicherzeiger (Screen/Zeichensatz)",
    "en": "Memory pointer (screen/character set)",
    "status": "geprüft"
+  },
+  "/regs/24/bits/0/doc": {
+   "de": "Bildschirmspeicher: Adresse in Schritten von 1 KiB",
+   "en": "Screen memory: address in steps of 1 KiB",
+   "status": "maschinell"
+  },
+  "/regs/24/bits/1/doc": {
+   "de": "Zeichensatz bzw. Bitmap: Adresse in Schritten von 2 KiB",
+   "en": "Character set or bitmap: address in steps of 2 KiB",
+   "status": "maschinell"
+  },
+  "/regs/24/warn": {
+   "de": "Die Adressen gelten innerhalb der VIC-Bank (Bits 0-1 von cia2.pra).",
+   "en": "The addresses apply within the VIC bank (bits 0-1 of cia2.pra).",
+   "status": "maschinell"
   },
   "/regs/25/doc": {
    "de": "Interrupt-Status",
@@ -194,7 +399,7 @@
   "/regs/25/bits/2/doc": {
    "de": "Sprite-Sprite-Kollision",
    "en": "Sprite-sprite collision",
-   "status": "maschinell"
+   "status": "geprüft"
   },
   "/regs/25/bits/3/doc": {
    "de": "Sprite-Hintergrund-Kollision",
@@ -206,14 +411,79 @@
    "en": "Raster interrupt",
    "status": "maschinell"
   },
+  "/regs/25/warn": {
+   "de": "Eine 1 schreiben löscht das Flag; ändere das Register nie mit lesen und zurückschreiben.",
+   "en": "Writing a 1 clears the flag; never change this register by reading and writing it back.",
+   "status": "maschinell"
+  },
   "/regs/26/doc": {
    "de": "Interrupt-Freigabe",
    "en": "Interrupt enable",
    "status": "geprüft"
   },
+  "/regs/26/bits/0/doc": {
+   "de": "Lichtgriffel-Interrupt freigeben",
+   "en": "Enable light pen interrupt",
+   "status": "maschinell"
+  },
+  "/regs/26/bits/1/doc": {
+   "de": "Sprite-Sprite-Kollision freigeben",
+   "en": "Enable sprite-sprite collision interrupt",
+   "status": "maschinell"
+  },
+  "/regs/26/bits/2/doc": {
+   "de": "Sprite-Hintergrund-Kollision freigeben",
+   "en": "Enable sprite-background collision interrupt",
+   "status": "maschinell"
+  },
+  "/regs/26/bits/3/doc": {
+   "de": "Rasterinterrupt freigeben",
+   "en": "Enable raster interrupt",
+   "status": "maschinell"
+  },
   "/regs/27/doc": {
    "de": "Sprite-Priorität",
    "en": "Sprite priority",
+   "status": "maschinell"
+  },
+  "/regs/27/bits/0/doc": {
+   "de": "Sprite 0 hinter dem Hintergrund",
+   "en": "Sprite 0 behind the background",
+   "status": "maschinell"
+  },
+  "/regs/27/bits/1/doc": {
+   "de": "Sprite 1 hinter dem Hintergrund",
+   "en": "Sprite 1 behind the background",
+   "status": "maschinell"
+  },
+  "/regs/27/bits/2/doc": {
+   "de": "Sprite 2 hinter dem Hintergrund",
+   "en": "Sprite 2 behind the background",
+   "status": "maschinell"
+  },
+  "/regs/27/bits/3/doc": {
+   "de": "Sprite 3 hinter dem Hintergrund",
+   "en": "Sprite 3 behind the background",
+   "status": "maschinell"
+  },
+  "/regs/27/bits/4/doc": {
+   "de": "Sprite 4 hinter dem Hintergrund",
+   "en": "Sprite 4 behind the background",
+   "status": "maschinell"
+  },
+  "/regs/27/bits/5/doc": {
+   "de": "Sprite 5 hinter dem Hintergrund",
+   "en": "Sprite 5 behind the background",
+   "status": "maschinell"
+  },
+  "/regs/27/bits/6/doc": {
+   "de": "Sprite 6 hinter dem Hintergrund",
+   "en": "Sprite 6 behind the background",
+   "status": "maschinell"
+  },
+  "/regs/27/bits/7/doc": {
+   "de": "Sprite 7 hinter dem Hintergrund",
+   "en": "Sprite 7 behind the background",
    "status": "maschinell"
   },
   "/regs/28/doc": {
@@ -221,9 +491,89 @@
    "en": "Sprites multicolor",
    "status": "maschinell"
   },
+  "/regs/28/bits/0/doc": {
+   "de": "Sprite 0: Multicolor",
+   "en": "Sprite 0: multicolor",
+   "status": "maschinell"
+  },
+  "/regs/28/bits/1/doc": {
+   "de": "Sprite 1: Multicolor",
+   "en": "Sprite 1: multicolor",
+   "status": "maschinell"
+  },
+  "/regs/28/bits/2/doc": {
+   "de": "Sprite 2: Multicolor",
+   "en": "Sprite 2: multicolor",
+   "status": "maschinell"
+  },
+  "/regs/28/bits/3/doc": {
+   "de": "Sprite 3: Multicolor",
+   "en": "Sprite 3: multicolor",
+   "status": "maschinell"
+  },
+  "/regs/28/bits/4/doc": {
+   "de": "Sprite 4: Multicolor",
+   "en": "Sprite 4: multicolor",
+   "status": "maschinell"
+  },
+  "/regs/28/bits/5/doc": {
+   "de": "Sprite 5: Multicolor",
+   "en": "Sprite 5: multicolor",
+   "status": "maschinell"
+  },
+  "/regs/28/bits/6/doc": {
+   "de": "Sprite 6: Multicolor",
+   "en": "Sprite 6: multicolor",
+   "status": "maschinell"
+  },
+  "/regs/28/bits/7/doc": {
+   "de": "Sprite 7: Multicolor",
+   "en": "Sprite 7: multicolor",
+   "status": "maschinell"
+  },
   "/regs/29/doc": {
    "de": "Sprites X-Expansion",
    "en": "Sprites X expansion",
+   "status": "maschinell"
+  },
+  "/regs/29/bits/0/doc": {
+   "de": "Sprite 0: doppelte Breite",
+   "en": "Sprite 0: double width",
+   "status": "maschinell"
+  },
+  "/regs/29/bits/1/doc": {
+   "de": "Sprite 1: doppelte Breite",
+   "en": "Sprite 1: double width",
+   "status": "maschinell"
+  },
+  "/regs/29/bits/2/doc": {
+   "de": "Sprite 2: doppelte Breite",
+   "en": "Sprite 2: double width",
+   "status": "maschinell"
+  },
+  "/regs/29/bits/3/doc": {
+   "de": "Sprite 3: doppelte Breite",
+   "en": "Sprite 3: double width",
+   "status": "maschinell"
+  },
+  "/regs/29/bits/4/doc": {
+   "de": "Sprite 4: doppelte Breite",
+   "en": "Sprite 4: double width",
+   "status": "maschinell"
+  },
+  "/regs/29/bits/5/doc": {
+   "de": "Sprite 5: doppelte Breite",
+   "en": "Sprite 5: double width",
+   "status": "maschinell"
+  },
+  "/regs/29/bits/6/doc": {
+   "de": "Sprite 6: doppelte Breite",
+   "en": "Sprite 6: double width",
+   "status": "maschinell"
+  },
+  "/regs/29/bits/7/doc": {
+   "de": "Sprite 7: doppelte Breite",
+   "en": "Sprite 7: double width",
    "status": "maschinell"
   },
   "/regs/30/doc": {
@@ -231,9 +581,99 @@
    "en": "Sprite-sprite collision",
    "status": "geprüft"
   },
+  "/regs/30/bits/0/doc": {
+   "de": "Sprite 0: Kollision mit einem anderen Sprite",
+   "en": "Sprite 0: collision with another sprite",
+   "status": "maschinell"
+  },
+  "/regs/30/bits/1/doc": {
+   "de": "Sprite 1: Kollision mit einem anderen Sprite",
+   "en": "Sprite 1: collision with another sprite",
+   "status": "maschinell"
+  },
+  "/regs/30/bits/2/doc": {
+   "de": "Sprite 2: Kollision mit einem anderen Sprite",
+   "en": "Sprite 2: collision with another sprite",
+   "status": "maschinell"
+  },
+  "/regs/30/bits/3/doc": {
+   "de": "Sprite 3: Kollision mit einem anderen Sprite",
+   "en": "Sprite 3: collision with another sprite",
+   "status": "maschinell"
+  },
+  "/regs/30/bits/4/doc": {
+   "de": "Sprite 4: Kollision mit einem anderen Sprite",
+   "en": "Sprite 4: collision with another sprite",
+   "status": "maschinell"
+  },
+  "/regs/30/bits/5/doc": {
+   "de": "Sprite 5: Kollision mit einem anderen Sprite",
+   "en": "Sprite 5: collision with another sprite",
+   "status": "maschinell"
+  },
+  "/regs/30/bits/6/doc": {
+   "de": "Sprite 6: Kollision mit einem anderen Sprite",
+   "en": "Sprite 6: collision with another sprite",
+   "status": "maschinell"
+  },
+  "/regs/30/bits/7/doc": {
+   "de": "Sprite 7: Kollision mit einem anderen Sprite",
+   "en": "Sprite 7: collision with another sprite",
+   "status": "maschinell"
+  },
+  "/regs/30/warn": {
+   "de": "Lesen löscht die Kollisionsbits.",
+   "en": "Reading clears the collision bits.",
+   "status": "maschinell"
+  },
   "/regs/31/doc": {
    "de": "Sprite-Hintergrund-Kollision",
    "en": "Sprite-background collision",
+   "status": "maschinell"
+  },
+  "/regs/31/bits/0/doc": {
+   "de": "Sprite 0: Kollision mit dem Hintergrund",
+   "en": "Sprite 0: collision with the background",
+   "status": "maschinell"
+  },
+  "/regs/31/bits/1/doc": {
+   "de": "Sprite 1: Kollision mit dem Hintergrund",
+   "en": "Sprite 1: collision with the background",
+   "status": "maschinell"
+  },
+  "/regs/31/bits/2/doc": {
+   "de": "Sprite 2: Kollision mit dem Hintergrund",
+   "en": "Sprite 2: collision with the background",
+   "status": "maschinell"
+  },
+  "/regs/31/bits/3/doc": {
+   "de": "Sprite 3: Kollision mit dem Hintergrund",
+   "en": "Sprite 3: collision with the background",
+   "status": "maschinell"
+  },
+  "/regs/31/bits/4/doc": {
+   "de": "Sprite 4: Kollision mit dem Hintergrund",
+   "en": "Sprite 4: collision with the background",
+   "status": "maschinell"
+  },
+  "/regs/31/bits/5/doc": {
+   "de": "Sprite 5: Kollision mit dem Hintergrund",
+   "en": "Sprite 5: collision with the background",
+   "status": "maschinell"
+  },
+  "/regs/31/bits/6/doc": {
+   "de": "Sprite 6: Kollision mit dem Hintergrund",
+   "en": "Sprite 6: collision with the background",
+   "status": "maschinell"
+  },
+  "/regs/31/bits/7/doc": {
+   "de": "Sprite 7: Kollision mit dem Hintergrund",
+   "en": "Sprite 7: collision with the background",
+   "status": "maschinell"
+  },
+  "/regs/31/warn": {
+   "de": "Lesen löscht die Kollisionsbits.",
+   "en": "Reading clears the collision bits.",
    "status": "maschinell"
   },
   "/regs/32/doc": {
@@ -241,75 +681,150 @@
    "en": "Border color",
    "status": "maschinell"
   },
+  "/regs/32/bits/0/doc": {
+   "de": "Farbe",
+   "en": "Farbe",
+   "status": "unverändert"
+  },
   "/regs/33/doc": {
    "de": "Hintergrundfarbe 0",
    "en": "Background color 0",
    "status": "maschinell"
+  },
+  "/regs/33/bits/0/doc": {
+   "de": "Farbe",
+   "en": "Farbe",
+   "status": "unverändert"
   },
   "/regs/34/doc": {
    "de": "Hintergrundfarbe 1",
    "en": "Background color 1",
    "status": "maschinell"
   },
+  "/regs/34/bits/0/doc": {
+   "de": "Farbe",
+   "en": "Farbe",
+   "status": "unverändert"
+  },
   "/regs/35/doc": {
    "de": "Hintergrundfarbe 2",
    "en": "Background color 2",
    "status": "maschinell"
+  },
+  "/regs/35/bits/0/doc": {
+   "de": "Farbe",
+   "en": "Farbe",
+   "status": "unverändert"
   },
   "/regs/36/doc": {
    "de": "Hintergrundfarbe 3",
    "en": "Background color 3",
    "status": "maschinell"
   },
+  "/regs/36/bits/0/doc": {
+   "de": "Farbe",
+   "en": "Farbe",
+   "status": "unverändert"
+  },
   "/regs/37/doc": {
    "de": "Sprite-Multicolor 0",
    "en": "Sprite multicolor 0",
    "status": "maschinell"
+  },
+  "/regs/37/bits/0/doc": {
+   "de": "Farbe",
+   "en": "Farbe",
+   "status": "unverändert"
   },
   "/regs/38/doc": {
    "de": "Sprite-Multicolor 1",
    "en": "Sprite multicolor 1",
    "status": "maschinell"
   },
+  "/regs/38/bits/0/doc": {
+   "de": "Farbe",
+   "en": "Farbe",
+   "status": "unverändert"
+  },
   "/regs/39/doc": {
    "de": "Sprite 0 Farbe",
    "en": "Sprite 0 color",
    "status": "maschinell"
+  },
+  "/regs/39/bits/0/doc": {
+   "de": "Farbe",
+   "en": "Farbe",
+   "status": "unverändert"
   },
   "/regs/40/doc": {
    "de": "Sprite 1 Farbe",
    "en": "Sprite 1 color",
    "status": "maschinell"
   },
+  "/regs/40/bits/0/doc": {
+   "de": "Farbe",
+   "en": "Farbe",
+   "status": "unverändert"
+  },
   "/regs/41/doc": {
    "de": "Sprite 2 Farbe",
    "en": "Sprite 2 color",
    "status": "maschinell"
+  },
+  "/regs/41/bits/0/doc": {
+   "de": "Farbe",
+   "en": "Farbe",
+   "status": "unverändert"
   },
   "/regs/42/doc": {
    "de": "Sprite 3 Farbe",
    "en": "Sprite 3 color",
    "status": "geprüft"
   },
+  "/regs/42/bits/0/doc": {
+   "de": "Farbe",
+   "en": "Farbe",
+   "status": "unverändert"
+  },
   "/regs/43/doc": {
    "de": "Sprite 4 Farbe",
    "en": "Sprite 4 color",
    "status": "geprüft"
+  },
+  "/regs/43/bits/0/doc": {
+   "de": "Farbe",
+   "en": "Farbe",
+   "status": "unverändert"
   },
   "/regs/44/doc": {
    "de": "Sprite 5 Farbe",
    "en": "Sprite 5 color",
    "status": "maschinell"
   },
+  "/regs/44/bits/0/doc": {
+   "de": "Farbe",
+   "en": "Farbe",
+   "status": "unverändert"
+  },
   "/regs/45/doc": {
    "de": "Sprite 6 Farbe",
    "en": "Sprite 6 color",
    "status": "maschinell"
   },
+  "/regs/45/bits/0/doc": {
+   "de": "Farbe",
+   "en": "Farbe",
+   "status": "unverändert"
+  },
   "/regs/46/doc": {
    "de": "Sprite 7 Farbe",
    "en": "Sprite 7 color",
    "status": "geprüft"
+  },
+  "/regs/46/bits/0/doc": {
+   "de": "Farbe",
+   "en": "Farbe",
+   "status": "unverändert"
   }
  }
 }

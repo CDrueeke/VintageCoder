@@ -15,7 +15,7 @@ path = "src/main.rs"
 
 [features]
 # Prüfbrücke (nur Entwicklung): Tauri-Befehle zusätzlich über WebSocket auf localhost. Nie im Auslieferungsbau.
-testbridge = ["dep:tungstenite", "dev-extensions"]
+testbridge = ["dep:tungstenite", "dev-extensions", "vc-emu/attrappe"]
 # Entwicklerschalter für Erweiterungen (VC_EXTENSIONS_DEV=<Ordner mit entpackten Paketen>), für Handprüfungen; nie im Auslieferungsbau.
 dev-extensions = ["vc-ide/dev-extensions"]
 # Selbstmessung für die Abnahme (Messungen G1): Fenster misst sich, schreibt das Ergebnis in die Datei aus VC_SELFTEST_OUT und beendet sich. Nie im Auslieferungsbau.
@@ -36,6 +36,7 @@ vc-i18n = { path = "../vc-i18n" }
 vc-commands = { path = "../vc-commands" }
 vc-ide = { path = "../vc-ide" }
 vc-asm = { path = "../vc-asm" }
+vc-basic = { path = "../vc-basic" }
 vc-ide-model = { path = "../vc-ide-model" }
 vc-disk = { path = "../vc-disk" }
 vc-lsp = { path = "../vc-lsp" }
@@ -45,6 +46,10 @@ vc-emu = { path = "../vc-emu" }
 vc-roms = { path = "../vc-roms" }
 vc-md = { path = "../vc-md" }
 tauri-plugin-single-instance = "=2.5.5"   # Einzel-Instanz (Windows/Linux): ein zweiter Aufruf übergibt seine Pfade an die laufende App
+
+# Fenstergröße ohne selbst gezeichneten Rahmen (dev#129): dieselbe gtk-Fassung wie in Tauri
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.18"
 
 [dev-dependencies]
 vc-disk = { path = "../vc-disk" }

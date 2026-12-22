@@ -14,7 +14,7 @@ page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.l
 const warte = (ms = 400) => page.waitForTimeout(ms);
 if (shots) mkdirSync(shots, { recursive: true });
 const snap = async (name) => { if (shots) await page.screenshot({ path: join(shots, name + ".png") }); };
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await page.evaluate(async (p) => { await window.__vc.setLanguage("de"); await window.__vc.openProject(p); await window.__vc.call("tree_reload"); }, proj); await warte(800);
 const dlg = page.locator("dialog[open]");
 // 1) Papierkorb nicht verfügbar

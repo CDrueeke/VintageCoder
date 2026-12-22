@@ -2,17 +2,32 @@
 ; asm_block.bas - Assembler direkt im BASIC-Text (#asm name ... #endasm)
 ; =====================================================================================================================
 ; WAS ZU SEHEN IST
-;   Rand und Hintergrund wechseln nacheinander durch die 16 Farbtöne. Die Farbwerte setzen zwei kleine Assemblerroutinen, die direkt
-;   in diesem Text stehen. Das BASIC übergibt die Farbe mit POKE in ein Datenbyte der Routine.
+;   Rand und Hintergrund wechseln nacheinander durch die 16 Farbtöne.
 ;
-; WIE ES FUNKTIONIERT
-;   #asm name ... #endasm   schreibt Assembler direkt in den Text. Der Name bildet einen eigenen Namensraum: asm.name.marke ist
-;                           die Adresse einer Marke im Block (der Bau setzt die Zahl ein). Ein .org asm_base setzt der Bau selbst davor.
-;   Der Code liegt als DATA-Zeilen unter $A000; POKE 106 schützt ihn vor dem Bildschirmspeicher (vor GRAPHICS 0).
-;   GOSUB @asm_name         ruft den Lader des Programms auf, einmal genügt, am besten am Programmanfang.
+; WAS DAS BEISPIEL ZEIGT
+;   Du schreibst Assembler (Maschinencode) direkt zwischen die BASIC-Zeilen. Zwei kleine Routinen setzen die Farben: "rahmen" für
+;   den Rand, "grund" für den Hintergrund. Das BASIC gibt die Farbe mit POKE mit und startet die Routine mit USR.
 ;
-; BAUEN UND STARTEN
-;   F5 baut und startet das Programm.
+; ABLAUF
+;   1. #asm rahmen ... #endasm   Zwischen diesen Zeilen steht Assembler. "rahmen" ist der Name der Routine.
+;   2. Beim Build (F5) übersetzt VintageCoder den Block in Maschinencode und legt die Bytes als DATA-Zeilen hinter das Programmende.
+;      Auf dem Atari geschieht das immer; ein "data" hinter dem Namen ist nicht nötig.
+;   3. POKE 106, asm.rahmen.base_page   schützt den Platz für den Code (unter $A000). Das muss VOR GRAPHICS 0 geschehen,
+;      sonst legt der Bildschirm seinen Speicher dorthin.
+;   4. GOSUB @asm_rahmen   ruft den Loader auf. Der Loader ist ein kleines BASIC-Stück, das der Build erzeugt: Es liest die
+;      DATA-Zeilen und schreibt die Bytes mit POKE an ihre Adresse. Jeder Block hat seinen eigenen Loader. Ruf ihn einmal auf,
+;      am besten am Programmanfang.
+;   5. X = USR(asm.rahmen.setzen)   startet die Routine. Sie beginnt mit "pla", weil BASIC bei USR die Zahl der Argumente auf den
+;      Stack legt und sie vor dem "rts" wieder herunter muss.
+;
+; LABEL UND NAMENSRAUM
+;   Ein Label ist ein Name für eine Stelle im Assembler-Code, hier "setzen:" (Anfang der Routine) und "farbe:" (das Datenbyte).
+;   asm.NAME.LABEL ist die Adresse dieses Labels, zum Beispiel asm.rahmen.farbe: das Label "farbe" im Teil "rahmen". Der Build setzt
+;   die Zahl ein (aus asm.rahmen.farbe wird 40712). Jeder Name hat seinen eigenen Namensraum: "setzen" und "farbe"
+;   gibt es in "rahmen" und in "grund", ohne dass sie sich stören.
+;
+; BUILD UND STARTEN
+;   F5 startet den Build und dann das Programm.
 #numbering start=10 step=10
 #asm rahmen
 ; Routine "rahmen": Farbwert aus dem Datenbyte nach $02C8

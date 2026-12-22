@@ -59,7 +59,7 @@ studioaktionen-text = Text
 studioaktionen-loeschen = Löschen
 
 # Kontext: studioaktionen.rs, Text
-studioaktionen-in-kacheln-zerlegen = In Kacheln zerlegen …
+studioaktionen-in-kacheln-zerlegen = In Tiles zerlegen …
 
 # Kontext: studioaktionen.rs, Text
 studioaktionen-zellen-waagerecht-spiegeln = Zellen waagerecht spiegeln
@@ -74,22 +74,22 @@ studioaktionen-um-90-drehen = Um 90° drehen
 studioaktionen-alle-zellen-leeren = Alle Zellen leeren
 
 # Kontext: studioaktionen.rs, Text
-studioaktionen-zellen-der-kachel-kopieren = Zellen der Kachel kopieren
+studioaktionen-zellen-der-kachel-kopieren = Zellen des Tiles kopieren
 
 # Kontext: studioaktionen.rs, Text
 studioaktionen-zellen-einfuegen = Zellen einfügen
 
 # Kontext: studioaktionen.rs, Text
-studioaktionen-neue-kachel = Neue Kachel
+studioaktionen-neue-kachel = Neues Tile
 
 # Kontext: studioaktionen.rs, Text
-studioaktionen-kachel-duplizieren = Kachel duplizieren
+studioaktionen-kachel-duplizieren = Tile duplizieren
 
 # Kontext: studioaktionen.rs, Text
-studioaktionen-kachel-loeschen = Kachel löschen
+studioaktionen-kachel-loeschen = Tile löschen
 
 # Kontext: studioaktionen.rs, Text
-studioaktionen-modus-kacheln = Modus: Kacheln
+studioaktionen-modus-kacheln = Modus: Tiles
 
 # Kontext: studioaktionen.rs, Text
 studioaktionen-tab = Tab

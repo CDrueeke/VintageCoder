@@ -64,7 +64,7 @@
 
 <style>
   .map { width: 100%; overflow: auto; }
-  .wrap { outline-offset: 3px; border-radius: 4px; } .wrap:focus-visible { outline: 2px solid var(--accent); }
+  .wrap { outline-offset: 3px; border-radius: var(--r-sm); } .wrap:focus-visible { outline: 2px solid var(--accent); }
   canvas { display: block; cursor: pointer; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>

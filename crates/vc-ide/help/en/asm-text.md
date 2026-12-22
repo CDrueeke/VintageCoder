@@ -18,7 +18,7 @@ This page belongs to the [assembler manual](help:assembler). Lines of the form `
 
 The earlier names still work and give the same bytes: `.screen` = `.screencode`, `.null` = `.textnull`, `.ptext` = `.textlen`, `.shift` = `.textshift` (table of all old names under [Directives](help:asm-directives)). These four short names are **deprecated**: they stay valid but should no longer be used (warning **W222** only on request).
 
-All text directives take one or more strings in quotation marks. A quotation mark **inside** the string is not possible (there are no escape sequences like `\"`); write it as a number: `.byte "say ", 34, "hello", 34`. You can mix commas and numbers only with `.byte` (for example `.byte "ABC", 13`), not with `.text` and the others. Characters outside ASCII (umlauts, the sharp s, the euro sign) are stored as UTF-8 in the source file and are written as **several** bytes (the umlaut a gives `$C3 $A4`); if needed, write them as numbers (`{$..}`, see below) or use your own table.
+All text directives take one or more strings in quotation marks, separated by commas; they are written one after the other. A quotation mark **inside** the string is not possible (there are no escape sequences like `\"`, and `""` is none either); the assembler reports it with **E208**. Write it as a number: `.byte "say ", 34, "hello", 34`. You can mix commas and numbers only with `.byte` (for example `.byte "ABC", 13`), not with `.text` and the others. Characters outside ASCII (umlauts, the sharp s, the euro sign) are stored as UTF-8 in the source file and are written as **several** bytes (the umlaut a gives `$C3 $A4`); if needed, write them as numbers (`{$..}`, see below) or use your own table.
 
 ## `.petscii` - for C64 text output
 
@@ -41,6 +41,8 @@ If your program starts in **default mode** (as the C64 powers on), write text in
 ;= 48 45 4c 4c 4f
 .petscii "Hi"
 ;= c8 49
+.petscii "ab", "c"
+;= 41 42 43
 ```
 
 ## `.screencode` - for screen memory
@@ -63,6 +65,8 @@ On target systems with ANTIC (Atari), `.screencode` converts to the Atari screen
 ```asm
 .screencode "abc @"
 ;= 01 02 03 20 00
+.screencode "ab", "c"
+;= 01 02 03
 ```
 
 Example - copy text to the screen:
@@ -93,6 +97,8 @@ message_end:
 ```asm
 .atascii "Hi{eol}"
 ;= 48 69 9b
+.atascii "ab", "c{eol}"
+;= 61 62 63 9b
 ```
 
 ## `.text` and `.encoding` - choose the encoding

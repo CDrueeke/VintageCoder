@@ -83,7 +83,7 @@
    "timeoutMs": 20000
   },
   {
-   "name": "tile_put: Kachel 5 nach (2,3)",
+   "name": "tile_put: Tile 5 nach (2,3)",
    "setup": {
     "a": "5",
     "x": 2,
@@ -107,7 +107,7 @@
    "timeoutMs": 2000
   },
   {
-   "name": "tile_put: Kachel 0 nach (6,10)",
+   "name": "tile_put: Tile 0 nach (6,10)",
    "setup": {
     "a": "0",
     "x": 6,
@@ -131,7 +131,7 @@
    "timeoutMs": 2000
   },
   {
-   "name": "tile_put: Kachel 3 nach (0,0)",
+   "name": "tile_put: Tile 3 nach (0,0)",
    "setup": {
     "a": "3",
     "x": 0,
@@ -155,7 +155,7 @@
    "timeoutMs": 2000
   },
   {
-   "name": "tile_erase zweimal: Kacheln der Karte neu gezeichnet (Referenz)",
+   "name": "tile_erase zweimal: Tiles der Map neu gezeichnet (Referenz)",
    "call": "t_erase",
    "expect": [
     "a == 0"
@@ -163,7 +163,7 @@
    "timeoutMs": 20000
   },
   {
-   "name": "tile_restore 4 x 3 aus der Karte (Referenz)",
+   "name": "tile_restore 4 x 3 aus der Map (Referenz)",
    "call": "t_restore",
    "expect": [
     "a == 0"
@@ -179,7 +179,7 @@
    "timeoutMs": 20000
   },
   {
-   "name": "tile_row: Zeile 5 aus Kachel 3 (Referenz)",
+   "name": "tile_row: Zeile 5 aus Tile 3 (Referenz)",
    "call": "t_row",
    "expect": [
     "a == 0"
@@ -259,7 +259,7 @@
    "timeoutMs": 2000
   },
   {
-   "name": "RLE: Karte von Screen 1 liegt entpackt bei $0360",
+   "name": "RLE: Map von Screen 1 liegt entpackt bei $0360",
    "call": "t_screen1_nocheck",
    "expect": [
     "[$0360] == 2",

@@ -1,6 +1,6 @@
 .\" Erzeugt von "vcc man"; nicht von Hand ändern (Quelle: data/cli/*.json).
 .\" -*- coding: UTF-8 -*-
-.TH VCC\-NEW 1 "" "VintageCoder 0.4.0" "VintageCoder Handbuch"
+.TH VCC\-NEW 1 "" "VintageCoder 0.5.0" "VintageCoder Handbuch"
 .SH NAME
 vcc\-new \- Neues Projekt aus einer Vorlage anlegen
 .SH ÜBERSICHT
@@ -20,7 +20,7 @@ Projektordner; sein Name ist der Projektname, wenn \-\-name fehlt. Entfällt bei
 \fBProjekt\fR
 .TP
 \fB\-\-target\fR \fIsystem[,system…]\fR
-Zielsysteme, durch Komma getrennt. Jedes bekommt eigene Quellen unter src/<system>/. Die Vorlage muss das System kennen. Standard: c64.
+Zielsysteme, durch Komma getrennt. Jedes bekommt eigene Quellen unter src/<system>/. Die Vorlage muss das System kennen. c16 legt das Ziel plus4 mit 16 KB an. Standard: c64.
 .TP
 \fB\-\-template\fR \fIvorlage\fR
 Dateivorlage: Assemblerprogramm, BASIC oder nur Projektdatei mit src/. Werte: asm\-hello, basic\-hello, empty. Standard: asm\-hello.

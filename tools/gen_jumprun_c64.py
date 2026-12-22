@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Hinweis (i18n I6): Von den erzeugten Dateien gibt es eine englische Kopie unter examples/en/<system>/<projekt>/ (Kommentare übersetzt).
 # Nach dem Neuerzeugen die englische Kopie anpassen; `python3 tools/examples_en.py pruefen` meldet jede Abweichung im Code.
-"""Erzeugt die Assets des C64-Beispiels examples/c64/jumprun: Zeichensatz, Kachelsatz, Screen-Bank, Titelbild, Sprites, Song und die Tabellen (lib/levels.inc).
-Die JSON-Dateien sind ganz normale Projektdateien (Zeichensatz-, Kachel-, Bildschirm-, Sprite-Editor und Tracker öffnen sie).
+"""Erzeugt die Assets des C64-Beispiels examples/c64/jumprun: Zeichensatz, Tileset, Screen-Bank, Titelbild, Sprites, Song und die Tabellen (lib/levels.inc).
+Die JSON-Dateien sind ganz normale Projektdateien (Zeichensatz-, Tile-, Bildschirm-, Sprite-Editor und Tracker öffnen sie).
 Aufruf: python3 tools/gen_jumprun_c64.py   (im Repository-Wurzelverzeichnis)"""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
@@ -15,10 +15,10 @@ def w(rel, obj):
     p = os.path.join(OUT, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, 'w', encoding='utf-8').write(json.dumps(obj, indent=1, ensure_ascii=False) + '\n')
 
-# ---------------------------------------------------------------- Zeichensatz: 0 leer, 1..80 Kachelzeichen (20 Kacheln x 4), 81 Vollfläche, 84.. Schrift
+# ---------------------------------------------------------------- Zeichensatz: 0 leer, 1..80 Tile-Zeichen (20 Tiles x 4), 81 Vollfläche, 84.. Schrift
 CH_BLANK, CH_SOLID, CH_FONT = 0, 81, 84
-# charset: der eigene Zeichensatz (256 Zeichen, Mehrfarb 4x8): Zeichen 0 leer, 1..80 die Kachelzeichen (je Kachel 4 Zeichen), 81 Vollflaeche (fuer
-# die grossen Titelbuchstaben), ab 84 die Schrift. Die Kachelzeichen entstehen aus den 16x16-Kacheln: jedes Zeichen nimmt 8 Zeilen und jeden
+# charset: der eigene Zeichensatz (256 Zeichen, Mehrfarb 4x8): Zeichen 0 leer, 1..80 die Tile-Zeichen (je Tile 4 Zeichen), 81 Vollflaeche (fuer
+# die grossen Titelbuchstaben), ab 84 die Schrift. Die Tile-Zeichen entstehen aus den 16x16-Tiles: jedes Zeichen nimmt 8 Zeilen und jeden
 # zweiten Bildpunkt (ein Mehrfarbpixel ist 2 Punkte breit); die Rollenbuchstaben werden ueber TILES auf die Werte 0..3 abgebildet.
 def charset():
     frames = [None] * 256
@@ -30,9 +30,9 @@ def charset():
     frames = [f or ["0000"] * 8 for f in frames]
     return {"format": 1, "kind": "charset", "profile": "c64.char.multicolor", "name": "chars", "colors": {"fg": 1, "bg": 3, "mc1": 9, "mc2": 8}, "frames": [{"rows": f} for f in frames]}
 
-# tileset: der Kachelsatz "hg" (21 Kacheln zu 2x2 Zeichen, einmal für alle vier Bilder) im Format des Kachel-Editors. Eigenschaften: "solid" (Bit 0, tragend)
+# tileset: das Tileset "hg" (21 Tiles zu 2x2 Zeichen, einmal für alle vier Bilder) im Format des Tile-Editors. Eigenschaften: "solid" (Bit 0, tragend)
 # und "ladder" (Bit 1, Leiter); die Werte 1 und 2 sind dieselben wie die frühere handgepflegte Tabelle tile_attr (0 leer, 1 tragend, 2 Leiter).
-# pins: alle 256 Zeichen behalten ihre Nummer. Dann ist der Zielzeichensatz hg_chars der Spielzeichensatz chars.vcchar (Kachelzeichen 1..80, Vollfläche 81,
+# pins: alle 256 Zeichen behalten ihre Nummer. Dann ist der Zielzeichensatz hg_chars der Spielzeichensatz chars.vcchar (Tile-Zeichen 1..80, Vollfläche 81,
 # Schrift ab 84), das Titelbild und die Schrift in lib/levels.inc bleiben gültig, und jumprun.asm legt hg_chars an $2000.
 def tileset():
     tiles = []
@@ -46,7 +46,7 @@ def tileset():
             "charsets": ["graphics/chars.vcchar"], "pins": [{"cs": 0, "from": 0, "to": 255}],
             "propDefs": [{"name": "solid", "bit": 0}, {"name": "ladder", "bit": 1}], "tiles": tiles}
 
-# bank: die Screen-Bank "levels" mit den vier Bildern lv1..lv4 (je 20x12 Kacheln = 40x24 Zeichen; Zeile 24 füllt die HAL mit der Laufschrift).
+# bank: die Screen-Bank "levels" mit den vier Bildern lv1..lv4 (je 20x12 Tiles = 40x24 Zeichen; Zeile 24 füllt die HAL mit der Laufschrift).
 def bank():
     screens = []
     for i in range(4):
@@ -56,7 +56,7 @@ def bank():
     return {"format": 1, "kind": "screen", "profile": "c64.screen.text", "name": "levels", "tilesets": ["graphics/hg.vctiles"], "screens": screens}
 
 def text_codes(s): return [CH_FONT + A.FONT_CHARS.index(c) for c in s.upper()]
-# title: das Titelbild als Bildschirm (40x25 Zeichen + Farben): grosse Buchstaben aus Vollflaechen-Zeichen, Untertitel in Schrift, Wolken und Boden aus Kacheln.
+# title: das Titelbild als Bildschirm (40x25 Zeichen + Farben): grosse Buchstaben aus Vollflaechen-Zeichen, Untertitel in Schrift, Wolken und Boden aus Tiles.
 def title():
     chars = [[CH_BLANK] * 40 for _ in range(25)]; attrs = [[0] * 40 for _ in range(25)]
     def big(word, row, color, gap=1):
@@ -71,7 +71,7 @@ def title():
         x0 = (40 - len(s)) // 2
         for i, c in enumerate(text_codes(s)): chars[row][x0 + i] = c; attrs[row][x0 + i] = color
     line('EIN JUMP-AND-RUN-DEMO', 17, 1); line('VINTAGECODER', 0, 1)
-    # Wolken und Boden aus Kacheln
+    # Wolken und Boden aus Tiles
     def put_tile(c, k, sym):
         t = A.TILE_INDEX[sym]; own = A.TILES[t][5] | 8
         for j in range(4):
@@ -112,10 +112,10 @@ def song():
             "patterns": [A1, B1], "order": [0, 0, 1, 0], "loop": 0}
 
 # ---------------------------------------------------------------- Tabellen
-# inc: schreibt lib/levels.inc, die Tabellen fuer den Assembler: Kacheleigenschaften, Farben je Bild, Startwerte, Autopilot-Skripte und Texte.
+# inc: schreibt lib/levels.inc, die Tabellen fuer den Assembler: Tile-Eigenschaften, Farben je Bild, Startwerte, Autopilot-Skripte und Texte.
 def inc():
     L = ["; levels.inc - ERZEUGT von tools/gen_jumprun_c64.py (Spielwege aus tools/jumprun_art.py) - nicht von Hand ändern", ""]
-    L.append("; Kacheleigenschaften je Kachelnummer (0 leer, 1 tragend, 2 Leiter) stehen im Kachelsatz graphics/hg.vctiles (Export: hg_props, hg_p_solid, hg_p_ladder)")
+    L.append("; Tile-Eigenschaften je Tile-Nummer (0 leer, 1 tragend, 2 Leiter) stehen im Tileset graphics/hg.vctiles (Export: hg_props, hg_p_solid, hg_p_ladder)")
     # Farben je Bild: Mehrfarb 1/2, Rahmen, Himmelsbänder (6 Stück)
     pal = [(9, 8, [3, 3, 3, 3, 3, 14]), (11, 12, [0, 0, 0, 0, 0, 0]), (2, 10, [6, 6, 14, 14, 14, 14]), (14, 15, [6, 6, 6, 6, 6, 0])]
     L.append("lvl_mc1:\n        .byte " + ",".join(str(p[0]) for p in pal)); L.append("lvl_mc2:\n        .byte " + ",".join(str(p[1]) for p in pal))
@@ -142,7 +142,7 @@ def main():
     _ap = argparse.ArgumentParser(
         description="""Erzeugt die Assets des C64-Beispiels examples/c64/jumprun aus den gemeinsamen Kunstdaten (tools/jumprun_art.py).
 
-Schreibt im Projektordner examples/c64/jumprun (UTF-8, vorhandene Dateien werden überschrieben, fehlende Ordner angelegt): Zeichensatz (graphics/chars.vcchar), Kachelsatz (graphics/hg.vctiles), Screen-Bank (graphics/levels.vcscreen), Titelbild (graphics/title.vcscreen), Sprites (graphics/*_base.vcsprite, *_over.vcsprite), Song (music/tune.vcsong) und lib/levels.inc. Die JSON-Dateien sind normale Projektdateien der Editoren. Pfade werden relativ zum Ort des Skripts bestimmt; der Arbeitsordner ist egal.""",
+Schreibt im Projektordner examples/c64/jumprun (UTF-8, vorhandene Dateien werden überschrieben, fehlende Ordner angelegt): Zeichensatz (graphics/chars.vcchar), Tileset (graphics/hg.vctiles), Screen-Bank (graphics/levels.vcscreen), Titelbild (graphics/title.vcscreen), Sprites (graphics/*_base.vcsprite, *_over.vcsprite), Song (music/tune.vcsong) und lib/levels.inc. Die JSON-Dateien sind normale Projektdateien der Editoren. Pfade werden relativ zum Ort des Skripts bestimmt; der Arbeitsordner ist egal.""",
         epilog="""Beispiele:
   python3 tools/gen_jumprun_c64.py
   cd tools && python3 gen_jumprun_c64.py

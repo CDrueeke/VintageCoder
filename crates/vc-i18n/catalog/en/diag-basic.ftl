@@ -202,7 +202,7 @@ diag-basic-b133-hex-bits = hex number above { $bits } bits (largest value { $max
 
 diag-basic-b133-bin-bits = binary number above { $bits } bits (largest value { $max })
 
-diag-basic-b134-address-range = address { $v } is outside 0-65535
+diag-basic-b134-address-range = address { $v } is outside 0-{ $max }
 
 diag-basic-b135-value-range = value { $v } is outside 0-255 ({ $kw } writes one byte)
 
@@ -218,7 +218,7 @@ diag-basic-b140-classic-literal = { $t } is not converted in the classic path, t
 
 diag-basic-b131-no-short-name = no free short name is left for the name '{ $key }' (too many variables)
 
-diag-basic-b169-long-names-off = long variable names stay off: in '{ $word }' a command sticks to a name or number (only the first 2 characters of a name count). With spaces around the commands they apply by themselves
+diag-basic-b169-long-names-off = in '{ $word }' a space is missing before or after a command, so only the first 2 characters of a variable name count. Put spaces around the commands and the long names apply
 
 diag-basic-w313-names-collide = { $names } differ only after the first { $sig } characters ('{ $nat }'); they are kept apart here ({ $shorts }). A BASIC without this conversion would see only one variable
 
@@ -476,6 +476,10 @@ diag-basic-b161-convert-failed = conversion to labels is not possible: { $count 
 
 diag-basic-b161-range-labels = renumbering a range only works in line-number mode (some lines have no number)
 
+diag-basic-b161-range-before = start { $num } is not after line { $other } before the block. Choose a larger start. Nothing was changed.
+
+diag-basic-b161-range-after = the block would get the numbers { $first } to { $num }, but line { $other } already follows. Choose a smaller start or a smaller step. Nothing was changed.
+
 diag-basic-b161-range-order = renumbering the range would change the order of the lines (line { $num } after { $last })
 
 diag-basic-b162-computed-target = computed jump target after { $word }: { $text }
@@ -567,3 +571,87 @@ diag-basic-b177-data-unsupported = `data` after `#asm` is not supported for this
 diag-basic-b177-overlap = the BASIC text reaches ${ $text_end } and overlaps the machine code at ${ $code }
 diag-basic-b177-block-syntax = block `#asm name [data]`: the name is missing or invalid (letters, digits and underscore, not starting with a digit), or something other than `data` follows it
 diag-basic-b177-block-unclosed = block `#asm name` without `#endasm`
+
+# Error B197: text behind #include not understood
+# $text: text after the path | Example: loader fix
+diag-basic-b197-loader-syntax = text behind #include not understood: “{ $text }”. Allowed are loader, at=address and noactivate
+
+# Error B197: the same loader twice with different options
+# $name: path in #include | Example: graphics/hero.vcsprite
+diag-basic-b197-loader-twice = #include "{ $name }" loader appears twice with different options; keep one of the two lines
+
+# Error B197: loader on a file that is not a medium
+# $name: path in #include | Example: lib/text.bas
+diag-basic-b197-loader-not-media = “loader” works only with media (sprite, character set, screen), “{ $name }” is not one
+
+# Error B197: loader without a project build
+diag-basic-b197-loader-not-here = “loader” needs a build with a project
+
+# Error B198: no loader for the system yet
+# $system: target system | Example: atari8
+diag-basic-b198-loader-system = There is no loader for { $system } yet; its memory locations are not verified. Without “loader” #include only adds the DATA lines
+
+# Error B198: dialect without loader
+# $dialect: dialect | Example: basic7
+diag-basic-b198-loader-dialect = There is no loader for { $dialect }; it generates the BASIC that comes with the system
+
+# Error B198: the loader does not load this kind of media here
+# $system: target system | Example: plus4
+diag-basic-b198-loader-kind = On { $system } the loader does not load this kind of media. Without “loader” #include only adds the DATA lines
+
+# Error B198: VIC-20 with 8 KB or more, own character set locked
+diag-basic-b198-loader-vic20-charset = on the VIC-20 with 8 KB or more the loader for character sets is locked: the VIC only sees the base memory, protecting it would leave BASIC only about 2.4 KB
+
+# Error B199: two loaders with the same name
+# $name: name | Example: hero
+diag-basic-b199-loader-name-twice = two media are called “{ $name }”; the labels load_{ $name } would be duplicated. Rename one of them
+
+# Error B199: the address after at= does not fit
+# $name: name of the medium | Example: font
+# $addr: address in hex | Example: 3100
+diag-basic-b199-loader-address = at=${ $addr } does not fit “{ $name }”: the address has to be free, aligned correctly and visible to the video chip (help “DATA loader”)
+
+# Error B199: screen with at= and immediate display
+# $name: name of the medium | Example: title
+diag-basic-b199-loader-screen-at = “{ $name }”: a screen is always shown in text screen memory; an address of your own works only with noactivate
+
+# Error B199: no space
+# $name: name of the medium | Example: font
+# $bytes: size in bytes | Example: 2048
+diag-basic-b199-loader-no-space = no suitable memory is free for “{ $name }” ({ $bytes } bytes). Use fewer media, at=address or noactivate
+
+# Error B199: more than eight sprites
+diag-basic-b199-loader-sprites = There are eight hardware sprites; more sprite media with a loader are not possible
+
+# Error B199: two player/missile media
+diag-basic-b199-loader-pmg = The loader sets up the four players only once; include a single player/missile medium with a loader
+
+# Error B199: song cannot be assembled for the chosen place
+# $name: name | Example: tune
+# $reason: message of the assembler | Example: load address C000 expected
+diag-basic-b199-loader-song = The song “{ $name }” cannot be assembled for the chosen place: { $reason }
+
+# Error B199: loader lines no longer found
+# $name: name | Example: hero
+diag-basic-b199-loader-lost = the generated lines of load_{ $name } are missing from the program; check #define and #if around the loader line
+
+# Error B199: code from #asm lies in a loader target
+# $name: name of the medium | Example: font
+# $code: address in hex | Example: 3800
+diag-basic-b199-loader-code = “{ $name }” would overwrite the machine code at ${ $code }
+
+# Error B199: program with DATA reaches into a target
+# $end: end of program in hex | Example: 3A10
+# $target: first target in hex | Example: 3800
+# $bytes: bytes too many | Example: 528
+diag-basic-b199-loader-program = the program with DATA and loader reaches ${ $end } and so into the target at ${ $target } ({ $bytes } bytes too many). Use fewer or smaller media, or #asm
+
+# Warning B200: a variable of the program that the loader overwrites
+# $name: variable name | Example: ZAHL
+diag-basic-b200-loader-variable = the loader uses the variables ZA and ZB; to BASIC V2 “{ $name }” is one of them and will be overwritten while loading
+
+# Warning B201: little free memory
+# $free: free bytes | Example: 612
+diag-basic-b201-loader-memory = only { $free } bytes are left between the program and the protected limit for variables and strings
+
+diag-basic-b202-uppercase-in-string = uppercase letters in the string are graphic characters in the power-on character set. Write them in lowercase to get uppercase on the screen.

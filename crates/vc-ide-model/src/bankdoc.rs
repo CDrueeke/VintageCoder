@@ -1,16 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Screen-Bank (`.vcscreen` mit `screens`) ohne Oberfläche: Kachelebene (Raster von Kachelnummern) und Zellebene (freie Zellen, „Patches“), mehrere
-//! Screens je Bank, Werkzeuge (Stift, Linie, Rechteck, Füllen, Pipette, Auswahl, Stempel, Text, Löschen), Kachel aus Auswahl anlegen, Kachelsatz wählen,
+//! Screen-Bank (`.vcscreen` mit `screens`) ohne Oberfläche: Tile-Ebene (Raster von Tile-Nummern) und Zellebene (freie Zellen, „Patches“), mehrere
+//! Screens je Bank, Werkzeuge (Stift, Linie, Rechteck, Füllen, Pipette, Auswahl, Stempel, Text, Löschen), Tile aus Auswahl anlegen, Tileset wählen,
 //! Rückgängig, Speichern, Bild. Das Dateimodell ist `vc_media::tiles`.
-//! Alte Textbildschirme (`chars`/`attrs`) lassen sich mit [`decompose`] in Kachelsatz und Bank umwandeln.
+//! Alte Textbildschirme (`chars`/`attrs`) lassen sich mit [`decompose`] in Tileset und Bank umwandeln.
 use crate::glyphs::{bildschirmcode, Bild, Glyphs, McCols};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use vc_media::tiles::{self, Bank, Cell, ColorMode, Patch, Screen, Tile, TileSet};
 
+pub mod scroll;
+
 /// Höchstzahl der Zellen-Patches je Screen (Zähler im Export ein Byte)
 pub const MAX_PATCHES: usize = 255;
-/// Platzhalter in einem Stempel: keine Kachel an dieser Stelle
+/// Platzhalter in einem Stempel: kein Tile an dieser Stelle
 pub const HOLE: usize = usize::MAX;
 
 // ---------------------------------------------------------------------------------------------- Dateischreibweise
@@ -32,10 +34,10 @@ pub fn bank_json(b: &Bank, base: &Value) -> Value {
 
 // ---------------------------------------------------------------------------------------------- Rechnen auf Screens (frei, testbar)
 
-/// Kachelraster, das in den Screen passt (Spalten, Zeilen); der Rest sind Restzellen der Zellebene
+/// Tile-Raster, das in den Screen passt (Spalten, Zeilen); der Rest sind Restzellen der Zellebene
 pub fn grid_dims(s: &Screen, ts: &TileSet) -> (usize, usize) { (s.w.saturating_sub(s.origin.0) / ts.tw, s.h.saturating_sub(s.origin.1) / ts.th) }
 
-/// Kachelraster auf die passende Größe bringen (neue Felder bekommen Kachel 0, überstehende fallen weg)
+/// Tile-Raster auf die passende Größe bringen (neue Felder bekommen Tile 0, überstehende fallen weg)
 pub fn fit_grid(s: &mut Screen, ts: &TileSet) {
     let (c, r) = grid_dims(s, ts);
     s.grid.resize(r, vec![]);
@@ -44,7 +46,7 @@ pub fn fit_grid(s: &mut Screen, ts: &TileSet) {
 
 pub fn default_col(ts: &TileSet) -> u8 { ts.tiles.first().map_or(1, |t| t.col) }
 
-/// Kachel und Zelle, die das Kachelraster an Zelle (x, y) liefert
+/// Tile und Zelle, die das Tile-Raster an Zelle (x, y) liefert
 pub fn tile_cell<'a>(s: &Screen, ts: &'a TileSet, x: usize, y: usize) -> Option<(&'a Tile, &'a Cell)> {
     let (ox, oy) = s.origin;
     if x < ox || y < oy { return None; }
@@ -64,7 +66,7 @@ pub fn color_index(ts: &TileSet, s: &Screen, t: Option<&Tile>, c: &Cell) -> usiz
 
 pub fn patch_at(s: &Screen, x: usize, y: usize) -> Option<usize> { s.patches.iter().rposition(|p| p.x == x && p.y == y) }
 
-/// Was an Zelle (x, y) zu sehen ist: Patch, sonst Kachelzelle
+/// Was an Zelle (x, y) zu sehen ist: Patch, sonst Tile-Zelle
 pub fn effective(s: &Screen, ts: &TileSet, x: usize, y: usize) -> Option<(Cell, usize)> {
     if let Some(i) = patch_at(s, x, y) { let c = s.patches[i].cell.clone(); let col = color_index(ts, s, None, &c); return Some((c, col)); }
     tile_cell(s, ts, x, y).map(|(t, c)| (c.clone(), color_index(ts, s, Some(t), c)))
@@ -105,7 +107,7 @@ pub fn rect_points(a: (usize, usize), b: (usize, usize), filled: bool) -> Vec<(u
     v
 }
 
-/// Zusammenhängende gleiche Kacheln durch `to` ersetzen
+/// Zusammenhängende gleiche Tiles durch `to` ersetzen
 pub fn flood_tiles(grid: &mut [Vec<usize>], x: usize, y: usize, to: usize) {
     let Some(from) = grid.get(y).and_then(|r| r.get(x)).copied() else { return };
     if from == to { return; }
@@ -118,7 +120,7 @@ pub fn flood_tiles(grid: &mut [Vec<usize>], x: usize, y: usize, to: usize) {
     }
 }
 
-/// Zellen und Kachelfarbe des Blocks ab (x, y) in Kachelgröße, so wie sie im Screen zu sehen sind
+/// Zellen und Tile-Farbe des Blocks ab (x, y) in Tile-Größe, so wie sie im Screen zu sehen sind
 pub fn block_cells(s: &Screen, ts: &TileSet, x: usize, y: usize) -> Option<(Vec<Cell>, u8)> {
     if x + ts.tw > s.w || y + ts.th > s.h { return None; }
     let (mut cells, mut first) = (vec![], None);
@@ -130,7 +132,7 @@ pub fn block_cells(s: &Screen, ts: &TileSet, x: usize, y: usize) -> Option<(Vec<
     Some((cells, first.unwrap_or(1) as u8))
 }
 
-/// Gibt es schon eine Kachel mit diesen Zellen (und, bei Kachelfarbe, dieser Farbe)?
+/// Gibt es schon ein Tile mit diesen Zellen (und, bei Tile-Farbe, dieser Farbe)?
 pub fn find_dup(ts: &TileSet, cells: &[Cell], col: u8) -> Option<usize> {
     ts.tiles.iter().position(|t| {
         let norm: Vec<Cell> = t.cells.iter().map(|c| Cell { col: (ts.color_mode == ColorMode::Cell).then(|| c.col.unwrap_or(t.col)), ..c.clone() }).collect();
@@ -138,7 +140,7 @@ pub fn find_dup(ts: &TileSet, cells: &[Cell], col: u8) -> Option<usize> {
     })
 }
 
-/// Kachel `idx` anstelle der Zellen ab (x, y) einsetzen: nur bei Ausrichtung auf das Kachelraster; entfernt die Patches im Block
+/// Tile `idx` anstelle der Zellen ab (x, y) einsetzen: nur bei Ausrichtung auf das Tile-Raster; entfernt die Patches im Block
 pub fn replace_block(s: &mut Screen, ts: &TileSet, x: usize, y: usize, idx: usize) -> bool {
     let (ox, oy) = s.origin;
     if x < ox || y < oy || (x - ox) % ts.tw != 0 || (y - oy) % ts.th != 0 { return false; }
@@ -149,12 +151,12 @@ pub fn replace_block(s: &mut Screen, ts: &TileSet, x: usize, y: usize, idx: usiz
     true
 }
 
-// ---------------------------------------------------------------------------------------------- In Kacheln zerlegen (alter Zeichen-Screen)
+// ---------------------------------------------------------------------------------------------- In Tiles zerlegen (alter Zeichen-Screen)
 
-/// Ergebnis von „In Kacheln zerlegen“: Kachelsatz und Bank als Dateiinhalt, dazu Zahlen für die Vorschau
+/// Ergebnis von „In Tiles zerlegen“: Tileset und Bank als Dateiinhalt, dazu Zahlen für die Vorschau
 pub struct Decomp { pub set: Value, pub bank: Value, pub tiles: usize, pub patches: usize, pub bytes_before: usize, pub bytes_after: usize, pub color_mode: ColorMode }
 
-/// Zerlegt einen alten Textbildschirm (`chars`, `attrs`) in Kacheln `tw`×`th` ab `origin`; gleiche Blöcke werden eine Kachel.
+/// Zerlegt einen alten Textbildschirm (`chars`, `attrs`) in Tiles `tw`×`th` ab `origin`; gleiche Blöcke werden ein Tile.
 /// Zellen im Rest (rechts, unten, vor dem Ursprung) und Zellen, die ein Patch brauchen, landen in der Zellebene.
 pub fn decompose(old: &Value, p: &vc_media::Profile, tileset_profile: &str, tw: usize, th: usize, origin: (usize, usize), name: &str) -> Result<Decomp, String> {
     if old["kind"] != "screen" || old["screens"].is_array() { return Err(vc_i18n::t!("bankdoc-alter-zeichen-screen-erwartet").into()); }
@@ -167,7 +169,7 @@ pub fn decompose(old: &Value, p: &vc_media::Profile, tileset_profile: &str, tw: 
     let code = |x: usize, y: usize| old["chars"][y][x].as_u64().unwrap_or(blank as u64) as u8;
     let attr = |x: usize, y: usize| old["attrs"][y][x].as_u64().unwrap_or(1) as u8;
     let (cols, nrows) = (w.saturating_sub(origin.0) / tw, h.saturating_sub(origin.1) / th);
-    // Farbmodus: je Kachel, wenn jeder Block (ohne Leerzeichen) einfarbig ist, sonst je Zelle
+    // Farbmodus: je Tile, wenn jeder Block (ohne Leerzeichen) einfarbig ist, sonst je Zelle
     let mixed = color_ram && (0..nrows).any(|gy| (0..cols).any(|gx| {
         let mut cs = (0..tw * th).filter_map(|k| { let (x, y) = (origin.0 + gx * tw + k % tw, origin.1 + gy * th + k / tw); (code(x, y) != blank).then(|| attr(x, y)) });
         let f = cs.next(); cs.any(|c| Some(c) != f)
@@ -204,7 +206,7 @@ pub fn decompose(old: &Value, p: &vc_media::Profile, tileset_profile: &str, tw: 
     Ok(Decomp { set, bank: bank_json(&bank, &json!({ "format": 1, "kind": "screen", "profile": old["profile"], "name": name })), tiles: ts.tiles.len(), patches: np, bytes_before: w * h * (1 + color_ram as usize), bytes_after: after, color_mode: mode })
 }
 
-/// Schreibt Kachelsatz und Bank neben den alten Screen (`<name>_tiles.vctiles`, `<name>_bank.vcscreen`); vorhandene Dateien bleiben unberührt
+/// Schreibt Tileset und Bank neben den alten Screen (`<name>_tiles.vctiles`, `<name>_bank.vcscreen`); vorhandene Dateien bleiben unberührt
 pub fn write_decomp(root: &Path, rel_old: &str, d: &mut Decomp) -> Result<(String, String), String> {
     let (dir, stem) = (rel_old.rsplit_once('/').map_or("", |x| x.0), vc_media::naming::stem(rel_old).to_string());
     let join = |f: String| if dir.is_empty() { f } else { format!("{dir}/{f}") };
@@ -225,7 +227,7 @@ impl Modus {
     pub fn label(self) -> String { match self { Modus::Kachel => vc_i18n::t!("bankdoc-modus-kachel"), Modus::Zelle => vc_i18n::t!("bankdoc-modus-zelle") } }
 }
 impl Werkzeug {
-    /// Bezeichnung in der gewählten Sprache (Kachel-Modus; im Zellen-Modus heißt der Stift „Zeichen“)
+    /// Bezeichnung in der gewählten Sprache (Tile-Modus; im Zellen-Modus heißt der Stift „Zeichen“)
     pub fn label(self) -> String {
         match self {
             Werkzeug::Stift => vc_i18n::t!("bankdoc-stift"), Werkzeug::Linie => vc_i18n::t!("bankdoc-linie"), Werkzeug::Rechteck => vc_i18n::t!("bankdoc-rechteck"),
@@ -235,7 +237,7 @@ impl Werkzeug {
     }
 }
 
-/// Rückfrage „Auswahl → Kachel anlegen“
+/// Rückfrage „Auswahl → Tile anlegen“
 #[derive(Clone, Debug, PartialEq)]
 pub struct NeueKachel { pub at: (usize, usize), pub cells: Vec<Cell>, pub col: u8, pub dup: Option<usize>, pub ausgerichtet: bool, pub ersetzen: bool, pub name: String }
 
@@ -245,7 +247,7 @@ pub struct BankDoc {
     pub rel: String, abs: PathBuf, root: PathBuf, profiles: Vec<vc_media::Profile>,
     pub media: Value, pub bank: Bank, pub target: String, dim: (usize, usize),
     pub ts: Option<TileSet>, ts_base: Value, pub ts_fehler: Option<String>, pub ts_dirty: bool,
-    /// Kachelsätze des Projekts für dieses System
+    /// Tilesets des Projekts für dieses System
     pub saetze: Vec<String>,
     pub glyphs: Vec<Option<Glyphs>>,
     undo: Vec<String>, redo: Vec<String>, saved: String, pub status: String,
@@ -280,7 +282,7 @@ impl BankDoc {
         v.sort(); v
     }
 
-    /// Kachelsatz der Bank (erster Eintrag von `tilesets`) von der Platte lesen
+    /// Tileset der Bank (erster Eintrag von `tilesets`) von der Platte lesen
     pub fn satz_laden(&mut self) {
         self.ts = None; self.ts_fehler = None; self.glyphs.clear();
         let Some(rel) = self.bank.tilesets.first().cloned() else { self.ts_fehler = Some(vc_i18n::t!("bankdoc-die-bank-nennt-noch-keinen-kachelsatz").into()); return };
@@ -308,6 +310,14 @@ impl BankDoc {
     pub fn kann_undo(&self) -> bool { !self.undo.is_empty() }
     pub fn kann_redo(&self) -> bool { !self.redo.is_empty() }
     pub fn media_text(&self) -> String { vc_media::project::format_media(&self.media) }
+    /// Die Datei des Dokuments wurde im Projekt umbenannt oder verschoben: ab jetzt gilt `neu` (Pfad unter `root`)
+    pub fn pfad_wechseln(&mut self, root: &std::path::Path, neu: &str) { self.rel = neu.to_string(); self.abs = root.join(neu); }
+    /// Dateien dieses Dokuments; `true`: das nächste Speichern schreibt sie (das Tileset nur, wenn er hier geändert wurde)
+    pub fn dateien(&self) -> Vec<(std::path::PathBuf, bool)> {
+        let mut v = vec![(self.abs.clone(), true)];
+        if let (Some(_), Some(rel)) = (&self.ts, self.bank.tilesets.first()) { v.push((self.root.join(rel), self.ts_dirty)); }
+        v
+    }
     pub fn speichern(&mut self) -> Result<(), String> {
         if self.ts_dirty {
             if let (Some(ts), Some(rel)) = (&self.ts, self.bank.tilesets.first()) {
@@ -343,22 +353,22 @@ impl BankDoc {
         let nach = self.cur as i32 + d; if nach < 0 || nach as usize >= self.bank.screens.len() { return }
         self.undo_punkt(); self.bank.screens.swap(self.cur, nach as usize); self.cur = nach as usize; self.uebernehmen()
     }
-    /// Karte `von` an die Stelle `nach` setzen (Ziehen in der Levels-Leiste); ein Rückgängig-Schritt, die verschobene Karte bleibt gewählt
+    /// Map `von` an die Stelle `nach` setzen (Ziehen in der Levels-Leiste); ein Rückgängig-Schritt, die verschobene Map bleibt gewählt
     pub fn screen_ordnen(&mut self, von: usize, nach: usize) {
         let n = self.bank.screens.len(); if von >= n || nach >= n || von == nach { return }
         self.undo_punkt(); let sc = self.bank.screens.remove(von); self.bank.screens.insert(nach, sc); self.cur = nach; self.auswahl = None; self.neue_kachel = None; self.uebernehmen()
     }
     pub fn screen_waehlen(&mut self, i: usize) { if i < self.bank.screens.len() { self.cur = i; self.auswahl = None; self.neue_kachel = None } }
     pub fn screen_umbenennen(&mut self, name: &str, erster: bool) { if erster { self.undo_punkt() } if let Some(s) = self.screen_mut() { s.name = name.to_string() } self.uebernehmen() }
-    /// Größe und Ursprung des Kachelrasters; `erster` = Rückgängig-Punkt
+    /// Größe und Ursprung des Tile-Rasters; `erster` = Rückgängig-Punkt
     pub fn screen_groesse(&mut self, w: usize, h: usize, ox: usize, oy: usize, erster: bool) {
         if erster { self.undo_punkt() }
         let ts = self.ts.clone();
-        if let Some(s) = self.screen_mut() { let (w, h) = (w.clamp(1, 255), h.clamp(1, 255)); s.w = w; s.h = h; s.origin = (ox.min(w - 1), oy.min(h - 1)); s.patches.retain(|p| p.x < w && p.y < h); if let Some(ts) = &ts { fit_grid(s, ts) } }
+        if let Some(s) = self.screen_mut() { let w = w.clamp(1, tiles::MAX_SCREEN_SIDE); let h = h.clamp(1, tiles::MAX_SCREEN_SIDE.min(tiles::MAX_SCREEN_CELLS / w)); s.w = w; s.h = h; s.origin = (ox.min(w - 1), oy.min(h - 1)); s.patches.retain(|p| p.x < w && p.y < h); if let Some(ts) = &ts { fit_grid(s, ts) } }
         self.auswahl = None; self.uebernehmen()
     }
     pub fn screen_farbe(&mut self, rolle: &str, i: usize) { self.undo_punkt(); if let Some(s) = self.screen_mut() { s.colors[rolle] = json!(i) } self.uebernehmen() }
-    /// Kachelsatz wählen: Raster aller Screens passt sich an, unbekannte Kacheln werden zu 0
+    /// Tileset wählen: Raster aller Screens passt sich an, unbekannte Tiles werden zu 0
     pub fn satz_waehlen(&mut self, rel: &str) {
         self.undo_punkt(); if self.bank.tilesets.is_empty() { self.bank.tilesets.push(rel.into()) } else { self.bank.tilesets[0] = rel.into() } self.satz_laden();
         if let Some(ts) = self.ts.clone() { let n = ts.tiles.len(); for sc in self.bank.screens.iter_mut() { fit_grid(sc, &ts); for r in sc.grid.iter_mut() { for t in r.iter_mut() { if *t >= n { *t = 0 } } } } }
@@ -382,7 +392,7 @@ impl BankDoc {
     pub fn reiter_waehlen(&mut self, i: usize) { self.reiter = i; self.zell_pinsel.cs = i }
     fn gemalt(&self) -> Cell { let m = self.ts.as_ref().map(|t| t.color_mode); Cell { col: (m != Some(ColorMode::None)).then_some(self.farbe as u8), ..self.zell_pinsel.clone() } }
 
-    /// Einheit (Kachelraster-Koordinate oder Zelle) zu den Zellkoordinaten `(fx, fy)`; `klemmen` zieht Punkte außerhalb an den Rand
+    /// Einheit (Tile-Raster-Koordinate oder Zelle) zu den Zellkoordinaten `(fx, fy)`; `klemmen` zieht Punkte außerhalb an den Rand
     pub fn einheit_bei(&self, fx: i32, fy: i32, klemmen: bool) -> Option<(usize, usize)> {
         let (s, ts) = (self.screen()?, self.ts.as_ref()?);
         match self.modus {
@@ -405,12 +415,11 @@ impl BankDoc {
                 if voll { self.status = vc_i18n::t!("bankdoc-hoechstens-max-patches-zellen-patches-je", MAX_PATCHES = MAX_PATCHES) }
             }
         }
-        self.uebernehmen()
     }
     fn form(&mut self, a: (usize, usize), b: (usize, usize)) {
         match self.werkzeug {
             Werkzeug::Auswahl => self.auswahl = Some(((a.0.min(b.0), a.1.min(b.1)), (a.0.max(b.0), a.1.max(b.1)))),
-            Werkzeug::Linie | Werkzeug::Rechteck => { let pts = if self.werkzeug == Werkzeug::Linie { line_points(a, b) } else { rect_points(a, b, self.gefuellt) }; self.undo_punkt(); for u in pts { self.setzen(u, false) } }
+            Werkzeug::Linie | Werkzeug::Rechteck => { let pts = if self.werkzeug == Werkzeug::Linie { line_points(a, b) } else { rect_points(a, b, self.gefuellt) }; self.undo_punkt(); for u in pts { self.setzen(u, false) } self.uebernehmen() }
             _ => {}
         }
     }
@@ -436,14 +445,14 @@ impl BankDoc {
         match self.werkzeug {
             Werkzeug::Auswahl if self.auswahl.is_some_and(|((x0, y0), (x1, y1))| u.0 >= x0 && u.0 <= x1 && u.1 >= y0 && u.1 <= y1) => { self.verschiebe_von = Some(u); self.von = None }
             Werkzeug::Stift if self.modus == Modus::Kachel && self.eigenschaft.is_some() => { self.eigenschaft_malen(u) }
-            Werkzeug::Stift | Werkzeug::Loeschen => { self.undo_punkt(); let l = self.werkzeug == Werkzeug::Loeschen; self.setzen(u, l) }
+            Werkzeug::Stift | Werkzeug::Loeschen => { self.undo_punkt(); let l = self.werkzeug == Werkzeug::Loeschen; self.setzen(u, l); self.uebernehmen() }
             Werkzeug::Fuellen => { if self.modus == Modus::Kachel { self.undo_punkt(); let b = self.pinsel; if let Some(s) = self.screen_mut() { flood_tiles(&mut s.grid, u.0, u.1, b) } self.uebernehmen() } }
             Werkzeug::Pipette => self.aufnehmen(u), Werkzeug::Stempel => self.stempeln(u), _ => {}
         }
     }
     pub fn maus_zug(&mut self, nah: Option<(usize, usize)>) {
         let (Some(u), Some(from)) = (nah, self.letzte) else { return };
-        if matches!(self.werkzeug, Werkzeug::Stift | Werkzeug::Loeschen) { let l = self.werkzeug == Werkzeug::Loeschen; for q in line_points(from, u) { self.setzen(q, l) } self.letzte = Some(u) }
+        if matches!(self.werkzeug, Werkzeug::Stift | Werkzeug::Loeschen) { let l = self.werkzeug == Werkzeug::Loeschen; for q in line_points(from, u) { self.setzen(q, l) } self.uebernehmen(); self.letzte = Some(u) }
     }
     pub fn maus_los(&mut self, nah: Option<(usize, usize)>) {
         if let (Some(a), Some(u)) = (self.verschiebe_von.take(), nah) { self.auswahl_verschieben(u.0 as i32 - a.0 as i32, u.1 as i32 - a.1 as i32); self.letzte = None; return }
@@ -471,21 +480,21 @@ impl BankDoc {
     pub fn text_zeilenwechsel(&mut self) { let h = self.screen().map_or(1, |s| s.h); self.text_pos = (0, (self.text_pos.1 + 1).min(h - 1)) }
 
     // -- Auswahl ------------------------------------------------------------------------------------------------------
-    /// Auswahl als Stempel merken (Kachelmodus); das Werkzeug bleibt, wie es ist (Stempel wählt der Nutzer bewusst oder setzt mit Cmd/Strg+V einmal ein)
+    /// Auswahl als Stempel merken (Tile-Modus); das Werkzeug bleibt, wie es ist (Stempel wählt der Nutzer bewusst oder setzt mit Cmd/Strg+V einmal ein)
     pub fn auswahl_kopieren(&mut self) {
         let (Some(((x0, y0), (x1, y1))), Some(s)) = (self.auswahl, self.screen()) else { return }; if self.modus != Modus::Kachel { return }
         let clip: Vec<Vec<usize>> = (y0..=y1).map(|y| (x0..=x1).map(|x| s.grid.get(y).and_then(|r| r.get(x)).copied().unwrap_or(HOLE)).collect()).collect();
         self.stempel = Some(clip)
     }
-    /// Auswahl leeren: Kacheln → 0 (Kachelmodus), Patches entfernen (Zeichenmodus)
+    /// Auswahl leeren: Tiles → 0 (Tile-Modus), Patches entfernen (Zeichenmodus)
     pub fn auswahl_leeren(&mut self) {
         let Some(((x0, y0), (x1, y1))) = self.auswahl else { return }; self.undo_punkt(); let zelle = self.modus == Modus::Zelle;
         if let Some(s) = self.screen_mut() { if zelle { s.patches.retain(|q| !(q.x >= x0 && q.x <= x1 && q.y >= y0 && q.y <= y1)) } else { for y in y0..=y1 { for x in x0..=x1 { if let Some(c) = s.grid.get_mut(y).and_then(|r| r.get_mut(x)) { *c = 0 } } } } }
         self.uebernehmen()
     }
 
-    /// Auswahl um (dx, dy) Einheiten verschieben (Kachelmodus: Kacheln der Karte, Zeichenmodus: Zellen-Patches). Was herausragt, wird abgeschnitten; die Quelle wird geleert
-    /// (Kachel 0 bzw. keine Patches), das Ziel überschrieben. Die Auswahl wandert mit. Gibt zurück, ob sich etwas bewegt hat.
+    /// Auswahl um (dx, dy) Einheiten verschieben (Tile-Modus: Tiles der Map, Zeichenmodus: Zellen-Patches). Was herausragt, wird abgeschnitten; die Quelle wird geleert
+    /// (Tile 0 bzw. keine Patches), das Ziel überschrieben. Die Auswahl wandert mit. Gibt zurück, ob sich etwas bewegt hat.
     pub fn auswahl_verschieben(&mut self, dx: i32, dy: i32) -> bool {
         let Some(((x0, y0), (x1, y1))) = self.auswahl else { return false }; if dx == 0 && dy == 0 { return false }
         let zelle = self.modus == Modus::Zelle; let (breite, hoehe) = match self.screen() { Some(s) if zelle => (s.w, s.h), Some(s) => (s.grid.first().map_or(0, |r| r.len()), s.grid.len()), None => return false };
@@ -505,7 +514,7 @@ impl BankDoc {
         }
         self.auswahl = Some(((nx0, ny0), (nx0 + (x1 - x0), ny0 + (y1 - y0)))); self.uebernehmen(); true
     }
-    /// „Eigenschaft malen“: bei eingeschalteter Eigenschaften-Ebene schaltet der Stift die Eigenschaft der Kachel unter dem Zeiger um (gilt für die Kachel im Satz, also für alle ihre Stellen)
+    /// „Eigenschaft malen“: bei eingeschalteter Eigenschaften-Ebene schaltet der Stift die Eigenschaft des Tiles unter dem Zeiger um (gilt für das Tile im Satz, also für alle ihre Stellen)
     pub fn eigenschaft_malen(&mut self, u: (usize, usize)) {
         let (Some(bit), Some(t)) = (self.eigenschaft, self.screen().and_then(|s| s.grid.get(u.1)).and_then(|r| r.get(u.0)).copied()) else { return };
         self.undo_punkt(); let mut ok = false;
@@ -513,8 +522,8 @@ impl BankDoc {
         if ok { self.ts_dirty = true; self.status = vc_i18n::t!("bankdoc-eigenschaft-der-kachel-umgeschaltet-gilt-fuer").into() }
     }
 
-    // -- Kachel aus Auswahl ---------------------------------------------------------------------------------------------
-    /// „Als Kachel anlegen“ ab der linken oberen Ecke `at` (Zellkoordinaten)
+    // -- Tile aus Auswahl ---------------------------------------------------------------------------------------------
+    /// „Als Tile anlegen“ ab der linken oberen Ecke `at` (Zellkoordinaten)
     pub fn neue_kachel_anfragen(&mut self, at: (usize, usize)) {
         let (Some(s), Some(ts)) = (self.screen(), self.ts.clone()) else { return };
         let Some((cells, col)) = block_cells(s, &ts, at.0, at.1) else { self.status = vc_i18n::t!("bankdoc-ab-p1-p2-passt-keine-p3", p1 = at.0, p2 = at.1, p3 = &ts.tw, p4 = &ts.th); return };
@@ -535,27 +544,64 @@ impl BankDoc {
     // -- Bild -----------------------------------------------------------------------------------------------------------
     fn mc(s: &Screen) -> McCols { McCols::aus_farben(&s.colors) }
     pub fn rand(&self) -> usize { if matches!(self.target.as_str(), "c64" | "vic20") { 2 } else { 1 } }
-    /// Screen als RGBA-Bild mit Rand; `ta`/`ca` = Deckkraft von Kachel- und Zellebene (abgeblendet < 1), `skala` Bildpunkte je Zeichenpixel
+    /// Screen als RGBA-Bild mit Rand; `ta`/`ca` = Deckkraft von Tile- und Zellebene (abgeblendet < 1), `skala` Bildpunkte je Zeichenpixel
     pub fn bild(&self, skala: usize, rgb: &dyn Fn(usize) -> [u8; 3], ta: f32, ca: f32) -> Bild { self.bild_screen(self.cur, skala, rgb, ta, ca) }
     /// Wie [`BankDoc::bild`] für den Screen `idx` (Miniaturen der Liste)
     pub fn bild_screen(&self, idx: usize, skala: usize, rgb: &dyn Fn(usize) -> [u8; 3], ta: f32, ca: f32) -> Bild {
         let Some(s) = self.bank.screens.get(idx) else { return Bild::neu(8, 8, [0, 0, 0]) };
         let (k, rand) = (skala.max(1), self.rand() * 8 * skala.max(1)); let (bw, bh) = (s.w * 8 * k, s.h * 8 * k);
-        let bg = rgb(s.colors["bg"].as_u64().map_or(6, |v| v as usize));
         let mut b = Bild::neu(bw + 2 * rand, bh + 2 * rand, rgb(s.colors["border"].as_u64().map_or(s.colors["bg"].as_u64().map_or(6, |v| v as usize), |v| v as usize)));
-        b.flaeche(rand, rand, bw, bh, bg);
+        let innen = self.bild_region(idx, (0, 0, s.w, s.h), skala, rgb, ta, ca);
+        for y in 0..bh { let ziel = ((y + rand) * b.w + rand) * 4; b.rgba[ziel..ziel + bw * 4].copy_from_slice(&innen.rgba[y * bw * 4..(y + 1) * bw * 4]); }
+        b
+    }
+    /// Ausschnitt eines Screens ohne Rand: `(x0, y0, Breite, Höhe)` in Zellen (auf den Screen beschnitten). Große Maps zeigt die Oberfläche in solchen Stücken.
+    pub fn bild_region(&self, idx: usize, ausschnitt: (usize, usize, usize, usize), skala: usize, rgb: &dyn Fn(usize) -> [u8; 3], ta: f32, ca: f32) -> Bild {
+        let Some(s) = self.bank.screens.get(idx) else { return Bild::neu(8, 8, [0, 0, 0]) };
+        let (x0, y0) = (ausschnitt.0.min(s.w.saturating_sub(1)), ausschnitt.1.min(s.h.saturating_sub(1)));
+        let (x1, y1) = ((x0 + ausschnitt.2).min(s.w), (y0 + ausschnitt.3).min(s.h));
+        let k = skala.max(1);
+        let bg = rgb(s.colors["bg"].as_u64().map_or(6, |v| v as usize));
+        let mut b = Bild::neu((x1 - x0) * 8 * k, (y1 - y0) * 8 * k, bg);
         let Some(ts) = self.ts.as_ref() else { return b };
         let mischen = |f: [u8; 3], a: f32| -> [u8; 3] { [0, 1, 2].map(|i| (f[i] as f32 * a + bg[i] as f32 * (1.0 - a)) as u8) };
         let mc = Self::mc(s); let zeichne = |b: &mut Bild, x: usize, y: usize, cs: usize, code: u8, farbe: usize, hi: bool, a: f32| {
             let f = |i: usize| if a >= 1.0 { rgb(i) } else { mischen(rgb(i), a) };
-            if let Some(Some(g)) = self.glyphs.get(cs) { g.zeichne(b, rand + x * 8 * k, rand + y * 8 * k, k, &self.target, code, farbe, mc, hi, &f); }
+            if let Some(Some(g)) = self.glyphs.get(cs) { g.zeichne(b, (x - x0) * 8 * k, (y - y0) * 8 * k, k, &self.target, code, farbe, mc, hi, &f); }
         };
-        if ta > 0.0 { for (gy, row) in s.grid.iter().enumerate() { for (gx, &ti) in row.iter().enumerate() { let Some(t) = ts.tiles.get(ti) else { continue };
-            for (kk, c) in t.cells.iter().enumerate() { let (x, y) = (s.origin.0 + gx * ts.tw + kk % ts.tw, s.origin.1 + gy * ts.th + kk / ts.tw); if x >= s.w || y >= s.h { continue } zeichne(&mut b, x, y, c.cs, c.code, color_index(ts, s, Some(t), c), c.sel, ta) } } } }
-        if ca > 0.0 { for pa in &s.patches { b.flaeche(rand + pa.x * 8 * k, rand + pa.y * 8 * k, 8 * k, 8 * k, mischen(bg, 1.0)); zeichne(&mut b, pa.x, pa.y, pa.cell.cs, pa.cell.code, color_index(ts, s, None, &pa.cell), pa.cell.sel, ca) } }
+        let innen = |x: usize, y: usize| x >= x0 && x < x1 && y >= y0 && y < y1;
+        if ta > 0.0 {
+            let (ox, oy) = s.origin;
+            let (gx0, gy0) = (x0.saturating_sub(ox) / ts.tw, y0.saturating_sub(oy) / ts.th);
+            let (gx1, gy1) = (x1.saturating_sub(ox).div_ceil(ts.tw), y1.saturating_sub(oy).div_ceil(ts.th));
+            for (gy, row) in s.grid.iter().enumerate().take(gy1).skip(gy0) { for (gx, &ti) in row.iter().enumerate().take(gx1).skip(gx0) { let Some(t) = ts.tiles.get(ti) else { continue };
+                for (kk, c) in t.cells.iter().enumerate() { let (x, y) = (ox + gx * ts.tw + kk % ts.tw, oy + gy * ts.th + kk / ts.tw); if !innen(x, y) { continue } zeichne(&mut b, x, y, c.cs, c.code, color_index(ts, s, Some(t), c), c.sel, ta) } } }
+        }
+        if ca > 0.0 { for pa in s.patches.iter().filter(|p| innen(p.x, p.y)) { b.flaeche((pa.x - x0) * 8 * k, (pa.y - y0) * 8 * k, 8 * k, 8 * k, mischen(bg, 1.0)); zeichne(&mut b, pa.x, pa.y, pa.cell.cs, pa.cell.code, color_index(ts, s, None, &pa.cell), pa.cell.sel, ca) } }
         b
     }
-    /// Prüfsumme der Inhalte aller Screens und des Kachelsatzes (ändert sich bei jeder Bearbeitung; für Zwischenspeicher der Miniaturen)
+    /// Übersicht der ganzen Map: ein Bildpunkt je Zelle in der mittleren Farbe des Zeichens (auch 4096 Zellen bleiben klein)
+    pub fn uebersicht(&self, rgb: &dyn Fn(usize) -> [u8; 3], ta: f32, ca: f32) -> Bild {
+        let Some(s) = self.screen() else { return Bild::neu(1, 1, [0, 0, 0]) };
+        let bg = rgb(s.colors["bg"].as_u64().map_or(6, |v| v as usize));
+        let mut b = Bild::neu(s.w, s.h, bg);
+        let Some(ts) = self.ts.as_ref() else { return b };
+        let mc = Self::mc(s); let mut cache: std::collections::HashMap<(usize, u8, usize, bool), [u8; 3]> = std::collections::HashMap::new();
+        let mut mittel = |cs: usize, code: u8, farbe: usize, hi: bool, a: f32| -> [u8; 3] {
+            let m = *cache.entry((cs, code, farbe, hi)).or_insert_with(|| {
+                let mut z = Bild::neu(8, 8, bg);
+                if let Some(Some(g)) = self.glyphs.get(cs) { g.zeichne(&mut z, 0, 0, 1, &self.target, code, farbe, mc, hi, rgb); }
+                let mut sum = [0u32; 3]; for p in z.rgba.chunks(4) { for i in 0..3 { sum[i] += p[i] as u32 } }
+                [0, 1, 2].map(|i| (sum[i] / 64) as u8)
+            });
+            if a >= 1.0 { m } else { [0, 1, 2].map(|i| (m[i] as f32 * a + bg[i] as f32 * (1.0 - a)) as u8) }
+        };
+        if ta > 0.0 { let (ox, oy) = s.origin; for (gy, row) in s.grid.iter().enumerate() { for (gx, &ti) in row.iter().enumerate() { let Some(t) = ts.tiles.get(ti) else { continue };
+            for (kk, c) in t.cells.iter().enumerate() { let (x, y) = (ox + gx * ts.tw + kk % ts.tw, oy + gy * ts.th + kk / ts.tw); if x >= s.w || y >= s.h { continue } b.setze(x, y, mittel(c.cs, c.code, color_index(ts, s, Some(t), c), c.sel, ta)) } } } }
+        if ca > 0.0 { for pa in &s.patches { b.setze(pa.x, pa.y, mittel(pa.cell.cs, pa.cell.code, color_index(ts, s, None, &pa.cell), pa.cell.sel, ca)) } }
+        b
+    }
+    /// Prüfsumme der Inhalte aller Screens und des Tilesets (ändert sich bei jeder Bearbeitung; für Zwischenspeicher der Miniaturen)
     pub fn stand(&self) -> u64 {
         use std::hash::{Hash, Hasher}; let mut h = std::collections::hash_map::DefaultHasher::new();
         for sc in &self.bank.screens { (sc.w, sc.h, sc.origin, &sc.grid, sc.patches.len(), sc.colors.to_string()).hash(&mut h); for p in &sc.patches { (p.x, p.y, p.cell.code, p.cell.cs, p.cell.col).hash(&mut h) } }
@@ -572,7 +618,7 @@ impl BankDoc {
         if let Some(Some(g)) = self.glyphs.get(self.reiter) { for c in 0..n { g.zeichne(&mut b, (c % 16) * 8 * k, (c / 16) * 8 * k, k, &self.target, c as u8, f, McCols::default(), false, rgb); } }
         b
     }
-    /// Kachelbild für die Palette (ohne Rand, Satzfarben)
+    /// Tile-Bild für die Palette (ohne Rand, Satzfarben)
     pub fn kachel_bild(&self, i: usize, skala: usize, rgb: &dyn Fn(usize) -> [u8; 3]) -> Bild {
         let (Some(ts), Some(s)) = (self.ts.as_ref(), self.screen()) else { return Bild::neu(8, 8, [0, 0, 0]) }; let k = skala.max(1);
         let mut b = Bild::neu(ts.tw * 8 * k, ts.th * 8 * k, rgb(s.colors["bg"].as_u64().map_or(6, |v| v as usize)));
@@ -595,7 +641,7 @@ mod tests {
         std::fs::copy(repo().join("testdata/beispiele/c64/gfx_demo/graphics/font.vcchar"), dir.join("graphics/font.vcchar")).unwrap();
         (dir, data)
     }
-    /// Projekt mit Kachelsatz (3 Kacheln 2×2) und Bank mit zwei Screens
+    /// Projekt mit Tileset (3 Tiles 2×2) und Bank mit zwei Screens
     fn mit_bank() -> (PathBuf, PathBuf, String) {
         let (dir, data) = projekt();
         let t = |name: &str, c: [u8; 4], col: u8| json!({ "name": name, "cells": c, "col": col });
@@ -632,7 +678,7 @@ mod tests {
     fn auswahl_verschieben_und_eigenschaft_malen() {
         let (dir, data, rel) = mit_bank(); let mut e = BankDoc::oeffnen(&dir, &rel, &data).unwrap();
         let vorher = e.bank.screens[0].grid.clone(); let (h, w) = (vorher.len(), vorher[0].len());
-        // Kachelmodus: Auswahl 2×1 in der linken oberen Ecke um 2 nach rechts schieben: Quelle leer (0), Ziel überschrieben, Auswahl wandert mit
+        // Tile-Modus: Auswahl 2×1 in der linken oberen Ecke um 2 nach rechts schieben: Quelle leer (0), Ziel überschrieben, Auswahl wandert mit
         e.modus = Modus::Kachel; e.auswahl = Some(((0, 0), (1, 0))); let block = (vorher[0][0], vorher[0][1]);
         assert!(e.auswahl_verschieben(2, 0)); let g = &e.bank.screens[0].grid; assert_eq!((g[0][0], g[0][1]), (0, 0)); assert_eq!((g[0][2], g[0][3]), block); assert_eq!(e.auswahl, Some(((2, 0), (3, 0))));
         e.rueckgaengig(); assert_eq!(e.bank.screens[0].grid, vorher, "Rückgängig stellt die Karte her");
@@ -644,7 +690,7 @@ mod tests {
         e.bank.screens[0].patches = vec![Patch { x: 0, y: 0, cell: c(40) }, Patch { x: 3, y: 1, cell: c(41) }]; e.auswahl = Some(((0, 0), (0, 0)));
         assert!(e.auswahl_verschieben(3, 1)); let p = &e.bank.screens[0].patches; assert_eq!(p.len(), 1); assert_eq!((p[0].x, p[0].y, p[0].cell.code), (3, 1, 40), "verschoben, altes Ziel überschrieben");
         let _ = h;
-        // Eigenschaft malen: Ebene „solid“ an, Stift im Kachelmodus schaltet die Eigenschaft der Kachel um (gilt für den Satz)
+        // Eigenschaft malen: Ebene „solid“ an, Stift im Tile-Modus schaltet die Eigenschaft des Tiles um (gilt für den Satz)
         e.modus = Modus::Kachel; e.werkzeug = Werkzeug::Stift; let bit = e.ts.as_ref().unwrap().prop_defs.first().map(|d| d.1); 
         if let Some(bit) = bit { e.eigenschaft = Some(bit); let t = e.bank.screens[0].grid[0][0]; let vor = e.ts.as_ref().unwrap().tiles[t].props; e.maus_unten(Some((0, 0)), Some((0, 0)), false);
             assert_eq!(e.ts.as_ref().unwrap().tiles[t].props, vor ^ (1 << bit)); assert!(e.ts_dirty); assert_eq!(e.bank.screens[0].grid, vorher, "die Karte bleibt unberührt"); e.maus_unten(Some((0, 0)), Some((0, 0)), false); assert_eq!(e.ts.as_ref().unwrap().tiles[t].props, vor, "zweimal = wieder wie vorher"); }
@@ -653,10 +699,10 @@ mod tests {
     #[test]
     fn auswahl_zu_kachel_duplikat_und_ersetzen() {
         let (dir, data, rel) = mit_bank(); let mut e = BankDoc::oeffnen(&dir, &rel, &data).unwrap(); let ts = e.ts.clone().unwrap();
-        // Block (4,0): im Kachelraster Kachel 2 (cells 5,6,7,8, Farbe 7), also Duplikat von Kachel 2
+        // Block (4,0): im Tile-Raster Tile 2 (cells 5,6,7,8, Farbe 7), also Duplikat von Tile 2
         let s = e.bank.screens[0].clone(); let (cells, col) = block_cells(&s, &ts, 4, 0).unwrap();
         assert_eq!((cells.iter().map(|c| c.code).collect::<Vec<_>>(), col), (vec![5, 6, 7, 8], 7)); assert_eq!(find_dup(&ts, &cells, col), Some(2)); assert!(block_cells(&s, &ts, 0, 4).is_none(), "Block reicht über den unteren Rand");
-        // Neue Kachel aus Block (0,0) mit Patch darüber
+        // Neues Tile aus Block (0,0) mit Patch darüber
         e.bank.screens[0].patches.push(Patch { x: 0, y: 0, cell: Cell { code: 40, cs: 0, col: Some(9), sel: false } });
         e.neue_kachel_anfragen((0, 0)); let nt = e.neue_kachel.clone().unwrap(); assert!(nt.ausgerichtet && nt.dup.is_none() && nt.cells[0].code == 40);
         e.neue_kachel_ok(); assert_eq!(e.ts.as_ref().unwrap().tiles.len(), 4); assert!(e.ts_dirty && e.dirty()); assert_eq!(e.bank.screens[0].grid[0][0], 3, "Zellen im Screen durch den Kachelverweis ersetzt");
@@ -675,7 +721,7 @@ mod tests {
     fn bank_oeffnen_bearbeiten_speichern_rundreise() {
         let (dir, data, rel) = mit_bank(); let mut e = BankDoc::oeffnen(&dir, &rel, &data).unwrap();
         assert_eq!((e.bank.screens.len(), e.ts.as_ref().unwrap().tiles.len()), (2, 3)); assert!(e.glyphs.first().is_some_and(|g| g.is_some()), "Zeichensatz des Kachelsatzes geladen"); assert_eq!(e.saetze, vec!["graphics/hg.vctiles".to_string()]);
-        // Kachel setzen (Stift) per Maus-Schnittstelle, Rückgängig
+        // Tile setzen (Stift) per Maus-Schnittstelle, Rückgängig
         e.kachel_pinsel(2); e.maus_unten(Some((1, 1)), Some((1, 1)), false); e.maus_los(Some((1, 1))); assert_eq!(e.bank.screens[0].grid[1][1], 2); assert!(e.dirty());
         e.rueckgaengig(); assert_eq!(e.bank.screens[0].grid[1][1], 1, "Rückgängig stellt die Kachel wieder her"); e.wiederholen(); assert_eq!(e.bank.screens[0].grid[1][1], 2);
         // Screen neu, duplizieren, Reihenfolge, löschen
@@ -697,7 +743,7 @@ mod tests {
     fn werkzeuge_linie_rechteck_fuellen_auswahl_stempel_text_und_bild() {
         let (dir, data, rel) = mit_bank(); let mut e = BankDoc::oeffnen(&dir, &rel, &data).unwrap(); e.screen_waehlen(1); e.kachel_pinsel(1);
         let g = |e: &BankDoc| e.bank.screens[1].grid.clone();
-        // Linie, Rechteck, Füllen (Kachelmodus)
+        // Linie, Rechteck, Füllen (Tile-Modus)
         e.werkzeug_waehlen(Werkzeug::Linie); e.maus_unten(Some((0, 0)), Some((0, 0)), false); e.maus_los(Some((3, 0))); assert_eq!(g(&e)[0], vec![1, 1, 1, 1]);
         e.werkzeug_waehlen(Werkzeug::Fuellen); e.kachel_pinsel(2); e.werkzeug_waehlen(Werkzeug::Fuellen); e.maus_unten(Some((0, 1)), Some((0, 1)), false); assert_eq!(g(&e)[1], vec![2, 2, 2, 2]); assert_eq!(g(&e)[0], vec![1, 1, 1, 1], "Füllen bleibt in der Fläche");
         // Auswahl → Stempel → stempeln
@@ -709,7 +755,7 @@ mod tests {
         e.text_zurueck(); assert_eq!((e.bank.screens[1].patches.len(), e.text_pos), (1, (2, 2)));
         // Pipette nimmt Zeichen und Farbe aus der Zelle auf
         e.screen_waehlen(0); e.werkzeug_waehlen(Werkzeug::Stift); e.maus_unten(None, None, true); e.maus_unten(Some((1, 4)), Some((1, 4)), true); assert_eq!(e.zell_pinsel.code, 73, "rechte Taste nimmt die Zelle auf: Patch (1,4)");
-        // Bild: Rand, Hintergrund, Kachelzeichen sichtbar; Palette und Kachelbild
+        // Bild: Rand, Hintergrund, Tile-Zeichen sichtbar; Palette und Tile-Bild
         let rgb = |i: usize| -> [u8; 3] { [i as u8 * 10 + 1, 2, 3] }; let b = e.bild(1, &rgb, 1.0, 1.0); assert_eq!((b.w, b.h), (8 * 8 + 32, 5 * 8 + 32), "C64: 2 Zeichen Rand"); assert_eq!(&b.rgba[0..3], &rgb(0)[..], "Rand 0"); assert!(b.rgba.chunks(4).any(|p| p[..3] == rgb(5)[..]), "Kachel a (Farbe 5) ist zu sehen");
         assert_eq!(e.kachel_bild(1, 1, &rgb).w, 16); assert_eq!(e.tafel_bild(1, &rgb).w, 128);
         let _ = std::fs::remove_dir_all(&dir);
@@ -718,7 +764,7 @@ mod tests {
     #[test]
     fn alte_zeichen_screens_werden_zerlegt() {
         let (dir, data) = projekt(); let profiles = vc_media::load_profiles(&data).unwrap(); let p = vc_media::profile(&profiles, "c64.screen.text").unwrap().clone(); let tp = "c64.tileset";
-        // 40×25, 2×2-Raster: Muster aus vier Kacheln, mehrfach wiederholt; Zeile 24 mit Text
+        // 40×25, 2×2-Raster: Muster aus vier Tiles, mehrfach wiederholt; Zeile 24 mit Text
         let (w, h) = (p.width, p.height); let mut chars = vec![vec![32u8; w]; h]; let mut attrs = vec![vec![1u8; w]; h];
         for y in 0..24 { for x in 0..w { chars[y][x] = [65u8, 66, 67, 68][(x % 2) + (y % 2) * 2]; attrs[y][x] = if (x / 2 + y / 2) % 3 == 0 { 5 } else { 7 }; } } for (i, c) in "SCORE".bytes().enumerate() { chars[24][i] = c & 63; }
         let old = json!({ "format": 1, "kind": "screen", "profile": "c64.screen.text", "name": "title", "charset": "graphics/font.vcchar", "colors": { "border": 0, "bg": 6 }, "chars": chars, "attrs": attrs });

@@ -32,7 +32,7 @@ Drei Dinge musst du über den Prozessor wissen:
 
 ## Mein erstes Programm
 
-Im Kapitel [Dein erstes Projekt](kapitel:erstes-projekt) hast du ein Programm gebaut, das den Rahmen rot färbt. Jetzt erweitern wir es um einen Gruß auf dem Bildschirm.
+Im Kapitel [Dein erstes Projekt](kapitel:erstes-projekt) hast du einen Build gestartet, der ein Programm erzeugt, das den Rahmen rot färbt. Jetzt erweitern wir es um einen Gruß auf dem Bildschirm.
 
 So sieht `main.asm` aus der Vorlage aus, bevor du ihren Inhalt ersetzt:
 
@@ -83,7 +83,7 @@ Zeile für Zeile:
 
 ### Das Listing lesen
 
-Beim Bauen entstehen im Ordner `build/` mehrere Dateien. Interessant ist das **Listing** (`.lst`): links die Adresse, dann die erzeugten Bytes, rechts dein Text.
+Beim Build entstehen im Ordner `build/` mehrere Dateien. Interessant ist das **Listing** (`.lst`): links die Adresse, dann die erzeugten Bytes, rechts dein Text.
 
 ```
 080d  a9 02             5  start:  lda #2
@@ -92,7 +92,7 @@ Beim Bauen entstehen im Ordner `build/` mehrere Dateien. Interessant ist das **L
 0814  bd 20 08          8  loop:   lda text,x
 ```
 
-Du siehst, dass `lda #2` zu den zwei Bytes `a9 02` wurde. `sta $d020` wurde zu `8d 20 d0`: der Befehl `8d`, danach die Adresse mit dem niedrigen Byte zuerst. Und `text` wurde durch die Adresse `$0820` ersetzt, die der Assembler selbst ausgerechnet hat. Wie du das Listing im Editor öffnest, steht im Kapitel [Bauen und Starten](kapitel:bauen-starten).
+Du siehst, dass `lda #2` zu den zwei Bytes `a9 02` wurde. `sta $d020` wurde zu `8d 20 d0`: der Befehl `8d`, danach die Adresse mit dem niedrigen Byte zuerst. Und `text` wurde durch die Adresse `$0820` ersetzt, die der Assembler selbst ausgerechnet hat. Wie du das Listing im Editor öffnest, steht im Kapitel [Build und Starten](kapitel:bauen-starten).
 
 ## Aufbau einer Zeile
 
@@ -114,7 +114,7 @@ start:  lda #$00        ; Label mit Doppelpunkt
 - **Direktive:** beginnt mit einem Punkt und ist eine Anweisung **an den Assembler**, kein Befehl für den Prozessor (zum Beispiel `.target`, `.org`, `.byte`).
 - **Kommentar:** `;` oder `//` bis zum Zeilenende.
 - Auf einer Zeile steht nur **ein** Befehl.
-- Chip-Register stehen als `chip.register` zur Verfügung, zum Beispiel `vic2.border` statt `$d020`. Lässt du die Maus kurz über dem Wort ruhen, erscheint die Beschreibung (siehe [Der Code-Editor](kapitel:editor)).
+- Chip-Register stehen als `chip.register` zur Verfügung, zum Beispiel `vic2.border` statt `$d020`. Hältst du Alt (Mac: Option) und lässt die Maus kurz über dem Wort ruhen, erscheint die Beschreibung (siehe [Der Code-Editor](kapitel:editor)).
 
 ### Labels
 
@@ -224,9 +224,9 @@ start:  rts
 Der Assembler behandelt das Medium wie eine **virtuelle Datei**: Er wandelt es beim Einbinden selbst in Assembler-Text um (Daten, Labels und Konstanten; bei Sprites mit Animationen folgen die Tabellen im selben Text). Du musst nichts vorher exportieren, und im Quelltext steht kein Pfad in den Ordner `build/`. Es gelten die Dateiendungen der Editoren: `.vcsprite`, `.vcpmg`, `.vcchar`, `.vcscreen`, `.vctiles`, `.vcpal`, `.vcsong` und `.vcplay`.
 
 - **Auch mit `#include`.** `#include "graphics/hero.vcsprite"` bindet das Medium ebenfalls ein, aber nur einmal. Mit `as name` (`.include "graphics/hero.vcsprite" as hero`) liegen die Namen des Mediums in einem eigenen Namensraum, auf den du mit `hero.name` zugreifst.
-- **Immer aktuell.** Ändert sich die Mediendatei, entsteht der Text beim nächsten Bauen neu. Auch die Prüfung im Editor kennt die Namen des Mediums; dabei legt sie nichts in deinem Projektordner ab.
-- **Lesbare Kopie.** Den erzeugten Text findest du nach dem Bauen zum Nachlesen unter `build/.media-cache/` (`<name>.asm`). Du kannst den Ordner jederzeit löschen; er beschleunigt nur den Bau.
-- **Passendes Zielsystem.** Ein Medium gehört zu einem Zielsystem. Passt es nicht zum Ziel des Baus, meldet der Assembler den Fehler **E219** mit dem Grund, zum Beispiel „Medium graphics/hero.vcsprite ist für c64, das Ziel des Baus ist atari8“.
+- **Immer aktuell.** Ändert sich die Mediendatei, entsteht der Text beim nächsten Build neu. Auch die Prüfung im Editor kennt die Namen des Mediums; dabei legt sie nichts in deinem Projektordner ab.
+- **Lesbare Kopie.** Den erzeugten Text findest du nach dem Build zum Nachlesen unter `build/.media-cache/` (`<name>.asm`). Du kannst den Ordner jederzeit löschen; er beschleunigt nur den Build.
+- **Passendes Zielsystem.** Ein Medium gehört zu einem Zielsystem. Passt es nicht zum Ziel des Builds, meldet der Assembler den Fehler **E219** mit dem Grund, zum Beispiel „Medium graphics/hero.vcsprite ist für c64, das Ziel des Builds ist atari8“.
 - **Alte Pfade.** Frühere Projekte binden `build/export/hero.asm` ein. Das läuft weiter, der Assembler warnt aber (**W208**) und nennt die Zeile, die du stattdessen schreibst. Auf der Kommandozeile stellt `vcc migrate includes` ein ganzes Projekt um (ohne `--apply` zeigt der Befehl nur, was sich ändern würde).
 
 Fügst du eine Mediendatei in der Oberfläche ein (im Projektbaum Kontextmenü **Als Include einfügen**, siehe [Der Code-Editor](kapitel:editor)), sieht das so aus:
@@ -291,7 +291,7 @@ start:  setze($d020, 2)
 ```
 
 2. Drücke **F5**. *Erwartet:* Der Rahmen wird rot, der Hintergrund blau, und oben links erscheint ein gelbes „A“.
-3. Öffne nach dem Bau die Datei `build/main.lst`. *Erwartet:* Die Zeilen `lda` und `sta` stehen viermal im Programm, jedes Mal mit anderen Bytes. Im Text des Listings stehen weiter die Parameternamen (`lda #wert`); was wirklich eingesetzt wurde, zeigen die Bytes links.
+3. Öffne nach dem Build die Datei `build/main.lst`. *Erwartet:* Die Zeilen `lda` und `sta` stehen viermal im Programm, jedes Mal mit anderen Bytes. Im Text des Listings stehen weiter die Parameternamen (`lda #wert`); was wirklich eingesetzt wurde, zeigen die Bytes links.
 
 ### Eine Schleife im Makro
 
@@ -316,9 +316,9 @@ start:  warte(10)
 ```
 
 2. Drücke **F7**. *Erwartet:* Der Fehler **E204** „Symbol '.loop' doppelt definiert“. Das Makro steht zweimal im Programm, also gäbe es auch das Label zweimal.
-3. Ersetze beide Stellen `.loop` durch `@loop` und baue erneut. *Erwartet:* Der Bau gelingt. Ein Label mit `@` bekommt bei jedem Aufruf einen eigenen Namen.
-4. Ergänze vor `rts` eine Zeile, die nur `warte` enthält, und baue. *Erwartet:* Der Fehler **E209**: Das Makro erwartet ein Argument und hat keines bekommen.
-5. Soll das Argument fehlen dürfen, gib dem Parameter einen **Standardwert**: Schreibe `.macro warte(n=1)`. *Erwartet:* Der Bau gelingt, der dritte Aufruf zählt von 1.
+3. Ersetze beide Stellen `.loop` durch `@loop` und starte den Build erneut. *Erwartet:* Der Build gelingt. Ein Label mit `@` bekommt bei jedem Aufruf einen eigenen Namen.
+4. Ergänze vor `rts` eine Zeile, die nur `warte` enthält, und starte den Build. *Erwartet:* Der Fehler **E209**: Das Makro erwartet ein Argument und hat keines bekommen.
+5. Soll das Argument fehlen dürfen, gib dem Parameter einen **Standardwert**: Schreibe `.macro warte(n=1)`. *Erwartet:* Der Build gelingt, der dritte Aufruf zählt von 1.
 
 > **Achtung:** Parameter sind reine **Textersetzung**. Wer mit einem Parameter rechnet, setzt ihn in Klammern, zum Beispiel `.byte (a) * 2`.
 
@@ -424,7 +424,7 @@ Am VC-20 gibt es weder `input_select` noch `input_paddle`. Jede Datei beginnt mi
 
 ## Segmente, Bänke und Module
 
-Dein Programm besteht aus Blöcken von Bytes an festen Adressen. Jeder Block heißt **Segment**: Jedes `.org` beginnt ein neues. Mit `.segment` gibst du einem Block einen **Namen** und einen **erlaubten Bereich**. Verlässt ein Byte diesen Bereich, bricht der Bau mit der Meldung **E301** ab. So fängst du früh Fehler wie „Code läuft in meine Daten hinein“.
+Dein Programm besteht aus Blöcken von Bytes an festen Adressen. Jeder Block heißt **Segment**: Jedes `.org` beginnt ein neues. Mit `.segment` gibst du einem Block einen **Namen** und einen **erlaubten Bereich**. Verlässt ein Byte diesen Bereich, bricht der Build mit der Meldung **E301** ab. So fängst du früh Fehler wie „Code läuft in meine Daten hinein“.
 
 ```asm
 .target c64
@@ -442,18 +442,18 @@ start:  lda #5
 tabelle: .byte 1,2,3,4
 ```
 
-Nach einem Bau listet das rechte Panel **Maschine** unter **Letzter Bau** die Segmente als Tabelle: Nummer, Anfangsadresse (**von**), Endadresse (**bis**) und **Länge**. Daneben stehen Quelle, Programm, Größe und die Startadresse (SYS). Das Panel blendest du mit **Cmd/Strg+Alt+B** ein und aus. Den Adressraum als Raster siehst du in der **Speicherkarte** (Hauptbereich **Daten**, zweite Reihe **Speicher**): 256 Seiten zu je 256 Byte, das Programm aus dem letzten Bau darin eingezeichnet, mit **Filter** (Alle, Programm, RAM, ROM, E/A) und, wo das System es kennt, der **Bankumschaltung**. Die Karte entsteht erst nach einem Bau (**F7**). Die Einzelheiten stehen in der Referenz [Memory Map](hilfe:memmap).
+Nach einem Build listet das rechte Panel **Maschine** unter **Letzter Build** die Segmente als Tabelle: Nummer, Anfangsadresse (**von**), Endadresse (**bis**) und **Länge**. Daneben stehen Quelle, Programm, Größe und die Startadresse (SYS). Das Panel blendest du mit **Cmd/Strg+Alt+B** ein und aus. Den Adressraum als Raster siehst du in der **Speicherkarte** (Hauptbereich **Daten**, Menü **Speicher**): 256 Seiten zu je 256 Byte, das Programm aus dem letzten Build darin eingezeichnet, mit **Filter** (Alle, Programm, RAM, ROM, E/A) und, wo das System es kennt, der **Bankumschaltung**. Die Karte entsteht erst nach einem Build (**F7**). Die Einzelheiten stehen in der Referenz [Memory Map](hilfe:memmap).
 
-> **Merke:** Verlässt ein Byte seinen Bereich, bricht der Bau mit **E301** ab.
+> **Merke:** Verlässt ein Byte seinen Bereich, bricht der Build mit **E301** ab.
 
-![Das Panel „Maschine“ rechts neben dem Editor: System, Startziel und Zustand, die Knöpfe „Bauen“, „Starten“ und „Beenden“ und unter „Letzter Bau“ Quelle, Programm, Größe und die Tabelle der vier Segmente mit Nummer, von, bis und Länge.](bild:segmente-baenke "Das Panel Maschine listet nach einem Bau die Segmente mit Anfangs- und Endadresse und Länge.")
+![Das Panel „Maschine“ rechts neben dem Editor: System, Startziel und Zustand, die Knöpfe „Build“, „Starten“ und „Beenden“ und unter „Letzter Build“ Quelle, Programm, Größe und die Tabelle der vier Segmente mit Nummer, von, bis und Länge.](bild:segmente-baenke "Das Panel Maschine listet nach einem Build die Segmente mit Anfangs- und Endadresse und Länge.")
 
 > **Achtung:** Beim C64-PRG-Format wird alles zu **einem** Block ab der niedrigsten Adresse; Lücken füllt der Assembler mit Nullbytes. Das obige Beispiel ergibt deshalb eine Datei von rund 47 KB, obwohl nur wenige Bytes Inhalt da sind. Beim Atari-XEX bleibt jedes Segment ein eigener Block.
 
 ### Schritt für Schritt: Einen Bereich bewachen
 
-1. Ersetze `main.asm` durch das Beispiel oben und drücke **F7**. *Erwartet:* Der Bau gelingt.
-2. Ändere die zweite Adresse `.org $c000` in `.org $c0fe` und baue erneut. *Erwartet:* Der Fehler **E301** „Segment 'DATEN' verlässt seinen Bereich $C000-$C0FF“: Die vier Bytes der Tabelle ragen über `$C0FF` hinaus.
+1. Ersetze `main.asm` durch das Beispiel oben und drücke **F7**. *Erwartet:* Der Build gelingt.
+2. Ändere die zweite Adresse `.org $c000` in `.org $c0fe` und starte den Build erneut. *Erwartet:* Der Fehler **E301** „Segment 'DATEN' verlässt seinen Bereich $C000-$C0FF“: Die vier Bytes der Tabelle ragen über `$C0FF` hinaus.
 3. Stelle `$c000` wieder her.
 
 ### Module und Bänke
@@ -465,7 +465,7 @@ Ein **Modul** (englisch *Cartridge*) ist ein Steckmodul mit Festwertspeicher (RO
 
 Alle Direktiven, Modultypen und Beispiele stehen in der Referenz [Segmente, Bänke, Module](hilfe:cartridges).
 
-## Symbole für getrennt gebaute Blöcke
+## Symbole für getrennt per Build erzeugte Blöcke
 
 Manchmal besteht ein Programm aus mehreren Teilen, die du einzeln übersetzt (zum Beispiel ein Hauptprogramm und ein Block, der später in eine andere Bank geladen wird). Der Block muss dann die Adressen des Hauptprogramms kennen: Einsprünge, Tabellen, Variablen. Dafür schreibt `vcc asm` auf Wunsch eine Datei mit allen Symbolen:
 
@@ -554,7 +554,7 @@ start:  lda tabelle
 tabelle: .byte 2
 ```
 
-2. Drücke **F7**. *Erwartet:* Der Bau gelingt, meldet aber **W218**: eine große Lücke zwischen dem Programm und `$C000`, die in der PRG-Datei mit Nullbytes gefüllt wird. Die Datei ist dadurch rund 47 KB groß.
+2. Drücke **F7**. *Erwartet:* Der Build gelingt, meldet aber **W218**: eine große Lücke zwischen dem Programm und `$C000`, die in der PRG-Datei mit Nullbytes gefüllt wird. Die Datei ist dadurch rund 47 KB groß.
 3. Überlege, ob die Lücke Absicht ist. Wenn nicht, entferne `.org $c000`; die Tabelle folgt dann direkt auf den Code.
 4. Ist sie Absicht, schließe das Projekt, öffne die Projektdatei (`.vcprj`) in einem Texteditor und ergänze beim Target den Abschnitt `assembler`:
 
@@ -565,7 +565,7 @@ tabelle: .byte 2
 ]
 ```
 
-5. Öffne das Projekt wieder und baue. *Erwartet:* Die Warnung W218 erscheint nicht mehr, die Datei ist so groß wie vorher.
+5. Öffne das Projekt wieder und starte den Build. *Erwartet:* Die Warnung W218 erscheint nicht mehr, die Datei ist so groß wie vorher.
 6. Gegenprobe: Schreibe statt `W218` den Code `W128`. *Erwartet:* **W220** (unbekannter Code im Warnungsfilter) und wieder W218.
 
 Auf der Kommandozeile geht dasselbe ohne Änderung am Projekt: `vcc build --no-warn W218`.
@@ -578,12 +578,12 @@ Auf der Kommandozeile geht dasselbe ohne Änderung am Projekt: `vcc build --no-w
 - **Mehrere Befehle in einer Zeile.** Das geht nicht; jede Zeile hat genau einen Befehl.
 - **Das Programm kehrt nicht zurück.** Ohne `rts` am Ende läuft der Prozessor in den nächsten Speicher und stürzt ab. Eine Endlosschleife wie `ende: jmp ende` hält das Programm kontrolliert an.
 - **Text erscheint als Kauderwelsch.** Der Bildschirmspeicher erwartet Bildschirmcodes (`.screencode`), die Ausgabe über `CHROUT` erwartet PETSCII (`.petscii` oder `.textnull`).
-- **Alte und veraltete Namen in fremden Quelltexten.** Frühere Schreibweisen gelten weiter und liefern dieselben Bytes. **Veraltet** sind `.pseudopc`, `.endpseudopc`, `.realpc` (nimm `.relocate` … `.endrelocate`), `.rta` (`.retaddr`), `.lohifill` (`.lohitable`), `.screen` (`.screencode`), `.null`, `.ptext`, `.shift` (`.textnull`, `.textlen`, `.textshift`), `.page` (`.align n, skip`), `.dbyt` (`.be16`) und `.long` (`.dword`): sie sollten nicht mehr benutzt werden und können frühestens mit einer neuen Major-Version von VCASM entfallen. Nicht veraltet, sondern gleichwertig sind `.db`, `.dw`, `.addr`, `.equ` und `.next`. Der Editor streicht veraltete Namen durch, zeigt beim Daraufzeigen „Veraltet, nimm …“ und ersetzt sie mit dem Quick-Fix „Kanonischen Namen verwenden“; `vcc help directives` listet sie auf der Kommandozeile. Beim Bauen meldet der Assembler sie nur auf Wunsch mit **W222**: `vcc asm … --warn-deprecated`, `vcc build --warn-deprecated` oder im Projekt `"assembler": { "warn_deprecated": true }` im Target. Das gilt auch für die mit `#asm` in BASIC eingebundenen Quellen (einzeln: `vcc basic … --warn-deprecated`).
+- **Alte und veraltete Namen in fremden Quelltexten.** Frühere Schreibweisen gelten weiter und liefern dieselben Bytes. **Veraltet** sind `.pseudopc`, `.endpseudopc`, `.realpc` (nimm `.relocate` … `.endrelocate`), `.rta` (`.retaddr`), `.lohifill` (`.lohitable`), `.screen` (`.screencode`), `.null`, `.ptext`, `.shift` (`.textnull`, `.textlen`, `.textshift`), `.page` (`.align n, skip`), `.dbyt` (`.be16`) und `.long` (`.dword`): sie sollten nicht mehr benutzt werden und können frühestens mit einer neuen Major-Version von VCASM entfallen. Nicht veraltet, sondern gleichwertig sind `.db`, `.dw`, `.addr`, `.equ` und `.next`. Der Editor streicht veraltete Namen durch, zeigt beim Daraufzeigen „Veraltet, nimm …“ und ersetzt sie mit dem Quick-Fix „Kanonischen Namen verwenden“; `vcc help directives` listet sie auf der Kommandozeile. Beim Build meldet der Assembler sie nur auf Wunsch mit **W222**: `vcc asm … --warn-deprecated`, `vcc build --warn-deprecated` oder im Projekt `"assembler": { "warn_deprecated": true }` im Target. Das gilt auch für die mit `#asm` in BASIC eingebundenen Quellen (einzeln: `vcc basic … --warn-deprecated`).
 - Zwei Fallen: `.long` legt hier **vier** Byte ab (in anderen Assemblern oft drei), und `.align n` füllt auf, während `.align n, skip` springt (früher `.page`). `.petscii` und `.atascii` laufen auf jedem Ziel, auch dort, wo das Betriebssystem die Kodierung nicht kennt; der Assembler meldet das nicht.
 - **Der Rahmen bleibt unverändert.** Prüfe, ob das Programm wirklich läuft: Tippe im Emulator `RUN`, falls der C64 bei „READY.“ steht.
-- **E301 beim Bauen.** Ein Segment verlässt seinen Bereich oder überlappt ein anderes. Die Meldung nennt Segment und Adressen.
+- **E301 beim Build.** Ein Segment verlässt seinen Bereich oder überlappt ein anderes. Die Meldung nennt Segment und Adressen.
 - **E204 bei einem Makro.** Ein Label im Makro entsteht bei jedem Aufruf neu: Schreibe es mit `@` davor.
 
 ## Wie geht es weiter?
 
-Du kennst jetzt die Bausteine eines Assembler-Programms. Weiter geht es mit dem anderen Weg zu einem Programm, [BASIC in der IDE](kapitel:basic). Wie du das Ergebnis baust, die Meldungen liest und startest, steht im Kapitel [Bauen und Starten](kapitel:bauen-starten). Wenn dein Programm nicht tut, was du willst, hilft der [Debugger](kapitel:debugger). Zum Nachschlagen nutzt du die Hilfeseiten [Assembler](hilfe:assembler) und [Direktiven](hilfe:asm-directives).
+Du kennst jetzt die Bausteine eines Assembler-Programms. Weiter geht es mit dem anderen Weg zu einem Programm, [BASIC in der IDE](kapitel:basic). Wie du den Build startest, die Meldungen liest und das Programm ausführst, steht im Kapitel [Build und Starten](kapitel:bauen-starten). Wenn dein Programm nicht tut, was du willst, hilft der [Debugger](kapitel:debugger). Zum Nachschlagen nutzt du die Hilfeseiten [Assembler](hilfe:assembler) und [Direktiven](hilfe:asm-directives).

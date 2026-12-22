@@ -8,7 +8,7 @@ fn data() -> PathBuf { PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../dat
 fn build(cpu: &str, src: &str) -> Result<Output, String> {
     assemble(src, &load_cpu(&data(), cpu).unwrap(), &Options::new("t.asm", Policy::Allow)).map_err(|e| format!("{} {}", e[0].code, e[0].key))
 }
-/// Erste Meldung eines fehlgeschlagenen Baus (Code, Schlüssel und Parameter statt Wortlaut prüfen)
+/// Erste Meldung eines fehlgeschlagenen Builds (Code, Schlüssel und Parameter statt Wortlaut prüfen)
 fn first_diag(cpu: &str, src: &str) -> vc_core::Diagnostic {
     assemble(src, &load_cpu(&data(), cpu).unwrap(), &Options::new("t.asm", Policy::Allow)).unwrap_err().remove(0)
 }

@@ -25,7 +25,7 @@
 ; Grenzen: kein Rücksprung ins BASIC, Ende nur mit RESET; die Zeropage $F7-$FA enthält Zustand der Spielroutine und darf zwischen den
 ;   Aufrufen von music_play nicht anderweitig benutzt werden.
 ;
-; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Bauen):
+; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Build):
 ;   .target      für welches System übersetzt wird
 ;   .cpu         Prozessor; illegals = deny/warn/allow regelt undokumentierte Befehle
 ;   .org         ab dieser Adresse liegt der folgende Code im Speicher

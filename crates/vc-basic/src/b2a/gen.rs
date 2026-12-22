@@ -633,7 +633,8 @@ impl<'a> G<'a> {
 
 /// Zeichenkette als `.petscii "…"`; Zeichen ohne Textform erscheinen als `{$xx}`
 fn petscii_text(bytes: &[u8], d: &Dialect) -> String {
-    bytes.iter().map(|b| petscii::to_text(*b, d)).collect()
+    // ein Anführungszeichen kann nicht in der Zeichenkette stehen (VCASM: E208)
+    bytes.iter().map(|b| if *b == b'"' { "{$22}".to_string() } else { petscii::to_text(*b, d) }).collect()
 }
 
 /// Dezimalzahl → 5-Byte-Gleitkommaformat des BASIC (Exponent + 128, 4 Byte Mantisse, Vorzeichen im obersten Mantissenbit)

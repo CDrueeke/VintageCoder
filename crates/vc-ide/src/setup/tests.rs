@@ -476,3 +476,16 @@ fn neue_installation_bekommt_nicht_alle_systeme() {
     assert_eq!(draft.settings.targets.len(), 1);
     assert_eq!(draft.settings.targets[0].system, "c64");
 }
+
+#[test]
+fn mega65_nur_mit_ethernet_gilt_als_eingerichtet() {
+    // dev#126: USB und Ethernet laufen je allein; unvollständig ist ein MEGA65 nur ohne jeden Weg
+    let m = |device: &str, eth_on: bool, link: &str| crate::settings::Machine { id: "m".into(), name: "MEGA65".into(), kind: "mega65".into(), device: device.into(), eth_on, link: link.into(), ..Default::default() };
+    let fehlt = |x: crate::settings::Machine| { let mut s = Settings::default(); s.machines.push(x); problems(&s).iter().any(|p| p.topic == Topic::Hardware) };
+    assert!(!fehlt(m("/dev/cu.a", false, "")), "nur USB");
+    assert!(!fehlt(m("", true, "auto")), "nur Ethernet (auto)");
+    assert!(!fehlt(m("", true, "eth")), "nur Ethernet");
+    assert!(!fehlt(m("/dev/cu.a", true, "auto")), "beide Wege");
+    assert!(fehlt(m("", false, "")), "kein Weg");
+    assert!(fehlt(m("", false, "auto")), "kein Weg (auto)");
+}

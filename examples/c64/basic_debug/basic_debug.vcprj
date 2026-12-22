@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "project": {
+    "name": "basic_debug",
+    "description": "BASIC V2 debuggen: Unterprogramm, FOR, Feld und String zum Ausprobieren von Haltepunkten mit Bedingung"
+  },
+  "targets": [
+    {
+      "id": "c64",
+      "system": "c64",
+      "variant": "pal",
+      "cpu": "6510",
+      "illegals": "warn",
+      "emulator": "vice"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "c64"
+      ],
+      "kind": "basic",
+      "files": [
+        "basic_debug.bas"
+      ]
+    }
+  ],
+  "main": "basic_debug.bas"
+}

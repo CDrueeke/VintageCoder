@@ -566,7 +566,7 @@ mod tests {
     #[test]
     fn hilfe_und_fehlertexte() {
         de();
-        assert!(overview(false).contains("Programme bauen"));
+        assert!(overview(false).contains("Build"));
         assert!(help_all().contains("vcc asm"));
         let h = command_help(find("asm").unwrap(), None);
         assert!(h.contains("Aufruf:") && h.contains("Beispiele"));

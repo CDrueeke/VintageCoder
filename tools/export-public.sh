@@ -130,7 +130,7 @@ who="$(git -C "$out" log --format='%an <%ae> | %cn <%ce>')"
 git -C "$out" log -1 --format=%B | grep -qi 'co-authored' && fail "Co-Authored-Zeile in der Nachricht"
 [ -z "$(git -C "$out" status --short)" ] || fail "Arbeitsbaum des Exports nicht sauber"
 
-# 7. Optional: Bauen und Testen aus dem Export in einem frischen Ordner
+# 7. Optional: Build und Testen aus dem Export in einem frischen Ordner
 if [ "$verify" -eq 1 ]; then
   tmp="$(mktemp -d)"
   trap 'rm -rf "$tmp"' EXIT

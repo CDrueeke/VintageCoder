@@ -11,7 +11,7 @@ feedback-macos-programmpaket = macOS-Programmpaket
 feedback-linux-paket = Linux-Paket
 
 # Kontext: manuell
-feedback-quellbau-cargo = Quellbau (cargo)
+feedback-quellbau-cargo = Build aus dem Quelltext (cargo)
 
 # Kontext: manuell
 feedback-unbekannt = unbekannt

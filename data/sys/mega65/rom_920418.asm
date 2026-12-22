@@ -204,32 +204,32 @@
 .const CURRENT_MAP             = $011C   // 4 Byte
 .const ROMALT_MAP              = $0120   // 4 Byte
 .const SYS_I_MAP               = $0124   // 4 Byte
-.const FILTBL                  = $0131   // 29 Byte
+.const FILTBL                  = $0131   // 29 Byte; vermutlich DOS-Sicht, Bank 1: $10131 (nicht belegt)
 
 // ---- Seite 1 $013A-$01FF: Prozessorstack
 .const STACK                   = $013A   // 198 Byte
-.const SSNUM                   = $014E
-.const SSIND                   = $014F
-.const RELPTR                  = $0150
-.const BEGINAME                = $0152
-.const BEGINPAT                = $0153
-.const DIRST                   = $0154   // 2 Byte
-.const SYSTEM_TRACK            = $0156   // 2 Byte
-.const DCHANGE                 = $0158
-.const MAXSEC                  = $0159   // 2 Byte
-.const MAXTRK                  = $015B   // 2 Byte
-.const STARTRK                 = $015D   // 2 Byte
-.const GRPNUM                  = $015F
-.const R5                      = $0160
-.const SECINC                  = $0161
-.const DRVFLG                  = $0162
-.const ORGSA                   = $0163
-.const TMP                     = $0164
-.const DIRSECINC               = $0165
-.const DATASECINC              = $0166
-.const DRIVENUMBER             = $0167
-.const DSKVER                  = $0168
-.const FSIMAGE                 = $016A
+.const SSNUM                   = $014E   // DOS-Sicht, Bank 1: $1014E
+.const SSIND                   = $014F   // DOS-Sicht, Bank 1: $1014F
+.const RELPTR                  = $0150   // DOS-Sicht, Bank 1: $10150
+.const BEGINAME                = $0152   // DOS-Sicht, Bank 1: $10152
+.const BEGINPAT                = $0153   // DOS-Sicht, Bank 1: $10153
+.const DIRST                   = $0154   // 2 Byte; DOS-Sicht, Bank 1: $10154
+.const SYSTEM_TRACK            = $0156   // 2 Byte; DOS-Sicht, Bank 1: $10156
+.const DCHANGE                 = $0158   // DOS-Sicht, Bank 1: $10158
+.const MAXSEC                  = $0159   // 2 Byte; DOS-Sicht, Bank 1: $10159
+.const MAXTRK                  = $015B   // 2 Byte; DOS-Sicht, Bank 1: $1015B
+.const STARTRK                 = $015D   // 2 Byte; DOS-Sicht, Bank 1: $1015D
+.const GRPNUM                  = $015F   // DOS-Sicht, Bank 1: $1015F
+.const R5                      = $0160   // DOS-Sicht, Bank 1: $10160
+.const SECINC                  = $0161   // DOS-Sicht, Bank 1: $10161
+.const DRVFLG                  = $0162   // DOS-Sicht, Bank 1: $10162
+.const ORGSA                   = $0163   // DOS-Sicht, Bank 1: $10163
+.const TMP                     = $0164   // DOS-Sicht, Bank 1: $10164
+.const DIRSECINC               = $0165   // DOS-Sicht, Bank 1: $10165
+.const DATASECINC              = $0166   // DOS-Sicht, Bank 1: $10166
+.const DRIVENUMBER             = $0167   // DOS-Sicht, Bank 1: $10167
+.const DSKVER                  = $0168   // DOS-Sicht, Bank 1: $10168
+.const FSIMAGE                 = $016A   // DOS-Sicht, Bank 1: $1016A
 .const DRVCNT                  = $016B
 .const CONTROL_STORE           = $016C   // 2 Byte
 .const TOS_0172                = $0172
@@ -320,7 +320,7 @@
 .const ESCVEC                  = $0348   // 2 Byte
 .const KEYSCAN_CHAR            = $034A   // 2 Byte
 .const LAT                     = $034C   // 10 Byte
-.const NAMBUF                  = $0350
+.const NAMBUF                  = $0350   // vermutlich DOS-Sicht, Bank 1: $10350 (nicht belegt)
 .const FAT                     = $0356   // 10 Byte
 .const SAT                     = $0360   // 10 Byte
 
@@ -513,11 +513,11 @@
 .const BLOCK_BUFFER            = $1500
 
 // ---- $1600-$1FFF: GKI und Verschiedenes
-.const BAMBUF0D0               = $1800   // 512 Byte
-.const BAMBUF0D1               = $1A00   // 512 Byte
-.const USERBUFFER0             = $1C00   // 256 Byte
-.const USERBUFFER1             = $1D00   // 256 Byte
-.const ERRCODE                 = $1E00
+.const BAMBUF0D0               = $1800   // 512 Byte; DOS-Puffer in Bank 1: $11800
+.const BAMBUF0D1               = $1A00   // 512 Byte; DOS-Puffer in Bank 1: $11A00
+.const USERBUFFER0             = $1C00   // 256 Byte; DOS-Sicht, vermutlich Bank 1: $11C00 (nicht einzeln belegt)
+.const USERBUFFER1             = $1D00   // 256 Byte; DOS-Sicht, vermutlich Bank 1: $11D00 (nicht einzeln belegt)
+.const ERRCODE                 = $1E00   // DOS-Sicht, vermutlich Bank 1: $11E00 (nicht einzeln belegt)
 .const GKI.PARM1               = $1F00
 .const GKI.PARM2               = $1F01
 .const GKI.PARM3               = $1F02

@@ -17,8 +17,8 @@ page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.l
 const snap = async (name) => { if (shots) await page.screenshot({ path: join(shots, name + ".png") }); };
 const warte = (ms = 400) => page.waitForTimeout(ms);
 const vcprj = () => readFileSync(join(proj, readdirSync(proj).find((f) => f.endsWith(".vcprj"))), "utf8");
-const hauptNav = async () => (await page.locator("nav[aria-label] .seg button").allInnerTexts()).map((x) => x.trim());
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+const hauptNav = async () => (await page.locator("nav[aria-label] .seg button:visible .nl").allInnerTexts()).map((x) => x.trim());
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await page.evaluate(async () => { await window.__vc.setLanguage("de"); });
 await page.evaluate((p) => window.__vc.openProject(p), proj); await warte(800);
 
@@ -30,17 +30,18 @@ let nav = await hauptNav(); ok(["Grafik", "Musik", "Daten"].every((x) => nav.inc
 await page.evaluate(() => window.__vc.runCommand("projekt_einstellungen")); await warte(800);
 const karte = page.locator("[data-pj-karte=editoren]");
 ok(await karte.isVisible(), "Projekt ▸ Einstellungen hat die Karte „Editoren“");
-ok((await karte.locator("input[type=checkbox]").count()) === 9 && (await karte.locator("input[type=checkbox]:checked").count()) === 9, "Neun Checkboxen, alle angehakt");
+ok((await karte.locator("[role=switch]").count()) === 9 && (await karte.locator("[role=switch][aria-checked=true]").count()) === 9, "Neun Schalter, alle an");
 ok(/immer sichtbar/.test(await page.locator("[data-pj=editoren-immer]").innerText()), "Hinweis: Code, Projekt, Debug, Einstellungen, Hilfe bleiben immer sichtbar");
 await snap("editoren-1-karte");
 
 // 3) Tracker und Disk abwählen: Musik entfällt, Daten behält Hex und Speicher
-await karte.locator("[data-pj-editor=tracker]").uncheck(); await warte(500);
-await karte.locator("[data-pj-editor=disk]").uncheck(); await warte(500);
+await karte.locator("[data-pj-editor=tracker]").click(); await warte(500);
+await karte.locator("[data-pj-editor=disk]").click(); await warte(500);
 ok(/"editors_off": \[\s*"tracker",\s*"disk"\s*\]/.test(vcprj()), "Die Wahl steht in der Projektdatei (editors_off: tracker, disk)");
 nav = await hauptNav(); ok(!nav.includes("Musik") && nav.includes("Daten") && nav.includes("Grafik"), "Musik ist ausgeblendet, Daten und Grafik bleiben: " + nav.join(" | "));
 await page.evaluate(() => window.__vc.runCommand("nav:daten")); await warte(300);
-let subs = await page.locator("[role=group][aria-label='Unterbereiche'] button").allInnerTexts(); ok(subs.map((x) => x.trim()).join() === "Hex,Speicher", "Daten zeigt nur noch Hex und Speicher: " + subs.join(" | "));
+const subMenu = async () => { await page.locator("nav[aria-label] .seg button[aria-haspopup=menu]:visible").click(); await page.waitForSelector("[role=menu] [role=menuitemradio]"); const t = await page.locator("[role=menu] [role=menuitemradio]").allInnerTexts(); await page.keyboard.press("Escape"); await page.waitForTimeout(150); return t; };   // Unterseiten stehen im Menü des aktiven Hauptpunkts (Kopfzeile Variante A)
+let subs = await subMenu(); ok(subs.map((x) => x.trim()).join() === "Hex,Speicher,Register", "Daten zeigt ohne Disk nur noch Hex, Speicher und Register: " + subs.join(" | "));
 // Befehlspalette: Orte und Befehle der abgeschalteten Editoren fehlen
 const orte = await page.evaluate(async () => { const { places } = await import("/src/lib/commands.ts"); return places().map((p) => p.id); });
 ok(!orte.includes("nav:musik") && !orte.includes("nav:daten:disk") && orte.includes("nav:daten:hex"), "Befehlspalette: kein Ort für Musik und Disk, Hex bleibt");

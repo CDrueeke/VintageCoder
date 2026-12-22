@@ -23,3 +23,9 @@ basicinfo-dir-dialect = `#dialect <id>`
 basicinfo-dir-dialect-text = BASIC dialect of this file; takes precedence over the project and target system settings.
 basicinfo-dir-longnames = `#longnames`
 basicinfo-dir-longnames-text = No longer needed: long variable names apply by themselves. The line forces them; the build shortens them to two characters (mapping in the `.vars.txt` file).
+
+basicinfo-loader-titel = **DATA loader**
+basicinfo-loader-text = Target: { $ziele }. { $schutz } Free for variables: { $frei } bytes. Loader and DATA take { $zuwachs } bytes in the program. Loading takes about { $sekunden } s. Call it at the start of the program: `{ $aufruf }`.
+basicinfo-loader-schutz = Protection: `{ $grenze }`.
+basicinfo-loader-ohne-schutz = No memory protection needed.
+basicinfo-loader-geschaetzt = (estimated, without your program)

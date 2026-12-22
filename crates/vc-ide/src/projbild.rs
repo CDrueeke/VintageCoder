@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Projektbild beim Bauen: das gebaute Programm läuft unsichtbar und beschleunigt in VICE (`-console`, `-limitcycles`), beim Ende
+//! Projektbild beim Build: das Programm aus dem Build läuft unsichtbar und beschleunigt in VICE (`-console`, `-limitcycles`), beim Ende
 //! speichert VICE ein Bildschirmfoto, das als `projektbild.png` in den Projektordner kommt.
 //!
 //! Eine selbst abgelegte `projektbild.png` wird nie überschrieben: erzeugte Bilder tragen einen Textblock mit der Prüfsumme der
@@ -12,8 +12,8 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 /// Zielsysteme, für die ein Bild entstehen kann
-pub const SYSTEME: [&str; 5] = ["c64", "c128", "c16", "plus4", "vic20"];
-pub fn moeglich(system: &str) -> bool { SYSTEME.contains(&system) }
+pub const SYSTEME: [&str; 4] = ["c64", "c128", "plus4", "vic20"];
+pub fn moeglich(system: &str) -> bool { SYSTEME.contains(&vc_target::canonical_id(system)) }
 
 /// Längste Laufzeit des Emulators; danach wird er beendet und es gibt kein Bild
 pub const FRIST: Duration = Duration::from_secs(30);
@@ -135,7 +135,7 @@ pub fn erzeugen(data: &Path, root: &Path, system: &str, artefakt: &Path) -> Resu
     erzeugen_mit(&exe, root, system, artefakt, &extra, FRIST)
 }
 
-/// Nach einem gelungenen Bau im Hintergrund: höchstens ein Emulator zur Zeit, bei mehreren wartenden Bauten zählt der neueste je Projekt.
+/// Nach einem gelungenen Build im Hintergrund: höchstens ein Emulator zur Zeit, bei mehreren wartenden Builds zählt der neueste je Projekt.
 pub fn im_hintergrund(data: PathBuf, root: PathBuf, system: String, artefakt: PathBuf) {
     use std::sync::{Mutex, PoisonError};
     static REIHE: Mutex<()> = Mutex::new(());
@@ -212,7 +212,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(d);
     }
 
-    /// Gegenprobe mit installiertem VICE, so wie nach dem Bauen (Suche, ROMs, Projektargumente):
+    /// Gegenprobe mit installiertem VICE, so wie nach dem Build (Suche, ROMs, Projektargumente):
     /// `VC_VICE_FAELLE="c64=/pfad/a.prg;pet=/pfad/b.prg" VC_VICE_BILDER=<Ordner> cargo test -p vc-ide echtes_vice -- --ignored`
     #[test] #[ignore] fn echtes_vice() {
         let aus = PathBuf::from(std::env::var("VC_VICE_BILDER").unwrap()); std::fs::create_dir_all(&aus).unwrap();

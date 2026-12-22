@@ -17,7 +17,7 @@ const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log("FEHLER:", m); 
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message); });
 page.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) csp.push(m.text()); });
 const snap = async (name) => { if (shots) await page.screenshot({ path: join(shots, name + ".png") }); };
-await page.goto(`http://127.0.0.1:${process.env.VC_VITE ?? 1420}/?bridge=${process.env.VC_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? process.env.VC_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? process.env.VC_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await page.evaluate(async () => { await window.__vc.setLanguage("de"); }); await page.waitForTimeout(400);
 await page.evaluate(async (p) => { await window.__vc.openProject(p); }, proj); await page.waitForTimeout(600);
 
@@ -61,6 +61,38 @@ ok(await page.getByTestId("basicconv-anwenden").isDisabled(), "Bereich nur mit �
 await page.getByTestId("basicconv-bis").fill("50"); await page.getByTestId("basicconv-bis").blur(); await page.waitForTimeout(600);
 ok((await page.getByTestId("basicconv-summe").count()) + (await page.getByTestId("basicconv-meldungen").count()) > 0, "Bereich 30–50: Vorschau oder Meldung des Kerns (Reihenfolge) erscheint");
 await zu();
+
+// 3b Block neu nummerieren (dev#113): markierte Zeilen sind vorbelegt, eigener Start und Schrittweite, Kollision wird gemeldet
+writeFileSync(join(proj, "block.bas"), "10 PRINT 1\n20 GOTO 30\n30 END\n50 GOTO 20\n");
+await oeffnen("block.bas");
+await page.locator(".cm-line").nth(1).click(); await page.keyboard.press("Home"); await page.keyboard.press("Shift+ArrowDown"); await page.keyboard.press("Shift+End");
+await befehl("basic_neu_nummerieren"); await dlg.waitFor(); await page.waitForSelector("[data-testid=basicconv-modus]"); await page.waitForTimeout(800);
+const feld = (x) => page.getByTestId("basicconv-" + x).inputValue();
+const vorgabe = [await feld("von"), await feld("bis"), await feld("start"), await feld("schritt")];
+ok(JSON.stringify(vorgabe) === JSON.stringify(["20", "30", "20", "10"]), "markierter Block vorbelegt (Von, Bis, Start, Schrittweite): " + JSON.stringify(vorgabe));
+await page.getByTestId("basicconv-start").fill("45"); await page.waitForSelector("[data-testid=basicconv-meldungen]"); await page.waitForTimeout(400);
+const meldung = await page.getByTestId("basicconv-meldungen").innerText();
+ok(/B161/.test(meldung) && /50/.test(meldung) && await page.getByTestId("basicconv-anwenden").isDisabled(), "Kollision mit der Zeile danach wird gemeldet, Anwenden aus: " + meldung.replace(/\s+/g, " "));
+await snap("conv-4-kollision");
+await page.getByTestId("basicconv-schritt").fill("0"); await page.waitForTimeout(300);
+ok(await page.getByTestId("basicconv-zahl-fehler").count() === 1 && await page.getByTestId("basicconv-anwenden").isDisabled(), "Schrittweite 0: Hinweis, Anwenden aus");
+await page.getByTestId("basicconv-start").fill("40"); await page.getByTestId("basicconv-schritt").fill("2"); await page.waitForTimeout(800);
+// Dialog bei 900 × 600 und Zoom 1,5 vollständig im Fenster, nichts abgeschnitten
+const passt = () => page.evaluate(() => { const d = document.querySelector("dialog[open]"); const r = d.getBoundingClientRect(); const quer = [...d.querySelectorAll("*")].filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== "visible" && !e.matches("input")).map((e) => e.className); const a = document.querySelector("[data-testid=basicconv-anwenden]").getBoundingClientRect(); return { drin: r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1, knopf: a.bottom <= innerHeight + 1 && a.right <= innerWidth + 1, quer }; });
+await page.setViewportSize({ width: 900, height: 600 }); await page.waitForTimeout(400);
+for (const zoom of ["1", "1.5"]) {
+  await page.evaluate((z) => { document.documentElement.style.zoom = z; }, zoom); await page.waitForTimeout(400);
+  const p = await passt(); ok(p.drin && p.knopf && p.quer.length === 0, `Dialog bei 900×600, Zoom ${zoom}: ${JSON.stringify(p)}`);
+  const liste = await page.getByTestId("basicconv-zeilen").evaluate((e) => ({ hoehe: e.clientHeight, inhalt: e.scrollHeight }));
+  ok(liste.hoehe >= Math.min(liste.inhalt, 60), `Vorschauliste bleibt bei Zoom ${zoom} sichtbar (nicht auf 0 gestaucht): ${JSON.stringify(liste)}`);
+  const sicht = await page.evaluate(() => { const b = document.querySelector("dialog[open] .db"), l = document.querySelector("[data-testid=basicconv-zeilen]"); const br = b.getBoundingClientRect(), lr = l.getBoundingClientRect(), z = l.querySelector("li").getBoundingClientRect(); return { rollt: b.scrollHeight - b.clientHeight, liste: Math.round(lr.height), ersteZeile: z.top >= lr.top - 1 && z.bottom <= lr.bottom + 1 && lr.bottom <= br.bottom + 1 }; });
+  ok(sicht.rollt <= 1 && sicht.ersteZeile, `Vorschauliste bei Zoom ${zoom} ohne Rollen des Dialogs sichtbar: ${JSON.stringify(sicht)}`);
+  await snap("conv-5-klein-" + zoom.replace(".", ""));
+}
+await page.evaluate(() => { document.documentElement.style.zoom = ""; }); await page.setViewportSize({ width: 1440, height: 900 }); await page.waitForTimeout(300);
+await page.getByTestId("basicconv-anwenden").click(); await page.waitForTimeout(500);
+const block = (await editorText()).replace(/\u00a0/g, " ").trim();
+ok(block === "10 PRINT 1\n40 GOTO 42\n42 END\n50 GOTO 40", "Block neu nummeriert, Ziele angepasst: " + JSON.stringify(block));
 
 // 4 berechnetes Sprungziel: Fehler B161/B162, Anwenden aus
 writeFileSync(join(proj, "rechnen.bas"), "10 A=1\n20 GOTO A*10\n30 END\n");

@@ -4,6 +4,7 @@
 import { webkit } from "playwright";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { rahmenPruefen } from "./rahmen-pruefen.mjs";
 
 if (process.platform === "win32" && !process.env.VC_E2E_WIN) { console.log("übersprungen unter Windows\n0 Prüfungen, 0 Fehler"); process.exit(0); }
 const [proj, shots] = process.argv.slice(2);
@@ -15,7 +16,7 @@ const fails = []; let n = 0;
 const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log("FEHLER:", m); } else console.log("ok:", m); };
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message); });
 const snap = async (name) => { if (shots) await page.screenshot({ path: join(shots, name + ".png") }); };
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await page.evaluate(async (p) => { await window.__vc.setLanguage("de"); await window.__vc.openProject(p); }, proj); await page.waitForTimeout(900);
 const bv = () => page.evaluate(() => window.__vc.bs.view); const warte = () => page.waitForTimeout(350);
 const zelle = (x, y) => page.locator(`[data-bs=zelle][data-k='${y * 40 + x}']`);
@@ -30,6 +31,7 @@ ok((await page.locator("[data-bs=zelle][role=option]").count()) === 1000 && (awa
 ok(/Spalte 1, Zeile 1: Zeichen \d+, \$[0-9A-F]{2}/.test(await zelle(0, 0).getAttribute("aria-label")), "Zelle sagt Spalte, Zeile und Zeichen an: " + (await zelle(0, 0).getAttribute("aria-label")));
 ok((await page.locator("[data-bs=buehne] img").getAttribute("src")).startsWith("data:image/png"), "Der Bildschirm wird als Bild vom Kern gezeigt");
 await snap("bildschirm-1-offen");
+await rahmenPruefen(page, ok, { datei: "title.vcscreen" });
 
 // 2) Zeichen setzen: Klick, rechte Taste
 await page.locator("[data-bs=zeichen][data-c='66']").click(); await warte(); ok((await bv()).brush.code === 66, "Zeichen 66 aus der Tafel gewählt");
@@ -63,21 +65,21 @@ ok(/Spalte 12 Zeile 12/.test(await page.locator("[data-bs=zellinfo]").innerText(
 
 // 5) Farben des Systems, Zeichensatz, Ansicht
 await page.locator("[aria-label='Rahmen'] [data-idx='2']").click(); await warte(); ok((await bv()).roles.border === 2, "Rahmenfarbe 2 gewählt");
-await page.locator("[data-bs=zeichensatz]").selectOption(""); await warte(); ok((await bv()).charset === null, "Zeichensatz „Ohne“ gewählt (Bildschirm ohne Zeichen)");
+await page.locator("[data-bs=zeichensatz]").click(); await page.locator("[role=listbox] [data-wert='']").click(); await warte(); ok((await bv()).charset === null, "Zeichensatz „Ohne“ gewählt (Bildschirm ohne Zeichen)");
 await page.locator("[data-act=undo]").click(); await warte(); ok((await bv()).charset !== null, "Rückgängig stellt den Zeichensatz wieder her");
 await snap("bildschirm-2-bearbeitet");
 
-// 6) Zerlegen in Kacheln
+// 6) Zerlegen in Tiles
 await page.locator("[data-act=save]").click(); await warte();
-await page.locator("[data-act=zerlegen]").click(); await page.waitForSelector("[data-bs=zerlegen-vorschau]"); await page.waitForFunction(() => /Kacheln/.test(document.querySelector("[data-bs=zerlegen-vorschau]")?.textContent ?? ""), null, { timeout: 8000 }).catch(() => {});
-ok(/Kacheln/.test(await page.locator("[data-bs=zerlegen-vorschau]").innerText()), "Vorschau des Zerlegens: " + (await page.locator("[data-bs=zerlegen-vorschau]").innerText()));
+await page.locator("[data-act=zerlegen]").click(); await page.waitForSelector("[data-bs=zerlegen-vorschau]"); await page.waitForFunction(() => /Tiles/.test(document.querySelector("[data-bs=zerlegen-vorschau]")?.textContent ?? ""), null, { timeout: 8000 }).catch(() => {});
+ok(/Tiles/.test(await page.locator("[data-bs=zerlegen-vorschau]").innerText()), "Vorschau des Zerlegens: " + (await page.locator("[data-bs=zerlegen-vorschau]").innerText()));
 await page.locator("[data-bs=zerlegen-los]").click(); await page.waitForTimeout(1500);
-ok(await page.evaluate(() => /_tiles\.vctiles$/.test(window.__vc.kc.view?.rel ?? "") && window.__vc.ui.sub.grafik === "kacheln"), "Zerlegen schreibt Kachelsatz und Bank und öffnet den Kachelsatz im Kachel-Editor");
+ok(await page.evaluate(() => /_tiles\.vctiles$/.test(window.__vc.kc.view?.rel ?? "") && window.__vc.ui.sub.grafik === "kacheln"), "Zerlegen schreibt Tileset und Bank und öffnet das Tileset im Tile-Editor");
 
 // 7) Bank-Datei ist kein einfacher Textbildschirm: öffnet als Text mit Hinweis
 await page.evaluate(() => window.__vc.openFile("graphics/level.vcscreen")); await page.waitForTimeout(900);
-// Bank mit Kacheln und mehreren Karten: öffnet im Karten-Editor (E10), nicht als Fehler und nicht als Text
-ok(await page.evaluate(() => window.__vc.ui.mode === "grafik" && window.__vc.ui.sub.grafik === "karten") && await page.locator("[data-ka=editor]").count() === 1, "Eine Bank (Kacheln und Karten) öffnet im Karten-Editor");
+// Bank mit Tiles und mehreren Maps: öffnet im Map-Editor (E10), nicht als Fehler und nicht als Text
+ok(await page.evaluate(() => window.__vc.ui.mode === "grafik" && window.__vc.ui.sub.grafik === "karten") && await page.locator("[data-ka=editor]").count() === 1, "Eine Bank (Tiles und Maps) öffnet im Map-Editor");
 ok(!/lässt sich nicht öffnen/.test(await page.locator(".toasts").innerText().catch(() => "")), "… und keine Fehlermeldung");
 await page.evaluate(() => window.__vc.runCommand("nav:grafik:bildschirm")); await warte();
 

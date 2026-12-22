@@ -6,7 +6,7 @@ Die Seite gehört zum [Assembler-Handbuch](help:assembler). Zeilen der Form `;= 
 
 ## Segmente: `.segment`
 
-Ein **Segment** ist ein zusammenhängender Block erzeugter Bytes. Jedes `.org` beginnt ein neues. Mit `.segment` gibst du den folgenden Segmenten einen Namen (er erscheint in der Speicherbelegung, im Bauprotokoll und im Debug-Info) und kannst den **erlaubten Adressbereich** festlegen.
+Ein **Segment** ist ein zusammenhängender Block erzeugter Bytes. Jedes `.org` beginnt ein neues. Mit `.segment` gibst du den folgenden Segmenten einen Namen (er erscheint in der Speicherbelegung, im Build-Protokoll und im Debug-Info) und kannst den **erlaubten Adressbereich** festlegen.
 
 ```
 .segment "NAME"                 ; nur benennen
@@ -38,6 +38,29 @@ error[E301]: Segment 'CODE' verlässt seinen Bereich $C000-$C003 ($C000..$C007)
 
 Überlappen sich zwei Segmente (auch ohne Namen), meldet der Assembler **E301** („Segmente überlappen“).
 
+## Ausgabeformate
+
+Aus den Segmenten entsteht die Ausgabedatei. Auf der Kommandozeile wählst du das Format mit `--format`; ohne Angabe gilt das Format des Zielsystems (beim C64 `prg`, beim Atari `xex`, mit `.cartridge` ein Modul).
+
+| Format | Inhalt |
+|---|---|
+| `prg` | 2 Byte Ladeadresse (Low-Byte zuerst), danach alle Segmente; Lücken werden mit Nullbytes gefüllt |
+| `bin` | wie `prg`, aber ohne Ladeadresse |
+| `xex` | Atari: Kopf `$FF $FF`, dann je Segment ein Block mit Anfangs- und Endadresse; `.run` legt einen Block für den Startvektor an |
+| `d64`, `d71`, `d81` | das PRG auf einem leeren Diskettenabbild, benannt nach der Quelldatei |
+| `crt`, `car`, `rom` | Modulformate, siehe unten |
+| `a0`, `20`, `40`, `60`, `vic20cart` | VC-20-Modulabbild |
+
+Zwei Segmente mit Lücke (`*= $c000` mit `rts`, dann `*= $c004` mit `nop`) ergeben:
+
+| Format | Bytes der Datei |
+|---|---|
+| `bin` | `60 00 00 00 EA` |
+| `prg` | `00 C0 60 00 00 00 EA` |
+| `xex` | `FF FF 00 C0 00 C0 60 04 C0 04 C0 EA` |
+
+Große Lücken in PRG, BIN und Diskettenabbild meldet der Assembler mit **W218** (siehe [Fehler und Warnungen](help:asm-errors)).
+
 ## Bänke: `.bank`
 
 Module sind oft größer als der Adressraum, den der Rechner dafür bereithält (8 KB bei `$8000`). Der Rest steckt in weiteren **Bänken**; zur Laufzeit schaltet das Programm eine Bank ein, und ihr Inhalt erscheint an derselben Adresse.
@@ -48,7 +71,7 @@ Module sind oft größer als der Adressraum, den der Rechner dafür bereithält 
 
 - Jede Bank hat ihren **eigenen Adressraum und Program Counter**. Nach `.bank 1` setzt du mit `.org` die Adresse innerhalb dieser Bank. Schaltest du später zurück, geht es dort weiter, wo Bank 0 aufgehört hat.
 - Bank 0 ist die Vorgabe.
-- Bänke gibt es nur in den Modulformaten (`crt`, `car`, `rom`). Für ein normales Programm (`prg`, `xex`) meldet der Bau „mehrere Bänke (.bank) gibt es nur in den Modulformaten crt/car/rom“.
+- Bänke gibt es nur in den Modulformaten (`crt`, `car`, `rom`). Für ein normales Programm (`prg`, `xex`) meldet der Build „mehrere Bänke (.bank) gibt es nur in den Modulformaten crt/car/rom“.
 
 ## Module: `.cartridge`
 
@@ -56,7 +79,7 @@ Module sind oft größer als der Adressraum, den der Rechner dafür bereithält 
 .cartridge "typ", "NAME"
 ```
 
-Der Typ legt das Format fest; `NAME` ist der Modulname (bis 32 Zeichen, groß geschrieben; Vorgabe `VINTAGECODER`). Steht `.cartridge` im Quelltext, erzeugt der Bau automatisch ein Modul statt eines Programms (`.crt` beim C64, `.car` beim Atari). Auf der Kommandozeile erzwingt `--cart typ` den Typ, `--format crt|car|rom` das Format. Ungenutzte Bereiche füllt der Assembler mit `$FF`.
+Der Typ legt das Format fest; `NAME` ist der Modulname (bis 32 Zeichen, groß geschrieben; Vorgabe `VINTAGECODER`). Steht `.cartridge` im Quelltext, erzeugt der Build automatisch ein Modul statt eines Programms (`.crt` beim C64, `.car` beim Atari). Auf der Kommandozeile erzwingt `--cart typ` den Typ, `--format crt|car|rom` das Format. Ungenutzte Bereiche füllt der Assembler mit `$FF`.
 
 | System | Typen | Ausgabe |
 |---|---|---|
@@ -124,7 +147,7 @@ image_end:
 
 ### Atari-Module
 
-Ein Atari-Modul liegt bei `$A000`–`$BFFF` (8 KB) oder `$8000`–`$BFFF` (16 KB). Die Startvektoren bei `$BFFA`–`$BFFF` (Startadresse, Flag, Option, Initialisierungsroutine) ergänzt der Assembler selbst, wenn dein Programm sie nicht anlegt: die Startadresse stammt aus `.run`, die Option heißt „Modul starten“, die Initialisierung ist ein einzelnes `rts`. Fehlt `.run`, meldet der Bau „Atari-Modul: Startadresse fehlt (.run oder eigene Vektoren bei $BFFA)“.
+Ein Atari-Modul liegt bei `$A000`–`$BFFF` (8 KB) oder `$8000`–`$BFFF` (16 KB). Die Startvektoren bei `$BFFA`–`$BFFF` (Startadresse, Flag, Option, Initialisierungsroutine) ergänzt der Assembler selbst, wenn dein Programm sie nicht anlegt: die Startadresse stammt aus `.run`, die Option heißt „Modul starten“, die Initialisierung ist ein einzelnes `rts`. Fehlt `.run`, meldet der Build „Atari-Modul: Startadresse fehlt (.run oder eigene Vektoren bei $BFFA)“.
 
 ```asm fmt=car target=atari8
 .cartridge "8k"
@@ -151,4 +174,4 @@ Rohe 8-KB-Abbilder für einen Speicherblock: `a0` (`$A000`–`$BFFF`), `20`, `40
 | „ultimax: ROMH-Code im Fenster $E000-$FFFF mit Reset-Vektor bei $FFFC fehlt“ | Reset-Vektor vergessen |
 | „mehrere Bänke (.bank) gibt es nur in den Modulformaten crt/car/rom“ | `.bank` in einem normalen Programm |
 
-Siehe auch: [Direktiven](help:asm-directives) (`.org`, `.relocate`), [Bauen und Starten](help:build).
+Siehe auch: [Direktiven](help:asm-directives) (`.org`, `.relocate`), [Build und Starten](help:build).

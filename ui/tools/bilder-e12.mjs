@@ -10,7 +10,7 @@ writeFileSync(join(dir, "in.json"), JSON.stringify({ projects_dir: "/tmp/vc-aus-
 const browser = await webkit.launch(); const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
 const liste = []; const bild = async (name, punkt, soll) => { await page.waitForTimeout(500); await page.screenshot({ path: join(out, name + ".png") }); liste.push([punkt, name + ".png", soll]); };
 const V = (js, a) => page.evaluate(js, a); const w = (ms = 400) => page.waitForTimeout(ms); const seite = (s) => page.locator(`[data-es=pagebtn][data-s=${s}]`).click();
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await V(async () => { await window.__vc.setLanguage("de"); window.__vc.setTheme("dark"); }); await w();
 await page.locator("[data-act=einstellungen]").click(); await w(700);
 await bild("e12-01-allgemein-dunkel-breit", "E12-1/2", "Einstellungen ▸ Allgemein: Sprache, Updates, Hilfe, Projektordner, Fehlersuche, Einstellungsdatei; Speichern erst nach einer Änderung");

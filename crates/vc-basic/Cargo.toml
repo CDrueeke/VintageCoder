@@ -14,3 +14,6 @@ serde_json.workspace = true
 vc-asm = { path = "../vc-asm" }
 vc-media = { path = "../vc-media" }
 vc-roms = { path = "../vc-roms" }
+# Messungen mit echten Emulatoren (tests/loader_s1.rs, nur mit VC_EMU_TESTS=1)
+vc-emu = { path = "../vc-emu" }
+vc-disk = { path = "../vc-disk" }

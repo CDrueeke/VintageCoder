@@ -272,151 +272,141 @@
    "status": "maschinell"
   },
   "/params/19/label": {
-   "de": "Keine Mausnachbildung",
-   "en": "No mouse emulation",
-   "status": "maschinell"
-  },
-  "/params/19/hint": {
-   "de": "Schaltet die Mausnachbildung ab.",
-   "en": "Turns off the mouse emulation.",
-   "status": "maschinell"
-  },
-  "/params/20/label": {
    "de": "Maus mit Linksklick einfangen",
    "en": "Grab mouse with left click",
    "status": "maschinell"
   },
-  "/params/20/hint": {
+  "/params/19/hint": {
    "de": "Erlaubt das Einfangen der Maus per Linksklick.",
    "en": "Allows grabbing the mouse with a left click.",
    "status": "maschinell"
   },
-  "/params/21/label": {
+  "/params/20/label": {
    "de": "D81-Image in Laufwerk 8",
    "en": "D81 image in drive 8",
    "status": "maschinell"
   },
-  "/params/21/hint": {
+  "/params/20/hint": {
    "de": "Externes D81-Image (nicht auf der SD-Karte) in Laufwerk 8.",
    "en": "External D81 image (not on the SD card) in drive 8.",
    "status": "maschinell"
   },
-  "/params/22/label": {
+  "/params/21/label": {
    "de": "D81-Image in Laufwerk 9",
    "en": "D81 image in drive 9",
    "status": "maschinell"
   },
-  "/params/22/hint": {
+  "/params/21/hint": {
    "de": "Externes D81-Image in Laufwerk 9.",
    "en": "External D81 image in drive 9.",
    "status": "maschinell"
   },
-  "/params/23/label": {
+  "/params/22/label": {
    "de": "SD-Karten-Image",
    "en": "SD card image",
    "status": "maschinell"
   },
-  "/params/23/hint": {
+  "/params/22/hint": {
    "de": "Pfad des SD-Karten-Images, das statt des Standards verwendet wird.",
    "en": "Path of the SD card image that is used instead of the default.",
    "status": "maschinell"
   },
-  "/params/24/label": {
+  "/params/23/label": {
    "de": "Modul",
    "en": "Cartridge",
    "status": "maschinell"
   },
-  "/params/24/hint": {
+  "/params/23/hint": {
    "de": "Lädt eine Moduldatei.",
    "en": "Loads a cartridge file.",
    "status": "maschinell"
   },
-  "/params/25/label": {
+  "/params/24/label": {
    "de": "Attic-RAM vorbelegen",
    "en": "Preload attic RAM",
    "status": "maschinell"
   },
-  "/params/25/hint": {
+  "/params/24/hint": {
    "de": "Füllt das Attic-RAM mit dem Inhalt einer Datei.",
    "en": "Fills the attic RAM with the contents of a file.",
    "status": "maschinell"
   },
-  "/params/26/label": {
+  "/params/25/label": {
    "de": "Ohne Fenster",
    "en": "No window",
    "status": "maschinell"
   },
-  "/params/26/hint": {
+  "/params/25/hint": {
    "de": "Läuft ohne Fenster (für Tests).",
    "en": "Runs without a window (for tests).",
    "status": "maschinell"
   },
-  "/params/27/label": {
+  "/params/26/label": {
    "de": "Rückfragen unterdrücken",
    "en": "Suppress confirmation",
    "status": "maschinell"
   },
-  "/params/27/hint": {
+  "/params/26/hint": {
    "de": "Überspringt die Rückfrage „Sicher?“ bei Reset und Beenden.",
    "en": "Skips the \"Are you sure?\" prompt on reset and quit.",
    "status": "maschinell"
   },
-  "/params/28/label": {
+  "/params/27/label": {
    "de": "Bildschirmfoto beim Beenden",
    "en": "Screenshot on exit",
    "status": "maschinell"
   },
-  "/params/28/hint": {
+  "/params/27/hint": {
    "de": "Speichert beim Beenden ein Bild als PNG.",
    "en": "Saves a picture as PNG on exit.",
    "status": "maschinell"
   },
-  "/params/29/label": {
+  "/params/28/label": {
    "de": "Speicher beim Beenden sichern",
    "en": "Save memory on exit",
    "status": "maschinell"
   },
-  "/params/29/hint": {
+  "/params/28/hint": {
    "de": "Schreibt beim Beenden den Speicherinhalt in diese Datei.",
    "en": "Writes the memory contents to this file on exit.",
    "status": "maschinell"
   },
-  "/params/30/label": {
+  "/params/29/label": {
    "de": "Bildschirmtext beim Beenden sichern",
    "en": "Save screen text on exit",
    "status": "maschinell"
   },
-  "/params/30/hint": {
+  "/params/29/hint": {
    "de": "Schreibt beim Beenden den Bildschirminhalt als Text in diese Datei.",
    "en": "Writes the screen contents as text to this file on exit.",
    "status": "maschinell"
   },
-  "/params/31/label": {
+  "/params/30/label": {
    "de": "Serielle Hypervisor-Ausgabe in Datei",
    "en": "Serial hypervisor output to file",
    "status": "maschinell"
   },
-  "/params/31/hint": {
+  "/params/30/hint": {
    "de": "Schreibt die serielle Ausgabe des Hypervisors in diese Datei.",
    "en": "Writes the serial output of the hypervisor to this file.",
    "status": "maschinell"
   },
-  "/params/32/label": {
+  "/params/31/label": {
    "de": "Hypervisor-Debug",
    "en": "Hypervisor debug",
    "status": "maschinell"
   },
-  "/params/32/hint": {
+  "/params/31/hint": {
    "de": "Sehr langsamer, gesprächiger Debugmodus des Hypervisors.",
    "en": "Very slow, chatty debug mode of the hypervisor.",
    "status": "maschinell"
   },
-  "/params/33/label": {
+  "/params/32/label": {
    "de": "Matrix-Modus beim Start",
    "en": "Matrix mode at start",
    "status": "maschinell"
   },
-  "/params/33/hint": {
+  "/params/32/hint": {
    "de": "Startet mit aktiviertem Matrix-Modus (Monitor).",
    "en": "Starts with matrix mode (monitor) turned on.",
    "status": "maschinell"

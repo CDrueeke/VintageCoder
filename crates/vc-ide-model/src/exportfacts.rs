@@ -49,7 +49,7 @@ fn unique_tmp(prefix: &str) -> std::path::PathBuf {
 
 pub fn preview(data: &Path, rel: &str, media_text: &str, format: &str, label: &str, addr: Option<u16>) -> Preview { preview_im_projekt(None, data, rel, media_text, format, label, addr) }
 
-/// Dateien, auf die ein Medium verweist (Zeichensätze, Kachelsätze samt deren Zeichensätzen): Kachelsatz- und Bildschirm-Exporte lesen sie
+/// Dateien, auf die ein Medium verweist (Zeichensätze, Tilesets samt deren Zeichensätzen): Tileset- und Bildschirm-Exporte lesen sie
 fn abhaengige(root: &Path, media_text: &str) -> Vec<String> {
     let mut out: Vec<String> = vec![];
     let Ok(v) = serde_json::from_str::<serde_json::Value>(media_text) else { return out };
@@ -66,7 +66,7 @@ fn abhaengige_kopieren(root: Option<&Path>, tmp: &Path, media_text: &str) {
     for rel in abhaengige(root, media_text) { let (q, z) = (root.join(&rel), tmp.join(&rel)); if let Some(p) = z.parent() { let _ = std::fs::create_dir_all(p); } let _ = std::fs::copy(q, z); }
 }
 
-/// Wie [`preview`]; mit `root` stehen die Dateien, auf die das Medium verweist (Zeichensätze, Kachelsätze), für den Export bereit
+/// Wie [`preview`]; mit `root` stehen die Dateien, auf die das Medium verweist (Zeichensätze, Tilesets), für den Export bereit
 pub fn preview_im_projekt(root: Option<&Path>, data: &Path, rel: &str, media_text: &str, format: &str, label: &str, addr: Option<u16>) -> Preview {
     let tmp = unique_tmp("vc_export_prev");
     let _ = std::fs::remove_dir_all(&tmp);
@@ -171,9 +171,9 @@ mod tests {
     }
 }
 
-// ---------------------------------------------------------------------------------------------- Kachel-Layout (K2)
+// ---------------------------------------------------------------------------------------------- Tile-Layout (K2)
 
-/// Speicherbedarf eines Kachel-Exports in Bytes, nach Teilen (ohne die kleinen Zeigertabellen `_screens_lo/_hi`)
+/// Speicherbedarf eines Tile-Exports in Bytes, nach Teilen (ohne die kleinen Zeigertabellen `_screens_lo/_hi`)
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct KachelSpeicher { pub kacheln: usize, pub farben: usize, pub eigenschaften: usize, pub zeichensatz: usize, pub karten: usize, pub zellen: usize }
 impl KachelSpeicher { pub fn summe(&self) -> usize { self.kacheln + self.farben + self.eigenschaften + self.zeichensatz + self.karten + self.zellen } }
@@ -185,7 +185,7 @@ pub fn mit_layout(media_text: &str, lay: vc_media::tiles::TilesLayout) -> String
     vc_media::project::format_media(&v)
 }
 
-/// Speicherbedarf des Exports von Kachelsatz oder Screen-Bank mit dem Layout `lay` (die echte Ausgabe wird in einem Wegwerfordner erzeugt und gewogen)
+/// Speicherbedarf des Exports von Tileset oder Screen-Bank mit dem Layout `lay` (die echte Ausgabe wird in einem Wegwerfordner erzeugt und gewogen)
 pub fn kachel_speicher(root: Option<&Path>, data: &Path, rel: &str, media_text: &str, lay: vc_media::tiles::TilesLayout) -> Result<KachelSpeicher, String> {
     let p = preview_im_projekt(root, data, rel, &mit_layout(media_text, lay), "bin", "m", None);
     if let Some(e) = p.error { return Err(e) }

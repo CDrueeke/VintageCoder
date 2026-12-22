@@ -7,6 +7,17 @@ VintageCoder startet und debuggt Programme in externen Emulatoren. Die Emulatore
 <!-- EMULATOR-TABLE -->
 
 <!-- EMULATOR-SECTIONS -->
+## Denise (C64, nur Starten)
+
+**Denise** ist ein zusätzlicher C64-Emulator, den du zum **Starten** wählen kannst: im Zielmenü der Kopfzeile (neben „Emulator“) oder als Standard-Emulator in den Einstellungen. VICE bleibt der Standard neuer Projekte.
+
+- **Kein Debuggen mit Denise.** Denise kann nur starten: ist es das gewählte Startziel, ist **Debuggen starten** aus und nennt den Grund; es startet nie still ein anderer Emulator. Wähle zum Debuggen in der Kopfzeile VICE. „Einlegen“ im Disk-Editor, Projektbild und Tests nehmen VICE.
+- **Videonorm:** PAL oder NTSC kommen aus dem Projekt (in den Projekteinstellungen). Wählst du bei den Startparametern ein VIC-II-Modell, das nicht zur Videonorm passt, setzt VintageCoder es nicht und sagt es in der Ausgabe.
+- **Disketten:** Die Startdiskette kommt in Laufwerk 8 und das Programm (PRG) startet von dort; ist es kein PRG, meldet das der Start. Weitere Disketten kommen in die Laufwerke 9 bis 11. Es läuft immer ein Programm je Start.
+- **Dauer:** Denise braucht einige Sekunden bis rund eine halbe Minute, bis ein Programm läuft, von einer Diskette länger. Bis dahin zeigt das Fenster nur den BASIC-Anfangsbildschirm.
+- **Installation:** Unter Windows lädt VintageCoder Denise auf Klick portabel (**Portabel installieren**). Unter macOS und Linux trägst du den Pfad ein oder lässt suchen; die Karte nennt die Schritte. Unter macOS sucht VintageCoder in `/Applications/denise.app`. Das Flatpak findet VintageCoder nicht von selbst: trage ein Startskript mit `flatpak run` als Programm ein.
+- **Version:** Es gibt keine Versionssperre; gemessen ist Denise 3.0. Denise legt seine eigenen Einstellungen selbst ab.
+
 ## Portabel installieren
 
 Wo es für dein System ein Paket gibt, lädt VintageCoder auf Wunsch eine **feste Version** von der Seite des Projekts, prüft die SHA-256-Summe und packt sie unterhalb von VintageCoder aus (`emulators/<Emulator>/<Version>` im Konfigurationsordner, unter Windows `%APPDATA%\VintageCoder`). Es wird nie ohne deinen Klick geladen, und nichts wird verändert außerhalb dieses Ordners.

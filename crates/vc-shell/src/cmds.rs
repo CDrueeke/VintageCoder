@@ -14,19 +14,21 @@ use vc_i18n::Lang;
 pub const BEFEHLE: &[&str] = &[
     "i18n_ftl", "dom_info", "zahlen_werte", "lang_get", "lang_set", "commands_table", "registry_info", "features_get", "menu_context", "recent_list", "project_pick", "project_open", "project_close",
     "doc_list", "ping", "raster_apply", "raster_reset", "app_info", "app_quit",
-    "file_read", "file_write", "file_create", "dir_create", "file_rename", "dir_rename", "file_delete", "syntax_color", "fold_ranges",
+    "file_read", "system_read", "system_kopieren", "file_write", "file_create", "dir_create", "file_rename", "dir_rename", "file_delete", "syntax_color", "fold_ranges", "todo_scan", "todo_erzeugen",
     "tree_move", "tree_undo", "tree_reload", "abs_path", "file_reveal", "file_external", "file_stats", "file_pick", "tree_can_trash",
     "doc_open", "doc_change", "doc_close", "lsp_hover", "lsp_complete", "lsp_definition", "lsp_outline", "lsp_fixes", "format_lines", "search_start", "search_cancel", "text_hover", "char_names",
     "build_start", "run_start", "run_stop", "build_info", "run_targets", "run_target_set", "build_cycles",
     "tests_start", "tests_stop", "tests_state",
     "projekt_info", "projekt_set", "projekt_umbenennen_plan", "projekt_umbenennen", "basic_get", "basic_set", "turbo_state", "turbo_pick", "turbo_check", "turbo_provide", "turbo_reduce", "turbo_set",
-    "recent_pin", "recent_remove", "recent_reveal", "examples_list", "tools_list", "vcprj_pick", "copy_dir", "copy_suggest", "copy_check", "copy_plan", "copy_run",
+    "recent_pin", "recent_remove", "recent_reveal", "examples_list", "tools_list", "vcprj_pick", "beispiel_oeffnen", "beispiel_zuruecksetzen", "copy_dir", "copy_suggest", "copy_check", "copy_plan", "copy_run",
     "disk_pick", "disk_open", "disk_view", "disk_apply", "disk_close", "disk_import", "disk_add_pick", "disk_save_pick", "disk_new", "zeichensatz_info", "zeichensatz_pick", "zeichensatz_erkennen", "zeichensatz_add",
-    "palette_open", "kacheln_open", "karten_open", "bildschirm_open", "tracker_open", "audio_poll", "help_topics", "help_search", "help_open", "help_image", "wiz_stand", "wiz_fragen", "wiz_start", "wiz_set", "wiz_system", "wiz_apply", "wiz_undo", "wiz_later", "wiz_news", "wiz_end", "info_about", "info_update_state", "info_update_check", "info_update_later", "info_update_skip", "info_feedback", "info_mail", "info_open", "settings_get", "args_info", "args_migrate", "settings_op", "ziele_info", "ziele_probe", "roms_info", "roms_open", "md_render", "md_edit", "md_url_open", "chips_info", "emu_pakete", "emu_install", "roms_pick", "roms_import_plan", "roms_import_run", "roms_pin", "settings_save", "settings_export", "settings_import_pick", "settings_import_apply", "settings_reset", "settings_reveal", "hex_list", "hex_page", "hex_find", "speicher_info", "debug_start", "debug_start_test", "debug_state", "debug_cmd", "debug_frame", "debug_stop", "song_quelle_pick", "song_import_run", "pixel_open", "pixel_view", "pixel_apply", "pixel_close", "export_info", "export_preview", "export_run", "png_pick", "media_profiles", "media_new",
-    "drop_plan", "drop_copy", "include_resolve", "start_args", "newproj_info", "newproj_system", "newproj_preview", "newproj_create", "dir_pick",
+    "palette_open", "kacheln_open", "karten_open", "bildschirm_open", "tracker_open", "audio_poll", "help_topics", "help_search", "help_open", "help_image", "wiz_stand", "wiz_fragen", "wiz_start", "wiz_set", "wiz_system", "wiz_apply", "wiz_undo", "wiz_later", "wiz_news", "wiz_end", "info_about", "info_update_state", "info_update_check", "info_update_later", "info_update_skip", "info_feedback", "info_mail", "info_open", "settings_get", "args_info", "args_migrate", "settings_op", "settings_merge_plan", "ziele_info", "ziele_probe", "roms_info", "roms_open", "md_render", "md_edit", "md_url_open", "chips_info", "emu_pakete", "emu_install", "roms_pick", "roms_import_plan", "roms_import_run", "roms_pin", "settings_save", "settings_export", "settings_import_pick", "settings_import_apply", "settings_reset", "settings_reveal", "hex_list", "hex_page", "hex_find", "speicher_info", "debug_start", "debug_start_test", "debug_state", "debug_cmd", "debug_frame", "debug_verlauf", "debug_werte", "debug_stop", "song_quelle_pick", "song_import_run", "pixel_open", "pixel_view", "pixel_apply", "pixel_close", "karten_ausschnitt", "export_info", "export_preview", "export_run", "png_pick", "media_profiles", "media_new",
+    "drop_plan", "drop_copy", "include_resolve", "projekt_struktur", "start_args", "newproj_info", "newproj_system", "newproj_preview", "newproj_create", "dir_pick",
     "session_get", "session_set", "restore_tabs_set", "scratch_get", "scratch_set", "scratch_pref",
     "basic_convert", "basic_info", "basic_codes", "basic_hex",
-    "paket_plan", "paket_speichern", "paket_pick", "paket_pruefen", "paket_ziel", "paket_entpacken", "paket_schliessen", "projroms_list", "projroms_add", "projroms_remove",
+    "tour_stand", "tour_merken", "tour_uebung_start", "tour_uebung_ende",
+    "fenster_oeffnen", "fenster_bereit", "fenster_stand", "fenster_zurueck", "fenster_schliessen", "fenster_zeigen", "fenster_liste", "fenster_start", "fenster_kontext", "fenster_design", "fenster_hilfe", "fenster_befehl", "fenster_auftrag", "fenster_an_haupt", "fenster_dokumente", "fenster_speichern", "fenster_verwerfen", "fenster_ausraeumen", "fenster_gemerkt", "fenster_disk_ablegen", "text_melden", "text_dateien", "text_aktiv", "text_oeffnen", "text_uebergabe", "text_uebernommen", "text_marken", "text_marke", "text_marken_alle", "text_zeile", "text_zeile_lesen", "text_spiegel", "text_spiegel_lesen", "text_spiegel_leeren", "text_befragen", "text_antwort", "text_umbenannt", "help_bilder_wahl",
+    "regs_info", "regs_code", "regs_read", "paket_plan", "paket_speichern", "paket_pick", "paket_pruefen", "paket_ziel", "paket_entpacken", "paket_schliessen", "projroms_list", "projroms_add", "projroms_remove",
 ];
 
 #[derive(Default)]
@@ -44,6 +46,12 @@ pub struct Shell {
     pub wizard: Mutex<Option<crate::wiz::Wiz>>,
     /// Geprüftes, noch nicht entpacktes Paket (Import-Dialog)
     pub paket: Mutex<Option<vc_ide::pack::Paket>>,
+    /// Übungsprojekt der geführten Tour, solange es offen ist
+    pub uebung: Mutex<Option<crate::uebung::Uebung>>,
+    /// Fensterbuch der Zusatzfenster (dev#116)
+    pub fenster: Mutex<crate::fensterbuch::Buch>,
+    /// Editoren, die das offene Projekt abgeschaltet hat (aus `menu_context`; gilt fürs Menü)
+    pub editoren_aus: Mutex<Vec<String>>,
 }
 
 /// Ist `'` in dieser Datei ein Kommentar? Nur im nativen BASIC mit einem Dialekt, der es nicht vorsieht (Commodore: `quoteComment` aus), ist es keiner (Warnung `B167`);
@@ -57,11 +65,36 @@ fn apostroph_ist_kommentar(sh: &Shell, rel: &str, lang: &str) -> bool {
     vc_ide::basicinfo::quote_comment(&data, &dialekt)
 }
 
+/// ToDo-Scan über die Quelldateien des Projekts (BASIC-Dialekt und `'`-Regel wie bei der Färbung der jeweiligen Datei)
+fn todo_scan(sh: &Shell, root: &Path, p: &vc_ide_model::project::Project, ov: &std::collections::HashMap<String, String>, marken: &[String]) -> crate::todo::Scan {
+    let dateien = vc_ide_model::projsearch::candidate_files(&p.entries.iter().map(|e| (e.rel.clone(), e.group)).collect::<Vec<_>>());
+    let data = crate::lsp::daten_ordner();
+    crate::todo::scannen(root, &dateien, ov, marken, |rel, lang| {
+        if lang == "basic" { if let Some(d) = &data { let dialekt = vc_target::load_target(d, &system_von(p, rel)).ok().and_then(|t| t.basic_dialect).unwrap_or_else(|| "cbm_v2".into()); vc_ide_model::editor_names::select_name_dialect(d, &dialekt); } }
+        apostroph_ist_kommentar(sh, rel, lang)
+    })
+}
+/// ToDo-Datei automatisch erzeugen, wenn die Einstellung es für Speichern (`beim_bauen` = false) oder Bauen verlangt. Fehler stören das Speichern und Bauen nie; das Ergebnis geht als Ereignis `todo:erzeugt` an die Oberfläche.
+fn todo_automatisch(app: &AppHandle, sh: &Shell, beim_bauen: bool) {
+    let t = vc_ide::settings::get().todo;
+    if !t.enabled || !(if beim_bauen { t.on_build } else { t.on_save }) { return; }
+    let (Ok(root), Ok(p)) = (projekt_wurzel(sh), projekt_laden(sh)) else { return };
+    let marken = vc_ide_model::todo::marken_norm(&t.marks);
+    let sc = todo_scan(sh, &root, &p, &Default::default(), &marken);
+    match crate::todo::erzeugen(&root, &t, &sc) {
+        Ok(f) if !f.is_empty() => crate::events::emit(app, "todo:erzeugt", json!({ "files": f })),
+        Ok(_) => {}
+        Err(e) => crate::events::emit(app, "todo:error", json!({ "code": e.code, "args": e.args })),
+    }
+}
+
 /// Abgewählte Einträge der Änderungsliste aus den Argumenten
 fn wiz_abgewaehlt(a: &Value) -> std::collections::BTreeSet<String> { a["deselected"].as_array().map(|x| x.iter().filter_map(|k| k.as_str().map(String::from)).collect()).unwrap_or_default() }
 
 /// Ziel für die Hilfe: erstes System des Projekts, sonst c64
 fn hilfe_ziel(sh: &Shell, a: &Value) -> String { a["target"].as_str().filter(|t| !t.is_empty()).map(|t| t.to_lowercase()).or_else(|| sh.bau.info.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(|i| i.target.clone())).unwrap_or_else(|| "c64".into()) }
+
+fn fensterart(a: &Value) -> Result<crate::fensterbuch::Art, Fehler> { crate::fensterbuch::Art::aus_kennung(arg_str(a, "art")?).ok_or_else(|| Fehler::mit("arg-fehlt", json!({ "name": "art" }))) }
 
 fn arg_str<'a>(a: &'a Value, k: &str) -> Result<&'a str, Fehler> { a[k].as_str().ok_or_else(|| Fehler::mit("arg-fehlt", json!({ "name": k }))) }
 
@@ -80,9 +113,16 @@ pub fn menue_neu(app: &AppHandle) -> Result<(), Fehler> {
     let k = *sh.kontext.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let (m, items) = menu::bauen(app, k).map_err(|e| Fehler::mit("menue-fehler", json!({ "detail": e.to_string() })))?;
     app.set_menu(m).map_err(|e| Fehler::mit("menue-fehler", json!({ "detail": e.to_string() })))?;
-    *sh.eintraege.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = items;
+    // die alten Einträge erst nach der Sperre freigeben: ihr Abbau darf nie mit gehaltener Sperre auf den Haupt-Thread warten
+    let alt = std::mem::replace(&mut *sh.eintraege.lock().unwrap_or_else(std::sync::PoisonError::into_inner), items);
+    drop(alt);
+    crate::zusatz::menue_entfernen(app);   // Windows/Linux: `set_menu` hängt die Leiste auch an Zusatzfenster
+    crate::zusatz::menue_anwenden(app);
     Ok(())
 }
+
+/// `name.vcprj` unmittelbar im Projektordner (Unterordner zählen nicht)
+fn ist_projektdatei(rel: &str) -> bool { !rel.contains('/') && !rel.contains('\\') && rel.to_ascii_lowercase().ends_with(".vcprj") }
 
 fn baum(p: &vc_ide_model::project::Project) -> Value {
     // Verschachtelung aus den relativen Pfaden (`a/b/c.asm`); Ordner zuerst, dann Dateien, je alphabetisch ohne Groß/Klein
@@ -90,6 +130,8 @@ fn baum(p: &vc_ide_model::project::Project) -> Value {
     let mut wurzel = K::default();
     for d in &p.dirs { let mut k = &mut wurzel; for t in d.split('/') { k = k.ordner.entry(t.to_string()).or_default(); } }
     for e in &p.entries {
+        // Die Projektdatei im Projektordner steht nicht im Baum (#65): die Projekt-Einstellungen sind im Bereich Projekt
+        if ist_projektdatei(&e.rel) { continue; }
         let teile: Vec<&str> = e.rel.split('/').collect();
         let mut k = &mut wurzel;
         for t in &teile[..teile.len() - 1] { k = k.ordner.entry(t.to_string()).or_default(); }
@@ -104,29 +146,79 @@ fn baum(p: &vc_ide_model::project::Project) -> Value {
     Value::Array(wandle(&wurzel, ""))
 }
 
-fn oeffne(app: &AppHandle, pfad: &str) -> Result<Value, Fehler> {
+/// Basisordner der Projekte des Anwenders (dort liegen `Beispiele/<System>/<Name>`)
+fn projektbasis() -> PathBuf { PathBuf::from(vc_ide::settings::expand_home(&vc_ide::setup::effective_projects_dir(&vc_ide::settings::get()))) }
+
+/// `merken`: in „Zuletzt geöffnet“ eintragen (nie beim Übungsprojekt; nicht beim Zurückkehren nach einer Tour)
+fn oeffne(app: &AppHandle, pfad: &str, merken: bool) -> Result<Value, Fehler> {
     let p = PathBuf::from(pfad);
     let (root, file) = if p.is_dir() { (p.clone(), vc_ide::projfile::find(&p).and_then(|f| f.file_name().map(|n| n.to_string_lossy().into_owned()))) }
         else if p.is_file() { (p.parent().map(Path::to_path_buf).unwrap_or_default(), p.file_name().map(|n| n.to_string_lossy().into_owned())) }
         else { return Err(Fehler::mit("projekt-fehlt", json!({ "path": pfad }))) };
     let pr = vc_ide_model::project::Project::load(root.clone(), file).map_err(|e| Fehler::mit("projekt-fehler", json!({ "detail": e })))?;
-    let mut rec = vc_ide_model::recent::load(None);
-    vc_ide_model::recent::touch(&mut rec, &root, &pr.name, None);
+    let uebung = crate::uebung::liegt_in_uebung(&root);
+    if merken && !uebung { let mut rec = vc_ide_model::recent::load(None); vc_ide_model::recent::touch(&mut rec, &root, &pr.name, None); }
     let sh = app.state::<Shell>();
+    if !uebung { uebung_beenden(&sh); }   // ein anderes Projekt: die Tour ist angehalten, ihr Projekt wird nicht mehr gebraucht
     let vorher = sh.projekt.lock().unwrap_or_else(std::sync::PoisonError::into_inner).replace(root.clone());
-    if vorher.as_ref() != Some(&root) { sh.bau.vergessen(); }
+    if vorher.as_ref() != Some(&root) { sh.bau.vergessen(); crate::dbgsitzung::beenden(&sh); crate::debugfenster::beendet(app); }   // die Debug-Sitzung gehört zum alten Projekt
+    if vorher.is_some_and(|v| v != root) { start_beenden(app); }
     let ziel = pr.systems.first().map(|x| x.to_lowercase()).filter(|x| crate::lsp::daten_ordner().map_or(false, |d| d.join("targets").join(format!("{x}.target.json")).is_file()));
     *sh.lsp.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(crate::lsp::Bruecke::neu(&root, ziel.as_deref(), vc_i18n::language()));
     sh.kontext.lock().unwrap_or_else(std::sync::PoisonError::into_inner).projekt = true;
     let _ = menue_neu(app);
-    let out = json!({ "root": root.to_string_lossy(), "pretty": vc_ide_model::recent::pretty(&root), "name": pr.name, "turbo": crate::turbo::ist_turbo_projekt(&root), "editorsOff": vc_ide::projfile::find(&root).and_then(|f| vc_ide::projfile::ProjectFile::load(&f).ok()).map(|p| p.editors_off).unwrap_or_default(), "systems": pr.systems.iter().map(|x| vc_ide_model::recent::short_name(x)).collect::<Vec<_>>(), "tree": baum(&pr) });
+    let out = json!({ "uebung": uebung, "root": root.to_string_lossy(), "pretty": vc_ide_model::recent::pretty(&root), "name": pr.name, "turbo": crate::turbo::ist_turbo_projekt(&root), "readonly": vc_ide::schreibschutz::projekt_schreibgeschuetzt(&root), "beispiel": crate::beispielkopie::original_von(&root, &crate::start::programmordner(&crate::erweiterungen::registry()), &projektbasis()).is_some(), "editorsOff": vc_ide::projfile::find(&root).and_then(|f| vc_ide::projfile::ProjectFile::load(&f).ok()).map(|p| p.editors_off).unwrap_or_default(), "systems": pr.systems.iter().map(|x| vc_ide_model::recent::short_name(x)).collect::<Vec<_>>(), "systemIds": pr.systems, "tree": baum(&pr) });
     crate::events::emit(app, "project:changed", json!({ "name": pr.name }));
     Ok(out)
 }
 
+/// Übungsprojekt schließen und löschen, Speichersperre aufheben
+fn uebung_beenden(sh: &Shell) {
+    sh.docs.lock().unwrap_or_else(std::sync::PoisonError::into_inner).sperren(None);
+    sh.uebung.lock().unwrap_or_else(std::sync::PoisonError::into_inner).take();
+}
+
+fn projekt_schliessen(app: &AppHandle) {
+    let sh = app.state::<Shell>();
+    *sh.projekt.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = None;
+    sh.bau.vergessen();
+    crate::dbgsitzung::beenden(&sh);
+    crate::debugfenster::beendet(app);
+    start_beenden(app);
+    *sh.lsp.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = None;
+    sh.kontext.lock().unwrap_or_else(std::sync::PoisonError::into_inner).projekt = false;
+    uebung_beenden(&sh);
+    let _ = menue_neu(app);
+    crate::events::emit(app, "project:changed", Value::Null);
+}
+
+/// Der mit „Starten“ geöffnete Emulator gehört zum Projekt und endet mit ihm (dev#132)
+fn start_beenden(app: &AppHandle) {
+    if vc_ide::launch::stop_running() { crate::events::emit(app, "run:stopped", json!({ "was": true })); }
+}
+
+/// Übungsprojekt anlegen und öffnen (geführte Tour)
+fn uebung_starten(app: &AppHandle) -> Result<Value, Fehler> {
+    let sh = app.state::<Shell>();
+    let registry = crate::erweiterungen::registry();
+    let original = crate::start::programmordner(&registry).into_iter().map(|d| d.join("c64/jumprun")).find(|d| d.is_dir()).ok_or_else(|| Fehler::neu("daten-fehlen"))?;
+    let basis = crate::uebung::basis().ok_or_else(|| Fehler::neu("daten-fehlen"))?;
+    uebung_beenden(&sh);
+    let u = crate::uebung::anlegen(&original, &basis, vc_i18n::language() == vc_i18n::Lang::En, crate::lsp::daten_ordner())?;
+    let root = u.root.clone();
+    sh.docs.lock().unwrap_or_else(std::sync::PoisonError::into_inner).sperren(Some(root.clone()));
+    *sh.uebung.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(u);
+    oeffne(app, &root.to_string_lossy(), false).inspect_err(|_| uebung_beenden(&sh))
+}
+
+/// Ist gerade das Übungsprojekt offen?
+fn in_uebung(sh: &Shell) -> bool { sh.projekt.lock().unwrap_or_else(std::sync::PoisonError::into_inner).as_deref().is_some_and(crate::uebung::liegt_in_uebung) }
+
 fn paket_fehler(e: String) -> Fehler { Fehler::mit("paket-fehler", json!({ "detail": e })) }
 fn projekt_wurzel(sh: &Shell) -> Result<PathBuf, Fehler> { sh.projekt.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone().ok_or_else(|| Fehler::neu("kein-projekt")) }
 fn export_quelle(sh: &Shell, a: &Value) -> Result<crate::docstore::ExportQuelle, Fehler> {
+    // nicht geöffnete Mediendatei (Projektbaum): `rel` statt `docId`
+    if let Some(rel) = a["rel"].as_str() { return crate::export::quelle_aus_datei(&projekt_wurzel(sh)?, rel); }
     sh.docs.lock().unwrap_or_else(std::sync::PoisonError::into_inner).get(a["docId"].as_u64().unwrap_or(0))?.export_quelle().ok_or_else(|| Fehler::neu("op-ungueltig"))
 }
 fn projekt_laden(sh: &Shell) -> Result<vc_ide_model::project::Project, Fehler> {
@@ -160,10 +252,10 @@ fn pick_file(app: &AppHandle, root: &Path) -> Option<PathBuf> {
 fn system_von(p: &vc_ide_model::project::Project, rel: &str) -> String {
     let Some(pf) = &p.pf else { return "c64".into() };
     let id = pf.target_of(rel).or_else(|| pf.targets.first().map(|t| t.id.clone()));
-    id.and_then(|id| pf.targets.iter().find(|t| t.id == id)).map(|t| if t.system.is_empty() { t.id.clone() } else { t.system.clone() }).unwrap_or_else(|| "c64".into())
+    id.and_then(|id| pf.targets.iter().find(|t| t.id == id)).map(|t| vc_target::canonical_id(if t.system.is_empty() { &t.id } else { &t.system }).to_string()).unwrap_or_else(|| "c64".into())
 }
 /// Starten im Hintergrund: Ereignis `run:started` mit der Kommandozeile oder `run:failed` mit Text(en); frühes Ende des Emulators wird gemeldet.
-/// Liegt auf der SD-Karte eines MEGA65 eine abweichende Diskette gleichen Namens (oder lässt sich das mit Fremdwerkzeugen nicht prüfen), fragt die Oberfläche nach (`run:ersetzen`) und ruft
+/// Liegt auf der SD-Karte eines MEGA65 eine abweichende Diskette gleichen Namens, fragt die Oberfläche nach (`run:ersetzen`) und ruft
 /// `run_start` mit `replace` erneut auf.
 fn run_thread(app: &AppHandle, root: PathBuf, data: PathBuf, info: crate::bau::Info, ziel: String, ersetzen: Option<String>) {
     let h = app.clone();
@@ -182,14 +274,13 @@ fn run_thread(app: &AppHandle, root: PathBuf, data: PathBuf, info: crate::bau::I
                 ueberwachen(&h);
             }
             Err(vc_ide::mega65net::Fehler::Verschieden { name }) => crate::events::emit(&h, "run:ersetzen", json!({ "name": name })),
-            Err(vc_ide::mega65net::Fehler::Ungeprueft { name }) => crate::events::emit(&h, "run:ersetzen", json!({ "name": name, "unchecked": true })),
             Err(e) => crate::events::emit(&h, "run:failed", json!({ "errors": [e.to_string()] })),
         }
     });
 }
 
-/// Bauen (und starten) eines Turbo-BASIC-XL-Projekts (Konzept 9): Diskette bauen und booten über `vc_ide::turbo::start`; ohne Prozess (Testlauf) nur bauen.
-/// Meldet wie der normale Bau `build:started`/`build:done`; fehlt nur die Diskette, trägt `build:done` `turbo: "missing"` (Banner statt Fehler).
+/// Build (und starten) eines Turbo-BASIC-XL-Projekts (Konzept 9): Build der Diskette und booten über `vc_ide::turbo::start`; ohne Prozess (Testlauf) nur der Build.
+/// Meldet wie der normale Build `build:started`/`build:done`; fehlt nur die Diskette, trägt `build:done` `turbo: "missing"` (Banner statt Fehler).
 fn turbo_bauen_start(app: &AppHandle, sh: &Shell, root: PathBuf, data: PathBuf, rel: String, starten: bool) -> Result<Value, Fehler> {
     if !sh.bau.beginnen() { return Err(Fehler::neu("bau-laeuft")); }
     crate::events::emit(app, "build:started", json!({ "rel": rel }));
@@ -264,8 +355,19 @@ fn with_lsp<T>(sh: &Shell, f: impl FnOnce(&mut crate::lsp::Bruecke) -> Result<T,
 }
 fn senden(app: &AppHandle, ev: Vec<(&'static str, Value)>) { for (n, p) in ev { crate::events::emit(app, n, p); } }
 
+/// Dateien im Projektbaum umbenannt oder verschoben (`paare`: `[[alt, neu]]`, bei `umgekehrt` `[[neu, alt]]` wie beim Rückgängig): offene Dokumente folgen ihrer Datei
+/// und alle Fenster erfahren davon (`doc:umzug` mit den Nummern), damit sie die Ansicht neu holen. Sonst legte das nächste Speichern die Datei unter dem alten Namen neu an (dev#123).
+fn dokumente_folgen(app: &AppHandle, sh: &Shell, root: &Path, paare: &Value, umgekehrt: bool) {
+    let p: Vec<(String, String)> = paare.as_array().map(|v| v.iter().filter_map(|x| { let (a, b) = (x[0].as_str()?, x[1].as_str()?); Some(if umgekehrt { (b.to_string(), a.to_string()) } else { (a.to_string(), b.to_string()) }) }).collect()).unwrap_or_default();
+    if p.is_empty() { return }
+    let ids = sh.docs.lock().unwrap_or_else(std::sync::PoisonError::into_inner).umzug(root, &p);
+    if !ids.is_empty() { crate::events::emit(app, "doc:umzug", json!(ids)); }
+}
+
 pub fn dispatch(app: &AppHandle, cmd: &str, a: Value) -> Result<Value, Fehler> {
     let sh = app.state::<Shell>();
+    // Geführte Tour: im Übungsprojekt wird nichts gespeichert, gemerkt oder gestartet
+    if in_uebung(&sh) { if let Some(r) = crate::uebung::sperre(cmd, &a) { return r; } }
     match cmd {
         "i18n_ftl" => {
             let l = Lang::from_code(arg_str(&a, "lang")?).ok_or_else(|| Fehler::mit("sprache-unbekannt", json!({ "lang": a["lang"] })))?;
@@ -293,6 +395,7 @@ pub fn dispatch(app: &AppHandle, cmd: &str, a: Value) -> Result<Value, Fehler> {
             if let Some(b) = sh.lsp.lock().unwrap_or_else(std::sync::PoisonError::into_inner).as_mut() { b.sprache(lang); }
             vc_ide::roms::reconfigure_media();   // Namen der ROM-Abbilder (data/roms/known.json) in der neuen Sprache
             menue_neu(app)?;
+            crate::zusatz::titel_neu(app);
             crate::events::emit(app, "lang:changed", json!({ "lang": lang.code() }));
             Ok(json!({ "lang": lang.code() }))
         }
@@ -302,20 +405,18 @@ pub fn dispatch(app: &AppHandle, cmd: &str, a: Value) -> Result<Value, Fehler> {
                 "id": z.id, "menu": z.menue, "submenu": z.unter, "keys": vc_commands::tasten_fuer(&z.id, &z.tasten, mac),
                 "keysDisplay": vc_commands::fuer_anzeige(vc_commands::tasten_fuer(&z.id, &z.tasten, mac), mac),
                 "needs": match z.braucht { vc_commands::Braucht::Nichts => "none", vc_commands::Braucht::Projekt => "project", vc_commands::Braucht::Editor => "editor" },
-                "editor": vc_commands::editor_von_id(&z.id), "source": z.herkunft, "title": if z.dynamisch { Some(z.name.clone()) } else { None },
+                "editor": vc_commands::editor_von_id(&z.id), "sperre": vc_commands::sperre_funktion(&z.id), "source": z.herkunft, "title": if z.dynamisch { Some(z.name.clone()) } else { None },
             })).collect()))
         }
         "registry_info" => Ok(crate::erweiterungen::info_json()),
         "features_get" => Ok(crate::erweiterungen::features_json()),
         "menu_context" => {
-            let k = Kontext { projekt: a["project"].as_bool().unwrap_or(false), editor: a["editor"].as_bool().unwrap_or(false), turbo: a["turbo"].as_bool().unwrap_or(false) };
+            let k = Kontext { projekt: a["project"].as_bool().unwrap_or(false), editor: a["editor"].as_bool().unwrap_or(false), turbo: a["turbo"].as_bool().unwrap_or(false), beispiel: a["beispiel"].as_bool().unwrap_or(false) };
             // Editoren, die das Projekt abgeschaltet hat: ihre Befehle sind im Menü ausgegraut (damit gilt auch das Kürzel nicht)
             let aus: Vec<String> = a["editorsOff"].as_array().map(|l| l.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default();
             *sh.kontext.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = k;
-            let zeilen = vc_commands::dynamisch::zeilen(vc_i18n::language().code());
-            for (id, it) in sh.eintraege.lock().unwrap_or_else(std::sync::PoisonError::into_inner).iter() {
-                if let Some(z) = zeilen.iter().find(|z| z.id == *id) { let ab = vc_commands::editor_von_id(&z.id).is_some_and(|e| aus.iter().any(|x| x == e)); let _ = it.set_enabled(k.erlaubt_id(&z.id, z.braucht) && !ab); }
-            }
+            *sh.editoren_aus.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = aus;
+            crate::zusatz::menue_anwenden(app);
             Ok(Value::Null)
         }
         "recent_list" => Ok(crate::start::recent_json()),
@@ -372,7 +473,7 @@ pub fn dispatch(app: &AppHandle, cmd: &str, a: Value) -> Result<Value, Fehler> {
             let r = sh.docs.lock().unwrap_or_else(std::sync::PoisonError::into_inner).get(a["docId"].as_u64().unwrap_or(0))?.apply(&json!({ "kind": "import", "root": root.to_string_lossy() }))?; Ok(r)
         }
         "disk_view" => Ok(sh.docs.lock().unwrap_or_else(std::sync::PoisonError::into_inner).get(a["docId"].as_u64().unwrap_or(0))?.view()),
-        "disk_apply" => { let id = a["docId"].as_u64().unwrap_or(0); let r = sh.docs.lock().unwrap_or_else(std::sync::PoisonError::into_inner).get(id)?.apply(&a["op"])?; Ok(r) }
+        "disk_apply" => { let id = a["docId"].as_u64().unwrap_or(0); let r = sh.docs.lock().unwrap_or_else(std::sync::PoisonError::into_inner).apply(id, &a["op"])?; Ok(r) }
         "palette_open" => {
             let root = projekt_wurzel(&sh)?; let rel = arg_str(&a, "rel")?;
             let dok = crate::palette::PaletteDok::oeffnen(&root, rel)?;
@@ -406,12 +507,16 @@ pub fn dispatch(app: &AppHandle, cmd: &str, a: Value) -> Result<Value, Fehler> {
         "args_info" => Ok(crate::einst::args_info(&a)),
         "args_migrate" => Ok(crate::einst::args_migrieren(&a)),
         "settings_op" => Ok(json!({ "settings": crate::einst::op(&a["settings"], &a["op"])? })),
+        "settings_merge_plan" => crate::einst::zusammen_plan(&a["settings"], arg_str(&a, "usb")?, arg_str(&a, "eth")?),
         "ziele_info" => { let data = crate::lsp::daten_ordner().ok_or_else(|| Fehler::neu("daten-fehlen"))?; Ok(crate::einst::ziele_info(&data)) }
         "ziele_probe" => crate::einst::probe(&a),
         "roms_info" => Ok(crate::einst::roms_info(a["useForeign"].as_bool().unwrap_or_else(|| vc_ide::settings::get().roms.use_foreign))),
         "md_render" => { let root = projekt_wurzel(&sh)?; Ok(crate::markdown::render(&root, a["rel"].as_str().unwrap_or(""), a["text"].as_str().unwrap_or(""), a["from"].as_u64().unwrap_or(0) as usize, a["count"].as_u64().unwrap_or(200) as usize)) }
         "md_url_open" => crate::markdown::adresse_oeffnen(arg_str(&a, "url")?).map(|_| Value::Null),
         "md_edit" => Ok(crate::markdown::bearbeiten(arg_str(&a, "op")?, a["text"].as_str().unwrap_or(""), a["a"].as_u64().unwrap_or(0) as usize, a["b"].as_u64().unwrap_or(0) as usize, a["arg"].as_str().unwrap_or(""))),
+        "regs_info" => { let d = crate::lsp::daten_ordner().ok_or_else(|| Fehler::neu("daten-fehlen"))?; Ok(crate::register::info(&d, arg_str(&a, "target")?)) }
+        "regs_code" => { let d = crate::lsp::daten_ordner().ok_or_else(|| Fehler::neu("daten-fehlen"))?; crate::register::erzeugen(&d, arg_str(&a, "target")?, &a) }
+        "regs_read" => { let d = crate::lsp::daten_ordner().ok_or_else(|| Fehler::neu("daten-fehlen"))?; crate::register::lesen(&d, arg_str(&a, "target")?, &a) }
         "chips_info" => { let d = crate::lsp::daten_ordner().ok_or_else(|| Fehler::neu("daten-fehlen"))?; Ok(crate::einst::chips_info(&d, arg_str(&a, "target")?)) }
         "emu_pakete" => Ok(crate::einst::emu_pakete(arg_str(&a, "kind")?)),
         "emu_install" => crate::einst::emu_install(arg_str(&a, "kind")?, arg_str(&a, "version")?).map(|p| json!(p)).map_err(|e| Fehler::mit("emu-install-fehler", json!({ "detail": e }))),
@@ -454,12 +559,15 @@ pub fn dispatch(app: &AppHandle, cmd: &str, a: Value) -> Result<Value, Fehler> {
         "hex_page" => crate::daten::hex_seite(&projekt_wurzel(&sh)?, arg_str(&a, "rel")?, a["page"].as_u64().unwrap_or(0) as usize, a["width"].as_u64().unwrap_or(16) as usize),
         "hex_find" => crate::daten::hex_suche(&projekt_wurzel(&sh)?, arg_str(&a, "rel")?, arg_str(&a, "query")?, a["from"].as_u64().unwrap_or(0) as usize),
         "speicher_info" => { let data = crate::lsp::daten_ordner().ok_or_else(|| Fehler::neu("daten-fehlen"))?; let info = sh.bau.info.lock().unwrap_or_else(|e| e.into_inner()).clone(); Ok(crate::daten::speicher(&data, info.as_ref(), a["preset"].as_str(), a["page"].as_u64().map(|x| x as u8))) }
-        "debug_start_test" => { let (root, data) = (projekt_wurzel(&sh)?, crate::lsp::daten_ordner().ok_or_else(|| Fehler::neu("daten-fehlen"))?); crate::dbgsitzung::starten_test(&sh, root, data, &a) }
-        "debug_start" => { let (root, data) = (projekt_wurzel(&sh)?, crate::lsp::daten_ordner().ok_or_else(|| Fehler::neu("daten-fehlen"))?); crate::dbgsitzung::starten(&sh, root, data, &a) }
-        "debug_state" => Ok(crate::dbgsitzung::zustand(&sh)),
+        "debug_start_test" => { let (root, data) = (projekt_wurzel(&sh)?, crate::lsp::daten_ordner().ok_or_else(|| Fehler::neu("daten-fehlen"))?); { let r = crate::dbgsitzung::starten_test(&sh, root, data, &a); if r.is_ok() { crate::debugfenster::zustand_melden(app, &crate::dbgsitzung::zustand(&sh)); } r } }
+        // Haltepunkte: der Kern führt sie (Marken aus E3a); schickt die Oberfläche keine mit, gelten die des Kerns
+        "debug_start" => { let (root, data) = (projekt_wurzel(&sh)?, crate::lsp::daten_ordner().ok_or_else(|| Fehler::neu("daten-fehlen"))?); { let r = crate::dbgsitzung::starten(&sh, root, data, &crate::debugfenster::start_argumente(&sh, &a)); if r.is_ok() { crate::debugfenster::zustand_melden(app, &crate::dbgsitzung::zustand(&sh)); } r } }
+        "debug_state" => { let z = crate::dbgsitzung::zustand(&sh); crate::debugfenster::zustand_melden(app, &z); Ok(z) }
         "debug_cmd" => crate::dbgsitzung::befehl(&sh, &a),
         "debug_frame" => Ok(crate::dbgsitzung::bild(&sh, a["seq"].as_u64().unwrap_or(0))),
-        "debug_stop" => Ok(json!(crate::dbgsitzung::beenden(&sh))),
+        "debug_verlauf" => Ok(crate::dbgsitzung::verlauf(&sh, a["seq"].as_u64().unwrap_or(0))),
+        "debug_werte" => Ok(crate::debugfenster::werte(app, &a)),
+        "debug_stop" => { let r = crate::dbgsitzung::beenden(&sh); crate::debugfenster::beendet(app); Ok(json!(r)) }
         "song_quelle_pick" => {
             // Quelle für „Song aus anderem System übernehmen“ bzw. „RMT-Modul importieren“ wählen; Antwort null (abgebrochen) oder die Beschreibung der Quelle
             let rmt = a["rmt"].as_bool().unwrap_or(false);
@@ -496,7 +604,7 @@ pub fn dispatch(app: &AppHandle, cmd: &str, a: Value) -> Result<Value, Fehler> {
         "bildschirm_open" => {
             let root = projekt_wurzel(&sh)?; let rel = arg_str(&a, "rel")?; let data = crate::lsp::daten_ordner().ok_or_else(|| Fehler::neu("daten-fehlen"))?;
             if let Ok(m) = std::fs::read_to_string(root.join(rel)).map_err(|_| ()).and_then(|t| serde_json::from_str::<Value>(&t).map_err(|_| ())) {
-                if m["kind"] == "screen" && !vc_ide_model::screendoc::ist_textbildschirm(&m) { return Err(Fehler::mit("bildschirm-kachel", json!({ "rel": rel }))); }   // Kachel-Bildschirm: die Oberfläche erklärt und bietet „Als Text öffnen“
+                if m["kind"] == "screen" && !vc_ide_model::screendoc::ist_textbildschirm(&m) { return Err(Fehler::mit("bildschirm-kachel", json!({ "rel": rel }))); }   // Tile-Bildschirm: die Oberfläche erklärt und bietet „Als Text öffnen“
             }
             let dok = crate::bildschirm::BildschirmDok::oeffnen(&root, rel, &data)?;
             let view = dok.doc_view(); let id = sh.docs.lock().unwrap_or_else(|e| e.into_inner()).insert(Box::new(dok));
@@ -556,23 +664,39 @@ pub fn dispatch(app: &AppHandle, cmd: &str, a: Value) -> Result<Value, Fehler> {
         "export_info" => { let q = export_quelle(&sh, &a)?; Ok(crate::export::info(&q)) }
         "export_preview" => {
             let q = export_quelle(&sh, &a)?; let (root, data) = (projekt_wurzel(&sh)?, crate::lsp::daten_ordner().ok_or_else(|| Fehler::neu("daten-fehlen"))?);
-            Ok(crate::export::vorschau(&root, &data, &q, arg_str(&a, "format")?, arg_str(&a, "name")?, a["addr"].as_str().unwrap_or(""), a["routine"].as_bool().unwrap_or(false)))
+            let loader = crate::export::LoaderWunsch::aus(&a["loader"]);
+            Ok(crate::export::vorschau(&root, &data, &q, arg_str(&a, "format")?, arg_str(&a, "name")?, a["addr"].as_str().unwrap_or(""), a["routine"].as_bool().unwrap_or(false), loader.as_ref(), a["target"].as_str()))
         }
         "export_run" => {
             let q = export_quelle(&sh, &a)?; let (root, data) = (projekt_wurzel(&sh)?, crate::lsp::daten_ordner().ok_or_else(|| Fehler::neu("daten-fehlen"))?);
             let (name, addr) = (arg_str(&a, "name")?, a["addr"].as_str().unwrap_or(""));
-            let id = a["docId"].as_u64().unwrap_or(0);
+            let loader = crate::export::LoaderWunsch::aus(&a["loader"]);
+            // ein geöffnetes Dokument wird erst gespeichert; eine Datei aus dem Baum liegt schon auf der Platte
+            let sichern = || -> Result<(), Fehler> { if let Some(id) = a["docId"].as_u64() { sh.docs.lock().unwrap_or_else(std::sync::PoisonError::into_inner).speichern(id)?; } Ok(()) };
             match arg_str(&a, "action")? {
-                "copy" => Ok(json!({ "text": crate::export::kopiertext(&root, &data, &q, a["targetBasic"].as_bool().unwrap_or(false), name, addr, a["routine"].as_bool().unwrap_or(false))? })),
-                "save" => { sh.docs.lock().unwrap_or_else(std::sync::PoisonError::into_inner).get(id)?.save()?; Ok(json!({ "files": crate::export::speichern(&root, &data, &q.rel, arg_str(&a, "format")?, name, addr)? })) }
-                "include" => { sh.docs.lock().unwrap_or_else(std::sync::PoisonError::into_inner).get(id)?.save()?; let (line, files) = crate::export::einbinden(&root, &data, &q.rel, arg_str(&a, "target")?, a["text"].as_str().unwrap_or(""), name)?; Ok(json!({ "line": line, "files": files })) }
+                "copy" => Ok(json!({ "text": crate::export::kopiertext(&root, &data, &q, a["targetBasic"].as_bool().unwrap_or(false), name, a["routine"].as_bool().unwrap_or(false).then_some(addr), loader.as_ref())? })),
+                "save" => { sichern()?; Ok(json!({ "files": crate::export::speichern(&root, &data, &q, arg_str(&a, "format")?, name, addr, loader.as_ref())? })) }
+                "include" => { sichern()?; let (line, files, call) = crate::export::einbinden(&root, &data, &q, arg_str(&a, "target")?, a["text"].as_str().unwrap_or(""), name, loader.as_ref())?; Ok(json!({ "line": line, "files": files, "call": call })) }
+                "test" => { sichern()?; let w = loader.ok_or_else(|| Fehler::neu("op-ungueltig"))?; Ok(json!({ "rel": crate::export::testprogramm(&root, &data, &q, &w)? })) }
                 _ => Err(Fehler::neu("op-ungueltig")),
             }
         }
+        "karten_ausschnitt" => sh.docs.lock().unwrap_or_else(std::sync::PoisonError::into_inner).get(a["docId"].as_u64().unwrap_or(0))?.ausschnitt(&a),
         "pixel_view" => Ok(sh.docs.lock().unwrap_or_else(std::sync::PoisonError::into_inner).get(a["docId"].as_u64().unwrap_or(0))?.view()),
-        "pixel_apply" => { let id = a["docId"].as_u64().unwrap_or(0); let r = sh.docs.lock().unwrap_or_else(std::sync::PoisonError::into_inner).get(id)?.apply(&a["op"])?; Ok(r) }
+        "pixel_apply" => { let id = a["docId"].as_u64().unwrap_or(0); let r = sh.docs.lock().unwrap_or_else(std::sync::PoisonError::into_inner).apply(id, &a["op"])?; Ok(r) }
         "pixel_close" => Ok(json!(sh.docs.lock().unwrap_or_else(std::sync::PoisonError::into_inner).close(a["docId"].as_u64().unwrap_or(0)))),
         "disk_close" => Ok(json!(sh.docs.lock().unwrap_or_else(std::sync::PoisonError::into_inner).close(a["docId"].as_u64().unwrap_or(0)))),
+        "beispiel_oeffnen" => {
+            let r = crate::beispielkopie::oeffnen(Path::new(arg_str(&a, "path")?), &crate::start::programmordner(&crate::erweiterungen::registry()), &projektbasis(), vc_i18n::language() == vc_i18n::Lang::En);
+            Ok(json!({ "root": r.root.to_string_lossy(), "pretty": vc_ide_model::recent::pretty(&r.root), "neu": r.neu, "kopie": r.kopie, "rueckfall": r.rueckfall }))
+        }
+        "beispiel_zuruecksetzen" => {
+            let root = PathBuf::from(arg_str(&a, "root")?);
+            // Datum der Sicherung: das lokale Datum der Oberfläche (JJJJ-MM-TT), sonst UTC
+            let heute = a["datum"].as_str().filter(|d| d.len() == 10 && d.bytes().enumerate().all(|(i, c)| if i == 4 || i == 7 { c == b'-' } else { c.is_ascii_digit() })).map_or_else(|| vc_ide::pack::datum(vc_ide_model::recent::now()), String::from);
+            let s = crate::beispielkopie::zuruecksetzen(&root, &crate::start::programmordner(&crate::erweiterungen::registry()), &projektbasis(), vc_i18n::language() == vc_i18n::Lang::En, &heute).map_err(|e| Fehler::mit("kopieren-fehler", json!({ "detail": e })))?;
+            Ok(json!({ "root": root.to_string_lossy(), "sicherung": s.to_string_lossy(), "prettySicherung": vc_ide_model::recent::pretty(&s) }))
+        }
         "copy_dir" => Ok(json!(crate::start::kopie_ort(Path::new(arg_str(&a, "src")?), &crate::start::programmordner(&crate::erweiterungen::registry()), Path::new(&vc_ide::settings::expand_home(&vc_ide::setup::effective_projects_dir(&vc_ide::settings::get())))).to_string_lossy())),
         "copy_suggest" => Ok(json!(crate::start::kopie_vorschlag(Path::new(arg_str(&a, "src")?), Path::new(arg_str(&a, "dir")?)))),
         "copy_check" => {
@@ -599,16 +723,10 @@ pub fn dispatch(app: &AppHandle, cmd: &str, a: Value) -> Result<Value, Fehler> {
         "start_args" => Ok(crate::startargs::abholen()),
         "drop_plan" => { let paths: Vec<String> = a["paths"].as_array().map(|v| v.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default(); let root = sh.projekt.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone(); Ok(crate::ablegen::plan(root.as_deref(), &paths)) }
         "drop_copy" => { let root = projekt_wurzel(&sh)?; Ok(json!(crate::ablegen::kopieren(&root, Path::new(&arg_str(&a, "path")?))?)) }
-        "project_open" => oeffne(app, arg_str(&a, "path")?),
-        "project_close" => {
-            *sh.projekt.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = None;
-            sh.bau.vergessen();
-            *sh.lsp.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = None;
-            sh.kontext.lock().unwrap_or_else(std::sync::PoisonError::into_inner).projekt = false;
-            let _ = menue_neu(app);
-            crate::events::emit(app, "project:changed", Value::Null);
-            Ok(Value::Null)
-        }
+        "project_open" => oeffne(app, arg_str(&a, "path")?, a["merken"].as_bool().unwrap_or(true)),
+        "tour_uebung_start" => uebung_starten(app),
+        "tour_uebung_ende" => { if in_uebung(&sh) { projekt_schliessen(app); } else { uebung_beenden(&sh); } Ok(Value::Null) }
+        "project_close" => { projekt_schliessen(app); Ok(Value::Null) }
         "doc_list" => Ok(Value::Array(sh.docs.lock().unwrap_or_else(std::sync::PoisonError::into_inner).list())),
         "ping" => Ok(a),
         "raster_apply" => { let z = a["cells"].as_array().cloned().unwrap_or_default(); Ok(sh.raster.lock().unwrap_or_else(std::sync::PoisonError::into_inner).strich(&z)) }
@@ -625,20 +743,39 @@ pub fn dispatch(app: &AppHandle, cmd: &str, a: Value) -> Result<Value, Fehler> {
             app.exit(0); Ok(Value::Null)
         }
         "file_read" => { let root = projekt_wurzel(&sh)?; let rel = arg_str(&a, "rel")?; if let Ok(p) = crate::dateien::absolut(&root, rel) { if p.is_file() && crate::dateien::ist_nichttext(&p) { return Err(Fehler::mit("datei-nichttext", json!({ "rel": rel }))); } } crate::text::lesen(&root, rel) }
-        "file_write" => { crate::text::schreiben(&projekt_wurzel(&sh)?, arg_str(&a, "rel")?, arg_str(&a, "text")?, a["eol"].as_str().unwrap_or("lf"))?; Ok(Value::Null) }
+        "system_read" => { let data = crate::lsp::daten_ordner().ok_or_else(|| Fehler::neu("daten-fehlen"))?; crate::lsp::system_lesen(&data, arg_str(&a, "rel")?, vc_i18n::language() == vc_i18n::Lang::En) }
+        "system_kopieren" => { let data = crate::lsp::daten_ordner().ok_or_else(|| Fehler::neu("daten-fehlen"))?; let root = projekt_wurzel(&sh)?; let r = crate::lsp::system_kopieren(&data, &root, arg_str(&a, "rel")?, vc_i18n::language() == vc_i18n::Lang::En)?; Ok(json!({ "rel": r["rel"], "neu": r["neu"], "tree": baum(&projekt_laden(&sh)?) })) }
+        "file_write" => { crate::text::schreiben(&projekt_wurzel(&sh)?, arg_str(&a, "rel")?, arg_str(&a, "text")?, a["eol"].as_str().unwrap_or("lf"))?; todo_automatisch(app, &sh, false); Ok(Value::Null) }
+        "todo_scan" => {
+            let (root, p) = (projekt_wurzel(&sh)?, projekt_laden(&sh)?); let t = vc_ide::settings::get().todo;
+            let marken = vc_ide_model::todo::marken_norm(&t.marks);
+            if !t.enabled { return Ok(json!({ "enabled": false, "marks": marken, "items": [], "files": 0, "incomplete": false })); }
+            let ov: std::collections::HashMap<String, String> = crate::codefenster::mit_spiegel(&sh, a["overrides"].as_object().map(|o| o.iter().filter_map(|(k, v)| v.as_str().map(|x| (k.clone(), x.to_string()))).collect()).unwrap_or_default());
+            let sc = todo_scan(&sh, &root, &p, &ov, &marken);
+            Ok(json!({ "enabled": true, "marks": marken, "items": sc.eintraege.iter().map(crate::todo::eintrag_json).collect::<Vec<_>>(), "files": sc.dateien, "incomplete": sc.unvollstaendig }))
+        }
+        "todo_erzeugen" => {
+            let (root, p) = (projekt_wurzel(&sh)?, projekt_laden(&sh)?); let t = vc_ide::settings::get().todo;
+            let marken = vc_ide_model::todo::marken_norm(&t.marks);
+            let ov: std::collections::HashMap<String, String> = crate::codefenster::mit_spiegel(&sh, a["overrides"].as_object().map(|o| o.iter().filter_map(|(k, v)| v.as_str().map(|x| (k.clone(), x.to_string()))).collect()).unwrap_or_default());
+            let sc = todo_scan(&sh, &root, &p, &ov, &marken);
+            let dateien = crate::todo::erzeugen(&root, &t, &sc)?;
+            Ok(json!({ "files": dateien, "count": sc.eintraege.len(), "incomplete": sc.unvollstaendig }))
+        }
         "file_create" => { let root = projekt_wurzel(&sh)?; let rel = vc_ide_model::fileops::create_file(&root, arg_str(&a, "rel")?).map_err(datei_fehler)?; Ok(json!({ "rel": rel, "tree": baum(&projekt_laden(&sh)?) })) }
         "dir_create" => { let root = projekt_wurzel(&sh)?; let rel = vc_ide_model::fileops::create_dir(&root, arg_str(&a, "rel")?).map_err(datei_fehler)?; Ok(json!({ "rel": rel, "tree": baum(&projekt_laden(&sh)?) })) }
         "file_rename" | "dir_rename" => {
             let (old, new) = (arg_str(&a, "old")?, arg_str(&a, "new")?); let root = projekt_wurzel(&sh)?;
-            match crate::dateien::umbenennen(&root, old, new)? {
-                Some((rel, o)) => Ok(json!({ "rel": rel, "moved": o["moved"], "rewritten": o["rewritten"], "tree": baum(&projekt_laden(&sh)?) })),
-                None if cmd == "file_rename" => { let mut p = projekt_laden(&sh)?; let rel = vc_ide_model::fileops::rename_file(&mut p, old, new).map_err(datei_fehler)?; Ok(json!({ "rel": rel, "moved": [[old, rel]], "rewritten": [], "tree": baum(&p) })) }
-                None => { let mut p = projekt_laden(&sh)?; let (rel, paare) = vc_ide_model::fileops::rename_dir(&mut p, old, new).map_err(datei_fehler)?; Ok(json!({ "rel": rel, "moved": paare, "rewritten": [], "tree": baum(&p) })) }
-            }
+            let r = match crate::dateien::umbenennen(&root, old, new)? {
+                Some((rel, o)) => json!({ "rel": rel, "moved": o["moved"], "rewritten": o["rewritten"], "tree": baum(&projekt_laden(&sh)?) }),
+                None if cmd == "file_rename" => { let mut p = projekt_laden(&sh)?; let rel = vc_ide_model::fileops::rename_file(&mut p, old, new).map_err(datei_fehler)?; json!({ "rel": rel, "moved": [[old, rel]], "rewritten": [], "tree": baum(&p) }) }
+                None => { let mut p = projekt_laden(&sh)?; let (rel, paare) = vc_ide_model::fileops::rename_dir(&mut p, old, new).map_err(datei_fehler)?; json!({ "rel": rel, "moved": paare, "rewritten": [], "tree": baum(&p) }) }
+            };
+            dokumente_folgen(app, &sh, &root, &r["moved"], false); Ok(r)
         }
         "file_delete" => { let mut p = projekt_laden(&sh)?; let korb = datei_loeschen(&mut p, arg_str(&a, "rel")?, a["trash"].as_bool().unwrap_or(true))?; Ok(json!({ "trashed": korb, "tree": baum(&p) })) }
-        "tree_move" => { let root = projekt_wurzel(&sh)?; let mut o = crate::dateien::verschieben(&root, arg_str(&a, "from")?, arg_str(&a, "folder")?)?; o["tree"] = baum(&projekt_laden(&sh)?); Ok(o) }
-        "tree_undo" => { let root = projekt_wurzel(&sh)?; let mut o = crate::dateien::rueckgaengig(&root)?; o["tree"] = baum(&projekt_laden(&sh)?); Ok(o) }
+        "tree_move" => { let root = projekt_wurzel(&sh)?; let mut o = crate::dateien::verschieben(&root, arg_str(&a, "from")?, arg_str(&a, "folder")?)?; o["tree"] = baum(&projekt_laden(&sh)?); dokumente_folgen(app, &sh, &root, &o["moved"], false); Ok(o) }
+        "tree_undo" => { let root = projekt_wurzel(&sh)?; let mut o = crate::dateien::rueckgaengig(&root)?; o["tree"] = baum(&projekt_laden(&sh)?); dokumente_folgen(app, &sh, &root, &o["moves"], true); Ok(o) }
         "tree_reload" => Ok(json!({ "tree": baum(&projekt_laden(&sh)?) })),
         "abs_path" => Ok(json!(crate::dateien::absolut(&projekt_wurzel(&sh)?, arg_str(&a, "rel")?)?.to_string_lossy())),
         "file_reveal" => { crate::dateien::im_ordner_zeigen(&crate::dateien::absolut(&projekt_wurzel(&sh)?, arg_str(&a, "rel")?)?)?; Ok(Value::Null) }
@@ -669,7 +806,8 @@ pub fn dispatch(app: &AppHandle, cmd: &str, a: Value) -> Result<Value, Fehler> {
                 }
             }
             let quote = apostroph_ist_kommentar(&sh, a["rel"].as_str().unwrap_or(""), arg_str(&a, "lang")?);
-            Ok(crate::text::faerbung_q(arg_str(&a, "text")?, arg_str(&a, "lang")?, quote))
+            let t = vc_ide::settings::get().todo; let marken = if t.enabled { vc_ide_model::todo::marken_norm(&t.marks) } else { vec![] };
+            Ok(crate::text::faerbung_m(arg_str(&a, "text")?, arg_str(&a, "lang")?, quote, &marken))
         }
         "fold_ranges" => { let quote = apostroph_ist_kommentar(&sh, a["rel"].as_str().unwrap_or(""), arg_str(&a, "lang")?); Ok(crate::text::faltung(arg_str(&a, "text")?, arg_str(&a, "lang")?, quote)) }
         "doc_open" => { let ev = with_lsp(&sh, |b| Ok(b.oeffnen(arg_str(&a, "rel")?, arg_str(&a, "text")?)))?; senden(app, ev); Ok(Value::Null) }
@@ -687,7 +825,7 @@ pub fn dispatch(app: &AppHandle, cmd: &str, a: Value) -> Result<Value, Fehler> {
         "search_start" => {
             let root = projekt_wurzel(&sh)?; let p = projekt_laden(&sh)?;
             let dateien = vc_ide_model::projsearch::candidate_files(&p.entries.iter().map(|e| (e.rel.clone(), e.group)).collect::<Vec<_>>());
-            let ov: std::collections::HashMap<String, String> = a["overrides"].as_object().map(|o| o.iter().filter_map(|(k, v)| v.as_str().map(|t| (k.clone(), t.to_string()))).collect()).unwrap_or_default();
+            let ov: std::collections::HashMap<String, String> = crate::codefenster::mit_spiegel(&sh, a["overrides"].as_object().map(|o| o.iter().filter_map(|(k, v)| v.as_str().map(|t| (k.clone(), t.to_string()))).collect()).unwrap_or_default());
             let h = app.clone();
             let id = sh.suche.starten(crate::suche::parameter(root, dateien, ov, arg_str(&a, "text")?.to_string(), a["case"].as_bool().unwrap_or(false)), move |n, v| crate::events::emit(&h, n, v));
             Ok(json!({ "id": id }))
@@ -704,7 +842,7 @@ pub fn dispatch(app: &AppHandle, cmd: &str, a: Value) -> Result<Value, Fehler> {
                 if nativ && a["lang"].as_str() == Some("basic") {
                     let (root, text) = (projekt_wurzel(&sh)?, arg_str(&a, "text")?);
                     let (line, col16) = (zahl(&a, "line"), zahl(&a, "col"));
-                    // Wortkarten und Zahlen nach dem Dialekt, mit dem die Datei gebaut wird (z. B. Turbo BASIC XL des Projekts)
+                    // Wortkarten und Zahlen nach dem Dialekt, mit dem der Build der Datei läuft (z. B. Turbo BASIC XL des Projekts)
                     if let Some(d) = vc_ide::basicinfo::dialect_id(&vc_ide::basicinfo::Req { root: &root, data: &data, rel, text }) { dialekt = d; }
                     // Assembler-Block (`#asm name` … `#endasm`): Karten des Assemblers
                     if let Some(k) = crate::text::block_karte(&data, &sys, rel, text, line, col16) { return Ok(k); }
@@ -723,6 +861,7 @@ pub fn dispatch(app: &AppHandle, cmd: &str, a: Value) -> Result<Value, Fehler> {
         }
         "build_start" => {
             let root = projekt_wurzel(&sh)?; let p = projekt_laden(&sh)?; let data = crate::lsp::daten_ordner().ok_or_else(|| Fehler::neu("daten-fehlen"))?;
+            todo_automatisch(app, &sh, true);
             if p.pf.as_ref().map_or(false, vc_ide::turbo::is_turbo_project) { return turbo_bauen_start(app, &sh, root, data, p.pf.as_ref().and_then(|x| x.main_file()).unwrap_or_default(), a["then"].as_str() == Some("run")); }
             let dateien: Vec<String> = p.entries.iter().map(|e| e.rel.clone()).collect();
             let rel = crate::bau::quelle(p.pf.as_ref(), &dateien, a["active"].as_str(), a["onlyActive"].as_bool().unwrap_or(false)).ok_or_else(|| Fehler::neu("keine-quelle"))?;
@@ -737,11 +876,11 @@ pub fn dispatch(app: &AppHandle, cmd: &str, a: Value) -> Result<Value, Fehler> {
                 let res = if einzeln { vc_ide::projfile::build_einzeln(&ctx, pf.as_ref(), &r2, danach == "run") } else { vc_ide::projfile::build_gui(&ctx, pf.as_ref(), &r2) };
                 let (ok, v) = match res { Ok(v) => (v["ok"] == true, v), Err(e) => (false, json!({ "ok": false, "file": r2, "diagnostics": [], "error": e })) };
                 let info = crate::bau::Info::aus(&root, &v);
-                // nach einem Projektwechsel während des Baus gehört das Ergebnis nicht mehr in den Stand
+                // nach einem Projektwechsel während des Builds gehört das Ergebnis nicht mehr in den Stand
                 if let Some(i) = &info { if projekt_wurzel(&sh).ok().as_ref() == Some(&root) { *sh.bau.info.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(i.clone()); } }
                 sh.bau.ende();
                 crate::events::emit(&h, "build:done", json!({ "ok": ok, "rel": r2, "result": v, "then": danach }));
-                // Projektbild: unsichtbar im Hintergrund, nur für das Start-Programm; Starten und Bauen warten nicht darauf
+                // Projektbild: unsichtbar im Hintergrund, nur für das Start-Programm; Starten und Build warten nicht darauf
                 if let Some(i) = info.as_ref().filter(|i| !crate::bau::gesperrt() && pf.as_ref().is_some_and(|p| !p.no_preview && p.main_file().map_or(true, |m| m == i.rel))) {
                     vc_ide::projbild::im_hintergrund(data.clone(), root.clone(), i.target.clone(), i.artifact.clone());
                 }
@@ -787,6 +926,7 @@ pub fn dispatch(app: &AppHandle, cmd: &str, a: Value) -> Result<Value, Fehler> {
         "basic_get" => { let root = projekt_wurzel(&sh)?; Ok(crate::basic::zustand(&root)) }
         "basic_set" => { let root = projekt_wurzel(&sh)?; crate::basic::setzen(&root, &a).map_err(|e| Fehler::mit("projekt-fehler", json!({ "detail": e }))) }
         "projekt_info" => { let (root, data) = (projekt_wurzel(&sh)?, crate::lsp::daten_ordner().ok_or_else(|| Fehler::neu("daten-fehlen"))?); crate::projekt::info(&root, &data).map_err(datei_fehler) }
+        "projekt_struktur" => { let root = projekt_wurzel(&sh)?; crate::projekt::struktur(&root).map_err(datei_fehler) }
         "projekt_set" => { let (root, data) = (projekt_wurzel(&sh)?, crate::lsp::daten_ordner().ok_or_else(|| Fehler::neu("daten-fehlen"))?); crate::projekt::setzen(&root, &data, &a).map_err(datei_fehler) }
         "projekt_umbenennen_plan" => {
             let p = crate::umbenennen::plan(&projekt_wurzel(&sh)?, arg_str(&a, "name")?).map_err(datei_fehler)?;
@@ -842,7 +982,7 @@ pub fn dispatch(app: &AppHandle, cmd: &str, a: Value) -> Result<Value, Fehler> {
             let d = crate::lsp::daten_ordner().ok_or_else(|| Fehler::neu("daten-fehlen"))?;
             let f = crate::neuprojekt::Form::aus_json(&a).map_err(|e| Fehler::mit("neuprojekt-fehler", json!({ "detail": e })))?;
             let (dir, notizen) = crate::neuprojekt::anlegen(&d, &vc_ide::settings::get(), &f).map_err(|e| Fehler::mit("neuprojekt-fehler", json!({ "detail": e })))?;
-            let mut out = oeffne(app, &dir.to_string_lossy())?; out["notes"] = json!(notizen); Ok(out)
+            let mut out = oeffne(app, &dir.to_string_lossy(), true)?; out["notes"] = json!(notizen); Ok(out)
         }
         "paket_plan" => crate::paket::plan(&projekt_wurzel(&sh)?, &crate::paket::optionen(&a)).map_err(paket_fehler),
         "paket_speichern" => {
@@ -915,6 +1055,8 @@ pub fn dispatch(app: &AppHandle, cmd: &str, a: Value) -> Result<Value, Fehler> {
             if let Some(s) = a["start"].as_str().filter(|s| Path::new(s).is_dir()) { b = b.set_directory(s); }
             Ok(match b.blocking_pick_folder() { Some(p) => json!(p.to_string()), None => Value::Null })
         }
+        "tour_stand" => Ok(crate::tour::stand_json()),
+        "tour_merken" => Ok(crate::tour::merken(&a)),
         "session_get" => { let r = projekt_wurzel(&sh)?; Ok(crate::sitzung::sitzungsdatei().map_or(json!({ "enabled": crate::sitzung::wiederherstellen_an(&r), "open": [], "active": null, "marks": {} }), |f| crate::sitzung::lesen(&r, &f))) }
         "session_set" => { let r = projekt_wurzel(&sh)?; if let Some(f) = crate::sitzung::sitzungsdatei() { crate::sitzung::speichern(&r, &f, &a["open"], &a["active"], &a["marks"]); } Ok(Value::Null) }
         "restore_tabs_set" => { let r = projekt_wurzel(&sh)?; crate::sitzung::wiederherstellen_setzen(&r, a["on"].as_bool().unwrap_or(false)).map_err(|e| Fehler::mit("projekt-fehler", json!({ "detail": e })))?; Ok(Value::Null) }
@@ -925,7 +1067,7 @@ pub fn dispatch(app: &AppHandle, cmd: &str, a: Value) -> Result<Value, Fehler> {
             let root = projekt_wurzel(&sh)?; let data = crate::lsp::daten_ordner().ok_or_else(|| Fehler::neu("daten-fehlen"))?;
             let kind = vc_ide::basicconv::Kind::parse(arg_str(&a, "kind")?).ok_or_else(|| Fehler::mit("arg-fehlt", json!({ "name": "kind" })))?;
             let range = match (a["from"].as_u64(), a["to"].as_u64()) { (Some(f), Some(t)) => Some((f as u32, t as u32)), _ => None };
-            let r = vc_ide::basicconv::Req { root: &root, data: &data, rel: arg_str(&a, "rel")?, text: arg_str(&a, "text")?, kind, range, with_includes: a["includes"].as_bool().unwrap_or(true) };
+            let r = vc_ide::basicconv::Req { root: &root, data: &data, rel: arg_str(&a, "rel")?, text: arg_str(&a, "text")?, kind, range, start: a["start"].as_u64().map(|v| v.min(u32::MAX as u64) as u32), step: a["step"].as_u64().map(|v| v.min(u32::MAX as u64) as u32), with_includes: a["includes"].as_bool().unwrap_or(true) };
             Ok(if a["apply"].as_bool() == Some(true) { vc_ide::basicconv::apply(&r) } else { vc_ide::basicconv::run(&r) })
         }
         "basic_info" => {
@@ -937,6 +1079,47 @@ pub fn dispatch(app: &AppHandle, cmd: &str, a: Value) -> Result<Value, Fehler> {
             let root = projekt_wurzel(&sh)?; let data = crate::lsp::daten_ordner().ok_or_else(|| Fehler::neu("daten-fehlen"))?;
             let chosen: Option<Vec<bool>> = a["chosen"].as_array().map(|c| c.iter().map(|x| x.as_bool() == Some(true)).collect());
             vc_ide::basicinfo::hex(&vc_ide::basicinfo::Req { root: &root, data: &data, rel: arg_str(&a, "rel")?, text: arg_str(&a, "text")? }, chosen.as_deref()).map_err(|e| Fehler::mit("media-fehler", json!({ "detail": e })))
+        }
+        // Zusatzfenster (dev#116): Buchführung in `fensterbuch.rs`, Fenster in `zusatz.rs`
+        "fenster_oeffnen" => crate::zusatz::oeffnen(app, fensterart(&a)?, Some(a["stand"].clone()), a["zeiger"].as_bool() == Some(true)),
+        "fenster_bereit" => crate::zusatz::bereit(app, fensterart(&a)?),
+        "fenster_stand" => { let art = fensterart(&a)?; let offen = { let mut b = sh.fenster.lock().unwrap_or_else(std::sync::PoisonError::into_inner); b.merke(art, a["stand"].clone()); b.ist_offen(art) }; if art.ist_ansicht() && offen { crate::zusatz::nachfuehren(app, art); } Ok(Value::Null) }
+        "fenster_zurueck" | "fenster_schliessen" if fensterart(&a)? == crate::fensterbuch::Art::Code && a["endgueltig"].as_bool() != Some(true) => {
+            // das Code-Fenster gibt erst seine Reiter ins Hauptfenster (das dauert und braucht die Seite), dann schließt es
+            let h = app.clone(); std::thread::spawn(move || crate::codefenster::code_schliessen(&h)); Ok(Value::Null)
+        }
+        "fenster_zurueck" => { crate::zusatz::schliessen(app, fensterart(&a)?, Some(a["stand"].clone()), a["zeigen"].as_bool() == Some(true), a["behalten"].as_bool() == Some(true)); Ok(Value::Null) }
+        "fenster_schliessen" => { crate::zusatz::zurueck(app, fensterart(&a)?, None, false); Ok(Value::Null) }
+        "fenster_zeigen" => { let art = fensterart(&a)?; crate::zusatz::zeigen(app, &art.label()); Ok(Value::Null) }
+        "fenster_liste" => Ok(crate::zusatz::liste(&sh)),
+        "fenster_start" => crate::zusatz::start(app),
+        "fenster_kontext" => { sh.fenster.lock().unwrap_or_else(std::sync::PoisonError::into_inner).kontext = a["kontext"].clone(); crate::events::emit(app, "fenster:kontext", a["kontext"].clone()); Ok(Value::Null) }
+        "fenster_design" => { let d = json!({ "theme": a["theme"], "zoom": a["zoom"], "farben": vc_ide::settings::get().syntax_colors }); sh.fenster.lock().unwrap_or_else(std::sync::PoisonError::into_inner).design = d.clone(); crate::events::emit(app, "fenster:design", d); Ok(Value::Null) }
+        // F1 und Menü „Hilfe“, solange die Hilfe in ihrem eigenen Fenster steht
+        "fenster_hilfe" => {
+            let art = crate::fensterbuch::Art::Hilfe;
+            crate::events::emit(app, "fenster:hilfe", json!({ "key": a["key"] }));
+            // F1 auf einem Wort im Editor (dev#156): das Fenster zeigt das Thema, der Fokus bleibt im Editor
+            if a["ohneFokus"].as_bool() != Some(true) { crate::zusatz::zeigen(app, &art.label()); }
+            Ok(Value::Null)
+        }
+        "fenster_disk_ablegen" => crate::zusatz::disk_ablegen(app, arg_str(&a, "rel")?),
+        "fenster_befehl" => { crate::zusatz::befehl(app, arg_str(&a, "id")?, arg_str(&a, "von")?); Ok(Value::Null) }
+        "fenster_auftrag" => { crate::zusatz::auftrag(app, fensterart(&a)?, a["auftrag"].clone()); Ok(Value::Null) }
+        "fenster_an_haupt" => { if crate::fensterbuch::haupt_vorholen(&a["auftrag"], sh.fenster.lock().unwrap_or_else(std::sync::PoisonError::into_inner).ist_bereit(crate::fensterbuch::Art::Debugger)) { crate::zusatz::zeigen(app, crate::fensterbuch::HAUPT); } crate::events::emit(app, "fenster:an-haupt", a["auftrag"].clone()); Ok(Value::Null) }
+        "fenster_dokumente" => Ok(crate::zusatz::dokumente(app, &a["eigene"].as_array().map(|v| v.iter().filter_map(Value::as_u64).collect::<Vec<_>>()).unwrap_or_default())),
+        "fenster_speichern" => { crate::zusatz::dokument_speichern(app, a["docId"].as_u64().unwrap_or(0))?; Ok(Value::Null) }
+        "fenster_verwerfen" => { crate::zusatz::dokument_verwerfen(app, a["docId"].as_u64().unwrap_or(0)); Ok(Value::Null) }
+        "fenster_ausraeumen" => Ok(json!(crate::zusatz::ausraeumen(app, fensterart(&a)?))),
+        "fenster_gemerkt" => Ok(crate::zusatz::gemerkte_editoren()),
+        c if c.starts_with("text_") && c != "text_hover" => crate::codefenster::befehl(app, c, &a),
+        // Zustimmung zum Laden der Handbuchbilder: eigener Befehl, damit das Hilfefenster nicht alle Einstellungen schreiben darf
+        "help_bilder_wahl" => {
+            let wahl = if a["immer"].as_bool() == Some(true) { "always" } else { "never" };
+            let mut s = vc_ide::settings::get(); s.help.images = wahl.into();
+            if std::env::var_os("VC_NO_SAVE").is_none() { vc_ide::settings::set(s).map_err(|e| Fehler::mit("einst-schreiben", json!({ "detail": e })))?; }
+            crate::events::emit(app, "fenster:einstellungen", json!({ "images": wahl }));
+            Ok(Value::Null)
         }
         "app_quit" => { app.exit(0); Ok(Value::Null) }
         _ => Err(Fehler::mit("befehl-unbekannt", json!({ "cmd": cmd }))),
@@ -954,6 +1137,10 @@ mod tests {
         let ohne: Vec<&str> = vc_commands::BEFEHLE.iter().map(|i| i.id).filter(|id| !c.contains(&format!("case \"{id}\"")) && !md.contains(&format!("{id}:")) && !vc_commands::NOCH_NICHT_GEBAUT.contains(id)).collect();
         assert!(ohne.is_empty(), "Befehle ohne Funktion, die Menü und Palette zeigen: {ohne:?}");
         for id in vc_commands::NOCH_NICHT_GEBAUT { assert!(vc_commands::nach_id(id).is_some(), "{id} steht nicht in der Befehlstabelle"); assert!(!c.contains(&format!("case \"{id}\"")), "{id} hat inzwischen einen Zweig: aus NOCH_NICHT_GEBAUT nehmen"); }
+    }
+    #[test] fn projektdatei_im_projektordner_steht_nicht_im_baum() {
+        assert!(ist_projektdatei("demo.vcprj") && ist_projektdatei("Demo.VCPRJ"));
+        assert!(!ist_projektdatei("sub/demo.vcprj") && !ist_projektdatei("demo.asm") && !ist_projektdatei("a\\b.vcprj"));
     }
     #[test] fn befehlsliste_hat_keine_doppelten() { let mut v = BEFEHLE.to_vec(); v.sort(); let n = v.len(); v.dedup(); assert_eq!(n, v.len()); }
     #[test] fn ftl_deutsch_und_englisch_enthalten_den_katalog() {

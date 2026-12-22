@@ -11,9 +11,9 @@ teil: Teil V: Disketten, Systeme, Hardware
 
 # Disketten
 
-**Ziel:** Du lässt dein Projekt beim Bauen eine oder mehrere Disketten schreiben, startest dein Programm von dort und weißt, wie du Disk-Images im Disk-Editor ansiehst, prüfst und änderst.
+**Ziel:** Du lässt dein Projekt beim Build eine oder mehrere Disketten schreiben, startest dein Programm von dort und weißt, wie du Disk-Images im Disk-Editor ansiehst, prüfst und änderst.
 
-Dieses Kapitel gehört zur Stufe „Fortgeschritten“: Du solltest ein Projekt anlegen, bauen und starten können (siehe [Projekte und Dateien](kapitel:projekte) und [Bauen und Starten](kapitel:bauen-starten)).
+Dieses Kapitel gehört zur Stufe „Fortgeschritten“: Du solltest ein Projekt anlegen, den Build starten und das Programm ausführen können (siehe [Projekte und Dateien](kapitel:projekte) und [Build und Starten](kapitel:bauen-starten)).
 
 ## Das brauchst du
 
@@ -29,10 +29,10 @@ In VintageCoder begegnen dir Disketten an zwei Stellen. Sie tun Verschiedenes:
 
 | Stelle | Wo | Wozu |
 |---|---|---|
-| **Disketten des Projekts** | Hauptbereich **Projekt**, Seite **Ausgabe**, Karte **Disketten** | festlegen, welche Abbilder beim Bauen entstehen und was darauf steht |
-| **Disk-Editor** | Hauptbereich **Daten**, zweite Reihe **Disk** | ein beliebiges Abbild öffnen, ansehen, prüfen, ändern und Dateien daraus holen |
+| **Disketten des Projekts** | Hauptbereich **Projekt**, Seite **Ausgabe**, Karte **Disketten** | festlegen, welche Abbilder beim Build entstehen und was darauf steht |
+| **Disk-Editor** | Hauptbereich **Daten**, Menü **Disk** | ein beliebiges Abbild öffnen, ansehen, prüfen, ändern und Dateien daraus holen |
 
-> **Achtung:** Die Abbilder des Projekts sind **Bauergebnisse**. Jeder Bau (**F7** und auch **F5**) schreibt sie neu aus der Liste in der Projektdatei. Was du mit dem Disk-Editor in ein solches Abbild legst oder was dein Programm beim Laufen darauf speichert, ist nach dem nächsten Bau weg. Willst du es behalten, kopiere die Abbilddatei vorher an eine andere Stelle oder speichere sie im Disk-Editor mit **Speichern unter …**.
+> **Achtung:** Die Abbilder des Projekts sind **Build-Ergebnisse**. Jeder Build (**F7** und auch **F5**) schreibt sie neu aus der Liste in der Projektdatei. Was du mit dem Disk-Editor in ein solches Abbild legst oder was dein Programm beim Laufen darauf speichert, ist nach dem nächsten Build weg. Willst du es behalten, kopiere die Abbilddatei vorher an eine andere Stelle oder speichere sie im Disk-Editor mit **Speichern unter …**.
 
 ### Wichtige Begriffe
 
@@ -67,9 +67,9 @@ Die Namensregeln unterscheiden sich:
 
 Prallball speichert seine Bestenliste auf Diskette und eignet sich deshalb gut zum Kennenlernen.
 
-> **Beispiel:** `prallball` (C64) baut sein Disk-Image bei jedem Bau neu.
+> **Beispiel:** Im Build von `prallball` (C64) entsteht das Disk-Image jedes Mal neu.
 
-### Das Beispiel kopieren und bauen
+### Das Beispiel kopieren und den Build starten
 
 1. Wähle auf der Startseite unter den Beispielen das Beispiel Prallball für den C64 (**Alle Beispiele …** zeigt die ganze Liste) und dort **Kopieren …**. Gib als **Namen der Kopie** `prallball-disk` ein, setze das Häkchen **Danach die Kopie öffnen** und klicke auf **Kopieren**.
 2. Drücke **F7**. *Erwartet:* Der Reiter **Ausgabe** meldet das Programm und danach eine Zeile „Diskette build/prallball-disk.d64 (174848 Bytes): …“. Die vielen Warnungen `W203` („Sprung zu weit …“) sind bei diesem Beispiel normal.
@@ -87,7 +87,7 @@ Prallball speichert seine Bestenliste auf Diskette und eignet sich deshalb gut z
 
 1. Drücke **F5**. *Erwartet:* VICE startet Prallball von der Diskette. Gespielt wird mit dem Joystick in Port 2 oder mit den Tasten Z, X, Leertaste und RUN/STOP.
 2. Speichert das Spiel seine Bestenliste, schreibt es die Datei `PRALL.HS` auf die Startdiskette. Beende danach den Emulator und öffne das Abbild erneut im Disk-Editor. *Erwartet:* `PRALL.HS` steht im Verzeichnis.
-3. Drücke **F7** und öffne das Abbild noch einmal. *Erwartet:* `PRALL.HS` ist verschwunden, denn der Bau hat das Abbild neu geschrieben.
+3. Drücke **F7** und öffne das Abbild noch einmal. *Erwartet:* `PRALL.HS` ist verschwunden, denn der Build hat das Abbild neu geschrieben.
 
 > **Tipp:** Willst du eine Bestenliste oder einen Spielstand zum Testen immer dabeihaben, hole die Datei aus einem gespeicherten Abbild ins Projekt (siehe „Dateien ins Projekt übernehmen“) und setze sie als **Projektdatei** auf die Diskette.
 
@@ -97,7 +97,7 @@ Der Disk-Editor läuft auch ohne Projekt. Nur zum Übernehmen von Dateien in ein
 
 ### Ein Abbild öffnen oder anlegen
 
-Ohne offenes Abbild zeigt der Editor „Keine Diskette geöffnet“ mit den Knöpfen **Diskette öffnen …** und **Neue Diskette …**; bei geöffnetem Projekt zusätzlich die Liste „Disketten dieses Projekts“ (ein noch fehlendes Abbild trägt den Vermerk „noch nicht gebaut (F7)“).
+Ohne offenes Abbild zeigt der Editor „Keine Diskette geöffnet“ mit den Knöpfen **Diskette öffnen …** und **Neue Diskette …**; bei geöffnetem Projekt zusätzlich die Liste „Disketten dieses Projekts“ (ein noch fehlendes Abbild trägt den Vermerk „noch kein Build (F7)“).
 
 Weitere Wege zum Öffnen:
 
@@ -115,7 +115,7 @@ So legst du ein leeres Abbild an:
 
 ### Der Aufbau
 
-![Der Bereich „Daten“ mit der Seite „Disk“ und dem Diskettenabbild beispiel.d64. Links die Karten „DISKETTE“, „BELEGUNG“ und „AKTIONEN“, in der Mitte das Verzeichnis mit den drei Dateien HUGO, GUMBO und MUSIK und die Belegungskarte, rechts die Sektoranzeige „SEKTOR 18/0“ als Hexdump.](bild:disk-studio "Der Disk-Editor mit Verzeichnis, Belegungskarte und Sektoranzeige.")
+![Der Bereich „Daten“ mit der Seite „Disk“ und dem Diskettenabbild beispiel.d64. Links die Liste „DISKETTEN DES PROJEKTS“, in der Mitte das Verzeichnis mit den drei Dateien HUGO, GUMBO und MUSIK und die Belegungskarte, rechts die Karten „ÜBERNAHME“, „DISKETTE“, „BELEGUNG“ und „SEKTOR 18/0“ als Hexdump.](bild:disk-studio "Der Disk-Editor mit Verzeichnis, Belegungskarte und Sektoranzeige.")
 
 | Bereich | Inhalt |
 |---|---|
@@ -139,11 +139,11 @@ Die Knöpfe der Karte **Diskette**:
 
 **Eine Diskette prüfen:** Nach **Prüfen** steht im Feld **Prüfbericht** „Keine Probleme gefunden.“ oder je Befund eine Zeile.
 
-![Der Disk-Editor nach dem Prüfen: Unter den Aktionen meldet der Prüfbericht „Keine Probleme gefunden.“](bild:disk-validieren "Prüfen untersucht BAM, Verzeichnis und Dateiketten und meldet die Befunde.")
+![Der Disk-Editor nach dem Prüfen: In der rechten Spalte unter „BELEGUNG“ meldet der „PRÜFBERICHT“ „Keine Probleme gefunden.“](bild:disk-validieren "Prüfen untersucht BAM, Verzeichnis und Dateiketten und meldet die Befunde.")
 
 ### Dateien hinzufügen, ordnen, löschen
 
-1. **Hinzufügen:** Klicke auf **Dateien ablegen …** oder ziehe eine Datei aus dem Projektbaum oder dem Dateimanager auf den Disk-Editor. *Erwartet:* Die Datei steht im Verzeichnis, oben erscheint „Image ungespeichert“.
+1. **Hinzufügen:** Klicke auf **Dateien ablegen …** oder ziehe eine Datei aus dem Projektbaum oder dem Dateimanager auf den Disk-Editor. Steht der Disk-Editor in einem eigenen Fenster, ziehst du eine Datei aus dem Projektbaum im Hauptfenster auf den Hinweis „Disk-Editor ist in einem eigenen Fenster“; sie kommt auf die dort offene Diskette. *Erwartet:* Die Datei steht im Verzeichnis, oben erscheint „Image ungespeichert“.
 2. **Ordnen:** Ziehe eine Zeile an die gewünschte Stelle, benutze **Nach oben** und **Nach unten** oder **Alt+Pfeil hoch/runter**.
 3. **Löschen:** Wähle die Zeile und drücke **Datei löschen** (Taste **Entf**). Geschützte Dateien, Partitionen und MyDOS-Ordner mit Inhalt bleiben stehen.
 4. **Zurücknehmen:** **Rückgängig** und **Wiederholen**.
@@ -182,31 +182,31 @@ Hat das Projekt noch keine Diskette, steht dort „Es wird kein Diskettenabbild 
 | **Format** | D64, D71, D81 oder ATR. Beim Wechsel bleibt der Dateiname, die Endung ändert sich |
 | **Diskettenname** | der Name im Kopf der Diskette |
 | **Abbilddatei** | Vorgabe: `build/<Ordner>.<format>`, für weitere `build/<Ordner>-2.<format>`, `-3` und so weiter. Die Endung muss zum Format passen |
-| **Belegung (letzter Bau)** | wie voll das Abbild ist („… von … Blöcken“, beim Atari Sektoren); „–“ vor dem ersten Bau |
+| **Belegung (letzter Build)** | wie voll das Abbild ist („… von … Blöcken“, beim Atari Sektoren); „–“ vor dem ersten Build |
 | **Beim Start einlegen** | nur bei weiteren Disketten: **nicht**, Laufwerk 9, 10, 11 (Atari: D2:, D3:, D4:) |
 | **Als Startdiskette** | nur bei weiteren Disketten: tauscht sie mit der ersten |
-| **Diskette entfernen** | nimmt sie aus dem Projekt; die gebaute Datei bleibt liegen |
+| **Diskette entfernen** | nimmt sie aus dem Projekt; die Datei aus dem Build bleibt liegen |
 
 ### Die Inhaltsliste
 
-Unter den Feldern steht, was beim Bauen auf die Diskette geschrieben wird, in genau dieser Reihenfolge.
+Unter den Feldern steht, was beim Build auf die Diskette geschrieben wird, in genau dieser Reihenfolge.
 
 | Spalte | Bedeutung |
 |---|---|
 | **Nr.** | Position; am Griff **⠿** lässt sich der Eintrag ziehen |
-| **Eintrag** | **Gebautes Programm**, **Projektdatei** oder **Editor-Daten** |
+| **Eintrag** | **Programm aus dem Build**, **Projektdatei** oder **Editor-Daten** |
 | **Quelle** | die Datei im Projekt; ▲ zeigt, dass sie fehlt |
 | **Name auf der Diskette** | so heißt der Eintrag für dein Programm |
 | **Ladeadresse** | nur bei Editor-Daten; leer bedeutet „unverändert“ |
 | **Typ** | PRG, SEQ oder USR (nicht beim Atari) |
-| **Blöcke** / **Sektoren** | Platzbedarf; „–“, solange ein Programm noch nicht gebaut ist |
+| **Blöcke** / **Sektoren** | Platzbedarf; „–“, solange es für ein Programm noch keinen Build gibt |
 | **Reihenfolge** | **↑**, **↓** und **✕** zum Entfernen |
 
-Mit **+ Gebautes Programm** und **+ Projektdatei …** fügst du Einträge hinzu.
+Mit **+ Programm aus dem Build** und **+ Projektdatei …** fügst du Einträge hinzu.
 
-- Ein **gebautes Programm** ist das Ergebnis einer Quelldatei des Projekts.
+- Ein **Programm aus dem Build** ist das Ergebnis einer Quelldatei des Projekts.
 - Eine **Projektdatei** wird Byte für Byte kopiert, auch ein Text. Vorgeschlagen wird PRG bei Quellen, `.prg`-Dateien und Dateien mit Ladeadresse, sonst SEQ.
-- **Editor-Daten** sind Dateien aus den Editoren (Zeichensatz, Sprites, Bildschirm, Kacheln, Palette, Song). Sie werden beim Bauen in eine Binärdatei übersetzt; mit einer **Ladeadresse** wie `$3000` wird die Adresse vorangestellt.
+- **Editor-Daten** sind Dateien aus den Editoren (Zeichensatz, Sprites, Bildschirm, Tiles, Palette, Song). Sie werden beim Build in eine Binärdatei übersetzt; mit einer **Ladeadresse** wie `$3000` wird die Adresse vorangestellt.
 
 Solange eine Diskette noch keine eigene Liste hat, stehen alle Programme des Projekts darauf. Dieselbe Datei darf auf mehrere Disketten, auch unter anderem Namen; die Liste weist mit „schon auf …“ darauf hin. Eine leere Liste ist nicht erlaubt: Willst du keine Diskette, nimm **Diskette entfernen**.
 
@@ -222,17 +222,19 @@ Was bei **Als Startdiskette** geschieht: Die beiden Disketten tauschen den Platz
 |---|---|---|
 | **VICE** (C64, C128, Plus/4, C16, VC-20) | liegt in Laufwerk 8, das Programm wird von ihr gestartet | in Laufwerk 9, 10 oder 11, wie eingestellt |
 | **atari800** | liegt in D1:; das Programm wird wie ohne Diskette gestartet | D2: bis D4:, ohne Lücke (D3: nur, wenn auch D2: belegt ist) |
-| **Altirra**, **Xemu** | wird nicht eingelegt, nur das Programm startet (mit Hinweis) | werden nicht eingelegt |
-| echte Geräte | siehe [Echte Hardware](kapitel:hardware) | werden nicht eingelegt |
+| **Altirra** | wird nicht eingelegt, nur das Programm startet (mit Hinweis) | werden nicht eingelegt |
+| **Xemu** (MEGA65) | wird nicht eingelegt, nur das Programm startet (mit Hinweis) | nur Laufwerk 9 (D81 oder D64) |
+| echter MEGA65 | siehe [Echte Hardware](kapitel:hardware) | nur Laufwerk 9 (Ethernet, eigene Übertragung) |
+| andere echte Geräte | siehe [Echte Hardware](kapitel:hardware) | werden nicht eingelegt |
 | Debuggen (**F6**) | nur das Programm, ohne Diskette | werden nicht eingelegt |
 
 Steht das gestartete Programm nicht auf der Startdiskette, lädt VICE es direkt in den Speicher und legt die Diskette trotzdem in Laufwerk 8. Projekte mit Turbo BASIC XL booten ihre eigene Diskette, und Module (Cartridges) starten ohne Projektdiskette.
 
-> **Info:** Das gebaute ATR-Abbild enthält ein Dateisystem, aber kein DOS. Es lässt sich nicht booten, und ein Programm kann es ohne DOS nur sektorweise (SIO) lesen. Brauchst du eine startfähige Atari-Diskette, siehe die Kommandozeile unten (`--boot`, `--base`).
+> **Info:** Das ATR-Abbild aus dem Build enthält ein Dateisystem, aber kein DOS. Es lässt sich nicht booten, und ein Programm kann es ohne DOS nur sektorweise (SIO) lesen. Brauchst du eine startfähige Atari-Diskette, siehe die Kommandozeile unten (`--boot`, `--base`).
 
 ## Übung: Ein Programm, zwei Disketten
 
-Du baust ein kleines BASIC-Programm, das auf der Startdiskette liegt und einen Text von einer zweiten Diskette in Laufwerk 9 liest.
+Du schreibst ein kleines BASIC-Programm, das auf der Startdiskette liegt und einen Text von einer zweiten Diskette in Laufwerk 9 liest.
 
 ### 1. Das Projekt anlegen
 
@@ -275,7 +277,7 @@ Die Datei wird Byte für Byte auf die Diskette kopiert. Großbuchstaben erschein
 
 ![Die Karte Disketten mit den zwei Reitern der Übung zweidisk: gewählt ist die zweite Diskette DATEN mit der Datei GRUSS als SEQ und Laufwerk 9.](bild:disketten-zwei-reiter "Zwei Disketten im Projekt.")
 
-### 4. Bauen und starten
+### 4. Build und starten
 
 1. Drücke **F7**. *Erwartet:* Im Reiter **Ausgabe** stehen zwei Diskettenzeilen, `build/zweidisk.d64` mit `MAIN` und `build/zweidisk-2.d64` mit `GRUSS`.
 2. Drücke **F5**. *Erwartet:* In VICE erscheint
@@ -314,9 +316,9 @@ In der Projektdatei steht die erste Diskette unter `disk`, alle weiteren unter `
 
 ## Fehlerfälle
 
-Solange eine Diskette ein Problem hat, steht in der Karte **Disketten** ein Hinweis mit ▲ und dem Satz „So wird beim Bauen kein Abbild geschrieben; die vorhandenen bleiben erhalten.“ Das Programm startet dann ohne Diskette.
+Solange eine Diskette ein Problem hat, steht in der Karte **Disketten** ein Hinweis mit ▲ und dem Satz „So wird beim Build kein Abbild geschrieben; die vorhandenen bleiben erhalten.“ Das Programm startet dann ohne Diskette.
 
-### Beim Einrichten und Bauen
+### Beim Einrichten und Build
 
 | Meldung | Abhilfe |
 |---|---|
@@ -324,24 +326,24 @@ Solange eine Diskette ein Problem hat, steht in der Karte **Disketten** ein Hinw
 | „Diskette: Datei fehlt: …“ | Datei wiederherstellen oder den Eintrag mit **✕** entfernen |
 | „Diskette: Der Name „…“ kommt mehrfach vor.“ | einen der beiden **Namen auf der Diskette** ändern |
 | „Diskette: „…“ ist kein zulässiger Dateiname (…).“ | Namensregeln oben beachten (beim Atari 8+3) |
-| „Diskette: Zu … gibt es kein gebautes Programm.“ | die Quelldatei gehört nicht (mehr) zum Projekt; Eintrag neu setzen |
+| „Diskette: Zu … gibt es kein Programm aus dem Build.“ | die Quelldatei gehört nicht (mehr) zum Projekt; Eintrag neu setzen |
 | „Diskette: Die Ausgabedatei … wird mehrfach geschrieben. Jede Diskette braucht eine eigene Datei.“ | **Abbilddatei** ändern; Groß- und Kleinschreibung zählt dabei nicht als Unterschied |
 | „… gehört zu den Eingaben des Projekts und würde überschrieben.“ | als **Abbilddatei** eine Datei unter `build/` wählen |
 | „Die Abbilddatei muss auf .… enden.“ | Endung an das Format anpassen |
 | „… gibt es schon. Außerhalb von build/ wird keine vorhandene Datei überschrieben.“ | anderen Namen oder `build/` verwenden |
 | „Laufwerk … ist schon an eine andere Diskette vergeben.“ | jedes Laufwerk nur einmal vergeben |
 | „Die Diskette braucht mindestens einen Eintrag.“ | erst den neuen Eintrag hinzufügen, dann den alten entfernen, oder **Diskette entfernen** |
-| „Diskette nicht erstellt: nicht alle Programme des Projekts wurden gebaut“ | zuerst die Fehler im Reiter **Probleme** beheben |
+| „Diskette nicht erstellt: nicht für alle Programme des Projekts liegt ein Build vor“ | zuerst die Fehler im Reiter **Probleme** beheben |
 
 ### Beim Starten
 
 | Meldung (Anfang) | Bedeutung |
 |---|---|
-| „Die Diskette … wurde bei diesem Bau nicht geschrieben; gestartet wird nur das Programm.“ | Bau- oder Diskettenfehler, siehe oben |
+| „Die Diskette … wurde bei diesem Build nicht geschrieben; gestartet wird nur das Programm.“ | Build- oder Diskettenfehler, siehe oben |
 | „Auf der Diskette … steht kein ladbares Programm zu …“ | das Programm fehlt in der Liste; es wird direkt geladen, die Diskette liegt in Laufwerk 8 |
 | „Die Diskette … wird nicht eingelegt (bei … geht das nicht)“ | dieser Emulator bekommt nur das Programm |
 | „Die Diskette … passt nicht zum Zielsystem“ | Format der Diskette ändern |
-| „Laufwerk …: … ist noch nicht gebaut“ | mit **F7** bauen |
+| „Laufwerk …: … liegt noch nicht vor (kein Build)“ | mit **F7** den Build starten |
 | „… wird nicht in … eingelegt: atari800 füllt die Laufwerke ohne Lücke“ | zuerst das niedrigere Laufwerk belegen |
 
 ### Im Disk-Editor
@@ -359,5 +361,5 @@ Solange eine Diskette ein Problem hat, steht in der Karte **Disketten** ein Hinw
 ## Wie geht es weiter?
 
 - Disketten auf echter Hardware: [Echte Hardware](kapitel:hardware)
-- Nachschlagen: [Disk-Editor](hilfe:disks), [Bauen und Starten](hilfe:build), [Kommandozeile](hilfe:cli)
+- Nachschlagen: [Disk-Editor](hilfe:disks), [Build und Starten](hilfe:build), [Kommandozeile](hilfe:cli)
 - Speicher aufteilen: [Assembler](kapitel:assembler); ROM-Dateien: [ROM-Dateien und Emulatoren unter Linux](kapitel:emulatoren-roms)

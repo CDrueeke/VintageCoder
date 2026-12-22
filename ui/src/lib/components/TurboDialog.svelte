@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import Segment from "./Segment.svelte";
   import { t } from "../i18n.svelte";
   import { canCopy, dlg, pickDisk, runProvide, runReduce, tb, verdict } from "../turbo.svelte";
   import Dialog from "./Dialog.svelte";
@@ -39,7 +40,7 @@
             <h3 id="td-1">{t("turboui-dlg-schritt-datei")}</h3>
             <div class="row">
               <button type="button" class="btn" bind:this={pickBtn} onclick={() => void pickDisk()}>{t("turboui-dlg-datei-waehlen")}</button>
-              <span class="mono small grow" title={dlg.src}>{dlg.src ? t("turboui-dlg-quelle", { path: dlg.src }) : t("turboui-dlg-keine-datei")}</span>
+              <!-- design-ok: Quellpfad, abgeschnitten --><span class="mono small grow" title={dlg.src}>{dlg.src ? t("turboui-dlg-quelle", { path: dlg.src }) : t("turboui-dlg-keine-datei")}</span>
             </div>
           </section>
           {#if dlg.checking}<p class="dim" role="status">{t("turboui-dlg-pruefung-laeuft")}</p>{/if}
@@ -68,8 +69,7 @@
                   <fieldset class="opts">
                     <legend>{t("turboui-dlg-verkleinern")}</legend>
                     <p class="small dim">{t("turboui-dlg-verkleinern-text", { count: dlg.check.reduce.removes.length, free: dlg.check.reduce.free, now: dlg.check.free_sectors })}</p>
-                    <label class="chk"><input type="radio" name="td-red" checked={dlg.reduce} onchange={() => (dlg.reduce = true)} />{t("turboui-dlg-verkleinern-bestaetigt")}</label>
-                    <label class="chk"><input type="radio" name="td-red" checked={!dlg.reduce} onchange={() => (dlg.reduce = false)} />{t("turboui-dlg-verkleinern-nein")}</label>
+                    <Segment spalte label={t("turboui-dlg-verkleinern")} value={dlg.reduce ? "reduce" : "keep"} onselect={(id) => { dlg.reduce = id === "reduce"; }} items={[{ id: "reduce", label: t("turboui-dlg-verkleinern-bestaetigt"), data: { "data-td": "verkleinern-ja" } }, { id: "keep", label: t("turboui-dlg-verkleinern-nein"), data: { "data-td": "verkleinern-nein" } }]} />
                   </fieldset>
                 {/if}
                 <p class="dim small">{t("turboui-hinweis-gitignore")}</p>
@@ -95,12 +95,11 @@
 </Dialog>
 
 <style>
-  .td { color: var(--text); min-width: 520px; max-width: 640px; } @media (max-width: 640px) { .td { min-width: 0; } }
-  h3 { font-size: 12px; margin: 14px 0 6px; color: var(--dim); letter-spacing: 0.04em; text-transform: uppercase; }
-  .legal { margin: 0 0 6px; padding: 8px 10px; border-radius: 8px; background: var(--raise); border: 1px solid var(--line2); font-size: 12.5px; }
+  .td { color: var(--text); min-width: min(520px, 100%); max-width: 640px; }
+  h3 { font-size: var(--fs-2); margin: var(--s-3) 0 var(--s-1); color: var(--dim); letter-spacing: 0.04em; text-transform: uppercase; }
+  .legal { margin: 0 0 var(--s-1); padding: var(--s-2) var(--s-2); border-radius: var(--r-ctl); background: var(--raise); border: 1px solid var(--line2); font-size: var(--fs-2); }
   .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .chk { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; font-size: 13px; }
-  .opts { border: 1px solid var(--line2); border-radius: 8px; margin: 0 0 8px; padding: 8px 10px; } .opts legend { font-size: 12px; font-weight: 600; padding: 0 4px; }
-  .small { font-size: 11.5px; margin: 4px 0; } .dim { color: var(--dim); } .err { color: var(--err); margin: 8px 0 0; } .warn { color: var(--warn); margin: 4px 0; } .okline { color: var(--ok); margin: 4px 0; }
+  .opts { border: 1px solid var(--line2); border-radius: var(--r-ctl); margin: 0 0 8px; padding: var(--s-2) var(--s-2); } .opts legend { font-size: var(--fs-2); font-weight: 600; padding: 0 4px; }
+  .small { font-size: var(--fs-1); margin: 4px 0; } .dim { color: var(--dim); } .err { color: var(--err); margin: 8px 0 0; } .warn { color: var(--warn); margin: 4px 0; } .okline { color: var(--ok); margin: 4px 0; }
   @media (forced-colors: active) { .legal, .opts { border: 1px solid CanvasText; } }
 </style>

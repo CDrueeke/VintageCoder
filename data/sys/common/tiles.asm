@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: MIT-0
-// Kachel-Bibliothek, systemneutraler Teil (Konzept Kachel- und Screen-Editor, Abschnitt 6).
+// Tile-Bibliothek, systemneutraler Teil (Konzept Tile- und Screen-Editor, Abschnitt 6).
 // Nicht direkt einbinden: #include <c64/tiles.asm> (oder das Verzeichnis des Zielsystems) setzt die Systemkonstanten
 // und bindet diese Datei ein.
 //
 // ---------------------------------------------------------------- Überblick
-// Eine Kachel ist B x H Zeichenzellen. Die Daten kommen aus dem Export des Kachel-Editors (Format: Anhang A im Konzept):
-//   <satz>_c0, _c1, ... eine Tabelle je Zelle (planar), Index = Kachelnummer, unmittelbar hintereinander im Speicher
-//   <satz>_col         Farbe je Kachel     <satz>_props   Eigenschaftenbyte je Kachel
-//   <satz>_tw, _th, _count                 Kachelbreite, -höhe (Zellen) und Anzahl (Konstanten)
-//   <bank>_screens_lo/_hi                  Adressen der Kartenfelder (Kachelnummern, zeilenweise), Screen n = Eintrag n
-//   <bank>_tiles_w, _tiles_h               Kartengröße in Kacheln (für alle Screens der Bank gleich)
+// Ein Tile ist B x H Zeichenzellen. Die Daten kommen aus dem Export des Tile-Editors (Format: Anhang A im Konzept):
+//   <satz>_c0, _c1, ... eine Tabelle je Zelle (planar), Index = Tile-Nummer, unmittelbar hintereinander im Speicher
+//   <satz>_col         Farbe je Tile     <satz>_props   Eigenschaftenbyte je Tile
+//   <satz>_tw, _th, _count                 Tile-Breite, -höhe (Zellen) und Anzahl (Konstanten)
+//   <bank>_screens_lo/_hi                  Adressen der Map-Felder (Tile-Nummern, zeilenweise), Screen n = Eintrag n
+//   <bank>_tiles_w, _tiles_h               Map-Größe in Tiles (für alle Screens der Bank gleich)
 //
 //   #include <c64/tiles.asm>
 //   .include "graphics/hg.vctiles"
@@ -17,9 +17,9 @@
 //           tiles_use hg_c0, hg_col, hg_props, hg_tw, hg_th, hg_count, levels_screens_lo, levels_screens_hi, levels_tiles_w, levels_tiles_h
 //           ...
 //           screen_draw 1               ; Screen 1 wählen und komplett zeichnen
-//           tile_draw 5, 10, 3          ; Kachel 5 an Kachelposition (10, 3), Konstanten, ohne Unterprogramm
+//           tile_draw 5, 10, 3          ; Tile 5 an Tile-Position (10, 3), Konstanten, ohne Unterprogramm
 //           lda #1 : ldx #4 : ldy #6
-//           jsr tile_put                ; A = Kachel, X = Spalte, Y = Zeile (Kachelposition)
+//           jsr tile_put                ; A = Tile, X = Spalte, Y = Zeile (Tile-Position)
 //   tiles_runtime                       ; EINMAL, hinter dem Programm: die Unterprogramme
 //
 // Warum tiles_use so lang ist: Der Assembler kann aus "hg" kein "hg_c0" bilden (Makroargumente sind Textersatz ohne
@@ -29,24 +29,26 @@
 //   tiles_use c0, col, props, tw, th, count, lo, hi, mw, mh   verbindet Satz und Bank (beliebig oft; gilt für alles, was danach steht)
 //   tiles_use_set c0, col, props, tw, th, count               nur den Satz
 //   tiles_use_bank lo, hi, mw, mh                             nur die Bank
-//   tile_draw tn, tx, ty             Makro, Konstanten: Zeichen und Farbe der Kachel tn nach (tx, ty) (Kachelposition)
-//   tile_draw_color tn, tx, ty, f    wie tile_draw, aber Farbe f statt der Kachelfarbe
-//   tile_fill tn, tx, ty, w, h       Makro, entrollt: Rechteck w x h Kacheln (Konstanten)
-//   screen_select sn                 Makro: Screen sn wählen (kopiert die Karte, wenn TILE_MAPRAM gesetzt ist)
-//   screen_draw [sn]                 Makro: optional Screen wählen, dann die ganze Kachelebene zeichnen
-//   jsr tile_put                     A = Kachel, X = Spalte, Y = Zeile; verändert A, X, Y, tz_sp, tz_cp, tz_t
+//   tile_draw tn, tx, ty             Makro, Konstanten: Zeichen und Farbe des Tiles tn nach (tx, ty) (Tile-Position)
+//   tile_draw_color tn, tx, ty, f    wie tile_draw, aber Farbe f statt der Tile-Farbe
+//   tile_fill tn, tx, ty, w, h       Makro, entrollt: Rechteck w x h Tiles (Konstanten)
+//   screen_select sn                 Makro: Screen sn wählen (kopiert die Map, wenn TILE_MAPRAM gesetzt ist)
+//   screen_draw [sn]                 Makro: optional Screen wählen, dann die ganze Tile-Ebene zeichnen
+//   jsr tile_put                     A = Tile, X = Spalte, Y = Zeile; verändert A, X, Y, tz_sp, tz_cp, tz_t
 //   jsr screen_select_a              A = Screen-Nummer
-//   jsr screen_draw_all              alle Kachelzeilen des gewählten Screens
-//   jsr screen_draw_rows             A = erste Kachelzeile, X = Anzahl der Zeilen (mindestens 1)
-//   tile_row ty, tn                  Makro: ganze Kachelzeile ty (MW Kacheln, Breite der Karte) mit Kachel tn füllen (Schleife, kein entrollter Code)
-//   jsr tile_row_a                   A = Kachel, Y = Kachelzeile (Laufzeitversion von tile_row)
-//   jsr tile_erase                   X = Spalte, Y = Zeile (Kachelposition): zeichnet dort die Kachel der Karte neu (Hintergrund wiederherstellen)
-//   tile_restore tx, ty, tw, th      Makro, Konstanten: Rechteck tw x th Kacheln aus der Karte neu zeichnen
-//   jsr tile_restore_a               A = Breite, X = Spalte, Y = Zeile, tz_t = Höhe (alles in Kacheln, Breite und Höhe mindestens 1)
-//   jsr screen_load_rle              A = Screen-Nummer: entpackt die RLE-Karte nach TILE_MAPRAM (nur mit TILE_RLE=1; screen_select tut dasselbe)
-//   jsr screen_map_get               X = Spalte, Y = Zeile (Karte, in Kacheln) -> A = Kachelnummer
-//   jsr tile_prop                    X = Spalte, Y = Zeile -> A = Eigenschaftenbyte der Kachel an dieser Stelle
+//   jsr screen_draw_all              alle Tile-Zeilen des gewählten Screens
+//   jsr screen_draw_rows             A = erste Tile-Zeile, X = Anzahl der Zeilen (mindestens 1)
+//   tile_row ty, tn                  Makro: ganze Tile-Zeile ty (MW Tiles, Breite der Map) mit Tile tn füllen (Schleife, kein entrollter Code)
+//   jsr tile_row_a                   A = Tile, Y = Tile-Zeile (Laufzeitversion von tile_row)
+//   jsr tile_erase                   X = Spalte, Y = Zeile (Tile-Position): zeichnet dort das Tile der Map neu (Hintergrund wiederherstellen)
+//   tile_restore tx, ty, tw, th      Makro, Konstanten: Rechteck tw x th Tiles aus der Map neu zeichnen
+//   jsr tile_restore_a               A = Breite, X = Spalte, Y = Zeile, tz_t = Höhe (alles in Tiles, Breite und Höhe mindestens 1)
+//   jsr screen_load_rle              A = Screen-Nummer: entpackt die RLE-Map nach TILE_MAPRAM (nur mit TILE_RLE=1; screen_select tut dasselbe)
+//   jsr screen_map_get               X = Spalte, Y = Zeile (Map, in Tiles) -> A = Tile-Nummer
+//   jsr tile_prop                    X = Spalte, Y = Zeile -> A = Eigenschaftenbyte des Tiles an dieser Stelle
 // Register: A, X, Y und Flags werden verändert. Zeropage: nur die Gruppe TILE_ZP (8 Byte, Standard $F7-$FE).
+// Achtung: Die Standardgruppe überschneidet sich mit IN_ZP ($F8-$FB, input.asm) und MATH_ZP ($F7-$FC, math.asm). Nutzt du Tiles
+// zusammen mit Eingabe oder Mathematik, verschiebe eine der Gruppen (zum Beispiel -D TILE_ZP=...).
 //
 // ---------------------------------------------------------------- Schalter (vor dem Einbinden setzen, oder vcc asm -D NAME=wert)
 //   TILE_SMC=1     screen_draw/screen_draw_rows ändern ihren eigenen Code (schneller, nur im RAM, nicht im ROM/Modul).
@@ -55,16 +57,18 @@
 //   TILE_ZP=adr    Zeropage-Gruppe, Standard $F7 (belegt adr bis adr+7)
 //   TILE_SCREEN    Adresse des Bildschirmspeichers (Standard laut Systemdatei)
 //   TILE_COLORRAM  Adresse des Farbspeichers; ohne Farbspeicher TILE_NOCOLOR definieren
-//   TILE_RLE=1     Die Karten der Bank sind lauflängenkodiert (Export-Option "rle": true der Screen-Bank): Paare Kachelnummer, Anzahl
-//                  (Anzahl 1-255, über die ganze Karte, ohne Endemarke). Verlangt TILE_MAPRAM: screen_select entpackt dorthin.
-//   TILE_MAPRAM    Adresse eines RAM-Puffers: screen_select kopiert die Karte dorthin (Spiellogik darf sie ändern;
-//                  screen_draw zeichnet dann aus dem Puffer). Ohne den Schalter liest alles direkt aus dem Kartenfeld.
+//   TILE_RLE=1     Die Maps der Bank sind lauflängenkodiert (Export-Option "rle": true der Screen-Bank): Paare Tile-Nummer, Anzahl
+//                  (Anzahl 1-255, über die ganze Map, ohne Endemarke). Verlangt TILE_MAPRAM: screen_select entpackt dorthin.
+//   TILE_MAPRAM    Adresse eines RAM-Puffers: screen_select kopiert die Map dorthin (Spiellogik darf sie ändern;
+//                  screen_draw zeichnet dann aus dem Puffer). Ohne den Schalter liest alles direkt aus dem Map-Feld.
 //
-// tile_erase und tile_restore lesen die Karte (bei TILE_MAPRAM den Puffer, den die Spiellogik ändern darf) und zeichnen mit tile_put;
+// tile_erase und tile_restore lesen die Map (bei TILE_MAPRAM den Puffer, den die Spiellogik ändern darf) und zeichnen mit tile_put;
 // sie brauchen den zuletzt gewählten Screen (screen_select) und benutzen den Stack (bis zu 8 Byte) zusätzlich.
 //
-// Grenzen: höchstens 256 Kacheln (Index 1 Byte), Kartenbreite höchstens 128 Kacheln; Kartenfeld bis 64 KB.
-// Zeigerversion von screen_draw: Kachelhöhe höchstens 6 (Offset in einem Byte). tile_put und der Rest haben kein Limit.
+// Grenzen: höchstens 256 Tiles (Index 1 Byte); Map-Feld bis 64 KB. Karten, die größer sind als der Bildschirm, zeigt die
+// Scrollbibliothek (c64/scroll.asm); tile_row gibt es nur bis 128 Tiles Breite, screen_draw bei breiten Karten nur, solange die
+// Spaltenpositionen in ein Byte passen. screen_map_get, tile_prop, tile_erase rechnen mit Byte-Positionen.
+// Zeigerversion von screen_draw: Tile-Höhe höchstens 6 (Offset in einem Byte). tile_put und der Rest haben kein Limit.
 
 // ---- Voreinstellungen
 .ifndef TILE_ZP
@@ -99,7 +103,7 @@
 // ---- Zeropage-Belegung (8 Byte)
 .const tz_sp  = TILE_ZP          ; Zeiger auf die Bildschirmzelle (SMC: Zeilenadresse)
 .const tz_cp  = TILE_ZP + 2      ; Zeiger auf die Farbzelle
-.const tz_mp  = TILE_ZP + 4      ; Zeiger in der Karte
+.const tz_mp  = TILE_ZP + 4      ; Zeiger in der Map
 .const tz_t   = TILE_ZP + 6      ; Zwischenspeicher
 .const tz_idx = TILE_ZP + 7      ; gewählter Screen (muss zwischen den Aufrufen erhalten bleiben)
 
@@ -139,7 +143,7 @@
 .endmacro
 
 // ---------------------------------------------------------------- Zeichnen mit Konstanten
-// Adresse der Zelle (cy, cx) der Kachel an (tx, ty): TILE_SCREEN + (ty*TH + cy)*COLS + tx*TW + cx
+// Adresse der Zelle (cy, cx) des Tiles an (tx, ty): TILE_SCREEN + (ty*TH + cy)*COLS + tx*TW + cx
 // Je Zelle: lda <satz>_c<k> + tn ; sta Bildschirm.  Dazu je Zelle Farbe (4 + 4 Zyklen; 2x2 mit Farbe: 52 Zyklen, 39 Byte).
 .macro tile_draw(tn, tx, ty)
 .cycles tile_draw max=((TILE_CYC_LDA+2*TILE_CYC_STA)*TILE_TW*TILE_TH+TILE_CYC_LDA)
@@ -171,7 +175,7 @@
 .endcycles
 .endmacro
 
-// Rechteck aus Kachel tn: w x h Kacheln ab (tx, ty); entrollt, also nur für kleine Flächen; sonst Schleife mit tile_put.
+// Rechteck aus Tile tn: w x h Tiles ab (tx, ty); entrollt, also nur für kleine Flächen; sonst Schleife mit tile_put.
 .macro tile_fill(tn, tx, ty, fw, fh)
         .repeat fh, fy
         .repeat fw, fx
@@ -180,14 +184,14 @@
         .endrepeat
 .endmacro
 
-// Ganze Kachelzeile (Breite der Karte) mit Kachel tn füllen; Schleife über tile_put (jsr tile_row_a).
+// Ganze Tile-Zeile (Breite der Map) mit Tile tn füllen; Schleife über tile_put (jsr tile_row_a).
 .macro tile_row(ty, tn)
         lda #tn
         ldy #ty
         jsr tile_row_a
 .endmacro
 
-// Rechteck der Karte neu zeichnen (Hintergrund wiederherstellen), Konstanten.
+// Rechteck der Map neu zeichnen (Hintergrund wiederherstellen), Konstanten.
 .macro tile_restore(tx, ty, tw, th)
         lda #th
         sta tz_t
@@ -213,9 +217,9 @@
 
 // ---------------------------------------------------------------- Laufzeit
 // Ein Zeichen nach (tz_sp),y / Farbe nach (tz_cp),y: Offsets über 255 verlangen einen Seitenwechsel des Zeigers.
-// Die Zelle k der Kachel liegt bei Offset (k / TW) * COLS + k % TW.
+// Die Zelle k des Tiles liegt bei Offset (k / TW) * COLS + k % TW.
 .macro tz_rt_put
-tile_put:                                  ; A = Kachel, X = Spalte, Y = Zeile
+tile_put:                                  ; A = Tile, X = Spalte, Y = Zeile
 .cycles tile_put max=(50+22*TILE_TW*TILE_TH)
         sta tz_t
 .if TILE_TW == 1
@@ -276,7 +280,7 @@ tile_put:                                  ; A = Kachel, X = Spalte, Y = Zeile
 .endcycles
 .endmacro
 
-// Karte der Kachelzeile Y (Zeiger tz_mp = Anfang der Zeile); verändert A, X; Y bleibt
+// Map der Tile-Zeile Y (Zeiger tz_mp = Anfang der Zeile); verändert A, X; Y bleibt
 .macro tz_rt_setmp
 tz_setmp:
 .ifdef TILE_MAPRAM
@@ -341,7 +345,7 @@ screen_select_a:                           ; A = Screen-Nummer
 .endmacro
 
 .macro tz_rt_map
-screen_map_get:                            ; X = Spalte, Y = Zeile -> A = Kachelnummer
+screen_map_get:                            ; X = Spalte, Y = Zeile -> A = Tile-Nummer
         stx tz_t
         jsr tz_setmp
         ldy tz_t
@@ -355,7 +359,7 @@ tile_prop:                                 ; X = Spalte, Y = Zeile -> A = Eigens
         rts
 .endmacro
 
-// RLE-Entpacker: A = Screen-Nummer; Paare (Kachel, Anzahl) aus dem Kartenfeld nach TILE_MAPRAM, bis MW * MH Kacheln da sind.
+// RLE-Entpacker: A = Screen-Nummer; Paare (Tile, Anzahl) aus dem Map-Feld nach TILE_MAPRAM, bis MW * MH Tiles da sind.
 .macro tz_rt_rle
 .if TILE_RLE
 screen_load_rle:
@@ -375,7 +379,7 @@ screen_load_rle:
         sta tz_mp+1
 .pair:  ldy #0
         lda (tz_sp),y
-        tax                                ; Kachelnummer
+        tax                                ; Tile-Nummer
         iny
         lda (tz_sp),y
         sta tz_t                           ; Anzahl
@@ -405,7 +409,7 @@ screen_load_rle:
 .endif
 .endmacro
 
-// Karte lesen und neu zeichnen: tile_erase (X = Spalte, Y = Zeile), tile_restore_a (Rechteck), tile_row_a (ganze Zeile)
+// Map lesen und neu zeichnen: tile_erase (X = Spalte, Y = Zeile), tile_restore_a (Rechteck), tile_row_a (ganze Zeile)
 .macro tz_rt_erase
 tile_erase:                                ; X = Spalte, Y = Zeile
 .cycles tile_erase max=(40+50+22*TILE_TW*TILE_TH+20)
@@ -458,7 +462,8 @@ tile_restore_a:                            ; A = Breite, X = Spalte, Y = Zeile, 
         pla
         rts
 
-tile_row_a:                                ; A = Kachel, Y = Kachelzeile; füllt MW Kacheln
+.if TILE_MW <= 128
+tile_row_a:                                ; A = Tile, Y = Tile-Zeile; füllt MW Tiles
         pha
         sty tz_mp+1
         ldx #TILE_MW - 1
@@ -472,14 +477,15 @@ tile_row_a:                                ; A = Kachel, Y = Kachelzeile; füllt
         bpl .col
         pla
         rts
+.endif
 .endmacro
 
-// Zeigerversion: alle Zellen einer Kachel mit einem Zeiger, Zellspalte in tz_t
+// Zeigerversion: alle Zellen eines Tiles mit einem Zeiger, Zellspalte in tz_t
 .macro tz_rt_draw_ptr
 screen_draw_all:
         lda #0
         ldx #TILE_MH
-screen_draw_rows:                          ; A = erste Kachelzeile, X = Anzahl
+screen_draw_rows:                          ; A = erste Tile-Zeile, X = Anzahl
         tay
         txa
         pha                                ; Stack: Anzahl
@@ -487,7 +493,7 @@ screen_draw_rows:                          ; A = erste Kachelzeile, X = Anzahl
         pha                                ; Stack: Zeile (oben)
         jsr tz_setmp                       ; Y = Zeile
 .row:   tsx
-        ldy $0101,x                        ; Y = aktuelle Kachelzeile
+        ldy $0101,x                        ; Y = aktuelle Tile-Zeile
         lda tile_row_lo,y
         sta tz_sp
 .ifndef TILE_NOCOLOR
@@ -539,7 +545,7 @@ screen_draw_rows:                          ; A = erste Kachelzeile, X = Anzahl
         jmp .col
 .rowend:
         tsx
-        inc $0101,x                        ; nächste Kachelzeile
+        inc $0101,x                        ; nächste Tile-Zeile
         dec $0102,x                        ; Anzahl - 1
         beq .done
         jmp .row
@@ -548,17 +554,17 @@ screen_draw_rows:                          ; A = erste Kachelzeile, X = Anzahl
         rts
 .endmacro
 
-// SMC-Version: je Kachelzeile werden die Operanden der Schreibbefehle auf die Zeilenadresse gesetzt,
-// die Schleife über die Kacheln braucht dann nur noch Y = Zellspalte und X = Kachelnummer.
+// SMC-Version: je Tile-Zeile werden die Operanden der Schreibbefehle auf die Zeilenadresse gesetzt,
+// die Schleife über die Tiles braucht dann nur noch Y = Zellspalte und X = Tile-Nummer.
 // Aufbau des Schleifenkörpers (Abstände werden mit .assert geprüft):
-//   +0 ldx tz_t (2)  +2 lda karte,x (3, Operand bei +3)  +5 tax (1)
+//   +0 ldx tz_t (2)  +2 lda map,x (3, Operand bei +3)  +5 tax (1)
 //   +6+6k: lda c_k,x (3), sta bild_k,y (3, Operand bei +10+6k)
 //   +6+6N: lda col,x (3), +9+6N+3j: sta farbe_j,y (3, Operand bei +10+6N+3j)
 .macro tz_rt_draw_smc
 screen_draw_all:
         lda #0
         ldx #TILE_MH
-screen_draw_rows:                          ; A = erste Kachelzeile, X = Anzahl
+screen_draw_rows:                          ; A = erste Tile-Zeile, X = Anzahl
         stx tz_cp+1                        ; Anzahl der Zeilen
         sta tz_cp                          ; aktuelle Zeile
         tay
@@ -568,7 +574,7 @@ screen_draw_rows:                          ; A = erste Kachelzeile, X = Anzahl
         sta tz_sp
         lda tile_row_hi,y
         sta tz_sp+1
-        lda tz_mp                          ; Karte
+        lda tz_mp                          ; Map
         sta @body + 3
         lda tz_mp+1
         sta @body + 4
@@ -627,7 +633,7 @@ screen_draw_rows:                          ; A = erste Kachelzeile, X = Anzahl
         bmi .rowdone
         jmp @body
 .rowdone:
-        clc                                ; Karte: nächste Zeile
+        clc                                ; Map: nächste Zeile
         lda tz_mp
         adc #TILE_MW
         sta tz_mp
@@ -643,11 +649,16 @@ screen_draw_rows:                          ; A = erste Kachelzeile, X = Anzahl
 .macro tiles_runtime
         .assert TILE_TW > 0 && TILE_TH > 0, "tiles_use fehlt vor tiles_runtime"
         .assert TILE_COUNT <= 256, "mehr als 256 Kacheln: Index passt nicht in ein Byte"
-        .assert TILE_MW <= 128, "Karte breiter als 128 Kacheln"
 .ifndef TILE_NOCOLOR
         .assert (TILE_COLORRAM - TILE_SCREEN) & 255 == 0, "Bildschirm- und Farbspeicher müssen dasselbe Low-Byte haben"
 .endif
-        .if TILE_SMC == 0
+        // Karten, die breiter als der Bildschirm sind und nicht in die Byte-Grenzen von screen_draw passen (oder höher als 255 Kacheln
+        // sind), zeigt nur die Scrollbibliothek: dann fehlen screen_draw und screen_draw_rows.
+        .var tz_draw = 1
+        .if TILE_MH > 255 || (TILE_MW * TILE_TW > TILE_COLS && (TILE_MW > 128 || (TILE_MW - 1) * TILE_TW + TILE_TW - 1 + (1 - TILE_SMC) * (TILE_TH - 1) * TILE_COLS > 255))
+        .set tz_draw = 0
+        .endif
+        .if TILE_SMC == 0 && tz_draw
         .assert (TILE_MW - 1) * TILE_TW + (TILE_TH - 1) * TILE_COLS + TILE_TW - 1 <= 255, "Zeigerversion von screen_draw: Kachel zu hoch (Offset über 255), TILE_SMC=1 benutzen"
         .endif
         tz_rt_put
@@ -656,12 +667,14 @@ screen_draw_rows:                          ; A = erste Kachelzeile, X = Anzahl
         tz_rt_map
         tz_rt_erase
         tz_rt_rle
+        .if tz_draw
         .if TILE_SMC
         tz_rt_draw_smc
         .else
         tz_rt_draw_ptr
         .endif
-        // Tabellen: Adresse der ersten Zelle jeder Kachelzeile, Kartenzeilen, Spaltenversatz
+        .endif
+        // Tabellen: Adresse der ersten Zelle jeder Tile-Zeile, Map-Zeilen, Spaltenversatz
 tile_row_lo:
         .repeat TILE_ROWS / TILE_TH, i
         .byte <(TILE_SCREEN + TILE_COLS * TILE_TH * i)

@@ -4,7 +4,7 @@
 ;   lokale Marken (.frame, .wait), das Warten auf eine bestimmte Rasterzeile des VIC-II und – mit Absicht – einen undokumentierten
 ;   Befehl (LAX), für den der Assembler die Warnung W104 ausgibt.
 ;
-; Bedienung: bauen mit `vcc build examples/c64/border` (oder `vcc asm border.asm --target c64 --cpu 6510 -o border.prg`), das PRG laden
+; Bedienung: Build mit `vcc build examples/c64/border` (oder `vcc asm border.asm --target c64 --cpu 6510 -o border.prg`), das PRG laden
 ;   und mit RUN starten. Beenden kann man es nur mit RESET: das Programm kehrt nie zurück, und weil der Interrupt gesperrt bleibt
 ;   (SEI ohne CLI), reagiert auch die Taste RUN/STOP nicht.
 ;

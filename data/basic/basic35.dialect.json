@@ -4,7 +4,7 @@
   "family": "cbm",
   "name": "BASIC 3.5",
   "kind": "builtin",
-  "systems": ["c16", "plus4"],
+  "systems": ["plus4"],
   "jumps": ["GOTO", "GOSUB", "THEN", "ELSE", "RUN", "RESTORE", "TRAP", "RESUME"],
   "runtimeLine": ["EL"],
   "provenance": {"source": "petcat 3.10 -k3 (tools/gen_dialect.py)", "checked": "2026-11-22"},

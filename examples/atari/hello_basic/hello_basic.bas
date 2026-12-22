@@ -1,7 +1,7 @@
 ; =====================================================================================================================
 ; hello_basic.bas - Natives Atari BASIC ohne Zeilennummern: Labels statt GOTO-Nummern
 ; =====================================================================================================================
-; Beim Bauen wird nummeriert (10, 20, 30 ...) und "@name" durch die Zeilennummer ersetzt.  Strichpunkt-Zeilen sind
+; Beim Build wird nummeriert (10, 20, 30 ...) und "@name" durch die Zeilennummer ersetzt.  Strichpunkt-Zeilen sind
 ; Kommentare des Quelltextes und kommen nicht ins Programm.
 ;
 ; WAS ZU SEHEN IST
@@ -9,7 +9,7 @@
 ;   die 16 Farbtöne (0-15) bei Helligkeit 4; mittig (Spalte 8, Zeile 10) steht der Text "HALLO ATARI IN BASIC!".
 ;   Zeigt: Label-Syntax (@neu: / GOTO @neu), POKE auf Betriebssystem-Farbschatten, SETCOLOR, POSITION, FOR-Schleifen.
 ;
-; BAUEN UND STARTEN
+; BUILD UND STARTEN
 ;   vcc build .  -> tokenisiertes Atari-BASIC-Programm (Ziel atari8, Startwerte der Nummerierung 10, 10); es läuft im
 ;   Atari BASIC (eingebaut im 800XL) und wird dort mit RUN gestartet.
 ;

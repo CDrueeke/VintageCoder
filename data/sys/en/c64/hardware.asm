@@ -3,12 +3,12 @@
 
 // ---- Processor port
 .const CPU_DDR               = $0000   // Data direction of the processor port
-.const CPU_PORT              = $0001   // Memory configuration (LORAM/HIRAM/CHAREN) and cassette
+.const CPU_PORT              = $0001   // Memory configuration (LORAM/HIRAM/CHAREN), on the C64 also the cassette
 
 // ---- Memory areas
-.const SCREEN_RAM            = $0400   // Default screen memory
-.const SPRITE_PTRS           = $07F8   // Sprite pointers (with default screen)
-.const COLOR_RAM             = $D800   // Color RAM (bits 0-3 only)
+.const SCREEN_RAM            = $0400   // Default screen in C64 mode (MEGA65 mode: SCREEN_RAM_C65)
+.const SPRITE_PTRS           = $07F8   // Sprite pointers with the screen at $0400 (not in MEGA65 mode)
+.const COLOR_RAM             = $D800   // Colour RAM (C64: bits 0-3 only; MEGA65: 8 bits per cell)
 
 // ---- VIC-II
 .const VIC_SPR0_X            = $D000   // Sprite 0: X (bits 0-7)

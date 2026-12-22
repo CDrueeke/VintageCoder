@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT-0
-// Kachel-Bibliothek für den C128, 40-Spalten-Bildschirm des VIC-IIe (Konzept Kachel- und Screen-Editor, Abschnitt 6).
+// Tile-Bibliothek für den C128, 40-Spalten-Bildschirm des VIC-IIe (Konzept Tile- und Screen-Editor, Abschnitt 6).
 // Einbinden: #include <c128/tiles.asm>. Die Befehle und Schalter stehen im Kopf von common/tiles.asm.
 //
 // C128 im 128-Modus mit dem VIC-IIe: Textbildschirm 40 x 25 Zeichen, Bildschirmspeicher standardmäßig $0400, Farb-RAM $D800

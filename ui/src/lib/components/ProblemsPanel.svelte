@@ -1,9 +1,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import { hinweis } from "../tip";
   import { jumpTo } from "../editor.svelte";
   import { t, msgText } from "../i18n.svelte";
   import { popupMenu } from "../cm-lsp";
-  import { bau, problemLines } from "../bau.svelte";
+  import { bau, bauDiagZeile, lspDiagZeile, problemLines } from "../bau.svelte";
   import { fail, toast } from "../state.svelte";
   import { lsp } from "../lsp.svelte";
   import { call } from "../api";
@@ -15,11 +16,14 @@
   let openLong = $state<Record<string, boolean>>({});
   const errFiles = $derived(groups.filter((g) => g.items.some((d) => d.severity === 1)).length);
   const errors = $derived(groups.reduce((n, g) => n + g.items.filter((d) => d.severity === 1).length, 0));
-  const sevText = (n: number) => t(`diag-sev-${n}`);
   async function copy(text: string) { try { await navigator.clipboard.writeText(text); toast(t("problems-kopiert")); } catch (e) { fail(e); } }
+  /** Cmd/Strg+C auf einer fokussierten Zeile kopiert deren Meldung (die Liste ist per Tastatur bedienbar); Auswahl im Text hat Vorrang */
+  function key(e: KeyboardEvent, zeile: string) {
+    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "c" && !window.getSelection()?.toString()) { e.preventDefault(); void copy(zeile); }
+  }
   /** Kontextmenü eines Problems: Springen, Kopieren, Alle kopieren */
   function menu(e: MouseEvent, file: string, line: number, col: number, text: string, code = "", id = "") {
-    e.preventDefault(); bau.sel = { file, line, text };
+    e.preventDefault(); bau.sel = { file, line, text: text, zeile: text };
     popupMenu(null, e.clientX, e.clientY, t("problems-title-menu"), [
       { label: t("cmd-problem_springen"), run: () => { if (line > 0) void jumpTo(file, line - 1, col); } },
       ...(code && erkl(code) ? [{ label: t("basiccode-anzeigen", { code }), run: () => { offen[id] = !offen[id]; } }] : []),
@@ -27,7 +31,7 @@
       { label: t("cmd-probleme_alle_kopieren"), run: () => void copy(problemLines(lsp.diags).join("\n")) },
     ]);
   }
-  // Erklärtexte der BASIC-Codes (B150 bis B196): einmal vom Kern holen; Überfahren zeigt den Text, Klick auf den Code klappt ihn unter der Zeile auf.
+  // Erklärtexte der BASIC-Codes (B150 bis B201): einmal vom Kern holen; Überfahren zeigt den Text, Klick auf den Code klappt ihn unter der Zeile auf.
   type CodeInfo = { kind: "error" | "warning" | "hint"; disable: boolean; text: string };
   let codes = $state<Record<string, CodeInfo>>({});
   let offen = $state<Record<string, boolean>>({});
@@ -57,8 +61,8 @@
       <p class="file mono">{t("problems-bau")} ({bau.problems.length})</p>
       <ul>
         {#each bau.problems as d, i (i)}
-          <li><button type="button" class="row sev{d.severity === "error" ? 1 : d.severity === "warning" ? 2 : 3}" onclick={() => { bau.sel = { file: d.file, line: d.line, text: d.message }; if (d.line > 0) void jumpTo(d.file, d.line - 1, 0); }} oncontextmenu={(e) => menu(e, d.file, d.line, 0, `${d.file}:${d.line}: ${d.message}`, d.code, `b${i}`)}>
-            <span class="sev">{t(`diag-sev-${d.severity === "error" ? 1 : d.severity === "warning" ? 2 : 3}`)}</span>{#if d.code}<span class="code mono" class:hasinfo={!!erkl(d.code)} title={tip(d.code)} data-testid="problem-code" onclick={(e) => erkl(d.code) && toggle(e, `b${i}`)} role="presentation">{d.code}</span>{/if}<span class="msg">{d.message}</span><span class="loc mono">{d.file}{d.line > 0 ? ` · ${t("problems-line", { line: d.line })}` : ""}</span>
+          <li><button type="button" class="row sev{d.severity === "error" ? 1 : d.severity === "warning" ? 2 : 3}" onclick={() => { bau.sel = { file: d.file, line: d.line, text: d.message, zeile: bauDiagZeile(d) }; if (d.line > 0) void jumpTo(d.file, d.line - 1, 0); }} onkeydown={(e) => key(e, bauDiagZeile(d))} oncontextmenu={(e) => menu(e, d.file, d.line, 0, bauDiagZeile(d), d.code, `b${i}`)}>
+            <span class="sev">{t(`diag-sev-${d.severity === "error" ? 1 : d.severity === "warning" ? 2 : 3}`)}</span>{#if d.code}<span class="code mono" class:hasinfo={!!erkl(d.code)} use:hinweis={tip(d.code)} data-testid="problem-code" onclick={(e) => erkl(d.code) && toggle(e, `b${i}`)} role="presentation">{d.code}</span>{/if}<span class="msg">{d.message}</span><span class="loc mono">{d.file}{d.line > 0 ? ` · ${t("problems-line", { line: d.line })}` : ""}</span>
           </button></li>
           {#if d.code && offen[`b${i}`] && erkl(d.code)}{@render karte(d.code)}{/if}
         {/each}
@@ -70,9 +74,9 @@
         {@const longs = g.items.filter(isLong)}
         <li class="file mono">{g.rel} ({g.items.length - longs.length + (longs.length ? 1 : 0)})</li>
         {#each g.items.filter((d) => !isLong(d)) as d, i (g.rel + ":" + i)}
-          <li><button type="button" class="row sev{d.severity}" onclick={() => { bau.sel = { file: g.rel, line: d.line + 1, text: d.message }; void jumpTo(g.rel, d.line, d.from); }} oncontextmenu={(e) => menu(e, g.rel, d.line + 1, d.from, `${g.rel}:${d.line + 1}: ${sevText(d.severity)} ${msgText(d.key, d.args, d.message)}`, d.code, `${g.rel}:${i}`)}>
+          <li><button type="button" class="row sev{d.severity}" onclick={() => { bau.sel = { file: g.rel, line: d.line + 1, text: d.message, zeile: lspDiagZeile(g.rel, d) }; void jumpTo(g.rel, d.line, d.from); }} onkeydown={(e) => key(e, lspDiagZeile(g.rel, d))} oncontextmenu={(e) => menu(e, g.rel, d.line + 1, d.from, lspDiagZeile(g.rel, d), d.code, `${g.rel}:${i}`)}>
             <span class="sev">{t(`diag-sev-${d.severity}`)}</span>
-            {#if d.code}<span class="code mono" class:hasinfo={!!erkl(d.code)} title={tip(d.code)} data-testid="problem-code" onclick={(e) => erkl(d.code) && toggle(e, `${g.rel}:${i}`)} role="presentation">{d.code}</span>{/if}<span class="msg">{msgText(d.key, d.args, d.message)}</span>
+            {#if d.code}<span class="code mono" class:hasinfo={!!erkl(d.code)} use:hinweis={tip(d.code)} data-testid="problem-code" onclick={(e) => erkl(d.code) && toggle(e, `${g.rel}:${i}`)} role="presentation">{d.code}</span>{/if}<span class="msg">{msgText(d.key, d.args, d.message)}</span>
             <span class="loc mono">{t("problems-line", { line: d.line + 1 })}</span>
           </button></li>
           {#if d.code && offen[`${g.rel}:${i}`] && erkl(d.code)}{@render karte(d.code)}{/if}
@@ -97,24 +101,24 @@
 
 <style>
   .problems { flex: 1; min-height: 0; overflow: auto; }
-  ul { list-style: none; margin: 0; padding: 4px 0 14px; }
-  .row { display: flex; gap: 10px; width: 100%; text-align: left; padding: 3px 12px; border: 0; background: none; color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer; }
+  ul { list-style: none; margin: 0; padding: var(--s-1) 0 var(--s-3); }
+  .row { display: flex; gap: var(--s-2); width: 100%; text-align: left; padding: var(--s-1) var(--s-3); border: 0; background: none; color: var(--text); font: inherit; font-size: var(--fs-2); cursor: pointer; }
   .row:hover { background: var(--accentbg); }
   .row:focus-visible { outline: none; box-shadow: var(--focus); }
   .sev { flex: none; width: 64px; font-weight: 600; }
   .sev1 .sev { color: var(--err); }
   .sev2 .sev { color: var(--warn); }
   .sev3 .sev { color: var(--dim); }
-  .erkl { margin: 0 12px 4px 86px; padding: 6px 10px; border-left: 3px solid var(--accent); background: var(--accentbg); font-size: 12px; }
+  .erkl { margin: 0 12px 4px 86px; padding: var(--s-1) var(--s-2); border-left: 3px solid var(--accent); background: var(--accentbg); font-size: var(--fs-2); }
   .erkl p { margin: 0 0 3px; } .erkl p:last-child { margin: 0; }
   .erkl .art { color: var(--dim); }
   .erkl code { font-family: var(--mono, monospace); }
   .hasinfo { cursor: help; text-decoration: underline dotted; }
-  .code { color: var(--dim); font-size: 11px; margin-right: 6px; flex: none; }
+  .code { color: var(--dim); font-size: var(--fs-1); margin-right: var(--s-1); flex: none; }
   .msg { flex: 1; min-width: 0; }
   .loc { flex: none; color: var(--faint); }
   .row.sub .msg { color: var(--dim); }
-  .sum { margin: 0; padding: 6px 12px 2px; font-size: 12px; color: var(--dim); }
-  .file { padding: 4px 12px 1px; font-size: 11.5px; color: var(--dim); }
-  .none { margin: 0; padding: 8px 12px; color: var(--dim); font-size: 12.5px; }
+  .sum { margin: 0; padding: var(--s-1) var(--s-3) var(--s-1); font-size: var(--fs-2); color: var(--dim); }
+  .file { padding: var(--s-1) var(--s-3) 0; font-size: var(--fs-1); color: var(--dim); }
+  .none { margin: 0; padding: 8px 12px; color: var(--dim); font-size: var(--fs-2); }
 </style>

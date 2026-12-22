@@ -24,7 +24,7 @@
           "short": "",
           "value": "system",
           "group": "inc",
-          "help": "Zielsystem, dessen Chips ausgegeben werden.",
+          "help": "Zielsystem, dessen Chips ausgegeben werden. c16 ist ein Alias für plus4.",
           "choices": [
             "atari8",
             "c128",

@@ -73,7 +73,7 @@ pub struct SetData {
 }
 
 impl SetData {
-    /// Hinweistext zu Ersatz-ROM bzw. unbekannter Revision (für Banner und Bau-Warnung)
+    /// Hinweistext zu Ersatz-ROM bzw. unbekannter Revision (für Banner und Build-Warnung)
     pub fn note(&self) -> Option<String> {
         match self.status {
             Status::Replacement if self.path.as_os_str() == BUILTIN_PATH => Some(vc_i18n::t!("media-eingebaute-ersatzschrift-eigenbau-nicht-die-originalschrift").into()),

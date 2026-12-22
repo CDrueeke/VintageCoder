@@ -8,7 +8,7 @@ siehe_auch: [tracker, basic]
 referenz: [play, envelope, mega65]
 teil: Part IV: Graphics and sound
 i18n_status: maschinell
-i18n_quelle: 575b4165e410
+i18n_quelle: f52528399a6a
 ---
 
 # PLAY tracker (MEGA65)

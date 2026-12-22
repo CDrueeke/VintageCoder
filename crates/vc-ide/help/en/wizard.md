@@ -3,7 +3,7 @@
 ## Start page
 If no project is open, VintageCoder shows the **start page** (main area **Home**). With the command **Start page** (menu **File**, also in the command palette) you bring it back at any time; this closes the project (if there are unsaved changes, VintageCoder asks first).
 
-![The start page with no project open: the title VintageCoder, the cards 'New project', 'Open project', 'Open example' and 'Open package', the link 'Choose project file (.vcprj) ...', the section 'Recently opened projects' (still empty), and the 'Example projects' with filters per system and cards with 'Open' and 'Copy ...'.](bild:willkommen-seite "The start page appears as long as no project is open.")
+![The start page with no project open: the title VintageCoder, the cards 'New project', 'Open project', 'Open example' and 'Open package', the link 'Choose project file (.vcprj)', the section 'Recently opened projects' (still empty), next to it the card TOURS with the quick tour and the filters Everything, Layout, Project, Code, Graphics, Music, Data and Debug, and below it the example projects with filters per system and cards with 'Open' and 'Copy'.](bild:willkommen-seite "The start page appears as long as no project is open.")
 
 At the top are the logo, the name and the version number. Below them follow:
 - the cards **New project**, **Open project** (Cmd/Ctrl+Shift+O), **Open example** and **Open package**, and the link **Choose project file (.vcprj) ...**,
@@ -44,12 +44,12 @@ The assistant builds and starts nothing by itself. Not part of the configuration
 ## New project
 **File > New project ...** (Cmd/Ctrl+Alt+N), the button on the start page or `vcc new` creates a project: the project file `.vcprj`, source files from a template (with one target system the main file lies flat in the project folder, as in the examples; with several target systems on the command line under `src/<system>/`). The dialog **Create new project** asks for four entries and always creates a flat project:
 
-1. **Target system:** C64, C128, C16/Plus/4, VIC-20, Atari 800 XL/XE or MEGA65.
+1. **Target system:** C64, C128, Plus/4 / C16, VIC-20, Atari 800 XL/XE or MEGA65.
 2. **Language and template:** **Assembler** or **BASIC**, then the template and, where there are several, the **BASIC dialect**. If there is no template for the combination, it says so. BASIC is written in the dialect of the target system, without line numbers and with labels (`@name`); building produces the native program.
 3. **Name:** letters (including German umlauts and the sharp s), digits, `_` and `-`, no spaces, at most 48 characters.
 4. **Location:** with **Choose ...**. Below you see which files will be created.
 
-**More settings** is collapsed: **Video standard** PAL or NTSC (not on the MEGA65), on the VIC-20 the **Memory expansion**, **Emulator** (without an entry the one from the settings applies), **Disk** (none or a format that fits the system: C64 D64, C128 D64, D71 or D81, Atari ATR, MEGA65 D81), **README.md** and **Git repository** (with `.gitignore` for `build/`). The dialog creates the character set of the project without asking: your ROM has priority, otherwise the own set VC Standard as a copy (another choice only on the command line with `vcc new ... --charset auto|own|none`).
+**More settings** is collapsed: **Video standard** PAL or NTSC (not on the MEGA65), on the VIC-20 and the Plus/4 / C16 the **memory expansion** (Plus/4 / C16: 16, 32 or 64 KB, 64 KB preselected), **Emulator** (without an entry the one from the settings applies), **Disk** (none or a format that fits the system: C64 D64, C128 D64, D71 or D81, Atari ATR, MEGA65 D81), **README.md** and **Git repository** (with `.gitignore` for `build/`). The dialog creates the character set of the project without asking: your ROM has priority, otherwise the own set VC Standard as a copy (another choice only on the command line with `vcc new ... --charset auto|own|none`).
 
 ![The dialog Create new project with the four sections target system, language and template, name and location, the collapsed line More settings and the file tree. At the bottom the target and the buttons Cancel and Create and open project.](bild:neues-projekt-dialog "The dialog Create new project.")
 

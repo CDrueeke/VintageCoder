@@ -1,9 +1,19 @@
 {
  "source": "chips/mmu128cfg.chip.json",
  "entries": {
+  "/groups/0/label": {
+   "de": "Konfiguration",
+   "en": "Configuration",
+   "status": "maschinell"
+  },
   "/regs/0/doc": {
    "de": "Konfigurationsregister (Spiegel von $D500)",
    "en": "Configuration register (mirror of $D500)",
+   "status": "maschinell"
+  },
+  "/regs/0/guard": {
+   "de": "Schaltet Bank, ROM-Sicht und E/A um; ein falscher Wert blendet den laufenden Code oder das E/A aus.",
+   "en": "Switches bank, ROM view and I/O; a wrong value hides the running code or the I/O area.",
    "status": "maschinell"
   },
   "/regs/1/doc": {
@@ -11,9 +21,19 @@
    "en": "Load configuration A",
    "status": "maschinell"
   },
+  "/regs/1/guard": {
+   "de": "Das Schreiben lädt die Konfiguration aus dem Vorkonfigurationsregister und schaltet Bank, ROM-Sicht und E/A um.",
+   "en": "Writing loads the configuration from the preconfiguration register and switches bank, ROM view and I/O.",
+   "status": "maschinell"
+  },
   "/regs/2/doc": {
    "de": "Konfiguration B laden",
    "en": "Load configuration B",
+   "status": "maschinell"
+  },
+  "/regs/2/guard": {
+   "de": "Das Schreiben lädt die Konfiguration aus dem Vorkonfigurationsregister und schaltet Bank, ROM-Sicht und E/A um.",
+   "en": "Writing loads the configuration from the preconfiguration register and switches bank, ROM view and I/O.",
    "status": "maschinell"
   },
   "/regs/3/doc": {
@@ -21,9 +41,19 @@
    "en": "Load configuration C",
    "status": "maschinell"
   },
+  "/regs/3/guard": {
+   "de": "Das Schreiben lädt die Konfiguration aus dem Vorkonfigurationsregister und schaltet Bank, ROM-Sicht und E/A um.",
+   "en": "Writing loads the configuration from the preconfiguration register and switches bank, ROM view and I/O.",
+   "status": "maschinell"
+  },
   "/regs/4/doc": {
    "de": "Konfiguration D laden",
    "en": "Load configuration D",
+   "status": "maschinell"
+  },
+  "/regs/4/guard": {
+   "de": "Das Schreiben lädt die Konfiguration aus dem Vorkonfigurationsregister und schaltet Bank, ROM-Sicht und E/A um.",
+   "en": "Writing loads the configuration from the preconfiguration register and switches bank, ROM view and I/O.",
    "status": "maschinell"
   }
  }

@@ -8,7 +8,7 @@ siehe_auch: [assembler, basic, projekte, debugger]
 referenz: [editor, shortcuts, asm-text]
 teil: Part II: Programming
 i18n_status: maschinell
-i18n_quelle: 1d1ec3debf65
+i18n_quelle: 46759e9039fc
 ---
 
 # The code editor
@@ -40,7 +40,7 @@ You find the editor in the main section **Code**. At the top is the **tab bar** 
 
 The editor colors **assembler** and **BASIC**. Commands, directives (the instructions to the assembler with a dot in front, like `.target`), numbers, strings, labels and comments have different colors. This way you see at a glance whether a word counts as what you meant. Text stays uncolored; you see Markdown files as a preview.
 
-Next to the line numbers is a narrow strip, the **gutter**. There you see breakpoints, bookmarks, error marks and the arrows for folding. If you have built the program, the gutter also shows the **cycle count** for each line (how many clock cycles the command needs).
+To the left of the text is the narrow **gutter**: first the arrows for folding, then the line numbers. The gutter is kept narrow on purpose so the text gets the space. Breakpoints, bookmarks, errors, warnings and the current debug line show on the line number itself, each with its own shape: a breakpoint is a red **capsule** behind the number, a bookmark a blue **bar** below it, an error a **wavy line**, a warning a **double line**, and the line where the debugger stands carries a small **arrow** next to the number. The **cycle count** for each line (how many clock cycles the command needs) is hidden by default. With **View > Show cycles in the editor** or **Settings > Editor > Show cycles** you turn it on; after a build it then appears at the far left of the gutter, before the arrows. For assembler source the gutter then has the same width at all times, even before the first build, so the code does not shift to the right.
 
 ## Working with tabs
 
@@ -51,7 +51,7 @@ Every open file has a tab. A dot on the tab means: the file has unsaved changes.
 - **Switch:** With Cmd/Ctrl+Alt+Right and Cmd/Ctrl+Alt+Left you jump to the next and the previous tab. You can also switch with the arrow keys when the tab bar has the focus.
 - **Arrange:** Drag a tab with the mouse to another place, or use the commands **Move tab left** and **Move tab right** in the menu **View > Tabs and splitting**.
 - **Close:** Cmd/Ctrl+W, the small x, the middle click or the Del key on the tab. If the file has unsaved changes, VintageCoder asks whether to save or discard.
-- **Save:** Cmd/Ctrl+S saves the file in the tab, Cmd/Ctrl+Alt+S saves all.
+- **Save:** Cmd/Ctrl+S saves the file in the tab, Cmd/Ctrl+Alt+S saves all, including editors in their own windows. F5 saves only the source files before starting.
 - **Right click on a tab** opens a menu with Close, Close others, Close all, To the left, To the right, Copy path and Show in folder.
 
 If another program changes an open file, VintageCoder reads it again and tells you. If you have unsaved changes in the file itself, you get a warning instead: saving would overwrite the file. VintageCoder remembers the open tabs for each project and restores them the next time you open it.
@@ -75,9 +75,13 @@ If you type a `{` in a string, the editor offers the names of the control charac
 
 ## Hints on hover
 
-If you let the mouse rest briefly over a word, a card with a description appears: for a command the addressing modes with opcode, bytes and cycles, for a directive the syntax, for a chip register the address and the meaning. Over a number, the card shows the values in other notations (decimal, hexadecimal, binary); in BASIC, for addresses it also shows what is at this address in the computer. In strings it shows the code and effect of a control character.
+If you hold **Alt** (on the Mac **Option**) and let the mouse rest briefly over a word, a card with a description appears: for a command the addressing modes with opcode, bytes and cycles, for a directive the syntax, for a chip register the address and the meaning. Over a number, the card shows the values in other notations (decimal, hexadecimal, binary); in BASIC, for addresses it also shows what is at this address in the computer. In strings it shows the code and effect of a control character.
 
-With **F1** (command **Help**) you look up the word under the cursor, or the marked text. The help opens with the matching topic. If there is no entry for the word, it says "There is no help entry for ..." and you can search in the help. Without a word, F1 opens the help with the list of topics.
+Under **Settings ▸ Editor**, **Command help** sets when the card appears: **With Alt** (on the Mac **With Option**, the default), **Delayed** (after the mouse has rested longer), **Immediate** or **Off**. The cards for errors and warnings on a squiggle always appear, without a key. **Cmd/Ctrl+Alt+Period** (**Help for the word at the cursor**) opens the card for the word at the cursor, even when set to **Off**; Esc closes it.
+
+With **F1** (command **Help**) you look up the word under the cursor, or the marked text. The help opens with the matching topic. If there is no entry for the word, it says "There is no help entry for ..." and you can search in the help. Without a word, F1 opens the help with the list of topics. If you always want the help in a window of its own, turn on the switch **Always open Help in its own window** under **Settings > General > Help**; F1 then opens the Help window even if it was not open yet. If the help is in a window of its own, F1 on a word shows the topic there without that window taking the focus: you keep typing in the editor.
+
+![The Help panel next to the Code area showing the page 'JSR': a table with addressing (absolute), syntax (jsr $nnnn), opcode $20, 3 bytes and 6 cycles, below it the cycle rule and a link to the instruction overview. The tours and the manual are listed on the left.](bild:editor-hilfe-f1 "F1 opens the help for the instruction under the cursor, here JSR with opcode, bytes and cycles.")
 
 ## Step by step: Fold sections
 
@@ -108,7 +112,7 @@ An error message often names a line number, for example "Line 42".
 1. Press **Cmd/Ctrl+L** (menu **Edit > Find and replace > Go to line ...**). A small dialog asks for the line number.
 2. Type the number and confirm with Enter (**Go to**). The cursor jumps there.
 
-You jump to a **definition** with **F12** (right click > **Go to definition**) when the cursor is on a symbol, for example a label or a constant; the definition may be in another file. This works only for assembler files. You open an included file in the project tree.
+You jump to a **definition** with **F12** (right click > **Go to definition**) when the cursor is on a symbol, for example a label or a constant; the definition may be in another file. This works only for assembler files. If the definition is in the system library (`#include <mega65/kernal.asm>` and others), that file opens **read-only**: its tab has a lock and is named as in the source, for example `<mega65/kernal.asm>`. You can read, search and copy there, but you cannot change or save anything or set breakpoints. You open an included file in the project tree.
 
 > **Shortcut:** **Cmd/Ctrl+K** finds every command and every file of the project.
 
@@ -199,6 +203,15 @@ In BASIC, the line for source code and media is `#include "pfad"`; `.incbin` doe
 
 Files with the extension `.md` (or `.markdown`) are shown by the editor as a **preview**: headings, lists, tables and code, for reading only. **Markdown: Switch between preview and source** (menu **View** and command palette) switches to the source, in which you write. You create notes for yourself (for example a `README.md`) with **New note** or **New note ...**. The commands in the menu **Edit > Markdown** help you write (bold, italic, code, link, lists, tasks, quote, table). The shortcuts are Cmd/Ctrl+I (italic), Cmd/Ctrl+E (code), Cmd/Ctrl+Shift+X (strikethrough) and Cmd/Ctrl+Shift+K (link). You can find more on the help page [Markdown](hilfe:markdown). An outline of the headings does not exist.
 
+## ToDo notes and syntax colors
+If a comment starts with `TODO`, `FIXME`, `HACK`, `XXX` or `NOTE` (uppercase, whole word, at the start of the comment), the editor colors the marker, and the **ToDo** drawer lists all notes of the project. A click jumps to the line; Cmd/Ctrl+Alt+L and Cmd/Ctrl+Alt+Shift+L jump to the next and previous ToDo. The **Create ToDo file** button writes the list as `TODO.md` into the project; only the area between the two marker lines is replaced, your own text stays. Markers, file name and automatic creation are set under **Settings ▸ Editor**.
+
+![The code editor with the file notizen.asm: the marks TODO, FIXME and NOTE in the comments are highlighted in color. At the bottom the tray shows the ToDo tab with the filter All, TODO, FIXME, HACK, XXX and NOTE, the switch 'This file only' and the list of entries with file name and line.](bild:editor-todo "ToDo notes in the source are highlighted in color and collected in the tray.")
+
+You choose the colors of the source text under **Settings ▸ Syntax colors**, separately for the dark and the light scheme. The color picker shows the contrast against the editor background; below 4.5 : 1 it warns and suggests a readable color. High contrast stays fixed.
+
+![The settings on the Syntax colors page: the color scheme Dark, Light or High contrast, below it eleven roles (Comment, String, Number, Directive, BASIC keyword, Mnemonic, Label, Register, Symbol and operator, ToDo task, ToDo defect) with hex value and contrast value, and at the bottom a preview with TODO and FIXME in source text.](bild:einstellungen-syntaxfarben "The syntax colors: every role has a color with a contrast value; the preview shows at once how the source will look.")
+
 ## Summary of the shortcuts
 
 | Action | Mac | Windows and Linux |
@@ -214,6 +227,7 @@ Files with the extension `.md` (or `.markdown`) are shown by the editor as a **p
 | Go to line | Cmd+L | Ctrl+L |
 | Go to definition | F12 | F12 |
 | Quick fix | Cmd+Period | Ctrl+Period |
+| Help for the word at the cursor | Cmd+Alt+Period | Ctrl+Alt+Period |
 | Toggle comment | Cmd+Alt+C | Ctrl+Alt+C |
 | Toggle bookmark / next / previous | Cmd+Alt+K / J / H | Ctrl+Alt+K / J / H |
 | Toggle breakpoint | F9 | F9 |

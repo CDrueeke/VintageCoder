@@ -189,7 +189,7 @@ impl Debugger {
                 if !dirty && (running, pc) == last { continue; }
                 last = (running, pc); dirty = false;
                 let (dis, mem) = if running { (None, None) } else {
-                    (sess.disasm(pc, 18).ok().map(|v| v["lines"].as_array().map(|a| a.iter().map(|l| DisLine { addr: l["addr"].as_u64().unwrap_or(0) as u16, bytes: l["bytes"].as_array().map(|b| b.iter().map(|x| x.as_u64().unwrap_or(0) as u8).collect()).unwrap_or_default(), text: l["text"].as_str().unwrap_or("").into(), illegal: l["illegal"].as_bool().unwrap_or(false), cycles: 0, extra: false }).map(|mut d| { if let Some(o) = d.bytes.first().and_then(|b| cpu_t.by_opcode(*b)) { d.cycles = o.cycles; d.extra = o.page_cross || o.branch; } d }).collect::<Vec<_>>()).unwrap_or_default()),
+                    (sess.disasm(pc, 18).ok().map(|v| v["lines"].as_array().map(|a| a.iter().map(|l| DisLine { addr: l["addr"].as_u64().unwrap_or(0) as u16, bytes: l["bytes"].as_array().map(|b| b.iter().map(|x| x.as_u64().unwrap_or(0) as u8).collect()).unwrap_or_default(), text: l["text"].as_str().unwrap_or("").into(), illegal: l["illegal"].as_bool().unwrap_or(false), cycles: 0, extra: false }).map(|mut d| { if let Some(o) = d.bytes.first().and_then(|b| cpu_t.by_opcode(*b)) { d.cycles = o.cycles; d.extra = o.page_cross || o.branch || o.taken > 0; } d }).collect::<Vec<_>>()).unwrap_or_default()),
                      { let r = sess.backend.read_mem(mem_addr, 256); if let Err(e) = &r { if verbindung_verloren(e) { meld(e) } } r.ok() })
                 };
                 let chips: Vec<(u16, Vec<u8>)> = if running || !caps.registers { vec![] } else { chip_wins.iter().filter_map(|(a, n)| sess.backend.read_mem(*a, *n as usize).ok().map(|b| (*a, b))).collect() };

@@ -1,6 +1,6 @@
 #!/bin/zsh
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Prüft eine gebaute Anwendung vor der Weitergabe als Paket: das Frontend muss in der Programmdatei stecken (Bau mit `tauri build`, also mit custom-protocol).
+# Prüft eine gebaute Anwendung vor der Weitergabe als Paket: das Frontend muss in der Programmdatei stecken (Build mit `tauri build`, also mit custom-protocol).
 # Fehlt es, lädt die App die Oberfläche vom Entwicklungsserver (localhost:1420) und ignoriert Startparameter. Aufruf: zsh tools/paket_pruefen.sh <Programmdatei oder .app> [--start]
 # Mit --start läuft zusätzlich tools/check_app_start.py gegen die Programmdatei (eigenes HOME).
 exe="$1"; [ -d "$exe" ] && exe="$exe/Contents/MacOS/vintagecoder"

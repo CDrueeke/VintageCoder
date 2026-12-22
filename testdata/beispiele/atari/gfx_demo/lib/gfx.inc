@@ -1,10 +1,10 @@
 ; =====================================================================================================================
-; gfx.inc - Atari 8-Bit: Zeichensätze, Bildschirme und Kachelkarten aus Exporten laden (ANTIC-Modus 2, 40×24 Text)
+; gfx.inc - Atari 8-Bit: Zeichensätze, Bildschirme und Tilemaps aus Exporten laden (ANTIC-Modus 2, 40×24 Text)
 ; =====================================================================================================================
 ;
 ; ZWECK
 ;   Kleine Makrobibliothek, die die Exporte des Editors (vcc media export, oder die Datei direkt einbinden: Zeichensatz <name>,
-;   Bildschirm <name>_chars, Kachelsatz <name>_c0.., Screen-Bank <bank>_screens_lo/_hi, Farben <bank>_<screen>_bg/_fg) auf den
+;   Bildschirm <name>_chars, Tileset <name>_c0.., Screen-Bank <bank>_screens_lo/_hi, Farben <bank>_<screen>_bg/_fg) auf den
 ;   Textbildschirm bringt.  Das Betriebssystem bleibt aktiv: Farben, Zeichensatz und Display-Liste werden nur über die
 ;   OS-Schattenregister eingestellt, die das OS im nächsten Vertical Blank in ANTIC/GTIA übernimmt.
 ;
@@ -16,10 +16,10 @@
 ;   gfx_set_display                                  ; Display-Liste (gfx_dlist) + Zeichensatz einschalten
 ;   gfx_colors atitle_bg, atitle_fg                  ; Hintergrund (COLPF2/Rahmen), Textfarbe (COLPF1: nur die Helligkeit zählt)
 ;   tiles_use alevel_tiles_c0, 0, alevel_tiles_props, alevel_tiles_tw, alevel_tiles_th, alevel_tiles_count, alevel_screens_lo, alevel_screens_hi, alevel_level_tiles_w, alevel_level_tiles_h
-;   gfx_draw_map alevel_level_id        ; Kachelkarte (Screen) der Bank zeichnen: dünner Mantel um screen_draw der Kachel-Bibliothek
+;   gfx_draw_map alevel_level_id        ; Tilemap (Screen) der Bank zeichnen: dünner Mantel um screen_draw der Tile-Bibliothek
 ;   ...
 ;   gfx_runtime                                      ; EINMAL, hinter dem Hauptprogramm (wird nicht ausgeführt)
-;   tiles_runtime                                    ; EINMAL, nur wenn Kachelkarten gezeichnet werden (Unterprogramme der Kachel-Bibliothek, Zeropage $F7-$FE)
+;   tiles_runtime                                    ; EINMAL, nur wenn Tilemaps gezeichnet werden (Unterprogramme der Tile-Bibliothek, Zeropage $F7-$FE)
 ;   gfx_dlist                                        ; EINMAL: Display-Liste (32 Bytes, automatisch ausgerichtet)
 ;
 ;   Makros im Überblick (alle verändern A, X, Y und die Zeropage $CB-$D0; keines rettet Register):
@@ -30,7 +30,7 @@
 ;     gfx_set_display                 OS-Schatten für Display-Liste (SDLSTL/H) und Zeichensatzseite (CHBAS) setzen
 ;     gfx_colors bg, fg               OS-Farbschatten COLOR2/COLOR4 (Hintergrund, Rahmen) und COLOR1 (Schrift) setzen
 ;     gfx_dlist                       legt die Display-Liste an (Makro mit Daten, nicht ausführbar)
-;     gfx_draw_map [sn]               Kachelkarte (Screen sn der Bank) zeichnen, Mantel um screen_draw der Kachel-Bibliothek
+;     gfx_draw_map [sn]               Tilemap (Screen sn der Bank) zeichnen, Mantel um screen_draw der Tile-Bibliothek
 ;     gfx_runtime                     Unterprogramm gfx_memcpy (nicht ausführbar)
 ;
 ; SPEICHERPLAN (vor dem Include mit GFX_SCREEN / GFX_CHARSET änderbar)
@@ -44,12 +44,12 @@
 ;
 ; KONVENTIONEN UND GRENZEN
 ;   * Bildschirmcode 0 ist das Leerzeichen; Bit 7 eines Zeichencodes invertiert das Zeichen (Zeichen 128-255 des 128er-Zeichensatzes).
-;   * Kartengröße und Kachelgröße: Grenzen der Kachel-Bibliothek (Kopf von common/tiles.asm); die Karte beginnt bei Bildschirmposition 0/0.
+;   * Map-Größe und Tile-Größe: Grenzen der Tile-Bibliothek (Kopf von common/tiles.asm); die Map beginnt bei Bildschirmposition 0/0.
 ;   * Die Makros sind nicht für Interrupts gedacht (gemeinsame Zeropage, kein Register wird gerettet).
 
 .ifdef GFX_SCREEN
 .const gfx_screen = GFX_SCREEN
-.const TILE_SCREEN = GFX_SCREEN    ; die Kachel-Bibliothek zeichnet in denselben Bildschirm
+.const TILE_SCREEN = GFX_SCREEN    ; die Tile-Bibliothek zeichnet in denselben Bildschirm
 .else
 .const gfx_screen = $4000
 .endif
@@ -154,8 +154,8 @@ gfx_dl: .byte $70, $70, $70, $42
         .word gfx_dl
 .endmacro
 
-; gfx_draw_map(sn): Kachelkarte (Screen sn der Bank) zeichnen.  Die Karte zeichnet die Kachel-Bibliothek (#include <atari8bit/tiles.asm>, oben eingebunden);
-; dieser Mantel bleibt, damit vorhandene Programme gfx_draw_map weiter benutzen können.  Vorher muss tiles_use den Kachelsatz und die Screen-Bank binden
+; gfx_draw_map(sn): Tilemap (Screen sn der Bank) zeichnen.  Die Map zeichnet die Tile-Bibliothek (#include <atari8bit/tiles.asm>, oben eingebunden);
+; dieser Mantel bleibt, damit vorhandene Programme gfx_draw_map weiter benutzen können.  Vorher muss tiles_use das Tileset und die Screen-Bank binden
 ; (Beispiel in gfx_demo.asm).  Ohne Angabe wird der zuletzt gewählte Screen gezeichnet.
 .macro gfx_draw_map(sn=255)
         screen_draw sn

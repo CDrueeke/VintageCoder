@@ -106,10 +106,10 @@ fn detect_atari(m: &mut dyn Mem) -> Result<Detected, String> {
 pub struct Opts { pub screen: Option<u16>, pub charset: Option<u16>, /** Zeichensatz aus dem ROM lesen (wenn `charset` fehlt) */ pub rom: bool, pub sprites: bool, pub tiles: bool, pub name: String }
 
 
-/// Aus dem Textbildschirm 2×2-Kacheln bilden. Jede Kachel hat genau eine Farbe (die der ersten sichtbaren Zelle);
-/// Zeichen und Farbe zusammen unterscheiden die Kacheln. Gibt (Kacheln, Karte, Hinweis) zurück.
+/// Aus dem Textbildschirm 2×2-Tiles bilden. Jedes Tile hat genau eine Farbe (die der ersten sichtbaren Zelle);
+/// Zeichen und Farbe zusammen unterscheiden die Tiles. Gibt (Tiles, Map, Hinweis) zurück.
 fn build_tiles(chars: &[u8], colors: Option<&[u8]>, rows: usize, empty: u8, mapw: usize, maph: usize) -> Result<(Vec<Value>, Vec<Vec<usize>>, String), String> {
-    let mut best: Option<(usize, usize, usize)> = None;   // (Kachelanzahl, ox, oy)
+    let mut best: Option<(usize, usize, usize)> = None;   // (Tile-Anzahl, ox, oy)
     for oy in 0..2 { for ox in 0..2 {
         let mut set = std::collections::HashSet::new();
         for ty in 0..(rows - oy) / 2 { for tx in 0..(40 - ox) / 2 { set.insert(tile_key(chars, colors, tx * 2 + ox, ty * 2 + oy, empty).0); } }
@@ -275,7 +275,7 @@ mod tests {
         let mut f = Fake { ram: vec![0; 65536], io: vec![0; 4096], cpu_io: false };
         f.io[0xD00] = 0x03; f.io[0x18] = 0x15; f.io[0x11] = 0x1B; f.io[0x20] = 14; f.io[0x21] = 6;
         for i in 0..1000 { f.ram[0x0400 + i] = 32; f.io[0x800 + i] = 1; }
-        // Kachel „Stein“ (Zeichen 1,2,2,1, Farbe 12) an zwei Stellen im 2×2-Raster, eine dritte Stelle mit anderer Farbe (5)
+        // Tile „Stein“ (Zeichen 1,2,2,1, Farbe 12) an zwei Stellen im 2×2-Raster, eine dritte Stelle mit anderer Farbe (5)
         for (tx, ty, c) in [(0usize, 0usize, 12u8), (3, 2, 12), (5, 5, 5)] {
             let (x, y) = (tx * 2, ty * 2);
             for (dx, dy, ch) in [(0, 0, 1u8), (1, 0, 2), (0, 1, 2), (1, 1, 1)] { f.ram[0x0400 + (y + dy) * 40 + x + dx] = ch; f.io[0x800 + (y + dy) * 40 + x + dx] = c; }

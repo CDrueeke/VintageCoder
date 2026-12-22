@@ -89,7 +89,7 @@ pub fn looks_binary(bytes: &[u8]) -> bool { std::str::from_utf8(bytes).is_err() 
 /// Marke im Projektbaum, die schon die Endung nahelegt (ohne Eintrag in `assets`): `"binary"` oder `"text"`
 pub fn tree_hint(name: &str) -> Option<&'static str> {
     match ext(name).as_str() {
-        "bin" | "dat" | "chr" | "fnt" | "rom" | "prg" | "koa" | "kla" | "p00" | "cset" => Some("binary"),
+        "bin" | "dat" | "chr" | "fnt" | "rom" | "prg" | "koa" | "kla" | "p00" | "cset" | "cvt" => Some("binary"),
         "txt" | "md" | "cfg" | "ini" | "csv" => Some("text"),
         _ => None,
     }

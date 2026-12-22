@@ -13,7 +13,8 @@ const fails = []; let n = 0;
 const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log("FEHLER:", m); } else console.log("ok:", m); };
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message); });
 const snap = async (name) => { if (!shots) return; for (const th of ["light", "dark"]) { await page.evaluate((x) => window.__vc.setTheme(x), th); await page.waitForTimeout(250); await page.screenshot({ path: join(shots, `${name}-${th === "light" ? "hell" : "dunkel"}.png`) }); } await page.evaluate((x) => window.__vc.setTheme(x), "light"); };
-await page.goto(`http://127.0.0.1:${process.env.VC_VITE ?? 1420}/?bridge=${process.env.VC_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.addInitScript(() => { try { localStorage.setItem("ed-hilfe", "sofort"); } catch { /* weiter */ } });   // Befehlshilfe sofort: Standard ist „Mit Alt / Option“ (siehe e2e-befehlshilfe)
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? process.env.VC_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? process.env.VC_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await page.evaluate(async () => { await window.__vc.setLanguage("de"); }); await page.waitForTimeout(300);
 await page.evaluate(async (p) => { await window.__vc.openProject(p); }, proj); await page.waitForTimeout(600);
 writeFileSync(join(proj, "system.bas"), '#define STERNE 5\n#if SYSTEM_C128\nprint "nur c128"\n#else\nprint "c64"\n#endif\n@start: for i=1 to STERNE\nprint "*";\nnext i\n#asm "code.asm"\n');

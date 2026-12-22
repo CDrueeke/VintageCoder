@@ -12,10 +12,10 @@ const browser = await webkit.launch(); const page = await (await browser.newCont
 const fails = []; let n = 0;
 const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log("FEHLER:", m); } else console.log("ok:", m); };
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message); });
-const laden = async () => { await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready); await page.evaluate(async () => { await window.__vc.setLanguage("de"); }); };
+const laden = async () => { await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready); await page.evaluate(async () => { await window.__vc.setLanguage("de"); }); };
 const oeffne = async (rel) => { await page.evaluate(async ([p, r]) => { await window.__vc.openProject(p); await window.__vc.openFile(r); }, [proj, rel]); await page.waitForSelector(".cm-editor .cm-content"); await page.waitForTimeout(700); };
 const nummer = (k) => page.locator(".cm-lineNumbers .cm-gutterElement", { hasText: new RegExp("^" + k + "$") }).first();
-const bps = async () => (await page.locator(".mk-breakpoint").count()) - 1;   // eine Marke ist der unsichtbare Platzhalter des Randes
+const bps = async () => await page.locator(".cm-lineNumbers .vc-bp").count();   // Haltepunkt = Klasse an der Zelle der Zeilennummer
 await laden();
 const rel = (await (async () => { await page.evaluate(async (p) => { await window.__vc.openProject(p); }, proj); await page.waitForTimeout(700); return page.evaluate(() => { const f = (ns) => ns.flatMap((x) => (x.kind === "dir" ? f(x.children ?? []) : [x])); return f(window.__vc.ui.project.tree).map((x) => x.rel).find((r) => r === "jumprun.asm"); }); })());
 ok(!!rel, "Projekt hat eine .asm-Datei: " + rel);
@@ -42,7 +42,7 @@ await laden(); await oeffne(rel);
 await page.evaluate(async () => { await window.__vc.runCommand("datei_schliessen"); window.__vc.markierungenLaden({}); }); await page.waitForTimeout(300);   // gemerkte Marken leeren: die Datei öffnet ohne Haltepunkte, wie beim Start mit --open vor dem Lesen der Sitzung
 writeFileSync(pfad, text); await page.evaluate(async (r) => { await window.__vc.openFile(r); }, rel); await page.waitForTimeout(600);
 const vorher = await bps();
-await page.evaluate(() => window.__vc.markierungenLaden({ "jumprun.asm": { breakpoints: [{ line: 29, text: "; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Bauen):" }], bookmarks: [] } })); await page.waitForTimeout(500);
+await page.evaluate(() => window.__vc.markierungenLaden({ "jumprun.asm": { breakpoints: [{ line: 29, text: "; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Build):" }], bookmarks: [] } })); await page.waitForTimeout(500);
 ok(await bps() === vorher + 1, "Ist die Datei schon offen (Start mit --open), setzt das spätere Lesen der Sitzung die Haltepunkte nachträglich ein");
 console.log(`\n${n} Prüfungen, ${fails.length} Fehler`);
 await browser.close(); process.exit(fails.length ? 1 : 0);

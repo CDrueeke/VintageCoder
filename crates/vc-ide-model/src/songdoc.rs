@@ -79,6 +79,10 @@ impl SongDoc {
     pub fn kann_undo(&self) -> bool { !self.undo.is_empty() }
     pub fn kann_redo(&self) -> bool { !self.redo.is_empty() }
     pub fn media_text(&self) -> String { vc_media::project::format_media(&self.media) }
+    /// Die Datei des Dokuments wurde im Projekt umbenannt oder verschoben: ab jetzt gilt `neu` (Pfad unter `root`)
+    pub fn pfad_wechseln(&mut self, root: &std::path::Path, neu: &str) { self.rel = neu.to_string(); self.abs = root.join(neu); }
+    /// Datei, in die das Speichern schreibt
+    pub fn datei(&self) -> std::path::PathBuf { self.abs.clone() }
     pub fn speichern(&mut self) -> Result<(), String> {
         vc_core::atomar::schreiben(&self.abs, self.media_text()).map_err(|e| format!("{}: {e}", self.rel))?; self.saved = self.media.to_string(); self.status = vc_i18n::t!("songdoc-gespeichert"); Ok(())
     }

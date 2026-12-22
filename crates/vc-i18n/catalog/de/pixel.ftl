@@ -63,7 +63,7 @@ pixel-vorlage-passt-nicht-zur-zeichenzahl-dieses = Vorlage passt nicht zur Zeich
 pixel-vorlage-geladen-mit-rueckgaengig-zurueck = Vorlage geladen – mit Rückgängig zurück
 
 # Kontext: pixel.rs, Text
-pixel-verweis-b-das-rom-liegt-auf = Verweis { $b }: das ROM liegt auf diesem Rechner nicht vor; der Bau nimmt ersatzweise den eigenen Standardsatz.
+pixel-verweis-b-das-rom-liegt-auf = Verweis { $b }: das ROM liegt auf diesem Rechner nicht vor; der Build nimmt ersatzweise den eigenen Standardsatz.
 
 # Kontext: pixel.rs, Text
 pixel-aus-deinem-rom = AUS DEINEM ROM

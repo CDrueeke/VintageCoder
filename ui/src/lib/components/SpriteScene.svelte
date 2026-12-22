@@ -25,4 +25,4 @@
 
 <canvas bind:this={cv} class="scene" aria-hidden="true" style={`width:${W}px;height:${H}px`}></canvas>
 
-<style> .scene { border-radius: 8px; border: 1px solid var(--line2); max-width: 100%; } </style>
+<style> .scene { border-radius: var(--r-ctl); border: 1px solid var(--line2); max-width: 100%; } </style>

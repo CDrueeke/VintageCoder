@@ -1,0 +1,36 @@
+{
+  "herkunft": "Spike M0, VICE 3.10 x64sc PAL: Stack-Seite eines eigenen Testprogramms, Halt in Zeile 230",
+  "programm": "0f080a00812049b23120a42032001d0814008d203130303a9920310023081e0082002908280080004908640081204ab2313020a4203120a920ab322e353a8d203230303a82204a004f086e008e006508c8004bb2313a8b204bb23120a7208d20323230006b08d2008e007b08dc0091204b208d203233303a8e008108e6008e000000",
+  "halte": [
+    {
+      "ort": "A7ED",
+      "sp": 184,
+      "ueberspringen": 2,
+      "stack": "e9a78ddc007508e9a78dc8006108e9a78d64004108e9a7818c0882a0000000ff81000000006400083e8d14001508e9a781850881800000000182000000000a00080ea779a69ce3",
+      "zeiger": "010883089808980800a0000000a0",
+      "eintraege": [
+        "GOSUB aus Zeile 220 Anweisung 0",
+        "GOSUB aus Zeile 200 Anweisung 1",
+        "GOSUB aus Zeile 100 Anweisung 1",
+        "FOR J bis 1 Schritt -2.5, Zeile 100 Anweisung 0",
+        "GOSUB aus Zeile 20 Anweisung 0",
+        "FOR I bis 2 Schritt 1, Zeile 10 Anweisung 0"
+      ]
+    },
+    {
+      "ort": "A7E4",
+      "sp": 186,
+      "ueberspringen": 0,
+      "stack": "8ddc007508e9a78dc8006108e9a78d64004108e9a7818c0882a0000000ff81000000006400083e8d14001508e9a781850881800000000182000000000a00080ea779a69ce3",
+      "zeiger": "010883089808980800a0000000a0",
+      "eintraege": [
+        "GOSUB aus Zeile 220 Anweisung 0",
+        "GOSUB aus Zeile 200 Anweisung 1",
+        "GOSUB aus Zeile 100 Anweisung 1",
+        "FOR J bis 1 Schritt -2.5, Zeile 100 Anweisung 0",
+        "GOSUB aus Zeile 20 Anweisung 0",
+        "FOR I bis 2 Schritt 1, Zeile 10 Anweisung 0"
+      ]
+    }
+  ]
+}

@@ -33,6 +33,34 @@ SPRACHREGELN = [
     ((("crates/vc-i18n/catalog/de/", "crates/vc-ide/help/", "docs/handbuch/", "data/help/"), ()), re.compile(r"\bSt" + r"apel\b"), "Stack, nicht übersetzt"),
     ((("crates/vc-i18n/catalog/de/", "crates/vc-ide/help/", "docs/handbuch/kapitel/", "docs/handbuch/GLOSSAR.md", "data/help/", "data/cli/"), ("crates/vc-ide/help/en/", "data/cli/en/", "crates/vc-ide/help/pet.md")),
      re.compile("Programm" + "zähler|Halb" + "byte|Anzeige" + "liste|Sprung" + "marke|Moment" + "aufnahme|Interrupt" + "sperre"), "Fachbegriff nicht übersetzen (Glossar)"),
+    # „Marke“ im Sinn von Label: Fachbegriff bleibt englisch (Entscheidung des Inhabers 2026-12-08, Issue #57). Andere Bedeutungen (Markierung, Randmarken,
+    # Statusmarken, benannte Marken wie „Marke **Startdiskette**“, Art-Marken im Dateibaum, Marker im Disk- und Kachel-Editor) bleiben; sie sind Zusammensetzungen
+    # oder stehen in den Ausnahmen (negative Vorausschau im Muster).
+    # ToDo-Anmerkungen (dev#112): „Marke“ heißt dort das Schlüsselwort TODO, FIXME, HACK, XXX, NOTE (englisch „marker“), nicht Label. Die drei Dateien sind deshalb
+    # ganz ausgenommen (Entscheidung des Inhabers 2026-12-19); ein echtes „Marke“ im Sinn von Label fiele dort nicht mehr auf.
+    # Große Spiele (Prallball, Troxx): ihre Kommentare bleiben unverändert.
+    ((("crates/vc-i18n/catalog/de/", "crates/vc-ide/help/", "data/cli/", "data/help/", "docs/handbuch/kapitel/", "docs/handbuch/GLOSSAR.md", "docs/cli.md", "README.md", "examples/"),
+      ("crates/vc-ide/help/en/", "data/cli/en/", "crates/vc-ide/help/dateibaum.md", "crates/vc-ide/help/editor.md", "crates/vc-i18n/catalog/de/todo.ftl", "docs/handbuch/kapitel/05-editor.md", "crates/vc-i18n/catalog/de/diskstudio.ftl", "crates/vc-i18n/catalog/de/tilestudio.ftl",
+       "examples/en/") + tuple(f"examples/{s}/{g}/" for s in ("atari", "c128", "c64", "mega65", "plus4", "vic20") for g in ("prallball", "troxx"))),
+     re.compile(r"(?<![-\w])Marken?(?!\w)(?! \*\*| „| in der Zuletzt|, die ihre Art|, oder du)"), "Label, nicht „Marke“ (Glossar)"),
+    # „Build“ statt „Bau“/„bauen“/„gebaut“ im Sinn von Build (Entscheidung des Inhabers 2026-12-12; Glossar). Deutsch nur der Begriff: „bauen“ im Sinn von entwickeln oder
+    # erstellen („Spielfelder bauen“, „gebaut“ im Sinn von umgesetzt) bleibt erlaubt, darum prüft die Regel nur die Zusammensetzungen und feste Wendungen des Builds.
+    ((DE[0] + ("data/help/",), DE[1]),
+     re.compile(r"(?<![\w-])(?:Bau(?:s|en)?|Bau(?:ergebnis|ordner|option|protokoll|hinweis|zeit|lauf|reihenfolge|fehler)\w*|(?:Quell|Prüf|Projekt|Einzel)bau(?!m)\w*|[Bb]aubar\w*|"
+                "(?:[Ee]rst|[Zz]uerst|[Vv]orher|[Nn]achher|[Nn]eu|Projekt|Datei|Programm|Programme|Disketten?) bauen|beim Bauen|nach dem Bauen|vor dem Bauen|(?:noch|nicht|nichts) (?:nicht )?gebaut|"
+                "gebaut(?:e[nrms]?)? (?:Programm|Datei|ATR|Code|Abbild)\w*|\w*Gebaut(?:es|e[nrm]?)? Programm|(?:F[567]|[Ss]tartet?) (?:baut|bauen)|baut (?:das|dein|ein|und|zuerst|alle|nur)\b)(?![\w-])"),
+     "Build, nicht „Bau“, „bauen“ oder „gebaut“ im Sinn von Build (Glossar)"),
+    # „Tile“ statt „Kachel“ im Sinn von Tile (Entscheidung des Inhabers 2026-12-12; Glossar): Tile, Tileset, Tilemap, Tile-Editor, Tile-Raster. „Kachel“ als Baustein der Oberfläche
+    # (Startseite: „Ersatzkachel“, Kacheln der Zeichenübersicht im Zeichensatz-Editor) bleibt erlaubt; die Zusammensetzungen mit „-kachel“ in der Mitte des Wortes trifft die Regel nicht.
+    ((DE[0], DE[1]),
+     re.compile(r"(?<![\w-])Kachel(?!n, 16 je Zeile| in der Übersicht)\w*"),
+     "Tile, nicht „Kachel“ im Sinn von Tile (Glossar)"),
+    # „Map“ statt „Karte“ im Sinn der Tile-/Screen-Karte (Entscheidung des Inhabers 2026-12-12; Glossar): Map, Maps, Map-Editor, Grafik ▸ Maps. Die Regel prüft nur die eindeutigen
+    # Wörter dieser Bedeutung („Karten-Editor“, „Grafik ▸ Karten“, „Kartenkopie“, „Karten aus Tiles“). „Karte“ bleibt erlaubt als Baustein der Oberfläche
+    # (Einstellungskarte, Hover-Karte, Startseitenkarten), als SD-Karte, Speicherkarte und Belegungskarte und in Spielwelt-Wörtern („Weltkarte“, „Levelkarte“).
+    ((DE[0], DE[1]),
+     re.compile(r"(?<![\w-])Karten-Editor|▸ Karten(?![\w-])|Kartenkopie|Karten? aus (?:den )?Tiles?(?![\w-])"),
+     "Map, nicht „Karte“ im Sinn der Tile-/Screen-Map (Glossar)"),
     # „Studio“ entfällt: überall „Editor“ (nur im Wert eines Katalogeintrags; Schlüssel wie `diskstudio-…` bleiben)
     ((("crates/vc-i18n/catalog/",), ()), re.compile(r"^(?!\s*#).*stud" + "io", re.I), "nie „Studio“, immer „Editor“ (Glossar)"),
 ]

@@ -1,8 +1,8 @@
-; hello.bas - PET/CBM: natives BASIC ohne Zeilennummern, mit Marke (Label)
+; hello.bas - PET/CBM: natives BASIC ohne Zeilennummern, mit Label
 ;
 ; Zweck: kleinstes BASIC-Beispiel fuer den PET (BASIC 2 oder 4, Dialekt cbm_v2). Es zeigt, dass der Quelltext ohne Zeilennummern
-;   auskommt: die Zeilen werden beim Bauen mit 10, 20, 30 ... nummeriert und `@ende` wird durch die Zeilennummer ersetzt.
-;   Bauen: `vcc build examples/pet/basic_hello` (oder `vcc basic hello.bas --target pet -o hello.prg`); das PRG hat die Ladeadresse
+;   auskommt: die Zeilen werden beim Build mit 10, 20, 30 ... nummeriert und `@ende` wird durch die Zeilennummer ersetzt.
+;   Build: `vcc build examples/pet/basic_hello` (oder `vcc basic hello.bas --target pet -o hello.prg`); das PRG hat die Ladeadresse
 ;   $0401 (BASIC-Anfang des PET). Start im Emulator z. B. `xpet -model 4032 -autostart hello.prg` (laut Hilfeseite "PET/CBM" auf dem 4032
 ;   geprueft), sonst laden und RUN.
 ;

@@ -15,7 +15,7 @@ teil: Teil III: Prüfen
 
 ## Das brauchst du
 
-- Ein Projekt, das sich fehlerfrei bauen lässt. Wir nehmen das Übungsprogramm `farbwechsel` aus dem Kapitel [Der Debugger](kapitel:debugger). Du kannst auch das fertige Beispiel `examples/c64/programmtest` öffnen.
+- Ein Projekt, dessen Build fehlerfrei durchläuft. Wir nehmen das Übungsprogramm `farbwechsel` aus dem Kapitel [Der Debugger](kapitel:debugger). Du kannst auch das fertige Beispiel `examples/c64/programmtest` öffnen.
 - Für die **statischen Prüfungen** brauchst du keinen Emulator.
 - Für **Tests im Emulator** brauchst du VICE (in der Oberfläche laufen sie nur mit VICE; `vcc test` nimmt außerdem `atari800` und weitere, siehe [Tests mit vcc test](hilfe:tests)).
 
@@ -25,10 +25,10 @@ teil: Teil III: Prüfen
 
 Eine Testdatei hat die Endung **`.vctest`** und kann beides enthalten:
 
-- **Statische Prüfungen** (`static`) schauen sich das gebaute Programm an, ohne es auszuführen: Größe, Speicherüberlappungen, Zeropage-Nutzung, Zyklen.
+- **Statische Prüfungen** (`static`) schauen sich das Programm aus dem Build an, ohne es auszuführen: Größe, Speicherüberlappungen, Zeropage-Nutzung, Zyklen.
 - **Tests im Emulator** (`tests`) rufen einzelne Unterprogramme mit bestimmten Startwerten auf und prüfen das Ergebnis. Dafür startet VintageCoder VICE, schreibt dein Programm in den Speicher und ruft das Unterprogramm über eine „Falle“ (ein Stück Code im freien RAM) auf.
 
-Wichtig: Die Tests prüfen das **gebaute** Programm. Baue also zuerst (F7). Die IDE liest `build/farbwechsel.prg` und die `.vcdbg`-Datei daneben (sie enthält die Namen deiner Labels).
+Wichtig: Die Tests prüfen das Programm **aus dem Build**. Starte also zuerst den Build (F7). Die IDE liest `build/farbwechsel.prg` und die `.vcdbg`-Datei daneben (sie enthält die Namen deiner Labels).
 
 ## Eine Testdatei anlegen
 
@@ -62,7 +62,7 @@ Was darin steht:
 | Feld | Bedeutung |
 |---|---|
 | `kind`, `target` | immer `"test"`; das Zielsystem des Programms |
-| `program` | die gebaute Programmdatei, relativ zur Testdatei |
+| `program` | die Programmdatei aus dem Build, relativ zur Testdatei |
 | `static` | die statischen Prüfungen, jede mit `check` |
 | `tests` | die Tests im Emulator |
 | `setup` | Startwerte: `mem` (Adresse → Byte), die Register `a`, `x`, `y`, `sp`, `p` und die Flags |
@@ -93,7 +93,7 @@ Mit **Ziel** bestimmst du, wo die Tests laufen. Die Auswahl bietet:
 
 > **Info:** Tests auf echter Hardware (Ultimate 64) und die Zyklenmessung über die Ultimate gibt es in der Oberfläche noch nicht. Sie laufen auf der Kommandozeile (siehe unten).
 
-Die erste Prüfung kannst du sofort machen: Baue mit **F7**, stelle **Ziel** auf *Nur statische Prüfungen* und klicke **Alle ausführen**. Es laufen die drei statischen Prüfungen, sie sind alle bestanden:
+Die erste Prüfung kannst du sofort machen: Starte den Build mit **F7**, stelle **Ziel** auf *Nur statische Prüfungen* und klicke **Alle ausführen**. Es laufen die drei statischen Prüfungen, sie sind alle bestanden:
 
 ```
 OK  Größe alle Segmente ≤ 200  $20 (32 Bytes)
@@ -123,9 +123,9 @@ Typisch sieht eine Fehlermeldung so aus: *Erwartung „peekw($0200) == 90000“ 
 
 ### Einen Test im Debugger untersuchen
 
-Schlägt ein Test fehl und du siehst nicht, warum, wähle ihn aus und klicke auf **Diesen Test debuggen**. Den Knopf gibt es nur bei Emulatortests mit „Falle“, nicht bei statischen Prüfungen, Mailbox- oder Messtests. VintageCoder startet eine Debug-Sitzung mit der „Falle“ des Tests und öffnet den Bereich **Debug**. Dort steht neben dem Status der Hinweis **Test-Sitzung**. Das Programm hält gleich am Anfang des Aufrufs an, mit den Startwerten aus dem `setup`. Von dort gehst du Schritt für Schritt weiter und siehst Register, Flags und Speicher (siehe [Der Debugger](kapitel:debugger)). Dieser Knopf baut nicht neu: Baue vorher mit **F7**, damit das Programm zum Test passt. Nicht für jedes Zielsystem gibt es das Debuggen im Trap-Modus; dann meldet VintageCoder das.
+Schlägt ein Test fehl und du siehst nicht, warum, wähle ihn aus und klicke auf **Diesen Test debuggen**. Den Knopf gibt es nur bei Emulatortests mit „Falle“, nicht bei statischen Prüfungen, Mailbox- oder Messtests. VintageCoder startet eine Debug-Sitzung mit der „Falle“ des Tests und öffnet den Bereich **Debug**. Dort steht neben dem Status der Hinweis **Test-Sitzung**. Das Programm hält gleich am Anfang des Aufrufs an, mit den Startwerten aus dem `setup`. Von dort gehst du Schritt für Schritt weiter und siehst Register, Flags und Speicher (siehe [Der Debugger](kapitel:debugger)). Dieser Knopf wiederholt den Build nicht: Starte ihn vorher mit **F7**, damit das Programm zum Test passt. Nicht für jedes Zielsystem gibt es das Debuggen im Trap-Modus; dann meldet VintageCoder das.
 
-![Der Bereich Debug mit dem Hinweis Test-Sitzung neben dem Status; das Programm hält am Anfang des gewählten Tests an.](bild:debug-test-sitzung "Eine Debug-Sitzung für einen einzelnen Test.")
+![Der Bereich Debug mit „Angehalten bei $C000 · Test-Sitzung“ in der Titelzeile (programmtest.asm); das Programm hält am Anfang des gewählten Tests. Die Mitte zeigt die Ansicht Code + Disassembly ab $C000, links steht ein Haltepunkt der Art Ausführen auf $C003.](bild:debug-test-sitzung "Eine Debug-Sitzung für einen einzelnen Test.")
 
 ## Schritt für Schritt: Einen Fehlschlag lesen
 
@@ -162,7 +162,7 @@ So liest du jede Meldung: Zuerst die Erwartung, dann die beiden Werte, dann die 
 
 Das mitgelieferte Beispiel zeigt alle Arten von Prüfungen an einem kleinen Programm.
 
-1. Wähle auf der Startseite beim Beispiel `programmtest` für den C64 **Kopieren …**, öffne die Kopie und baue mit **F7**.
+1. Wähle auf der Startseite beim Beispiel `programmtest` für den C64 **Kopieren …**, öffne die Kopie und starte den Build mit **F7**.
 2. Führe die Tests mit **Ziel** *Nur statische Prüfungen* aus. *Erwartet:* Ein Hinweis zum Zyklenbudget von `next_color`; zwei Zyklenprüfungen sind übersprungen, weil ihr Code eine Schleife bzw. ein `jsr` enthält; die Tests im Emulator sind übersprungen.
 3. Stelle **Ziel** auf VICE und führe erneut aus. *Erwartet:* Die vier Tests aus `programmtest.vctest` sind bestanden (`next_color` mit zwei Startwerten, `irq_handler`, `clear_text`) und nennen ihre gemessenen Zyklen.
 4. Öffne `programmtest.vctest` und lies die vier Einträge unter `tests`. Ändere in einem den Startwert und überlege vor dem Lauf, welche Erwartung jetzt scheitern muss.
@@ -280,7 +280,7 @@ vcc test examples/c64/programmtest
 vcc test examples/c64/programmtest --backend vice
 ```
 
-Der erste Aufruf baut, der zweite führt nur die statischen Prüfungen aus (Tests im Emulator werden „übersprungen“), der dritte nimmt VICE dazu. Der Exit-Code ist 1 bei Fehlern oder Zeitüberschreitungen, Hinweise und übersprungene Tests ändern ihn nicht. Mit `--junit datei.xml` schreibt `vcc test` zusätzlich JUnit-XML. Weitere Schalter: `--filter TEXT`, `--strict`, `--poll`.
+Der erste Aufruf führt den Build aus, der zweite führt nur die statischen Prüfungen aus (Tests im Emulator werden „übersprungen“), der dritte nimmt VICE dazu. Der Exit-Code ist 1 bei Fehlern oder Zeitüberschreitungen, Hinweise und übersprungene Tests ändern ihn nicht. Mit `--junit datei.xml` schreibt `vcc test` zusätzlich JUnit-XML. Weitere Schalter: `--filter TEXT`, `--strict`, `--poll`.
 
 Im Beispiel `programmtest` sieht die Ausgabe ohne Emulator so aus (gekürzt):
 
@@ -304,8 +304,8 @@ Die Zahlen am Ende zählen alle drei Testdateien des Ordners. Nur eine Datei nim
 | Problem | Ursache und Lösung |
 |---|---|
 | Alle Tests „übersprungen“ | In **Ziel** ist „Nur statische Prüfungen“ gewählt, oder VICE ist nicht gefunden. Wähle VICE im Feld **Ziel**; steht VICE dort nicht, hat VintageCoder ihn nicht gefunden (die Startseite zeigt die erkannten Emulatoren). |
-| Die Prüfungen finden das Programm nicht | Du hast nicht gebaut, oder `program` zeigt auf die falsche Datei. Baue mit F7 und prüfe den Pfad (relativ zur Testdatei oder zu einem übergeordneten Ordner). |
-| Namen aus dem Programm werden nicht erkannt | Die `.vcdbg`-Datei neben dem Programm ist veraltet: neu bauen. |
+| Die Prüfungen finden das Programm nicht | Du hast keinen Build gestartet, oder `program` zeigt auf die falsche Datei. Starte den Build mit F7 und prüfe den Pfad (relativ zur Testdatei oder zu einem übergeordneten Ordner). |
+| Namen aus dem Programm werden nicht erkannt | Die `.vcdbg`-Datei neben dem Programm ist veraltet: Build wiederholen. |
 | Test schlägt fehl, obwohl das Programm richtig scheint | Der Test hat etwas im `setup` vergessen. Das Hauptprogramm läuft nicht, und Zeropage und Chips behalten ihre Werte aus dem vorigen Test. |
 | „Zyklen … nicht bestimmbar“ | Schleife, `jsr` oder `jmp (…)` im Weg. Teile das Unterprogramm in Stücke ohne Schleife oder messe im Emulator. |
 | Zeitüberschreitung | Die Falle wurde nicht erreicht, zum Beispiel weil das Unterprogramm in einer Endlosschleife endet. Prüfe `call` und `timeoutMs`. |

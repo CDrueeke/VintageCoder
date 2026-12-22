@@ -69,7 +69,7 @@ Reserved variables (Commodore): `ST`, `TI`, `DS`; from BASIC 3.5 also `ER`, `EL`
 |---|---|
 | `vcc build` | build the project, including BASIC sources (`vcc build project`, `--main`) |
 | `vcc basic datei.bas` | build a `.bas` or `.lst` file (`--target`, `--dialect`, `--memory`, `--start`, `--step`, `-D`, `--compact`, `-o`) |
-| `vcc basic datei.bas --check` | only check: print warnings B150 to B167, write nothing (`--no-check` switches the check off, `--disable B152,B154` single warnings) |
+| `vcc basic datei.bas --check` | only check: print warnings B150 to B167 and B202, write nothing (`--no-check` switches the check off, `--disable B152,B154` single warnings) |
 | `vcc basic --to-labels datei.bas` | convert line numbers to labels (`--to-numbers`: labels to numbers, `--renumber`: renumber; `--preview`, `--write`, `--range from-to`) |
 | `vcc basic --tokenize datei.lst` | tokenize a classic listing with line numbers |
 | `vcc basic --detokenize datei.prg` | output a program as a listing |
@@ -104,13 +104,15 @@ Messages have the form `datei.bas:LINE: error CODE: text`. For included files, `
 | B150 to B159 | warnings of the syntax check | suspicious places, see [BASIC](help:basic) (section syntax check); can be switched off |
 | B160, B161, B162, B166 | line numbers and labels mixed; conversion not possible; computed jump target; mode of an included file does not fit | when building and converting, see [Labels](help:basic-labels) |
 | B167, B168 | `'` is not a comment character; invalid marker line `;@name` | warning |
-| B169 | long variable names stay off because a command sticks | Warning: separate the commands, see [Long names](help:basic-names) |
+| B202 | uppercase letters in a string | warning (Commodore), can be disabled |
+| B169 | long variable names stay off because a space is missing before or after a command | Warning: separate the commands, see [Long names](help:basic-names) |
 | B170, B178 | dialect does not fit the target system; unknown dialect | `#dialect` or project setting |
 | B172, B174, B175, B176 | `#define` with a keyword, wrong spelling, `#if` built wrongly, `#define` circular | see [Directives](help:basic-directives) |
 | B173, B177 | `#asm`: line numbers not enough for the DATA lines; spelling, missing label, code too large, old name `#blob` | see [Directives](help:basic-directives) |
 | B179 | word is never given a value | Warning: check the spelling, see [Long names](help:basic-names) |
 | B190, B191, B192 | `#numbering` written wrongly; value range; numbers not enough (with a suggestion for the step) | see [Labels](help:basic-labels) |
 | B193, B194, B195, B196 | medium cannot be included; old path `build/export/...`; program larger than the free memory; several media and `RESTORE @label` in BASIC V2 | see [Directives](help:basic-directives) |
+| B197, B198, B199, B200, B201 | DATA loader: addition not understood; not available for system or medium; no room; variable `ZA`/`ZB` used twice; little free memory | see [Directives](help:basic-directives) |
 | W313 | `'a', 'b' differ only after the first 2 characters ...` | warning: long names with the same beginning, mapped separately |
 
 The codes **E...** and **I...** belong to [basic2asm](help:basic-tools) (E3xx: constructs that cannot be translated, I110-I113: notes on the integer stage). Codes **E2...** and **W2...** come from the [assembler](help:asm-index).

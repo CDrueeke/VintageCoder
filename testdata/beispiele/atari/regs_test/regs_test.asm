@@ -23,7 +23,7 @@
 ;   Die Werte sind absichtlich unterscheidbar gewählt, nicht musikalisch gemeint; AUDF1/AUDC1 geben (je nach Takt) einen Ton aus.
 ;
 ; SPEICHER: Programm ab $2000, keine Daten, keine Zeropage.
-; BAUEN:    vcc asm examples/atari/regs_test/regs_test.asm --target atari8 --cpu sally -o regs_test.xex
+; BUILD:    vcc asm examples/atari/regs_test/regs_test.asm --target atari8 --cpu sally -o regs_test.xex
 ; =====================================================================================================================
 .target atari8
 .cpu sally { illegals = deny }

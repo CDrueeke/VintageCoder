@@ -3,7 +3,7 @@
 Breakout-Klon, Fassung für den PET mit BASIC 4 (4032) und 32 KB RAM. Schlichter als die anderen Fassungen: **keine Farbe, keine Sprites, kein Klangchip.**
 
 ## Spielen
-Bauen mit `vcc build examples/pet/prallball`; starten mit der Diskette `build/disk.d64`:
+Build mit `vcc build examples/pet/prallball`; starten mit der Diskette `build/disk.d64`:
 
 ```bash
 xpet -model 4032 -8 build/disk.d64 -keybuf 'load"*",8\nrun\n'

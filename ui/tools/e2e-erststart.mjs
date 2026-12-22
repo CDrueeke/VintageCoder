@@ -11,11 +11,11 @@ const browser = await webkit.launch(); const ctx = await browser.newContext({ vi
 const fails = []; let n = 0; const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log("FEHLER:", m); } else console.log("ok:", m); };
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message); });
 const warte = (ms = 500) => page.waitForTimeout(ms);
-const laden = async () => { await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready); await page.evaluate(async () => { await window.__vc.setLanguage("de"); }); await warte(1200); };
+const laden = async () => { await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready); await page.evaluate(async () => { await window.__vc.setLanguage("de"); }); await warte(1200); };
 const neuerStart = async () => { await page.evaluate(() => { sessionStorage.removeItem("willkommen-weg"); }); await laden(); };   // neuer Programmstart: Sitzungsspeicher leer
 const wizFile = join(home, ".config", "vintagecoder", "wizard.json");
 // Ein früherer Besuch im Bereich Musik bleibt im Webview-Speicher gemerkt (wie im Handtest)
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.evaluate(() => { localStorage.setItem("mode", "musik"); localStorage.setItem("sub-grafik", "kacheln"); });
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.evaluate(() => { localStorage.setItem("mode", "musik"); localStorage.setItem("sub-grafik", "kacheln"); });
 await laden();
 // Erststart: der Assistent öffnet sich NICHT von selbst; die Startseite zeigt die Willkommenskarte (Entscheidung des Inhabers)
 ok(await page.locator("[data-wz=assistent]").count() === 0, "Erststart: der Assistent öffnet sich nicht von selbst");

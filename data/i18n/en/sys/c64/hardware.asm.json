@@ -12,8 +12,8 @@
    "status": "maschinell"
   },
   "/L6": {
-   "de": "Speicherbelegung (LORAM/HIRAM/CHAREN) und Kassette",
-   "en": "Memory configuration (LORAM/HIRAM/CHAREN) and cassette",
+   "de": "Speicherbelegung (LORAM/HIRAM/CHAREN), beim C64 auch Kassette",
+   "en": "Memory configuration (LORAM/HIRAM/CHAREN), on the C64 also the cassette",
    "status": "maschinell"
   },
   "/L8": {
@@ -22,18 +22,18 @@
    "status": "maschinell"
   },
   "/L9": {
-   "de": "Standard-Bildschirmspeicher",
-   "en": "Default screen memory",
+   "de": "Standard-Bildschirm im C64-Modus (MEGA65-Modus: SCREEN_RAM_C65)",
+   "en": "Default screen in C64 mode (MEGA65 mode: SCREEN_RAM_C65)",
    "status": "maschinell"
   },
   "/L10": {
-   "de": "Sprite-Zeiger (bei Standard-Bildschirm)",
-   "en": "Sprite pointers (with default screen)",
+   "de": "Sprite-Zeiger bei Bildschirm ab $0400 (nicht im MEGA65-Modus)",
+   "en": "Sprite pointers with the screen at $0400 (not in MEGA65 mode)",
    "status": "maschinell"
   },
   "/L11": {
-   "de": "Farb-RAM (nur Bit 0-3)",
-   "en": "Color RAM (bits 0-3 only)",
+   "de": "Farb-RAM (C64: nur Bit 0-3; MEGA65: 8 Bit je Zelle)",
+   "en": "Colour RAM (C64: bits 0-3 only; MEGA65: 8 bits per cell)",
    "status": "maschinell"
   },
   "/L13": {

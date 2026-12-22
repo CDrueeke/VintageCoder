@@ -57,7 +57,7 @@ Am Kopf von `main.asm` stehen die Schalter (`.const`, mit `-D NAME=0` überschre
 | `FX_VIB` | 1 | Vibrato der Titelmelodie |
 | `PM_PRIOR`, `PM_WIDTH_P`, `PM_WIDTH_M` | `$11`, 0, 0 | `PRIOR`, `SIZEP0..3`, `SIZEM` |
 
-Test- und Dauerlaufschalter: `AUTOPLAY=1` (der Rechner spielt selbst, kein Titelbild), `AUTO_PLAYERS=2` (dabei zwei Spieler), `AUTOGOD=1` (unverwundbar), `TESTDEMO=1` (Zähler im RAM ab `$8520` und hexadezimal in Zeile 23: Bilder niedrig/hoch, Spiele; links davon die Bilder je Sekunde), `LIVES0=n`, `TESTSCORE=$nn` (Startpunkte), `SCRIPT=1` bis `4` (Joystickeingaben aus `tools/script*.inc`), `STARTLEVEL=$07` (Startstufe, BCD), `FLASH_HOLD=1` (das Aufblitzen bleibt stehen, für ein Bildschirmfoto), `TESTPIA=1` (Testhilfe für `troxx_pia.vctest`), `HS_HOSTTEST=1` (Bestenliste über das Host-Gerät `H1:` des Emulators). Bauen einer Variante:
+Test- und Dauerlaufschalter: `AUTOPLAY=1` (der Rechner spielt selbst, kein Titelbild), `AUTO_PLAYERS=2` (dabei zwei Spieler), `AUTOGOD=1` (unverwundbar), `TESTDEMO=1` (Zähler im RAM ab `$8520` und hexadezimal in Zeile 23: Bilder niedrig/hoch, Spiele; links davon die Bilder je Sekunde), `LIVES0=n`, `TESTSCORE=$nn` (Startpunkte), `SCRIPT=1` bis `4` (Joystickeingaben aus `tools/script*.inc`), `STARTLEVEL=$07` (Startstufe, BCD), `FLASH_HOLD=1` (das Aufblitzen bleibt stehen, für ein Bildschirmfoto), `TESTPIA=1` (Testhilfe für `troxx_pia.vctest`), `HS_HOSTTEST=1` (Bestenliste über das Host-Gerät `H1:` des Emulators). Build einer Variante:
 
 ```bash
 vcc asm main.asm --target atari8 --cpu sally -o /tmp/troxx_auto.xex -D AUTOPLAY=1 -D AUTOGOD=1 -D TESTDEMO=1
@@ -123,12 +123,12 @@ Das Werkzeug vergleicht die Kopien nach Entfernen von Kommentaren und Leerzeilen
 ## Tests
 
 ```bash
-vcc build                                       # baut build/main.xex
+vcc build                                       # erzeugt build/main.xex
 python3 tools/gen_tests.py                      # erzeugt troxx.vctest und troxx_pia.vctest neu (nur nötig nach Änderungen an Zeropage-Adressen, Zeichen oder Tests)
 vcc test troxx.vctest --backend atari800        # statische Prüfungen und Routinen im Emulator (kein Hüllenprogramm nötig)
-tools/build_pia.sh vcc                          # baut build/pia.xex mit der Testhilfe pia_read (-D TESTPIA=1)
+tools/build_pia.sh vcc                          # erzeugt build/pia.xex mit der Testhilfe pia_read (-D TESTPIA=1)
 vcc test troxx_pia.vctest --backend atari800    # Joystick-Richtungen beider Anschlüsse über die PIA
-tools/build_regel0.sh vcc                       # baut build/regel0.xex (-D ENEMY_DESTROYS_LINES=0)
+tools/build_regel0.sh vcc                       # erzeugt build/regel0.xex (-D ENEMY_DESTROYS_LINES=0)
 vcc test troxx_regel0.vctest --backend atari800 # Gegner zerstören mit ausgeschalteter Regel nichts
 ```
 

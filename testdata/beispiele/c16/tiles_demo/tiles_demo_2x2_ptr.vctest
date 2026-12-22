@@ -75,7 +75,7 @@
    "timeoutMs": 20000
   },
   {
-   "name": "tile_put: Kachel 5 nach (2,3)",
+   "name": "tile_put: Tile 5 nach (2,3)",
    "setup": {
     "a": "5",
     "x": 2,
@@ -95,7 +95,7 @@
    "timeoutMs": 2000
   },
   {
-   "name": "tile_put: Kachel 0 nach (14,9)",
+   "name": "tile_put: Tile 0 nach (14,9)",
    "setup": {
     "a": "0",
     "x": 14,
@@ -115,7 +115,7 @@
    "timeoutMs": 2000
   },
   {
-   "name": "tile_put: Kachel 3 nach (0,0)",
+   "name": "tile_put: Tile 3 nach (0,0)",
    "setup": {
     "a": "3",
     "x": 0,

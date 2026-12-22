@@ -25,7 +25,7 @@ Optionen:
   --base URL_ODER_PFAD         Oeffentlicher Stand, auf den aufgesetzt wird (Standard: das oeffentliche Repository auf GitHub).
   --message TEXT               Nachricht des neuen Commits (Standard: "VintageCoder <Version aus Cargo.toml>").
   --message-file DATEI         Nachricht aus einer Datei.
-  --verify                     Wie bei export-public.sh: Bauen und Testen aus dem Export in einem frischen Ordner (dauert mehrere Minuten).
+  --verify                     Wie bei export-public.sh: Build und Tests aus dem Export in einem frischen Ordner (dauert mehrere Minuten).
   --allow-dirty                Arbeitsbaum nicht auf Sauberkeit pruefen (nur fuer Proben).
   -h, --help                   diese Hilfe
 

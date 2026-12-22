@@ -1,7 +1,7 @@
 {
   "$schema": "https://vintagecoder.dev/schema/cpu-1.json",
   "id": "45gs02",
-  "_comment": "MEGA65 45GS02 (65CE02-Befehlssatz). Tabelle und 40-MHz-Zyklen aus den Tabellen des Xemu-Projekts (lgblgblgb/xemu, GPLv2+), erzeugt von tools/gen_cpu_mega65.py. Lange Sprünge: Präfix L (LBNE …).",
+  "_comment": "MEGA65 45GS02 (65CE02-Befehlssatz). Tabelle und 40-MHz-Zyklen aus den Tabellen des Xemu-Projekts (lgblgblgb/xemu, GPLv2+), erzeugt von tools/gen_cpu_mega65.py; Sprünge, BBR/BBS und Q-Befehle nach Messungen am MEGA65 (ROM 920413, tools/cpu45_messung.py): Flag t = +1, T = +2 bei genommenem Sprung. Lange Sprünge: Präfix L (LBNE …).",
   "registers": [
     "A",
     "X",
@@ -49,6 +49,85 @@
     "DEQ": "DEC",
     "NEGQ": "NEG"
   },
+  "quadCycles": {
+    "LDQ": {
+      "zp": 10,
+      "abs": 11,
+      "izz": 13,
+      "flat": 16
+    },
+    "STQ": {
+      "zp": 9,
+      "abs": 10,
+      "izz": 12,
+      "flat": 15
+    },
+    "ADCQ": {
+      "zp": 11,
+      "abs": 12
+    },
+    "SBCQ": {
+      "zp": 11,
+      "abs": 12
+    },
+    "ANDQ": {
+      "zp": 11,
+      "abs": 12
+    },
+    "ORQ": {
+      "zp": 11,
+      "abs": 12
+    },
+    "EORQ": {
+      "zp": 11,
+      "abs": 12
+    },
+    "CPQ": {
+      "zp": 11,
+      "abs": 12
+    },
+    "BITQ": {
+      "zp": 11,
+      "abs": 12
+    },
+    "ASLQ": {
+      "acc": 4,
+      "zp": 17,
+      "abs": 18
+    },
+    "LSRQ": {
+      "acc": 4,
+      "zp": 17,
+      "abs": 18
+    },
+    "ROLQ": {
+      "acc": 4,
+      "zp": 17,
+      "abs": 18
+    },
+    "RORQ": {
+      "acc": 4,
+      "zp": 17,
+      "abs": 18
+    },
+    "ASRQ": {
+      "acc": 4,
+      "zp": 17
+    },
+    "INQ": {
+      "acc": 4,
+      "zp": 17,
+      "abs": 18
+    },
+    "DEQ": {
+      "acc": 4,
+      "zp": 17,
+      "abs": 18
+    },
+    "NEGQ": {
+      "acc": 3
+    }
+  },
   "ops": [
     ["BRK", "imp", "$00", 1, 9, "", "BI", "official"],
     ["ORA", "izx", "$01", 2, 7, "", "NZ", "official"],
@@ -65,11 +144,11 @@
     ["TSB", "abs", "$0C", 3, 7, "", "Z", "official"],
     ["ORA", "abs", "$0D", 3, 5, "", "NZ", "official"],
     ["ASL", "abs", "$0E", 3, 7, "", "NZC", "official"],
-    ["BBR0", "zpr", "$0F", 3, 5, "", "", "official"],
-    ["BPL", "rel", "$10", 2, 2, "b", "", "official"],
+    ["BBR0", "zpr", "$0F", 3, 5, "t", "", "official"],
+    ["BPL", "rel", "$10", 2, 2, "T", "", "official"],
     ["ORA", "izy", "$11", 2, 7, "", "NZ", "official"],
     ["ORA", "izz", "$12", 2, 7, "", "NZ", "official"],
-    ["LBPL", "rl", "$13", 3, 4, "", "", "official"],
+    ["LBPL", "rl", "$13", 3, 4, "t", "", "official"],
     ["TRB", "zp", "$14", 2, 6, "", "Z", "official"],
     ["ORA", "zpx", "$15", 2, 4, "", "NZ", "official"],
     ["ASL", "zpx", "$16", 2, 6, "", "NZC", "official"],
@@ -81,7 +160,7 @@
     ["TRB", "abs", "$1C", 3, 7, "", "Z", "official"],
     ["ORA", "abx", "$1D", 3, 5, "", "NZ", "official"],
     ["ASL", "abx", "$1E", 3, 7, "", "NZC", "official"],
-    ["BBR1", "zpr", "$1F", 3, 5, "", "", "official"],
+    ["BBR1", "zpr", "$1F", 3, 5, "t", "", "official"],
     ["JSR", "abs", "$20", 3, 5, "", "", "official"],
     ["AND", "izx", "$21", 2, 7, "", "NZ", "official"],
     ["JSR", "ind", "$22", 3, 8, "", "", "official"],
@@ -90,18 +169,18 @@
     ["AND", "zp", "$25", 2, 4, "", "NZ", "official"],
     ["ROL", "zp", "$26", 2, 6, "", "NZC", "official"],
     ["RMB2", "zp", "$27", 2, 6, "", "", "official"],
-    ["PLP", "imp", "$28", 1, 4, "", "NVBDIZC", "official"],
+    ["PLP", "imp", "$28", 1, 4, "", "NVDIZC", "official"],
     ["AND", "imm", "$29", 2, 2, "", "NZ", "official"],
     ["ROL", "acc", "$2A", 1, 1, "", "NZC", "official"],
     ["TYS", "imp", "$2B", 1, 1, "", "", "official"],
     ["BIT", "abs", "$2C", 3, 5, "", "NVZ", "official"],
     ["AND", "abs", "$2D", 3, 5, "", "NZ", "official"],
     ["ROL", "abs", "$2E", 3, 7, "", "NZC", "official"],
-    ["BBR2", "zpr", "$2F", 3, 5, "", "", "official"],
-    ["BMI", "rel", "$30", 2, 2, "b", "", "official"],
+    ["BBR2", "zpr", "$2F", 3, 5, "t", "", "official"],
+    ["BMI", "rel", "$30", 2, 2, "T", "", "official"],
     ["AND", "izy", "$31", 2, 7, "", "NZ", "official"],
     ["AND", "izz", "$32", 2, 7, "", "NZ", "official"],
-    ["LBMI", "rl", "$33", 3, 4, "", "", "official"],
+    ["LBMI", "rl", "$33", 3, 4, "t", "", "official"],
     ["BIT", "zpx", "$34", 2, 4, "", "NVZ", "official"],
     ["AND", "zpx", "$35", 2, 4, "", "NZ", "official"],
     ["ROL", "zpx", "$36", 2, 6, "", "NZC", "official"],
@@ -113,8 +192,8 @@
     ["BIT", "abx", "$3C", 3, 5, "", "NVZ", "official"],
     ["AND", "abx", "$3D", 3, 5, "", "NZ", "official"],
     ["ROL", "abx", "$3E", 3, 7, "", "NZC", "official"],
-    ["BBR3", "zpr", "$3F", 3, 5, "", "", "official"],
-    ["RTI", "imp", "$40", 1, 6, "", "NVBDIZC", "official"],
+    ["BBR3", "zpr", "$3F", 3, 5, "t", "", "official"],
+    ["RTI", "imp", "$40", 1, 6, "", "NVDIZC", "official"],
     ["EOR", "izx", "$41", 2, 7, "", "NZ", "official"],
     ["NEG", "imp", "$42", 1, 1, "", "NZ", "official"],
     ["ASR", "imp", "$43", 1, 1, "", "NZC", "official"],
@@ -129,11 +208,11 @@
     ["JMP", "abs", "$4C", 3, 5, "", "", "official"],
     ["EOR", "abs", "$4D", 3, 5, "", "NZ", "official"],
     ["LSR", "abs", "$4E", 3, 7, "", "NZC", "official"],
-    ["BBR4", "zpr", "$4F", 3, 5, "", "", "official"],
-    ["BVC", "rel", "$50", 2, 2, "b", "", "official"],
+    ["BBR4", "zpr", "$4F", 3, 5, "t", "", "official"],
+    ["BVC", "rel", "$50", 2, 2, "T", "", "official"],
     ["EOR", "izy", "$51", 2, 7, "", "NZ", "official"],
     ["EOR", "izz", "$52", 2, 7, "", "NZ", "official"],
-    ["LBVC", "rl", "$53", 3, 4, "", "", "official"],
+    ["LBVC", "rl", "$53", 3, 4, "t", "", "official"],
     ["ASR", "zpx", "$54", 2, 6, "", "NZC", "official"],
     ["EOR", "zpx", "$55", 2, 4, "", "NZ", "official"],
     ["LSR", "zpx", "$56", 2, 6, "", "NZC", "official"],
@@ -145,7 +224,7 @@
     ["MAP", "imp", "$5C", 1, 3, "", "", "official"],
     ["EOR", "abx", "$5D", 3, 5, "", "NZ", "official"],
     ["LSR", "abx", "$5E", 3, 7, "", "NZC", "official"],
-    ["BBR5", "zpr", "$5F", 3, 5, "", "", "official"],
+    ["BBR5", "zpr", "$5F", 3, 5, "t", "", "official"],
     ["RTS", "imp", "$60", 1, 5, "", "", "official"],
     ["ADC", "izx", "$61", 2, 7, "", "NVZC", "official"],
     ["RTS", "imm", "$62", 2, 5, "", "", "official"],
@@ -161,11 +240,11 @@
     ["JMP", "ind", "$6C", 3, 7, "", "", "official"],
     ["ADC", "abs", "$6D", 3, 5, "", "NVZC", "official"],
     ["ROR", "abs", "$6E", 3, 7, "", "NZC", "official"],
-    ["BBR6", "zpr", "$6F", 3, 5, "", "", "official"],
-    ["BVS", "rel", "$70", 2, 2, "b", "", "official"],
+    ["BBR6", "zpr", "$6F", 3, 5, "t", "", "official"],
+    ["BVS", "rel", "$70", 2, 2, "T", "", "official"],
     ["ADC", "izy", "$71", 2, 7, "", "NVZC", "official"],
     ["ADC", "izz", "$72", 2, 7, "", "NVZC", "official"],
-    ["LBVS", "rl", "$73", 3, 4, "", "", "official"],
+    ["LBVS", "rl", "$73", 3, 4, "t", "", "official"],
     ["STZ", "zpx", "$74", 2, 3, "", "", "official"],
     ["ADC", "zpx", "$75", 2, 4, "", "NVZC", "official"],
     ["ROR", "zpx", "$76", 2, 6, "", "NZC", "official"],
@@ -177,8 +256,8 @@
     ["JMP", "iax", "$7C", 3, 7, "", "", "official"],
     ["ADC", "abx", "$7D", 3, 5, "", "NVZC", "official"],
     ["ROR", "abx", "$7E", 3, 7, "", "NZC", "official"],
-    ["BBR7", "zpr", "$7F", 3, 5, "", "", "official"],
-    ["BRA", "rel", "$80", 2, 4, "b", "", "official"],
+    ["BBR7", "zpr", "$7F", 3, 5, "t", "", "official"],
+    ["BRA", "rel", "$80", 2, 4, "", "", "official"],
     ["STA", "izx", "$81", 2, 6, "", "", "official"],
     ["STA", "isy", "$82", 2, 7, "", "", "official"],
     ["LBRA", "rl", "$83", 3, 5, "", "", "official"],
@@ -193,11 +272,11 @@
     ["STY", "abs", "$8C", 3, 4, "", "", "official"],
     ["STA", "abs", "$8D", 3, 4, "", "", "official"],
     ["STX", "abs", "$8E", 3, 4, "", "", "official"],
-    ["BBS0", "zpr", "$8F", 3, 5, "", "", "official"],
-    ["BCC", "rel", "$90", 2, 2, "b", "", "official"],
+    ["BBS0", "zpr", "$8F", 3, 5, "t", "", "official"],
+    ["BCC", "rel", "$90", 2, 2, "T", "", "official"],
     ["STA", "izy", "$91", 2, 6, "", "", "official"],
     ["STA", "izz", "$92", 2, 6, "", "", "official"],
-    ["LBCC", "rl", "$93", 3, 4, "", "", "official"],
+    ["LBCC", "rl", "$93", 3, 4, "t", "", "official"],
     ["STY", "zpx", "$94", 2, 3, "", "", "official"],
     ["STA", "zpx", "$95", 2, 3, "", "", "official"],
     ["STX", "zpy", "$96", 2, 3, "", "", "official"],
@@ -209,7 +288,7 @@
     ["STZ", "abs", "$9C", 3, 4, "", "", "official"],
     ["STA", "abx", "$9D", 3, 4, "", "", "official"],
     ["STZ", "abx", "$9E", 3, 4, "", "", "official"],
-    ["BBS1", "zpr", "$9F", 3, 5, "", "", "official"],
+    ["BBS1", "zpr", "$9F", 3, 5, "t", "", "official"],
     ["LDY", "imm", "$A0", 2, 2, "", "NZ", "official"],
     ["LDA", "izx", "$A1", 2, 7, "", "NZ", "official"],
     ["LDX", "imm", "$A2", 2, 2, "", "NZ", "official"],
@@ -225,11 +304,11 @@
     ["LDY", "abs", "$AC", 3, 5, "", "NZ", "official"],
     ["LDA", "abs", "$AD", 3, 5, "", "NZ", "official"],
     ["LDX", "abs", "$AE", 3, 5, "", "NZ", "official"],
-    ["BBS2", "zpr", "$AF", 3, 5, "", "", "official"],
-    ["BCS", "rel", "$B0", 2, 2, "b", "", "official"],
+    ["BBS2", "zpr", "$AF", 3, 5, "t", "", "official"],
+    ["BCS", "rel", "$B0", 2, 2, "T", "", "official"],
     ["LDA", "izy", "$B1", 2, 7, "", "NZ", "official"],
     ["LDA", "izz", "$B2", 2, 7, "", "NZ", "official"],
-    ["LBCS", "rl", "$B3", 3, 4, "", "", "official"],
+    ["LBCS", "rl", "$B3", 3, 4, "t", "", "official"],
     ["LDY", "zpx", "$B4", 2, 4, "", "NZ", "official"],
     ["LDA", "zpx", "$B5", 2, 4, "", "NZ", "official"],
     ["LDX", "zpy", "$B6", 2, 4, "", "NZ", "official"],
@@ -241,7 +320,7 @@
     ["LDY", "abx", "$BC", 3, 5, "", "NZ", "official"],
     ["LDA", "abx", "$BD", 3, 5, "", "NZ", "official"],
     ["LDX", "aby", "$BE", 3, 5, "", "NZ", "official"],
-    ["BBS3", "zpr", "$BF", 3, 5, "", "", "official"],
+    ["BBS3", "zpr", "$BF", 3, 5, "t", "", "official"],
     ["CPY", "imm", "$C0", 2, 2, "", "NZC", "official"],
     ["CMP", "izx", "$C1", 2, 7, "", "NZC", "official"],
     ["CPZ", "imm", "$C2", 2, 2, "", "NZC", "official"],
@@ -257,11 +336,11 @@
     ["CPY", "abs", "$CC", 3, 5, "", "NZC", "official"],
     ["CMP", "abs", "$CD", 3, 5, "", "NZC", "official"],
     ["DEC", "abs", "$CE", 3, 7, "", "NZ", "official"],
-    ["BBS4", "zpr", "$CF", 3, 5, "", "", "official"],
-    ["BNE", "rel", "$D0", 2, 2, "b", "", "official"],
+    ["BBS4", "zpr", "$CF", 3, 5, "t", "", "official"],
+    ["BNE", "rel", "$D0", 2, 2, "T", "", "official"],
     ["CMP", "izy", "$D1", 2, 7, "", "NZC", "official"],
     ["CMP", "izz", "$D2", 2, 7, "", "NZC", "official"],
-    ["LBNE", "rl", "$D3", 3, 4, "", "", "official"],
+    ["LBNE", "rl", "$D3", 3, 4, "t", "", "official"],
     ["CPZ", "zp", "$D4", 2, 4, "", "NZC", "official"],
     ["CMP", "zpx", "$D5", 2, 4, "", "NZC", "official"],
     ["DEC", "zpx", "$D6", 2, 6, "", "NZ", "official"],
@@ -273,7 +352,7 @@
     ["CPZ", "abs", "$DC", 3, 5, "", "NZC", "official"],
     ["CMP", "abx", "$DD", 3, 5, "", "NZC", "official"],
     ["DEC", "abx", "$DE", 3, 7, "", "NZ", "official"],
-    ["BBS5", "zpr", "$DF", 3, 5, "", "", "official"],
+    ["BBS5", "zpr", "$DF", 3, 5, "t", "", "official"],
     ["CPX", "imm", "$E0", 2, 2, "", "NZC", "official"],
     ["SBC", "izx", "$E1", 2, 7, "", "NVZC", "official"],
     ["LDA", "isy", "$E2", 2, 8, "", "NZ", "official"],
@@ -289,11 +368,11 @@
     ["CPX", "abs", "$EC", 3, 5, "", "NZC", "official"],
     ["SBC", "abs", "$ED", 3, 5, "", "NVZC", "official"],
     ["INC", "abs", "$EE", 3, 7, "", "NZ", "official"],
-    ["BBS6", "zpr", "$EF", 3, 5, "", "", "official"],
-    ["BEQ", "rel", "$F0", 2, 2, "b", "", "official"],
+    ["BBS6", "zpr", "$EF", 3, 5, "t", "", "official"],
+    ["BEQ", "rel", "$F0", 2, 2, "T", "", "official"],
     ["SBC", "izy", "$F1", 2, 7, "", "NVZC", "official"],
     ["SBC", "izz", "$F2", 2, 7, "", "NVZC", "official"],
-    ["LBEQ", "rl", "$F3", 3, 4, "", "", "official"],
+    ["LBEQ", "rl", "$F3", 3, 4, "t", "", "official"],
     ["PHW", "imw", "$F4", 3, 6, "", "", "official"],
     ["SBC", "zpx", "$F5", 2, 4, "", "NVZC", "official"],
     ["INC", "zpx", "$F6", 2, 6, "", "NZ", "official"],
@@ -305,6 +384,6 @@
     ["PHW", "abs", "$FC", 3, 9, "", "", "official"],
     ["SBC", "abx", "$FD", 3, 5, "", "NVZC", "official"],
     ["INC", "abx", "$FE", 3, 7, "", "NZ", "official"],
-    ["BBS7", "zpr", "$FF", 3, 5, "", "", "official"]
+    ["BBS7", "zpr", "$FF", 3, 5, "t", "", "official"]
   ]
 }

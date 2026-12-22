@@ -41,16 +41,16 @@ exportdlg-adresse-ungueltig = ● Adresse ungültig
 exportdlg-bereit-gesamt-byte = ● bereit · { $gesamt } Byte
 
 # Kontext: exportdlg.rs, text
-exportdlg-kachel-layout = Kachel-Layout
+exportdlg-kachel-layout = Tile-Layout
 
 # Kontext: exportdlg.rs, zeile
-exportdlg-kachel-tabellen = Kachel-Tabellen
+exportdlg-kachel-tabellen = Tile-Tabellen
 
 # Kontext: exportdlg.rs, zeile
-exportdlg-karte = Karte
+exportdlg-karte = Map
 
 # Kontext: exportdlg.rs, zeile
-exportdlg-kachelindex = Kachelindex
+exportdlg-kachelindex = Tile-Index
 
 # Kontext: exportdlg.rs, zeile
 exportdlg-8-bit = 8 Bit
@@ -59,10 +59,13 @@ exportdlg-8-bit = 8 Bit
 exportdlg-16-bit = 16 Bit
 
 # Kontext: exportdlg.rs, text
-exportdlg-speicher-p1-byte-kacheln-p2-farben = Speicher { $p1 } Byte (Kacheln { $p2 }, Farben { $p3 }, Eigenschaften { $p4 }, Zeichensatz { $p5 }, Karten { $p6 }, Zellen { $p7 }) · mit { $p8 }-Bit-Index { $p9 } Byte
+exportdlg-speicher-p1-byte-kacheln-p2-farben = Speicher { $p1 } Byte (Tiles { $p2 }, Farben { $p3 }, Eigenschaften { $p4 }, Zeichensatz { $p5 }, Maps { $p6 }, Zellen { $p7 }) · mit { $p8 }-Bit-Index { $p9 } Byte
 
 # Kontext: exportdlg.rs, text
-exportdlg-hinweis-die-kachel-bibliothek-tiles-use = Hinweis: die Kachel-Bibliothek (tiles_use) kennt nur planar, zeilenweise, 8 Bit; andere Layouts brauchen eigene Routinen.
+exportdlg-hinweis-die-kachel-bibliothek-tiles-use = Hinweis: die Tile-Bibliothek (tiles_use) kennt nur planar, zeilenweise, 8 Bit; andere Layouts brauchen eigene Routinen.
 
 # Kontext: manuell
 exportdlg-basic-programm-play = BASIC-Programm (PLAY)
+
+# Kontext: Export mit DATA-Loader, Feld „Eigene Adresse“
+exportdlg-adresse-ungueltig-loader = Keine gültige Adresse, z. B. $3000

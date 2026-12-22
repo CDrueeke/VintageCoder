@@ -30,7 +30,7 @@ pub const DEFAULT_PORT: u16 = 6502;
 /// Größte Länge, die `debug.read_memory` je Aufruf liefert
 const READ_CHUNK: usize = 256;
 
-pub struct Fujisan { child: Option<Child>, rd: BufReader<TcpStream>, wr: TcpStream, next_id: u64, bps: Vec<u16>, running: bool }
+pub struct Fujisan { child: Option<Child>, /** beendet ein selbst gestartetes Fujisan, wenn die Anwendung ohne `stop` endet (dev#132) */ wache: Option<crate::kinder::Wache>, rd: BufReader<TcpStream>, wr: TcpStream, next_id: u64, bps: Vec<u16>, running: bool }
 
 /// `"$A9"` oder `"A9"` → Zahl
 fn hex(v: &Value) -> Option<u32> {
@@ -73,10 +73,11 @@ impl Fujisan {
         cmd.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
         if let Some(d) = dir.filter(|d| !d.as_os_str().is_empty()) { cmd.current_dir(d); }
         let mut child = cmd.spawn().map_err(|e| format!("{exe}: {e}"))?;
+        let wache = crate::kinder::bewachen(&child, "");
         let end = Instant::now() + Duration::from_secs(20);
         loop {
             match Self::connect(port, None) {
-                Ok(mut f) => { f.child = Some(child); return Ok(f); }
+                Ok(mut f) => { f.child = Some(child); f.wache = Some(wache); return Ok(f); }
                 Err(e) => {
                     if let Ok(Some(st)) = child.try_wait() { return Err(vc_i18n::t!("emu-fujisan-wurde-beendet-st-bevor-der", st = st.to_string())); }
                     if Instant::now() > end { let _ = child.kill(); return Err(vc_i18n::t!("emu-fujisan-antwortet-auf-port-port-nicht", port = &port, e = e.to_string())); }
@@ -97,7 +98,7 @@ impl Fujisan {
         s.set_read_timeout(Some(Duration::from_secs(8))).map_err(|e| e.to_string())?;
         s.set_nodelay(true).ok();
         let wr = s.try_clone().map_err(|e| e.to_string())?;
-        let mut f = Fujisan { child, rd: BufReader::new(s), wr, next_id: 0, bps: vec![], running: false };
+        let mut f = Fujisan { child, wache: None, rd: BufReader::new(s), wr, next_id: 0, bps: vec![], running: false };
         let hello = f.read_line()?;
         if hello["event"] != "connected" || hello["data"]["emulator"] != "Fujisan" { return Err(vc_i18n::t!("emu-auf-dem-port-antwortet-kein-fujisan", hello = hello.to_string())); }
         Ok(f)
@@ -181,6 +182,7 @@ pub fn install_hint() -> String {
 
 impl Backend for Fujisan {
     fn name(&self) -> &str { "Fujisan" }
+    fn komponente(&self) -> crate::Komponente { crate::Komponente::Fujisan }
     fn caps(&self) -> Caps { Caps { registers: true, step: true, breakpoints: true, watch: false } }
     /// Alle Register und Flags (über den Vorspann), keine Zyklenzählung
     fn trap_caps(&self) -> TrapCaps { TrapCaps { set_regs: true, cycles: false } }
@@ -268,6 +270,7 @@ impl Backend for Fujisan {
     fn last_hit(&mut self) -> Option<Hit> { let pc = self.registers().ok()?.pc; self.bps.contains(&pc).then_some(Hit::Exec(pc)) }
     fn stop(&mut self) {
         if let Some(mut c) = self.child.take() { let _ = c.kill(); let _ = c.wait(); }
+        self.wache = None;
     }
 }
 

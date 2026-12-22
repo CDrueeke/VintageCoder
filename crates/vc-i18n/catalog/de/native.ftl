@@ -11,10 +11,10 @@ native-starten = Starten
 native-debuggen = Debuggen
 
 # Kontext: native.rs, Text
-native-bauen-laeuft = Bauen, läuft
+native-bauen-laeuft = Build, läuft
 
 # Kontext: native.rs, Text
-native-bauen = Bauen
+native-bauen = Build
 
 # Kontext: native.rs, Text
 native-befehl-oder-datei-suchen = Befehl oder Datei suchen
@@ -50,7 +50,7 @@ native-name-zustand = { $name }, { $zustand }
 native-bereiche = Bereiche
 
 # Kontext: Zustand für Bildschirmleser (native.rs)
-native-baut = baut
+native-baut = Build läuft
 
 # Kontext: manuell
 native-ausgeklappt = ausgeklappt

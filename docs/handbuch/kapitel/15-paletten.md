@@ -59,7 +59,7 @@ vcc media new pal --profile mega65.palette
 ```
 
 1. **Projekt öffnen:** Öffne dein MEGA65-Projekt. *Erwartet:* Im Projektbaum liegt `graphics/pal.vcpal`.
-2. **Palette öffnen:** Wähle oben den Hauptbereich **Grafik** und in der zweiten Reihe **Palette**. Ist noch nichts offen, zeigt der Editor die **Palettendateien** des Projekts als Knöpfe; klicke auf `graphics/pal.vcpal`. Ein Doppelklick auf die Datei im Projektbaum öffnet sie ebenfalls im Palette-Editor. *Erwartet:* links ein Raster mit 256 Farbfeldern, rechts die Karte **Farbe 0**.
+2. **Palette öffnen:** Wähle oben den Hauptbereich **Grafik** und im Menü des Knopfs **Palette**. Ist noch nichts offen, zeigt der Editor die **Palettendateien** des Projekts als Knöpfe; klicke auf `graphics/pal.vcpal`. Ein Doppelklick auf die Datei im Projektbaum öffnet sie ebenfalls im Palette-Editor. *Erwartet:* links ein Raster mit 256 Farbfeldern, rechts die Karte **Farbe 0**.
 3. **Eintrag wählen:** Klick auf ein Feld (16 Felder je Zeile) oder Pfeiltasten. *Erwartet:* Rechts erscheint die Karte **Farbe n** mit dem Farbfeld, die Fußzeile nennt Nummer und Hexwert, zum Beispiel „Farbe 3 ($03) von 256“.
 4. **Farbe ändern:** Ziehe die Regler **Rot**, **Grün** und **Blau** (je 0 bis 255), oder gib im Feld **Hexwert** eine Farbe als `#rrggbb` ein und bestätige mit der Eingabetaste. *Erwartet:* Das Feld im Raster zeigt die neue Farbe, in der Fußzeile steht „● ungespeichert“.
 5. **Zurück:** **Cmd/Strg+Z**; **Cmd/Strg+Umschalt+Z** holt den Schritt zurück. **Standardpalette** (Knopf über dem Raster) setzt alle Einträge auf die mitgelieferte Palette.
@@ -78,7 +78,7 @@ Im Raster bewegst du dich mit den Pfeiltasten (Bild auf und Bild ab springen vie
 
 ![Der Paletten-Editor im Bereich „Grafik“ für die MEGA65-Palette pal mit 256 Farben. In der Mitte ein Raster aus 16 mal 16 Farbfeldern, das erste Feld ist gewählt. Rechts die Karten „FARBE 0“ mit Vorschau, Reglern „ROT“, „GRÜN“, „BLAU“, dem Feld „HEXWERT“ mit #000000, „IM EINSATZ“ und „AUSGABE“.](bild:palette-mega65 "Der Paletten-Editor des MEGA65 mit 256 Farbfeldern und der Karte für den gewählten Eintrag.")
 
-**Im Einsatz** listet die Dateien deines Projekts, die den gewählten Farbindex verwenden (Sprite, Player/Missile, Zeichensatz, Kacheln oder Bildschirm); ein Klick auf den Dateinamen öffnet die Datei. Wird die Farbe nirgends benutzt, steht dort „Diese Farbe wird in keiner Mediendatei des Projekts verwendet.“ Unter **Ausgabe** steht, wie groß die Daten als Assembler-Text sind, mit einem zweiten Knopf **Exportieren …**.
+**Im Einsatz** listet die Dateien deines Projekts, die den gewählten Farbindex verwenden (Sprite, Player/Missile, Zeichensatz, Tiles oder Bildschirm); ein Klick auf den Dateinamen öffnet die Datei. Wird die Farbe nirgends benutzt, steht dort „Diese Farbe wird in keiner Mediendatei des Projekts verwendet.“ Unter **Ausgabe** steht, wie groß die Daten als Assembler-Text sind, mit einem zweiten Knopf **Exportieren …**.
 
 Tasten: **Cmd/Strg+Z** und **Cmd/Strg+Umschalt+Z**, **Cmd/Strg+S**, **Cmd/Strg+Umschalt+E** (Export). Die Befehlspalette (**Cmd/Strg+K**) bietet dieselben Befehle an.
 
@@ -86,7 +86,7 @@ Tasten: **Cmd/Strg+Z** und **Cmd/Strg+Umschalt+Z**, **Cmd/Strg+S**, **Cmd/Strg+U
 
 ## Export und Einbinden
 
-**Exportieren …** öffnet den Export-Dialog. Dort wählst du das **Format** (**Assembler**, **Konstanten**, **Binär**, **PRG** oder **BASIC DATA**), den **Namen** und je nach Format eine **Adresse**; die **Vorschau** zeigt Text und Bytes. **In Projekt speichern** schreibt die Palette nach `build/export/<name>.asm`; **Als Include einfügen** setzt zusätzlich die `.include`-Zeile in den unter **Ziel im Quelltext** gewählten Quelltext. Zum Einbinden brauchst du den Export nicht: `.include "graphics/<name>.vcpal"` wandelt die Palette beim Bauen von selbst um, wie bei den anderen Editoren.
+**Exportieren …** öffnet den Export-Dialog. Dort wählst du das **Format** (**Assembler**, **Konstanten**, **Binär**, **PRG** oder **BASIC DATA**), den **Namen** und je nach Format eine **Adresse**; die **Vorschau** zeigt Text und Bytes. **In Projekt speichern** schreibt die Palette nach `build/export/<name>.asm`; **Als Include einfügen** setzt zusätzlich die `.include`-Zeile in den unter **Ziel im Quelltext** gewählten Quelltext. Zum Einbinden brauchst du den Export nicht: `.include "graphics/<name>.vcpal"` wandelt die Palette beim Build von selbst um, wie bei den anderen Editoren.
 
 Die Datei enthält drei Tabellen zu je 256 Bytes: `<name>_red`, `<name>_green` und `<name>_blue`. Der Export kümmert sich dabei um eine Eigenheit der Hardware: Die Palettenregister `$D100`, `$D200` und `$D300` erwarten die beiden Nibbles (vier Bit) jedes Werts **vertauscht**. Das musst du nicht selbst umrechnen.
 
@@ -123,8 +123,8 @@ done:   jmp done
 - Die ersten Zeilen schalten die Zusatzregister des VIC-IV frei.
 - Die Schleife kopiert die 256 Einträge aus den drei Tabellen nach `$D100`, `$D200` und `$D300`.
 
-1. Speichere den Text als Programm deines Projekts, baue mit **F7**, starte mit **F5** (Xemu).
-2. Ändere im Palette-Editor einen Eintrag, speichere, baue und starte neu. Im Export-Dialog (Vorschau, Reiter **Hex**) siehst du die Bytes der Tabellen. Denk daran: Sie enthalten die Nibbles vertauscht (aus `$8A` wird `$A8`).
+1. Speichere den Text als Programm deines Projekts, starte den Build mit **F7** und das Programm mit **F5** (Xemu).
+2. Ändere im Palette-Editor einen Eintrag, speichere, starte den Build und das Programm neu. Im Export-Dialog (Vorschau, Reiter **Hex**) siehst du die Bytes der Tabellen. Denk daran: Sie enthalten die Nibbles vertauscht (aus `$8A` wird `$A8`).
 
 > **Achtung:** Eine geladene Palette färbt nur das, was ihre Einträge benutzt, etwa Vollfarbzeichen (Kapitel [Zeichensatz-Editor](kapitel:zeichensatz)), Text- und Rahmenfarben.
 
@@ -132,7 +132,7 @@ done:   jmp done
 
 Bei den anderen Systemen gibt es **keine** frei veränderbare Palette, denn die Farben sind Hardware. Der Sprite- und der Zeichensatz-Editor zeigen rechts in der Karte **Farben** das Farbraster des Systems: beim C64 16 Felder, beim Atari 128 (mit der **Palettenansicht** **Projekt**, **PAL** oder **NTSC**). Du wählst erst einen Farbwert (zum Beispiel die Sprite-Farbe), dann klickst du ein Feld an und weist es dem Wert zu. Gespeichert wird die Nummer, nicht der Farbton.
 
-![Die Farbkarte im Sprite-Editor für den Atari: die gewählte Spielerfarbe und darunter das Raster der 128 festen Farben mit der Palettenansicht Projekt, PAL oder NTSC.](bild:palette-atari "Beim Atari wählst du eine von 128 festen Farben; die Videonorm ändert, wie sie aussehen.")
+![Die Farbkarte „PLAYER/MISSILE“ im Sprite-Editor für den Atari: das Raster der 128 festen Farben mit der Palettenansicht Projekt, PAL oder NTSC, darunter die Breiten der Player 0 bis 3 und die Priorität.](bild:palette-atari "Beim Atari wählst du eine von 128 festen Farben; die Videonorm ändert, wie sie aussehen.")
 
 ## Hardware-Besonderheiten und Grenzen
 

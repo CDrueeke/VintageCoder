@@ -55,7 +55,7 @@ fn verbindung(app: AppHandle, s: std::net::TcpStream) -> Result<(), tungstenite:
             Ok(tungstenite::Message::Text(t)) => {
                 let v: Value = serde_json::from_str(t.as_str()).unwrap_or(Value::Null);
                 let id = v["id"].clone();
-                let antwort = match crate::cmds::dispatch(&app, v["cmd"].as_str().unwrap_or(""), v["args"].clone()) {
+                let antwort = match crate::aufruf(&app, v["fenster"].as_str().unwrap_or(crate::fensterbuch::HAUPT), v["cmd"].as_str().unwrap_or(""), v["args"].clone()) {
                     Ok(o) => json!({ "id": id, "ok": o }),
                     Err(e) => json!({ "id": id, "err": e }),
                 };

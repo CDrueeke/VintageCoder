@@ -48,7 +48,7 @@ Als Ziel in der Kopfzeile (Chip „MEGA65 · … ▾“) lädt das Programm übe
 Dialekt `basic65` (Ladeadresse `$2001`). BASIC-Quelltext (`.bas`) wird zu BASIC-65-Tokens übersetzt; das Ergebnis ist byte-identisch zu `petcat -w65`. Befehle wie `border`, `background`, `foreground`, `vsync`, `play`, `tempo`, `envelope` kennt die Schlüsselwortliste (F1 auf dem Wort).
 
 ## Vier SIDs, VIC-IV
-- **C64-Medien:** Das MEGA65 läuft im C64-Modus und enthält VIC-II und SID; darum gelten die Medienprofile des C64 (Sprites, Zeichensätze, Bildschirme, Kacheln, `c64.sid.song`) auch in MEGA65-Projekten, und `.include "music/tune.vcsong"` mit einem C64-Song baut ohne Meldung E219. Eigene MEGA65-Profile (unten) gibt es zusätzlich.
+- **C64-Medien:** Das MEGA65 läuft im C64-Modus und enthält VIC-II und SID; darum gelten die Medienprofile des C64 (Sprites, Zeichensätze, Bildschirme, Tiles, `c64.sid.song`) auch in MEGA65-Projekten, und `.include "music/tune.vcsong"` mit einem C64-Song läuft der Build ohne Meldung E219. Eigene MEGA65-Profile (unten) gibt es zusätzlich.
 - **Musik:** das Profil `mega65.sid4.song` hat 12 Stimmen (4 × SID bei `$D400/$D420/$D440/$D460`). Der Tracker exportiert wie beim C64; die Spielroutine liegt in `examples/mega65/musik/lib/music.inc`.
 - **PLAY-Tracker:** Profil `mega65.play` – 6 Stimmen, Export als BASIC-Programm mit `VOL`, `TEMPO`, `ENVELOPE` und `PLAY`-Strings (siehe Thema „PLAY-Tracker“).
 - **Palette:** Profil `mega65.palette` (256 Farben, 8 Bit je Kanal); Export in die Registerform von `$D100/$D200/$D300` (Nibbles vertauscht).

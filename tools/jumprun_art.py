@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Gemeinsame Grafikdaten und Spielwege für das Entwicklungsbeispiel "Hugo & Gumbo" (examples/*/jumprun):
-Kacheln (16x16, Rollenbuchstaben), Held und Gegner (Mehrfarb-Basis), Bilder (20x12 Kacheln), Autopilot-Wege mit Prüfung."""
+Tiles (16x16, Rollenbuchstaben), Held und Gegner (Mehrfarb-Basis), Bilder (20x12 Tiles), Autopilot-Wege mit Prüfung."""
 #
 # WIE DIESES MODUL BENUTZT WIRD
 #   Es ist die gemeinsame QUELLE aller Kunstdaten des Beispiels. Die Generatoren (gen_jumprun_c64.py und die Generatoren der anderen
 #   Systeme) lesen von hier
-#     * die Kacheln (TILES) und die Bildkarten (LEVELS): jedes Bild ist ein Raster aus 12 Zeilen x 20 Kacheln, Zeile 0 ist die Statuszeile,
+#     * die Tiles (TILES) und die Bild-Maps (LEVELS): jedes Bild ist ein Raster aus 12 Zeilen x 20 Tiles, Zeile 0 ist die Statuszeile,
 #     * Held und Gegner (HERO_FRAMES, ENEMY_FRAMES): kleine Pixelbilder aus Ziffern, 0 = durchsichtig, 1/2/3 = drei Farben,
 #     * die Wege des Autopiloten (PATHS) mit ihren Pruefungen,
 #   und schreiben daraus die Projektdateien der Editoren (JSON) und die Tabellen fuer den Assembler (lib/levels.inc).
 #   So entsteht nichts doppelt, und alle Systeme zeigen dieselben Figuren und Bilder.
 #
-# BILDER (Kacheln): Jede Kachel ist 16 x 16 Bildpunkte. Sie wird als Funktion beschrieben, die fuer jeden Punkt (x, y) einen "Rollenbuchstaben"
+# BILDER (Tiles): Jedes Tile ist 16 x 16 Bildpunkte. Sie wird als Funktion beschrieben, die fuer jeden Punkt (x, y) einen "Rollenbuchstaben"
 #   liefert (g = Gras, e = Erde, w = Weiss ...). Welche Farbe ein Buchstabe auf dem jeweiligen System bekommt und wie viele Farben je
 #   Zeichen erlaubt sind, entscheidet der Generator des Systems (der C64 darf je Zeichen nur 4 Farben: Hintergrund, zwei gemeinsame
 #   Mehrfarben und eine Zeichenfarbe; siehe die Abbildungstabellen in TILES).
@@ -23,7 +23,7 @@ Kacheln (16x16, Rollenbuchstaben), Held und Gegner (Mehrfarb-Basis), Bilder (20x
 #
 # AUTOPILOT: Ein Weg (Path) beschreibt in Kommandos wie walk_to/climb_to/jump, was der Held tut. Dabei rechnet das Modul mit denselben Zahlen wie die
 #   Spiellogik (1,5 Punkte je Bild beim Gehen, 32 Bilder je Sprung) und prueft nach jedem Sprung mit assert, dass der Held auf einer tragenden
-#   Kachel landet. Faellt ein Weg durch, bricht die Erzeugung mit einer Meldung ab - es entsteht kein Spiel, das den Helden ins Leere springen laesst.
+#   Tile landet. Faellt ein Weg durch, bricht die Erzeugung mit einer Meldung ab - es entsteht kein Spiel, das den Helden ins Leere springen laesst.
 import math
 
 # ---------------------------------------------------------------- 5x7-Schrift (Zeichensatz-Zeichen)
@@ -52,7 +52,7 @@ _g('&',"01100","10010","10100","01000","10101","10010","01101"); _g('/',"00001",
 _g(':',"00000","00100","00000","00000","00100","00000","00000"); _g('.',"00000","00000","00000","00000","00000","01100","01100")
 _g('!',"00100","00100","00100","00100","00100","00000","00100"); _g('+',"00000","00100","00100","11111","00100","00100","00000")
 _g('*',"00000","10101","01110","11111","01110","10101","00000")
-FONT_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789&/-:.!+* "   # Reihenfolge im Zeichensatz (nach den Kachelzeichen)
+FONT_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789&/-:.!+* "   # Reihenfolge im Zeichensatz (nach den Tile-Zeichen)
 
 # ---------------------------------------------------------------- Schrift fuer Mehrfarb-Zeichen mit nur 4 Punkten Breite (Atari, Plus/4)
 # Jedes Zeichen ist 4 Punkte breit (ein Punkt = 2 Bildschirmpixel), 7 Zeilen; die meisten Buchstaben sind 3 Punkte breit mit einer Luecke rechts,
@@ -76,7 +76,7 @@ for _ch, _rows in {
 }.items(): _f4(_ch, _rows.split())
 assert all(c in FONT4 for c in FONT_CHARS)
 
-# ---------------------------------------------------------------- Kacheln (16x16, Rollenbuchstaben)
+# ---------------------------------------------------------------- Tiles (16x16, Rollenbuchstaben)
 def _h(x, y, s=0): return ((x * 73856093) ^ (y * 19349663) ^ (s * 83492791)) & 0xffff
 def t_grass(x, y):
     if y < 2: return 'g' if (x + (y * 3)) % 4 else 'G'
@@ -164,7 +164,7 @@ def t_star(x, y):
     if (x, y) in ((6, 7), (9, 8), (7, 6), (8, 9)): return 'y'
     return '.'
 
-# Kachelsymbol -> (Name, Zeichnen, Attribut 0 leer/1 tragend/2 Leiter, Mehrfarb-Abbildung Rolle->Wert (0 Hintergrund, 1/2 Mehrfarb, 3 Zeichenfarbe), Zeichenfarbe 0-7)
+# Tile-Symbol -> (Name, Zeichnen, Attribut 0 leer/1 tragend/2 Leiter, Mehrfarb-Abbildung Rolle->Wert (0 Hintergrund, 1/2 Mehrfarb, 3 Zeichenfarbe), Zeichenfarbe 0-7)
 TILES = [
  ('.', 'leer', None, 0, {}, 0),
  ('G', 'gras', t_grass, 1, {'g': 3, 'G': 3, 'e': 1, 'E': 2}, 5),
@@ -210,7 +210,7 @@ def font_char_mc(ch):
         out.append(''.join(str(int(bits[i * 2 : i * 2 + 2], 2)) for i in range(4)))
     return out
 
-# ---------------------------------------------------------------- Bilder (12 Zeilen x 20 Kacheln; Zeile 0 = Statuszeile)
+# ---------------------------------------------------------------- Bilder (12 Zeilen x 20 Tiles; Zeile 0 = Statuszeile)
 def _grid(fill='.'): return [[fill] * 20 for _ in range(12)]
 def _put(m, c, k, ch):
     if 0 <= c < 20 and 0 <= k < 12: m[k][c] = ch
@@ -315,7 +315,7 @@ def sprite_frames(who):
             out.append((sprite_rows_mc(rows), [''.join(str(v) for v in r) for r in ov]))
     return out
 
-# ---------------------------------------------------------------- Autopilot-Wege (logische Koordinaten 320x200, Fuß-Y = Oberkante der Kachelzeile)
+# ---------------------------------------------------------------- Autopilot-Wege (logische Koordinaten 320x200, Fuß-Y = Oberkante der Tile-Zeile)
 # Befehle: WALK dir n | JUMP dir dx dy | CLIMB up(0)/down(1) n | WAIT n | SFX k | COIN col k | END
 SPEED_NUM = 3    # Held geht 1,5 Punkte je Bild
 # Gumbo startet in jedem Bild an einem von vier Punkten (x der linken Kante, Fuß-y 160, blickt nach links zu Hugo); das Programm wählt beim Start zufällig.
@@ -338,7 +338,7 @@ class Path:
         dy = y - self.h.y; n = abs(dy); self.h.cmds.append(('CLIMB', 1 if dy > 0 else 0, n)); self.h.y = y
     def jump(self, dx, dy):
         d = 1 if dx < 0 else 0; self.h.cmds.append(('JUMP', d, abs(dx), dy)); self.h.d = d; self.h.x += dx; self.h.y += dy
-        assert self.standable(), f'Landung nicht auf tragender Kachel: x={self.h.x} y={self.h.y} Kachel={self.tile((self.h.x + 12) // 16, self.h.y // 16)!r}'
+        assert self.standable(), f'Landung nicht auf tragendem Tile: x={self.h.x} y={self.h.y} Tile={self.tile((self.h.x + 12) // 16, self.h.y // 16)!r}'
     def end(self): self.h.cmds.append(('END',))
 def path1():
     p = Path(level1, 16, 160, 0, GUMBO_START[0], 160, 1); p.wait(40); p.walk_to(220); p.climb_to(112)
@@ -372,7 +372,7 @@ def script_bytes(p):
 if __name__ == '__main__':
     import argparse
     _ap = argparse.ArgumentParser(
-        description="""Gemeinsame Grafikdaten und Spielwege für das Entwicklungsbeispiel Hugo & Gumbo (examples/*/jumprun): Kacheln, Held und Gegner, Bilder, Autopilot-Wege mit Prüfung.
+        description="""Gemeinsame Grafikdaten und Spielwege für das Entwicklungsbeispiel Hugo & Gumbo (examples/*/jumprun): Tiles, Held und Gegner, Bilder, Autopilot-Wege mit Prüfung.
 
 Das Modul wird von den Generatoren tools/gen_jumprun_*.py eingelesen. Direkt gestartet prüft es die Autopilot-Wege und gibt je Bild eine Zeile aus
 (Start, Anzahl Befehle, Bytes, Endposition); es liest und schreibt keine Dateien. Der Arbeitsordner ist egal.""",

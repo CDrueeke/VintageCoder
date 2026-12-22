@@ -55,6 +55,8 @@ const BASIC_START: u16 = 0x2001;
 const TEXT_TOP: u32 = 0x82;
 const KEYD: u32 = 0x2B0;
 const NDX: u32 = 0xD0;
+/// BASIC 65: aktuelle Zeilennummer (`CURLIN`, 2 Bytes); im Direktmodus (am Prompt) steht im oberen Byte `$FF`. Am Gerät noch zu bestätigen (dev#82).
+const CURLIN: u32 = 0x39;
 const RUN_TASTEN: &[u8] = b"RUN:\r";
 /// So lange darf das BASIC brauchen, um `RUN` aus dem Tastaturpuffer zu holen (an `READY.` wenige Millisekunden)
 const RUN_FRIST: Duration = Duration::from_millis(1500);
@@ -63,12 +65,21 @@ const RUN_FRIST: Duration = Duration::from_millis(1500);
 #[derive(Debug, Clone, Copy)]
 enum Start { /** `RUN:` in den Tastaturpuffer */ Run, /** PC setzen */ Go(u16), /** von der Speicherbelegung verdeckt */ Hidden(u16) }
 
+/// Steht BASIC im Direktmodus (am Prompt)? `b` sind die Bytes ab `CURLIN`; ein Programm (auch eines, das auf eine Taste wartet) hat dort seine Zeilennummer.
+/// Zu wenige Bytes gelten nicht als Befund.
+fn basic_im_direktmodus(b: &[u8]) -> bool { b.get(1).is_none_or(|h| *h == 0xFF) }
+
 /// Ist das eine Open-ROMs-ROM? Dort steht ab `$10` die Kennung `O<Datum>`, die Original-ROMs tragen ab `$16` ihre Version (`V920413`).
 fn ist_open_roms(rom: &[u8]) -> bool { matches!(rom.get(0x10..0x12), Some([b'O', d]) if d.is_ascii_digit()) }
 
 /// Startet Xemu mit dieser ROM ein geladenes Programm mit `RUN` (statt mit einem Sprung nach `entry`)? Das gilt ab `$2001`. Ausnahme Open-ROMs:
 /// deren BASIC führt ein in den Speicher geschriebenes Programm nicht aus, ein Programm mit `SYS`-Zeile (`entry != load`) wird dort angesprungen.
 pub fn xemu_startet_mit_run(rom: &str, load: u16, entry: u16) -> bool { load == BASIC_START && !(entry != load && std::fs::read(rom).is_ok_and(|r| ist_open_roms(&r))) }
+/// Open-ROMs-BASIC mit einem BASIC-65-Programm ab `$2001` ohne SYS-Zeile: dessen Speicherplan beginnt bei `$0801`, `RUN` findet das Programm nicht (dev#138)
+pub fn open_roms_ohne_basic65(rom: &str, load: u16, entry: u16) -> bool { load == BASIC_START && entry == load && std::fs::read(rom).is_ok_and(|r| ist_open_roms(&r)) }
+
+/// Basisadresse der Stackseite (oberes Byte des Stackpointers, 45GS02)
+fn stack_seite(r: &Regs) -> u16 { r.extra.iter().find(|(n, _)| n == "SPH").map_or(1, |(_, v)| *v as u16) << 8 }
 
 /// Liegt `addr` in einem 8-KB-Block, den die Speicherbelegung (`MAP`) anderswohin legt? Die oberen vier Bits von `MAPL` bzw. `MAPH`
 /// schalten die Blöcke ab `$0000` bzw. `$8000` um.
@@ -78,7 +89,7 @@ fn is_mapped(addr: u16, mapl: u32, maph: u32) -> bool {
     reg >> (12 + block % 4) & 1 != 0
 }
 
-pub struct Mega65 { /** Sprungziel des Befehls am Haltepunkt, erst bei Bedarf gelesen */ bp_ziel: Option<Option<u16>>, /** Halt nach `run_until` in Xemu: PC-Stand nach dem Befehl am Haltepunkt */ expect_pc: Option<u16>, io: Io, child: Option<Child>, paused: bool, bp: Option<u16>, label: String, watches: Vec<Watch>, next_watch: u32, emulating: bool, hit: Option<Hit>, /** Bytes der letzten Antwort */ received: usize, /** binäres Laden (`l`), UNGEPRÜFT */ fast_load: bool, /** `VC_M65_LOG=1`: jede Zeile auf der Fehlerausgabe zeigen */ log: bool, /** Start steht noch aus (Hardware; Xemu bei `RUN`) */ pending: Option<Start>, /** Xemu läuft mit Open-ROMs */ open_roms: bool }
+pub struct Mega65 { /** Hardware: Scheinhalte im Unterprogramm in Folge (Beginn, Anzahl) */ schein: Option<(Instant, u32)>, /** Hinweis für die Oberfläche */ hinweis: Option<String>, /** Steht vor dem Haltepunkt ein `jsr` (Rücksprungadresse)? */ bp_jsr: Option<bool>, /** Hardware: Stackstand vor einem `jsr`, über das hinweg ein Haltepunkt direkt dahinter gesetzt ist (Schritt über); ein Halt mit kleinerem Stackstand gilt nicht als Treffer */ sp_min: Option<u8>, /** Sprungziel des Befehls am Haltepunkt, erst bei Bedarf gelesen */ bp_ziel: Option<Option<u16>>, /** Halt nach `run_until` in Xemu: PC-Stand nach dem Befehl am Haltepunkt */ expect_pc: Option<u16>, io: Io, child: Option<Child>, /** beendet ein selbst gestartetes Xemu, wenn die Anwendung ohne `stop` endet (dev#132) */ wache: Option<crate::kinder::Wache>, paused: bool, bp: Option<u16>, label: String, watches: Vec<Watch>, next_watch: u32, emulating: bool, hit: Option<Hit>, /** Bytes der letzten Antwort */ received: usize, /** binäres Laden (`l`), UNGEPRÜFT */ fast_load: bool, /** `VC_M65_LOG=1`: jede Zeile auf der Fehlerausgabe zeigen */ log: bool, /** Start steht noch aus (Hardware; Xemu bei `RUN`) */ pending: Option<Start>, /** Xemu läuft mit Open-ROMs */ open_roms: bool }
 /// Mitschnitt (`VC_M65_LOG`): ein Dateipfad schreibt jede Zeile mit der Zeit seit dem ersten Eintrag dorthin (Fensterprogramme unter
 /// Windows haben oft keine Fehlerausgabe), jeder andere Wert schreibt auf die Fehlerausgabe
 fn protokoll(zeile: String) {
@@ -88,6 +99,17 @@ fn protokoll(zeile: String) {
     let Some(ziel) = ziel else { return eprintln!("{zeile}") };
     let ms = BEGINN.get_or_init(Instant::now).elapsed().as_millis();
     if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(ziel) { let _ = writeln!(f, "{ms:>8} {zeile}"); }
+}
+
+/// Speicherzugriff für das SD-Hilfsprogramm über USB (`m65usbsd`): physisch in Bank 0, ohne die Maschine anzuhalten
+impl crate::m65usbsd::Monitor for Mega65 {
+    fn lesen(&mut self, adresse: u32, laenge: usize) -> Result<Vec<u8>, String> {
+        let mut r = Vec::with_capacity(laenge);
+        while r.len() < laenge { let b = self.dump(adresse + r.len() as u32)?; r.extend(b); }
+        r.truncate(laenge);
+        Ok(r)
+    }
+    fn schreiben(&mut self, adresse: u32, daten: &[u8]) -> Result<(), String> { self.write_phys(adresse, daten) }
 }
 
 /// Beobachteter Bereich mit letztem bekannten Inhalt
@@ -130,7 +152,7 @@ impl Mega65 {
     }
 
     fn new(io: Io, label: String) -> Mega65 {
-        let m = Mega65 { bp_ziel: None, expect_pc: None, io, child: None, paused: false, bp: None, label, watches: vec![], next_watch: 1, emulating: false, hit: None, received: 0, fast_load: std::env::var_os("VC_M65_FASTLOAD").is_some_and(|v| v == "1"), log: std::env::var_os("VC_M65_LOG").is_some_and(|v| v == "1" || std::path::Path::new(&v).is_absolute()), pending: None, open_roms: false };
+        let m = Mega65 { schein: None, hinweis: None, bp_jsr: None, sp_min: None, bp_ziel: None, expect_pc: None, io, child: None, wache: None, paused: false, bp: None, label, watches: vec![], next_watch: 1, emulating: false, hit: None, received: 0, fast_load: std::env::var_os("VC_M65_FASTLOAD").is_some_and(|v| v == "1"), log: std::env::var_os("VC_M65_LOG").is_some_and(|v| v == "1" || std::path::Path::new(&v).is_absolute()), pending: None, open_roms: false };
         if m.log { protokoll(format!("== open {}", m.label)); }
         m
     }
@@ -179,7 +201,7 @@ impl Mega65 {
 
     /// Startet Xemu mit UART-Monitor (`sd_dir` enthält `MEGA65.ROM`) und verbindet sich.
     /// Übergibt den Xemu-Prozess an den Aufrufer (der ihn dann selbst beendet); `Drop` lässt ihn danach in Ruhe.
-    pub fn take_child(&mut self) -> Option<Child> { self.child.take() }
+    pub fn take_child(&mut self) -> Option<Child> { self.wache = None; self.child.take() }
 
     /// Hat sich Xemu inzwischen ordentlich beendet (Fenster geschlossen)?
     pub fn ordentlich_beendet(&mut self) -> bool { matches!(self.child_status(), Ok(Some(st)) if st.success()) }
@@ -199,7 +221,7 @@ impl Mega65 {
 
     /// Wie [`Mega65::launch_xemu_rom`], unterscheidet aber ein ordentliches Ende (Fenster während des Anlaufs geschlossen) von einem Fehler
     pub fn launch_xemu_pruefend(exe: Option<&str>, rom: &str, extra: &[String]) -> Result<Mega65, XemuStart> {
-        let exe = exe.map(String::from).or_else(|| std::env::var("VC_XEMU").ok()).or_else(|| find_program("xmega65", &["/opt/homebrew/bin", "/usr/local/bin", "/Applications/xmega65.app/Contents/MacOS", "/Applications/Xemu"])).ok_or_else(|| XemuStart::Fehler(vc_i18n::t!("emu-xmega65-xemu-nicht-gefunden-vc-xemu").to_string()))?;
+        let exe = exe.map(String::from).or_else(|| std::env::var("VC_XEMU").ok()).or_else(|| ["xmega65", "xemu-xmega65"].iter().find_map(|n| find_program(n, &["/opt/homebrew/bin", "/usr/local/bin", "/Applications/xmega65.app/Contents/MacOS", "/Applications/Xemu"]))).ok_or_else(|| XemuStart::Fehler(vc_i18n::t!("emu-xmega65-xemu-nicht-gefunden-vc-xemu").to_string()))?;
         static N: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0); let n = N.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         let sock = std::env::temp_dir().join(format!("vc_xemu_{}_{n}.sock", std::process::id())); let _ = std::fs::remove_file(&sock);
         let log = std::env::temp_dir().join(format!("vc_xemu_{}_{n}.log", std::process::id()));
@@ -212,6 +234,7 @@ impl Mega65 {
         let (uart_arg, spec) = { let port = crate::free_port(); (format!(":{port}"), format!("tcp:127.0.0.1:{port}")) };
         let mut child = Command::new(&exe).args(["-besure", "-rom", rom]).args(std::env::var("VC_XEMU_ARGS").unwrap_or_default().split_whitespace()).args(extra).arg("-uartmon").arg(&uart_arg)
             .stdin(Stdio::null()).stdout(logf.try_clone().map_err(|e| XemuStart::Fehler(e.to_string()))?).stderr(logf).spawn().map_err(|e| XemuStart::Fehler(format!("{exe}: {e}")))?;
+        let wache = crate::kinder::bewachen(&child, "");
         let tail = |log: &std::path::Path| -> String { let t = std::fs::read_to_string(log).unwrap_or_default(); let l: Vec<&str> = t.lines().collect(); l[l.len().saturating_sub(6)..].join(" | ") };
         let mut tries = 0;
         #[cfg(unix)]
@@ -234,6 +257,7 @@ impl Mega65 {
             }
         };
         m.child = Some(child);
+        m.wache = Some(wache);
         m.open_roms = std::fs::read(rom).is_ok_and(|r| ist_open_roms(&r));
         // Start (Hypervisor, ROM) abwarten: vorher stürzt Xemu bei Einzelschritten ab (die Protokolldatei wird gepuffert, taugt also nicht als Signal)
         for _ in 0..40 { if let Ok(Some(st)) = m.child_status() { return Err(XemuStart::ende(st, format!("Xemu beendet sich ({st}): {} (Protokoll: {})", tail(&log), log.display()))); } std::thread::sleep(Duration::from_millis(250)); }
@@ -339,6 +363,13 @@ impl Mega65 {
 
     /// Liegt `RUN:` nach der Wartezeit noch unberührt im Tastaturpuffer? Liest nur. Gemeldet wird nur die unveränderte Anzahl, denn ein
     /// gestartetes Programm darf `$D0` selbst benutzen; ein Lesefehler gilt nicht als Befund.
+    fn am_prompt(&mut self) -> bool {
+        match self.dump(CURLIN) {
+            Ok(b) => { if self.log { protokoll(format!("== CURLIN={:02X}{:02X}", b.get(1).copied().unwrap_or(0), b[0])); } basic_im_direktmodus(&b) }
+            Err(_) => true,      // nicht lesbar ist kein Befund: wie bisher starten
+        }
+    }
+
     fn run_liegt_noch(&mut self) -> bool {
         let end = Instant::now() + RUN_FRIST;
         loop {
@@ -373,7 +404,86 @@ fn sprungziel(addr: u16, code: &[u8]) -> Option<u16> {
     match code { [0x10 | 0x30 | 0x50 | 0x70 | 0x80 | 0x90 | 0xB0 | 0xD0 | 0xF0, o, ..] => Some(addr.wrapping_add(2).wrapping_add(*o as i8 as u16)), _ => pc_after(code) }
 }
 
+/// Grenzen des Einzelschritt-Wegs bei „Schritt über“ (Hardware); danach läuft das Unterprogramm mit Haltepunkt weiter
+/// am Gerät gemessen: ein Einzelschritt (`""` + `r`) kostet im Mittel 33 ms; darum nur die ersten Befehle, dann Lauf
+const UEBER_SCHRITTE: usize = 40;
+const UEBER_MS: u64 = 1500;
+/// Scheinhalte hinter dem Haltepunkt in Folge, nach denen die Hardware aufgibt (Anzahl, Zeit)
+const SCHEIN_MAX: u32 = 40;
+const SCHEIN_MS: u64 = 3000;
+/// „Schritt hinaus“: so tief wird im Stack nach der Rücksprungadresse gesucht (gepushte Werte darüber)
+const RAHMEN_TIEFE: usize = 64;
+
 impl Mega65 {
+    fn schritt_ueber_hw(&mut self, pc: u16) -> Result<bool, String> {
+        let (ret, sp0) = (pc.wrapping_add(3), self.registers()?.sp);
+        let ende = Instant::now() + Duration::from_millis(UEBER_MS);
+        for _ in 0..UEBER_SCHRITTE {
+            self.send(self.step_cmd(), Duration::from_secs(8))?;
+            let r = self.registers()?;
+            if r.pc == ret && r.sp == sp0 { return Ok(true); }
+            if Instant::now() > ende { break; }
+        }
+        // Rückfall: weiterlaufen bis zum Haltepunkt hinter dem `jsr`; ein Halt mit tieferem Stackstand zählt nicht (siehe `state`)
+        self.set_breakpoint(ret)?;
+        self.cont()?;
+        self.sp_min = Some(sp0);
+        Ok(false)
+    }
+
+    /// Rücksprungadresse des laufenden Unterprogramms und der Stackstand nach dem `rts`: das erste Wertepaar über dem Stackpointer, vor dessen Ziel ein `jsr` oder `bsr` steht.
+    /// `None` (etwa in einem Interrupt ohne Aufrufer darüber): der Aufrufer geht in Einzelschritten. Gepushte Daten, die zufällig so aussehen, kann nur das Gerät widerlegen (der Halt bleibt dann aus).
+    fn rahmen_suchen(&mut self, r: &Regs) -> Option<(u16, u8)> {
+        let n = (0xFF - r.sp as usize).min(RAHMEN_TIEFE);
+        if n < 2 { return None; }
+        let b = self.read_mem(stack_seite(r) | (r.sp as u16 + 1), n).ok()?;
+        for i in 0..n - 1 {
+            let ret = u16::from_le_bytes([b[i], b[i + 1]]).wrapping_add(1);
+            if matches!(self.read_mem(ret.wrapping_sub(3), 1).ok().and_then(|c| c.first().copied()), Some(0x20 | 0x22 | 0x23 | 0x63)) { return Some((ret, r.sp + 2 + i as u8)); }
+        }
+        None
+    }
+
+    /// „Schritt hinaus“ (Hardware): kurze Reste in Einzelschritten (hält genau hinter dem `rts`), sonst Lauf mit Haltepunkt an der Rücksprungadresse (Halt hinter dem Befehl dort, dev#87)
+    fn schritt_hinaus_hw(&mut self, start: Regs, ret: u16, sp_nach: u8) -> Result<Option<u16>, String> {
+        let ende = Instant::now() + Duration::from_millis(UEBER_MS);
+        let mut pc = start.pc;
+        for _ in 0..UEBER_SCHRITTE {
+            let op = self.read_mem(pc, 1)?.first().copied().unwrap_or(0);
+            self.send(self.step_cmd(), Duration::from_secs(8))?;
+            let r = self.registers()?;
+            if matches!(op, 0x60 | 0x62) && r.sp >= sp_nach || op == 0x40 && r.sp > start.sp { return Ok(None); }
+            pc = r.pc;
+            if Instant::now() > ende { break; }
+        }
+        self.set_breakpoint(ret)?;
+        self.cont()?;
+        self.sp_min = Some(sp_nach);
+        Ok(Some(ret))
+    }
+
+    /// Steht an der Stelle, an die der `jsr` mit Stackstand `m` seine Rücksprungadresse gelegt hat, noch die von `bp`? Nach der Rückkehr und einem weiteren `jsr` steht dort eine andere
+    fn rahmen_bei(&mut self, r: &Regs, m: u8, bp: u16) -> bool {
+        let Ok(b) = self.read_mem(stack_seite(r) | (m as u16).wrapping_sub(1), 2) else { return false };
+        b.len() >= 2 && u16::from_le_bytes([b[0], b[1]]) == bp.wrapping_sub(1)
+    }
+
+    /// Liegt vor dem Haltepunkt ein `jsr` (der Haltepunkt ist eine Rücksprungadresse)? Einmal je Haltepunkt gelesen
+    fn ist_ruecksprung(&mut self, bp: u16) -> bool {
+        if let Some(b) = self.bp_jsr { return b; }
+        let b = self.read_mem(bp.wrapping_sub(3), 1).ok().and_then(|c| c.first().copied()) == Some(0x20);
+        self.bp_jsr = Some(b); b
+    }
+    /// Steht der Rücksprung zum Haltepunkt (Wert `bp - 1`) noch im Stack? Dann ist die CPU noch im Unterprogramm, das der Haltepunkt überspringen soll
+    fn rahmen_offen(&mut self, r: &Regs, bp: u16) -> bool {
+        let von = stack_seite(r) | (r.sp as u16).wrapping_add(1);
+        let n = (0x100 - (r.sp as usize + 1)).min(48);
+        if n < 2 { return false; }
+        let Ok(b) = self.read_mem(von, n) else { return false };
+        let ziel = bp.wrapping_sub(1);
+        b.windows(2).any(|w| w[0] as u16 | (w[1] as u16) << 8 == ziel)
+    }
+
     /// Steht `pc` für einen Halt am Haltepunkt `bp`? Davor, kurz dahinter oder am Sprungziel
     fn am_haltepunkt(&mut self, pc: u16, bp: u16) -> bool {
         if pc.wrapping_sub(bp) <= 4 { return true; }
@@ -428,6 +538,7 @@ impl Mega65 {
 
 impl Backend for Mega65 {
     fn name(&self) -> &str { &self.label }
+    fn komponente(&self) -> crate::Komponente { if self.io.is_emulator() { crate::Komponente::Xemu } else { crate::Komponente::Mega65Usb } }
     /// Der UART-Monitor setzt nur den PC (`g`) und kennt keine Zyklen: Register und Flags setzt der Vorspann der Falle
     fn trap_caps(&self) -> TrapCaps { TrapCaps { set_regs: false, cycles: false } }
     fn set_regs(&mut self, r: &Regs) -> Result<(), String> { if !self.paused { self.pause()?; } self.send(&format!("g {:x}", r.pc), Duration::from_secs(3)).map(|_| ()) }
@@ -461,15 +572,56 @@ impl Backend for Mega65 {
     }
     fn clear_watch(&mut self, id: u32) -> Result<(), String> { self.watches.retain(|w| w.id != id); Ok(()) }
     fn last_hit(&mut self) -> Option<Hit> { self.hit.take() }
+    fn take_hinweis(&mut self) -> Option<String> { self.hinweis.take() }
+    /// Hardware: Der Haltepunkt hält erst **nach** dem Befehl an seiner Adresse (dev#85). Auf dem Rücksprung hinter einem `jsr` wäre der Befehl dort schon ausgeführt (bei `rts` oder Sprung
+    /// sogar eine Ebene höher). Darum zuerst in Einzelschritten bis PC = Rücksprungadresse bei altem Stackstand: Halt vor dem Befehl. Dauert das Unterprogramm länger als
+    /// `UEBER_SCHRITTE`/`UEBER_MS`, läuft es mit dem Haltepunkt weiter (Rückfall, Halt hinter dem Befehl an der Rücksprungadresse).
+    fn step_over_jsr(&mut self, pc: u16) -> Option<Result<bool, String>> {
+        if !self.paused || self.pending.is_some() || !self.watches.is_empty() || self.io.is_emulator() { return None; }
+        Some(self.schritt_ueber_hw(pc))
+    }
+    /// Hardware: die Rücksprungadresse steht im Stack; lange Unterprogramme laufen mit Haltepunkt dorthin statt in Einzelschritten (dev#87)
+    fn step_out_frame(&mut self) -> Option<Result<Option<u16>, String>> {
+        if !self.paused || self.pending.is_some() || !self.watches.is_empty() || self.io.is_emulator() { return None; }
+        let start = match self.registers() { Ok(r) => r, Err(e) => return Some(Err(e)) };
+        let (ret, sp_nach) = self.rahmen_suchen(&start)?;
+        Some(self.schritt_hinaus_hw(start, ret, sp_nach))
+    }
     fn state(&mut self) -> RunState {
         if self.paused { return RunState::Stopped; }
         if self.emulating { return self.watch_steps(); }
         if let Some(bp) = self.bp {          // Halt am Haltepunkt: der PC bleibt dort stehen
-            // Die Hardware hält vor dem Befehl (PC = Haltepunkt) oder bei Sprüngen erst am Ziel (am Gerät 2026-12-07), Xemu nach dem Befehl
+            // Die Hardware hält vor dem Befehl (PC = Haltepunkt, 2026-12-07) oder hinter ihm (PC bis 4 Bytes dahinter, bei Sprüngen am Ziel, 2026-12-12), Xemu nach dem Befehl;
+            // der Treffer nennt immer den Haltepunkt, die Oberfläche zeigt dessen Zeile
             let expect = self.expect_pc;
             if let Ok(r) = self.registers() {
                 let hier = match expect { Some(e) => r.pc == e, None => self.am_haltepunkt(r.pc, bp) };
-                if hier { std::thread::sleep(Duration::from_millis(15)); if self.registers().map_or(false, |r2| r2.pc == r.pc) { self.paused = true; self.hit = Some(Hit::Exec(bp)); return RunState::Stopped; } }
+                // Hardware: Der Haltepunkt direkt hinter einem `jsr` löst schon beim Sprung ins Unterprogramm aus (CPU steht dort still, Rücksprung noch im Stack).
+                // Das ist nie der Rücksprung: weiterlaufen lassen, begrenzt und mit Meldung. Nur im eigenen Schritt über (`sp_min`) gilt ein später Halt
+                // ohne offenen Rücksprung als Halt hinter dem Rücksprung.
+                if expect.is_none() && !self.io.is_emulator() && (self.sp_min.is_some() || (!hier && self.ist_ruecksprung(bp))) {
+                    std::thread::sleep(Duration::from_millis(15));
+                    if self.registers().map_or(false, |r2| r2.pc == r.pc && r2.sp == r.sp) {
+                        let offen = match self.sp_min { Some(m) => r.sp < m && self.rahmen_bei(&r, m, bp), None => self.rahmen_offen(&r, bp) };
+                        if offen {
+                            let (seit, n) = { let t = self.schein.get_or_insert((Instant::now(), 0)); t.1 += 1; *t };
+                            if n > SCHEIN_MAX || seit.elapsed() > Duration::from_millis(SCHEIN_MS) {
+                                self.schein = None; self.sp_min = None; self.paused = true; self.hit = None;
+                                let _ = self.send("t1", Duration::from_secs(3));      // „angehalten“ soll auch dann stimmen, wenn das Programm nur in einer kurzen Schleife steht
+                                self.hinweis = Some(vc_i18n::t!("emu-m65-haltepunkt-im-unterprogramm", addr = format!("{:04X}", r.pc)));
+                                return RunState::Stopped;
+                            }
+                            if r.pc == bp { let _ = self.send(self.step_cmd(), Duration::from_secs(8)); }
+                            let _ = self.send("t0", Duration::from_secs(3));
+                            return RunState::Running;
+                        } else if self.sp_min.is_some() && !hier {
+                            self.schein = None; self.sp_min = None; self.paused = true; self.hit = Some(Hit::Exec(bp));
+                            self.hinweis = Some(vc_i18n::t!("rest-debug-halt-hinter-ruecksprung"));
+                            return RunState::Stopped;
+                        }
+                    }
+                }
+                if hier { std::thread::sleep(Duration::from_millis(15)); if self.registers().map_or(false, |r2| r2.pc == r.pc) { self.paused = true; self.hit = Some(Hit::Exec(bp)); if self.sp_min.is_some() && r.pc != bp { self.hinweis = Some(vc_i18n::t!("rest-debug-halt-hinter-ruecksprung")); } self.sp_min = None; self.schein = None; return RunState::Stopped; } }
             }
         }
         RunState::Running
@@ -488,9 +640,22 @@ impl Backend for Mega65 {
     fn write_mem(&mut self, addr: u16, data: &[u8]) -> Result<(), String> { self.write_lines(0x777_0000 + addr as u32, data) }
     fn step(&mut self) -> Result<(), String> { if !self.paused { return Err("zuerst anhalten".into()); } self.send(self.step_cmd(), Duration::from_secs(8)).map(|_| ()) }
     fn cont(&mut self) -> Result<(), String> {
+        self.sp_min = None; self.schein = None;
         // Hardware: steht der PC auf dem Haltepunkt, erst den Befehl ausführen, damit sie nicht sofort wieder dort hält
         if self.paused && self.pending.is_none() && self.watches.is_empty() && !self.io.is_emulator() {
-            if let Some(bp) = self.bp { if self.registers()?.pc == bp { self.step()?; } }
+            if let Some(bp) = self.bp {
+                let r = self.registers()?;
+                if r.pc == bp { self.step()?; }
+                // Schritt über `jsr`: Die Hardware löst am Haltepunkt hinter dem `jsr` schon beim Sprung ins Unterprogramm aus (Stackstand zwei Bytes tiefer).
+                // Echter Rücksprung: Stackstand wie vor dem `jsr` oder höher
+                else if bp == r.pc.wrapping_add(3) && self.read_mem(r.pc, 1)?.first() == Some(&0x20) { self.sp_min = Some(r.sp); }
+            }
+        }
+        // Hardware: nur am BASIC-Prompt tippen. Läuft ein Programm (etwa mit Tastenabfrage), nähme es das R von RUN und der Rest ginge als Eingabe an BASIC (?SYNTAX ERROR)
+        if matches!(self.pending, Some(Start::Run)) && self.watches.is_empty() && !self.io.is_emulator() && !self.am_prompt() {
+            self.pending = None;
+            self.send("t0", Duration::from_secs(3))?; self.paused = false;
+            return Err(vc_i18n::t!("emu-m65-nicht-am-prompt"));
         }
         let (mut hidden, mut run) = (None, false);
         match self.pending.take() {
@@ -512,8 +677,8 @@ impl Backend for Mega65 {
     }
     fn can_pause(&self) -> bool { true }
     fn pause(&mut self) -> Result<(), String> { self.emulating = false; self.send("t1", Duration::from_secs(3))?; self.paused = true; Ok(()) }
-    fn set_breakpoint(&mut self, addr: u16) -> Result<(), String> { self.send(&format!("b {addr:x}"), Duration::from_secs(3))?; self.bp = Some(addr); self.bp_ziel = None; Ok(()) }
-    fn clear_breakpoint(&mut self, addr: u16) -> Result<(), String> { if self.bp == Some(addr) { self.send("b ffff", Duration::from_secs(3))?; self.bp = None; } Ok(()) }
+    fn set_breakpoint(&mut self, addr: u16) -> Result<(), String> { self.send(&format!("b {addr:x}"), Duration::from_secs(3))?; self.bp = Some(addr); self.bp_ziel = None; self.bp_jsr = None; self.schein = None; self.sp_min = None; Ok(()) }
+    fn clear_breakpoint(&mut self, addr: u16) -> Result<(), String> { self.sp_min = None; if self.bp == Some(addr) { self.send("b ffff", Duration::from_secs(3))?; self.bp = None; } Ok(()) }
     fn breakpoints(&self) -> Vec<u16> { self.bp.into_iter().collect() }
     fn stop(&mut self) {
         if self.log { protokoll(format!("== Beenden: angehalten={}, Haltepunkt={:?}", self.paused, self.bp)); }
@@ -524,6 +689,7 @@ impl Backend for Mega65 {
             if bp.is_some() || self.paused || self.emulating { let _ = self.send("t0", Duration::from_secs(1)); self.paused = false; self.emulating = false; }
         }
         if let Some(mut c) = self.child.take() { let _ = c.kill(); let _ = c.wait(); }
+        self.wache = None;
     }
 }
 impl Drop for Mega65 { fn drop(&mut self) { self.stop(); } }
@@ -640,17 +806,20 @@ mod tests {
 
     #[test]
     fn programm_ab_2001_physisch_laden_und_mit_run_starten() {
-        let (mut m, sent) = geladen_dann(&[0x01, 0x20, 0xAA, 0xBB, 0xCC], 0x200D, 5, false, vec![anzahl(0)]);
+        let (mut m, sent) = geladen_dann(&[0x01, 0x20, 0xAA, 0xBB, 0xCC], 0x200D, 2, false, vec![curlin(0xFF, 0xFF), leer("s"), leer("s"), leer("t0"), anzahl(0)]);
         m.cont().unwrap(); m.detach();
-        assert_eq!(text(&sent), "r\rt1\rs 0002001 aa bb cc\rs 0000082 04 20\rs 00002b0 52 55 4e 3a 0d\rs 00000d0 05\rt0\rM 00000d0\r");
+        assert_eq!(text(&sent), "r\rt1\rs 0002001 aa bb cc\rs 0000082 04 20\rM 0000039\rs 00002b0 52 55 4e 3a 0d\rs 00000d0 05\rt0\rM 00000d0\r");
     }
+
+    /// Antwort auf `M 0000039`: Zeilennummer von BASIC (`CURLIN`), oberes Byte `$FF` im Direktmodus
+    fn curlin(lo: u8, hi: u8) -> Vec<u8> { format!("M 0000039\r\n:00000039:{lo:02X}{hi:02X}0000000000000000000000000000\r\n\r\n.").into_bytes() }
 
     /// Antwort auf `M 00000d0`: erstes Byte ist die Anzahl der Zeichen im Tastaturpuffer
     fn anzahl(n: u8) -> Vec<u8> { format!("M 00000d0\r\n:000000D0:{n:02X}000000000000000000000000000000\r\n\r\n.").into_bytes() }
 
     #[test]
     fn ungelesenes_run_wird_gemeldet() {
-        let (mut m, sent) = geladen_dann(&[0x01, 0x20, 0xAA], 0x200D, 5, false, (0..40).map(|_| anzahl(5)).collect());
+        let (mut m, sent) = geladen_dann(&[0x01, 0x20, 0xAA], 0x200D, 2, false, [curlin(0xFF, 0xFF), leer("s"), leer("s"), leer("t0")].into_iter().chain((0..40).map(|_| anzahl(5))).collect());
         let e = m.cont().unwrap_err();
         m.detach();
         assert_eq!(e, vc_i18n::t!("emu-m65-run-nicht-gelesen"));
@@ -659,9 +828,28 @@ mod tests {
         assert!(!nach.is_empty() && nach.split_terminator('\r').all(|z| z == "M 00000d0"), "{nach:?}");
     }
 
+    /// dev#82: Läuft ein BASIC-Programm (hier in Zeile 100, wartet auf eine Taste), wird nichts getippt und ehrlich gemeldet
+    #[test]
+    fn laeuft_ein_programm_wird_run_nicht_getippt() {
+        let (mut m, sent) = geladen_dann(&[0x01, 0x20, 0xAA], 0x200D, 2, false, vec![curlin(100, 0), leer("t0")]);
+        let e = m.cont().unwrap_err();
+        m.detach();
+        assert_eq!(e, vc_i18n::t!("emu-m65-nicht-am-prompt"));
+        let z = text(&sent);
+        assert!(!z.contains("s 00002b0") && !z.contains("s 00000d0"), "nichts in den Tastaturpuffer: {z:?}");
+        assert!(z.contains("M 0000039\rt0\r"), "Maschine läuft danach weiter: {z:?}");
+    }
+
+    #[test]
+    fn direktmodus_wird_am_oberen_byte_erkannt() {
+        assert!(basic_im_direktmodus(&[0xFF, 0xFF]) && basic_im_direktmodus(&[0x00, 0xFF]));
+        assert!(!basic_im_direktmodus(&[100, 0]) && !basic_im_direktmodus(&[0xFF, 0x00]));
+        assert!(basic_im_direktmodus(&[0x10]) && basic_im_direktmodus(&[]), "zu wenig gelesen: kein Befund");
+    }
+
     #[test]
     fn spaet_gelesenes_run_gilt_als_gestartet() {
-        let (mut m, _) = geladen_dann(&[0x01, 0x20, 0xAA], 0x200D, 5, false, vec![anzahl(5), anzahl(2)]);
+        let (mut m, _) = geladen_dann(&[0x01, 0x20, 0xAA], 0x200D, 2, false, vec![curlin(0xFF, 0xFF), leer("s"), leer("s"), leer("t0"), anzahl(5), anzahl(2)]);
         m.cont().unwrap(); m.detach();
     }
 
@@ -714,15 +902,27 @@ mod tests {
         assert_eq!(text(&sent), "r\rb 1806\rb ffff\rt0\r");
     }
 
-    /// Kleines Gerätemodell für die Debug-Prüfschritte: Speicher, PC, Haltepunkt (hält wie am Gerät mitgeschnitten **vor** dem Befehl; `t0` auf dem Haltepunkt führt nur diesen Befehl aus und hält wieder)
-    struct Geraet { sent: Arc<Mutex<Vec<u8>>>, rx: VecDeque<u8>, mem: Vec<u8>, pc: u16, bp: u16, angehalten: bool }
+    /// Kleines Gerätemodell für die Debug-Prüfschritte: Speicher, PC, Haltepunkt (hält wie am Gerät 2026-12-07 mitgeschnitten **vor** dem Befehl, 2026-12-12 hinter ihm: beides gilt als Treffer; `t0` auf dem Haltepunkt führt nur diesen Befehl aus und hält wieder)
+    struct Geraet { sent: Arc<Mutex<Vec<u8>>>, rx: VecDeque<u8>, mem: Vec<u8>, pc: u16, bp: u16, angehalten: bool, sp: u8, /** Haltepunkt hält nach dem Befehl an seiner Adresse (gemessen, dev#85) */ nach: bool, /** nach `t0` hält jeder Befehl sofort wieder (dev#87, KERNAL), solange der Stack nicht auf Stand `EE` ist */ klebt: bool }
     impl Geraet {
         fn befehl_ausfuehren(&mut self) {
             let (pc, lo) = (self.pc, self.mem[self.pc as usize + 1] as u16);
             let adr = lo | (self.mem[pc as usize + 2] as u16) << 8;
-            self.pc = match self.mem[pc as usize] { 0x78 => pc + 1, 0xA9 => pc + 2, 0x4C => adr, 0xEE => { self.mem[adr as usize] = self.mem[adr as usize].wrapping_add(1); pc + 3 } 0x8D => { if adr == 0x1900 { self.mem[adr as usize] = 0 } pc + 3 } _ => pc + 3 };
+            // `jsr`/`rts` mit Stack ab $0100; die Hardware hält (dev#85) schon beim Sprung, wenn der Haltepunkt unmittelbar hinter dem `jsr` liegt: dann am Ziel
+            if self.mem[pc as usize] == 0x20 {
+                let ret = pc + 2; self.mem[0x100 + self.sp as usize] = (ret >> 8) as u8; self.mem[0x100 + self.sp as usize - 1] = ret as u8; self.sp -= 2; self.pc = adr;
+                if pc + 3 == self.bp { self.angehalten = true; }
+                return;
+            }
+            if self.mem[pc as usize] == 0x60 {
+                self.pc = (self.mem[0x100 + self.sp as usize + 1] as u16 | (self.mem[0x100 + self.sp as usize + 2] as u16) << 8) + 1; self.sp += 2;
+                if if self.nach { pc == self.bp } else { self.pc == self.bp } { self.angehalten = true; }
+                return;
+            }
+            self.pc = match self.mem[pc as usize] { 0xEA => pc + 1, 0x78 => pc + 1, 0xA9 => pc + 2, 0x4C => adr, 0xEE => { self.mem[adr as usize] = self.mem[adr as usize].wrapping_add(1); pc + 3 } 0x8D => { if adr == 0x1900 { self.mem[adr as usize] = 0 } pc + 3 } _ => pc + 3 };
             // gemessen: ein `jmp` am Haltepunkt wird noch ausgeführt, sonst hält das Gerät davor
             let sprung = |a: u16| self.mem[a as usize] == 0x4C;
+            if self.nach { if pc == self.bp { self.angehalten = true; } return; }
             if (self.pc == self.bp && !sprung(self.bp)) || (pc == self.bp && sprung(pc)) { self.angehalten = true; }
         }
     }
@@ -741,18 +941,18 @@ mod tests {
                 ["b", a] => { self.bp = hex(a) as u16; leer(&z) }
                 ["g", a] => { self.pc = hex(a) as u16; leer(&z) }
                 ["t1"] => { self.angehalten = true; leer(&z) }
-                ["t0"] => { self.angehalten = false; if self.pc == self.bp { self.befehl_ausfuehren(); self.angehalten = true; } leer(&z) }
+                ["t0"] => { self.angehalten = false; if self.pc == self.bp || self.klebt && self.sp != 0xEE { self.befehl_ausfuehren(); self.angehalten = true; } leer(&z) }
                 _ => panic!("unbekannte Zeile {z:?}"),
             };
             self.rx.extend(antwort); Ok(b.len())
         }
         fn flush(&mut self) -> std::io::Result<()> { Ok(()) }
     }
-    impl Geraet { fn register(&self, cmd: &str) -> Vec<u8> { regs(cmd, &format!("{:04X} 00 00 00 00 00 01EE B300 E300 F005    00     24 ..E..I.. ...P 18 -  00 - ..c..l.c", self.pc), ",07770000  EA        NOP") } }
+    impl Geraet { fn register(&self, cmd: &str) -> Vec<u8> { regs(cmd, &format!("{:04X} 00 00 00 00 00 {:04X} B300 E300 F005    00     24 ..E..I.. ...P 18 -  00 - ..c..l.c", self.pc, 0x100 | self.sp as u16), ",07770000  EA        NOP") } }
     impl Port for Geraet {}
     fn geraet() -> (Mega65, Arc<Mutex<Vec<u8>>>) {
         let sent = Arc::new(Mutex::new(vec![]));
-        let g = Geraet { sent: sent.clone(), rx: VecDeque::new(), mem: vec![0; 0x10003], pc: 0xE1C3, bp: 0xFFFF, angehalten: false };
+        let g = Geraet { sent: sent.clone(), rx: VecDeque::new(), mem: vec![0; 0x10003], pc: 0xE1C3, bp: 0xFFFF, angehalten: false, sp: 0xEE, nach: false, klebt: false };
         (Mega65::over_serial(Box::new(g), "COM5").unwrap(), sent)
     }
     /// gesendete Zeilen ohne die Register-Abfragen
@@ -810,6 +1010,240 @@ mod tests {
         let z = zeilen(&sent);
         assert_eq!(z[..4], ["t1", "s 0001800 78 a9 00 4c 01 18", "b 1801", "g 1800"]);
         assert_eq!(z[z.len() - 2..], ["b ffff", "t0"]);
+    }
+
+    /// Gerät mit drei Ebenen wie im Bericht: `loop` ($200E `jsr ebene1`), ebene1 ($2017 `jsr ebene2`), ebene2 ($201D `jsr ebene3`), ebene3 ($2023)
+    fn drei_ebenen() -> (Mega65, Arc<Mutex<Vec<u8>>>) { drei_ebenen_mit(false) }
+    /// `nach`: Haltepunkt hält wie am Gerät gemessen nach dem Befehl an seiner Adresse
+    fn drei_ebenen_mit(nach: bool) -> (Mega65, Arc<Mutex<Vec<u8>>>) {
+        let sent = Arc::new(Mutex::new(vec![]));
+        let mut mem = vec![0u8; 0x10003];
+        let code: [(usize, &[u8]); 5] = [(0x200E, &[0x20, 0x17, 0x20]), (0x2011, &[0xEA, 0x4C, 0x12, 0x20]), (0x2017, &[0x20, 0x1D, 0x20, 0x60]), (0x201D, &[0x20, 0x23, 0x20, 0x60]), (0x2023, &[0xEA, 0x60])];
+        for (a, b) in code { mem[a..a + b.len()].copy_from_slice(b); }
+        let g = Geraet { sent: sent.clone(), rx: VecDeque::new(), mem, pc: 0x200E, bp: 0xFFFF, angehalten: true, sp: 0xEE, nach, klebt: false };
+        let mut m = Mega65::over_serial(Box::new(g), "COM5").unwrap();
+        m.pause().unwrap();
+        (m, sent)
+    }
+
+    /// dev#85: Schritt über `jsr` ($200E, Haltepunkt $2011): die Hardware hält schon im Unterprogramm bei $2017; das gilt nicht als Treffer, die CPU läuft weiter und hält erst am echten Rücksprung
+    #[test]
+    fn schritt_ueber_jsr_haelt_nicht_im_unterprogramm() {
+        let (mut m, _) = drei_ebenen();
+        m.set_breakpoint(0x2011).unwrap();
+        m.cont().unwrap();
+        assert_eq!(m.sp_min, Some(0xEE));
+        let mut ende = RunState::Running;
+        for _ in 0..10 { ende = m.state(); if ende == RunState::Stopped { break; } }
+        assert_eq!(ende, RunState::Stopped);
+        let r = m.registers().unwrap();
+        assert_eq!((r.pc, r.sp), (0x2011, 0xEE), "hinter dem jsr, Stackstand wie vorher");
+        assert_eq!(m.last_hit(), Some(Hit::Exec(0x2011)));
+        m.detach();
+    }
+
+    /// Dasselbe eine und zwei Ebenen tiefer ($2017 `jsr ebene2`, Haltepunkt $201A; $201D, Haltepunkt $2020)
+    #[test]
+    fn schritt_ueber_jsr_in_tieferen_ebenen() {
+        for (von, bis) in [(0x2017u16, 0x201Au16), (0x201D, 0x2020)] {
+            let (mut m, _) = drei_ebenen();
+            m.send(&format!("g {von:x}"), Duration::from_secs(3)).unwrap();
+            m.set_breakpoint(bis).unwrap();
+            m.cont().unwrap();
+            let mut ende = RunState::Running;
+            for _ in 0..10 { ende = m.state(); if ende == RunState::Stopped { break; } }
+            assert_eq!(ende, RunState::Stopped, "von {von:04X}");
+            assert_eq!(m.registers().unwrap().pc, bis);
+            m.detach();
+        }
+    }
+
+    /// dev#85, Schritt 2: Einzelschritt-Weg hält **vor** dem Befehl hinter dem `jsr` (PC = Rücksprungadresse, Stackstand wie vor dem `jsr`), auch wenn dort ein `rts` steht
+    #[test]
+    fn schritt_ueber_jsr_haelt_vor_dem_befehl_hinter_dem_aufruf() {
+        for (von, ret, rts_dort) in [(0x200Eu16, 0x2011u16, false), (0x2017, 0x201A, false), (0x201D, 0x2020, false), (0x200E, 0x2011, true)] {
+            let (mut m, sent) = drei_ebenen_mit(true);
+            if rts_dort { m.write_mem(0x2011, &[0x60]).unwrap(); }
+            m.send(&format!("g {von:x}"), Duration::from_secs(3)).unwrap();
+            m.set_breakpoint(0xFFFF).unwrap();
+            let sp0 = m.registers().unwrap().sp;
+            assert_eq!(m.step_over_jsr(von), Some(Ok(true)), "von {von:04X}");
+            let r = m.registers().unwrap();
+            assert_eq!((r.pc, r.sp), (ret, sp0), "von {von:04X}, rts dort: {rts_dort}");
+            assert!(m.paused && m.sp_min.is_none());
+            assert!(!zeilen(&sent).iter().any(|z| z == "t0" || z.starts_with("b ") && z != "b ffff"), "kein Lauf, kein Haltepunkt hinter dem jsr");
+            m.detach();
+        }
+    }
+
+    /// Dauert das Unterprogramm zu lange, läuft es mit Haltepunkt weiter und hält (wie die Hardware) **hinter** dem Befehl an der Rücksprungadresse, Stackstand wie vor dem `jsr`
+    #[test]
+    fn schritt_ueber_jsr_rueckfall_haelt_hinter_dem_befehl() {
+        let (mut m, _) = drei_ebenen_mit(true);
+        let lang = vec![0xEA; UEBER_SCHRITTE + 100];
+        m.write_mem(0x3000, &lang).unwrap(); m.write_mem(0x3000 + lang.len() as u16, &[0x60]).unwrap();
+        m.write_mem(0x200F, &[0x00, 0x30]).unwrap();
+        assert_eq!(m.step_over_jsr(0x200E), Some(Ok(false)));
+        assert_eq!(m.sp_min, Some(0xEE));
+        let mut ende = RunState::Running;
+        for _ in 0..10 { ende = m.state(); if ende == RunState::Stopped { break; } }
+        assert_eq!(ende, RunState::Stopped);
+        let r = m.registers().unwrap();
+        assert_eq!((r.pc, r.sp), (0x2012, 0xEE), "der Befehl bei $2011 wurde ausgeführt");
+        assert_eq!(m.last_hit(), Some(Hit::Exec(0x2011)));
+        m.detach();
+    }
+
+    /// dev#86: Haltepunkt eines Nutzers auf der Zeile hinter einem `jsr`, Programm läuft: der Scheinhalt im Unterprogramm führt zum Weiterlauf, der echte Halt hinter dem Rücksprung gilt
+    #[test]
+    fn haltepunkt_hinter_jsr_scheinhalt_laeuft_weiter() {
+        let (mut m, _) = drei_ebenen_mit(true);
+        m.set_breakpoint(0x2011).unwrap();
+        m.send("t0", Duration::from_secs(3)).unwrap(); m.paused = false;
+        let mut ende = RunState::Running;
+        for _ in 0..20 { ende = m.state(); if ende == RunState::Stopped { break; } }
+        assert_eq!(ende, RunState::Stopped, "nie dauerhaft Läuft");
+        assert_eq!(m.registers().unwrap().pc, 0x2012);
+        assert_eq!(m.last_hit(), Some(Hit::Exec(0x2011)));
+        m.detach();
+    }
+
+    /// dev#87: Hält die Hardware nach jedem `t0` im Unterprogramm sofort wieder (KERNAL), gibt der Adapter nach begrenzter Zeit mit Meldung auf statt still zu bleiben
+    #[test]
+    fn scheinhalt_ohne_ende_endet_mit_meldung() {
+        let (mut m, _) = drei_ebenen_mit(true);
+        m.write_mem(0x3000, &vec![0xEA; 400]).unwrap(); m.write_mem(0x3000 + 400, &[0x60]).unwrap();
+        m.write_mem(0x200F, &[0x00, 0x30]).unwrap();
+        let _ = m.send("", Duration::from_secs(3));                  // `jsr` ausführen: CPU im Unterprogramm, Rücksprung im Stack
+        m.set_breakpoint(0x2011).unwrap();
+        m.sp_min = Some(0xEE); m.paused = false;
+        m.send("t0", Duration::from_secs(3)).unwrap();
+        let mut ende = RunState::Running;
+        for _ in 0..200 { ende = m.state(); if ende == RunState::Stopped { break; } }
+        assert_eq!(ende, RunState::Stopped, "nie dauerhaft Läuft");
+        assert!(m.paused && m.take_hinweis().is_some(), "ehrliche Meldung");
+        m.detach();
+    }
+
+    /// dev#87: Der echte Halt kommt erst im nächsten Unterprogramm (Befehle hinter dem Rücksprung liefen schon): Halt mit Meldung
+    #[test]
+    fn spaeter_halt_nach_dem_ruecksprung_wird_gemeldet() {
+        let (mut m, _) = drei_ebenen_mit(true);
+        m.send("g 2023", Duration::from_secs(3)).unwrap();         // im nächsten Unterprogramm, kein Rücksprung im Stack
+        m.set_breakpoint(0x2011).unwrap();
+        m.sp_min = Some(0xEE); m.paused = false;
+        assert_eq!(m.state(), RunState::Stopped);
+        assert_eq!(m.last_hit(), Some(Hit::Exec(0x2011)));
+        assert!(m.take_hinweis().is_some());
+        m.detach();
+    }
+
+    fn bis_zum_halt(m: &mut Mega65) -> RunState {
+        let mut ende = RunState::Running;
+        for _ in 0..200 { ende = m.state(); if ende == RunState::Stopped { break; } }
+        ende
+    }
+
+    /// dev#87: „Schritt hinaus“ aus einem kurzen Unterprogramm: Einzelschritte, Halt genau hinter dem `rts`, kein Lauf und kein Haltepunkt
+    #[test]
+    fn schritt_hinaus_kurz_in_einzelschritten() {
+        let (mut m, sent) = drei_ebenen_mit(true);
+        for _ in 0..3 { m.send("", Duration::from_secs(3)).unwrap(); }          // bis in ebene3
+        assert_eq!(m.registers().unwrap().pc, 0x2023);
+        assert_eq!(m.step_out_frame(), Some(Ok(None)));
+        let r = m.registers().unwrap();
+        assert_eq!((r.pc, r.sp), (0x2020, 0xEA), "hinter dem jsr in ebene2");
+        assert!(!zeilen(&sent).iter().any(|z| z == "t0" || z.starts_with("b ")));
+        m.detach();
+    }
+
+    /// dev#87: langes Unterprogramm: Lauf mit Haltepunkt an der Rücksprungadresse aus dem Stack statt tausender Einzelschritte; gepushte Werte darüber stören nicht
+    #[test]
+    fn schritt_hinaus_lang_laeuft_bis_zum_ruecksprung() {
+        let (mut m, sent) = drei_ebenen_mit(true);
+        let lang = vec![0xEA; 400];
+        m.write_mem(0x3000, &lang).unwrap(); m.write_mem(0x3000 + lang.len() as u16, &[0x60]).unwrap();
+        m.write_mem(0x200F, &[0x00, 0x30]).unwrap();
+        m.send("", Duration::from_secs(3)).unwrap();                             // `jsr $3000`: Stackstand EC
+        assert_eq!(m.step_out_frame(), Some(Ok(Some(0x2011))));
+        let vorher = zeilen(&sent).iter().filter(|z| z.is_empty()).count();
+        assert!(vorher <= UEBER_SCHRITTE + 1, "{vorher} Einzelschritte");
+        assert_eq!(bis_zum_halt(&mut m), RunState::Stopped);
+        let r = m.registers().unwrap();
+        assert_eq!((r.pc, r.sp), (0x2012, 0xEE));
+        assert_eq!(m.last_hit(), Some(Hit::Exec(0x2011)));
+        m.detach();
+    }
+
+    /// Ohne erkennbare Rücksprungadresse (leerer Stack) oder ohne Hardware-Halt bleibt es beim Aufrufer
+    #[test]
+    fn schritt_hinaus_ohne_rahmen_nicht_zustaendig() {
+        let (mut m, _) = drei_ebenen();
+        assert_eq!(m.step_out_frame(), None);
+        m.paused = false;
+        assert_eq!(m.step_out_frame(), None);
+        m.detach();
+    }
+
+    /// dev#87 (KERNAL-`jsr`): Der späte Halt liegt wieder in einem Unterprogramm (Stackstand tiefer), aber an der Stelle des übersprungenen `jsr` steht eine andere
+    /// Rücksprungadresse: das ist kein Scheinhalt, sonst liefe das Programm Halt für Halt weiter
+    #[test]
+    fn spaeter_halt_im_naechsten_unterprogramm_wird_gemeldet() {
+        let (mut m, sent) = drei_ebenen_mit(true);
+        m.send("g 2017", Duration::from_secs(3)).unwrap();
+        m.send("", Duration::from_secs(3)).unwrap();                             // `jsr ebene2` von $2017: im Stack steht $2019
+        m.set_breakpoint(0x2011).unwrap();
+        m.sp_min = Some(0xEE); m.paused = false;
+        assert_eq!(bis_zum_halt(&mut m), RunState::Stopped);
+        assert_eq!(m.last_hit(), Some(Hit::Exec(0x2011)));
+        assert_eq!(m.take_hinweis(), Some(vc_i18n::t!("rest-debug-halt-hinter-ruecksprung")));
+        assert!(!zeilen(&sent).iter().any(|z| z == "t0"), "nicht weiterlaufen lassen");
+        m.detach();
+    }
+
+    /// Xemu und Beobachtung gehen den bisherigen Weg
+    #[test]
+    fn schritt_ueber_jsr_nicht_zustaendig_ohne_hardware_halt() {
+        let (mut m, _) = drei_ebenen();
+        m.paused = false;
+        assert_eq!(m.step_over_jsr(0x200E), None);
+        m.detach();
+    }
+
+    /// Ohne `jsr` an der Stelle ändert sich nichts: kein Stackvergleich, kein Zusatzbefehl
+    #[test]
+    fn haltepunkt_ohne_jsr_setzt_keine_stackpruefung() {
+        let (mut m, _) = drei_ebenen();
+        m.send("g 2011", Duration::from_secs(3)).unwrap();
+        m.set_breakpoint(0x2012).unwrap();
+        m.cont().unwrap();
+        assert_eq!(m.sp_min, None);
+        m.detach();
+    }
+
+    fn r_bei(pc: u16) -> Vec<u8> { regs("r", &format!("{pc:04X} FF 0D E8 00 00 01EE B300 E300         00     A1 N.E....C ...P 1A -  00 - ..c..l.c"), ",07770000  EA        NOP   ") }
+
+    /// Am Gerät gemessen (2026-12-12, dev#80): Haltepunkt `$2045` meldet den PC `$2048`, also **hinter** dem Befehl; bei `$204B` mit Sprung zurück `$2045`
+    #[test]
+    fn halt_hinter_dem_befehl_gilt_als_treffer_am_haltepunkt() {
+        let (port, _) = attrappe(vec![r_ohne_last_op(), leer("b 2045"), r_bei(0x2048), r_bei(0x2048)]);
+        let mut m = Mega65::over_serial(port, "COM5").unwrap();
+        m.set_breakpoint(0x2045).unwrap();
+        assert_eq!(m.state(), RunState::Stopped);
+        assert_eq!(m.last_hit(), Some(Hit::Exec(0x2045)), "der Treffer nennt den markierten Haltepunkt, nicht den PC dahinter");
+        m.detach();
+    }
+
+    #[test]
+    fn halt_am_sprungziel_gilt_als_treffer_am_haltepunkt() {
+        // bei $204B steht `bne $2045` (D0 F8): genommen landet der PC auf $2045
+        let (port, _) = attrappe(vec![r_ohne_last_op(), leer("b 204b"), r_bei(0x2045), r_bei(0x2045), regs("M 7772 04B", "", "")]);
+        let mut m = Mega65::over_serial(port, "COM5").unwrap();
+        m.set_breakpoint(0x204B).unwrap();
+        m.bp_ziel = Some(Some(0x2045));
+        assert_eq!(m.state(), RunState::Stopped);
+        assert_eq!(m.last_hit(), Some(Hit::Exec(0x204B)));
+        m.detach();
     }
 
     #[test]

@@ -3,13 +3,13 @@
 ; ============================================================================================================
 ; Das Programm begrüßt dich und lässt die 256 Farben der Palette als Streifen durch den Rahmen laufen. Nebenbei
 ; zeigt es zwei Besonderheiten des Prozessors 45GS02: den 32-Bit-Zeiger [zp],z und das 32-Bit-Register Q.
-; Bedienung: F5 baut und startet. Zurück geht es mit der Reset-Taste.
+; Bedienung: F5 startet den Build und dann das Programm. Zurück geht es mit der Reset-Taste.
 ;
 ; DIESE DIREKTIVEN UND FUNKTIONEN VON VINTAGECODER (VCASM) KOMMEN VOR:
 ;   .target / .cpu      System und Prozessor        #include <...>   Datei der Systembibliothek
 ;   .const              benannte Konstante          .org             Ladeadresse
 ;   .basicstub          BASIC-Zeile mit SYS         .petscii         Text für die KERNAL-Ausgabe
-;   .assert             Prüfung beim Bauen          vic2.border      Registername aus der Hardwaredatenbank
+;   .assert             Prüfung beim Build          vic2.border      Registername aus der Hardwaredatenbank
 ;   mega65_enable_vic4  Makro der Bibliothek, schaltet die Register des VIC-IV frei
 ; ============================================================================================================
 .target mega65

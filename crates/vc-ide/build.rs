@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Legt den Git-Commit des Baus als `VC_BUILD_COMMIT` ab (für `feedback`: Version und Commit in der Mail). `VC_COMMIT` überschreibt ihn
-//! (Bau aus einem Quellarchiv ohne `.git`); ohne beides bleibt er leer. Es wird nichts geschrieben und nichts abgerufen.
+//! Legt den Git-Commit des Builds als `VC_BUILD_COMMIT` ab (für `feedback`: Version und Commit in der Mail). `VC_COMMIT` überschreibt ihn
+//! (Build aus einem Quellarchiv ohne `.git`); ohne beides bleibt er leer. Es wird nichts geschrieben und nichts abgerufen.
 use std::process::Command;
 
 fn git(args: &[&str]) -> Option<String> {

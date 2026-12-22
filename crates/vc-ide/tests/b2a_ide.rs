@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! BASIC → Assembler in der IDE: Konvertieren, Überschreibschutz, Eintrag in die Projektdatei, Bauen des Ergebnisses.
+//! BASIC → Assembler in der IDE: Konvertieren, Überschreibschutz, Eintrag in die Projektdatei, Build des Ergebnisses.
 use std::path::PathBuf;
 use vc_ide::b2a::{convert_file, default_out, has_mark, is_generated, Req, MARK, MARK_OLD};
 use vc_ide::build::{build, Ctx};
@@ -31,7 +31,7 @@ fn converts_registers_and_builds() {
     assert!(files.iter().any(|f| f.0 == "basic/zaehler.bas" && f.1 == "basic"));
     assert!(files.iter().any(|f| f.0 == "basic/zaehler_asm.asm" && f.1 == "asm"));
     assert!(pf.validate(&dir).is_empty(), "{:?}", pf.validate(&dir));
-    // das Ergebnis baut
+    // der Build des Ergebnisses gelingt
     let out = build(&Ctx { root: &dir, data: &data() }, "basic/zaehler_asm.asm", Some("c64")).unwrap();
     assert_eq!(out["ok"], true, "{out}");
     // erneutes Konvertieren ersetzt die erzeugte Datei und trägt nichts doppelt ein
@@ -114,7 +114,7 @@ fn line_map_translates_between_basic_lines_and_addresses() {
 #[test]
 fn project_build_converts_a_basic_group_with_convert() {
     let dir = project("conv");
-    // Gruppe mit `convert`: gebaut wird das Ergebnis der Konvertierung, die .bas bleibt die Quelle
+    // Gruppe mit `convert`: der Build gilt dem Ergebnis der Konvertierung, die .bas bleibt die Quelle
     std::fs::write(dir.join("p.vcprj"), r#"{"format":1,"project":{"name":"p"},"targets":[{"id":"c64","system":"c64"}],"sources":[{"targets":["c64"],"kind":"basic","files":["basic/zaehler.bas"],"convert":{"target":"c64","out":"build/gen/zaehler.asm"}}],"main":"basic/zaehler.bas"}"#).unwrap();
     let pf = ProjectFile::load(&dir.join("p.vcprj")).unwrap();
     assert_eq!(pf.convert_of("basic/zaehler.bas").unwrap().out, "build/gen/zaehler.asm");
@@ -124,7 +124,7 @@ fn project_build_converts_a_basic_group_with_convert() {
     assert!(is_generated(&dir.join("build/gen/zaehler.asm")) && dir.join("build/gen/zaehler.b2a.json").is_file());
     let art = out["main_artifact"].as_str().unwrap();
     assert!(dir.join(art).is_file() && art.contains("zaehler"), "{art}");
-    // die Einstellung bleibt beim Speichern erhalten; ohne `convert` wird das BASIC selbst gebaut
+    // die Einstellung bleibt beim Speichern erhalten; ohne `convert` geht das BASIC selbst in den Build
     pf.save(&dir.join("p2.vcprj")).unwrap();
     assert!(std::fs::read_to_string(dir.join("p2.vcprj")).unwrap().contains("\"convert\""));
     let mut plain = pf.clone(); plain.sources[0].convert = None;

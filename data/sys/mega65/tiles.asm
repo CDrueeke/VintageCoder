@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT-0
-// Kachel-Bibliothek für den MEGA65 im VIC-II-Textmodus (Konzept Kachel- und Screen-Editor, Abschnitt 6).
+// Tile-Bibliothek für den MEGA65 im VIC-II-Textmodus (Konzept Tile- und Screen-Editor, Abschnitt 6).
 // Einbinden: #include <mega65/tiles.asm>. Die Befehle und Schalter stehen im Kopf von common/tiles.asm.
 //
 // MEGA65 mit dem VIC-II-Verhalten des VIC-IV (40 x 25 Zeichen, ein Byte je Zelle, Farb-RAM $D800, Bit 3 = Mehrfarbe,

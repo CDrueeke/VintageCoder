@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "project": {
+    "name": "muenzpfad",
+    "description": "Münzpfad: kleines Spiel mit waagerecht scrollender Karte (Assembler, Scrollbibliothek)"
+  },
+  "targets": [
+    {
+      "id": "c64",
+      "system": "c64",
+      "variant": "pal",
+      "cpu": "6510",
+      "illegals": "deny",
+      "emulator": "vice"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "c64"
+      ],
+      "kind": "asm",
+      "files": [
+        "muenzpfad.asm"
+      ]
+    }
+  ],
+  "main": "muenzpfad.asm"
+}

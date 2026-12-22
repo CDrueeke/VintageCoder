@@ -3,7 +3,7 @@
   "group": "projekte",
   "summary": "Turbo BASIC XL: Diskette bereitstellen, prüfen, starten",
   "description": [
-    "Turbo BASIC XL läuft auf dem Atari von einer Diskette, die du selbst besitzen musst; VintageCoder liefert keine aus. Das Projekt bekommt eine Kopie davon (turbo/), beim Bauen entsteht daraus build/<name>.atr mit dem Programm als AUTORUN.BAS (vcc build), und vcc turbo run startet sie im Emulator."
+    "Turbo BASIC XL läuft auf dem Atari von einer Diskette, die du selbst besitzen musst; VintageCoder liefert keine aus. Das Projekt bekommt eine Kopie davon (turbo/), beim Build entsteht daraus build/<name>.atr mit dem Programm als AUTORUN.BAS (vcc build), und vcc turbo run startet sie im Emulator."
   ],
   "aliases": [],
   "forms": [
@@ -213,7 +213,7 @@
     {
       "id": "run",
       "usage": "vcc turbo run [projekt] [--data-dir <ordner>]",
-      "summary": "bauen und im Atari-Emulator starten",
+      "summary": "Build und Start im Atari-Emulator",
       "args": [
         {
           "name": "projekt",
@@ -249,11 +249,11 @@
         }
       ],
       "notes": [
-        "Baut das Hauptprogramm, schreibt es als AUTORUN.BAS auf eine Kopie der Diskette (build/<name>.atr) und bootet sie im Standard-Emulator des Atari (atari800; unter Windows auf Wunsch Altirra) in Laufwerk 1 ohne eingebautes BASIC. Nach dem Programmende (READY) wartet Turbo BASIC XL auf Eingaben. Altirra mit einer Turbo-BASIC-Diskette ist noch nicht geprüft."
+        "Erzeugt im Build das Hauptprogramm, schreibt es als AUTORUN.BAS auf eine Kopie der Diskette (build/<name>.atr) und bootet sie im Standard-Emulator des Atari (atari800; unter Windows auf Wunsch Altirra) in Laufwerk 1 ohne eingebautes BASIC. Nach dem Programmende (READY) wartet Turbo BASIC XL auf Eingaben. Altirra mit einer Turbo-BASIC-Diskette ist noch nicht geprüft."
       ],
       "exit": {
         "0": "Emulator gestartet",
-        "1": "Fehler beim Bauen, Diskette fehlt oder Emulator nicht gefunden",
+        "1": "Fehler beim Build, Diskette fehlt oder Emulator nicht gefunden",
         "2": "falscher Aufruf"
       },
       "see_also": [

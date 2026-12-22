@@ -26,8 +26,8 @@
 {/if}
 
 <style>
-  .splash { position: fixed; inset: 0; z-index: 9000; display: grid; place-content: center; justify-items: center; gap: 10px; background: var(--bg); animation: aus 0.35s ease var(--aus-start, 2450ms) forwards; }
-  .logo { margin: 0; line-height: 0; max-width: 88vw; }
+  .splash { position: fixed; inset: 0; z-index: 9000; display: grid; place-content: center; justify-items: center; gap: var(--s-2); background: var(--bg); animation: aus 0.35s ease var(--aus-start, 2450ms) forwards; }
+  .logo { margin: 0; line-height: 0; max-width: calc(88 * var(--vw)); }
   p { margin: 0; color: var(--dim); }
   @keyframes aus { to { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .splash { animation: none; } }

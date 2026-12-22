@@ -11,7 +11,7 @@ writeFileSync(join(proj, "x.prg"), Buffer.from([0x01, 0x08, 0x0b, 0x08, 0x0a, 0x
 const browser = await webkit.launch(); const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
 const liste = []; const bild = async (name, punkt, soll) => { await page.waitForTimeout(500); await page.screenshot({ path: join(out, name + ".png") }); liste.push([punkt, name + ".png", soll]); };
 const V = (js, a) => page.evaluate(js, a); const w = (ms = 500) => page.waitForTimeout(ms);
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await V(async () => { await window.__vc.setLanguage("de"); window.__vc.setTheme("dark"); });
 await V(async (p) => { await window.__vc.openProject(p); }, proj); await page.waitForTimeout(900);
 await V(() => window.__vc.runCommand("nav:daten:hex")); await w(700);
@@ -30,8 +30,8 @@ await bild("e11-06-hex-prg", "E11-6", "PRG-Datei: Ladeadresse $0801 wird genannt
 await page.setViewportSize({ width: 640, height: 900 }); await bild("e11-07-hex-schmal-640", "E11-9", "Schmal (640 px): Spalten untereinander"); await page.setViewportSize({ width: 1440, height: 900 });
 await V(() => window.__vc.setTheme("light")); await bild("e11-08-hex-hell", "E11-9", "Helles Farbschema"); await V(() => window.__vc.setTheme("dark"));
 await V(() => window.__vc.runCommand("nav:daten:speicher")); await w(700);
-await bild("e11-09-speicher-leer", "E11-10", "Speicherkarte vor dem ersten Bau: Hinweis „Noch nichts gebaut“");
-await V(() => { void window.__vc.runCommand("bauen"); }); await page.waitForFunction(() => /gebaut/.test(document.querySelector("footer.status")?.innerText ?? ""), null, { timeout: 120000 }); await w(1500);
+await bild("e11-09-speicher-leer", "E11-10", "Speicherkarte vor dem ersten Build: Hinweis „Noch kein Build“");
+await V(() => { void window.__vc.runCommand("bauen"); }); await page.waitForFunction(() => /Build fertig/.test(document.querySelector("footer.status")?.innerText ?? ""), null, { timeout: 120000 }); await w(1500);
 await bild("e11-10-speicher-breit", "E11-11/12", "Speicherkarte dunkel: 16 × 16 Seiten, Programmbelegung als Balken und Rand, links Bereiche und Belegung, rechts Seite, Prüfungen, Prozessorport");
 await page.locator("[data-spk=seite][data-p='8']").click(); await w(600);
 await bild("e11-11-speicher-seite", "E11-13", "Seite $08 gewählt: Symbole der Seite, Quellzeilen als Links, Prüfungen");

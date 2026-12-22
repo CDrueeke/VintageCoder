@@ -10,8 +10,8 @@
 ;
 ; Bedienung / Ablauf
 ;   * Vorher exportieren: `vcc media export graphics/pal65.vcpal` erzeugt eine Assembler-Datei (pal65_red, pal65_green, pal65_blue, je 256
-;     Byte; Rot/Grün/Blau stehen mit vertauschten Halbbytes, wie die Register es verlangen).  Zum Bauen brauchst du das nicht: `.include "graphics/pal65.vcpal"` wandelt die Palette selbst um.
-;   * Bauen von Hand: vcc asm pal_demo.asm --target mega65 --cpu 45gs02 -o pal_demo.prg   (Ladeadresse $2000, kein BASIC-Starter:
+;     Byte; Rot/Grün/Blau stehen mit vertauschten Halbbytes, wie die Register es verlangen).  Zum Build brauchst du das nicht: `.include "graphics/pal65.vcpal"` wandelt die Palette selbst um.
+;   * Build von Hand: vcc asm pal_demo.asm --target mega65 --cpu 45gs02 -o pal_demo.prg   (Ladeadresse $2000, kein BASIC-Starter:
 ;     im Emulator/Monitor laden und mit `g 2000` bzw. `SYS 8192` starten).  Das Programm bleibt danach in einer Endlosschleife.
 ;
 ; Hardware / Bibliothek

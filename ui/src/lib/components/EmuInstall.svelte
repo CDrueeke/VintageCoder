@@ -32,5 +32,5 @@
 {/if}
 
 <style>
-  .inst { margin: 4px 0; } p { margin: 4px 0; } .row { display: flex; gap: 8px; } .small { font-size: 11.5px; } .dim { color: var(--dim); } .ok { color: var(--ok); } .err { color: var(--err); }
+  .inst { margin: 4px 0; } p { margin: 4px 0; } .row { display: flex; gap: 8px; } .small { font-size: var(--fs-1); } .dim { color: var(--dim); } .ok { color: var(--ok); } .err { color: var(--err); }
 </style>

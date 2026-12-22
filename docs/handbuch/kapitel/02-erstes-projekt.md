@@ -11,7 +11,7 @@ teil: Teil I: Einstieg
 
 # Dein erstes Projekt
 
-**Ziel:** Du legst mit dem Dialog **Neues Projekt erstellen** ein Projekt für den C64 an, siehst dir das fertige Programm an, baust es und startest es im Emulator. Danach änderst du eine Zahl und siehst die Wirkung.
+**Ziel:** Du legst mit dem Dialog **Neues Projekt erstellen** ein Projekt für den C64 an, siehst dir das fertige Programm an, startest den Build und führst es im Emulator aus. Danach änderst du eine Zahl und siehst die Wirkung.
 
 ## Das brauchst du
 
@@ -23,7 +23,7 @@ Vorwissen über den C64 oder über Assembler brauchst du **nicht**.
 
 ## Überblick
 
-Du legst ein C64-Projekt in Assembler an, liest das Programm, baust und startest es und änderst eine Zahl. Zum Schluss schreibst du dasselbe in BASIC.
+Du legst ein C64-Projekt in Assembler an, liest das Programm, startest den Build und das Programm und änderst eine Zahl. Zum Schluss schreibst du dasselbe in BASIC.
 
 ## Schritt für Schritt: Projekt anlegen
 
@@ -40,7 +40,7 @@ Du legst ein C64-Projekt in Assembler an, liest das Programm, baust und startest
 
 Das Projekt ist angelegt und öffnet sich im Bereich **Code**. Das Ergebnis siehst du im Editor: die Datei `main.asm` ist offen, in der **Seitenleiste** (Überschrift **Projekt**) steht sie direkt im Projektordner.
 
-![Das frisch angelegte Projekt hallo im Bereich Code: in der Seitenleiste der Ordner graphics, die Projektdatei hallo.vcprj und main.asm, in der Mitte der geöffnete Quelltext, unten der Tray unter dem Editor.](bild:projekt-neu-ergebnis "Das neue Projekt direkt nach dem Anlegen.")
+![Das frisch angelegte Projekt hallo im Bereich Code: in der Seitenleiste der Ordner graphics und die Datei main.asm, in der Mitte der geöffnete Quelltext, unten der Tray mit dem Reiter „Ausgabe“ und dem Hinweis „Noch keine Ausgabe. Build mit F7.“](bild:projekt-neu-ergebnis "Das neue Projekt direkt nach dem Anlegen.")
 
 > **Tipp:** Auf der Kommandozeile erreichst du dasselbe mit `vcc new hallo --target c64 --template asm-hello`. Mehr zum Dialog steht in der Hilfeseite [Startseite, Konfigurationsassistent und neues Projekt](hilfe:wizard).
 
@@ -71,16 +71,16 @@ Du musst das noch nicht verstehen; das Assembler-Kapitel erklärt alles. Hier nu
 - `start:` und `.frame:` sind **Labels**: Namen für eine Stelle im Programm.
 - `inc $d020` zählt die Rahmenfarbe hoch. Das Programm wartet dabei immer auf eine bestimmte Bildschirmzeile und schaltet dann die Farbe weiter, deshalb flackert der Rahmen in Streifen.
 
-## Schritt für Schritt: Bauen und starten
+## Schritt für Schritt: Build und starten
 
-1. Klicke in der Kopfzeile auf das Symbol **Bauen** oder drücke **F7**. VintageCoder speichert die Datei und übersetzt sie. In der Statusleiste unten steht danach „gebaut: 28 Bytes“. Ein Klick darauf öffnet die **Ablage** unter dem Editor mit dem Reiter **Ausgabe**. Dort zeigt eine Zeile „Fertig: 28 Bytes in …“, dass das Programm gebaut wurde.
-2. Klicke auf das Symbol **Starten** oder drücke **F5**. VintageCoder baut bei Bedarf noch einmal und startet VICE mit deinem Programm. Nach einem kurzen Moment siehst du das Emulator-Fenster: Der Rahmen des C64-Bildschirms läuft in bunten Streifen durch die Farben.
+1. Klicke in der Kopfzeile auf den Knopf **Build** oder drücke **F7**. VintageCoder speichert die Datei und übersetzt sie. In der Statusleiste unten steht danach „Build fertig: 28 Bytes“. Ein Klick darauf öffnet die **Ablage** unter dem Editor mit dem Reiter **Ausgabe**. Dort zeigt eine Zeile „Fertig: 28 Bytes in …“, dass der Build durchgelaufen ist.
+2. Klicke auf **Starten** (der farbige Knopf in der Kopfzeile) oder drücke **F5**. VintageCoder startet bei Bedarf den Build noch einmal und dann VICE mit deinem Programm. Nach einem kurzen Moment siehst du das Emulator-Fenster: Der Rahmen des C64-Bildschirms läuft in bunten Streifen durch die Farben.
 
-![Ausschnitt der Kopfzeile: das Symbol Bauen (Schraubenschlüssel), das Symbol Starten (Dreieck) und rechts daneben das Zielfeld C64.](bild:bauen-knopf "Bauen und Starten in der Kopfzeile.")
+![Ausschnitt der Kopfzeile: die Lauf-Gruppe mit den Knöpfen Build (F7), Starten (F5) und Debuggen (F6) und rechts daneben das Zielfeld C64.](bild:bauen-knopf "Build, Starten und Debuggen in der Kopfzeile.")
 
-3. Schließe das Emulator-Fenster, wenn du fertig bist, oder klicke in der Kopfzeile auf **Beenden** (das Symbol erscheint, solange der Emulator läuft). Beende den Emulator, bevor du erneut startest.
+3. Schließe das Emulator-Fenster, wenn du fertig bist, oder klicke in der Kopfzeile auf **Beenden** (er ersetzt **Starten**, solange der Emulator läuft). Beende den Emulator, bevor du erneut startest.
 
-> **Info:** **F7** baut nur, **F5** baut und startet. Das Startziel (zum Beispiel „C64 · VICE x64sc“) steht rechts neben den Symbolen in der Kopfzeile und zeigt, wohin F5 startet: hier der Emulator VICE x64sc für den C64. Das Panel **Maschine** zeigt rechts dazu den Zustand und das Ergebnis des letzten Baus (Cmd/Strg+Alt+B blendet es ein und aus).
+> **Info:** **F7** startet nur den Build, **F5** startet den Build und dann das Programm. Das Startziel (zum Beispiel „C64 · VICE x64sc“) steht rechts neben den Symbolen in der Kopfzeile und zeigt, wohin F5 startet: hier der Emulator VICE x64sc für den C64. Das Panel **Maschine** zeigt rechts dazu den Zustand und das Ergebnis des letzten Builds (Cmd/Strg+Alt+B blendet es ein und aus).
 
 ## Schritt für Schritt: Eine Zahl ändern
 
@@ -111,17 +111,17 @@ Du kannst das gleiche Projekt auch in BASIC beginnen. Wähle im Dialog bei **Spr
 
 ```basic
 REM hallo - natives BASIC V2 (C64), ohne Zeilennummern
-PRINT CHR$(147);"HALLO VON hallo"
+PRINT CHR$(147);"hallo von hallo"
 T=0
 FOR I=1 TO 10
 T=T+I
 NEXT I
-PRINT "SUMME=";T
+PRINT "summe=";T
 @ende:
 GOTO @ende
 ```
 
-F5 baut und startet auch dieses Programm. Mehr dazu im Kapitel [BASIC in der IDE](kapitel:basic).
+F5 startet auch hier den Build und dann das Programm. Mehr dazu im Kapitel [BASIC in der IDE](kapitel:basic).
 
 ## Fehlerfälle
 

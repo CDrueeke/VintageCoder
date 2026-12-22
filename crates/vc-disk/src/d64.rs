@@ -127,8 +127,9 @@ impl D64 {
         if self.data[o + 2] & 0x40 != 0 { return Err(vc_i18n::t!("turbo-datei-name-ist-schreibgeschuetzt", name = &name).into()); }
         if self.data[o + 2] & 7 > 4 { return Err(vc_i18n::t!("disk-loeschen-typ-nicht-unterstuetzt", name = &name).into()); }
         let naechster = |t: usize, s: usize| if t == 0 || t > TRACKS || s >= sectors_in_track(t) || t == DIR_TRACK { None } else { Some((self.sec(t, s)[0] as usize, self.sec(t, s)[1] as usize)) };
-        let fremd: Vec<(usize, usize)> = used.iter().filter(|&&x| x != o).flat_map(|&x| crate::eintrag_sektoren(&self.data[x..x + 32], naechster)).collect();
-        let weg: Vec<(usize, usize)> = crate::eintrag_sektoren(&self.data[o..o + 32], naechster).into_iter().filter(|s| !fremd.contains(s)).collect();
+        let alle = |x: usize| { let e = &self.data[x..x + 32]; let mut v = crate::eintrag_sektoren(e, naechster); v.extend(crate::geos::zusatz_sektoren(e, self)); v };
+        let fremd: Vec<(usize, usize)> = used.iter().filter(|&&x| x != o).flat_map(|&x| alle(x)).collect();
+        let weg: Vec<(usize, usize)> = alle(o).into_iter().filter(|s| !fremd.contains(s)).collect();
         let mut n = 0;
         for (t, s) in weg { if !self.is_free(t, s) { self.set_free(t, s, true); n += 1; } }
         self.data[o + 2] = 0;
@@ -142,20 +143,7 @@ impl D64 {
         if self.entries().iter().any(|e| e.name == name_text(&n)) { return Err(vc_i18n::t!("disk-name-existiert-bereits", name = &name)); }
         let need = data.len().div_ceil(254);
         if need > self.free_blocks() { return Err(vc_i18n::t!("disk-diskette-voll-name-braucht-need-bloecke", name = &name, need = &need, p3 = self.free_blocks())); }
-        // Verzeichnisplatz suchen (bei Bedarf neuen Verzeichnissektor mit Interleave 3 anlegen)
-        let mut slot = self.entry_slots().into_iter().map(|(o, _)| o).find(|o| self.data[o + 2] == 0);
-        if slot.is_none() {
-            let (chain, bad) = self.dir_chain();
-            if let Some(m) = bad { return Err(m); }
-            let last = *chain.last().unwrap();
-            let n_s = sectors_in_track(DIR_TRACK);
-            let s = (0..n_s).map(|k| (last.1 + 3 + k) % n_s).find(|s| self.is_free(DIR_TRACK, *s)).ok_or(vc_i18n::t!("disk-verzeichnis-voll"))?;
-            self.set_free(DIR_TRACK, s, false);
-            let sec = self.sec_mut(last.0, last.1); sec[0] = DIR_TRACK as u8; sec[1] = s as u8;
-            let sec = self.sec_mut(DIR_TRACK, s); sec.fill(0); sec[1] = 0xFF;
-            slot = Some(offset(DIR_TRACK, s));
-        }
-        let slot = slot.unwrap();
+        let slot = self.platz()?;
         let mut chain = vec![];
         let mut prev = None;
         for _ in 0..need { let s = self.alloc_data(prev).ok_or(vc_i18n::t!("disk-keine-freien-sektoren"))?; chain.push(s); prev = Some(s); }
@@ -177,8 +165,43 @@ impl D64 {
         Ok(())
     }
 
+    /// Offset eines freien Verzeichniseintrags; bei Bedarf neuen Verzeichnissektor mit Interleave 3 anlegen
+    fn platz(&mut self) -> Result<usize, String> {
+        if let Some(o) = self.entry_slots().into_iter().map(|(o, _)| o).find(|o| self.data[o + 2] == 0) { return Ok(o); }
+        let (chain, bad) = self.dir_chain();
+        if let Some(m) = bad { return Err(m); }
+        let last = *chain.last().unwrap();
+        let n_s = sectors_in_track(DIR_TRACK);
+        let s = (0..n_s).map(|k| (last.1 + 3 + k) % n_s).find(|s| self.is_free(DIR_TRACK, *s)).ok_or(vc_i18n::t!("disk-verzeichnis-voll"))?;
+        self.set_free(DIR_TRACK, s, false);
+        let sec = self.sec_mut(last.0, last.1); sec[0] = DIR_TRACK as u8; sec[1] = s as u8;
+        let sec = self.sec_mut(DIR_TRACK, s); sec.fill(0); sec[1] = 0xFF;
+        Ok(offset(DIR_TRACK, s))
+    }
+
+    /// Legt eine GEOS-Datei aus dem CVT-Format an ([`crate::is_cvt`]); `name` ersetzt den Namen aus dem Kopf
+    pub fn add_geos(&mut self, cvt: &[u8], name: Option<&str>) -> Result<String, String> {
+        let mut neu = self.clone();
+        let n = crate::geos::anlegen(&mut neu, cvt, name)?;
+        *self = neu;
+        Ok(n)
+    }
+
+    fn belegte_slots(&self) -> Vec<usize> { self.entry_slots().into_iter().map(|(o, _)| o).filter(|&o| self.data[o + 2] != 0).collect() }
+
+    /// Info-Block und Records der GEOS-Datei mit diesem Index (leer: keine GEOS-Datei)
+    pub(crate) fn geos_zusatz(&self, i: usize) -> Vec<(usize, usize)> {
+        self.belegte_slots().get(i).map_or(vec![], |&o| crate::geos::zusatz_sektoren(&self.data[o..o + 32], self))
+    }
+
+    /// Inhalt einer Datei; eine GEOS-Datei kommt im CVT-Format
     pub fn read(&self, name: &str) -> Result<Vec<u8>, String> {
-        let e = self.entries().into_iter().find(|e| e.name == name.to_ascii_uppercase()).ok_or(vc_i18n::t!("disk-name-nicht-gefunden", name = &name))?;
+        let slots = self.belegte_slots();
+        let finde = |n: &str| slots.iter().position(|&o| name_text(&self.data[o + 5..o + 21]) == n);
+        let i = finde(name).or_else(|| finde(&name.to_ascii_uppercase())).ok_or(vc_i18n::t!("disk-name-nicht-gefunden", name = &name))?;
+        let o = slots[i];
+        if crate::geos::info_block(&self.data[o..o + 32], self).is_some() { return crate::geos::lesen(&self.data[o..o + 32], self, name); }
+        let e = self.entries().into_iter().nth(i).ok_or(vc_i18n::t!("disk-name-nicht-gefunden", name = &name))?;
         let (mut t, mut s, mut out, mut n) = (e.track as usize, e.sector as usize, vec![], 0);
         loop {
             if t == 0 || t > TRACKS || s >= sectors_in_track(t) { return Err(vc_i18n::t!("disk-ungueltiger-sektor-t-s", t = &t, s = &s)); }
@@ -207,7 +230,10 @@ impl D64 {
         let (dir, bad) = self.dir_chain();
         for (t, s) in dir { used[t][s] = true; }
         if let Some(m) = bad { problems.push(m); }
-        for e in self.entries() {
+        for (i, e) in self.entries().into_iter().enumerate() {
+            for (t, s) in self.geos_zusatz(i) {
+                if used[t][s] { problems.push(vc_i18n::t!("disk-p1-sektor-t-s-doppelt-belegt", p1 = &e.name, t = &t, s = &s)); } else { used[t][s] = true; }
+            }
             let (mut t, mut s) = (e.track as usize, e.sector as usize);
             loop {
                 if t == 0 || t > TRACKS || s >= sectors_in_track(t) { problems.push(vc_i18n::t!("disk-p1-ungueltiger-sektor-t-s", p1 = &e.name, t = &t, s = &s)); break; }
@@ -229,4 +255,16 @@ impl D64 {
         }
         problems
     }
+}
+
+impl crate::geos::Lesen for D64 {
+    fn datensektor(&self, t: usize, s: usize) -> bool { t >= 1 && t <= TRACKS && t != DIR_TRACK && s < sectors_in_track(t) }
+    fn sektor(&self, t: usize, s: usize) -> &[u8] { self.sec(t, s) }
+}
+impl crate::geos::Schreiben for D64 {
+    fn frei_bloecke(&self) -> usize { self.free_blocks() }
+    fn naechster_freier(&mut self, vorher: Option<(usize, usize)>) -> Option<(usize, usize)> { self.alloc_data(vorher) }
+    fn sektor_mut(&mut self, t: usize, s: usize) -> &mut [u8] { self.sec_mut(t, s) }
+    fn namen(&self) -> Vec<[u8; 16]> { self.belegte_slots().into_iter().map(|o| { let mut n = [0; 16]; n.copy_from_slice(&self.data[o + 5..o + 21]); n }).collect() }
+    fn neuer_platz(&mut self) -> Result<&mut [u8], String> { let o = self.platz()?; Ok(&mut self.data[o..o + 32]) }
 }

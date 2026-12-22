@@ -9,5 +9,5 @@ print "nicht c128"
 for i = 1 to STERNE
 print "*"
 #asm "code.asm"
-print "A"  ' Kommentar
+print "a"  ' Kommentar
 end

@@ -30,7 +30,7 @@ basichover-erzeugt-n-der-dialekt-liest-es = | Erzeugt | `{ $n }` (der Dialekt li
 basichover-erzeugt-n-dezimalzahl = | Erzeugt | `{ $n }` (Dezimalzahl) |
 
 # Kontext: basichover.rs, Text
-basichover-data-element-wird-beim-bauen-umgewandelt = `DATA`-Element: wird beim Bauen umgewandelt (Text in Anführungszeichen bleibt).
+basichover-data-element-wird-beim-bauen-umgewandelt = `DATA`-Element: wird beim Build umgewandelt (Text in Anführungszeichen bleibt).
 
 # Kontext: basichover.rs, Text
 basichover-fehler = Fehler

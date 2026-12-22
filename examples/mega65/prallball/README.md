@@ -3,7 +3,7 @@
 Port des C64-Spiels `examples/c64/prallball` auf den MEGA65 (kein gemeinsamer Code mit dem C64, der Quelltext ist kopiert und angepasst).
 Spielregeln, Level, Extras und Bedienung wie am C64 (Joystick Port 2 oder Tastatur: Z links, X rechts, Leertaste Feuer).
 
-- **Bauen:** `vcc build .` (oder IDE F7), Start in Xemu (`xmega65 -prg build/prallball.prg -prgmode 65`, in der IDE F5).
+- **Build:** `vcc build .` (oder IDE F7), Start in Xemu (`xmega65 -prg build/prallball.prg -prgmode 65`, in der IDE F5).
   Testfassung, in der der Rechner spielt: `vcc asm prallball.asm --target mega65 --cpu 45gs02 -D AUTOPLAY=1 -o autoplay.prg`.
 - **Aufbau des Quelltexts:** Der Kopf von `prallball.asm` enthaelt Ablauf, Speicherplan (CPU-RAM, Chip-RAM, Palette, Zeropage), Einheiten und die Liste aller
   Testfassungen (`-D ...`); jede Routine hat einen Kopfkommentar mit Eingabe/Ausgabe.  Die folgenden Punkte beschreiben die Entwicklungsstufen und Funktionen.

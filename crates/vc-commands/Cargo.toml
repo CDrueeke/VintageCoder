@@ -7,3 +7,7 @@ description = "UI-freie Befehlstabelle: speist Menüleiste, Befehlspalette und T
 
 [dependencies]
 vc-i18n = { path = "../vc-i18n" }
+
+# Nur für Tests: die Funktionen der Versionssperre müssen in der Tabelle von `vc-emu` stehen
+[dev-dependencies]
+vc-emu = { path = "../vc-emu" }

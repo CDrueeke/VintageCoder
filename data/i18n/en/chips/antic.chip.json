@@ -1,14 +1,49 @@
 {
  "source": "chips/antic.chip.json",
  "entries": {
+  "/groups/0/label": {
+   "de": "Bildschirm",
+   "en": "Screen",
+   "status": "maschinell"
+  },
+  "/groups/1/label": {
+   "de": "Player/Missile",
+   "en": "Player/missile",
+   "status": "maschinell"
+  },
+  "/groups/2/label": {
+   "de": "Raster und Interrupt",
+   "en": "Raster and interrupt",
+   "status": "maschinell"
+  },
   "/regs/0/doc": {
    "de": "DMA-Steuerung",
    "en": "DMA control",
    "status": "maschinell"
   },
   "/regs/0/bits/0/doc": {
-   "de": "Playfield-Breite (0=aus, 1=schmal, 2=normal, 3=breit)",
-   "en": "Playfield width (0=off, 1=narrow, 2=normal, 3=wide)",
+   "de": "Playfield-Breite",
+   "en": "Playfield width",
+   "status": "maschinell"
+  },
+  "/regs/0/bits/0/enum/0/doc": {
+   "de": "aus",
+   "en": "off",
+   "status": "maschinell"
+  },
+  "/regs/0/bits/0/enum/1/doc": {
+   "de": "schmal",
+   "en": "narrow",
+   "status": "maschinell"
+  },
+  "/regs/0/bits/0/enum/2/doc": {
+   "de": "normal",
+   "en": "normal",
+   "status": "unverändert"
+  },
+  "/regs/0/bits/0/enum/3/doc": {
+   "de": "breit",
+   "en": "wide",
    "status": "maschinell"
   },
   "/regs/0/bits/1/doc": {
@@ -39,6 +74,11 @@
   "/regs/2/doc": {
    "de": "Display-List-Adresse (Low)",
    "en": "Display list address (low)",
+   "status": "maschinell"
+  },
+  "/regs/2/split/doc": {
+   "de": "Display-List-Adresse (16 Bit)",
+   "en": "Display list address (16 bit)",
    "status": "maschinell"
   },
   "/regs/3/doc": {
@@ -72,43 +112,58 @@
    "status": "maschinell"
   },
   "/regs/9/doc": {
-   "de": "NMI-Freigabe",
-   "en": "NMI enable",
-   "status": "maschinell"
-  },
-  "/regs/9/bits/0/doc": {
-   "de": "Vertical-Blank-NMI",
-   "en": "Vertical blank NMI",
-   "status": "maschinell"
-  },
-  "/regs/9/bits/1/doc": {
-   "de": "Display-List-NMI",
-   "en": "Display list NMI",
-   "status": "maschinell"
-  },
-  "/regs/10/doc": {
-   "de": "NMI-Status löschen",
-   "en": "Clear NMI status",
-   "status": "maschinell"
-  },
-  "/regs/11/doc": {
    "de": "Vertikaler Zeilenzähler (Zeile / 2)",
    "en": "Vertical line counter (line / 2)",
    "status": "maschinell"
   },
-  "/regs/12/doc": {
+  "/regs/10/doc": {
    "de": "Lichtgriffel horizontal",
    "en": "Light pen horizontal",
    "status": "maschinell"
   },
-  "/regs/13/doc": {
+  "/regs/11/doc": {
    "de": "Lichtgriffel vertikal",
    "en": "Light pen vertical",
+   "status": "maschinell"
+  },
+  "/regs/12/doc": {
+   "de": "NMI-Freigabe",
+   "en": "NMI enable",
+   "status": "maschinell"
+  },
+  "/regs/12/bits/0/doc": {
+   "de": "Display-List-NMI",
+   "en": "Display list NMI",
+   "status": "maschinell"
+  },
+  "/regs/12/bits/1/doc": {
+   "de": "Vertical-Blank-NMI",
+   "en": "Vertical blank NMI",
+   "status": "maschinell"
+  },
+  "/regs/13/doc": {
+   "de": "NMI-Status löschen",
+   "en": "Clear NMI status",
    "status": "maschinell"
   },
   "/regs/14/doc": {
    "de": "NMI-Status",
    "en": "NMI status",
+   "status": "maschinell"
+  },
+  "/regs/1/bits/0/doc": {
+   "de": "Zeichen vertikal spiegeln (auf dem Kopf)",
+   "en": "Flip characters vertically (upside down)",
+   "status": "maschinell"
+  },
+  "/regs/1/bits/1/doc": {
+   "de": "Zeichen mit gesetztem Bit 7 invertieren (nur ANTIC-Modus 2 und 3)",
+   "en": "Invert characters with bit 7 set (ANTIC mode 2 and 3 only)",
+   "status": "maschinell"
+  },
+  "/regs/1/bits/2/doc": {
+   "de": "Zeichen mit gesetztem Bit 7 ausblenden (nur ANTIC-Modus 2 und 3)",
+   "en": "Blank characters with bit 7 set (ANTIC mode 2 and 3 only)",
    "status": "maschinell"
   }
  }

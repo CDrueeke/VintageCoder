@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import { hinweis } from "../tip";
   import { t } from "../i18n.svelte";
   // Trennlinie zum Verstellen einer Größe: Ziehen mit der Maus, Pfeiltasten (Umschalt = große Schritte), Doppelklick stellt die Vorgabe her
   let { value, min, max, label, dir, reset, onchange }: { value: number; min: number; max: number; label: string; dir: "up" | "down" | "left" | "right"; reset: number; onchange: (v: number) => void } = $props();
@@ -18,7 +19,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
-<div class="sp" class:h={horiz} role="separator" tabindex="0" aria-orientation={horiz ? "vertical" : "horizontal"} aria-label={label} aria-valuenow={value} aria-valuemin={min} aria-valuemax={max} title={t("splitter-hilfe")}
+<div class="sp" class:h={horiz} role="separator" tabindex="0" aria-orientation={horiz ? "vertical" : "horizontal"} aria-label={label} aria-valuenow={value} aria-valuemin={min} aria-valuemax={max} use:hinweis={t("splitter-hilfe")}
   onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up} onkeydown={key} ondblclick={() => onchange(reset)}></div>
 
 <style>

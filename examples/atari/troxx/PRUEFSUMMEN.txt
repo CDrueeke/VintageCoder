@@ -1,4 +1,4 @@
-# Pruefsummen (SHA-256) von Troxx (Atari), gebaut mit vcc build (Projekt troxx.vcprj, Atari 800XL, PAL)
+# Pruefsummen (SHA-256) von Troxx (Atari), Build mit vcc build (Projekt troxx.vcprj, Atari 800XL, PAL)
 
 build/main.xex  52f25df8b864ec3b89a6f9e50cdcaf6c486236956bd2e87d25e8bc7eb443082e  (9655 Byte)
 

@@ -42,6 +42,9 @@ pub fn quoted(args: &str) -> Option<&str> {
     if a.len() >= 2 && a.starts_with('"') && a.ends_with('"') { Some(&a[1..a.len() - 1]) } else { None }
 }
 
+/// Zeichenkette mit einem Anführungszeichen darin (`"a""b"`, `"a" "b"`); Fluchtfolgen gibt es nicht
+pub fn inner_quote(args: &str) -> bool { quoted(args).map_or(false, |s| s.contains('"')) }
+
 /// Auflöser für eingebundene Medien: bekommt den aufgelösten Pfad der Datei; `Some(Ok(text))` = die Datei ist ein Medium, hier ist der erzeugte Text,
 /// `Some(Err(meldung))` = Medium lässt sich nicht einbinden, `None` = gewöhnliche Datei
 pub type IncludeProvider = std::sync::Arc<dyn Fn(&Path) -> Option<Result<String, String>> + Send + Sync>;
@@ -54,7 +57,12 @@ pub struct LoadCtx<'a> {
     pub provider: Option<&'a IncludeProvider>,
     pub legacy: Option<&'a LegacyHint>,
     pub warnings: Vec<Diagnostic>,
+    pub media_sites: Vec<MediaSite>,
 }
+
+/// Ein eingebundenes Medium: seine Zeilen (erkennbar am `Rc` des Dateinamens, je Einbindung eigen) und die `.include`-Zeile, die es geholt hat.
+/// Zeilennummern im erzeugten Text eines Mediums nützen niemandem: die Datei selbst ist JSON.
+pub struct MediaSite { pub lines: Rc<str>, pub file: Rc<str>, pub line: usize }
 
 pub fn load(text: &str, file: &str, dirs: &[PathBuf], depth: usize, out: &mut Vec<RawLine>,
             files: &mut Vec<(String, String)>, ctx: &mut LoadCtx) -> Result<(), Diagnostic> {
@@ -121,6 +129,7 @@ fn load_in(text: &str, file: &str, dirs: &[PathBuf], depth: usize, out: &mut Vec
             // `#include <pfad>` sucht nur in den Include-Verzeichnissen (Systembibliothek), `"pfad"` zuerst relativ zur Datei
             let name = quoted(arg).or_else(|| if is_hash { angled(arg) } else { None })
                 .ok_or_else(|| Diagnostic::error("E208", file, i + 1, msg!("diag-asm-e208-include-name", first = first)))?;
+            if name.is_empty() { return Err(Diagnostic::error("E212", file, i + 1, msg!("diag-asm-e212-filename-empty", directive = first))); }
             if depth >= 16 { return Err(Diagnostic::error("E211", file, i + 1, msg!("diag-asm-e211-include-depth"))); }
             let path = resolve(file, name, dirs).ok_or_else(|| Diagnostic::error("E212", file, i + 1, msg!("diag-asm-e212-include-missing", name = name)))?;
             // `#include` bindet jede Datei nur einmal ein (wie `#pragma once`): so dürfen Bibliotheken einander einbinden; mit `as name` immer (eigener Namensraum)
@@ -128,10 +137,11 @@ fn load_in(text: &str, file: &str, dirs: &[PathBuf], depth: usize, out: &mut Vec
             if is_hash && !once.insert((path.clone(), sub_ns.clone())) { continue; }
             // Vorrang: ungespeicherter Editortext → Medium (wird beim Einbinden umgewandelt) → Datei
             let key = norm_path(&path.to_string_lossy());
+            let mut media = false;
             let sub = match ctx.overrides.get(&key) {
                 Some(t) => Ok(t.clone()),
                 None => match ctx.provider.and_then(|p| p(&path)) {
-                    Some(Ok(t)) => Ok(t),
+                    Some(Ok(t)) => { media = true; Ok(t) }
                     Some(Err(e)) => return Err(Diagnostic::error("E219", file, i + 1, msg!("diag-asm-e219-media", error = e))),
                     None => {
                         if let Some(m) = ctx.legacy.and_then(|h| h(&path)) {
@@ -142,7 +152,11 @@ fn load_in(text: &str, file: &str, dirs: &[PathBuf], depth: usize, out: &mut Vec
                 },
             }.map_err(|e| Diagnostic::error("E212", file, i + 1, msg!("diag-asm-e212-file-error", path = path.display().to_string(), error = e.to_string())))?;
             if let Some(a) = alias { out.push(RawLine { file: rc.clone(), line: i + 1, text: format!(".namespace {a} {{") }); }
-            load_in(&sub, &path.to_string_lossy(), dirs, depth + 1, out, files, &sub_ns, once, ctx)?;
+            let (start, sub_file) = (out.len(), path.to_string_lossy());
+            load_in(&sub, &sub_file, dirs, depth + 1, out, files, &sub_ns, once, ctx)?;
+            if media {
+                if let Some(l) = out[start..].iter().find(|l| *l.file == *sub_file) { ctx.media_sites.push(MediaSite { lines: l.file.clone(), file: rc.clone(), line: i + 1 }); }
+            }
             if alias.is_some() { out.push(RawLine { file: rc.clone(), line: i + 1, text: "}".into() }); }
         } else {
             out.push(RawLine { file: rc.clone(), line: i + 1, text: l.to_string() });

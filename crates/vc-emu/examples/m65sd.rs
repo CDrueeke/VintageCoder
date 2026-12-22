@@ -3,19 +3,23 @@
 //! auf Wort des Inhabers; vorher die SD-Karte sichern. Ohne Schritt oder mit `hilfe` wird nichts gesendet.
 //!   cargo run -p vc-emu --example m65sd -- sektor 0 [Schnittstelle]            NUR LESEN: einen Sektor zeigen
 //!   cargo run -p vc-emu --example m65sd -- info [Schnittstelle]                NUR LESEN: Partitionen, FAT32, Stammverzeichnis
-//!   cargo run -p vc-emu --example m65sd -- planen <datei.d81> [Schnittstelle]  NUR LESEN: was „kopieren“ schreiben würde
+//!   cargo run -p vc-emu --example m65sd -- planen <datei.d81|d64> [Schnittstelle]  NUR LESEN: was „kopieren“ schreiben würde
 //!   cargo run -p vc-emu --example m65sd -- schreibprobe [Schnittstelle]        SCHREIBT einen freien Sektor mit seinem eigenen Inhalt
-//!   cargo run -p vc-emu --example m65sd -- kopieren <datei.d81> [Schnittstelle]  SCHREIBT das Abbild auf die Karte, ersetzt nie eine abweichende Datei
-//!   cargo run -p vc-emu --example m65sd -- ersetzen <datei.d81> [Schnittstelle]  SCHREIBT über die gleichnamige Datei (Daten im alten Abbild gehen verloren)
-//!   cargo run -p vc-emu --example m65sd -- vergleichen <datei.d81> [Schnittstelle]  NUR LESEN: Datei auf der Karte mit der lokalen vergleichen
-//!   cargo run -p vc-emu --example m65sd -- einhaengen <NAME.D81> [Schnittstelle]  hängt ein (schreibt nichts auf die Karte), dann BASIC
+//!   cargo run -p vc-emu --example m65sd -- kopieren <datei.d81|d64> [Schnittstelle]  SCHREIBT das Abbild auf die Karte, ersetzt nie eine abweichende Datei
+//!   cargo run -p vc-emu --example m65sd -- ersetzen <datei.d81|d64> [Schnittstelle]  SCHREIBT über die gleichnamige Datei (Daten im alten Abbild gehen verloren)
+//!   cargo run -p vc-emu --example m65sd -- vergleichen <datei.d81|d64> [Schnittstelle]  NUR LESEN: Datei auf der Karte mit der lokalen vergleichen
+//!   cargo run -p vc-emu --example m65sd -- einhaengen <NAME.D81|D64> [Schnittstelle]  hängt ein (schreibt nichts auf die Karte), dann BASIC
 //!   cargo run -p vc-emu --example m65sd -- basic [Schnittstelle]               zurück ins BASIC
+//! Ein vorhandener Ordner der Karte statt der obersten Ebene: `VC_SD_ORDNER=SPIELE/VC` (gilt für planen bis einhaengen).
 use std::time::{Duration, Instant};
 use vc_emu::fat32::{self, Sektoren};
 use vc_emu::m65eth::{self, Lader, UdpStrecke, Zeiten};
 use vc_emu::m65sd::{self, SdKarte, D81_LAENGE, SD_ZEITEN};
 
-const HILFE: &str = "sektor <n> | info | planen <d81> | schreibprobe | kopieren <d81> | ersetzen <d81> | vergleichen <d81> | einhaengen <NAME.D81> | basic   [Schnittstelle]";
+/// Ordner auf der Karte aus `VC_SD_ORDNER` (leer: oberste Ebene)
+fn ordner() -> Vec<String> { m65sd::ordner_aus(&std::env::var("VC_SD_ORDNER").unwrap_or_default()).unwrap_or_else(|e| ende(e)) }
+
+const HILFE: &str = "sektor <n> | info | planen <d81> | schreibprobe | kopieren <d81> | ersetzen <d81> | vergleichen <d81> | einhaengen <NAME.D81|D64> | basic   [Schnittstelle]";
 
 fn ende(text: impl std::fmt::Display) -> ! { println!("FEHLER {text}"); std::process::exit(2) }
 
@@ -49,7 +53,7 @@ fn main() {
 
     match schritt {
         "einhaengen" => {
-            m65sd::einhaengen(&mut lader.sitzung, &wert.to_uppercase()).unwrap_or_else(|e| ende(e));
+            m65sd::einhaengen(&mut lader.sitzung, &ordner(), &wert.to_uppercase(), 8).unwrap_or_else(|e| ende(e));
             println!("eingehängt");
             m65sd::nach_basic(&mut lader).unwrap_or_else(|e| ende(e));
             println!("zurück im BASIC (auf dem Gerät: DIR)");
@@ -81,14 +85,14 @@ fn main() {
             }
         }
         "planen" => {
-            let (name, _) = lokal.unwrap();
-            let p = fat32::planen(&mut karte, &v, &name, D81_LAENGE as u32).unwrap_or_else(|e| ende(e));
+            let (name, daten) = lokal.unwrap();
+            let p = fat32::planen(&mut karte, &v, &ordner(), &name, daten.len() as u32).unwrap_or_else(|e| ende(e));
             println!("{}: {} Cluster ab {}, Daten ab Sektor {}", if p.neu { "neue Datei" } else { "vorhandene Datei ersetzen (nur abweichende Sektoren)" }, p.cluster, p.erster_cluster, p.daten_sektor);
             if let Some((s, o)) = p.eintrag { println!("außerdem: beide FATs, Verzeichnissektor {s} (Byte {o}), FSInfo"); }
         }
         "schreibprobe" => {
             // ein Sektor in freiem Platz bekommt genau den Inhalt, den er schon hat
-            let p = fat32::planen(&mut karte, &v, "VCPROBE.D81", D81_LAENGE as u32).unwrap_or_else(|e| ende(e));
+            let p = fat32::planen(&mut karte, &v, &ordner(), "VCPROBE.D81", D81_LAENGE as u32).unwrap_or_else(|e| ende(e));
             if !p.neu { ende("VCPROBE.D81 liegt schon auf der Karte; die Probe nimmt nur freien Platz"); }
             let vorher = karte.lesen(p.daten_sektor, 1).unwrap_or_else(|e| ende(e));
             println!("schreibe Sektor {} (frei) mit seinem eigenen Inhalt", p.daten_sektor);
@@ -100,12 +104,12 @@ fn main() {
         "kopieren" | "ersetzen" => {
             let (name, daten) = lokal.unwrap();
             let mut zuletzt = 0;
-            let k = m65sd::kopieren(&mut karte, &name, &daten, schritt == "ersetzen", &mut |i, n| { if i * 10 / n > zuletzt { zuletzt = i * 10 / n; println!("{} %", zuletzt * 10); } }).unwrap_or_else(|e| ende(e));
+            let k = m65sd::kopieren(&mut karte, &ordner(), &name, &daten, schritt == "ersetzen", &mut |i, n| { if i * 10 / n > zuletzt { zuletzt = i * 10 / n; println!("{} %", zuletzt * 10); } }).unwrap_or_else(|e| ende(e));
             println!("{name}: {}, {} Sektoren geschrieben, {} unverändert", if k.neu { "neu" } else { "ersetzt" }, k.geschrieben, k.unveraendert);
         }
         "vergleichen" => {
             let (name, daten) = lokal.unwrap();
-            let p = fat32::planen(&mut karte, &v, &name, D81_LAENGE as u32).unwrap_or_else(|e| ende(e));
+            let p = fat32::planen(&mut karte, &v, &ordner(), &name, daten.len() as u32).unwrap_or_else(|e| ende(e));
             if p.neu { ende(format!("{name} liegt nicht auf der Karte")); }
             let n = fat32::vergleichen(&mut karte, &p, &daten).unwrap_or_else(|e| ende(e));
             println!("abweichende Sektoren: {n}");

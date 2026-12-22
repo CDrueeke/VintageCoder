@@ -15,7 +15,7 @@ const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log("FEHLER:", m); 
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message); });
 page.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) csp.push(m.text()); });
 const snap = async (name) => { if (shots) await page.screenshot({ path: join(shots, name + ".png") }); };
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await page.evaluate(async () => { await window.__vc.setLanguage("de"); });
 const dlg = page.getByRole("dialog");
 
@@ -61,7 +61,7 @@ ok((await dlg.innerText()).includes(ziel.split("/").pop()), "Speicherort gewähl
 // Vorschau folgt den Optionen
 const liste = () => dlg.getByRole("list", { name: "Dateien" }).innerText();
 ok(/probe1\.vcprj|probe1\//.test(await liste()) && !/README\.md/.test(await liste()), "Vorschau zeigt das Projekt ohne README");
-await dlg.getByLabel("README.md mit Bauhinweisen anlegen").check(); await dlg.getByLabel(/Git-Repository anlegen/).check(); await page.waitForTimeout(400);
+await dlg.getByLabel("README.md mit Build-Hinweisen anlegen").check(); await dlg.getByLabel(/Git-Repository anlegen/).check(); await page.waitForTimeout(400);
 ok(/README\.md/.test(await liste()) && /\.gitignore/.test(await liste()), "Vorschau zeigt README.md und .gitignore, sobald gewählt");
 ok(!/Weitere Zielsysteme/.test(await dlg.innerText()) && !/Mehrere Systeme/.test(await dlg.innerText()), "Keine Zeile „Weitere Zielsysteme“ und keine Struktur „Mehrere Systeme“ (Mehrsystem-Projekte werden nicht angeboten)");
 ok(/main\.(asm|bas)/.test(await liste()) && !/\bsrc\b/.test(await liste()), "Vorschau: die Hauptdatei liegt flach im Projektordner (kein src/<system>/)");

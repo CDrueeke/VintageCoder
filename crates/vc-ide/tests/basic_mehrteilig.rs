@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! BASIC aus mehreren Dateien, in beiden Spielarten: per `#include` zu **einem** Programm verbunden, oder als **mehrere** Programme einzeln
-//! gebaut und auf Diskette übertragen. Geprüft wird bis in das Abbild.
+//! per Build erzeugt und auf Diskette übertragen. Geprüft wird bis in das Abbild.
 use std::path::{Path, PathBuf};
 use vc_ide::build::Ctx;
 use vc_ide::diskimage::Image;
@@ -99,7 +99,7 @@ fn mehrere_basic_programme_werden_einzeln_gebaut_und_auf_die_diskette_uebertrage
         assert_eq!(r["ok"], true, "{system}: {r}");
         let i = abbild(&root, &format!("build/t.{format}"));
         assert_eq!(i.entries.len(), 3, "{system}: {:?}", namen(&i));
-        // jede Datei auf der Diskette ist Byte für Byte das zugehörige gebaute Programm
+        // jede Datei auf der Diskette ist Byte für Byte das zugehörige Programm aus dem Build
         let gebaut = |stamm: &str| -> Vec<u8> {
             let ext = if system == "atari8" { ["bas", "xex", "prg"] } else { ["prg", "xex", "bas"] };
             let p = ext.iter().map(|x| root.join(format!("build/{stamm}.{x}"))).find(|p| p.is_file()).unwrap_or_else(|| panic!("{system}: {stamm} nicht gebaut"));

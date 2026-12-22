@@ -2,15 +2,28 @@
 ; asm_im_basic.bas - BASIC with two machine code routines (#asm ... as name)
 ; =====================================================================================================================
 ; WHAT YOU SEE
-;   Border and background change through all 16 colours. The colour values are set by two small assembler routines
-;   (rahmen.asm, grund.asm) that BASIC calls with SYS; BASIC passes the colour with POKE into a data byte of the routine.
+;   Border and background change through all 16 colours.
 ;
-; HOW IT WORKS
-;   #asm "file.asm" as name    includes an assembler file and gives it a name. The name forms a namespace of its own:
-;                              asm.name.label is the address of a label in the code (the build inserts the number).
-;   GOSUB @asm_name            calls the program's loader, once is enough. On the C64 the code is already in memory after loading,
-;                              so the call does nothing; the same program runs on every system.
-;   After the program text the build adds an END and the loaders. The loaders use the variables ZA, ZN, ZI, ZB.
+; WHAT THE EXAMPLE SHOWS
+;   The same colour change, but the assembler lives in files of its own: rahmen.asm (border) and grund.asm (background). BASIC
+;   includes them, starts them with SYS and passes the colour with POKE.
+;
+; STEP BY STEP
+;   1. #asm "rahmen.asm" as rahmen   includes the file and gives it the name "rahmen".
+;   2. When building (F5), VintageCoder translates the file into machine code and appends it behind the BASIC text. On the C64
+;      it is therefore already in memory as soon as the program is loaded.
+;   3. GOSUB @asm_rahmen   calls the loader. The loader is a small piece of BASIC that the build generates after the program
+;      (after END), one for each name. On the C64 it has nothing to do because
+;      the code is already in memory: it consists only of RETURN. The call is still there so that the same BASIC text runs on
+;      every system (on MEGA65 and Atari the loader copies the code from DATA lines to its address).
+;   4. SYS asm.rahmen.setzen   starts the routine.
+;   The loaders use the BASIC variables ZA, ZN, ZI and ZB; do not use them for anything else.
+;
+; LABEL AND NAMESPACE
+;   A label is a name for a place in the assembler code, here "setzen:" (start of the routine) and "farbe:" (the data byte).
+;   asm.NAME.LABEL is the address of that label, for example asm.rahmen.farbe: the label "farbe" in the part "rahmen". The build
+;   inserts the number (asm.rahmen.farbe becomes 2209). Every name has its own namespace: "setzen" and "farbe"
+;   exist in "rahmen" and in "grund" without getting in each other's way.
 ;
 ; BUILD AND RUN
 ;   F5 builds and starts the program.

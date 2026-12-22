@@ -8,7 +8,7 @@ siehe_auch: [grafik-ueberblick, zeichensatz, paletten]
 referenz: [sprite, export, graphics]
 teil: Part IV: Graphics and sound
 i18n_status: maschinell
-i18n_quelle: a9d8f77b7c79
+i18n_quelle: c68c21c5e5e2
 ---
 
 # Sprite and PMG editor
@@ -60,7 +60,7 @@ A **sprite** is a small image that the graphics chip **puts over the screen by i
 You do not need your own project for this: The example `examples/c64/figur` already contains a sprite file that you can look at and change.
 
 1. **Open the example:** On the start page, open `figur` from the example projects (to change it, use **Copy**, then you have your own version). *Expected:* The project is open; in the file tree there is the folder `graphics` with `bit.vcsprite`.
-2. **Open the sprite:** At the top, choose the main section **Graphics** and in the second row **Sprites**. On the left is the list of **Sprite files**; click `bit.vcsprite`. (A double-click on the file in the file tree also opens it in the sprite editor.) *Expected:* In the middle you see the sprite, greatly enlarged, on the left the images (frames), on the right the cards **Colors**, **Sprite** and **Preview in the game**.
+2. **Open the sprite:** At the top, choose the main section **Graphics** and in the menu of the button **Sprites**. On the left is the list of **Sprite files**; click `bit.vcsprite`. (A double-click on the file in the file tree also opens it in the sprite editor.) *Expected:* In the middle you see the sprite, greatly enlarged, on the left the images (frames), on the right the cards **Colors**, **Sprite** and **Preview in the game**.
 3. **Paint:** Choose the **Pen** (key **D**) and click on the canvas. *Expected:* A wide dot (multicolor) appears in the chosen color; the footer says "● unsaved".
 4. **Erase:** Right-click a dot. *Expected:* The dot becomes transparent.
 5. **Change the color:** In the **Colors** card, click another color value (or press **1** to **4**) and keep painting. *Expected:* The pen now sets the new value.
@@ -82,7 +82,7 @@ The sprite editor has three areas side by side:
 
 The **toolbar** contains, from left to right: **Pen** (D), **Eraser** (E), **Eyedropper** (I), **Fill** (F), **Line** (L), **Rectangle** (R), **Selection** (S), **Flip horizontally** (X), **Flip vertically** (Y), Undo and Redo, **Onion Skin** (O), **Grid** (G), zoom (**Zoom out**, display in percent, **Zoom in**, **Fit**) and on the right the file buttons **Load PNG …**, **Export …** and **Save**. When you point at the buttons, they show their key. The **footer** shows name, size and "frame i of n"; unsaved changes are marked by a **●**, and a selection shows its size there.
 
-![The 'Graphics' area with the 'Sprites' page and the file bit.vcsprite: on the left the sprite files and four frames, in the middle the 12x21 pixel multicolor sprite of a robot figure in blue and white, on the right the cards 'Colors', 'Sprite' ('Multicolor' on), 'Preview in the game' and 'Shift'. Below the drawing area a note says there is no animation.](bild:sprite-c64 "The sprite editor with a multicolor sprite.")
+![The Graphics area with the Sprites page and the file bit.vcsprite: on the left the four frames and the (still empty) list of animations, in the middle the 12x21 pixel multicolor sprite of a robot figure in blue and white, on the right the cards DRAWING COLOR, SPRITE (Multicolor on) and PREVIEW AND MEMORY. A note below the drawing area says there is no animation.](bild:sprite-c64 "The sprite editor with a multicolor sprite.")
 
 **Keys** (the single keys apply when the canvas has the focus):
 
@@ -103,6 +103,16 @@ The **toolbar** contains, from left to right: **Pen** (D), **Eraser** (E), **Eye
 | Cmd/Ctrl+Shift+E | Export dialog |
 
 You can also reach all tools, zoom, grid and Onion Skin through the **command palette** (Cmd/Ctrl+K). With the **Selection** tool, a right-click on the canvas opens a menu with Copy, Cut, Paste, Select all, Delete selection and Clear selection.
+
+### In its own window
+
+On a second screen or next to your code, the sprite editor is easier to use in its own window. Use the button **Open in own window** at the far right of the header, press Cmd/Ctrl+Alt+A, or drag the title out of the window with the mouse. The file stays loaded, and so does your undo history.
+
+The same works with the charset, tile, map, screen and palette editors, the tracker and the disk editor; there is one window per editor.
+
+In the main window, a note with the buttons **Show window** and **Back to the main window** takes the place of the editor. A click on a sprite file in the project tree opens it in the sprite window. When you close the window, its content returns to the main window. Unsaved changes are not lost: VintageCoder also asks about them when you quit or switch projects. Each project remembers its windows: when you switch back or restart, they open again with their files.
+
+**Export …** shows its dialog in the window you are working in. From an editor window, **F5** saves only its file (and, as always, the source files) and starts the program. To save everything, including the other editors, use **Cmd/Ctrl+Alt+S** (Save all); it works from any window. You can drag files from your file manager onto the disk editor window.
 
 ### Hires or multicolor, per frame
 
@@ -150,7 +160,7 @@ An **animation** is made of several frames (images) that are shown one after the
 3. For a sequence, switch to the **Animations** tab on the left. **New** creates an animation with the chosen frame; you choose between several animations with their buttons, you name them in the field **Animation name**, and **Delete** removes the whole animation. The playback mode is **Loop**, **Back and forth** or **Once**. The steps are shown as a film strip: each shows a thumbnail, number and **Duration in ticks (1/50 s)**. You move a step with the arrow buttons or by dragging, remove it, or use **Append selected frame** to append the chosen frame as a new step. The field **Speed (frames per second)** sets the duration of all steps at once.
 4. **Play:** below the canvas, the **Timeline** shows the chosen animation. The button **Play** starts it in real time, **Stop** stops it. You can switch the playback mode there with a click, and **Enlarge preview** opens the animation in a window of its own. A click on a step chooses its frame for editing.
 
-![The sprite editor with bit.vcsprite, tab 'Animations'. On the left the animation 'laufen' with loop, speed 8.3 and two frames, in the middle the enlarged figure, below it the timeline with the animation and two frames, on the right the colors and the preview in the game.](bild:sprite-animation "The 'Animations' tab with the animation 'laufen' and the timeline below the drawing area.")
+![The sprite editor with bit.vcsprite. On the left two selected frames and the animation 'laufen' with loop, speed 8.3 and two frames, in the middle the enlarged figure, below it the timeline with the animation, on the right the colors, sprite settings and the preview in the game.](bild:sprite-animation "The animation 'laufen' with the timeline below the drawing area.")
 
 You can also do it the other way round: in the frame list, select several frames with **Shift-** or **Ctrl-click** (**Cmd/Ctrl+A** selects all) and click **Animation from selection**. The dialog **Animation from n frames** asks for the name, the **Playback** and the **Speed (frames per second)**; the frames run in the order of the list. The menu on right-click on a frame offers the same as **Animation from selection …**.
 
@@ -235,7 +245,7 @@ What this means: more than eight sprites at the same time are only possible with
 
 1. **Export …** (toolbar or **Cmd/Ctrl+Shift+E**) opens the export dialog. There you choose the **Format** (**Assembler**, **Constants**, **Binary**, **PRG** or **BASIC DATA**), the **Name** and, depending on the format, an **Address**. The **Preview** shows text and bytes. With **Save in project**, **Insert as include**, **Copy into source** or **Test in emulator** you decide what happens to the result. You do not need the export for including: when you build (**F7**), VintageCoder converts the sprite itself at the `.include`.
 2. **Assembler:** `.include "graphics/bit.vcsprite"` at the place in memory that you set with `.org` (C64: multiple of 64). The export delivers data and the color constants `bit_sprite`, `bit_mc1`, `bit_mc2`.
-3. **BASIC:** export the format **BASIC DATA** (if you like with **Include a read routine**) and include it with `#include`; copy the lines into the sprite memory with `READ` and `POKE`.
+3. **BASIC:** on the C64, C128 and MEGA65 write `#include "graphics/bit.vcsprite" loader` and call `GOSUB @load_bit` at the start of the program (in the export dialog: **BASIC DATA** with **Include loader**). Without `loader`, `#include` adds only the `DATA` lines, which you copy into the sprite memory with `READ` and `POKE` yourself. On systems without a loader the export dialog can add the read loop for you (**Include a read routine**).
 4. **Raw data:** format **Binary** for `.incbin` or for loading from disk.
 5. In the program you set **pointer, colors, position and "sprite on"** (see the two examples above).
 

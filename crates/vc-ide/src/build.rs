@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Bauen einer Quelldatei (Assembler oder strukturiertes BASIC) für die IDE.
+//! Build einer Quelldatei (Assembler oder strukturiertes BASIC) für die IDE.
 /// Das plattformübergreifende strukturierte BASIC (`.sbas`) ist vorerst abgeschaltet; der Übersetzer in `vc-basic` bleibt erhalten.
 pub const SBAS_ENABLED: bool = false;
 
@@ -48,7 +48,7 @@ fn side_file(log: &mut BuildLog, dir: &Path, name: &str, content: &str, role: &s
     match std::fs::write(dir.join(name), content) { Ok(_) => { log.file(&dir.join(name), role); true } Err(e) => { log.line(vc_i18n::t!("build-name-e", name = &name, e = &e)); false } }
 }
 
-/// Zeilennummern und Labels gemischt (B160): Warnung auch beim Bauen, nicht nur im Editor und beim Umwandeln
+/// Zeilennummern und Labels gemischt (B160): Warnung auch beim Build, nicht nur im Editor und beim Umwandeln
 fn with_mode_warning(c: &Ctx, did: &str, o: &vc_basic::PlainOptions, text: &str, warnings: &[Diagnostic]) -> Vec<Diagnostic> {
     let mut out = warnings.to_vec();
     let (Ok(d), Ok(info)) = (vc_basic::dialects::AnyDialect::load(c.data, did), vc_basic::dialects::info(c.data, did)) else { return out };
@@ -58,7 +58,7 @@ fn with_mode_warning(c: &Ctx, did: &str, o: &vc_basic::PlainOptions, text: &str,
     out
 }
 
-/// Lange Variablennamen (`#longnames`): Zuordnung ins Bauprotokoll und in `<name>.vars.txt`; liefert die Zeilen für `vars` und die Warnungen (auf die Quelldatei zurückgeführt)
+/// Lange Variablennamen (`#longnames`): Zuordnung ins Build-Protokoll und in `<name>.vars.txt`; liefert die Zeilen für `vars` und die Warnungen (auf die Quelldatei zurückgeführt)
 fn long_names_report(log: &mut BuildLog, dir: &Path, stem: &str, names: &[vc_basic::longnames::NameEntry], warnings: &[Diagnostic], abs: &str, map: &vc_basic::LineMap) -> (Vec<String>, Vec<Diagnostic>) {
     let warns = vc_basic::remap_diagnostics(warnings, abs, map);
     if !names.is_empty() {
@@ -70,25 +70,55 @@ fn long_names_report(log: &mut BuildLog, dir: &Path, stem: &str, names: &[vc_bas
     (names.iter().map(|n| format!("{} → {}", n.long, n.short)).collect(), warns)
 }
 
+/// Ergebnis der DATA-Loader im Build-Protokoll: je Medium Ziel und Aufruf, dann Schutzgrenze, freier Speicher und Ladezeit
+/// Zuordnung BASIC-Zeile → Quellzeile für den BASIC-Debugger (`build/<stem>.bmap.json`)
+#[allow(clippy::too_many_arguments)]
+fn bmap_report(log: &mut BuildLog, root: &Path, dir: &Path, stem: &str, zeilen: &[(u32, usize)], map: &vc_basic::LineMap, medien: &[String], haupt: &str, namen: &[vc_basic::longnames::NameEntry]) -> Option<String> {
+    let k = crate::basicdbg::Karte::neu(zeilen, map, medien, haupt, root, namen);
+    side_file(log, dir, &format!("{stem}.bmap.json"), &format!("{}\n", k.json()), &vc_i18n::t!("build-zwischendatei-bmap")).then(|| format!("build/{stem}.bmap.json"))
+}
+
+fn loader_log(log: &mut BuildLog, r: &vc_basic::loader::Report) {
+    for it in &r.items {
+        log.line(vc_i18n::t!("build-loader-medium", name = &it.name, ziele = &it.ranges().join(", ")));
+    }
+    if let Some(n) = r.charset_cut { log.line(vc_i18n::t!("build-loader-zeichen", n = n)); }
+    match r.protect_text() {
+        Some(p) => log.line(vc_i18n::t!("build-loader-schutz", grenze = p, frei = r.free)),
+        None => log.line(vc_i18n::t!("build-loader-ohne-schutz", frei = r.free)),
+    }
+    log.line(vc_i18n::t!("build-loader-ladezeit", sekunden = (r.load_ms as usize + 500) / 1000));
+}
+
+/// Die DATA-Loader für die Oberfläche; `lines`: erste und letzte BASIC-Zeile des erzeugten Blocks
+fn loader_json(r: &vc_basic::loader::Report) -> Value {
+    json!({ "items": r.items.iter().map(|i| json!({ "name": i.name, "kind": i.kind, "call": format!("GOSUB @load_{}", i.name), "blocks": i.blocks })).collect::<Vec<_>>(),
+            "protect": r.protect, "free": r.free, "loadMs": r.load_ms, "lines": r.lines.map(|(a, b)| [a, b]) })
+}
+
 /// Übersetzungsoptionen für natives BASIC aus dem Projekt: Nummerierung (`basic.start/step`), „kompakt“, Syntaxprüfung,
-/// Zielsystem (für `#if SYSTEM_…`) und Konstanten des Targets (`defines`, für `#define`-Ersetzung und `#if`).
-fn plain_options(c: &Ctx, abs: &str, max_line: u32, tid: &str, media: usize, log: &mut BuildLog) -> vc_basic::PlainOptions {
+/// Zielsystem (für `#if SYSTEM_…`), freier Speicher der Stufe (`B195`) und Konstanten des Targets (`defines`, für `#define`-Ersetzung und `#if`).
+fn plain_options(c: &Ctx, abs: &str, max_line: u32, tid: &str, tgt: &vc_target::Target, media: usize, log: &mut BuildLog) -> vc_basic::PlainOptions {
     let bs = crate::projfile::basic_settings(c.root);
     let mut o = vc_basic::PlainOptions::new(abs, max_line);
     (o.start, o.step) = (bs.numbering.start, bs.numbering.step);
     o.check = bs.check_options();
     o.compact = bs.compact;
-    o.system = Some(tid.to_string());
+    o.strip_rem = bs.strip_rem;
+    o.system = Some(tgt.system_name().to_string());
+    o.free = tgt.memory_config().and_then(|m| m.basic_free);
+    if let Some(m) = tgt.memory_config() { log.line(vc_i18n::t!("build-speicherausbau-p1-p2", p1 = &m.label, p2 = &m.id)); }
     o.media = media;
     o.defines = vc_target::project_defines(c.root, tid).into_iter().map(|(n, v)| (n, v.to_string())).collect();
     let d = vc_basic::numbering::Numbering::default();
     if bs.numbering != d { log.line(vc_i18n::t!("build-nummerierung-start-p1-schritt-p2-projekt", p1 = bs.numbering.start, p2 = bs.numbering.step)); }
     if bs.compact { log.line(vc_i18n::t!("build-bauoption-kompakt-aus-der-projektdatei")); }
+    if bs.strip_rem { log.line(vc_i18n::t!("build-bauoption-rem-weglassen")); }
     if !o.defines.is_empty() { log.line(vc_i18n::t!("build-konstanten-aus-der-projektdatei-p1", p1 = o.defines.iter().map(|(n, v)| format!("{n}={v}")).collect::<Vec<_>>().join(", "))); }
     o
 }
 
-/// Nennt der Quelltext (samt der Dateien, die er einbindet) noch den Build-Ordner `build/export`? Dann braucht der Bau die alte Export-Stufe (Übergang).
+/// Nennt der Quelltext (samt der Dateien, die er einbindet) noch den Build-Ordner `build/export`? Dann braucht der Build die alte Export-Stufe (Übergang).
 /// Nennt das BASIC-Programm (oder eine eingebundene Datei, verschachtelt bis acht Ebenen) noch einen Pfad unter `build/export`? Nur dann läuft die alte Exportstufe;
 /// Medien, die über ihre Datei eingebunden sind, brauchen sie nicht.
 fn basic_uses_legacy_export(text: &str, file: &str) -> bool {
@@ -133,8 +163,10 @@ pub fn build_with(c: &Ctx, rel: &str, target: Option<&str>, dialect: Option<&str
     log.stage(&vc_i18n::t!("build-vorbereitung"));
     let tid = target.map(String::from).or_else(|| detect_target(&text)).unwrap_or_else(|| vc_target::default_target_or_c64(Some(c.data)));
     let mut tgt = vc_target::load_target(c.data, &tid)?;
-    tgt.apply_memory(crate::projfile::target_setting(c.root, &tid, "memory").as_deref())?;
+    tgt.apply_memory(vc_target::project_memory(c.root, &tid).as_deref())?;
     let out_dir = c.root.join("build");
+    // Schreibgeschütztes Projekt (zum Beispiel Beispiel im Installationsordner): Klartext statt „Keine Berechtigung (os error 13)“ (#59)
+    if crate::schreibschutz::projekt_schreibgeschuetzt(c.root) { return Err(vc_i18n::t!("schreibschutz-klartext", path = c.root.display().to_string()).to_string()); }
     std::fs::create_dir_all(&out_dir).map_err(|e| e.to_string())?;
     let abs = path.to_string_lossy().into_owned();
     log.line(vc_i18n::t!("build-quelle-rel-p2-zeilen-p3-bytes", rel = &rel, p2 = text.lines().count(), p3 = text.len()));
@@ -288,7 +320,7 @@ pub fn build_with(c: &Ctx, rel: &str, target: Option<&str>, dialect: Option<&str
             log.line(vc_i18n::t!("build-basic-dialekt-did-p2", did = &did, p2 = if fam == "atari" { "Atari" } else { "Commodore" }));
             // Stufe 1: Includes einsetzen (der Text wird als Zwischendatei abgelegt)
             log.stage(&vc_i18n::t!("build-quelltext-und-includes"));
-            match vc_basic::expanded_source(&text, &abs, &[c.root.to_path_buf()], Some(&tid)) {
+            match vc_basic::expanded_source(&text, &abs, &[c.root.to_path_buf()], Some(tgt.system_name())) {
                 Err(ds) => return Ok(fail(c.root, rel, &tid, &ds, log)),
                 Ok((ex, files)) => {
                     list_files(&mut log, c.root, &files);
@@ -302,7 +334,7 @@ pub fn build_with(c: &Ctx, rel: &str, target: Option<&str>, dialect: Option<&str
                 let d = vc_basic::atari::AtariDialect::load(c.data, &did)?;
                 let mut o = vc_basic::AtariOptions::new(abs);
                 o.include_dirs.push(c.root.to_path_buf());
-                o.system = Some(tid.clone());
+                o.system = Some(tgt.system_name().to_string());
                 match crate::blob::compile_atari_with_blobs(&text, &d, &o, c.root, c.data, &tgt) {
                     Err(ds) => Ok(fail(c.root, rel, &tid, &ds, log)),
                     Ok(built) => {
@@ -324,7 +356,7 @@ pub fn build_with(c: &Ctx, rel: &str, target: Option<&str>, dialect: Option<&str
                 let d = vc_basic::Dialect::load(c.data, &did)?;
                 let mut o = vc_basic::Options::new(abs);
                 o.include_dirs.push(c.root.to_path_buf());
-                o.system = Some(tid.clone());
+                o.system = Some(tgt.system_name().to_string());
                 o.load_addr = tgt.basic_load_addr;
                 match crate::blob::compile_with_blobs(&text, &d, &o, c.root, c.data, &tgt) {
                     Err(ds) => Ok(fail(c.root, rel, &tid, &ds, log)),
@@ -367,8 +399,8 @@ pub fn build_with(c: &Ctx, rel: &str, target: Option<&str>, dialect: Option<&str
                     log.done(if media_errs.is_empty() { Status::Ok } else { Status::Warn });
                 }
             }
-            let (text, line_map, inc_warns, media) = match vc_basic::expand_includes_with(&text, &abs, &crate::basicmedia::hooks(c.root, c.data, &tid)) {
-                Ok(x) => (x.text, x.map, x.warnings, x.media),
+            let (text, line_map, inc_warns, media, loaders) = match vc_basic::expand_includes_with(&text, &abs, &crate::basicmedia::hooks(c.root, c.data, &tid)) {
+                Ok(x) => (x.text, x.map, x.warnings, x.media, x.loaders),
                 Err(ds) => return Ok(fail(c.root, rel, &tid, &ds, log)),
             };
             for m in &media { log.line(vc_i18n::t!("build-medium-als-data-zeilen-eingebunden-p1", p1 = m)); }
@@ -382,10 +414,10 @@ pub fn build_with(c: &Ctx, rel: &str, target: Option<&str>, dialect: Option<&str
             // Maschinencode (`#asm "datei.asm"`): `#include` ist schon aufgelöst; der Assembler läuft als Rückruf des Kerns
             let has_blob = text.lines().any(vc_basic::blob::is_blob_directive);
             let infos: std::cell::RefCell<Vec<crate::blob::BlobInfo>> = std::cell::RefCell::new(vec![]);
-            // W222 in den eingebundenen Quellen: wie beim Assembler-Bau (Projektdatei oder Schalter, Filter `no_warn`)
+            // W222 in den eingebundenen Quellen: wie beim Assembler-Build (Projektdatei oder Schalter, Filter `no_warn`)
             let veraltet = warn_deprecated(c.root, &tid);
             let mut aus = vc_target::project_no_warn(c.root, &tid); aus.extend(extra_no_warn());
-            let mut asm = |reqs: &[vc_basic::BlobReq], addr: usize, strict: bool| crate::blob::assemble_blobs(reqs, addr, &tid, c.root, c.data, &tgt, strict, veraltet)
+            let mut asm = |reqs: &[vc_basic::BlobReq], addr: usize, strict: bool| crate::blob::assemble_blobs(reqs, addr, tgt.system_name(), c.root, c.data, &tgt, strict, veraltet)
                 .map_err(|d| vc_asm::filter_warnings(d, &aus))
                 .map(|(bytes, symbols, i, chunks)| { let chunk_counts = i.iter().map(|b| b.nchunks).collect(); *infos.borrow_mut() = i; vc_basic::blob::Assembled { bytes, symbols, chunks, chunk_counts } });
             let blob_lines = |log: &mut BuildLog, atari: bool| for b in infos.borrow().iter() {
@@ -400,50 +432,74 @@ pub fn build_with(c: &Ctx, rel: &str, target: Option<&str>, dialect: Option<&str
             };
             if fam == "atari" {
                 let d = vc_basic::atari::AtariDialect::load(c.data, &did)?;
-                let o = plain_options(c, &abs, 32767, &tid, media.len(), &mut log);
-                let res = if has_blob { vc_basic::blob::compile_plain_atari_blobs(&text, &d, &o, &mut asm).map(|r| r.built) } else { vc_basic::compile_plain_atari(&text, &d, &o) };
+                let o = plain_options(c, &abs, 32767, &tid, &tgt, media.len(), &mut log);
+                // `#include … loader`: Speicherplatz wählen und die Loader samt DATA ans Programmende hängen
+                let mut o = o;
+                let sysdata = crate::basicmedia::loader_data(c.data, &tgt, &did)?;
+                let words = d.statements.iter().chain(d.functions.iter()).map(|(k, _)| k.trim_end_matches(|c| matches!(c, '(' | '#' | '$')).to_ascii_uppercase()).collect();
+                let prep = match vc_basic::loader::prepare(&text, &line_map, &loaders, &o, words, &crate::basicmedia::loader_machine(&tgt.id, &did, &tgt), sysdata.as_ref()) {
+                    Ok(p) => p,
+                    Err(ds) => return Ok(fail(c.root, rel, &tid, &ds, log)),
+                };
+                if prep.has_loaders() { o.media = o.media.max(1); }
+                let fail = |root: &Path, rel: &str, tid: &str, ds: &[Diagnostic], log: BuildLog| self::fail(root, rel, tid, &vc_basic::remap_diagnostics(ds, &abs, &prep.map), log);
+                let res = if has_blob { vc_basic::blob::compile_plain_atari_blobs(&prep.text, &d, &o, &mut asm).map(|r| (r.built, r.chunks)) } else { vc_basic::compile_plain_atari(&prep.text, &d, &o).map(|r| (r, vec![])) };
+                let res = res.and_then(|(mut r, code)| prep.apply_atari(&mut r, &code, &o.file, sysdata.as_ref()).map(|report| (r, report)));
                 match res {
                     Err(ds) => Ok(fail(c.root, rel, &tid, &ds, log)),
-                    Ok(r) => {
+                    Ok((r, report)) => {
+                        if let Some(rep) = &report { loader_log(&mut log, rep); }
                         blob_lines(&mut log, true);
                         let veraltete = blob_warns(&mut log);
                         log.line(vc_i18n::t!("build-zeilen-p1", p1 = r.listing.lines().count())); log.line(vc_i18n::t!("build-labels-p1", p1 = r.labels.len()));
                         if r.numbers_converted > 0 { log.line(vc_i18n::t!("build-zahlen-umgewandelt-p1-hex-binaer", p1 = &r.numbers_converted)); }
                         side_file(&mut log, &out_dir, &format!("{stem}.classic.txt"), &r.listing, &vc_i18n::t!("build-zwischendatei-basic-mit-zeilennummern"));
                         if !r.labels.is_empty() { side_file(&mut log, &out_dir, &format!("{stem}.labels.txt"), &labels_txt(&r.labels), &vc_i18n::t!("build-zwischendatei-labels-zeilennummern")); }
-                        let (vars, warns) = long_names_report(&mut log, &out_dir, &stem, &r.names, &with_mode_warning(c, &did, &o, &text, &r.warnings), &abs, &line_map);
+                        let (vars, warns) = long_names_report(&mut log, &out_dir, &stem, &r.names, &with_mode_warning(c, &did, &o, &text, &r.warnings), &abs, &prep.map);
+                        let bmap = bmap_report(&mut log, c.root, &out_dir, &stem, &r.zeilen, &prep.map, &media, &abs, &r.names);
                         log.stage(&vc_i18n::t!("build-ausgabe-schreiben"));
                         let art = out_dir.join(format!("{stem}.bas"));
                         std::fs::write(&art, &r.file).map_err(|e| e.to_string())?;
                         log.line(vc_i18n::t!("build-p1-bytes", p1 = r.file.len())); log.file(&art, &vc_i18n::t!("build-ergebnis"));
-                        Ok(json!({ "ok": true, "file": rel, "target": tid, "kind": "basic", "dialect": did, "artifact": format!("build/{stem}.bas"), "size": r.file.len(),
-                                   "diagnostics": warns.iter().chain(inc_warns.iter()).chain(veraltete.iter()).map(|d| diag_json(c.root, d)).collect::<Vec<_>>(), "listing": r.listing, "labels": labels_json(&r.labels), "vars": vars, "log": log.finish() }))
+                        Ok(json!({ "ok": true, "file": rel, "target": tid, "kind": "basic", "dialect": did, "artifact": format!("build/{stem}.bas"), "bmap": bmap, "size": r.file.len(),
+                                   "diagnostics": warns.iter().chain(inc_warns.iter()).chain(veraltete.iter()).map(|d| diag_json(c.root, d)).collect::<Vec<_>>(), "listing": r.listing, "labels": labels_json(&r.labels), "vars": vars, "loader": report.as_ref().map(loader_json), "log": log.finish() }))
                     }
                 }
             } else {
                 let d = vc_basic::Dialect::load(c.data, &did)?;
                 let load = tgt.basic_load_addr.unwrap_or(d.load_addr);
-                let o = plain_options(c, &abs, 63999, &tid, media.len(), &mut log);
+                let mut o = plain_options(c, &abs, 63999, &tid, &tgt, media.len(), &mut log);
+                // `#include … loader`: Speicherplatz wählen und die Loader samt DATA ans Programmende hängen
+                let sysdata = crate::basicmedia::loader_data(c.data, &tgt, &did)?;
+                let prep = match vc_basic::loader::prepare(&text, &line_map, &loaders, &o, vc_basic::loader::keywords(&d), &crate::basicmedia::loader_machine(&tgt.id, &did, &tgt), sysdata.as_ref()) {
+                    Ok(p) => p,
+                    Err(ds) => return Ok(fail(c.root, rel, &tid, &ds, log)),
+                };
+                if prep.has_loaders() { o.media = o.media.max(1); }
+                let fail = |root: &Path, rel: &str, tid: &str, ds: &[Diagnostic], log: BuildLog| self::fail(root, rel, tid, &vc_basic::remap_diagnostics(ds, &abs, &prep.map), log);
                 let res = if has_blob {
                     let place = if tid == "mega65" { vc_basic::blob::Placement::Data(Some(crate::blob::MEGA65_BLOB_BASE)) } else if tid == "c64" { vc_basic::blob::Placement::BehindOrTop { ceiling: 0xA000 } } else { vc_basic::blob::Placement::Behind };
-                    vc_basic::blob::compile_plain_cbm_blobs(&text, &d, &o, load, place, &mut asm).map(|r| r.built)
-                } else { vc_basic::compile_plain_cbm(&text, &d, &o, load) };
+                    vc_basic::blob::compile_plain_cbm_blobs(&prep.text, &d, &o, load, place, &mut asm).map(|r| (r.built, r.chunks))
+                } else { vc_basic::compile_plain_cbm(&prep.text, &d, &o, load).map(|r| (r, vec![])) };
+                let res = res.and_then(|(mut r, code)| prep.apply(&mut r, load, &code, &o.file, sysdata.as_ref()).map(|report| (r, report)));
                 match res {
                     Err(ds) => Ok(fail(c.root, rel, &tid, &ds, log)),
-                    Ok(r) => {
+                    Ok((r, report)) => {
+                        if let Some(rep) = &report { loader_log(&mut log, rep); }
                         blob_lines(&mut log, false);
                         let veraltete = blob_warns(&mut log);
                         log.line(vc_i18n::t!("build-zeilen-p1", p1 = r.listing.lines().count())); log.line(vc_i18n::t!("build-labels-p1", p1 = r.labels.len()));
                         if r.numbers_converted > 0 { log.line(vc_i18n::t!("build-zahlen-umgewandelt-p1-hex-binaer", p1 = &r.numbers_converted)); }
                         side_file(&mut log, &out_dir, &format!("{stem}.classic.txt"), &r.listing, &vc_i18n::t!("build-zwischendatei-basic-mit-zeilennummern"));
                         if !r.labels.is_empty() { side_file(&mut log, &out_dir, &format!("{stem}.labels.txt"), &labels_txt(&r.labels), &vc_i18n::t!("build-zwischendatei-labels-zeilennummern")); }
-                        let (vars, warns) = long_names_report(&mut log, &out_dir, &stem, &r.names, &with_mode_warning(c, &did, &o, &text, &r.warnings), &abs, &line_map);
+                        let (vars, warns) = long_names_report(&mut log, &out_dir, &stem, &r.names, &with_mode_warning(c, &did, &o, &text, &r.warnings), &abs, &prep.map);
+                        let bmap = bmap_report(&mut log, c.root, &out_dir, &stem, &r.zeilen, &prep.map, &media, &abs, &r.names);
                         log.stage(&vc_i18n::t!("build-tokenisieren-und-ausgabe-schreiben"));
                         let art = out_dir.join(format!("{stem}.prg"));
                         std::fs::write(&art, &r.prg).map_err(|e| e.to_string())?;
                         log.line(vc_i18n::t!("build-p1-bytes-prg-ladeadresse-load", p1 = r.prg.len(), load = format!("{:04X}", load))); log.file(&art, &vc_i18n::t!("build-ergebnis"));
-                        Ok(json!({ "ok": true, "file": rel, "target": tid, "kind": "basic", "dialect": did, "artifact": format!("build/{stem}.prg"), "size": r.prg.len(),
-                                   "diagnostics": warns.iter().chain(inc_warns.iter()).chain(veraltete.iter()).map(|d| diag_json(c.root, d)).collect::<Vec<_>>(), "listing": r.listing, "labels": labels_json(&r.labels), "vars": vars, "log": log.finish() }))
+                        Ok(json!({ "ok": true, "file": rel, "target": tid, "kind": "basic", "dialect": did, "artifact": format!("build/{stem}.prg"), "bmap": bmap, "size": r.prg.len(),
+                                   "diagnostics": warns.iter().chain(inc_warns.iter()).chain(veraltete.iter()).map(|d| diag_json(c.root, d)).collect::<Vec<_>>(), "listing": r.listing, "labels": labels_json(&r.labels), "vars": vars, "loader": report.as_ref().map(loader_json), "log": log.finish() }))
                     }
                 }
             }

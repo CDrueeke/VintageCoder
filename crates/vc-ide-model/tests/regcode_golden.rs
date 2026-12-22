@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Goldene Tests des BASIC-Codegenerators (`vc_ide::regcode`, Konzept POKE-Designer Abschnitt 5): je Dialekt eine Sollwertdatei unter
-//! `tests/golden/regcode/<dialekt>.txt`. Zusätzlich: Idempotenz gegen den Formatierer, fehlerfreier Bau, Hex gleich Dezimal in den
+//! `tests/golden/regcode/<dialekt>.txt`. Zusätzlich: Idempotenz gegen den Formatierer, fehlerfreier Build, Hex gleich Dezimal in den
 //! Bytes, kein `$` in der Dezimalausgabe. Die Daten unter `data/` werden nur gelesen. Neu schreiben der Sollwerte nur mit
 //! `VC_UPDATE_GOLDEN=1` (nach Prüfung des Unterschieds).
 use std::path::PathBuf;
@@ -93,7 +93,7 @@ fn check_dialect(id: &str, target: &str) {
         if g.lines.is_empty() { continue; }
         // ohne Hex kein `$` in Zeilen mit Code
         if c.o.numbers == Numbers::Decimal { assert!(!text.lines().filter(|l| !l.trim_start().starts_with(';') && !l.contains("rem ")).any(|l| l.contains('$')), "{id}/{}: $ in Dezimalausgabe: {text}", c.name); }
-        // baut ohne Meldung; Hex gibt dieselben Bytes wie Dezimal
+        // der Build läuft ohne Meldung; Hex gibt dieselben Bytes wie Dezimal
         let bytes = |src: &str| -> Vec<u8> {
             let o = PlainOptions::new("t.bas", 63999);
             if d.atari { let ad = vc_basic::atari::AtariDialect::load(&data(), id).unwrap(); vc_basic::compile_plain_atari(src, &ad, &o).unwrap_or_else(|e| panic!("{id}/{}: {:?}\n{src}", c.name, e.iter().map(|x| x.message.clone()).collect::<Vec<_>>())).file }

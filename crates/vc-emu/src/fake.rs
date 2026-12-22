@@ -2,7 +2,7 @@
 //! Fake-Emulator für Tests (Bildstrom und Oberfläche ohne echten Emulator): liefert ein 64×48-Bild, dessen Inhalt mit jedem Bild wechselt.
 //! Hält wie VICE an, solange ein Abruf dauert, und setzt danach fort; Abrufdauer, Fehler und stehende Maschine sind einstellbar.
 use crate::streams::video::Frame;
-use crate::{Backend, Regs, RunState};
+use crate::{Backend, PcProbe, Regs, RunState};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
@@ -31,12 +31,14 @@ pub struct Fake {
     pub frozen: bool,
     /// `false`: der Adapter kann kein Bild liefern (`can_grab_frame()` ist falsch)
     pub can_grab: bool,
+    /// `true`: `grab_frame_pc` liefert eine Stichprobe (PC läuft mit jedem Bild weiter: `$1000 + Bildnummer mod 32`, Speicher lauter `nop`)
+    pub with_pc: bool,
     running: bool,
     n: u64,
 }
 
 impl Fake {
-    pub fn new() -> Fake { Fake { probe: Arc::new(FakeProbe::default()), grab_delay: Duration::ZERO, fail_at: None, fail_from_on: false, frozen: false, can_grab: true, running: true, n: 0 } }
+    pub fn new() -> Fake { Fake { probe: Arc::new(FakeProbe::default()), grab_delay: Duration::ZERO, fail_at: None, fail_from_on: false, frozen: false, can_grab: true, with_pc: false, running: true, n: 0 } }
     pub const WIDTH: usize = 64;
     pub const HEIGHT: usize = 48;
 }
@@ -70,5 +72,27 @@ impl Backend for Fake {
         if was_running { self.probe.stopped.store(0, Ordering::SeqCst); }
         Ok(Frame { width: Self::WIDTH, height: Self::HEIGHT, rgba, frame_no: self.n as u16 })
     }
+    fn can_grab_pc(&self) -> bool { self.with_pc }
+    fn grab_frame_pc(&mut self, mem_len: usize) -> Result<(Frame, Option<PcProbe>), String> {
+        let f = self.grab_frame()?;
+        let probe = self.with_pc.then(|| PcProbe { pc: 0x1000 + (self.n % 32) as u16, mem: vec![0xEA; mem_len] });
+        Ok((f, probe))
+    }
     fn stop(&mut self) { self.probe.stops.fetch_add(1, Ordering::SeqCst); }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    /// dev#158: `grab_frame_pc` liefert PC und Speicher der verlangten Länge, nur mit `with_pc`; ohne bleibt es beim Bild
+    #[test]
+    fn grab_frame_pc_liefert_stichprobe_nur_auf_wunsch() {
+        let mut f = Fake::new();
+        assert!(!f.can_grab_pc());
+        let (_, p) = f.grab_frame_pc(57).unwrap(); assert!(p.is_none());
+        f.with_pc = true; assert!(f.can_grab_pc());
+        let (a, p) = f.grab_frame_pc(57).unwrap(); let p = p.unwrap();
+        assert_eq!(p.mem.len(), 57); assert!((0x1000..0x1020).contains(&p.pc)); assert_eq!(a.width, Fake::WIDTH);
+        let (_, q) = f.grab_frame_pc(0).unwrap(); assert!(q.unwrap().mem.is_empty());
+    }
 }

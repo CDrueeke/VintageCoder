@@ -11,7 +11,7 @@
     "testDebugRegNote": "Debug-Register der Ultimate 64 ($D7FF, im C64 unbelegt): test_end meldet dort Status 2 oder 3; auf Emulatoren und anderer Hardware ohne Wirkung",
     "asmRam": [
       { "start": "$0334", "end": "$03FF", "note": "Kassettenpuffer, frei solange kein Band benutzt wird" },
-      { "start": "$0801", "end": "$9FFF", "note": "BASIC-RAM (der Bau prüft zusätzlich gegen den BASIC-Text)" },
+      { "start": "$0801", "end": "$9FFF", "note": "BASIC-RAM (der Build prüft zusätzlich gegen den BASIC-Text)" },
       { "start": "$C000", "end": "$CFFF", "note": "freies RAM über dem BASIC-ROM" }
     ],
     "verified": "emulator-tested"

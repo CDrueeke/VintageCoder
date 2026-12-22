@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Genau so viel FAT32, wie nötig ist, um ein Diskettenabbild ins Stammverzeichnis der SD-Karte eines MEGA65 zu legen, über eine
-//! Sektor-Schnittstelle ([`Sektoren`]). Bewusst keine allgemeine Dateisystembibliothek: Ein D81 muss **zusammenhängend** liegen (sonst
+//! Genau so viel FAT32, wie nötig ist, um ein Diskettenabbild ins Stammverzeichnis oder einen **vorhandenen** Ordner der SD-Karte eines
+//! MEGA65 zu legen, über eine Sektor-Schnittstelle ([`Sektoren`]). Ordner werden nie angelegt, verlängert oder gelöscht. Bewusst keine allgemeine Dateisystembibliothek: Ein D81 muss **zusammenhängend** liegen (sonst
 //! hängt der MEGA65 es nicht ein), Dateien findet sein Hypervisor nur über den **8.3-Namen**, und jeder geschriebene Sektor soll
 //! vorhersehbar sein.
 //!
@@ -166,7 +166,7 @@ impl Fat {
     }
 }
 
-/// Ein Eintrag des Stammverzeichnisses
+/// Ein Eintrag eines Verzeichnisses
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Eintrag {
     /// 8.3-Name, wie ihn der Hypervisor sieht (z. B. `MEGA65.D81`)
@@ -181,8 +181,8 @@ pub struct Eintrag {
 /// Roher Verzeichnisplatz: Sektor, Lage darin, 32 Byte
 struct Platz { sektor: u32, lage: usize, roh: [u8; 32] }
 
-fn wurzel_plaetze(d: &mut dyn Sektoren, v: &Datentraeger, fat: &mut Fat) -> Result<Vec<Platz>, String> {
-    let kette = fat.kette(d, v, v.wurzel, 2048)?;
+fn verzeichnis_plaetze(d: &mut dyn Sektoren, v: &Datentraeger, fat: &mut Fat, anfang: u32) -> Result<Vec<Platz>, String> {
+    let kette = fat.kette(d, v, anfang, 2048)?;
     let mut plaetze = vec![];
     for c in kette {
         let erster = v.sektor_von(c);
@@ -230,8 +230,29 @@ fn eintraege(plaetze: &[Platz]) -> Vec<(usize, Eintrag)> {
 /// Inhalt des Stammverzeichnisses (nur lesen)
 pub fn verzeichnis(d: &mut dyn Sektoren, v: &Datentraeger) -> Result<Vec<Eintrag>, String> {
     let mut fat = Fat::default();
-    let plaetze = wurzel_plaetze(d, v, &mut fat)?;
+    let plaetze = verzeichnis_plaetze(d, v, &mut fat, v.wurzel)?;
     Ok(eintraege(&plaetze).into_iter().map(|e| e.1).filter(|e| e.attribute & 0x08 == 0).collect())
+}
+
+/// Anfangscluster des Ordners `pfad` (Namen 8.3 in Großbuchstaben, von der obersten Ebene aus; leer = oberste Ebene). Liest nur.
+/// Der Hypervisor geht Ebene für Ebene und vergleicht den 8.3-Namen; versteckte Ordner und Systemordner übergeht er. Deshalb wird
+/// hier nur angenommen, was er sicher findet: ein Ordner, dessen Name der genannte ist (kein abweichender langer Name).
+pub fn ordner(d: &mut dyn Sektoren, v: &Datentraeger, pfad: &[String]) -> Result<u32, String> {
+    let mut fat = Fat::default();
+    let mut cluster = v.wurzel;
+    for (i, teil) in pfad.iter().enumerate() {
+        let bis = pfad[..=i].join("/");
+        let plaetze = verzeichnis_plaetze(d, v, &mut fat, cluster)?;
+        let e = eintraege(&plaetze).into_iter().map(|e| e.1).filter(|e| e.attribute & 0x08 == 0)
+            .find(|e| e.name.eq_ignore_ascii_case(teil) || e.lang.as_deref().is_some_and(|l| l.eq_ignore_ascii_case(teil)))
+            .ok_or_else(|| t!("emu-m65sd-ordner-fehlt", ordner = &bis))?;
+        if e.attribute & 0x10 == 0 { return Err(t!("emu-m65sd-ordner-keine-datei", ordner = &bis)); }
+        if e.attribute & 0x06 != 0 { return Err(t!("emu-m65sd-ordner-versteckt", ordner = &bis)); }
+        if !e.name.eq_ignore_ascii_case(teil) || e.lang.as_deref().is_some_and(|l| !l.eq_ignore_ascii_case(teil)) { return Err(t!("emu-m65sd-ordner-name", ordner = &bis)); }
+        if !v.gueltig(e.cluster) { return Err(kaputt("directory")); }
+        cluster = e.cluster;
+    }
+    Ok(cluster)
 }
 
 /// `NAME.EXT` in die 11 Byte eines Verzeichniseintrags; nur Großbuchstaben, Ziffern, `_` und `-`
@@ -283,14 +304,16 @@ fn freier_bereich(d: &mut dyn Sektoren, v: &Datentraeger, fat: &mut Fat, anzahl:
     Ok(None)
 }
 
-/// Liest nur und legt fest, was zu schreiben wäre, um `groesse` Byte unter `name` (8.3, Großbuchstaben) im Stammverzeichnis abzulegen
-pub fn planen(d: &mut dyn Sektoren, v: &Datentraeger, name: &str, groesse: u32) -> Result<Plan, String> {
+/// Liest nur und legt fest, was zu schreiben wäre, um `groesse` Byte unter `name` (8.3, Großbuchstaben) im Ordner `pfad` abzulegen
+/// (siehe [`ordner`]; leer = oberste Ebene)
+pub fn planen(d: &mut dyn Sektoren, v: &Datentraeger, pfad: &[String], name: &str, groesse: u32) -> Result<Plan, String> {
     let roh11 = elf_byte(name).ok_or_else(|| t!("emu-m65sd-name-ungueltig", name = name))?;
     if groesse == 0 { return Err(t!("emu-m65sd-name-ungueltig", name = name)); }
     let je_cluster_byte = v.je_cluster * SEKTOR as u32;
     let anzahl = groesse.div_ceil(je_cluster_byte);
+    let anfang = ordner(d, v, pfad)?;
     let mut fat = Fat::default();
-    let plaetze = wurzel_plaetze(d, v, &mut fat)?;
+    let plaetze = verzeichnis_plaetze(d, v, &mut fat, anfang)?;
     let treffer: Vec<(usize, Eintrag, bool)> = eintraege(&plaetze).into_iter().filter_map(|(i, e)| {
         let kurz = plaetze[i].roh[..11] == roh11;
         let lang = e.lang.as_deref().map_or(false, |l| l.eq_ignore_ascii_case(name));

@@ -2,19 +2,19 @@
 ;
 ; Zweck: Das BASIC des C64 unterscheidet Variablen nur an den ersten zwei Zeichen: `punkte` und `punkt` wären dieselbe Variable (PU), und
 ;   Namen wie `total` (enthält TO) oder `score` (enthält OR) zerlegt der Interpreter in Schlüsselwörter. Sobald ein Name länger als
-;   zwei Zeichen ist und die Befehle getrennt geschrieben sind, gelten dagegen lange, sprechende Namen von selbst: der Bau bildet jeden auf
+;   zwei Zeichen ist und die Befehle getrennt geschrieben sind, gelten dagegen lange, sprechende Namen von selbst: der Build bildet jeden auf
 ;   ein eindeutiges Namenspaar ab (hier z. B. punkte -> PU, runde -> RU, zaehler% -> ZA%, name$ -> NA$, feld() -> FE(), fn quad -> FN QU).
-;   Die vollständige Zuordnung steht im Bauprotokoll und in build/punkte.vars.txt, das klassische Listing in build/punkte.classic.txt.
+;   Die vollständige Zuordnung steht im Build-Protokoll und in build/punkte.vars.txt, das klassische Listing in build/punkte.classic.txt.
 ;
-; Ablauf: Mit `vcc build examples/c64/basic_langenamen` bauen, build/punkte.prg laden und mit RUN starten. Das Programm löscht den
+; Ablauf: Build mit `vcc build examples/c64/basic_langenamen`, build/punkte.prg laden und mit RUN starten. Das Programm löscht den
 ;   Bildschirm (weiße Schrift), berechnet in einer Schleife die Quadratzahlen 1, 4 und 9 und summiert sie in `punkte`
 ;   (14 je Durchgang). Es gibt drei Zeilen der Form „hero runde 1 punkte 14“ (Runde 2: 28, Runde 3: 42) aus und bleibt dann in einer
 ;   Endlosschleife stehen (die STOP-Taste beendet es).
 ;
 ; Sprachmittel, die das Beispiel zeigt:
-;   - `@neu:` und `@ende:` sind Marken (Labels); `then @neu` und `goto @ende` springen dorthin, die Zeilennummern vergibt der Bau
+;   - `@neu:` und `@ende:` sind Marken (Labels); `then @neu` und `goto @ende` springen dorthin, die Zeilennummern vergibt der Build
 ;     (10, 20, 30 …). Die Marken zählen nicht als Variablen.
-;   - Kommentarzeilen mit `;` am Zeilenanfang (wie diese) werden beim Bau entfernt und kosten im Programm nichts. Ein `;` mitten in
+;   - Kommentarzeilen mit `;` am Zeilenanfang (wie diese) werden beim Build entfernt und kosten im Programm nichts. Ein `;` mitten in
 ;     der Zeile ist dagegen kein Kommentar (in PRINT ist es das Anhängezeichen), deshalb stehen die Erklärungen auf eigenen Zeilen.
 ;   - Steuerzeichen in Anführungszeichen schreibt man in geschweiften Klammern: {clr} = Bildschirm löschen, {wht} = Schriftfarbe weiß.
 ;   - Namen mit Typzeichen: `zaehler%` ist eine Ganzzahlvariable, `name$` eine Zeichenkette; `feld(…)` ein Feld und `fn quad` eine

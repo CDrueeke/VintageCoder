@@ -10,9 +10,9 @@ This page is for everyone who puts together a release from the source tree. If y
 |---|---|---|
 | 1. Program | the development environment `vintagecoder` and the update check (a note about new versions, without downloading and installing; without it the package never makes such a connection) | `IDE-APP`, `IDE-UPDATE` |
 | 2. Editors | editors for graphics, sound and media (only effective with `IDE-APP`) | `STU-SPRITE`, `STU-CHAR`, `STU-SCREEN`, `STU-TILES`, `STU-PALETTE`, `STU-TRACKER`, `STU-PLAY`, `STU-DISK`, `STU-MEMMAP`, `STU-EXTRACT` |
-| 3. Connections | emulators and real devices | `EMU-VICE`, `EMU-ATARI800`, `EMU-ALTIRRA`, `EMU-FUJISAN`, `EMU-XEMU`, `HW-ULTIMATE`, `HW-MEGA65` |
-| 4. Target systems | C64, Atari 8 bit, MEGA65, Plus/4, C16, C128, VIC-20 (plus one row for a system that is not chosen at the moment) | `SYS-C64`, `SYS-ATARI`, `SYS-MEGA65`, `SYS-PLUS4`, `SYS-C16`, `SYS-C128`, `SYS-VC20`, `SYS-PET` |
-| 5. Example projects | packages of examples | `EX-HELLO`, `EX-JUMPRUN`, `EX-PRALLBALL`, `EX-TROXX`, `EX-DEMOS` |
+| 3. Connections | emulators and real devices | `EMU-VICE`, `EMU-ATARI800`, `EMU-ALTIRRA`, `EMU-FUJISAN`, `EMU-XEMU`, `EMU-DENISE`, `HW-ULTIMATE`, `HW-MEGA65` |
+| 4. Target systems | C64, Atari 8 bit, MEGA65, Plus/4 / C16, C128, VIC-20 (plus one row for a system that is not chosen at the moment) | `SYS-C64`, `SYS-ATARI`, `SYS-MEGA65`, `SYS-PLUS4`, `SYS-C128`, `SYS-VC20`, `SYS-PET` |
+| 5. Example projects | packages of examples | `EX-HELLO`, `EX-JUMPRUN`, `EX-PRALLBALL`, `EX-TROXX`, `EX-MUENZPFAD`, `EX-DEMOS` |
 
 Each row has four columns: **ID** (in backticks), description, **Stand** (the status word in FEATURES.md, in German: Stabil, Beta, In Arbeit, Spike, Konzept) and **Release**. A row is checked if the last field contains `[x]`; `[X]`, `[ x]`, `[x ]` and `[ X]` count as well, `[ ]` and an empty field do not. The script does not read text outside the tables and HTML comments. Each ID must appear exactly once in `FEATURES.md` and exactly once in the registry.
 
@@ -30,8 +30,8 @@ Three files belong together:
 { "format": 1, "ide": true,
   "studios": ["sprite", "char", "screen", "tiles", "palette", "tracker", "play", "disk", "memmap"],
   "links": ["vice", "atari800", "altirra", "fujisan", "xemu", "ultimate"],
-  "targets": ["c64", "atari8", "mega65", "plus4", "c16", "c128", "vic20"],
-  "examples": ["EX-HELLO", "EX-JUMPRUN", "EX-PRALLBALL", "EX-TROXX", "EX-DEMOS"] }
+  "targets": ["c64", "atari8", "mega65", "plus4", "c128", "vic20"],
+  "examples": ["EX-HELLO", "EX-JUMPRUN", "EX-PRALLBALL", "EX-TROXX", "EX-MUENZPFAD", "EX-DEMOS"] }
 ```
 
 **Rules when reading** (module `vc_ide::features`, used the same way by `vintagecoder` and `vcc`):
@@ -80,7 +80,7 @@ Rows below Beta that you explicitly want to ship are listed in `release/registry
 
 ## Dependencies
 
-An editor needs `IDE-APP`. `EMU-ATARI800`, `EMU-ALTIRRA` and `EMU-FUJISAN` need `SYS-ATARI`, `EMU-XEMU` and `HW-MEGA65` need `SYS-MEGA65`, `HW-ULTIMATE` needs `SYS-C64`, `EMU-VICE` needs at least one of the VICE systems. `STU-TRACKER` and `STU-PLAY` need a target with a sound chip. An example is only shipped if its **package and the target system of its folder** are chosen. Exact rules: `check --explain <ID>`.
+An editor needs `IDE-APP`. `EMU-ATARI800`, `EMU-ALTIRRA` and `EMU-FUJISAN` need `SYS-ATARI`, `EMU-DENISE` needs `SYS-C64`, `EMU-XEMU` and `HW-MEGA65` need `SYS-MEGA65`, `HW-ULTIMATE` needs `SYS-C64`, `EMU-VICE` needs at least one of the VICE systems. `STU-TRACKER` and `STU-PLAY` need a target with a sound chip. An example is only shipped if its **package and the target system of its folder** are chosen. Exact rules: `check --explain <ID>`.
 
 If a **hard** dependency is violated, `check` (and with it `stage`) stops with a message like "`HW-MEGA65` needs `SYS-MEGA65`" and names what to check or uncheck. The script never changes the selection silently (exception: `--auto-deps`). **Soft** dependencies only give a warning in the report, for example "Target system without emulator or device: build only, no run". A chosen row with a status below Beta also stops the script (exception: `--allow-unfinished`).
 

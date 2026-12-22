@@ -47,7 +47,8 @@
   "-8",
   "-binarymonitor",
   "-binarymonitoraddress",
-  "+confirmonexit"
+  "+confirmonexit",
+  "-ramsize"
  ],
  "params": [
   {
@@ -164,7 +165,7 @@
    "type": "choice",
    "flag": "-model",
    "label": "Plus/4-Modell",
-   "hint": "Welches Modell der 264er-Reihe nachgebildet wird.",
+   "hint": "Welches Modell der 264er-Reihe nachgebildet wird. Überschreibt die Projekteinstellung (Speicher und Videonorm).",
    "choices": [
     {
      "value": "c16",

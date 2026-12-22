@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import { hinweis } from "../tip";
   import Tooltip from "./Tooltip.svelte";
   import type { RecentProject } from "../api";
   import { t } from "../i18n.svelte";
@@ -32,11 +33,13 @@
 
 {#snippet row(r: RecentProject)}
   <li class="proj" class:missing={r.missing} oncontextmenu={(e) => kontext(e, r)}>
-    {#if r.image}<img class="pic" src={r.image} alt="" loading="lazy" />{:else}<span class="pic ph" aria-hidden="true" style={`--h:${[...r.name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7)}`}>{r.name.replace(/^[^:]*:\s*/, "").slice(0, 2).toUpperCase()}</span>{/if}
+    <!-- Mausbequemlichkeit: ein Klick auf das Bild öffnet das Projekt; mit der Tastatur gilt der Name daneben -->
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions, a11y_no_static_element_interactions -->
+    {#if r.image}<img class="pic klick" class:aus={r.missing} src={r.image} alt="" loading="lazy" data-start="recent-bild" onclick={() => { if (!r.missing) onopen(r); }} />{:else}<span class="pic ph klick" class:aus={r.missing} aria-hidden="true" data-start="recent-bild" onclick={() => { if (!r.missing) onopen(r); }} style={`--h:${[...r.name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7)}`}>{r.name.replace(/^[^:]*:\s*/, "").slice(0, 2).toUpperCase()}</span>{/if}
     <span class="sys" aria-hidden="true">{sys(r)}</span>
-    <button type="button" class="main" disabled={r.missing} title={tip(r)} onclick={() => onopen(r)}>
+    <button type="button" class="main" disabled={r.missing} use:hinweis={tip(r)} onclick={() => onopen(r)}>
       <span class="name">{r.name}</span>
-      <span class="path mono" title={r.path}>{mid(r.pretty)}</span>
+      <!-- design-ok: Pfad, abgeschnitten --><span class="path mono" title={r.path}>{mid(r.pretty)}</span>
     </button>
     {#if r.missing}<span class="gone">{t("startui-ordner-fehlt")}</span>{:else}<span class="ago">{r.ago}</span>{/if}
     {#if !r.missing}<Tooltip text={t(r.pinned ? "start-loesen" : "start-anheften")}><button type="button" class="ibtn sm star" class:on={r.pinned} aria-pressed={r.pinned} aria-label={t(r.pinned ? "start-loesen" : "start-anheften")} onclick={() => onpin(r)}>{r.pinned ? "★" : "☆"}</button></Tooltip>{:else}<span class="ph"></span>{/if}
@@ -53,20 +56,21 @@
 
 <style>
   .rl { display: flex; flex-direction: column; gap: 4px; }
-  .kopf { font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); margin: 6px 2px 0; }
+  .kopf { font-size: var(--fs-1); letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); margin: var(--s-1) 2px 0; }
   .plain { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
-  .proj { display: grid; grid-template-columns: auto minmax(0, 1fr) 28px 28px; grid-template-areas: 'pic pic pic pic' 'main main star mn' 'sys ago ago ago'; align-items: center; gap: 4px 8px; padding: 0 8px 10px; background: var(--card); border: 1px solid var(--line2); border-radius: 12px; overflow: hidden; }
-  .pic { grid-area: pic; margin: 0 -8px; width: calc(100% + 16px); height: 150px; object-fit: contain; background: #0b0c10; image-rendering: pixelated; display: block; } .pic.ph { display: flex; align-items: center; justify-content: center; font: 700 44px var(--font-mono, monospace); color: rgba(255, 255, 255, 0.85); background: hsl(var(--h) 38% 30%); image-rendering: auto; }
+  .proj { /* design-ok: Projektkachel (Bild, Name, Stern), DESIGN 11.30 */ display: grid; grid-template-columns: auto minmax(0, 1fr) 28px 28px; grid-template-areas: 'pic pic pic pic' 'main main star mn' 'sys ago ago ago'; align-items: center; gap: 4px 8px; padding: 0 var(--s-2) var(--s-2); background: var(--card); border: 1px solid var(--line2); border-radius: var(--r-card); overflow: hidden; }
+  .klick { cursor: pointer; } .klick.aus { cursor: default; opacity: 0.5; }
+  .pic { grid-area: pic; margin: 0 -8px; width: calc(100% + 16px); height: 150px; object-fit: contain; background: var(--bildgrund); image-rendering: pixelated; display: block; } .pic.ph { display: flex; align-items: center; justify-content: center; font: 700 44px var(--font-mono, monospace); color: var(--weiss-85); background: hsl(var(--h) 38% 30%); image-rendering: auto; } /* design-ok: Platzhalterfarbe aus dem Projektnamen (Datenfarbe) */
   .proj .main { grid-area: main; } .proj .star { grid-area: star; } .proj .mn { grid-area: mn; } .proj .sys { grid-area: sys; justify-self: start; } .proj .ago, .proj .gone { grid-area: ago; justify-self: end; }
   .proj:hover, .proj:focus-within { background: var(--hover); border-color: var(--line2); }
-  .sys { font-size: 11px; font-weight: 600; color: var(--accent); border: 1px solid var(--line2); border-radius: 8px; padding: 2px 6px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .main { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; border: 0; background: none; color: var(--text); font: inherit; padding: 2px 0; cursor: pointer; text-align: left; }
+  .sys { /* design-ok: Marke (Systemkürzel), DESIGN 8.1 */ font-size: var(--fs-1); font-weight: 600; color: var(--accent); border: 1px solid var(--line2); border-radius: var(--r-ctl); padding: 2px var(--s-1); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .main { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-1); min-width: 0; border: 0; background: none; color: var(--text); font: inherit; padding: var(--s-1) 0; cursor: pointer; text-align: left; }
   .main:disabled { cursor: default; }
-  .name { font-weight: 600; font-size: 13.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .path { font-size: 11px; color: var(--dim); max-width: 100%; white-space: nowrap; }
-  .ago, .gone { font-size: 11.5px; color: var(--dim); white-space: nowrap; } .gone { color: var(--err); }
+  .name { font-weight: 600; font-size: var(--fs-3); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .path { font-size: var(--fs-1); color: var(--dim); max-width: 100%; white-space: nowrap; }
+  .ago, .gone { font-size: var(--fs-1); color: var(--dim); white-space: nowrap; } .gone { color: var(--err); }
   .missing .name, .missing .path, .missing .sys { opacity: 0.55; }
-  .proj .main { padding-top: 6px; } .star { color: var(--dim); opacity: 0; } .star.on { opacity: 1; color: var(--accent); }
+  .proj .main { padding-top: var(--s-1); } .star { color: var(--dim); opacity: 0; } .star.on { opacity: 1; color: var(--accent); }
   .mn { opacity: 0; }
   .proj:hover .star, .proj:focus-within .star, .proj:hover .mn, .proj:focus-within .mn, .missing .mn { opacity: 1; }
   .more { align-self: flex-start; margin-top: 4px; }

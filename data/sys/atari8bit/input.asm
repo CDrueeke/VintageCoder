@@ -6,13 +6,13 @@
 //
 // Vertrag (auf allen Systemen gleich): input_poll liefert in A eine Maske aus IN_*; Bit gesetzt = Aktion aktiv.  IN_FIRE wird als Flanke geliefert.
 //   input_init        Zustand löschen, Quelle = IN_SRC_AUTO
-//   input_select      A = IN_SRC_AUTO/JOY/KEY/PADDLE
+//   input_select      A = IN_SRC_AUTO/JOY/KEY (IN_SRC_PADDLE wirkt wie AUTO; den Paddlewert holt input_paddle)
 //   input_poll        A = Maske; verändert X, Y
 //   input_joy         A = Joystickmaske (ohne Pause/Abbruch)
 //   input_key         A = Tastaturmaske (Z links, X rechts, Q hoch, A runter, Leertaste Feuer, P Pause, ESC Abbruch)
 //   input_char        A = ASCII-Zeichen einer neu gedrückten Taste (A-Z, 0-9, Leerzeichen, -, .), $0D RETURN, $14 DEL, sonst 0
-//   input_paddle      A = Position 0..255, C=1 gültig
-//   input_wait_release  wartet, bis keine Aktion mehr aktiv ist
+//   input_paddle      A = POT0-Rohwert (0..228 am Atari, nicht auf 0..255 umgerechnet; Drehrichtung ungeprüft), C=1 immer
+//   input_wait_release  wartet, bis keine Aktion mehr aktiv ist (auch Feuer losgelassen); A = 0
 // Zeropage (4 Byte, mit -D IN_ZP=... verschiebbar): in_state, in_prev, in_pad, in_src
 //
 // Kurzmakros (erzeugen nur Code, wo sie benutzt werden):
@@ -159,9 +159,11 @@ input_poll:
         lda in_state
         rts
 
+// Wartet, bis alles losgelassen ist.  Geprueft wird der Rohzustand, den input_poll in X (und in_prev) hinterlaesst: in A meldet
+// input_poll ein gehaltenes Feuer nur beim ersten Aufruf.
 input_wait_release:
 -       jsr input_poll
-        and #$ff
+        cpx #0
         bne -
         rts
 

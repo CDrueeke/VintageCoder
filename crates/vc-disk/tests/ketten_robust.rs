@@ -5,8 +5,8 @@ use std::sync::mpsc;
 use std::time::Duration;
 use vc_disk::{AnyDisk, Disk, Format, Kind, D64};
 
-/// Führt `f` in einem Thread aus und scheitert, wenn es länger als die Zeitgrenze braucht (Endlosschleife) oder abstürzt. Die Grenze ist im Release-Bau 20 s (der Test läuft dort in etwa 1 s),
-/// im Debug-Bau 120 s: in einem Linux-Container mit Emulation (Windows-Sitzung) braucht der Debug-Bau um die 36 s, eine echte Endlosschleife scheitert auch dann noch.
+/// Führt `f` in einem Thread aus und scheitert, wenn es länger als die Zeitgrenze braucht (Endlosschleife) oder abstürzt. Die Grenze ist im Release-Build 20 s (der Test läuft dort in etwa 1 s),
+/// im Debug-Build 120 s: in einem Linux-Container mit Emulation (Windows-Sitzung) braucht der Debug-Build um die 36 s, eine echte Endlosschleife scheitert auch dann noch.
 fn begrenzt<T: Send + 'static>(name: &str, f: impl FnOnce() -> T + Send + 'static) -> T {
     let (tx, rx) = mpsc::channel();
     let h = std::thread::spawn(move || { let _ = tx.send(f()); });

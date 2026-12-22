@@ -544,7 +544,7 @@ def build_ide():
     return TXT["hb_title"], page(TXT["hb_title"], parts)
 
 
-ASM_IDS = ["assembler", "asm-expr", "asm-directives", "asm-text", "asm-macros", "asm-library", "cartridges", "asm-cpu-basics", "asm-op-6502", "asm-op-illegal", "asm-op-45gs02", "asm-op-matrix", "asm-index"]
+ASM_IDS = ["asm-conventions", "assembler", "asm-lexis", "asm-expr", "asm-directives", "asm-text", "asm-macros", "asm-library", "cartridges", "asm-media", "asm-cpu-basics", "asm-op-6502", "asm-op-illegal", "asm-op-45gs02", "asm-op-matrix", "asm-errors", "asm-cli", "asm-glossary", "asm-index"]
 
 
 def asm_seite(pid):
@@ -571,8 +571,10 @@ def build_asm():
         ptitle, text = asm_seite(pid)
         entries.append(("kap", f"h-{pid}", ptitle))
         secs.append(f'<section class="kap" id="h-{pid}">{render(text, "h", known, quelle=pid)}</section>')
+    entries.append(("kap", "legal", TXT["legal_h"]))
     parts.append(toc(entries))
     parts += secs
+    parts.append('<section class="kap legal" id="legal"><h2>%s</h2><p>%s</p></section>' % (html.escape(TXT["legal_h"]), html.escape(TXT["legal"])))
     return TXT["asm_title"], page(TXT["asm_title"], parts)
 
 

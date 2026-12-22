@@ -7,7 +7,7 @@
 ; Zeichenzellen und Spielerzeilen (1 Farbtakt = 2 logische Punkte, 1 Zeile = 1 logischer Punkt in der Hoehe).
 ;
 ; SCHNITTSTELLE (vollstaendig in core.asm beschrieben; hier, was diese HAL dazu liefert und braucht)
-;   fuer den Kern:           hal_sfx (A = Effekt 0..7), hal_put_tile (X = Spalte, Y = Zeile, A = Kachel), hal_score_draw,
+;   fuer den Kern:           hal_sfx (A = Effekt 0..7), hal_put_tile (X = Spalte, Y = Zeile, A = Tile), hal_score_draw,
 ;                            sfx_on (Byte: ungleich 0, solange ein Effekt klingt)
 ;   fuer das Hauptprogramm:  hal_init, hal_wait_frame, hal_blank, hal_unblank, hal_title, hal_load_level (A = Bild),
 ;                            hal_update_sprites (liest h_px_l/h/h_py/h_fr und e_px_l/h/e_py/e_fr); ausserdem SCREEN, CH_BLANK, die
@@ -15,7 +15,7 @@
 ;   interne Hilfen:          hal_hud, put_bcd,
 ;                            clear_pm, sfx_update, dli, vbi
 ;   Die HAL liest vom Kern: lvl, sc0..sc2 und die Ausgabewerte; aus lib/levels.inc: lvl_pf0..2, lvl_sky0..5, txt_hud,
-;   txt_lv_lo/hi, CH_DIGIT0, CH_STAR, die Spielerbilder hero_p0..p3 und enemy_m; aus dem Export: title_chars; die Kachel-Bibliothek (tile_put, screen_select_a, screen_draw_all).  Sie veraendert nur eigene Zeropage-Zellen und darf in allen Routinen A, X, Y und die Flags beliebig aendern.
+;   txt_lv_lo/hi, CH_DIGIT0, CH_STAR, die Spielerbilder hero_p0..p3 und enemy_m; aus dem Export: title_chars; die Tile-Bibliothek (tile_put, screen_select_a, screen_draw_all).  Sie veraendert nur eigene Zeropage-Zellen und darf in allen Routinen A, X, Y und die Flags beliebig aendern.
 ;   Unterschiede zu den anderen Systemen (Sprites, Klang, Start): siehe core.asm, Abschnitt "Unterschiede".
 ;
 ;   ANTIC (Bild)
@@ -25,7 +25,7 @@
 ;       Zeichencodes laufen deshalb nur von 0 bis 127 (7 Bit); Bit 7 ist keine "inverse" Anzeige, sondern die Farbwahl.
 ;       Die Farbe gilt fuer den GANZEN Bildschirm (anders als beim C64 gibt es kein Farb-RAM je Zeichen). Je Bild werden
 ;       COLPF0..2 neu gesetzt; Gras und Busch tragen Bit 7 und erscheinen deshalb in COLPF3 (gruen, in allen Bildern gleich).
-;     * Der Zeichensatz (128 Zeichen = 1 KB) liegt bei $3C00 (er muss auf einer 1-KB-Grenze beginnen; davor liegen die Tabellen des Kachelsatzes, die nicht im Bildschirmspeicher $4000-$43BF stehen duerfen), der Bildschirmspeicher
+;     * Der Zeichensatz (128 Zeichen = 1 KB) liegt bei $3C00 (er muss auf einer 1-KB-Grenze beginnen; davor liegen die Tabellen des Tilesets, die nicht im Bildschirmspeicher $4000-$43BF stehen duerfen), der Bildschirmspeicher
 ;       (24 * 40 = 960 Byte) bei $4000, die Display-Liste bei $4800.  Der Bildschirmspeicher darf keine 4-KB-Grenze ueberschreiten
 ;       (ANTIC zaehlt nur 12 Adressbit weiter); $4000-$43BF liegt komplett in einem 4-KB-Block.
 ;     * DISPLAY-LISTE: Programm fuer ANTIC: 24 Leerzeilen, 24 Textzeilen im Modus 4 (die erste mit Adresse LMS), am Ende ein Sprung
@@ -61,7 +61,7 @@
 ;   (HPOSPn, GRACTL, PMBASE, NMIEN, WSYNC, POKEY) werden direkt beschrieben.  Wirkung eines Schattenwerts: erst im naechsten Bild.
 ;
 ; SPEICHERPLAN:  $2000-$3FFF Programm   $3C00 Zeichensatz   $4000 Bildschirm   $4800 Display-Liste   $5000-$57FF Spielerspeicher
-;                $5800 Bildkarte (LMAP)   $5CE0-$5FFF RMT-Tabellen   $6000 RMT-Player   $7000 Tabellen, Bilddaten, Musikmodul
+;                $5800 Bild-Map (LMAP)   $5CE0-$5FFF RMT-Tabellen   $6000 RMT-Player   $7000 Tabellen, Bilddaten, Musikmodul
 ; ZEROPAGE:     $80-$B3 Spiellogik, $B4-$BB diese Datei, $CB-$DD RMT-Player
 ;                Die Interrupts (dli, vbi, sfx_update) benutzen keine Zeropage-Zelle ausser dem Player (RMT) selbst.
 ; =====================================================================================================================
@@ -253,12 +253,12 @@ clear_pm:
         sta old_etop
         rts
 
-; ---------------------------------------------------------------- Kacheln
-; Eine Kachel = 2 x 2 Zeichen.  Kachel (c, k) liegt in den Zellen (2c, 2k) ... (2c+1, 2k+1); eine Textzeile hat 40 Byte.  Das Zeichnen uebernimmt die
-; Kachel-Bibliothek (#include <atari8bit/tiles.asm>, in jumprun.asm eingebunden und mit tiles_use an den Kachelsatz hg und die Screen-Bank levels gebunden):
-;   hal_put_tile   = tile_put: eine Kachel legen.  Eingang X = Spalte (0..19), Y = Zeile (0..11), A = Kachelnummer.  Gras und Busch tragen in den
-;                    Zeichentabellen des Satzes schon das Zeichenbit 7 (Zellflag "sel" im Kachelsatz): Farbe COLPF3 = gruen.
-;   screen_select_a: A = Bildnummer; kopiert die Karte des Bildes nach LMAP (TILE_MAPRAM): die Spiellogik loescht Muenzen aus dieser Kopie.
+; ---------------------------------------------------------------- Tiles
+; Ein Tile = 2 x 2 Zeichen.  Tile (c, k) liegt in den Zellen (2c, 2k) ... (2c+1, 2k+1); eine Textzeile hat 40 Byte.  Das Zeichnen uebernimmt die
+; Tile-Bibliothek (#include <atari8bit/tiles.asm>, in jumprun.asm eingebunden und mit tiles_use an das Tileset hg und die Screen-Bank levels gebunden):
+;   hal_put_tile   = tile_put: ein Tile legen.  Eingang X = Spalte (0..19), Y = Zeile (0..11), A = Tile-Nummer.  Gras und Busch tragen in den
+;                    Zeichentabellen des Satzes schon das Zeichenbit 7 (Zellflag "sel" im Tileset): Farbe COLPF3 = gruen.
+;   screen_select_a: A = Bildnummer; kopiert die Map des Bildes nach LMAP (TILE_MAPRAM): die Spiellogik loescht Muenzen aus dieser Kopie.
 ;   screen_draw_all: zeichnet das ganze Bild aus LMAP (12 Zeilen x 20 Spalten).  Dauert einige Bilder lang; deshalb bei abgeschaltetem Bildschirm.
 ;   Anders als beim C64 gibt es hier kein Farb-RAM: die Farbe steckt allein in Bit 7 des Zeichencodes.
 .const hal_put_tile = tile_put
@@ -294,11 +294,11 @@ hal_title:
         rts
 
 ; ---------------------------------------------------------------- Bild laden: A = Bildnummer
-; hal_load_level: Farben (COLPF0..2 und die Himmelsbalken), Karte nach LMAP, Bild und Statuszeile zeichnen.  Aendert alle Register.
-;   Dieselben Kachelzeichen sehen auf der Wiese, in der Hoehle, in der Burg und am Himmel verschieden aus, weil sich je Bild
+; hal_load_level: Farben (COLPF0..2 und die Himmelsbalken), Map nach LMAP, Bild und Statuszeile zeichnen.  Aendert alle Register.
+;   Dieselben Tile-Zeichen sehen auf der Wiese, in der Hoehle, in der Burg und am Himmel verschieden aus, weil sich je Bild
 ;   COLPF0, COLPF1 und COLPF2 aendern (Schattenregister COLOR0..2).  COLPF3 (gruen) bleibt immer gleich.
 ;   Der erste Balken (sky0) geht zusaetzlich nach COLOR4 = COLBK, weil das OS ihn dort fuer den obersten Balken einsetzt;
-;   die Balken 1..5 holt der DLI aus skyc.  Die Karte (240 Byte = 20 x 12 Kacheln) kopiert screen_select_a der Kachel-Bibliothek nach LMAP;
+;   die Balken 1..5 holt der DLI aus skyc.  Die Map (240 Byte = 20 x 12 Tiles) kopiert screen_select_a der Tile-Bibliothek nach LMAP;
 ;   die Spiellogik loescht daraus spaeter eingesammelte Muenzen.
 hal_load_level:
         sta pt0
@@ -322,7 +322,7 @@ hal_load_level:
         lda lvl_sky5,x
         sta skyc+5
         lda pt0                  ; Bildnummer = Screen-Nummer der Bank levels
-        jsr screen_select_a      ; Karte nach LMAP kopieren
+        jsr screen_select_a      ; Map nach LMAP kopieren
         jsr screen_draw_all
         jmp hal_hud
 
@@ -330,8 +330,8 @@ hal_load_level:
 ;   Zeile 0 (30 Zeichen ab Spalte 1): "HUGO 000000   BILD 1/4   LEBEN"; die Ziffern werden danach ueberschrieben:
 ;   Punkte in den Spalten 6-11 (hal_score_draw), die Bildnummer in Spalte 20 (Textindex 19 + Spalte 1), drei Sterne als Leben
 ;   in den Spalten 31-33.  Die Ziffernzeichen sind CH_DIGIT0 + Ziffer.  Zeile 23 (Index 23 * 40 = 920) zeigt den Namen des
-;   Bildes (25 Zeichen ab Spalte 7), Zeiger aus txt_lv_lo/hi.  Zeile 23 ist die untere Zeichenzeile der Kachelzeile 11 und ueberschreibt dort
-;   die Kacheln.  Anders als beim C64 gibt es keine Farb-RAM-Schreibzugriffe: die Farben gelten fuer das ganze Bild.
+;   Bildes (25 Zeichen ab Spalte 7), Zeiger aus txt_lv_lo/hi.  Zeile 23 ist die untere Zeichenzeile der Tile-Zeile 11 und ueberschreibt dort
+;   die Tiles.  Anders als beim C64 gibt es keine Farb-RAM-Schreibzugriffe: die Farben gelten fuer das ganze Bild.
 hal_hud:
         ldx #0
 -       lda txt_hud,x

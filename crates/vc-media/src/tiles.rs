@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Kachelsätze (`.vctiles`, Art `tileset`) und Screen-Bänke (`.vcscreen` mit `screens`): Modell, Zeichensatz-Zusammenführung, Export.
+//! Tilesets (`.vctiles`, Art `tileset`) und Screen-Bänke (`.vcscreen` mit `screens`): Modell, Zeichensatz-Zusammenführung, Export.
 //!
-//! Ein **Kachelsatz** besteht aus n Kacheln gleicher Größe B×H. Jede Zelle nennt Zeichencode und Zeichensatz (Index in `charsets`);
+//! Ein **Tileset** besteht aus n Tiles gleicher Größe B×H. Jede Zelle nennt Zeichencode und Zeichensatz (Index in `charsets`);
 //! beim Export entsteht aus allen benutzten Glyphen **ein** Zielzeichensatz (gleiche Muster zählen einmal, Umnummerierung).
-//! Eine **Screen-Bank** enthält einen oder mehrere Screens aus Kachelebene (Raster von Kachelnummern) und Zellebene (freie Zellen).
+//! Eine **Screen-Bank** enthält einen oder mehrere Screens aus Tile-Ebene (Raster von Tile-Nummern) und Zellebene (freie Zellen).
 //! Zellschreibweise in der Datei: Zahl (Code, Zeichensatz 0), `[code, zeichensatz]` oder `{ "c": code, "s": zeichensatz, "col": farbe, "sel": true }`.
-//! Konzept: `assets/docs/Konzept-Kachel-und-Screen-Editor.md`.
+//! Konzept: `assets/docs/Konzept-Tile-und-Screen-Editor.md`.
 use crate::{encode, Media, Profile};
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -13,6 +13,10 @@ use std::path::Path;
 
 pub const MAX_TILES: usize = 256;
 pub const MAX_SIDE: usize = 16;
+/// Größte Breite und Höhe eines Screens in Zeichenzellen (Konzept Scrollende Karten: begrenzt durch den Speicher)
+pub const MAX_SCREEN_SIDE: usize = 4096;
+/// Höchstzahl der Zellen eines Screens (schützt Editor und Bilderzeugung)
+pub const MAX_SCREEN_CELLS: usize = 1 << 20;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Cell { pub code: u8, pub cs: usize, pub col: Option<u8>, pub sel: bool }
@@ -51,7 +55,7 @@ pub fn cell_json(c: &Cell) -> Value {
 
 pub fn parse_tileset(v: &Value) -> Result<TileSet, String> { parse_tileset_max(v, if TilesLayout::aus_medium(v).index16 { 65535 } else { MAX_TILES }) }
 
-/// Wie [`parse_tileset`] mit ausdrücklicher Obergrenze der Kachelzahl (16-Bit-Index: 65535)
+/// Wie [`parse_tileset`] mit ausdrücklicher Obergrenze der Tile-Zahl (16-Bit-Index: 65535)
 pub fn parse_tileset_max(v: &Value, max: usize) -> Result<TileSet, String> {
     if v["kind"] != "tileset" { return Err(vc_i18n::t!("media-kachelsatz-erwartet-kind-tileset-gefunden-p1", p1 = v["kind"].as_str().unwrap_or("?"))); }
     let (tw, th) = (v["size"]["w"].as_u64().unwrap_or(0) as usize, v["size"]["h"].as_u64().unwrap_or(0) as usize);
@@ -83,7 +87,7 @@ impl ColorMode {
     pub fn as_str(self) -> &'static str { match self { ColorMode::Tile => "tile", ColorMode::Cell => "cell", ColorMode::None => "none" } }
 }
 
-/// Schreibt den Kachelsatz zurück in die Dateischreibweise; alle anderen Schlüssel von `base` (format, profile, name, pins …) bleiben erhalten.
+/// Schreibt das Tileset zurück in die Dateischreibweise; alle anderen Schlüssel von `base` (format, profile, name, pins …) bleiben erhalten.
 pub fn tileset_json(ts: &TileSet, base: &Value) -> Value {
     let mut v = base.clone();
     v["size"] = json!({ "w": ts.tw, "h": ts.th });
@@ -107,7 +111,7 @@ pub struct Merge { pub remap: HashMap<(usize, u8), u8>, pub frames: Vec<Vec<Stri
 
 pub type Frames = Vec<Vec<String>>;
 
-/// Lädt die Zeichensätze eines Kachelsatzes (Pfade relativ zum Projektordner); alle müssen dasselbe Profil haben.
+/// Lädt die Zeichensätze eines Tilesets (Pfade relativ zum Projektordner); alle müssen dasselbe Profil haben.
 pub fn load_charsets(root: &Path, paths: &[String]) -> Result<(Vec<Frames>, String), String> {
     if paths.is_empty() { return Err(vc_i18n::t!("media-kachelsatz-hat-keinen-zeichensatz-charsets-ist").into()); }
     let (mut all, mut prof) = (vec![], String::new());
@@ -200,7 +204,7 @@ pub fn parse_bank(v: &Value) -> Result<Bank, String> {
     for (i, s) in v["screens"].as_array().unwrap().iter().enumerate() {
         let name = s["name"].as_str().unwrap_or("").to_string();
         let (w, h) = (s["w"].as_u64().unwrap_or(0) as usize, s["h"].as_u64().unwrap_or(0) as usize);
-        if w == 0 || h == 0 || w > 255 || h > 255 { return Err(vc_i18n::t!("media-screen-i-name-groesse-w-h", i = &i, name = &name, w = &w, h = &h)); }
+        if w == 0 || h == 0 || w > MAX_SCREEN_SIDE || h > MAX_SCREEN_SIDE || w * h > MAX_SCREEN_CELLS { return Err(vc_i18n::t!("media-screen-i-name-groesse-w-h", i = &i, name = &name, w = &w, h = &h)); }
         let t = &s["tiles"];
         let set = t["set"].as_u64().unwrap_or(0) as usize;
         let origin = (t["origin"][0].as_u64().unwrap_or(0) as usize, t["origin"][1].as_u64().unwrap_or(0) as usize);
@@ -230,10 +234,10 @@ fn validate_screen(i: usize, s: &Screen, ts: &TileSet) -> Result<(), String> {
 
 // ---------------------------------------------------------------------------------------------- Export
 
-/// Layout der exportierten Tabellen (Konzept Kachel/Screen, Abschnitt 5.2). Vorgabe: planar, Karte zeilenweise, 8-Bit-Index (so exportierte bisher alles).
+/// Layout der exportierten Tabellen (Konzept Tile/Screen, Abschnitt 5.2). Vorgabe: planar, Map zeilenweise, 8-Bit-Index (so exportierte bisher alles).
 /// Steht in der Mediendatei unter `"layout": { "tiles": "planar" | "interleaved", "map": "rows" | "columns", "index": 8 | 16 }` oder kommt vom Export-Dialog.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct TilesLayout { /** Kachel-Tabellen: eine Tabelle je Zelle (false) oder B×H Byte je Kachel hintereinander (true) */ pub interleaved: bool, /** Karte spaltenweise statt zeilenweise */ pub map_columns: bool, /** 16-Bit-Kachelindex: Karte als zwei Ebenen (niederes und oberes Byte) */ pub index16: bool }
+pub struct TilesLayout { /** Tile-Tabellen: eine Tabelle je Zelle (false) oder B×H Byte je Tile hintereinander (true) */ pub interleaved: bool, /** Karte spaltenweise statt zeilenweise */ pub map_columns: bool, /** 16-Bit-Kachelindex: Karte als zwei Ebenen (niederes und oberes Byte) */ pub index16: bool }
 impl Default for TilesLayout { fn default() -> Self { TilesLayout { interleaved: false, map_columns: false, index16: false } } }
 impl TilesLayout {
     pub fn aus_medium(v: &Value) -> TilesLayout {
@@ -246,13 +250,13 @@ impl TilesLayout {
         Some(json!({ "tiles": if self.interleaved { "interleaved" } else { "planar" }, "map": if self.map_columns { "columns" } else { "rows" }, "index": if self.index16 { 16 } else { 8 } }))
     }
     /// Kurzer Name für Dialog und Bericht
-    pub fn text(&self) -> String { format!("{} · Karte {} · {}-Bit-Index", if self.interleaved { "interleaved" } else { "planar" }, if self.map_columns { "spaltenweise" } else { "zeilenweise" }, if self.index16 { 16 } else { 8 }) }
+    pub fn text(&self) -> String { format!("{} · Map {} · {}-Bit-Index", if self.interleaved { "interleaved" } else { "planar" }, if self.map_columns { "spaltenweise" } else { "zeilenweise" }, if self.index16 { 16 } else { 8 }) }
 }
 
-/// Alles, was `project::export` für Kachelsätze und Screen-Bänke braucht
-pub struct TilesOut { pub parts: Vec<(String, Vec<u8>)>, pub consts: String, pub consts_sbas: String, pub tail_asm: String, pub report: String, /** erzeugte `tiles_use`-Zeile (nur Screen-Bänke; leer bei Kachelsätzen) */ pub tiles_use: String }
+/// Alles, was `project::export` für Tilesets und Screen-Bänke braucht
+pub struct TilesOut { pub parts: Vec<(String, Vec<u8>)>, pub consts: String, pub consts_sbas: String, pub tail_asm: String, pub report: String, /** erzeugte `tiles_use`-Zeile (nur Screen-Bänke; leer bei Tilesets) */ pub tiles_use: String }
 
-/// Lauflängenkodierung einer Karte (Export-Option `"rle": true` der Screen-Bank): Paare *Kachelnummer, Anzahl* (Anzahl 1 bis 255) über die ganze Karte
+/// Lauflängenkodierung einer Map (Export-Option `"rle": true` der Screen-Bank): Paare *Tile-Nummer, Anzahl* (Anzahl 1 bis 255) über die ganze Map
 /// (zeilenübergreifend, ohne Endemarke; der Entpacker der Bibliothek `screen_load_rle` kennt Breite mal Höhe). Gemessen an Jumprun: 320 statt 960 Byte.
 pub fn rle_encode(map: &[u8]) -> Vec<u8> {
     let mut out = Vec::new();
@@ -309,7 +313,7 @@ fn tileset_consts(label: &str, ts: &TileSet, m: &Merge, sbas: bool, lay: TilesLa
     s
 }
 
-/// Exportteile für einen Kachelsatz (Art `tileset`) oder eine Screen-Bank (`kind: screen` mit `screens`).
+/// Exportteile für ein Tileset (Art `tileset`) oder eine Screen-Bank (`kind: screen` mit `screens`).
 pub fn export_parts(root: &Path, media: &Value, profiles: &[Profile], label: &str) -> Result<TilesOut, String> { export_parts_mit(root, media, profiles, label, TilesLayout::aus_medium(media)) }
 
 /// Wie [`export_parts`], aber mit ausdrücklich gewähltem Layout (Export-Dialog)
@@ -325,11 +329,11 @@ pub fn export_parts_mit(root: &Path, media: &Value, profiles: &[Profile], label:
     }
     let bank = parse_bank(media)?;
     if bank.tilesets.is_empty() { return Err(vc_i18n::t!("media-screen-bank-braucht-mindestens-einen-kachelsatz").into()); }
-    // Alle Kachelsätze der Bank: Zeichensatzlisten aneinanderhängen (cs-Nummern je Satz verschieben), damit EIN Zielzeichensatz entsteht (Konzept 3.2)
+    // Alle Tilesets der Bank: Zeichensatzlisten aneinanderhängen (cs-Nummern je Satz verschieben), damit EIN Zielzeichensatz entsteht (Konzept 3.2)
     let (mut tss, mut alle_zs, mut offs, mut cpid): (Vec<TileSet>, Vec<Frames>, Vec<usize>, String) = (vec![], vec![], vec![], String::new());
     for rel in &bank.tilesets {
-        let ts_text = std::fs::read_to_string(root.join(rel)).map_err(|e| format!("Kachelsatz {rel} (gesucht in {}): {e}", root.display()))?;
-        let mut ts = parse_tileset_max(&serde_json::from_str(&ts_text).map_err(|e| format!("Kachelsatz {rel}: {e}"))?, if lay.index16 { 65535 } else { MAX_TILES })?;
+        let ts_text = std::fs::read_to_string(root.join(rel)).map_err(|e| format!("Tileset {rel} (gesucht in {}): {e}", root.display()))?;
+        let mut ts = parse_tileset_max(&serde_json::from_str(&ts_text).map_err(|e| format!("Tileset {rel}: {e}"))?, if lay.index16 { 65535 } else { MAX_TILES })?;
         let (zs, id) = load_charsets(root, &ts.charsets)?;
         if cpid.is_empty() { cpid = id } else if cpid != id { return Err(vc_i18n::t!("media-kachelsatz-rel-zeichensatzprofil-id-passt-nicht", rel = &rel, id = &id, cpid = &cpid)) }
         let off = alle_zs.len(); offs.push(off); alle_zs.extend(zs);
@@ -351,13 +355,16 @@ pub fn export_parts_mit(root: &Path, media: &Value, profiles: &[Profile], label:
         let ts = &tss[s.set];
         if !lay.index16 { if let Some(t) = s.grid.iter().flatten().find(|&&t| t > 255) { return Err(vc_i18n::t!("media-screen-p1-kachel-t-passt-nicht", p1 = &s.name, t = &t)) } }
         let reihenfolge: Vec<usize> = if lay.map_columns { let (rows, cols) = (s.grid.len(), s.grid.first().map_or(0, |r| r.len())); (0..cols).flat_map(|x| (0..rows).map(move |y| s.grid[y][x])).collect() } else { s.grid.iter().flatten().copied().collect() };
+        if reihenfolge.len() * if lay.index16 { 2 } else { 1 } > 0x10000 { return Err(vc_i18n::t!("media-screen-p1-map-zu-gross", p1 = &s.name, p2 = reihenfolge.len())) }
+        // freie Zellen stehen mit Byte-Koordinaten im Export
+        if let Some(p) = s.patches.iter().find(|p| p.y > 255 || (s.patches.len() <= 255 && p.x > 255)) { return Err(vc_i18n::t!("media-screen-p1-freie-zelle-jenseits-255", p1 = &s.name, x = &p.x, y = &p.y)) }
         let raw: Vec<u8> = reihenfolge.iter().map(|&t| (t & 0xFF) as u8).collect();
         parts.push((format!("map{i}"), if rle { rle_encode(&raw) } else { raw }));
         if lay.index16 { parts.push((format!("map{i}_hi"), reihenfolge.iter().map(|&t| (t >> 8) as u8).collect())); hi_labels.push(format!("{label}_map{i}_hi")); }
         map_labels.push(format!("{label}_map{i}"));
         if s.patches.is_empty() { cell_labels.push(None); } else {
             if s.patches.len() > 255 {
-                // volle Zeilen statt Patches: jede betroffene Zeile als Ganzes (Kachelebene eingerechnet, Patches darüber); Zeile = y, w Codes, bei Farbe w Farben
+                // volle Zeilen statt Patches: jede betroffene Zeile als Ganzes (Tile-Ebene eingerechnet, Patches darüber); Zeile = y, w Codes, bei Farbe w Farben
                 let mut ys: Vec<usize> = s.patches.iter().map(|p| p.y).collect(); ys.sort_unstable(); ys.dedup();
                 let farbig = ts.color_mode != ColorMode::None; let mut b = vec![ys.len() as u8];
                 if ys.len() > 255 { return Err(vc_i18n::t!("media-screen-p1-mehr-als-255-zeilen", p1 = &s.name)) }
@@ -418,9 +425,85 @@ pub fn export_parts_mit(root: &Path, media: &Value, profiles: &[Profile], label:
     Ok(TilesOut { parts, consts, consts_sbas: sb, tail_asm: tail, report, tiles_use })
 }
 
-// ---------------------------------------------------------------------------------------------- Umsetzer alte Kachelkarte → Satz + Bank
+// ---------------------------------------------------------------------------------------------- Fertige Bildschirme (DATA-Loader)
 
-/// Wandelt eine alte Kachelkarte (`kind: tilemap`, Kacheln mit `chars`/`color`/`solid`, `map`) in einen Kachelsatz und einen Screen um.
+/// Ein aus Kacheln gerechneter Bildschirm: Zeichencodes zeilenweise und, wenn der Satz Farben kennt, die Farbe je Zelle
+#[derive(Debug, Clone)]
+pub struct ScreenImage { pub name: String, pub w: usize, pub h: usize, pub chars: Vec<u8>, pub colors: Vec<u8>, /** `border`, `bg`, `fg` des Screens */ pub palette: Value }
+
+/// Zusammengeführter Zeichensatz samt fertigen Bildschirmen (für den DATA-Loader, Konzept „DATA-Loader“ Entscheidung 5)
+#[derive(Debug, Clone)]
+pub struct Composed {
+    /// Zeichensatz, gekürzt auf das höchste benutzte Zeichen (8 Byte je Zeichen)
+    pub charset: Vec<u8>, pub used: usize, pub profile: String, pub multicolor: bool,
+    /// Farben der Zeichensatz-Datei (`mc1`, `mc2`, `fg`, `bg`)
+    pub charset_colors: Value,
+    /// leer bei einem Kachelsatz ohne Screen-Bank
+    pub screens: Vec<ScreenImage>,
+}
+
+/// Rechnet einen Kachelsatz (`kind: tileset`) oder eine Screen-Bank zu **einem** Zeichensatz und je Screen zu fertigen Zeichencodes und Farben:
+/// Kacheln der Karte, darüber die freien Zellen (die letzte gewinnt), Zellen ohne Kachel bekommen Code 0 und die Vordergrundfarbe des Screens.
+pub fn compose(root: &Path, media: &Value, profiles: &[Profile]) -> Result<Composed, String> {
+    let (tss, sets, cpid, offs, bank) = if media["kind"] == "tileset" {
+        let ts = parse_tileset_max(media, MAX_TILES)?;
+        let (sets, id) = load_charsets(root, &ts.charsets)?;
+        (vec![ts], sets, id, vec![0usize], None)
+    } else {
+        let bank = parse_bank(media)?;
+        if bank.tilesets.is_empty() { return Err(vc_i18n::t!("media-screen-bank-braucht-mindestens-einen-kachelsatz").into()); }
+        let (mut tss, mut alle, mut offs, mut cpid): (Vec<TileSet>, Vec<Frames>, Vec<usize>, String) = (vec![], vec![], vec![], String::new());
+        for rel in &bank.tilesets {
+            let t = std::fs::read_to_string(root.join(rel)).map_err(|e| format!("Tileset {rel} (gesucht in {}): {e}", root.display()))?;
+            let mut ts = parse_tileset_max(&serde_json::from_str(&t).map_err(|e| format!("Tileset {rel}: {e}"))?, MAX_TILES)?;
+            let (zs, id) = load_charsets(root, &ts.charsets)?;
+            if cpid.is_empty() { cpid = id } else if cpid != id { return Err(vc_i18n::t!("media-kachelsatz-rel-zeichensatzprofil-id-passt-nicht", rel = &rel, id = &id, cpid = &cpid)) }
+            let off = alle.len(); offs.push(off); alle.extend(zs);
+            for t in &mut ts.tiles { for c in &mut t.cells { c.cs += off } } for p in &mut ts.pins { p.0 += off }
+            tss.push(ts);
+        }
+        if let Some(sc) = bank.screens.iter().find(|s| s.set >= tss.len()) { return Err(vc_i18n::t!("media-screen-p1-kachelsatz-p2-gibt-es", p1 = &sc.name, p2 = &sc.set, p3 = tss.len())) }
+        for (i, s) in bank.screens.iter().enumerate() { validate_screen(i, s, &tss[s.set])?; }
+        (tss, alle, cpid, offs, Some(bank))
+    };
+    let cp = charset_profile(profiles, &cpid)?;
+    let sh = |c: &Cell, k: usize| Cell { cs: c.cs + offs[k], ..c.clone() };
+    let mut seen = std::collections::HashSet::new(); let mut zellen: Vec<(usize, u8)> = vec![];
+    let patch_cells = bank.iter().flat_map(|b| b.screens.iter().flat_map(|s| s.patches.iter().map(|p| sh(&p.cell, s.set))));
+    for c in tss.iter().flat_map(|t| t.tiles.iter().flat_map(|t| t.cells.iter().cloned())).chain(patch_cells) { if seen.insert((c.cs, c.code)) { zellen.push((c.cs, c.code)) } }
+    let pins: Vec<(usize, u8, u8)> = tss.iter().flat_map(|t| t.pins.iter().copied()).collect();
+    let m = merge_glyphs(&zellen, &sets, &pins, cp)?;
+    let mut screens = vec![];
+    for s in bank.iter().flat_map(|b| b.screens.iter()) {
+        let ts = &tss[s.set];
+        let farbig = ts.color_mode != ColorMode::None;
+        let fg = s.colors["fg"].as_u64().unwrap_or(1) as u8;
+        let (mut chars, mut colors) = (Vec::with_capacity(s.w * s.h), Vec::with_capacity(s.w * s.h));
+        for y in 0..s.h { for x in 0..s.w {
+            let (code, col) = if let Some(p) = s.patches.iter().rev().find(|p| p.x == x && p.y == y) {
+                (m.code(&sh(&p.cell, s.set))?, p.cell.col.unwrap_or(ts.tiles.first().map_or(1, |t| t.col)))
+            } else {
+                let (gx, gy) = (x.checked_sub(s.origin.0), y.checked_sub(s.origin.1));
+                let zelle = gx.zip(gy).and_then(|(gx, gy)| {
+                    let t = ts.tiles.get(*s.grid.get(gy / ts.th)?.get(gx / ts.tw)?)?;
+                    let c = &t.cells[(gy % ts.th) * ts.tw + gx % ts.tw];
+                    Some((m.code(c).ok()?, c.col.unwrap_or(t.col)))
+                });
+                zelle.unwrap_or((0, fg))
+            };
+            chars.push(code); colors.push(col);
+        } }
+        screens.push(ScreenImage { name: s.name.clone(), w: s.w, h: s.h, chars, colors: if farbig { colors } else { vec![] }, palette: s.colors.clone() });
+    }
+    let all = m.charset_bytes(cp)?;
+    let top = m.remap.values().copied().max().map_or(0, |c| c as usize + 1).max(1);
+    let first = tss.first().and_then(|t| t.charsets.first()).and_then(|rel| std::fs::read_to_string(root.join(rel)).ok()).and_then(|t| serde_json::from_str::<Value>(&t).ok());
+    Ok(Composed { charset: all[..(top * 8).min(all.len())].to_vec(), used: m.used, profile: cpid, multicolor: cp.bpp == 2, charset_colors: first.map_or(Value::Null, |v| v["colors"].clone()), screens })
+}
+
+// ---------------------------------------------------------------------------------------------- Umsetzer alte Tilemap → Satz + Bank
+
+/// Wandelt eine alte Tilemap (`kind: tilemap`, Tiles mit `chars`/`color`/`solid`, `map`) in ein Tileset und einen Screen um.
 /// `tw`/`th` stammen aus dem alten Profil (`tileWidth`/`tileHeight`), `color_ram` aus `colorRam`.
 pub fn migrate_tilemap(old: &Value, tw: usize, th: usize, color_ram: bool, set_name: &str) -> Result<(Value, Value), String> {
     if old["kind"] != "tilemap" { return Err(vc_i18n::t!("media-alte-kachelkarte-erwartet").into()); }

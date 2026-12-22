@@ -1,215 +1,830 @@
 {
  "source": "chips/vic4.chip.json",
  "entries": {
+  "/groups/0/label": {
+   "de": "Steuerung",
+   "en": "Control",
+   "status": "maschinell"
+  },
+  "/groups/1/label": {
+   "de": "Bitplanes",
+   "en": "Bitplanes",
+   "status": "unverändert"
+  },
+  "/groups/2/label": {
+   "de": "Bildschirm und Text",
+   "en": "Screen and text",
+   "status": "maschinell"
+  },
+  "/groups/3/label": {
+   "de": "Sprites",
+   "en": "Sprites",
+   "status": "unverändert"
+  },
+  "/groups/4/label": {
+   "de": "Raster",
+   "en": "Raster",
+   "status": "unverändert"
+  },
   "/regs/0/doc": {
-   "de": "Schlüsselregister: erst $47, dann $53 schreiben schaltet die erweiterten VIC-IV-Register frei (vorher wirkungslos); Makro mega65_enable_vic4",
-   "en": "Key register: writing $47, then $53 unlocks the extended VIC-IV registers (no effect before); macro mega65_enable_vic4",
+   "de": "Schlüsselregister (nur schreibbar): erst $47, dann $53 schreiben schaltet die erweiterten VIC-IV-Register frei (vorher wirkungslos); Makro mega65_enable_vic4",
+   "en": "Key register (write only): writing $47, then $53 unlocks the extended VIC-IV registers (no effect before); macro mega65_enable_vic4",
    "status": "maschinell"
   },
   "/regs/1/doc": {
-   "de": "Bitplane enable bits",
-   "en": "Bitplane enable bits",
-   "status": "unverändert"
+   "de": "VIC-III Steuerung A: C65-ROM-Bänke, Palette, Farb-RAM",
+   "en": "VIC-III control A: C65 ROM banks, palette, colour RAM",
+   "status": "maschinell"
+  },
+  "/regs/1/bits/0/doc": {
+   "de": "C65-ROM bei $E000 einblenden",
+   "en": "Map C65 ROM at $E000",
+   "status": "maschinell"
+  },
+  "/regs/1/bits/1/doc": {
+   "de": "C64- oder C65-Zeichensatz wählen (nicht umgesetzt)",
+   "en": "Select C64 or C65 character set (not implemented)",
+   "status": "maschinell"
+  },
+  "/regs/1/bits/2/doc": {
+   "de": "C65-ROM bei $C000 einblenden",
+   "en": "Map C65 ROM at $C000",
+   "status": "maschinell"
+  },
+  "/regs/1/bits/3/doc": {
+   "de": "C65-ROM bei $A000 einblenden",
+   "en": "Map C65 ROM at $A000",
+   "status": "maschinell"
+  },
+  "/regs/1/bits/4/doc": {
+   "de": "C65-ROM bei $8000 einblenden",
+   "en": "Map C65 ROM at $8000",
+   "status": "maschinell"
+  },
+  "/regs/1/bits/5/doc": {
+   "de": "Farben 0-15 aus Palette-RAM statt Palette-ROM",
+   "en": "Colours 0-15 from palette RAM instead of palette ROM",
+   "status": "maschinell"
+  },
+  "/regs/1/bits/6/doc": {
+   "de": "Externe Videosynchronisation (Genlock-Eingang)",
+   "en": "External video sync (genlock input)",
+   "status": "maschinell"
+  },
+  "/regs/1/bits/7/doc": {
+   "de": "Zweites KiB Farb-RAM bei $DC00-$DFFF einblenden",
+   "en": "Map second KiB of colour RAM at $DC00-$DFFF",
+   "status": "maschinell"
+  },
+  "/regs/1/guard": {
+   "de": "Schaltet C65-ROM-Bänke ein und aus; Bit 0 blendet die CIAs bei $DC00 aus.",
+   "en": "Switches C65 ROM banks in and out; bit 0 hides the CIAs at $DC00.",
+   "status": "maschinell"
   },
   "/regs/2/doc": {
-   "de": "Complement bitplane flags",
-   "en": "Complement bitplane flags",
-   "status": "unverändert"
+   "de": "VIC-III Steuerung B: Auflösung, Attribute, FAST",
+   "en": "VIC-III control B: resolution, attributes, FAST",
+   "status": "maschinell"
+  },
+  "/regs/2/bits/0/doc": {
+   "de": "640 Bildpunkte horizontal (80 Spalten)",
+   "en": "640 horizontal pixels (80 columns)",
+   "status": "maschinell"
+  },
+  "/regs/2/bits/1/doc": {
+   "de": "C65-FAST-Modus (ca. 3,5 MHz)",
+   "en": "C65 FAST mode (about 3.5 MHz)",
+   "status": "maschinell"
+  },
+  "/regs/2/bits/2/doc": {
+   "de": "Erweiterte Attribute und 8-Bit-Farbeinträge",
+   "en": "Extended attributes and 8-bit colour entries",
+   "status": "maschinell"
+  },
+  "/regs/2/bits/3/doc": {
+   "de": "Bitplane-Modus",
+   "en": "Bitplane mode",
+   "status": "maschinell"
+  },
+  "/regs/2/bits/4/doc": {
+   "de": "400 Bildzeilen vertikal (schaltet PALEMU ab)",
+   "en": "400 vertical lines (disables PALEMU)",
+   "status": "maschinell"
+  },
+  "/regs/2/bits/5/doc": {
+   "de": "1280 Bildpunkte horizontal (nicht umgesetzt, schaltet PALEMU ab)",
+   "en": "1280 horizontal pixels (not implemented, disables PALEMU)",
+   "status": "maschinell"
+  },
+  "/regs/2/bits/6/doc": {
+   "de": "Monochromer Composite-Ausgang (Farbe, wenn aus)",
+   "en": "Monochrome composite output (colour if off)",
+   "status": "maschinell"
+  },
+  "/regs/2/bits/7/doc": {
+   "de": "VIC-III-Interlace",
+   "en": "VIC-III interlace",
+   "status": "maschinell"
   },
   "/regs/3/doc": {
+   "de": "Bitplanes freigeben (ein Bit je Bitplane)",
+   "en": "Bitplane enable bits",
+   "status": "maschinell"
+  },
+  "/regs/4/doc": {
+   "de": "Bitplanes komplementieren (ein Bit je Bitplane)",
+   "en": "Complement bitplane flags",
+   "status": "maschinell"
+  },
+  "/regs/5/doc": {
    "de": "Bitplane X",
    "en": "Bitplane X",
    "status": "unverändert"
   },
-  "/regs/4/doc": {
+  "/regs/6/doc": {
    "de": "Bitplane Y",
    "en": "Bitplane Y",
    "status": "unverändert"
   },
-  "/regs/5/doc": {
-   "de": "Bitplane X Offset",
-   "en": "Bitplane X Offset",
-   "status": "unverändert"
-  },
-  "/regs/6/doc": {
-   "de": "Bitplane Y Offset",
-   "en": "Bitplane Y Offset",
-   "status": "unverändert"
-  },
   "/regs/7/doc": {
-   "de": "Display Address Translater (DAT) Bitplane N port",
-   "en": "Display Address Translater (DAT) Bitplane N port",
-   "status": "unverändert"
+   "de": "Bitplane X-Versatz",
+   "en": "Bitplane X Offset",
+   "status": "maschinell"
   },
   "/regs/8/doc": {
-   "de": "top border position",
-   "en": "top border position",
-   "status": "unverändert"
+   "de": "Bitplane Y-Versatz",
+   "en": "Bitplane Y Offset",
+   "status": "maschinell"
   },
   "/regs/9/doc": {
-   "de": "bottom border position",
-   "en": "bottom border position",
-   "status": "unverändert"
+   "de": "Display Address Translater (DAT): Port von Bitplane N",
+   "en": "Display Address Translater (DAT) Bitplane N port",
+   "status": "maschinell"
   },
   "/regs/10/doc": {
-   "de": "character generator horizontal position",
-   "en": "character generator horizontal position",
-   "status": "unverändert"
+   "de": "Position des oberen Rahmens (Bit 0-7)",
+   "en": "top border position",
+   "status": "maschinell"
+  },
+  "/regs/10/split/doc": {
+   "de": "Obere Rahmenposition (12 Bit)",
+   "en": "Top border position (12 bit)",
+   "status": "maschinell"
   },
   "/regs/11/doc": {
-   "de": "Character generator vertical position",
-   "en": "Character generator vertical position",
-   "status": "unverändert"
+   "de": "Obere Rahmenposition (Bit 8-11) und Sprite-Bitplane-Modify",
+   "en": "Top border position (bits 8-11) and sprite bitplane-modify",
+   "status": "maschinell"
+  },
+  "/regs/11/bits/0/doc": {
+   "de": "Bitplane-Modify-Modus für die Sprites 0-3 (ein Bit je Sprite)",
+   "en": "Bitplane-modify mode for sprites 0-3 (one bit per sprite)",
+   "status": "maschinell"
+  },
+  "/regs/11/bits/1/doc": {
+   "de": "Obere Rahmenposition, Bit 8-11",
+   "en": "Top border position, bits 8-11",
+   "status": "maschinell"
   },
   "/regs/12/doc": {
-   "de": "Read horizontal raster scan position LSB",
-   "en": "Read horizontal raster scan position LSB",
-   "status": "unverändert"
+   "de": "Position des unteren Rahmens (Bit 0-7)",
+   "en": "bottom border position",
+   "status": "maschinell"
+  },
+  "/regs/12/split/doc": {
+   "de": "Untere Rahmenposition (12 Bit)",
+   "en": "Bottom border position (12 bit)",
+   "status": "maschinell"
   },
   "/regs/13/doc": {
-   "de": "Read physical raster position",
-   "en": "Read physical raster position",
-   "status": "unverändert"
+   "de": "Untere Rahmenposition (Bit 8-11) und Sprite-Bitplane-Modify",
+   "en": "Bottom border position (bits 8-11) and sprite bitplane-modify",
+   "status": "maschinell"
+  },
+  "/regs/13/bits/0/doc": {
+   "de": "Bitplane-Modify-Modus für die Sprites 4-7 (ein Bit je Sprite)",
+   "en": "Bitplane-modify mode for sprites 4-7 (one bit per sprite)",
+   "status": "maschinell"
+  },
+  "/regs/13/bits/1/doc": {
+   "de": "Untere Rahmenposition, Bit 8-11",
+   "en": "Bottom border position, bits 8-11",
+   "status": "maschinell"
   },
   "/regs/14/doc": {
-   "de": "sprite extended height enable (one bit per sprite)",
-   "en": "sprite extended height enable (one bit per sprite)",
-   "status": "unverändert"
+   "de": "Horizontale Startposition des Zeichengenerators (Bit 0-7)",
+   "en": "character generator horizontal position",
+   "status": "maschinell"
+  },
+  "/regs/14/split/doc": {
+   "de": "Horizontale Startposition des Zeichengenerators (12 Bit)",
+   "en": "Character generator horizontal start (12 bit)",
+   "status": "maschinell"
   },
   "/regs/15/doc": {
-   "de": "Sprite extended height size (sprite pixels high)",
-   "en": "Sprite extended height size (sprite pixels high)",
-   "status": "unverändert"
+   "de": "Horizontale Startposition des Zeichengenerators (Bit 8-11) und Sprite-Kacheln",
+   "en": "Character generator horizontal start (bits 8-11) and sprite tiles",
+   "status": "maschinell"
+  },
+  "/regs/15/bits/0/doc": {
+   "de": "Horizontale Kachelung der Sprites 0-3 (ein Bit je Sprite)",
+   "en": "Horizontal tiling of sprites 0-3 (one bit per sprite)",
+   "status": "maschinell"
+  },
+  "/regs/15/bits/1/doc": {
+   "de": "Startposition, Bit 8-11",
+   "en": "Start position, bits 8-11",
+   "status": "maschinell"
   },
   "/regs/16/doc": {
-   "de": "Sprite extended width enables (8 bytes per sprite row = 64 pixels wide for normal sprites or 16 pixels wide for 16-colour sprite mode)",
-   "en": "Sprite extended width enables (8 bytes per sprite row = 64 pixels wide for normal sprites or 16 pixels wide for 16-colour sprite mode)",
-   "status": "unverändert"
+   "de": "Vertikale Startposition des Zeichengenerators (Bit 0-7)",
+   "en": "Character generator vertical position",
+   "status": "maschinell"
+  },
+  "/regs/16/split/doc": {
+   "de": "Vertikale Startposition des Zeichengenerators (12 Bit)",
+   "en": "Character generator vertical start (12 bit)",
+   "status": "maschinell"
   },
   "/regs/17/doc": {
-   "de": "number of bytes to advance between each text row (LSB)",
-   "en": "number of bytes to advance between each text row (LSB)",
-   "status": "unverändert"
+   "de": "Vertikale Startposition des Zeichengenerators (Bit 8-11) und Sprite-Kacheln",
+   "en": "Character generator vertical start (bits 8-11) and sprite tiles",
+   "status": "maschinell"
+  },
+  "/regs/17/bits/0/doc": {
+   "de": "Horizontale Kachelung der Sprites 4-7 (ein Bit je Sprite)",
+   "en": "Horizontal tiling of sprites 4-7 (one bit per sprite)",
+   "status": "maschinell"
+  },
+  "/regs/17/bits/1/doc": {
+   "de": "Startposition, Bit 8-11",
+   "en": "Start position, bits 8-11",
+   "status": "maschinell"
   },
   "/regs/18/doc": {
-   "de": "number of bytes to advance between each text row (MSB)",
-   "en": "number of bytes to advance between each text row (MSB)",
-   "status": "unverändert"
+   "de": "Horizontale Rasterposition lesen (Bit 0-7)",
+   "en": "Read horizontal raster scan position LSB",
+   "status": "maschinell"
   },
   "/regs/19/doc": {
-   "de": "Horizontal hardware scale of text mode (pixel 120ths per pixel)",
-   "en": "Horizontal hardware scale of text mode (pixel 120ths per pixel)",
-   "status": "unverändert"
+   "de": "Physische Rasterposition lesen (Bit 0-7)",
+   "en": "Read physical raster position",
+   "status": "maschinell"
   },
   "/regs/20/doc": {
-   "de": "Vertical scaling of text mode (number of physical rasters per char text row)",
-   "en": "Vertical scaling of text mode (number of physical rasters per char text row)",
-   "status": "unverändert"
+   "de": "VIC-IV Steuerung C: Takt, Glättung, 16-Bit-Zeichen",
+   "en": "VIC-IV control C: clock, smoothing, 16-bit characters",
+   "status": "maschinell"
+  },
+  "/regs/20/bits/0/doc": {
+   "de": "Alpha-Compositor aktivieren",
+   "en": "Enable alpha compositor",
+   "status": "maschinell"
+  },
+  "/regs/20/bits/1/doc": {
+   "de": "MEGA65-FAST-Modus (40,5 MHz)",
+   "en": "MEGA65 FAST mode (40.5 MHz)",
+   "status": "maschinell"
+  },
+  "/regs/20/bits/2/doc": {
+   "de": "PAL-Zeilenemulation wie bei einer Röhre (aus bei V400 oder H1280)",
+   "en": "CRT-like PAL scan-line emulation (off with V400 or H1280)",
+   "status": "maschinell"
+  },
+  "/regs/20/bits/3/doc": {
+   "de": "Sprites im H640-Modus",
+   "en": "Sprite H640 enable",
+   "status": "maschinell"
+  },
+  "/regs/20/bits/4/doc": {
+   "de": "Horizontale Glättung der Videoausgabe",
+   "en": "Horizontal smoothing of the video output",
+   "status": "maschinell"
+  },
+  "/regs/20/bits/5/doc": {
+   "de": "Full-Colour-Modus für Zeichennummern über $FF",
+   "en": "Full-colour mode for character numbers above $FF",
+   "status": "maschinell"
+  },
+  "/regs/20/bits/6/doc": {
+   "de": "Full-Colour-Modus für Zeichennummern bis $FF",
+   "en": "Full-colour mode for character numbers up to $FF",
+   "status": "maschinell"
+  },
+  "/regs/20/bits/7/doc": {
+   "de": "16-Bit-Zeichennummern (zwei Bildschirmbytes je Zeichen)",
+   "en": "16-bit character numbers (two screen bytes per character)",
+   "status": "maschinell"
   },
   "/regs/21/doc": {
-   "de": "Number of characters to display per row (LSB)",
-   "en": "Number of characters to display per row (LSB)",
+   "de": "Erweiterte Spritehöhe aktivieren (ein Bit je Sprite)",
+   "en": "sprite extended height enable (one bit per sprite)",
+   "status": "maschinell"
+  },
+  "/regs/21/bits/0/doc": {
+   "de": "Sprite 0",
+   "en": "Sprite 0",
+   "status": "unverändert"
+  },
+  "/regs/21/bits/1/doc": {
+   "de": "Sprite 1",
+   "en": "Sprite 1",
+   "status": "unverändert"
+  },
+  "/regs/21/bits/2/doc": {
+   "de": "Sprite 2",
+   "en": "Sprite 2",
+   "status": "unverändert"
+  },
+  "/regs/21/bits/3/doc": {
+   "de": "Sprite 3",
+   "en": "Sprite 3",
+   "status": "unverändert"
+  },
+  "/regs/21/bits/4/doc": {
+   "de": "Sprite 4",
+   "en": "Sprite 4",
+   "status": "unverändert"
+  },
+  "/regs/21/bits/5/doc": {
+   "de": "Sprite 5",
+   "en": "Sprite 5",
+   "status": "unverändert"
+  },
+  "/regs/21/bits/6/doc": {
+   "de": "Sprite 6",
+   "en": "Sprite 6",
+   "status": "unverändert"
+  },
+  "/regs/21/bits/7/doc": {
+   "de": "Sprite 7",
+   "en": "Sprite 7",
    "status": "unverändert"
   },
   "/regs/22/doc": {
-   "de": "Sprite H640 X Super-MSBs",
-   "en": "Sprite H640 X Super-MSBs",
-   "status": "unverändert"
+   "de": "Erweiterte Spritehöhe (Bildpunkte)",
+   "en": "Sprite extended height size (sprite pixels high)",
+   "status": "maschinell"
   },
   "/regs/23/doc": {
-   "de": "screen RAM precise base address (bits 7 - 0)",
-   "en": "screen RAM precise base address (bits 7 - 0)",
+   "de": "Erweiterte Spritebreite aktivieren (8 Bytes je Zeile: 64 Bildpunkte bei normalen, 16 bei 16-Farb-Sprites)",
+   "en": "Sprite extended width enables (8 bytes per sprite row = 64 pixels wide for normal sprites or 16 pixels wide for 16-colour sprite mode)",
+   "status": "maschinell"
+  },
+  "/regs/23/bits/0/doc": {
+   "de": "Sprite 0",
+   "en": "Sprite 0",
+   "status": "unverändert"
+  },
+  "/regs/23/bits/1/doc": {
+   "de": "Sprite 1",
+   "en": "Sprite 1",
+   "status": "unverändert"
+  },
+  "/regs/23/bits/2/doc": {
+   "de": "Sprite 2",
+   "en": "Sprite 2",
+   "status": "unverändert"
+  },
+  "/regs/23/bits/3/doc": {
+   "de": "Sprite 3",
+   "en": "Sprite 3",
+   "status": "unverändert"
+  },
+  "/regs/23/bits/4/doc": {
+   "de": "Sprite 4",
+   "en": "Sprite 4",
+   "status": "unverändert"
+  },
+  "/regs/23/bits/5/doc": {
+   "de": "Sprite 5",
+   "en": "Sprite 5",
+   "status": "unverändert"
+  },
+  "/regs/23/bits/6/doc": {
+   "de": "Sprite 6",
+   "en": "Sprite 6",
+   "status": "unverändert"
+  },
+  "/regs/23/bits/7/doc": {
+   "de": "Sprite 7",
+   "en": "Sprite 7",
    "status": "unverändert"
   },
   "/regs/24/doc": {
-   "de": "screen RAM precise base address (bits 15 - 8)",
-   "en": "screen RAM precise base address (bits 15 - 8)",
-   "status": "unverändert"
+   "de": "Bytes bis zur nächsten Textzeile (Bit 0-7)",
+   "en": "number of bytes to advance between each text row (LSB)",
+   "status": "maschinell"
   },
   "/regs/25/doc": {
-   "de": "screen RAM precise base address (bits 23 - 16)",
-   "en": "screen RAM precise base address (bits 23 - 16)",
-   "status": "unverändert"
+   "de": "Bytes bis zur nächsten Textzeile (Bit 8-15)",
+   "en": "number of bytes to advance between each text row (MSB)",
+   "status": "maschinell"
   },
   "/regs/26/doc": {
-   "de": "colour RAM base address (bits 0 - 7)",
-   "en": "colour RAM base address (bits 0 - 7)",
-   "status": "unverändert"
+   "de": "Horizontale Skalierung des Textmodus (Bildpunkt-120stel je Bildpunkt)",
+   "en": "Horizontal hardware scale of text mode (pixel 120ths per pixel)",
+   "status": "maschinell"
   },
   "/regs/27/doc": {
-   "de": "colour RAM base address (bits 15 - 8)",
-   "en": "colour RAM base address (bits 15 - 8)",
-   "status": "unverändert"
+   "de": "Vertikale Skalierung des Textmodus (physische Rasterzeilen je Zeichenzeile)",
+   "en": "Vertical scaling of text mode (number of physical rasters per char text row)",
+   "status": "maschinell"
   },
   "/regs/28/doc": {
-   "de": "Character set precise base address (bits 0 - 7)",
-   "en": "Character set precise base address (bits 0 - 7)",
-   "status": "unverändert"
+   "de": "Breite des seitlichen Rahmens (Bit 0-7)",
+   "en": "Width of the side border (bits 0-7)",
+   "status": "maschinell"
   },
   "/regs/29/doc": {
-   "de": "Character set precise base address (bits 15 - 8)",
-   "en": "Character set precise base address (bits 15 - 8)",
-   "status": "unverändert"
+   "de": "Breite des seitlichen Rahmens (Bit 8-13) und Steuerung",
+   "en": "Width of the side border (bits 8-13) and control",
+   "status": "maschinell"
+  },
+  "/regs/29/bits/0/doc": {
+   "de": "VIC-II-Hot-Registers: Zugriff auf viele VIC-II-Register lässt das VIC-IV Rahmen und Größen neu berechnen",
+   "en": "VIC-II hot registers: touching many VIC-II registers makes the VIC-IV recalculate borders and sizes",
+   "status": "maschinell"
+  },
+  "/regs/29/bits/1/doc": {
+   "de": "Rasterverzögerung: Rasterzähler und Interrupts eine Zeile später",
+   "en": "Raster delay: raster counter and interrupts one line later",
+   "status": "maschinell"
+  },
+  "/regs/29/bits/2/doc": {
+   "de": "Breite des seitlichen Rahmens, Bit 8-13",
+   "en": "Width of the side border, bits 8-13",
+   "status": "maschinell"
   },
   "/regs/30/doc": {
-   "de": "Character set precise base address (bits 23 - 16)",
-   "en": "Character set precise base address (bits 23 - 16)",
-   "status": "unverändert"
+   "de": "Zeichen je Zeile (Bit 0-7)",
+   "en": "Number of characters to display per row (LSB)",
+   "status": "maschinell"
   },
   "/regs/31/doc": {
-   "de": "sprite 16-colour mode enables",
-   "en": "sprite 16-colour mode enables",
-   "status": "unverändert"
+   "de": "Sprite-H640: X-Super-MSBs",
+   "en": "Sprite H640 X Super-MSBs",
+   "status": "maschinell"
   },
   "/regs/32/doc": {
-   "de": "sprite pointer address (bits 7 - 0)",
-   "en": "sprite pointer address (bits 7 - 0)",
-   "status": "unverändert"
+   "de": "Genaue Basisadresse des Bildschirmspeichers (Bit 0-7)",
+   "en": "screen RAM precise base address (bits 7 - 0)",
+   "status": "maschinell"
   },
   "/regs/33/doc": {
-   "de": "sprite pointer address (bits 15 - 8)",
-   "en": "sprite pointer address (bits 15 - 8)",
-   "status": "unverändert"
+   "de": "Genaue Basisadresse des Bildschirmspeichers (Bit 8-15)",
+   "en": "screen RAM precise base address (bits 15 - 8)",
+   "status": "maschinell"
   },
   "/regs/34/doc": {
-   "de": "VIC-IV 16-colour bitplane enable flags",
-   "en": "VIC-IV 16-colour bitplane enable flags",
-   "status": "unverändert"
+   "de": "Genaue Basisadresse des Bildschirmspeichers (Bit 16-23)",
+   "en": "screen RAM precise base address (bits 23 - 16)",
+   "status": "maschinell"
   },
   "/regs/35/doc": {
-   "de": "Sprite Y position adjustment",
-   "en": "Sprite Y position adjustment",
-   "status": "unverändert"
+   "de": "Bildschirmadresse (Bit 24-27), Zeichenzahl, Full-Colour",
+   "en": "Screen address (bits 24-27), character count, full colour",
+   "status": "maschinell"
+  },
+  "/regs/35/bits/0/doc": {
+   "de": "Full-Colour-Zeichendaten aus dem Erweiterungs-RAM",
+   "en": "Full-colour character data from expansion RAM",
+   "status": "maschinell"
+  },
+  "/regs/35/bits/1/doc": {
+   "de": "256 Farben im Multicolor-Textmodus",
+   "en": "256 colours in multicolour text mode",
+   "status": "maschinell"
+  },
+  "/regs/35/bits/2/doc": {
+   "de": "Zeichen je Zeile, Bit 8-9",
+   "en": "Characters per row, bits 8-9",
+   "status": "maschinell"
+  },
+  "/regs/35/bits/3/doc": {
+   "de": "Bildschirmadresse, Bit 24-27",
+   "en": "Screen address, bits 24-27",
+   "status": "maschinell"
   },
   "/regs/36/doc": {
-   "de": "Sprite alpha-blend enable",
-   "en": "Sprite alpha-blend enable",
-   "status": "unverändert"
+   "de": "Basisadresse des Farbspeichers (Bit 0-7)",
+   "en": "colour RAM base address (bits 0 - 7)",
+   "status": "maschinell"
   },
   "/regs/37/doc": {
-   "de": "Sprite alpha-blend value",
-   "en": "Sprite alpha-blend value",
-   "status": "unverändert"
+   "de": "Basisadresse des Farbspeichers (Bit 8-15)",
+   "en": "colour RAM base address (bits 15 - 8)",
+   "status": "maschinell"
   },
   "/regs/38/doc": {
-   "de": "Sprite V400 enables",
-   "en": "Sprite V400 enables",
-   "status": "unverändert"
+   "de": "Genaue Basisadresse des Zeichensatzes (Bit 0-7)",
+   "en": "Character set precise base address (bits 0 - 7)",
+   "status": "maschinell"
   },
   "/regs/39/doc": {
-   "de": "Sprite V400 Y position MSBs",
-   "en": "Sprite V400 Y position MSBs",
-   "status": "unverändert"
+   "de": "Genaue Basisadresse des Zeichensatzes (Bit 8-15)",
+   "en": "Character set precise base address (bits 15 - 8)",
+   "status": "maschinell"
   },
   "/regs/40/doc": {
-   "de": "Sprite V400 Y position super MSBs",
-   "en": "Sprite V400 Y position super MSBs",
-   "status": "unverändert"
+   "de": "Genaue Basisadresse des Zeichensatzes (Bit 16-23)",
+   "en": "Character set precise base address (bits 23 - 16)",
+   "status": "maschinell"
   },
   "/regs/41/doc": {
-   "de": "Physical raster compare value to be used if FNRSTCMP is clear",
-   "en": "Physical raster compare value to be used if FNRSTCMP is clear",
+   "de": "Sprites im 16-Farb-Modus (ein Bit je Sprite)",
+   "en": "sprite 16-colour mode enables",
+   "status": "maschinell"
+  },
+  "/regs/41/bits/0/doc": {
+   "de": "Sprite 0",
+   "en": "Sprite 0",
    "status": "unverändert"
+  },
+  "/regs/41/bits/1/doc": {
+   "de": "Sprite 1",
+   "en": "Sprite 1",
+   "status": "unverändert"
+  },
+  "/regs/41/bits/2/doc": {
+   "de": "Sprite 2",
+   "en": "Sprite 2",
+   "status": "unverändert"
+  },
+  "/regs/41/bits/3/doc": {
+   "de": "Sprite 3",
+   "en": "Sprite 3",
+   "status": "unverändert"
+  },
+  "/regs/41/bits/4/doc": {
+   "de": "Sprite 4",
+   "en": "Sprite 4",
+   "status": "unverändert"
+  },
+  "/regs/41/bits/5/doc": {
+   "de": "Sprite 5",
+   "en": "Sprite 5",
+   "status": "unverändert"
+  },
+  "/regs/41/bits/6/doc": {
+   "de": "Sprite 6",
+   "en": "Sprite 6",
+   "status": "unverändert"
+  },
+  "/regs/41/bits/7/doc": {
+   "de": "Sprite 7",
+   "en": "Sprite 7",
+   "status": "unverändert"
+  },
+  "/regs/42/doc": {
+   "de": "Adresse der Spritezeiger (Bit 0-7)",
+   "en": "sprite pointer address (bits 7 - 0)",
+   "status": "maschinell"
+  },
+  "/regs/43/doc": {
+   "de": "Adresse der Spritezeiger (Bit 8-15)",
+   "en": "sprite pointer address (bits 15 - 8)",
+   "status": "maschinell"
+  },
+  "/regs/44/doc": {
+   "de": "Spritezeiger: Modus",
+   "en": "Sprite pointers: mode",
+   "status": "maschinell"
+  },
+  "/regs/44/bits/0/doc": {
+   "de": "16-Bit-Spritezeiger (Sprites an jeder 64-Byte-Grenze im Chip-RAM)",
+   "en": "16-bit sprite pointers (sprites on any 64-byte boundary in chip RAM)",
+   "status": "maschinell"
+  },
+  "/regs/45/doc": {
+   "de": "PAL/NTSC-Emulation und erste VIC-II-Rasterzeile",
+   "en": "PAL/NTSC emulation and first VIC-II raster line",
+   "status": "maschinell"
+  },
+  "/regs/45/bits/0/doc": {
+   "de": "NTSC-Emulation (höchste Rasterzeile 262)",
+   "en": "NTSC emulation (maximum raster line 262)",
+   "status": "maschinell"
+  },
+  "/regs/45/bits/1/doc": {
+   "de": "VGA-verträglicherer Modus statt HDMI/HDTV mit VIC-II-genauem Zeitverhalten",
+   "en": "More VGA-compatible mode instead of HDMI/HDTV with VIC-II cycle-exact timing",
+   "status": "maschinell"
+  },
+  "/regs/45/bits/2/doc": {
+   "de": "Erste VIC-II-Rasterzeile",
+   "en": "First VIC-II raster line",
+   "status": "maschinell"
+  },
+  "/regs/46/doc": {
+   "de": "Palettenbänke",
+   "en": "Palette banks",
+   "status": "maschinell"
+  },
+  "/regs/46/bits/0/doc": {
+   "de": "Palettenbank, die bei $D100-$D3FF eingeblendet ist",
+   "en": "Palette bank mapped at $D100-$D3FF",
+   "status": "maschinell"
+  },
+  "/regs/46/bits/1/doc": {
+   "de": "Palettenbank für Text und Bitmap",
+   "en": "Palette bank for text and bitmap",
+   "status": "maschinell"
+  },
+  "/regs/46/bits/2/doc": {
+   "de": "Palettenbank für Sprites",
+   "en": "Palette bank for sprites",
+   "status": "maschinell"
+  },
+  "/regs/46/bits/3/doc": {
+   "de": "Alternative Palettenbank für Text und Bitmap",
+   "en": "Alternate palette bank for text and bitmap",
+   "status": "maschinell"
+  },
+  "/regs/46/warn": {
+   "de": "Die Bank muss bei $D070 Bit 6-7 eingeblendet sein, bevor du die Palette änderst; sie anzuzeigen ist eine eigene Wahl.",
+   "en": "Map the bank via bits 6-7 before editing its palette; displaying it is a separate selection.",
+   "status": "maschinell"
+  },
+  "/regs/47/doc": {
+   "de": "16-Farb-Bitplanes freigeben",
+   "en": "VIC-IV 16-colour bitplane enable flags",
+   "status": "maschinell"
+  },
+  "/regs/48/doc": {
+   "de": "Korrektur der Sprite-Y-Position",
+   "en": "Sprite Y position adjustment",
+   "status": "maschinell"
+  },
+  "/regs/49/doc": {
+   "de": "Rasterhöhe und Alpha-Verzögerung",
+   "en": "Raster height and alpha delay",
+   "status": "maschinell"
+  },
+  "/regs/49/bits/0/doc": {
+   "de": "Physische Rasterzeilen je VIC-II-Rasterzeile (1-16)",
+   "en": "Physical rasters per VIC-II raster (1-16)",
+   "status": "maschinell"
+  },
+  "/regs/49/bits/1/doc": {
+   "de": "Alpha-Verzögerung des Compositors",
+   "en": "Alpha delay for the compositor",
+   "status": "maschinell"
+  },
+  "/regs/50/doc": {
+   "de": "Alpha-Mischung der Sprites aktivieren",
+   "en": "Sprite alpha-blend enable",
+   "status": "maschinell"
+  },
+  "/regs/51/doc": {
+   "de": "Alpha-Wert der Sprites",
+   "en": "Sprite alpha-blend value",
+   "status": "maschinell"
+  },
+  "/regs/52/doc": {
+   "de": "Sprites im V400-Modus (ein Bit je Sprite)",
+   "en": "Sprite V400 enables",
+   "status": "maschinell"
+  },
+  "/regs/52/bits/0/doc": {
+   "de": "Sprite 0",
+   "en": "Sprite 0",
+   "status": "unverändert"
+  },
+  "/regs/52/bits/1/doc": {
+   "de": "Sprite 1",
+   "en": "Sprite 1",
+   "status": "unverändert"
+  },
+  "/regs/52/bits/2/doc": {
+   "de": "Sprite 2",
+   "en": "Sprite 2",
+   "status": "unverändert"
+  },
+  "/regs/52/bits/3/doc": {
+   "de": "Sprite 3",
+   "en": "Sprite 3",
+   "status": "unverändert"
+  },
+  "/regs/52/bits/4/doc": {
+   "de": "Sprite 4",
+   "en": "Sprite 4",
+   "status": "unverändert"
+  },
+  "/regs/52/bits/5/doc": {
+   "de": "Sprite 5",
+   "en": "Sprite 5",
+   "status": "unverändert"
+  },
+  "/regs/52/bits/6/doc": {
+   "de": "Sprite 6",
+   "en": "Sprite 6",
+   "status": "unverändert"
+  },
+  "/regs/52/bits/7/doc": {
+   "de": "Sprite 7",
+   "en": "Sprite 7",
+   "status": "unverändert"
+  },
+  "/regs/53/doc": {
+   "de": "Sprite-V400: Y-Position MSBs",
+   "en": "Sprite V400 Y position MSBs",
+   "status": "maschinell"
+  },
+  "/regs/54/doc": {
+   "de": "Sprite-V400: Y-Position Super-MSBs",
+   "en": "Sprite V400 Y position super MSBs",
+   "status": "maschinell"
+  },
+  "/regs/55/doc": {
+   "de": "Physischer Rastervergleichswert (gilt, solange FNRSTCMP gelöscht ist)",
+   "en": "Physical raster compare value to be used if FNRSTCMP is clear",
+   "status": "maschinell"
+  },
+  "/regs/56/doc": {
+   "de": "Rastervergleich Bit 8-10 und Zusatzquellen",
+   "en": "Raster compare bits 8-10 and extra sources",
+   "status": "maschinell"
+  },
+  "/regs/56/bits/0/doc": {
+   "de": "Rastervergleich in VIC-II-Rasterzeilen (1) statt physischen (0)",
+   "en": "Raster compare in VIC-II rasters (1) instead of physical rasters (0)",
+   "status": "maschinell"
+  },
+  "/regs/56/bits/1/doc": {
+   "de": "Zusätzliche Interruptquellen, z. B. Rasterposition X",
+   "en": "Additional IRQ sources, e.g. raster X position",
+   "status": "maschinell"
+  },
+  "/regs/56/bits/2/doc": {
+   "de": "Veraltet, nimm $D08F: schaltet den VIC-III/C65-Fehlerkompatibilitätsmodus ab",
+   "en": "Deprecated, use $D08F: disables the VIC-III/C65 bug compatibility mode",
+   "status": "maschinell"
+  },
+  "/regs/56/bits/3/doc": {
+   "de": "Alternative Zeichen-ROM-Bank auf abwechselnden Rasterzeilen (V200)",
+   "en": "Alternate character ROM bank on alternate raster lines (V200)",
+   "status": "maschinell"
+  },
+  "/regs/56/bits/4/doc": {
+   "de": "Spritezeiger laufend prüfen, so dass die Spritedaten während des Zeichnens wechseln können",
+   "en": "Monitor the sprite pointer continuously so sprite data can change while drawing",
+   "status": "maschinell"
+  },
+  "/regs/56/bits/5/doc": {
+   "de": "Rastervergleich, Bit 8-10",
+   "en": "Raster compare, bits 8-10",
+   "status": "maschinell"
+  },
+  "/regs/57/doc": {
+   "de": "Anzahl der Textzeilen (Zeilen − 1)",
+   "en": "Number of text rows to display",
+   "status": "maschinell"
+  },
+  "/regs/58/doc": {
+   "de": "Debug-Farbkanal, Sync-Polarität, Bitplane-Bank",
+   "en": "Debug colour channel, sync polarity, bitplane bank",
+   "status": "maschinell"
+  },
+  "/regs/58/bits/0/doc": {
+   "de": "Farbkanal des Debug-Bildpunkts (sichtbar in $D07D)",
+   "en": "Colour channel of the debug pixel (visible in $D07D)",
+   "status": "maschinell"
+  },
+  "/regs/58/bits/0/enum/0/doc": {
+   "de": "Rot",
+   "en": "Red",
+   "status": "maschinell"
+  },
+  "/regs/58/bits/0/enum/1/doc": {
+   "de": "Grün",
+   "en": "Green",
+   "status": "maschinell"
+  },
+  "/regs/58/bits/0/enum/2/doc": {
+   "de": "Blau",
+   "en": "Blue",
+   "status": "maschinell"
+  },
+  "/regs/58/bits/1/doc": {
+   "de": "Polarität von VSYNC",
+   "en": "VSYNC polarity",
+   "status": "maschinell"
+  },
+  "/regs/58/bits/2/doc": {
+   "de": "Polarität von HSYNC",
+   "en": "HSYNC polarity",
+   "status": "maschinell"
+  },
+  "/regs/58/bits/3/doc": {
+   "de": "Adressumlauf des Raster-Rewrite-Puffers abschalten",
+   "en": "Disable the raster rewrite buffer address wrap-around",
+   "status": "maschinell"
+  },
+  "/regs/58/bits/4/doc": {
+   "de": "128-KB-Bank für die Bitplanes",
+   "en": "128 KB bank for the bitplanes",
+   "status": "maschinell"
   }
  }
 }

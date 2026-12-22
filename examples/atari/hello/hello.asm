@@ -6,14 +6,14 @@
 ;     Hier gibt es Zeilen mit sehr großer Schrift (ANTIC-Modus 7) und mit breiter Schrift (Modus 6).
 ;  2. Die Hintergrundfarbe COLBK lässt sich in JEDER Rasterzeile neu setzen. So erscheinen weit mehr Farben auf
 ;     einmal, als der Chip Farbregister hat. Der Farbverlauf wandert langsam.
-; Bedienung: F5 baut und startet. Zurück geht es mit RESET.
+; Bedienung: F5 startet den Build und dann das Programm. Zurück geht es mit RESET.
 ;
 ; DIESE DIREKTIVEN UND FUNKTIONEN VON VINTAGECODER (VCASM) KOMMEN VOR:
 ;   .target / .cpu      System und Prozessor        #include <...>   Datei der Systembibliothek
 ;   .const              benannte Konstante          .org             Ladeadresse
 ;   .screencode         Text als Bildschirmcodes    < und >          niedriges und hohes Byte einer Adresse
-;   .for / .endfor      Tabelle beim Bauen erzeugen .if / .else      Entscheidung beim Bauen
-;   .assert             Prüfung beim Bauen          .run             Startadresse der XEX-Datei
+;   .for / .endfor      Tabelle beim Build erzeugen .if / .else      Entscheidung beim Build
+;   .assert             Prüfung beim Build          .run             Startadresse der XEX-Datei
 ; ============================================================================================================
 .target atari8
 .cpu sally { illegals = deny }
@@ -84,7 +84,7 @@ line1:  .screencode "       HALLO        "
 line2:  .screencode "       ATARI!       "
 line3:  .screencode "  FARBEN OHNE ENDE  "
 
-; .for läuft beim BAUEN von 0 bis 155 (so weit zählt VCOUNT bei PAL); .if wählt je Durchlauf, welches
+; .for läuft beim BUILD von 0 bis 155 (so weit zählt VCOUNT bei PAL); .if wählt je Durchlauf, welches
 ; Byte in die Tabelle kommt.
 box:
 .for v = 0, v < 156, v += 1

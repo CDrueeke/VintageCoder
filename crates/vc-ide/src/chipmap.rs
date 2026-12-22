@@ -3,14 +3,16 @@
 //! Die Daten sind dieselben wie im Chip-Panel des Debuggers; hier nur zum Nachschlagen einer Adresse.
 use std::path::Path;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct BitInfo { pub name: String, pub lo: u8, pub width: u8, pub doc: String }
+/// Bitfeld eines Registers: Name, Lage, Breite, Text und die `chip-2`-Angaben (Bedienelement, Aufzählung …)
+pub type BitInfo = vc_target::Bit;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RegInfo { pub chip: String, pub name: String, pub addr: u16, pub doc: String, /// `r`, `w` oder `rw` (leer, wenn die Daten nichts nennen)
     pub access: String,
     /// Atari: Schattenregister des Betriebssystems (`os.color4`), das dieses Hardwareregister jedes Bild überschreibt
-    pub shadow: Option<String>, pub bits: Vec<BitInfo> }
+    pub shadow: Option<String>, pub bits: Vec<BitInfo>,
+    /// alle Angaben der Datei (`chip-2`: Gruppe, Standardwert, `pair`, `sideEffect`, `split` …)
+    pub data: vc_target::Reg }
 
 impl RegInfo {
     /// `chip.name`, z. B. `vic2.border`
@@ -22,14 +24,14 @@ pub struct ChipMap {
     regs: Vec<RegInfo>,
     /// (Anfang, Ende, Spiegelgröße) je Chip; Register wiederholen sich im Fenster alle `mirror` Adressen
     windows: Vec<(u32, u32, u32)>,
+    chips: Vec<vc_target::Chip>,
 }
 
-fn addr(s: &str) -> Option<u32> { let s = s.trim(); if let Some(h) = s.strip_prefix('$') { u32::from_str_radix(h, 16).ok() } else { s.parse().ok() } }
 
 impl ChipMap {
     /// Register der Chips des Zielsystems `target` (`c64`, `c128` …); ohne Zielsystem oder Datei: leer
     pub fn load(data: &Path, target: &str) -> ChipMap {
-        let ids: Vec<String> = std::fs::read_to_string(data.join("targets").join(format!("{target}.target.json"))).ok()
+        let ids: Vec<String> = std::fs::read_to_string(data.join("targets").join(format!("{}.target.json", vc_target::canonical_id(target)))).ok()
             .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
             .and_then(|v| v["target"]["chips"].as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect()))
             .unwrap_or_default();
@@ -39,21 +41,23 @@ impl ChipMap {
     pub fn from_chips(data: &Path, ids: &[String]) -> ChipMap {
         let mut m = ChipMap::default();
         for id in ids {
-            let Some(mut v) = std::fs::read_to_string(data.join("chips").join(format!("{id}.chip.json"))).ok().and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok()) else { continue };
-            vc_i18n::localize_json(&mut v, &format!("chips/{id}.chip.json"));
-            let (Some(start), Some(end)) = (v["window"]["start"].as_str().and_then(addr), v["window"]["end"].as_str().and_then(addr)) else { continue };
-            let mirror = v["mirror"].as_str().and_then(addr).unwrap_or(0);
+            // Der gemeinsame Lader (`vc_target::load_chip`) liest und übersetzt die Datei; ohne Datei oder Fenster fehlt der Chip hier
+            let Ok(chip) = vc_target::load_chip(data, id) else { continue };
+            let Some((start, end)) = chip.window else { continue };
+            // MEGA65: oberhalb von $D02F liegen VIC-IV-Register und Paletten; der VIC-II-Spiegel des C64 gilt dort nicht
+            let mirror = if chip.id == "vic2" && ids.iter().any(|i| i == "vic4") { 0 } else { chip.mirror };
             m.windows.push((start, end, mirror));
-            let name = id.as_str();
-            for r in v["regs"].as_array().into_iter().flatten() {
-                let Some(a) = r["addr"].as_str().and_then(addr).filter(|a| *a <= 0xFFFF) else { continue };
-                let Some(rn) = r["name"].as_str() else { continue };
-                let bits = r["bits"].as_array().map(|b| b.iter().filter_map(|b| Some(BitInfo { name: b["name"].as_str()?.into(), lo: b["bit"].as_u64()? as u8, width: b["width"].as_u64().unwrap_or(1).max(1) as u8, doc: b["doc"].as_str().unwrap_or("").into() })).collect()).unwrap_or_default();
-                m.regs.push(RegInfo { chip: name.into(), name: rn.into(), addr: a as u16, doc: r["doc"].as_str().unwrap_or("").into(), access: r["access"].as_str().unwrap_or("").into(), shadow: r["shadow"].as_str().map(String::from), bits });
+            for r in &chip.regs {
+                let Some(a) = Some(r.addr).filter(|a| *a <= 0xFFFF) else { continue };
+                m.regs.push(RegInfo { chip: id.clone(), name: r.name.clone(), addr: a as u16, doc: r.doc.clone(), access: r.access.clone(), shadow: r.shadow.clone(), bits: r.bits.clone(), data: r.clone() });
             }
+            m.chips.push(chip);
         }
         m
     }
+
+    /// Der geladene Chip mit allen Angaben (Gruppen, Quellen, `verified`)
+    pub fn chip(&self, id: &str) -> Option<&vc_target::Chip> { self.chips.iter().find(|c| c.id == id) }
 
     /// Register nach `chip.name` (z. B. `vic2.ctrl1`)
     pub fn by_label(&self, label: &str) -> Option<&RegInfo> { self.regs.iter().find(|r| r.label() == label) }
@@ -102,6 +106,19 @@ mod tests {
         let ctrl = m.lookup(0xD011).unwrap();
         assert!(ctrl.bits.iter().any(|b| b.name == "YSCROLL" && b.lo == 0 && b.width == 3));
         assert!(m.with_prefix("D02", 20).iter().all(|r| r.addr >> 4 == 0xD02));
+    }
+
+    /// L1 (Audit Register je Zielsystem): Auf dem MEGA65 liegen oberhalb von $D02F VIC-IV-Register und Paletten ($D100-$D3FF);
+    /// der VIC-II-Spiegel ($40) des C64 darf dort keine VIC-II-Register vortäuschen.
+    #[test]
+    fn mega65_has_no_vic2_mirror() {
+        let m = ChipMap::load(&data(), "mega65");
+        for a in [0xD100u32, 0xD120, 0xD200, 0xD320, 0xD3FF, 0xD0C0] { assert!(m.lookup(a).is_none(), "{a:04X} wurde als {:?} erkannt", m.lookup(a).map(|r| r.label())); }
+        assert_eq!(m.lookup(0xD020).map(|r| r.label()), Some("vic2.border".into()));
+        assert!(m.known(0xD031) && m.known(0xD418));
+        // C64 und C128 behalten den Spiegel
+        assert_eq!(ChipMap::load(&data(), "c64").lookup(0xD100).map(|r| r.addr), Some(0xD000));
+        assert_eq!(ChipMap::load(&data(), "c128").lookup(0xD060).map(|r| r.addr), Some(0xD020));
     }
 
     #[test]

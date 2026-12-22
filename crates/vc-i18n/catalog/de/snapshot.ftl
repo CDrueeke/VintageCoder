@@ -38,13 +38,13 @@ snapshot-antic-modus-p1-wird-nicht-unterstuetzt = ANTIC-Modus { $p1 } wird nicht
 snapshot-der-zeichensatz-liegt-im-betriebssystem-rom = Der Zeichensatz liegt im Betriebssystem-ROM ($E000) und wird von dort gelesen.
 
 # Kontext: snapshot.rs, Err
-snapshot-zu-viele-verschiedene-kacheln-p1-der = Zu viele verschiedene Kacheln ({ $p1 }); der Bildschirm lässt sich nicht als Kachelkarte darstellen
+snapshot-zu-viele-verschiedene-kacheln-p1-der = Zu viele verschiedene Tiles ({ $p1 }); der Bildschirm lässt sich nicht als Tilemap darstellen
 
 # Kontext: snapshot.rs, Text
-snapshot-p1-kacheln-raster-ab-spalte-ox = { $p1 } Kacheln, Raster ab Spalte { $ox }, Zeile { $oy }.
+snapshot-p1-kacheln-raster-ab-spalte-ox = { $p1 } Tiles, Raster ab Spalte { $ox }, Zeile { $oy }.
 
 # Kontext: snapshot.rs, Text
-snapshot-mixed-kachelstellen-hatten-gemischte-farben-es = { $mixed } Kachelstellen hatten gemischte Farben (es gilt die Farbe der ersten sichtbaren Zelle).
+snapshot-mixed-kachelstellen-hatten-gemischte-farben-es = { $mixed } Tile-Stellen hatten gemischte Farben (es gilt die Farbe der ersten sichtbaren Zelle).
 
 # Kontext: snapshot.rs, ok_or_else
 snapshot-profil-id-fehlt = Profil '{ $id }' fehlt

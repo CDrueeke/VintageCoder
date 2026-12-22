@@ -6,7 +6,8 @@
 .macro mega65_enable_vic4
 // Schaltet die erweiterten VIC-IV-Register frei. Der VIC-IV ist der erweiterte Grafikchip des MEGA65; seine Register sind nach dem
 // Einschalten gesperrt (C64-Verträglichkeit) und bleiben ohne diese Schlüsselfolge wirkungslos: $47, dann $53 nach VIC4_KEY ($D02F).
-// Aufruf: mega65_enable_vic4   (keine Argumente; verändert A). Einmal am Programmanfang genügt.
+// Aufruf: mega65_enable_vic4   (keine Argumente; verändert A). Am Programmanfang aufrufen. Laut Dokumentation sperrt das DOS die Register
+// bei jedem Disketten- oder Dateizugriff wieder: danach erneut aufrufen (am Gerät nicht geprüft).
 // Gleichwertig von Hand: lda #$47 / sta vic4.key / lda #$53 / sta vic4.key
  lda #$47
  sta VIC4_KEY

@@ -32,7 +32,7 @@ neuprojekt-assembler = Assembler
 neuprojekt-fuer-diese-kombination-aus-zielsystem-und = Für diese Kombination aus Zielsystem und Sprache gibt es keine Vorlage.
 
 # Kontext: neuprojekt.rs, klein
-neuprojekt-basic-wird-im-dialekt-des-zielsystems = BASIC wird im Dialekt des Zielsystems geschrieben, ohne Zeilennummern und mit Labels (@name). Beim Bauen entsteht daraus das native Programm.
+neuprojekt-basic-wird-im-dialekt-des-zielsystems = BASIC wird im Dialekt des Zielsystems geschrieben, ohne Zeilennummern und mit Labels (@name). Beim Build entsteht daraus das native Programm.
 
 # Kontext: neuprojekt.rs, Text
 neuprojekt-projekt-details = PROJEKT-DETAILS
@@ -104,7 +104,7 @@ neuprojekt-nur-standard-eigen = Nur Standard (eigen)
 neuprojekt-keinen = Keinen
 
 # Kontext: neuprojekt.rs, label
-neuprojekt-readme-md-mit-bauhinweisen-anlegen = README.md mit Bauhinweisen anlegen
+neuprojekt-readme-md-mit-bauhinweisen-anlegen = README.md mit Build-Hinweisen anlegen
 
 # Kontext: neuprojekt.rs, label
 neuprojekt-git-repository-anlegen-gitignore-fuer-build = Git-Repository anlegen (.gitignore für build/ und .vcbackup/)
@@ -122,7 +122,7 @@ neuprojekt-n-dateien = { $n ->
  }
 
 # Kontext: neuprojekt.rs, Text
-neuprojekt-entsteht-beim-bauen = entsteht beim Bauen
+neuprojekt-entsteht-beim-bauen = entsteht beim Build
 
 # Kontext: neuprojekt.rs, text
 neuprojekt-ziel-p1-norm-p3-p4 = Ziel: { $p1 }{ $norm } · { $p3 }{ $p4 }
@@ -146,6 +146,6 @@ neuprojekt-fehlt = fehlt
 neuprojekt-keine = keine
 
 neuprojekt-readme-kopf = Projekt für { $sys } ({ $vorlage }), angelegt mit VintageCoder.
-neuprojekt-readme-bauen = Bauen: F7 (oder `vcc build .`)
+neuprojekt-readme-bauen = Build: F7 (oder `vcc build .`)
 neuprojekt-readme-starten = Starten: F5
 neuprojekt-readme-debuggen = Debuggen: F6

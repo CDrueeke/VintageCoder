@@ -108,6 +108,7 @@ On the C64, line 10 gives `?SYNTAX ERROR IN 10` at start. In addition there is a
 | B157 | a command that the dialect does not know (`graphic 1,1` in a C64 project) |
 | B159 | a function without parentheses (`rnd`) |
 | B167 | a `'` that is not a comment in this dialect |
+| B202 | uppercase letters in a string (Commodore, they appear as graphic characters; see Basic rules below) |
 
 The messages appear in the tab **Problems** in the tray below the editor and as a mark on the line. You turn off the check or single warnings in the area **Project**, page **Settings**, on the card "BASIC" ("Syntax check when building", "Disabled messages", for example `B152, B154`). On the command line, `vcc basic file.bas --check` checks without writing anything; `--no-check` and `--disable B152,B154` turn checks off. Errors cannot be turned off.
 
@@ -125,6 +126,7 @@ main.bas:1: error B100: character '\' has no PETSCII equivalent
 
 - **File extensions:** `.bas` and `.lst` are treated the same (`.lst` for listings that you have from elsewhere). Both may contain line numbers, labels and directives.
 - **Uppercase/lowercase:** you may write commands and names in lowercase, uppercase or mixed. In quotation marks it counts: on the C64 and the other Commodore machines **lowercase letters become uppercase** on the screen, **uppercase letters become graphics characters**. If you want uppercase on the screen, write the text in lowercase.
+- **Warning B202:** if a string contains an uppercase letter, the editor and the build warn (C64, C128, VIC-20, Plus/4, C16). **Quick fix** (Cmd/Ctrl+. or the button in the card at the mark) converts to lowercase. The warning is dropped for the whole program if it switches the character set to lowercase/uppercase: `{lower}` in a string, `CHR$(14)`, `POKE` to the character set register (C64 and C128: 53272, C128 also 2604; VIC-20: 36869; Plus/4 and C16: 65299, also written as `V+24`) or a character set included with `loader`. The build does not detect other ways of switching, such as from machine code; in that case disable B202 in the project. There is no warning on the PET and the MEGA65 (on the PET the power-on character set depends on the model).
 - **Question mark:** `?` is the abbreviation for `print` (on all systems).
 - **Control characters** you write in curly braces: `{clr}`, `{home}`, `{down*3}`, `{$41}`. The names differ per system (page [Dialects](help:basic-dialects)).
 - **Line length:** after tokenizing, a line may be at most 250 bytes (Commodore) or 255 bytes (Atari) long. The build reports **B102** if it becomes longer. The screen limit of the machine (C64: 80 characters when typing) does not apply to loaded programs, only to later editing on the machine.
@@ -144,7 +146,7 @@ When building, VintageCoder turns them into the numbers the dialect understands:
 - **Where it applies:** in expressions, arguments and `DATA` elements (`data $ff,%1010`). Text in quotation marks and `rem` stay unchanged.
 - **Type characters:** `a$` and `a%` stay variable names. After a keyword, `$` begins a number (`print $ff` prints 255).
 - **Separator:** `_` may group digits (`$d0_20`, `%0000_1110`); a switch for this is still missing in the user interface.
-- **Size:** up to 32 bits (`$ffffffff`). Addresses above 65535 and `poke` values above 255 are reported by the build as a warning (**B134**, **B135**), as an error if you wish.
+- **Size:** up to 32 bits (`$ffffffff`). Addresses above 65535 and `poke` values above 255 are reported by the build as a warning (**B134**, **B135**), as an error if you wish. In BASIC 65, addresses up to `$FFFFFFF` are valid (28 bits; from `$10000` on regardless of `bank`), and up to `$5FFFF` for `sys` (banks 0 to 5).
 - **Jump targets:** `goto $0100` does not work (**B138**): line numbers are created when building, use a label (`goto @name`).
 - **Dialects:** Turbo BASIC XL keeps `$` (the machine reads it itself) and converts `%`; BASIC 65 gets decimal numbers or, if set so, the numbers as typed (this setting does not exist in the user interface yet). All other dialects get decimal numbers.
 - **Errors:** **B130** invalid hex digit, **B131** invalid binary digit, **B132** `$` or `%` without digits, **B133** above 32 bits. **B136** warns if a hex number touches a keyword (`$ffand`: put a space before it), **B137** if `a%=40000` does not fit in an integer variable, **B139** if you wrote `0xFF`.

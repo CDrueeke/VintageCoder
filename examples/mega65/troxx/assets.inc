@@ -1,9 +1,9 @@
 ; =====================================================================================================================
-; assets.inc - ERZEUGT von tools/gen_assets.py (nicht von Hand aendern): Palette, Kacheln, Sprite-Palette, Sprites
+; assets.inc - ERZEUGT von tools/gen_assets.py (nicht von Hand aendern): Palette, Tiles, Sprite-Palette, Sprites
 ; =====================================================================================================================
-.const NTILES = 112                   ; Anzahl der Vollfarb-Kacheln (je 64 Byte)
-.const T_FILL  = 44                   ; erste Fuellkachel: T_FILL + 5 * Farbe + Zeile im Rechteck
-.const T_PANEL = 79                   ; Tafelkacheln: T_PANEL + 9 * Thema + Teil (0..8 zeilenweise)
+.const NTILES = 112                   ; Anzahl der Vollfarb-Tiles (je 64 Byte)
+.const T_FILL  = 44                   ; erste Fuell-Tile: T_FILL + 5 * Farbe + Zeile im Rechteck
+.const T_PANEL = 79                   ; Tafel-Tiles: T_PANEL + 9 * Thema + Teil (0..8 zeilenweise)
 .const T_HEART = 106
 .const T_HEART_E = 107
 .const T_BAR_FULL = 108

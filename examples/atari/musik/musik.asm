@@ -10,7 +10,7 @@
 ;
 ; VORBEREITUNG
 ;   Vorher exportieren:  vcc media export music/atune.vcsong     (RMT-Modul als ASM, Label atune_rmt)
-;   (Beim Bauen wandelt `.include "music/atune.vcsong"` das selbst um.)  Der zweite Song music/tune_pokey.vcsong wird hier nicht benutzt.
+;   (Beim Build wandelt `.include "music/atune.vcsong"` das selbst um.)  Der zweite Song music/tune_pokey.vcsong wird hier nicht benutzt.
 ;
 ; ABLAUF
 ;   1. rmt_start: Player mit dem Modul bei Zeile 0 initialisieren (Rückgabe in A: Instrumentgeschwindigkeit des Moduls, hier 1).
@@ -22,10 +22,10 @@
 ;   $2000-$201A Hauptprogramm und rmt_vbi_entry;  $30E0-$33FF Player-Tabellen (belegt
 ;   sind laut Build $3182-$33FF);  $3400-$394D Player-Code (PLAYER = $3400, muss an einer Seitengrenze liegen);  $4000-$4181 RMT-Modul.
 ;   Zeropage $CB-$DD: ausschließlich vom Player.
-; BAUEN: vcc build . (Projektordner)
+; BUILD: vcc build . (Projektordner)
 ; =====================================================================================================================
 ;
-; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Bauen):
+; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Build):
 ;   .target      für welches System übersetzt wird
 ;   .cpu         Prozessor; illegals = deny/warn/allow regelt undokumentierte Befehle
 ;   .org         ab dieser Adresse liegt der folgende Code im Speicher
@@ -35,7 +35,7 @@
 ;   .macro       Makro: Befehlsfolge mit Namen, die bei jedem Aufruf eingesetzt wird
 ;   .if          Code nur bei erfüllter Bedingung übersetzen
 ;   .ifdef       Code nur, wenn der Name bekannt ist
-;   .assert      Prüfung beim Bauen mit eigener Meldung
+;   .assert      Prüfung beim Build mit eigener Meldung
 ;   .include     Quell- oder Mediendatei einbinden (Medien werden dabei umgewandelt)
 ; Mehr dazu: Hilfe, Seite "Assembler: Direktiven". Systembibliotheken stehen in spitzen Klammern.
 ;

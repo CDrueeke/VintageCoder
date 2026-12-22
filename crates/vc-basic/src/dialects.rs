@@ -152,7 +152,7 @@ pub fn resolve(src: &str, file: &str, project_id: &str, system: Option<&str>, da
         }
     };
     let mut warnings = vec![];
-    if let Some(s) = system { if !i.systems.is_empty() && !i.systems.iter().any(|x| x == s) {
+    if let Some(s) = system { if !i.systems.is_empty() && !i.systems.iter().any(|x| x == s || x == vc_target::canonical_id(s)) {
         warnings.push(Diagnostic::warning("B170", file, line, msg!("diag-basic-b170-dialect-system", id = id.as_str(), system = s)));
     } }
     Ok(Resolved { id, from_file, warnings })

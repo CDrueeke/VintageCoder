@@ -14,6 +14,7 @@ Die Dateien nicht von Hand ändern.
 | `vintagecoder-wortmarke-hell.svg/.png` | für weißen Grund (Handbuch, Druck) |
 | `vintagecoder-vc.svg` | Kurzform „VC.“ auf dunklem Grund |
 | `vintagecoder-icon.svg/.png` | App-Icon „VC.“ (abgerundetes Quadrat, 1024 px) |
+| `vintagecoder-pack.svg` | Symbol für `.vcpack` (Linux, MIME-Typ `application/x-vintagecoder-pack`); von Hand gezeichnet, PNG je Größe nach `installer/linux/icons/hicolor/<n>x<n>/mimetypes/application-x-vintagecoder-pack.png`: `cd ui && node tools/svg2png.mjs ../branding/vintagecoder-pack.svg <Ausgabe.png> <Größe>` (16, 32, 48, 64, 128, 256, 512) |
 | `vintagecoder-icon-klein.svg/.png` | dasselbe mit größerer Schrift, wird für 16 und 32 px verwendet (bessere Lesbarkeit) |
 
 ## Neu erzeugen

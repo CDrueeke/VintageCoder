@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Lizenzhinweis beim Übersetzen: Auswertung der Lizenzkennungen der eingebundenen Quelltexte ([`vc_asm::license`]).
 //! Copyleft (GPL, LGPL, AGPL …) ergibt einen sachlichen Hinweis `L001` (kein Fehler); `deny` in der Projektdatei
-//! (`"licenses": {"deny": [...], "allow": [...]}`) oder `--deny-license` lässt den Bau mit `L002` scheitern, `allow` unterdrückt den Hinweis.
+//! (`"licenses": {"deny": [...], "allow": [...]}`) oder `--deny-license` lässt den Build mit `L002` scheitern, `allow` unterdrückt den Hinweis.
 //! Das Ergebnis ist nur so gut wie die Kopfzeilen der Dateien und kein Rechtsurteil.
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};

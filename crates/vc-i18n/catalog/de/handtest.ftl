@@ -1,22 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Texte aus den Handtest-Befunden (Debug-Knöpfe, Bildschirm-Editor, Sprite-Bilderliste)
-dbgui-knopf-weiter = Weiter
-dbgui-knopf-pause = Pause
-dbgui-knopf-ueber = Schritt über
-dbgui-knopf-hinein = Schritt hinein
-dbgui-knopf-raus = Schritt hinaus
-dbgui-knopf-ende = Stopp
-dbgui-tooltip = { $name } ({ $taste })
 bildschirm-oeffnen = Bildschirm-Datei öffnen …
-bildschirm-kachel-meldung = „{ $rel }“ ist ein Kachel-Bildschirm. Kachel-Bildschirme bearbeitest du im Karten-Editor (Grafik ▸ Karten). Hier kannst du die Datei als Text öffnen.
+bildschirm-kachel-meldung = „{ $rel }“ ist ein Tile-Bildschirm. Tile-Bildschirme bearbeitest du im Map-Editor (Grafik ▸ Maps). Hier kannst du die Datei als Text öffnen.
 bildschirm-als-text = Als Text öffnen
 sprite-bild-links = Bild nach links
 sprite-bild-rechts = Bild nach rechts
 sprite-vorschau-abspielen = Alle Bilder abspielen
 # Kontext: Fehlercode bildschirm-kachel (nur als Zwischenstand, die Oberfläche zeigt eine eigene Karte)
-err-bildschirm-kachel = „{ $rel }“ ist ein Kachel-Bildschirm und lässt sich nicht im Bildschirm-Editor öffnen.
+err-bildschirm-kachel = „{ $rel }“ ist ein Tile-Bildschirm und lässt sich nicht im Bildschirm-Editor öffnen.
 hexui-datei-oeffnen = Datei öffnen …
-hexui-listen-hinweis = Die Liste zeigt Binärdateien des Projekts und die gebauten Dateien aus build/.
+hexui-listen-hinweis = Die Liste zeigt Binärdateien des Projekts und die Dateien aus dem Build (build/).
 disk-zuerst-diskette = Öffne zuerst eine Diskette, dann kannst du Dateien darauf ablegen.
 nav-main-start = Startseite
 nav-start-frage-titel = Zur Startseite wechseln?

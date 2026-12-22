@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "project": {
+    "name": "muenzpfad",
+    "description": "Coin Path: small game with a horizontally scrolling map (assembler, scroll library)"
+  },
+  "targets": [
+    {
+      "id": "c64",
+      "system": "c64",
+      "variant": "pal",
+      "cpu": "6510",
+      "illegals": "deny",
+      "emulator": "vice"
+    }
+  ],
+  "sources": [
+    {
+      "targets": [
+        "c64"
+      ],
+      "kind": "asm",
+      "files": [
+        "muenzpfad.asm"
+      ]
+    }
+  ],
+  "main": "muenzpfad.asm"
+}

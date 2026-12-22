@@ -17,7 +17,7 @@ const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log("FEHLER:", m); 
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message); });
 page.on("console", (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) csp.push(m.text()); });
 const snap = async (name) => { if (shots) await page.screenshot({ path: join(shots, name + ".png") }); };
-await page.goto(`http://127.0.0.1:${process.env.VC_VITE ?? 1420}/?bridge=${process.env.VC_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? process.env.VC_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? process.env.VC_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await page.evaluate(async () => { await window.__vc.setLanguage("de"); }); await page.waitForTimeout(400);
 await page.evaluate(async (p) => { await window.__vc.openProject(p); }, proj); await page.waitForTimeout(600);
 const status = () => page.locator("footer.status").innerText();
@@ -28,12 +28,12 @@ ok(await page.evaluate(() => window.__vc.ui.project.turbo === true), "Projekt al
 ok(/Turbo-Diskette fehlt/.test(await status()), "Statuszeile: Turbo-Diskette fehlt");
 await page.evaluate(() => { void window.__vc.runCommand("nav:projekt:ausgabe"); }); await page.waitForSelector("[data-testid=turbo-card]");
 ok(/diskette fehlt/i.test(await page.getByTestId("turbo-zustand").innerText()), "Karte: Zustand „Diskette fehlt“");
-ok(await page.getByTestId("turbo-card").getByText(/gehört nicht zum Lieferumfang von VintageCoder/).count() >= 1, "Karte: Hinweis „nicht im Lieferumfang“ (Rechtstext)");
+ok(await page.getByTestId("turbo-card").getByText(/ist kein Bestandteil von VintageCoder/).count() >= 1, "Karte: Hinweis „nicht im Lieferumfang“ (Rechtstext)");
 ok(await page.getByTestId("turbo-pruefen").isDisabled() && await page.getByTestId("turbo-diskeditor").isDisabled(), "Prüfen und Disk-Editor sind ohne Diskette aus");
 await snap("turbo-1-karte-leer");
-await page.evaluate(() => { window.__vc.ui.extra = null; });
+await page.evaluate(() => { window.__vc.ui.extra = null; window.__vc.ui.mode = "code"; });   // das Banner steht im Bereich Code
 
-// 2 Starten ohne Diskette: Banner + Protokoll, Bau läuft nicht durch
+// 2 Starten ohne Diskette: Banner + Protokoll, Build läuft nicht durch
 await page.evaluate(() => { void window.__vc.runCommand("starten"); });
 await page.waitForSelector("[data-testid=turbo-banner]", { timeout: 30000 });
 ok(/Turbo-BASIC-XL-Diskette/.test(await page.getByTestId("turbo-banner").innerText()), "Starten ohne Diskette: Banner „Diskette fehlt“ mit Hinweis");
@@ -46,7 +46,7 @@ await page.evaluate(() => { void window.__vc.runCommand("starten"); }); await pa
 // 3 Assistent über das Banner
 await page.getByTestId("turbo-banner-bereitstellen").click(); await dlg.waitFor();
 ok(/Turbo-BASIC-Diskette bereitstellen/.test(await dlg.innerText()), "Assistent öffnet");
-ok(/gehört nicht zum Lieferumfang von VintageCoder\. Besorge dir eine Diskette/.test(await dlg.innerText()), "… zeigt den Rechtstext aus dem Katalog");
+ok(/kein Bestandteil von VintageCoder.*Besorge dir eine Diskette/s.test(await dlg.innerText()), "… zeigt den Rechtstext aus dem Katalog");
 ok(await dlg.getByRole("button", { name: "Kopieren" }).isDisabled(), "Kopieren ist erst nach der Prüfung möglich");
 await dlg.getByRole("button", { name: /Datei wählen/ }).click(); await page.getByTestId("provide-check").waitFor();
 const befund = await page.getByTestId("provide-check").innerText();
@@ -73,7 +73,7 @@ const marke = page.locator("[data-mark=turbo-disk]");
 await page.evaluate(() => { window.__vc.ui.sidebar = true; });
 await page.locator('[role=treeitem][data-rel=turbo]').click().catch(() => {}); await page.waitForTimeout(300);
 ok(await marke.count() === 1 && /Diskette \(Anwender\)/.test(await marke.innerText()), "Projektbaum: Marke „Diskette (Anwender)“ an turbo/*.atr");
-ok(/Nicht einchecken/.test(await marke.getAttribute("title")), "… mit Hinweis „nicht einchecken“");
+ok(/Nicht einchecken/.test(await marke.getAttribute("data-tip")), "… mit Hinweis „nicht einchecken“");
 await snap("turbo-5-baum");
 
 // 5 Karte mit Diskette
@@ -100,13 +100,13 @@ ok(!/"program"/.test(readFileSync(join(proj, "turbo_basic.vcprj"), "utf8")), "St
 await page.evaluate(() => { window.__vc.ui.extra = null; });
 
 // 6 Starten mit Diskette
-// auf den neuen Bau warten, nicht auf die noch stehende Meldung des vorigen
+// auf den neuen Build warten, nicht auf die noch stehende Meldung des vorigen
 const vorBau = await page.evaluate(() => window.__vc.bau.last?.at ?? 0);
 await page.evaluate(() => { void window.__vc.runCommand("bauen"); });
 await page.waitForFunction((v) => !window.__vc.bau.running && !!window.__vc.bau.last && window.__vc.bau.last.at !== v, vorBau, { timeout: 60000 }).catch(() => {});
-await page.evaluate(() => { window.__vc.ui.mode = "code"; }); await page.locator("footer.status button", { hasText: /gebaut|Bau/ }).first().click(); await page.waitForSelector(".out .l");
+await page.evaluate(() => { window.__vc.ui.mode = "code"; }); await page.locator("footer.status button", { hasText: /Build/ }).first().click(); await page.waitForSelector(".out .l");
 const log = (await page.locator(".out .l").allInnerTexts()).join("\n");
-ok(/Diskette: build\/.*\.atr \(Turbo BASIC XL 1\.5\)/.test(log), "Bauen: Protokoll nennt die Diskette: " + log.split("\n").filter((l) => /Diskette/.test(l)).join(" | ").slice(0, 120));
+ok(/Diskette: build\/.*\.atr \(Turbo BASIC XL 1\.5\)/.test(log), "Build: Protokoll nennt die Diskette: " + log.split("\n").filter((l) => /Diskette/.test(l)).join(" | ").slice(0, 120));
 ok(existsSync(join(proj, "build", "balken.atr")), "build/balken.atr liegt vor");
 ok(/Turbo-Diskette bereitgestellt/.test(log), "Protokoll: Bereitstellung steht drin");
 await page.evaluate(() => { void window.__vc.runCommand("starten"); });

@@ -1,0 +1,22 @@
+=== vic_bank_3
+set_registers:
+        lda cia2.pra            ; designer: VICBANK=0
+        and #%11111100
+        sta cia2.pra            ; $DD00 Port A
+        rts
+; designer: 9 Bytes, 16 Takte
+=== vic_bank_0
+set_registers:
+        lda cia2.pra            ; designer: VICBANK=3
+        ora #%00000011
+        sta cia2.pra            ; $DD00 Port A
+        rts
+; designer: 9 Bytes, 16 Takte
+=== uhr_stunden
+set_registers:
+        lda cia2.tod_hr         ; designer: PM=1 HOUR=9
+        and #%01100000
+        ora #%10001001
+        sta cia2.tod_hr         ; $DD0B Uhr: Stunden
+        rts
+; designer: 11 Bytes, 18 Takte

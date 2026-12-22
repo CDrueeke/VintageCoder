@@ -38,10 +38,10 @@ overview-facts-bildschirm = Bildschirm
 overview-facts-bildschirme = Bildschirme
 
 # Kontext: overview_facts.rs, Text
-overview-facts-kachelkarte = Kachelkarte
+overview-facts-kachelkarte = Tilemap
 
 # Kontext: overview_facts.rs, Text
-overview-facts-kachelkarten = Kachelkarten
+overview-facts-kachelkarten = Tilemaps
 
 # Kontext: overview_facts.rs, Text
 overview-facts-lied = Lied

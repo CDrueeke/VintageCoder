@@ -7,12 +7,12 @@
 // Vertrag (auf allen Systemen gleich): input_poll liefert in A eine Maske aus IN_*; Bit gesetzt = Aktion aktiv.
 // IN_FIRE wird als Flanke geliefert (nur im Aufruf des Tastendrucks), der Rest als Zustand.
 //   input_init        in_state/in_prev löschen, Quelle = IN_SRC_AUTO
-//   input_select      A = IN_SRC_AUTO/JOY/KEY/PADDLE
+//   input_select      A = IN_SRC_AUTO/JOY/KEY (IN_SRC_PADDLE wirkt wie AUTO; den Paddlewert holt input_paddle)
 //   input_poll        A = Maske (Joystick und Tastatur vereint bei IN_SRC_AUTO); verändert X, Y
 //   input_joy         A = Joystickmaske (ohne Pause/Abbruch)
 //   input_key         A = Tastaturmaske
-//   input_paddle      A = Position 0..255, C=1 gültig
-//   input_wait_release  wartet, bis keine Aktion mehr aktiv ist
+//   input_paddle      A = Position 0..255, C=1 gültig; Interrupts bleiben frei, außer mit IN_PADDLE_SEI=1 (siehe unten)
+//   input_wait_release  wartet, bis keine Aktion mehr aktiv ist (auch Feuer losgelassen); A = 0
 // Zeropage (4 Byte, mit -D IN_ZP=... verschiebbar): in_state, in_prev, in_pad, in_src
 //
 // Kurzmakros (erzeugen nur Code, wo sie benutzt werden):
@@ -39,6 +39,11 @@
 
 .ifndef IN_ZP
 .const IN_ZP = $f8
+.endif
+// Schalter IN_PADDLE_SEI=1: input_paddle sperrt waehrend der Messung die Interrupts. Vor dem Einbinden setzen (.const), mit vcc asm -D oder
+// ueber "defines" im Target der Projektdatei; nach dem #include gesetzt meldet der Assembler E204. Vorgabe 0: Code wie ohne den Schalter.
+.ifndef IN_PADDLE_SEI
+.const IN_PADDLE_SEI = 0
 .endif
 .const in_state = IN_ZP
 .const in_prev  = IN_ZP + 1
@@ -155,13 +160,20 @@ input_key:
         lda in_pad
         rts
 
-// Paddle Port 2 ($D419 = POTX), ⚠ ungeprüft. Port 2 wählen: CIA1 PRA Bit 7..6 = %01.
+// Paddle Port 2 ($D419 = POTX), ⚠ ungeprüft. Port 2 wählen: CIA1 PRA Bit 7..6 = %10 (%01 waere Port 1).
 //   Warum die Wartezeit: Der SID misst den Paddlewiderstand, indem er einen Kondensator auflaedt; der Wert ist erst nach etwa
-//   256 Takten pro Messschritt gueltig.  Die Paddlezuordnung (Bits 7..6 von $DC00: %01 = Port 1, %10 = Port 2) ist ⚠ ungeprueft.
+//   256 Takten pro Messschritt gueltig.
+//   Ohne den Schalter IN_PADDLE_SEI kann die Tastaturabfrage des Systems waehrend der Messung $DC00 schreiben; dann kommt gelegentlich
+//   der Wert von Port 1.  Mit IN_PADDLE_SEI=1 (php/sei ... plp, 3 Byte, das I-Flag ist danach wie vorher) nicht, dafuer koennen sich
+//   Raster-Interrupts verspaeten (in VICE gemessen: bis zu 12 PAL-Zeilen, mit 8 Sprites bis zu 16; NTSC nicht gemessen).
 input_paddle:
+.if IN_PADDLE_SEI
+        php                     // I-Flag des Aufrufers sichern (plp unten)
+        sei                     // kein Interrupt darf $DC00 waehrend der Messung umschreiben
+.endif
         lda #$ff
         sta CIA1_DDRA
-        lda #%01111111
+        lda #%10111111          // Bit 7..6 = %10: Paddles an Port 2
         sta CIA1_PRA
         ldx #$80
 -       dex                     // ≈ 500 µs Wartezeit, bis die Kondensatoren gemessen sind
@@ -171,6 +183,9 @@ input_paddle:
         sta in_pad
         lda #$ff
         sta CIA1_PRA
+.if IN_PADDLE_SEI
+        plp
+.endif
         lda in_pad
         sec
         rts
@@ -206,9 +221,11 @@ input_poll:
         lda in_state
         rts
 
+// Wartet, bis alles losgelassen ist.  Geprueft wird der Rohzustand, den input_poll in X (und in_prev) hinterlaesst: in A meldet
+// input_poll ein gehaltenes Feuer nur beim ersten Aufruf.
 input_wait_release:
 -       jsr input_poll
-        and #$ff
+        cpx #0
         bne -
         rts
 

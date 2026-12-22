@@ -1,5 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import Switch from "./Switch.svelte";
+  import Auswahl from "./Auswahl.svelte";
   import { ed, jumpTo } from "../editor.svelte";
   import { t } from "../i18n.svelte";
   import { debugTest } from "../debug.svelte";
@@ -24,10 +26,10 @@
     <button type="button" class="btn" disabled={s?.running || !(s?.counts.failed || s?.counts.timedOut)} onclick={() => void runTests("failed")}>{t("tests-fehlgeschlagene")}</button>
     {#if s?.running}<button type="button" class="btn" onclick={() => void stopTests()}>{t("tests-abbrechen")}</button>{/if}
     <label class="sel">{t("tests-ziel")}
-      <select bind:value={tests.backend} aria-label={t("tests-ziel")}><option value="">{t("tests-nur-statisch")}</option>{#each s?.backends ?? [] as b (b.id)}<option value={b.id}>{b.name}</option>{/each}</select>
+      <Auswahl value={tests.backend} label={t("tests-ziel")} onchange={(v) => (tests.backend = String(v))} optionen={[{ id: "", label: t("tests-nur-statisch") }, ...(s?.backends ?? []).map((b) => ({ id: b.id, label: b.name }))]} />
     </label>
     <input type="search" bind:value={tests.filter} placeholder={t("tests-filter")} aria-label={t("tests-filter")} />
-    <label class="chk"><input type="checkbox" bind:checked={tests.onlyFailed} /> {t("tests-nur-fehler")}</label>
+    <span class="chk"><Switch bind:checked={tests.onlyFailed} label={t("tests-nur-fehler")} data={{ "data-tests": "nur-fehler" }} /></span>
     <span class="info" role="status" aria-live="polite">{#if s?.running}{t("tests-laeuft")}{:else if s && total > 0}{t("tests-stand", { p: s.counts.passed, n: total })}{:else if s}{t("tests-keine")}{/if}</span>
   </div>
   {#if s?.error}<p class="err" role="alert">{s.error}</p>{/if}
@@ -58,18 +60,18 @@
 </div>
 
 <style>
-  .tp { flex: 1; min-height: 0; display: flex; flex-direction: column; font-size: 12.5px; }
-  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 10px; }
-  .bar input[type="search"], select { padding: 3px 6px; border-radius: 6px; border: 1px solid var(--line2); background: var(--card); color: var(--text); font: inherit; font-size: 12px; }
-  .sel, .chk { font-size: 12px; color: var(--dim); display: flex; gap: 5px; align-items: center; } .info { color: var(--dim); font-size: 12px; }
-  .err { margin: 0; padding: 2px 12px; color: var(--err); }
+  .tp { flex: 1; min-height: 0; display: flex; flex-direction: column; font-size: var(--fs-2); }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: var(--s-1) var(--s-2); }
+  .bar input[type="search"] { padding: var(--s-1) var(--s-1); border-radius: var(--r-sm); border: 1px solid var(--line2); background: var(--card); color: var(--text); font: inherit; font-size: var(--fs-2); }
+  .sel, .chk { font-size: var(--fs-2); color: var(--dim); display: flex; gap: var(--s-1); align-items: center; } .info { color: var(--dim); font-size: var(--fs-2); }
+  .err { margin: 0; padding: var(--s-1) var(--s-3); color: var(--err); }
   .body { flex: 1; min-height: 0; display: flex; }
-  .list { list-style: none; margin: 0; padding: 0 0 14px; overflow: auto; flex: 1.2; border-right: 1px solid var(--line); }
-  .grp { display: flex; justify-content: space-between; padding: 5px 12px 2px; color: var(--dim); font-size: 11.5px; font-weight: 600; } .ms { font-weight: 400; }
-  .row { display: flex; gap: 8px; width: 100%; text-align: left; padding: 2px 12px; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; }
+  .list { list-style: none; margin: 0; padding: 0 0 var(--s-3); overflow: auto; flex: 1.2; border-right: 1px solid var(--line); }
+  .grp { display: flex; justify-content: space-between; padding: var(--s-1) var(--s-3) var(--s-1); color: var(--dim); font-size: var(--fs-1); font-weight: 600; } .ms { font-weight: 400; }
+  .row { display: flex; gap: 8px; width: 100%; text-align: left; padding: var(--s-1) var(--s-3); border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; }
   .row:hover, .row[aria-pressed="true"] { background: var(--accentbg); } .row:focus-visible { outline: none; box-shadow: var(--focus); }
   .mk { width: 14px; } .passed .mk { color: var(--ok); } .failed.error .mk, .timeout .mk { color: var(--err); } .failed.hint .mk { color: var(--warn); } .skipped .mk { color: var(--faint); }
   .nm { flex: 1; min-width: 0; } .state { color: var(--dim); } .meas { color: var(--faint); min-width: 70px; text-align: right; }
-  .detail { flex: 1; overflow: auto; padding: 8px 14px; } .detail h3 { margin: 0 0 4px; font-size: 13px; } .detail p { margin: 0 0 6px; } .txt { white-space: pre-wrap; } .none { color: var(--dim); }
-  .detail .btn { margin-right: 6px; }
+  .detail { flex: 1; overflow: auto; padding: var(--s-2) var(--s-3); } .detail h3 { margin: 0 0 4px; font-size: var(--fs-3); } .detail p { margin: 0 0 var(--s-1); } .txt { white-space: pre-wrap; } .none { color: var(--dim); }
+  .detail .btn { margin-right: var(--s-1); }
 </style>

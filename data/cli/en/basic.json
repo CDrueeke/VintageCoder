@@ -1,5 +1,5 @@
 {
-  "i18n": { "status": "maschinell", "source_hash": "7568c2578522" },
+  "i18n": { "status": "maschinell", "source_hash": "b1a5a49bad1d" },
   "command": "basic",
   "group": "bauen",
   "summary": "Tokenize BASIC, read it back, print the syntax tree",
@@ -22,16 +22,17 @@
         { "id": "alt", "label": "Only for source text with another extension (structured BASIC)" }
       ],
       "options": [
-        { "flag": "--target", "short": "", "value": "system", "group": "ziel", "help": "Target system (file in data/targets), e.g. c64, c128, plus4, mega65, vic20, pet or atari8.", "default": "c64", "default_text": "", "repeat": false, "required": false },
+        { "flag": "--target", "short": "", "value": "system", "group": "ziel", "help": "Target system (file in data/targets), e.g. c64, c128, plus4, mega65, vic20, pet or atari8. c16 is an alias for plus4 with 16 KB.", "default": "c64", "default_text": "", "repeat": false, "required": false },
         { "flag": "--dialect", "short": "", "value": "id", "group": "ziel", "help": "BASIC dialect (file in data/basic): cbm_v2, basic7, basic35, basic65, atari_basic or turbo_basic_xl.", "default": "", "default_text": "dialect of the target system", "repeat": false, "required": false },
-        { "flag": "--memory", "short": "", "value": "memory", "group": "ziel", "help": "Memory expansion of the target. It sets the BASIC start address. Only the VIC-20 has it (unexpanded, 3k, 8k, 16k, 24k, 35k). Other targets ignore it.", "default": "", "default_text": "default of the target (VIC-20: unexpanded)", "repeat": false, "required": false },
+        { "flag": "--memory", "short": "", "value": "memory", "group": "ziel", "help": "Memory of the target. VIC-20 (unexpanded, 3k, 8k, 16k, 24k, 35k): sets the BASIC start address. Plus/4 and C16 (16k, 32k, 64k): sets the B195 warning and SYSTEM_C16 or SYSTEM_PLUS4. Other targets ignore it.", "default": "", "default_text": "default of the target (VIC-20: unexpanded)", "repeat": false, "required": false },
         { "flag": "--plain", "short": "", "value": "", "group": "ziel", "help": "Read the source text as native BASIC, even with an extension other than .bas, .lst and .tur.", "default": "", "default_text": "", "repeat": false, "required": false },
         { "flag": "--data-dir", "short": "", "value": "folder", "group": "ziel", "help": "Folder with the hardware database (data).", "default": "", "default_text": "VC_DATA or next to the program", "repeat": false, "required": false },
         { "flag": "-o", "short": "", "value": "output", "group": "ausgabe", "help": "Output file. For native BASIC it must not be the source file.", "default": "", "default_text": "source name with .prg (Commodore) or .bas (Atari)", "repeat": false, "required": false },
         { "flag": "--start", "short": "", "value": "n", "group": "ausgabe", "help": "Number of the first line without its own line number. An invalid number is silently replaced by the default. A line #numbering start=N step=N in the file takes precedence; step at least 1, on overflow B192 suggests a smaller one.", "default": "10", "default_text": "", "repeat": false, "required": false },
         { "flag": "--step", "short": "", "value": "n", "group": "ausgabe", "help": "Step size of the automatic line numbers. An invalid number is silently replaced by the default. A line #numbering start=N step=N in the file takes precedence; step at least 1, on overflow B192 suggests a smaller one.", "default": "10", "default_text": "", "repeat": false, "required": false },
-        { "flag": "--check", "short": "", "value": "", "group": "ausgabe", "help": "Check only: print warnings (B150–B159, B167), write no file.", "default": "", "default_text": "", "repeat": false, "required": false },
+        { "flag": "--check", "short": "", "value": "", "group": "ausgabe", "help": "Check only: print warnings (B150–B159, B167, B202), write no file.", "default": "", "default_text": "", "repeat": false, "required": false },
         { "flag": "--compact", "short": "", "value": "", "group": "ausgabe", "help": "Remove spaces inside statements where that changes nothing (Commodore only; saves memory and run time). Strings, REM and DATA stay.", "default": "", "default_text": "", "repeat": false, "required": false },
+        { "flag": "--strip-rem", "short": "", "value": "", "group": "ausgabe", "help": "Do not put REM comments into the program. Lines with REM only are dropped; a line that is a jump target stays as an empty REM. Strings and DATA stay, the source stays unchanged.", "default": "", "default_text": "", "repeat": false, "required": false },
         { "flag": "--no-check", "short": "", "value": "", "group": "ausgabe", "help": "Skip the syntax check while translating.", "default": "", "default_text": "", "repeat": false, "required": false },
         { "flag": "--disable", "short": "", "value": "codes", "group": "ausgabe", "help": "Switch off individual warnings, codes separated by commas (e.g. B150,B154). Errors cannot be switched off.", "default": "", "default_text": "", "repeat": false, "required": false },
         { "flag": "--warn-deprecated", "short": "", "value": "", "group": "ausgabe", "help": "Reports deprecated directive names in the assembler sources included with #asm (warning W222). Output bytes stay the same.", "default": "", "default_text": "", "repeat": false, "required": false },

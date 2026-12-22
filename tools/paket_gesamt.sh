@@ -21,7 +21,7 @@ cp tools/paket_pruefen.sh tools/check_app_start.py $P/
 cp docs/rundgang-0.3.1.md $P/RUNDGANG-0.3.1.md
 cargo build --release -p vc-cli 2>&1 | tail -1
 rm -rf $P/vcc-test; mkdir -p $P/vcc-test; cp tools/paket-vorlagen/vcc-test/* $P/vcc-test/; cp target/release/vcc $P/vcc-test/vcc; chmod +x $P/vcc-test/*.command $P/vcc-test/vcc
-grep -q "CBM-II (CBM2)" $P/LIESMICH.md 2>/dev/null || printf "\n## Hinweis\nCBM-II (CBM2) ist als Zielsystem entfallen: Beispiele, Vorlage und Chips gibt es nicht mehr; alte Projekte mit Ziel cbm2 melden beim Bauen „target-cbm2-entfernt“.\n" >> $P/LIESMICH.md
+grep -q "CBM-II (CBM2)" $P/LIESMICH.md 2>/dev/null || printf "\n## Hinweis\nCBM-II (CBM2) ist als Zielsystem entfallen: Beispiele, Vorlage und Chips gibt es nicht mehr; alte Projekte mit Ziel cbm2 melden beim Build „target-cbm2-entfernt“.\n" >> $P/LIESMICH.md
 cat > $P/_start.sh <<'EOT'
 #!/bin/zsh
 # Gemeinsamer Start: eigener Einstellungs- und Projektordner je Variante (home/<name>), echte Einstellungen bleiben unberührt.
@@ -50,18 +50,18 @@ mk() { f=$P/start-$1.command; printf '#!/bin/zsh\n# %s\nexec "$(dirname "$0")/_s
 mk rundgang "Startseite, eigene Einstellungen (Kopie der echten)" "rundgang kopie -"
 mk assistent "Leere Konfiguration: der Einrichtungsassistent muss von selbst kommen" "assistent leer -"
 mk assistent-mit-projekt "Leere Konfiguration und Projekt: erst Projekt, dann Assistent" "assistent-proj leer c64/jumprun"
-mk editor "Editor, Bauen, Starten" "editor kopie c64/jumprun --open jumprun.asm"
+mk editor "Editor, Build, Starten" "editor kopie c64/jumprun --open jumprun.asm"
 mk tracker-c64 "Tracker (SID)" "tracker kopie c64/musik --open music/tune.vcsong"
 mk tracker-atari "Tracker (POKEY)" "tracker kopie atari/musik --open music/tune_pokey.vcsong"
 mk include "Include-Absprung im Code-Editor" "include kopie c64/sprite_demo --open sprite_demo.asm"
 mk markdown "Markdown: Vorschau und Schreibhilfen" "markdown kopie c64/jumprun --open README.md"
-mk karten "Karten-Editor (Bank mit Levels)" "grafik kopie c64/gfx_demo --open graphics/level.vcscreen"
+mk karten "Map-Editor (Bank mit Levels)" "grafik kopie c64/gfx_demo --open graphics/level.vcscreen"
 mk basic "BASIC: #define, #if, #asm (Rundgang 47 bis 49)" "basic kopie c64/basic_test --open test.bas"
 mk debug "Debuggen" "debug kopie c64/jumprun --view debug"
 mk sprites "Sprite-Editor" "grafik kopie c64/sprite_demo --open graphics/hero.vcsprite"
 mk zeichensatz "Zeichensatz" "grafik kopie c64/gfx_demo --open graphics/font.vcchar"
 mk palette "Palette" "grafik kopie mega65/pal_demo --open graphics/pal65.vcpal"
-mk kacheln "Kacheln" "grafik kopie c64/gfx_demo --open graphics/level_tiles.vctiles"
+mk kacheln "Tiles" "grafik kopie c64/gfx_demo --open graphics/level_tiles.vctiles"
 mk bildschirm "Bildschirm" "grafik kopie c64/gfx_demo --open graphics/title.vcscreen"
 mk hex "Hex" "daten kopie c64/jumprun --view daten:hex"
 mk speicher "Speicherkarte" "daten kopie c64/jumprun --view daten:speicher"
@@ -73,5 +73,5 @@ mk englisch "Englische Oberfläche (Stichprobe)" "englisch leer c64/gfx_demo --o
 mkdir -p $P/home/englisch/config $P/home/englisch/VintageCoder
 printf '{"schema_version":2,"language":"en","updates":{"check":"never"}}\n' > $P/home/englisch/config/settings.json
 cd $R && zsh tools/paket_pruefen.sh $P/VintageCoder.app --start
-# Jede im Rundgang genannte Paketdatei muss im Paket liegen (sonst bricht der Bau ab)
+# Jede im Rundgang genannte Paketdatei muss im Paket liegen (sonst bricht der Build ab)
 python3 tools/check_paket_rundgang.py $P

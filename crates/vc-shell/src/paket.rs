@@ -69,7 +69,7 @@ pub fn angaben(p: &Paket, datei: &Path, data: &Path, ziel_ordner: &Path) -> Valu
     rom_ordner.dedup();
     json!({
         "file": datei.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
-        "name": m.project.name, "systems": m.project.targets.iter().map(|t| json!({ "name": systemname(t), "installed": installiert.contains(&t.as_str()), "emulator": emulator_da(data, t) })).collect::<Vec<_>>(),
+        "name": m.project.name, "systems": m.project.targets.iter().map(|t| json!({ "name": systemname(t), "installed": installiert.contains(&vc_target::canonical_id(t)), "emulator": emulator_da(data, t) })).collect::<Vec<_>>(),
         "version": m.vintagecoder_version, "created": m.created, "license": m.license, "description": m.description, "format": m.format, "id": m.content_id,
         "files": dateien.iter().map(|(f, s)| json!([f, s])).collect::<Vec<_>>(), "total": dateien.iter().map(|f| f.1).sum::<u64>(), "romDirs": rom_ordner,
         "externals": p.externe(), "projectDir": m.project.dir,

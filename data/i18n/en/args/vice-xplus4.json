@@ -167,8 +167,8 @@
    "status": "maschinell"
   },
   "/params/5/hint": {
-   "de": "Welches Modell der 264er-Reihe nachgebildet wird.",
-   "en": "Which model of the 264 series is emulated.",
+   "de": "Welches Modell der 264er-Reihe nachgebildet wird. Überschreibt die Projekteinstellung (Speicher und Videonorm).",
+   "en": "Which model of the 264 series is emulated. Overrides the project setting (memory and video standard).",
    "status": "maschinell"
   },
   "/params/5/choices/1/label": {

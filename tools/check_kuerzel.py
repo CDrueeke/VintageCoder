@@ -19,7 +19,8 @@ VOLL = [ROOT / "docs" / "handbuch" / "kapitel" / "23-kuerzel-faq.md", ROOT / "cr
 GESAMT = sorted((ROOT / "docs" / "handbuch" / "kapitel").glob("*.md")) + sorted((ROOT / "crates" / "vc-ide" / "help").glob("*.md"))
 # feste Tasten, die nicht in der Befehlstabelle stehen (Editor, Studios, Suchleiste, Tracker): dürfen im Text vorkommen
 FEST = {"Cmd+A", "Cmd+C", "Cmd+X", "Cmd+V", "Cmd+Umschalt+Z", "Cmd+Y", "Cmd+D", "Cmd+Rechts", "Cmd+Links", "Cmd+Oben", "Cmd+Unten", "Cmd+Alt+Oben", "Cmd+Alt+Unten", "Cmd+Mausrad", "Cmd+Klick", "Umschalt+F10",
-        "Cmd+Umschalt+Klick", "Cmd+Alt+Klick", "Cmd+Enter", "Cmd+Umschalt+Enter", "Cmd+Umschalt+Rechts", "Cmd+Umschalt+Links", "Cmd+Backspace", "Cmd+Entf", "Cmd+Home", "Cmd+End", "Cmd+Leertaste"}
+        "Cmd+Umschalt+Klick", "Cmd+Alt+Klick", "Cmd+Enter", "Cmd+Umschalt+Enter", "Cmd+Umschalt+Rechts", "Cmd+Umschalt+Links", "Cmd+Backspace", "Cmd+Entf", "Cmd+Home", "Cmd+End", "Cmd+Leertaste",
+        "Cmd+Alt+O", "Cmd+Alt+I", "Cmd+Alt+U"}   # Mac-Kürzel der Debug-Schritte (über, hinein, hinaus) statt F10, F11, Umschalt+F11; Quelle: tasten_fuer in vc-commands
 
 
 def norm(s):

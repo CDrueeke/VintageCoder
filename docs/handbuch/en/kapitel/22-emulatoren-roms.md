@@ -8,7 +8,7 @@ siehe_auch: [installation, systeme, hardware, kuerzel-faq]
 referenz: [roms, emulators, linux, settings]
 teil: Part VI: Reference
 i18n_status: maschinell
-i18n_quelle: 40eb93cf95a5
+i18n_quelle: ad77b46ca186
 ---
 
 # ROM files and emulators on Linux

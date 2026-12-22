@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Textbildschirm (`.vcscreen` mit `chars` und `attrs`, Profil `*.screen.text`) ohne Oberfläche: Zeichen- und Farbraster, Zeichensatz,
 //! Werkzeuge (Zeichen, Text, Füllen, Rahmen, Pipette, Löschen), Rückgängig, Speichern. Die Oberfläche zeigt nur an und leitet Mausaktionen weiter.
-//! Kachel-/Bank-Bildschirme (`screens`) und Kachelsätze haben eigene Modelle.
+//! Tile-/Bank-Bildschirme (`screens`) und Tilesets haben eigene Modelle.
 use crate::glyphs::{bildschirmcode, Bild, Glyphs, McCols};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
@@ -74,6 +74,10 @@ impl ScreenDoc {
     pub fn kann_undo(&self) -> bool { !self.undo.is_empty() }
     pub fn kann_redo(&self) -> bool { !self.redo.is_empty() }
     fn glyphs_neu(&mut self) { self.glyphs = self.media["charset"].as_str().and_then(|c| Glyphs::laden(&self.root, c)) }
+    /// Die Datei des Dokuments wurde im Projekt umbenannt oder verschoben: ab jetzt gilt `neu` (Pfad unter `root`)
+    pub fn pfad_wechseln(&mut self, root: &std::path::Path, neu: &str) { self.rel = neu.to_string(); self.abs = root.join(neu); }
+    /// Datei, in die das Speichern schreibt
+    pub fn datei(&self) -> std::path::PathBuf { self.abs.clone() }
     pub fn save(&mut self) -> Result<(), String> {
         vc_core::atomar::schreiben(&self.abs, vc_media::project::format_media(&self.media)).map_err(|e| format!("{}: {e}", self.rel))?;
         self.saved = self.media.to_string(); self.status = vc_i18n::t!("screendoc-gespeichert"); Ok(())

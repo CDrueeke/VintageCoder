@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Projekt kopieren: der ganze Projektordner wird unter einem neuen Namen angelegt; die Projektdatei (`*.vcprj`) bekommt den neuen
-//! Namen (Dateiname und `project.name`). Standardmäßig bleiben der Bauordner `build/` (lässt sich neu erzeugen) und der Git-Ordner
+//! Namen (Dateiname und `project.name`). Standardmäßig bleiben der Build-Ordner `build/` (lässt sich neu erzeugen) und der Git-Ordner
 //! `.git/` (die Kopie soll ein eigenes Projekt werden) zurück; beides lässt sich einschalten. Es wird zuerst in einen Zwischenordner
 //! kopiert und erst am Ende umbenannt: schlägt etwas fehl, bleibt nichts Halbes zurück.
 use std::path::{Path, PathBuf};
@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 /// Was mitkopiert wird
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Options {
-    /// Bauordner `build/` mitkopieren
+    /// Build-Ordner `build/` mitkopieren
     pub with_build: bool,
     /// Git-Ordner `.git/` mitkopieren (die Kopie hat dann dieselbe Versionsgeschichte)
     pub with_git: bool,
@@ -134,7 +134,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d); std::fs::create_dir_all(&d).unwrap(); d
     }
 
-    /// Beispielprojekt mit Quelltext, Medium, Bauordner, Git-Ordner und Systemmüll
+    /// Beispielprojekt mit Quelltext, Medium, Build-Ordner, Git-Ordner und Systemmüll
     fn sample(root: &Path) {
         std::fs::create_dir_all(root.join("src/lib")).unwrap(); std::fs::create_dir_all(root.join("build")).unwrap(); std::fs::create_dir_all(root.join(".git")).unwrap();
         std::fs::write(root.join("Alt.vcprj"), "{\n  \"format\": 1,\n  \"project\": {\"name\": \"Alt\", \"description\": \"Beschreibung\", \"eigen\": 7},\n  \"main\": \"src/a.asm\"\n}\n").unwrap();

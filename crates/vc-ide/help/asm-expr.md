@@ -56,7 +56,7 @@ Mit `<` und `>` (siehe unten) holst du Low- und High-Byte eines 16-Bit-Wertes he
 | Program Counter | `*` | Adresse des aktuellen Befehls bzw. der aktuellen Datenzeile |
 | Chip-Register | `vic2.border` | Adresse laut Hardware-Datenbank des Zielsystems |
 | Scope-Name | `init.loop`, `music.play` | Symbol in einem Namensraum |
-| `pi` | `pi` | die Kreiszahl 3.14159… |
+| `pi` | `pi` | die Kreiszahl 3.14159…; ein eigenes Symbol `pi` hat Vorrang |
 
 Das Sternchen steht an zwei Stellen mit verschiedener Bedeutung: am **Zeilenanfang** vor `=` ist es der Program Counter setzen (`*= $c000`), im **Ausdruck** ist es der Program Counter lesen, und zwischen zwei Zahlen ist es das Malzeichen.
 
@@ -129,6 +129,34 @@ Es gibt kein `**`, kein `? :`, kein `and`/`or`/`not` und kein einfaches `=` als 
 
 ```text
 error[E202]: Division durch 0 in '1 / 0'
+```
+
+### Vorzeichen und Klammern
+
+Vorzeichen stehen vor dem Wert und dürfen sich häufen: `--3` ist 3, `!!5` ist 1, `<>$1234` ist das Low-Byte des High-Bytes (`$12`). Ein Index in eckigen Klammern bindet stärker als das Vorzeichen: `-t[0]` ist das negierte erste Element.
+
+```asm
+.var t = [1, 2]
+        .byte --3, !!5, <>$1234, -t[0]
+;= 03 01 12 ff
+```
+
+### Vergleiche hintereinander
+
+Vergleiche werden wie alles andere von links nach rechts gerechnet. `1 < 2 < 1` ist `(1 < 2) < 1`, also `1 < 1`, also 0. Für „liegt zwischen“ schreibst du `a < x && x < b`.
+
+```asm
+        .byte 1 < 2 < 1, 2 == 2 == 1
+;= 00 01
+```
+
+### Schieben und große Werte
+
+`>>` erhält das Vorzeichen: `-5 >> 1` ist −3. `<<` und `>>` verschieben höchstens um 63 Stellen; größere Anzahlen werden modulo 64 genommen. `+ - *` laufen bei Überschreiten von 64 Bit ohne Meldung um. Das fällt erst auf, wenn der Wert nicht in die Zelle passt. `~` kehrt alle 64 Bit um, in einem Byte bleiben die unteren acht.
+
+```asm
+        .byte -5 >> 1, ~5
+;= fd fa
 ```
 
 ## Low-Byte und High-Byte: `<` und `>`
@@ -241,6 +269,36 @@ error[E202]: abs() erwartet 1 Argument(e), erhalten 2 in 'abs(1, 2)'
 ;= 01 01 03
 ```
 
+### Runden im Vergleich
+
+| Wert | `int` | `floor` | `ceil` | `round` |
+|---|---|---|---|---|
+| 2.5 | 2 | 2 | 3 | 3 |
+| −2.5 | −2 | −3 | −2 | −3 |
+| 2.9 | 2 | 2 | 3 | 3 |
+
+```asm
+        .byte int(-2.5), floor(-2.5), ceil(-2.5), round(-2.5)
+;= fe fd fe fd
+```
+
+Ein Ergebnis, das keine endliche Zahl ist, meldet **E202**, etwa `sqrt(-1)` oder `log(0)`.
+
+```asm fehler
+ .byte sqrt(-1)
+```
+
+```text
+error[E202]: Ergebnis ist keine endliche Zahl in 'sqrt(-1)'
+```
+
+`range` nimmt auch eine negative Schrittweite: `range(5, 0, -2)` ergibt `[5, 3, 1]`, und `range(2, 2)` ist leer.
+
+```asm
+        .byte range(5, 0, -2), len(range(2, 2))
+;= 05 03 01 00
+```
+
 ### Sinustabelle (Beispiel für Kommazahlen und `.repeat`)
 
 Eine Sinuskurve mit 256 Werten von 1 bis 255, wie sie für Sprite-Bewegungen oder Rasterbalken gebraucht wird:
@@ -286,9 +344,11 @@ Sich wiederholende Rechnungen packst du in eine eigene Funktion. Sie besteht aus
 
 Regeln:
 
-- Die Funktion gilt ab der Zeile, in der sie steht.
-- Sie sieht ihre Parameter, Konstanten, Variablen, eingebaute und früher definierte eigene Funktionen.
-- **Keine Rekursion** (die Funktion ruft sich selbst), keine doppelten Namen und keine Namen der eingebauten Funktionen – das sind Fehler (**E204**, bei Rekursion **E202**).
+- Die Funktion gilt ab der Zeile, in der sie steht. Ein Aufruf weiter oben meldet **E202**.
+- Sie sieht ihre Parameter, Konstanten, Variablen, eingebaute und eigene Funktionen. Variablen liest sie mit dem Wert, den sie **beim Aufruf** haben; eine andere eigene Funktion muss beim Aufruf schon definiert sein.
+- Eigene Funktionsnamen unterscheiden Groß- und Kleinschreibung. Eine Funktion in einem Scope ist trotzdem überall aufrufbar.
+- Parameter können Listen sein.
+- **Keine Rekursion** (die Funktion ruft sich selbst) und keine doppelten Namen. Nimm auch keinen Namen einer eingebauten Funktion; der Assembler weist jede davon zurück, auch `next` und `align`. Das sind Fehler (**E204**, bei Rekursion **E202**).
 - Mehrere Anweisungen in einer Funktion („Block-Funktion“) gibt es nicht. Brauchst du das, nimm ein [Makro](help:asm-macros).
 - Die Argumentzahl muss stimmen (**E202**).
 
@@ -299,6 +359,14 @@ Regeln:
 
 ```text
 error[E202]: f() erwartet 1 Argument(e), erhalten 2 in 'f(1, 2)'
+```
+
+```asm
+.var basis = 1
+.function f(a) = a + basis
+.var basis = 5
+        .byte f(1)          ; 5 zählt, nicht 1
+;= 06
 ```
 
 ## Listen
@@ -327,8 +395,16 @@ Eine **Liste** ist eine Folge von Zahlen in eckigen Klammern. Listen gibt es nur
 - Listen können Listen enthalten; bei der Ausgabe werden sie flach aufgelöst.
 - Eine Liste ist **keine Zahl**: `lda #t` oder `t + 1` sind Fehler (**E202**). Nur `Liste + Liste` und `Liste * Zahl` gehen.
 - Einzelne Elemente ändern (`t[1] = 5`) geht nicht. Baue die Liste neu auf, zum Beispiel mit `t = t[:1] + [5] + t[2:]`.
-- Ein Index außerhalb der Liste ist **E202**.
+- Ein Index außerhalb der Liste ist **E202**. Ein Ausschnitt darf dagegen über das Ende reichen; er ist dann kürzer oder leer.
+- Negative Zahlen zählen auch in Ausschnitten vom Ende: `t[-2:]` sind die letzten zwei, `t[:-1]` alle bis auf das letzte.
+- Listen lassen sich nicht mit `==` vergleichen.
 - `.const` nimmt nur Zahlen; Listen gehören in `.var`.
+
+```asm
+.var t = [1, 2, 3]
+        .byte t[-2:], len(t[5:]), t[:-1]
+;= 02 03 00 01 02
+```
 
 Eine Liste baust du in einer Schleife auf (hier für eine Tabelle, die auch zum Weiterrechnen taugt):
 

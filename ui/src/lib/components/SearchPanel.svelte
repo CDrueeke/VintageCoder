@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import Switch from "./Switch.svelte";
   import type { SearchHit } from "../api";
   import { jumpTo } from "../editor.svelte";
   import { t } from "../i18n.svelte";
@@ -14,7 +15,7 @@
 <div class="s">
   <div class="bar">
     <input bind:this={input} type="search" bind:value={search.text} placeholder={t("search-placeholder")} aria-label={t("search-label")} oninput={searchSoon} onkeydown={key} />
-    <label class="chk"><input type="checkbox" bind:checked={search.case} onchange={() => void startSearch()} /> {t("cm-match-case")}</label>
+    <span class="chk"><Switch bind:checked={search.case} label={t("cm-match-case")} onchange={() => void startSearch()} data={{ "data-search": "case" }} /></span>
     {#if search.running}<button type="button" class="btn" onclick={() => void cancelSearch()}>{t("search-abbrechen")}</button>{/if}
     <span class="info" role="status" aria-live="polite">
       {#if search.running}{t("search-laeuft", { n: search.hits.length })}
@@ -38,14 +39,14 @@
 
 <style>
   .s { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .bar { display: flex; align-items: center; gap: 10px; padding: 6px 10px; }
-  .bar input[type="search"] { flex: 1; max-width: 420px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line2); background: var(--card); color: var(--text); font: inherit; font-size: 12.5px; }
+  .bar { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-1) var(--s-2); }
+  .bar input[type="search"] { flex: 1; max-width: 420px; padding: 4px 8px; border-radius: var(--r-sm); border: 1px solid var(--line2); background: var(--card); color: var(--text); font: inherit; font-size: var(--fs-2); }
   .bar input[type="search"]:focus-visible { outline: none; box-shadow: var(--focus); }
-  .chk { font-size: 12px; color: var(--dim); display: flex; gap: 4px; align-items: center; }
-  .info { font-size: 12px; color: var(--dim); }
-  ul { list-style: none; margin: 0; padding: 0 0 14px; overflow: auto; flex: 1; }
-  .file { padding: 4px 12px 1px; font-size: 11.5px; color: var(--dim); }
-  .row { display: flex; gap: 10px; width: 100%; text-align: left; padding: 1px 12px; border: 0; background: none; color: var(--text); font-size: 12px; cursor: pointer; }
+  .chk { font-size: var(--fs-2); color: var(--dim); display: flex; gap: 4px; align-items: center; }
+  .info { font-size: var(--fs-2); color: var(--dim); }
+  ul { list-style: none; margin: 0; padding: 0 0 var(--s-3); overflow: auto; flex: 1; }
+  .file { padding: var(--s-1) var(--s-3) 0; font-size: var(--fs-1); color: var(--dim); }
+  .row { display: flex; gap: var(--s-2); width: 100%; text-align: left; padding: 0 var(--s-3); border: 0; background: none; color: var(--text); font-size: var(--fs-2); cursor: pointer; }
   .row:hover { background: var(--accentbg); }
   .row:focus-visible { outline: none; box-shadow: var(--focus); }
   .ln { flex: none; width: 44px; text-align: right; color: var(--faint); }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Notenkonstanten und Frequenztabellen (`data/sys/<system>/notes.inc`, erzeugt von `tools/gen_notes.py`):
-//! jede Datei baut in PAL und NTSC fehlerfrei, die Konstanten stimmen mit dem Tracker überein, und Stichproben der Tabellen
+//! der Build jeder Datei gelingt in PAL und NTSC fehlerfrei, die Konstanten stimmen mit dem Tracker überein, und Stichproben der Tabellen
 //! (A4 = 440 Hz, C4, tiefste/höchste Note) entsprechen den physikalischen Formeln.
 use std::collections::BTreeMap;
 use std::path::PathBuf;

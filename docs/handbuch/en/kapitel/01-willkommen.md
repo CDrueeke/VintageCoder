@@ -8,7 +8,7 @@ siehe_auch: [installation, erstes-projekt, oberflaeche]
 referenz: [start, settings, roms, linux]
 teil: Part I: Getting started
 i18n_status: maschinell
-i18n_quelle: 4bdc83f63085
+i18n_quelle: 2689bebfe216
 ---
 
 # Welcome to VintageCoder
@@ -43,7 +43,7 @@ The user interface knows six target systems. You choose them in the dialog **Cre
 |---|---|---|
 | Commodore 64 (C64) | 6510, VIC-II (graphics), SID (sound) | VICE x64sc (cycle-exact) or x64 (fast) |
 | Commodore 128 (C128) | 8502, VIC-IIe, VDC (80 columns) | VICE x128 |
-| C16 / Plus/4 | 7501/8501, TED | VICE xplus4 |
+| Plus/4 / C16 | 7501/8501, TED | VICE xplus4 |
 | VIC-20 | 6502, VIC | VICE xvic |
 | Atari 800 XL / XE | 6502C, ANTIC, GTIA, POKEY | Altirra (Windows only) or atari800 |
 | MEGA65 | 45GS02, VIC-IV, 40 MHz | Xemu (xmega65) |
@@ -59,7 +59,7 @@ How you install VintageCoder, set it up with the **setup assistant**, check the 
 
 The **start page** (the main section **Home**) appears as long as no project is open. It has the cards **New project**, **Open project**, **Open example** and **Open package**, the link **Choose project file (.vcprj) …**, the list **Recently opened projects**, the **Example projects** and, at the bottom, the box **Toolchain and hardware** with the **detected emulators** (ready or not found) and the **quick reference** of the most important keyboard shortcuts. As long as the setup has not been completed, the window **Welcome to VintageCoder** with **Start setup**, **Later** and **Do not ask again** appears at start-up; the **setup assistant** never opens uninvited.
 
-![The start page with no project open: the title VintageCoder, the cards 'New project', 'Open project', 'Open example' and 'Open package', the link 'Choose project file (.vcprj) ...', the section 'Recently opened projects' (still empty), and the 'Example projects' with filters per system and cards with 'Open' and 'Copy ...'.](bild:willkommen-seite "The start page appears as long as no project is open.")
+![The start page with no project open: the title VintageCoder, the cards 'New project', 'Open project', 'Open example' and 'Open package', the link 'Choose project file (.vcprj)', the section 'Recently opened projects' (still empty), next to it the card TOURS with the quick tour and the filters Everything, Layout, Project, Code, Graphics, Music, Data and Debug, and below it the example projects with filters per system and cards with 'Open' and 'Copy'.](bild:willkommen-seite "The start page appears as long as no project is open.")
 
 ## The most important terms
 
@@ -74,6 +74,8 @@ The **start page** (the main section **Home**) appears as long as no project is 
 | ROM | operating system, BASIC or character set of the old computer as a file |
 
 The glossary at the end of the user manual explains more terms.
+
+**Note on accuracy and licence.** This documentation was compiled to the best of our knowledge. It may still contain errors; the disclaimer of the licence applies. The text is licensed under CC BY 4.0, the code examples under MIT-0 (details in `LICENSING.md`).
 
 ## Keyboard shortcuts in this manual
 

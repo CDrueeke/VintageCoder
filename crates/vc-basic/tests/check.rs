@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Syntaxprüfung (Stufe 1 und 2): je Code ein positiver und ein negativer Test, Abschalten, Einbindung in den Bau.
+//! Syntaxprüfung (Stufe 1 und 2): je Code ein positiver und ein negativer Test, Abschalten, Einbindung in den Build.
 use std::path::{Path, PathBuf};
 use vc_basic::check::{check_cbm, CheckOptions};
 use vc_basic::{compile_plain_cbm, Dialect, PlainOptions};
@@ -155,5 +155,16 @@ fn basic65_directory_und_getkey_sind_bekannte_woerter() {
     // das ROM bildet `DIRECTORY` aus `DIR` und `ECTORY`: keine Warnung B157
     for src in ["10 directory\n", "10 directory \"*\",u9\n", "10 getkey a$\n", "#longnames\n10 directory\n"] {
         assert!(!codes(src, "basic65").contains(&"B157"), "{src}: {:?}", codes(src, "basic65"));
+    }
+}
+
+#[test]
+fn b151_resume_next_ist_keine_schleife() {
+    for d in ["basic35", "basic7", "basic65"] {
+        assert!(codes("10 TRAP 100\n20 PRINT 1/0\n30 END\n100 RESUME NEXT\n", d).is_empty(), "{d}: {:?}", codes("100 RESUME NEXT\n", d));
+        // die Schleife davor bleibt offen, ein echtes NEXT dahinter schließt sie
+        assert!(codes("10 FOR I=1 TO 3\n20 RESUME NEXT\n30 NEXT\n", d).is_empty(), "{d}");
+        assert!(codes("10 FOR I=1 TO 3\n20 RESUME NEXT\n", d).contains(&"B151"), "{d}");
+        assert!(codes("10 RESUME NEXT:NEXT\n", d).contains(&"B151"), "{d}");
     }
 }

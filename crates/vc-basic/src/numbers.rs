@@ -24,22 +24,29 @@ pub struct NumberRules {
     pub keep_default: bool,
     /// `%0`–`%3` allein sind eigene Konstanten (Turbo-BASIC XL, Token `per0`–`per3`)
     pub single_digit_constants: bool,
+    /// größte Adresse für `PEEK`, `POKE`, `WAIT` (`addressMax.memory`; BASIC 65: 28 Bit, ab `$10000` ohne Rücksicht auf `BANK`)
+    pub address_max: u32,
+    /// größte Adresse für `SYS` (`addressMax.sys`; BASIC 65: Bänke 0–5)
+    pub sys_max: u32,
 }
 
 impl Default for NumberRules {
-    fn default() -> Self { NumberRules { hex: false, bin: false, bits: 32, keep_default: false, single_digit_constants: false } }
+    fn default() -> Self { NumberRules { hex: false, bin: false, bits: 32, keep_default: false, single_digit_constants: false, address_max: 0xFFFF, sys_max: 0xFFFF } }
 }
 
 impl NumberRules {
     pub(crate) fn from_json(v: &serde_json::Value) -> NumberRules {
-        let n = &v["numberLiterals"];
-        if !n.is_object() { return NumberRules::default(); }
+        let (n, a) = (&v["numberLiterals"], &v["addressMax"]);
+        let max = |k: &str| a[k].as_u64().map_or(0xFFFF, |x| x.min(u32::MAX as u64) as u32);
+        let base = NumberRules { address_max: max("memory"), sys_max: max("sys"), ..Default::default() };
+        if !n.is_object() { return base; }
         NumberRules {
             hex: n["hex"].as_bool().unwrap_or(false),
             bin: n["bin"].as_bool().unwrap_or(false),
             bits: n["bits"].as_u64().unwrap_or(32).clamp(1, 32) as u8,
             keep_default: n["keepByDefault"].as_bool().unwrap_or(false),
             single_digit_constants: n["singleDigitConstants"].as_bool().unwrap_or(false),
+            ..base
         }
     }
 }
@@ -59,7 +66,7 @@ pub struct NumberOptions {
     pub data: bool,
     /// Der Quelltext hat `#longnames`: Namen sind ganze Wörter (kein Schlüsselwort mitten im Namen wie `ON` in `position`)
     pub whole_words: bool,
-    /// Adresse über 65535 und `POKE`-Wert über 255 (B134, B135): Warnung, Fehler (›streng‹) oder aus. B137 ist immer nur ein Hinweis
+    /// Adresse über dem Bereich des Dialekts (meist 65535) und `POKE`-Wert über 255 (B134, B135): Warnung, Fehler (›streng‹) oder aus. B137 ist immer nur ein Hinweis
     pub ranges: RangeCheck,
 }
 
@@ -386,16 +393,20 @@ fn const_arg(ch: &[char], mut i: usize, o: &NumberOptions, lx: &Lexicon) -> Opti
 
 /// B134/B135: Konstanten hinter `POKE`, `PEEK`, `SYS`, `WAIT` (und `USR` beim Atari)
 fn check_args(ch: &[char], mut i: usize, kw: &str, lx: &Lexicon, o: &NumberOptions, out: &mut Scan, roles_out: &mut Vec<(usize, Role)>) {
-    // Rollen der Argumente: A = Adresse (0–65535), B = Byte (0–255)
+    // Rollen der Argumente: A = Adresse (0 bis zur Grenze des Dialekts), B = Byte (0–255)
     let roles: &[char] = match kw { "POKE" => &['A', 'B'], "PEEK" | "SYS" => &['A'], "WAIT" => &['A', 'B', 'B'], "USR" if matches!(lx, Lexicon::Atari(_)) => &['A'], _ => return };
     if matches!(kw, "PEEK" | "USR") { while i < ch.len() && ch[i] == ' ' { i += 1; } if ch.get(i) == Some(&'(') { i += 1; } else { return; } }
     let error = o.ranges == RangeCheck::Error;
+    let max = if kw == "SYS" { lx.rules().sys_max } else if kw == "USR" { 0xFFFF } else { lx.rules().address_max };
     for role in roles {
         let Some((s, e, v, next)) = const_arg(ch, i, o, lx) else { return };
         if ch.get(s) != Some(&'-') { roles_out.push((s, if *role == 'A' { Role::Address } else { Role::Value })); }
         if o.ranges == RangeCheck::Off { if ch.get(next) != Some(&',') { return; } i = next + 1; continue; }
         match role {
-            'A' if !(0..=65535).contains(&v) => out.notes.push(Note::new(s, e, "B134", error, msg!("diag-basic-b134-address-range", v = v))),
+            'A' if !(0..=max as i64).contains(&v) => {
+                let grenze = if max > 0xFFFF { format!("${max:X}") } else { max.to_string() };
+                out.notes.push(Note::new(s, e, "B134", error, msg!("diag-basic-b134-address-range", v = v, max = grenze.as_str())));
+            }
             'B' if !(0..=255).contains(&v) => out.notes.push(Note::new(s, e, "B135", error, msg!("diag-basic-b135-value-range", v = v, kw = kw))),
             _ => {}
         }

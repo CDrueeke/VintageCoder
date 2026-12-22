@@ -6,7 +6,7 @@ Beispiel für Turbo BASIC XL ohne Zeilennummern (`PROC`/`EXEC`, `WHILE`, `REPEAT
 
 1. Projekt öffnen und **F5** drücken. Es erscheint das Banner „Diskette fehlt“.
 2. **Bereitstellen …** wählen und deine Diskette (am besten eine Kopie, `.atr`) auswählen.
-3. **F5** drücken: VintageCoder baut `build/balken.atr` mit dem Programm als `AUTORUN.BAS` und startet sie im Emulator (atari800).
+3. **F5** drücken: VintageCoder erzeugt per Build `build/balken.atr` mit dem Programm als `AUTORUN.BAS` und startet sie im Emulator (atari800).
 
 Die Kopie liegt danach in `turbo/` und steht in der `.gitignore`. Mehr: Hilfeseite „Turbo BASIC XL: Diskette“.
 

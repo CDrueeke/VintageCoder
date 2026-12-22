@@ -28,9 +28,9 @@ Nichts. Einzelne Begriffe erklärt außerdem das Glossar am Ende des Anwenderhan
 | in Assembler oder BASIC programmieren | [Assembler (VCASM) für Einsteiger](kapitel:assembler), [BASIC in der IDE](kapitel:basic) |
 | einen Fehler im laufenden Programm suchen | [Der Debugger](kapitel:debugger) |
 | mein Programm automatisch prüfen | [Automatisch testen](kapitel:tests) |
-| Grafik zeichnen | [Grafik und Klang im Überblick](kapitel:grafik-ueberblick), [Sprite- und PMG-Editor](kapitel:sprites), [Zeichensatz-Editor](kapitel:zeichensatz), [Bildschirm- und Kachel-Editor](kapitel:bildschirm-kacheln) |
+| Grafik zeichnen | [Grafik und Klang im Überblick](kapitel:grafik-ueberblick), [Sprite- und PMG-Editor](kapitel:sprites), [Zeichensatz-Editor](kapitel:zeichensatz), [Bildschirm- und Tile-Editor](kapitel:bildschirm-kacheln) |
 | Musik machen | [Der Tracker](kapitel:tracker), [PLAY-Tracker (MEGA65)](kapitel:play-tracker) |
-| eine Diskette bauen oder ansehen | [Disketten](kapitel:disketten) |
+| eine Diskette erzeugen oder ansehen | [Disketten](kapitel:disketten) |
 | auf einem echten Gerät starten | [Echte Hardware](kapitel:hardware) |
 | das Projekt weitergeben | [Projekt weitergeben](kapitel:weitergeben) |
 | ROM-Dateien ablegen oder Emulatoren unter Linux installieren | [ROM-Dateien und Emulatoren unter Linux](kapitel:emulatoren-roms) |
@@ -54,12 +54,13 @@ Nichts. Einzelne Begriffe erklärt außerdem das Glossar am Ende des Anwenderhan
 | Disketten-Image | [Disketten](kapitel:disketten) |
 | Export | [Grafik und Klang im Überblick](kapitel:grafik-ueberblick) |
 | Haltepunkt | [Der Debugger](kapitel:debugger), [Der Code-Editor](kapitel:editor) |
+| Haltepunkt mit Bedingung (BASIC) | [BASIC debuggen](kapitel:basic-debugger) |
 | JTAG-Adapter | [Echte Hardware](kapitel:hardware) |
-| Kacheln | [Bildschirm- und Kachel-Editor](kapitel:bildschirm-kacheln) |
 | Kommandozeile (`vcc`) | [Installation und Ersteinrichtung](kapitel:installation), [Automatisch testen](kapitel:tests), [Disketten](kapitel:disketten), [Projekt weitergeben](kapitel:weitergeben) |
 | Label | [Assembler (VCASM) für Einsteiger](kapitel:assembler), [BASIC in der IDE](kapitel:basic) |
 | Lizenz | [Lizenz und Danksagungen](kapitel:lizenz), [Projekt weitergeben](kapitel:weitergeben) |
 | Makro | [Assembler (VCASM) für Einsteiger](kapitel:assembler) |
+| Map | [Bildschirm- und Tile-Editor](kapitel:bildschirm-kacheln) |
 | MEGA65 | [Zielsysteme im Vergleich](kapitel:systeme), [Echte Hardware](kapitel:hardware) |
 | Onion Skin | [Sprite- und PMG-Editor](kapitel:sprites) |
 | Paket (`.vcpack`) | [Projekt weitergeben](kapitel:weitergeben) |
@@ -73,6 +74,7 @@ Nichts. Einzelne Begriffe erklärt außerdem das Glossar am Ende des Anwenderhan
 | Sprite | [Sprite- und PMG-Editor](kapitel:sprites) |
 | Systembibliothek | [Assembler (VCASM) für Einsteiger](kapitel:assembler) |
 | Tests (`.vctest`) | [Automatisch testen](kapitel:tests) |
+| Tiles | [Bildschirm- und Tile-Editor](kapitel:bildschirm-kacheln) |
 | Tracker | [Der Tracker](kapitel:tracker) |
 | Turbo BASIC XL | [BASIC in der IDE](kapitel:basic) |
 | Ultimate 64 | [Echte Hardware](kapitel:hardware) |

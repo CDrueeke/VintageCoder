@@ -8,7 +8,7 @@ siehe_auch: [zeichensatz, sprites, bildschirm-kacheln, paletten, tracker]
 referenz: [graphics, export]
 teil: Part IV: Graphics and sound
 i18n_status: maschinell
-i18n_quelle: 5ffdc1eacac7
+i18n_quelle: 3a4fe3b7d963
 ---
 
 # Graphics and sound overview
@@ -45,11 +45,11 @@ If you do not need an editor in a project, turn it off under **Project > Setting
 
 ## Step by step: create and open an asset
 
-1. In the header, choose the main section **Graphics**. In the second row are **Sprites**, **Character set**, **Tiles**, **Screen**, **Maps** and **Palette**. You edit songs in the main section **Music**.
+1. In the header, choose the main section **Graphics**. In the menu of the button are **Sprites**, **Character set**, **Tiles**, **Screen**, **Maps** and **Palette**. You edit songs in the main section **Music**.
 2. If no file is open yet, the editor shows the matching files of the project as buttons; a click opens the file. With **Open ...** you choose another file from the project. A **double-click** on the file in the project tree opens it the same way in the matching editor.
 3. You create a new file in the editor itself: in the sprite editor with **New sprite file ...**, in the character set editor with **New charset ...**. In the dialog, you choose the **profile** (the matching variant) under **Type and system**, enter the **Name** (letters, digits, `_` and `-`), check the **Folder in the project** (default `graphics`) and click **Create**. The file opens right away. The dialog **New file** (sidebar or **File > New file ...**), in contrast, creates only source texts and notes. There is no separate create dialog for tile sets, screens, palettes and songs; you open them from the project, and they are already in the example projects, for example.
 
-![The 'Graphics' area with the 'Sprites' page and the file bit.vcsprite: on the left the sprite files and four frames, in the middle the 12x21 pixel multicolor sprite of a robot figure in blue and white, on the right the cards 'Colors', 'Sprite' ('Multicolor' on), 'Preview in the game' and 'Shift'. Below the drawing area a note says there is no animation.](bild:sprite-c64 "The sprite editor with a multicolor sprite.")
+![The Graphics area with the Sprites page and the file bit.vcsprite: on the left the four frames and the (still empty) list of animations, in the middle the 12x21 pixel multicolor sprite of a robot figure in blue and white, on the right the cards DRAWING COLOR, SPRITE (Multicolor on) and PREVIEW AND MEMORY. A note below the drawing area says there is no animation.](bild:sprite-c64 "The sprite editor with a multicolor sprite.")
 
 ## The common layout of the editors
 
@@ -88,7 +88,7 @@ You choose the **Format** at the top:
 | Constants | `<name>.inc` | only the sizes (`<name>_len`) and optionally the address |
 | Binary | `<name>.bin` | raw data, for example for loading later |
 | PRG | `<name>.prg` | raw data with load address (you give it in the field **Load address**) |
-| BASIC DATA | `<name>.data.bas` | `DATA` lines for BASIC programs, if you want with **Include a read routine** |
+| BASIC DATA | `<name>.data.bas` | `DATA` lines for BASIC programs, depending on system and medium, if you like with **Include loader**, otherwise with **Include a read routine** |
 
 In the field **Name** is the label that serves as the prefix of all names in the export. The **Preview** shows the current state, also unsaved changes, without creating anything in the project (tabs **Text** and **Hex**). Below it, you see how many files and bytes are created, and under **Target in the source** you choose the open source text that the output should be inserted into. At the bottom are the actions:
 

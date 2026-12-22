@@ -191,11 +191,11 @@ fn basic2asm_accepts_long_names() {
     assert!(long.map_json("t.bas").contains("\"long\": \"zaehler\""));
 }
 
-/// Beispiele aus der Hilfe und das Beispielprojekt müssen bauen
+/// Beispiele aus der Hilfe und das Beispielprojekt müssen im Build gelingen
 #[test]
 fn help_and_example_programs_build() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-    // Die Seite `basic-names.md`: jeder ```basic-Block (außer Fehler-, Atari- und Hilfsdateien) muss bauen
+    // Die Seite `basic-names.md`: jeder ```basic-Block (außer Fehler-, Atari- und Hilfsdateien) muss im Build gelingen
     let help = std::fs::read_to_string(root.join("crates/vc-ide/help/basic-names.md")).unwrap();
     let mut with_names = 0;
     for b in help.split("```").skip(1).step_by(2) {

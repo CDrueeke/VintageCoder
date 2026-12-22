@@ -25,6 +25,8 @@ impl TrackerDok {
 }
 
 impl Dokument for TrackerDok {
+    fn dateien(&self) -> Vec<(std::path::PathBuf, bool)> { vec![(self.doc.datei(), true)] }
+    fn pfad_wechseln(&mut self, root: &std::path::Path, alt: &str, neu: &str) -> bool { if self.doc.rel != alt { return false } self.doc.pfad_wechseln(root, neu); true }
     fn art(&self) -> &'static str { "song" }
     fn view(&self) -> Value {
         let d = &self.doc; let (zn, kn) = (d.zeilen(), d.kanaele);

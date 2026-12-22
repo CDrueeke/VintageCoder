@@ -192,7 +192,7 @@ nf("Knoten von Spieler 2 ohne abgefahrenes Nachbarsegment: wird zurueckgesetzt",
 nf("abgefahrenes Segment rechts (21, 18): Knoten bleibt", 2, {(21, 18): 2}, 2)
 nf("abgefahrenes Segment oben (20, 17) von Spieler 2: Knoten bleibt", 2, {(20, 17): 3}, 2)
 nf("abgefahrenes Segment links (19, 18): Knoten bleibt", 2, {(19, 18): 2}, 2)
-nf("gefuelltes Rechteck diagonal (21, 19) (Kachel): Knoten bleibt", 3, {(21, 19): 20}, 3)
+nf("gefuelltes Rechteck diagonal (21, 19) (Tile): Knoten bleibt", 3, {(21, 19): 20}, 3)
 nf("Zelle (21, 18) blitzt nur auf (Zustand 4): zaehlt nicht als abgefahren", 2, {(21, 18): 4}, 1)
 nf("die Figur steht auf dem Knoten: bleibt", 2, {}, 2, {zp("PX"): [20, 0], zp("PY"): [18, 0]})
 nf("die Figur 2 steht auf dem Knoten: bleibt", 2, {}, 2, {zp("PACT"): [1, 1], zp("PX"): [0, 20], zp("PY"): [42, 18]})

@@ -171,10 +171,11 @@ pub fn any_debug_in(f: &crate::features::Features) -> bool { all_entries().iter(
 pub fn any_live_in(f: &crate::features::Features) -> bool { all_entries().iter().any(|e| f.link(&e.id) && e.caps.live_image) }
 
 /// Bedient mindestens ein gewählter Eintrag dieses System (`c64`, `atari8` …)?
-pub fn any_for_system(system: &str) -> bool { available().iter().any(|e| e.systems.iter().any(|s| s == system)) }
+pub fn any_for_system(system: &str) -> bool { let system = vc_target::canonical_id(system); available().iter().any(|e| e.systems.iter().any(|s| s == system)) }
 
 /// Sorten, die dieser Eintrag für `system` bedient (VICE: je System genau eine bzw. zwei), in der Reihenfolge des Eintrags
 fn kinds_for_system<'a>(e: &'a Entry, system: &str) -> Vec<&'a str> {
+    let system = vc_target::canonical_id(system);
     e.kinds.iter().map(String::as_str).filter(|k| e.systems_of.get(*k).map_or(e.systems.iter().any(|s| s == system), |v| v.iter().any(|s| s == system))).collect()
 }
 
@@ -199,7 +200,7 @@ pub fn kinds_of(system: &str) -> Vec<(&'static str, &'static str)> {
 }
 
 /// Maschinenarten (`ultimate64`, `mega65`), die für `system` anbindbar sind (aus dem Katalog)
-pub fn hardware_of(system: &str) -> Vec<&'static str> { devices().iter().filter(|d| d.systems.iter().any(|s| s == system)).map(|d| d.machine.as_str()).collect() }
+pub fn hardware_of(system: &str) -> Vec<&'static str> { let system = vc_target::canonical_id(system); devices().iter().filter(|d| d.systems.iter().any(|s| s == system)).map(|d| d.machine.as_str()).collect() }
 
 /// Suchordner für diese Sorte laut Katalog (`*` und der Eintrag des aktuellen Betriebssystems)
 pub fn search_dirs(kind: &str) -> Vec<String> {
@@ -397,6 +398,13 @@ mod tests {
         assert!(not_in_release("Xemu").contains("nicht im Paket enthalten"));
     }
 
+    /// Das offizielle Xemu-Paket für Linux (`.deb`) heißt `xemu-xmega65` (dev#73): die Erkennung aus dem Katalog findet es
+    #[test] fn xemu_paketname_wird_erkannt() {
+        if std::env::var("VC_XEMU").is_ok() { return; }
+        fn nur_paketname(n: &str, _d: &[&str]) -> Option<String> { (n == "xemu-xmega65").then(|| "/usr/bin/xemu-xmega65".to_string()) }
+        assert_eq!(detect_by("xemu", nur_paketname).as_deref(), Some("/usr/bin/xemu-xmega65"));
+    }
+
     /// Der feste `match` von vorher (Erkennung): Vergleich mit der Erkennung aus dem Katalog, für alle bisherigen Sorten
     fn legacy_detect(kind: &str, which: fn(&str, &[&str]) -> Option<String>) -> Option<String> {
         let vice = ["/Applications/vice-arm64-gtk3-3.10/bin", "/Applications/vice-arm64-gtk3-3.9/bin", "/opt/homebrew/bin", "/usr/local/bin"];
@@ -430,7 +438,7 @@ mod tests {
     #[test]
     fn sorten_und_geraete_wie_die_feste_tabelle() {
         let kinds = |s: &str| kinds_of(s).iter().map(|(k, _)| *k).collect::<Vec<_>>();
-        assert_eq!(kinds("c64"), ["x64sc", "x64"]);
+        assert_eq!(kinds("c64"), ["x64sc", "x64", "denise"], "VICE zuerst: Standard neuer C64-Systeme; Denise nur zum Starten");
         assert_eq!(kinds("c128"), ["x128"]);
         assert_eq!(kinds("plus4"), ["xplus4"]);
         assert_eq!(kinds("c16"), ["xplus4"]);
@@ -442,6 +450,7 @@ mod tests {
         assert_eq!(kind_label("altirra"), Some("Altirra"));
         assert_eq!(kind_label("xemu"), Some("Xemu (xmega65)"));
         assert_eq!(kind_label("atari800"), Some("atari800"));
+        assert_eq!(kind_label("denise"), Some("Denise"));
         assert_eq!(hardware_of("c64"), ["ultimate64"]);
         assert_eq!(hardware_of("mega65"), ["mega65"]);
         assert!(hardware_of("atari8").is_empty() && hardware_of("c128").is_empty());
@@ -475,7 +484,7 @@ mod tests {
     fn fahigkeiten_steuern_debugger_und_live() {
         use crate::features::Features;
         let only = |l: &str| Features::from_json(&format!(r#"{{"format":1,"links":["{l}"]}}"#));
-        for (l, dbg, live) in [("vice", true, false), ("atari800", true, false), ("altirra", false, false), ("fujisan", true, false), ("xemu", true, false), ("ultimate", true, true), ("mega65", true, false)] {
+        for (l, dbg, live) in [("vice", true, false), ("atari800", true, false), ("altirra", false, false), ("fujisan", true, false), ("denise", false, false), ("xemu", true, false), ("ultimate", true, true), ("mega65", true, false)] {
             assert_eq!(only(l).any_debugger(), dbg, "{l} Debugger");
             assert_eq!(only(l).any_live_image(), live, "{l} Live");
         }

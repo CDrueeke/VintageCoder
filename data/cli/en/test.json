@@ -1,5 +1,5 @@
 {
-  "i18n": { "status": "maschinell", "source_hash": "6b36a69e5e0f" },
+  "i18n": { "status": "maschinell", "source_hash": "5b2c66929ebc" },
   "command": "test",
   "group": "testen",
   "summary": "Check tests from *.vctest and run them in an emulator or on hardware",

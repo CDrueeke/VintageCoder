@@ -14,12 +14,12 @@ fn vcc_test_reports_and_sets_exit_code() {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     for f in ["programmtest.asm", "programmtest_postfach.asm", "programmtest_zyklen.asm", "programmtest.vcprj", "programmtest.vctest"] { std::fs::copy(src.join(f), dir.join(f)).unwrap(); }
-    // ohne Bauen: Fehler mit Hinweis
+    // ohne Build: Fehler mit Hinweis
     let o = vcc(&dir, &["test"]);
     assert_eq!(o.status.code(), Some(1), "{}", text(&o));
-    assert!(text(&o).contains("zuerst bauen"), "{}", text(&o));
+    assert!(text(&o).contains("zuerst den Build starten"), "{}", text(&o));
     assert!(vcc(&dir, &["build", "."]).status.success());
-    // gebaut: grün, der Hinweis zum Zyklenbudget zählt nicht als Fehler
+    // nach dem Build: grün, der Hinweis zum Zyklenbudget zählt nicht als Fehler
     let o = vcc(&dir, &["test", "."]);
     let t = text(&o);
     assert_eq!(o.status.code(), Some(0), "{t}");

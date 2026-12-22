@@ -261,6 +261,96 @@ loop:   jsr init            ; main.loop – kein Konflikt mit init.loop
 ;= a9 01
 ```
 
+### Wie ein Name gesucht wird
+
+Der Assembler sucht einen Namen zuerst im innersten Scope, dann in den umgebenden, zuletzt global. Das gilt auch für Namen, die weiter unten stehen: ein Label im eigenen Block geht einem gleichnamigen Label außerhalb vor.
+
+```asm
+K = 1
+aussen: {
+K = 2
+        .byte K, aussen.K      ; der eigene Name verdeckt den äußeren
+}
+        .byte K, aussen.K
+;= 02 02 01 02
+```
+
+```asm
+ziel:   nop
+block:  {
+        jmp ziel               ; meint block.ziel, obwohl es erst folgt
+ziel:   nop
+}
+;= ea 4c 04 c0 ea
+```
+
+Lokale Labels sieht nur der Scope, in dem sie stehen. In einen inneren Block reicht ein lokales Label von außen nicht; von außen sprichst du es mit seinem vollen Namen an (`routine.l`).
+
+```asm fehler
+routine: nop
+.l:      nop
+{
+        jmp .l
+}
+```
+
+```text
+error[E202]: unbekanntes Symbol '.l' in '.l'
+```
+
+### Was einen Scope öffnet und was nicht
+
+| Konstruktion | eigener Scope |
+|---|---|
+| `name: {` … `}` und `{` … `}` | ja |
+| `.scope` … `.endscope`, `.namespace` | ja |
+| `.include "datei" as name` | ja |
+| `.if`, `.repeat`, `.for` | **nein** |
+| Makroaufruf | nein; für eindeutige Labels im Rumpf dient `@name` |
+
+Ein Label in einer Schleife würde also bei jedem Durchlauf doppelt definiert (**E204**). Ein anonymer Block im Rumpf löst das:
+
+```asm
+.for i in range(3)
+{
+loop:   dex
+        bne loop
+}
+.endfor
+;= ca d0 fd ca d0 fd ca d0 fd
+```
+
+Nicht an Scopes gebunden sind Makros und eigene Funktionen: was in einem Block definiert ist, gilt danach überall. Auch die anonymen Labels `+` und `-` achten nicht auf Scope-Grenzen. `.struct` und `.enum` dagegen gehören zum Scope (`block.Punkt.size`).
+
+```asm
+block: {
+.macro doppelt
+        nop
+        nop
+.endmacro
+}
+        doppelt
+;= ea ea
+```
+
+### Variablen in Scopes
+
+`.var` in einem Block legt eine neue Variable an, die nur dort gilt. Eine Zuweisung (`n = 2` oder `.set n = 2`) ändert dagegen die Variable, die der Assembler findet, also auch eine äußere.
+
+```asm
+.var n = 1
+{
+.var n = 2
+        .byte n
+}
+        .byte n
+{
+        n = 3
+}
+        .byte n
+;= 02 01 03
+```
+
 ### Include mit Namensraum
 
 `.include "lib/music.inc" as music` legt den Inhalt der Datei in den Scope `music`. Von außen heißen die Symbole `music.play`, `music.SPEED`; die Datei selbst sieht alle globalen Namen (Chip-Register, deine Konstanten). Dieselbe Datei lässt sich mehrfach unter verschiedenen Namen einbinden. Makros bleiben global. Ein Beispiel steht bei [.include](help:asm-directives).

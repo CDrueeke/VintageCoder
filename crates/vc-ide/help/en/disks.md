@@ -1,6 +1,6 @@
 # Disk Editor
 
-The disk editor opens disk images of the formats **D64**, **D71**, **D81** and **ATR** (Atari: DOS 2.0S, DOS 2.5, MyDOS). You find it in the main area **Data**, second row **Disk**. It also runs without a project; a project must be open only to take files into it.
+The disk editor opens disk images of the formats **D64**, **D71**, **D81** and **ATR** (Atari: DOS 2.0S, DOS 2.5, MyDOS). You find it in the main area **Data**, menu **Disk**. It also runs without a project; a project must be open only to take files into it.
 
 To open:
 - Click the image in the project tree,
@@ -12,7 +12,7 @@ You create an empty image with **New disk ...** (format D64, D71, D81 or ATR, pl
 
 ## Using it
 On the left the card **Disk** (format, usage, actions), in the middle **Directory** and **Allocation map**, on the right the **Sector**.
-- **Save** writes the image, **Save as ...** saves a copy under a new name. **Add files ...** puts files on the disk (not on a disk without a file system). You can also drag a file from the project tree onto the disk editor. Cmd/Ctrl+S saves too. Unsaved changes ("Image not saved") are lost when you close; **Close disk image** asks first.
+- **Save** writes the image, **Save as ...** saves a copy under a new name. **Add files ...** puts files on the disk (not on a disk without a file system). You can also drag a file from the project tree onto the disk editor. If the disk editor is in its own window, drag the file in the main window onto the note “Disk editor is in its own window”; it goes onto the disk that is open there. You can drag files from Finder or Explorer onto the disk window itself. Cmd/Ctrl+S saves too. Unsaved changes ("Image not saved") are lost when you close; **Close disk image** asks first.
 - **Delete file:** select the row and press **Delete file** (or the Del key). The blocks become free; **Undo** brings the file back, and the image file only changes when you save. Protected files (lock) and MyDOS folders with content stay.
 - **Directory:** the files with names (PETSCII on Commodore, ATASCII on Atari), type, blocks, size and start. A lock shows a protected file, **Autostart** the start file.
 - **Check** checks the BAM or VTOC, the directory and the file chains; the result appears in the **Check report**.
@@ -25,6 +25,9 @@ With the check mark for each file (column **Mark**), you mark it; **All**, **Non
 - **BASIC as source text:** the tokenized program is translated back into readable, numbered text.
 - **Keep original file:** also the unchanged file.
 - **Also as assembler:** machine programs as source text. This is purely mechanical, data appears as instructions and must be checked by hand.
+
+## GEOS files (CVT)
+GEOS files are more than one sector chain (an info block, and for VLIR a record block with several chains). VintageCoder keeps that structure: adding one to the project from a D64, D71 or D81 image creates a **CVT** file (`name.cvt`, as "Convert" does on the C64). If such a file is in a project's disk list and its type stays **GEOS**, the build creates a GEOS file again (name from the file; a name you enter is kept as written, including lower case). With type PRG, SEQ or USR the CVT file goes onto the disk unchanged. **Add files ...** in the disk editor and `vcc disk … --add file.cvt` convert it the same way. The disk is not formatted as a GEOS disk (no border block); this has not been checked under GEOS yet.
 
 ## Formats
 | Format | System | Layout |
@@ -50,7 +53,9 @@ Each disk has a tab in the **Disks** card (name, format, the mark **Start disk**
 - **Insert on start** (on each further disk): **no** (default) or drive 9, 10, 11 (Atari: D2:, D3:, D4:). The start disk is part of running even without this choice (see [Build and run](help:build)). Each drive may be used only once.
   - **VICE** (C64, C128, Plus/4, C16, VIC-20): all drives with a matching drive type (D64: 1541, D71: 1571, D81: 1581). Drive 8 holds the start disk.
   - **atari800:** the drives are filled without gaps; D3: only exists if D2: is used too.
-  - **Altirra, Xemu (MEGA65) and real hardware** do not insert further disks; the output says so when you run. The same applies to starting in the debugger.
+  - **Xemu** (MEGA65): **drive 9** only, as D81 or D64. What the program writes there ends up in the image file. Xemu does not insert the start disk.
+  - **Real MEGA65** (Ethernet): **drive 9** as D81 or D64, together with the start disk; not checked on the device yet (see [MEGA65 on the device](help:mega65-hardware)).
+  - **Altirra and other real hardware** do not insert further disks; the output says so when you run. The same applies to starting in the debugger.
 - Without your own value the images are named `build/<folder>.<format>`, `build/<folder>-2.<format>`, `build/<folder>-3.<format>`. The field **Image file** changes that; the extension must match the format. Outside `build/` the field does not accept a file that already exists.
 - Two disks with the same image file are an error, even if only upper and lower case differ. The same applies to an image file that is an input of the project.
 - If something is missing for one disk or does not fit on it, no image is written; the existing ones stay as they are.

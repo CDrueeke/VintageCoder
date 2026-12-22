@@ -4,7 +4,7 @@ Ball-und-Schlaeger-Spiel in Assembler fuer den Atari 800XL/130XE (PAL), eigene U
 Die reine Spiellogik (Ball, Steine, Extras, Bonus-/Bosslevel) ist ein 6502-Programm und der C64-Fassung aehnlich, die Anzeige (ANTIC/GTIA), Figuren (Player/Missile),
 Klang (POKEY) und Eingabe sind Atari-spezifisch. Der Quelltext ist ausfuehrlich kommentiert.
 
-- **Bauen:** `vcc build .` (oder IDE F7); Start: `atari800 -xl -pal -nobasic -run build/prallball.xex`.
+- **Build:** `vcc build .` (oder IDE F7); Start: `atari800 -xl -pal -nobasic -run build/prallball.xex`.
 - **Bedienung:** Joystick Port 1 oder Tastatur (Z links, X rechts, Leertaste Feuer, ESC Abbruch); Namenseingabe: Tippen + RETURN.
 - **Anzeige:** Display-Liste mit Textmodus 2 (Schrift) und 4 (Spielfeld); **Display-List-Interrupt setzt die Farben je Textzeile** (Himmelsverlauf, Regenbogen-Steine,
   Lichtkanten, Metall); Schlaeger = Spieler 0-2 (16/32/48 Punkte), Kapsel = Spieler 3 (Drehung), Baelle = Missiles 0-2, Laserschuss = Missile 3.

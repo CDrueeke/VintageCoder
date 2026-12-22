@@ -31,9 +31,9 @@ VintageCoder enthält Teile anderer Projekte. Die vollständige Liste mit Namen,
 
 ## Der Hinweis beim Übersetzen
 
-Steht in einer Quelldatei eine Copyleft-Lizenz (GPL, LGPL, AGPL) im Kopf, erscheint beim Bauen der Hinweis **L001**. Er ist kein Fehler. Mehr dazu steht in [Lizenzhinweis beim Übersetzen](hilfe:license-build).
+Steht in einer Quelldatei eine Copyleft-Lizenz (GPL, LGPL, AGPL) im Kopf, erscheint beim Build der Hinweis **L001**. Er ist kein Fehler. Mehr dazu steht in [Lizenzhinweis beim Übersetzen](hilfe:license-build).
 
 ## Wie geht es weiter?
 
 - Die Seite zum Nachschlagen: [Lizenz und Danksagungen](hilfe:license).
-- Bauen und Starten: [Bauen und Starten](kapitel:bauen-starten).
+- Build und Starten: [Build und Starten](kapitel:bauen-starten).

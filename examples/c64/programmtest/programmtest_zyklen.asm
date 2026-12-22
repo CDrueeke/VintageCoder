@@ -1,7 +1,7 @@
 ; programmtest_zyklen.asm – Zyklenmessung auf der Ultimate 64 (vcc test --backend u64:HOST): Debug-Strom, Modus „6510 Only“
 ;
 ; Zweck: Prüfling für die Messung `"mode": "measure"` von `vcc test`. Gemessen werden die CPU-Takte von der ersten Abholung des Befehls an
-;   der Marke `messen` bis zur ersten an der Marke `ende`, direkt auf der Hardware (Ultimate 64, Debug-Strom, Modus „6510 Only“; am Gerät
+;   dem Label `messen` bis zur ersten an dem Label `ende`, direkt auf der Hardware (Ultimate 64, Debug-Strom, Modus „6510 Only“; am Gerät
 ;   unter Data Streams -> Debug Stream Mode einzustellen). Die Testdatei programmtest_zyklen.vctest legt das Budget fest.
 ;
 ; Bedienung: `vcc build examples/c64/programmtest`, dann `vcc test examples/c64/programmtest --backend u64:HOST --yes` (HOST = Adresse
@@ -10,13 +10,13 @@
 ;
 ; Ablauf: Der Bildschirm wird ausgeschaltet (DEN = 0, keine Bad Lines) und der IRQ gesperrt, damit die Messung genau ist. Dann wartet das
 ;   Programm auf das Bildende (Rasterzeile $FA) – DEN wirkt erst im nächsten Bild, und das laufende hat bis dahin noch Bad Lines. Danach
-;   läuft die gemessene Warteschleife (`dex`/`bne`, 256 Durchläufe) und die Endlosschleife an der Marke `ende`.
+;   läuft die gemessene Warteschleife (`dex`/`bne`, 256 Durchläufe) und die Endlosschleife am Label `ende`.
 ; Messstrecke messen..ende:
 ;   LDX (2) + 255 * (DEX 2 + BNE genommen 3) + (DEX 2 + BNE nicht genommen 2) + JMP (3) = 1284 Zyklen.
 ;   Die Testdatei prüft Budget 1284 (muss bestehen) und Budget 1283 mit Stufe „hint“ (muss knapp scheitern und zeigt so, dass die
 ;   Messung auf den Takt genau ist). 1284 Takte sind etwa 20 PAL-Rasterzeilen (je 63 Takte); sie bleiben im selben Bild (ab Zeile $FA).
 ; Weder `messen` noch `ende` steht unmittelbar hinter einem BNE: Eine genommene Verzweigung liest als Blindlesen schon die Adresse dahinter
-;   (PC+2); das wäre ein „Zugriff“ auf die Marke und würde die Messung zu früh starten oder beenden.
+;   (PC+2); das wäre ein „Zugriff“ auf das Label und würde die Messung zu früh starten oder beenden.
 ;
 ; Hardware: VIC-II $D011 (Steuerregister 1) und $D012 (Rasterzeile). Speicherplan: $0801 BASIC-Zeile `10 SYS 2061`, Programm ab $080D
 ;   (39 Bytes mit Ladeadresse 41). Zeropage: unbenutzt.

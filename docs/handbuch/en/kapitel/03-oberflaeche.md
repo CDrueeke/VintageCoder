@@ -8,7 +8,7 @@ siehe_auch: [erstes-projekt, projekte, editor]
 referenz: [layout, settings, shortcuts, overview]
 teil: Part I: Getting started
 i18n_status: maschinell
-i18n_quelle: 269d08ea578b
+i18n_quelle: 26663c3a4b4c
 ---
 
 # The user interface at a glance
@@ -23,20 +23,19 @@ i18n_quelle: 269d08ea578b
 
 ### The frame of the window
 
-At the top are the **header bar** and, where there is one, a **second row** below it. Below that is the work area, and at the very bottom the **status bar**. You switch the main sections in the header bar; what the work area shows depends on the main section.
+At the top is the **header bar**. Below it is the work area, and at the very bottom the **status bar**. You switch the main sections in the header bar; for **Project**, **Graphics** and **Data** the active button also shows the chosen subsection with a triangle (for example **Graphics · Sprites ▾**), and a click on it opens a menu with the subsections; what the work area shows depends on the main section.
 
 ![The main window in the area 'Code'. At the top is the header with the project name and the main areas from 'Home' to 'Debug'. On the left is the sidebar 'PROJECT' with the file tree, in the middle the editor with jumprun.asm, below it the tray with the tab 'Output', on the right the panel 'Machine', and at the bottom the status bar.](bild:ui-gesamt "The main window at a glance: header, sidebar, editor, tray, machine panel and status bar.")
 
 | Zone | What it is for |
 |---|---|
 | **Menu bar** | File, Edit, View, Project, Help. On the Mac it is in the menu bar of the system. Long menus (Edit, View, Project) have submenus. Entries that are not possible are gray (for example without an open project). |
-| **Header bar** | button for the sidebar, project name with path, the **main sections**, the buttons **Build**, **Run** and (as long as a program is running) **Stop**, the **Target** button, the menus for **Language** and **Color scheme** and the gear for the settings and the search icon for the command palette |
-| **Second row** | subsections of the chosen main section (for **Project**, **Graphics** and **Data**) |
+| **Header bar** | button for the sidebar, the project name (the path is in the status bar at the bottom), the **main sections**, the **run group** (**Build**, **Run** or **Stop**, and **Debug**), the **Target** button, the menus for **Language** and **Color scheme** and the gear for the settings and the search icon for the command palette |
 | **Sidebar** (left in **Code**, **Graphics**, **Music** and **Data**) | the file tree of the project |
 | **Editor** (middle) | the open files as **tabs** |
 | **Tray** (below the editor) | **Problems**, **Output**, **Tests**, **Search**, **Outline** |
 | **Machine panel** (right, only in the main section **Code**) | target, state and result of the last build; in a debug session also registers, flags and the picture of the emulator |
-| **Status bar** | project name, kind of file and line ending, number of problems, line and column, state of the build, with a running debug session the program counter, with a new version the update note, and the note about the command palette |
+| **Status bar** | the full project path (shortened in the middle when space runs out; the whole path shows in the hint when you point at it), kind of file and line ending, number of problems, line and column, state of the build, with a running debug session the program counter, with a new version the update note, and the note about the command palette |
 
 ### The main sections
 
@@ -45,18 +44,18 @@ In the header bar the main sections stand next to each other. A click switches t
 | Main section | What it is for |
 |---|---|
 | **Home** | new, recently opened and example projects. With a project open, a click asks "Go to the start page?" and closes it only with **Close project**. Without a project it is highlighted |
-| **Project** | Settings and overview for the whole project. Second row: **Overview**, **Settings**, **Output**, **Export**. More in the chapter [Projects and files](kapitel:projekte). Shortcut: **Cmd/Ctrl+Alt+0** |
+| **Project** | Settings and overview for the whole project. Subsections: **Overview**, **Settings**, **Output**, **Export**. More in the chapter [Projects and files](kapitel:projekte). Shortcut: **Cmd/Ctrl+Alt+0** |
 | **Code** | Write source code (sidebar, editor, tray, machine panel) and, without a project, the start page. More in the chapter [The code editor](kapitel:editor) |
-| **Graphics** | Second row: **Sprites**, **Character set**, **Tiles**, **Screen**, **Maps**, **Palette**. This is where the Sprite editor, the Character set editor, the Tile editor, the Screen editor, the Map editor and the Palette editor work. More in the chapter [Graphics and sound overview](kapitel:grafik-ueberblick) |
+| **Graphics** | Subsections: **Sprites**, **Character set**, **Tiles**, **Screen**, **Maps**, **Palette**. This is where the Sprite editor, the Character set editor, the Tile editor, the Screen editor, the Map editor and the Palette editor work. More in the chapter [Graphics and sound overview](kapitel:grafik-ueberblick) |
 | **Music** | the tracker for songs (files `.vcsong` and `.vcplay`). More in the chapter [The Tracker](kapitel:tracker) |
-| **Data** | Second row: **Disk**, **Hex**, **Memory**. **Disk** is the Disk editor (see [Disks](kapitel:disketten)), **Hex** shows binary files of the project for viewing only, **Memory** is the graphical memory map of the last build |
+| **Data** | Subsections: **Disk**, **Hex**, **Memory**, **Registers**. **Disk** is the Disk editor (see [Disks](kapitel:disketten)), **Hex** shows binary files of the project for viewing only, **Memory** is the graphical memory map of the last build, **Registers** is the register designer, which generates code for hardware registers (see [The debugger](kapitel:debugger)) |
 | **Debug** | the debug session with breakpoints, single step, registers, memory and the picture of the emulator. More in the chapter [The debugger](kapitel:debugger) |
 
 **Turning editors off.** Which editors a project needs, you set under **Project > Settings** in the card **Editors** (see [Projects and files](kapitel:projekte)). The navigation then shows only what is left: **Graphics** disappears when all graphics editors are off, **Music** without the tracker, and **Data** when disk, hex and memory are off. **Home**, **Project**, **Code** and **Debug** as well as settings and help always stay visible. A section or subsection can also be missing if the build of VintageCoder that you use does not contain the matching editor.
 
 ## The header bar
 
-From left to right: the button for the **sidebar** (the tooltip shows the shortcut), the **project name** with the shortened path below it, the **main sections**, then, with an open project, the buttons **Build** (F7) and **Run** (F5). If a program runs in the emulator, the button **Stop** is added. The **Target** button shows the target system and the name of the run target; a click opens a list with the emulator and the machines you entered, and a check mark is at the current run target. Then follow two menus with an icon, **Language** (Automatic, Deutsch, English) and **Color scheme** (System, Light, Dark), then the gear for the **Settings** (**Cmd/Ctrl+Comma**) and last the search icon for the command palette (**Cmd/Ctrl+K**).
+From left to right: the button for the **sidebar** (the tooltip shows the shortcut), the **project name** with the shortened path below it, the **main sections**, then, with an open project, the **run group** in one shared box: **Build** (F7), **Run** (F5, highlighted in color) and **Debug** (F6), each with icon, name and shortcut. If a program runs in the emulator, **Run** turns into **Stop**; in a debug session **Debug** turns into **Stop**. A locked button names its reason in the tooltip. When the window gets narrow, the shortcuts disappear first, then the names; in the end **Run** remains, with a menu for Build and Debug. The **Target** button shows the target system and the name of the run target; a click opens a list with the emulator and the machines you entered, and a check mark is at the current run target. Then follow two menus with an icon, **Language** (Automatic, Deutsch, English) and **Color scheme** (System, Light, Dark), then the gear for the **Settings** (**Cmd/Ctrl+Comma**) and last the search icon for the command palette (**Cmd/Ctrl+K**).
 
 There is no Save button of its own in the window: **Cmd/Ctrl+S** saves. Before every build, VintageCoder saves anyway.
 
@@ -106,6 +105,10 @@ The sidebar, the tray and the panel have a button **Maximize area** at the top r
 
 All these commands are in the **View** menu and in the command palette.
 
+## Data views in their own window
+
+**Hex**, **Memory** and **Registers** (section **Data**) can be moved into a window of their own like the editors, for example onto a second screen: with the **Open in own window** button in the header of the view, with Cmd/Ctrl+Alt+A, or by dragging the title out of the window. In the main window a notice stands in their place, with **Show window** and **Back to main window**. File, page and selection (Hex), preset, filter and page (Memory), and set bits and options (Registers) come along. VintageCoder asks nothing, because these views never change a file. The window is at least 640 × 480; VintageCoder remembers size and position, and each project reopens its windows when you return to it.
+
 ## Narrow windows
 
 The window may become narrow. If the editor is narrower than about 640 points, the sidebar and the panel float over the editor; a click into the editor folds them in again. If space is narrow, the two halves of the split editor are one below the other instead of side by side.
@@ -130,9 +133,22 @@ The menus offer the same commands as the command palette, sorted by task:
 - **Edit:** Undo, Find and replace, Folding, Formatting, Markdown and further aids for the source code.
 - **View:** Command palette, Areas (sidebar, tray, panel, Maximize, Layout), Editor font, Color scheme, Tabs and splitting, Zen mode, area Project.
 - **Project:** Build, Run, Problems and log, Tests, Close project.
-- **Help:** Help and further entries.
+- **Help:** Help, guided tour and other entries.
 
 The shortcuts are shown after the entries. A list of the most important ones is in the chapter [Shortcuts and common questions](kapitel:kuerzel-faq).
+
+## The guided tour
+
+The tour shows you the interface on the spot: a frame marks what is being discussed, and a card explains it. Nothing is dimmed or locked. Start it from the **Tours** box on the Start page or in Help, from the **Help** menu or from the command palette.
+
+- **Quick tour:** seven steps through the window, about two minutes.
+- **Areas:** one tour each for Layout, Project, Code, Graphics, Music, Data and Debug; **Guided tour: tour of this view** picks the right one.
+- **Everything:** all areas one after another; **Skip chapter** takes you to the next one.
+- **New in …:** only what has been added since the version you saw last. The line appears in the box only if there is something.
+
+The tour runs in its own practice project. Saving, export, emulator and debugger are locked there, Build works; that is why you see fixed example values in the **Debug** area. **Later** remembers the step, **Close** ends the tour, and afterwards everything is as before. Left arrow, right arrow and Esc operate the card while it has the focus.
+
+![The guided tour in the practice project: the project bar on the left is marked with the number 2, at the bottom right the card 'Quick tour - Step 2 of 7' with the title 'Your project' and the buttons 'Jump to the spot', 'Later', 'Back' and 'Next'.](bild:tour-schritt "One step of the guided tour: the card explains the marked place in the interface.")
 
 ## Color scheme, language and font
 
@@ -154,7 +170,7 @@ You do not have to save the sizes and visibility of the areas: VintageCoder reme
 - **The panel is not there.** It is visible only on request: **Cmd/Ctrl+Alt+B**.
 - **The layout is messed up.** **View > Areas > Reset layout**.
 - **Cmd/Ctrl+B does not build.** This shortcut shows and hides the sidebar. You build with F7.
-- **A subsection is missing in the second row.** A section is missing if the build of VintageCoder that you use does not contain the matching editor.
+- **A subsection is missing in the menu of the main section.** A section is missing if the build of VintageCoder that you use does not contain the matching editor.
 
 ## What next?
 

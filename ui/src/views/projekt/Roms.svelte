@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import Kasten from "../../lib/components/Kasten.svelte";
   import { call, type ProjRoms } from "../../lib/api";
   import { t } from "../../lib/i18n.svelte";
   import { fragen } from "../../lib/rueckfrage.svelte";
@@ -25,19 +26,18 @@
 </script>
 
 {#if s && (s.system || s.roms.length)}
-  <section class="pjc" data-pj-karte="roms" aria-label={t("projrom-titel")}>
-    <h3>{t("projrom-titel")}</h3>
+  <Kasten seite titel={t("projrom-titel")} data={{ "data-pj-karte": "roms" }}>
     {#if s.roms.length}
       <p class="small dim">{t("projrom-text", { ordner: s.dir ?? "roms/" })}</p>
-      <div class="pjscroll"><table class="pjt">
+      <div class="tblscroll"><table class="tbl">
         <thead><tr><th>{t("projrom-rolle")}</th><th>{t("projrom-datei")}</th><th>{t("projrom-revision")}</th><th>{t("projrom-sha")}</th><th></th></tr></thead>
         <tbody>
           {#each s.roms as r (r.rel)}
             <tr data-pj-rom={r.rel}>
               <td>{r.role ?? "–"}</td>
-              <td class="mono" title={r.rel}>{r.file}{#if !r.used} <span class="dim small">{t("projrom-unbenutzt")}</span>{/if}</td>
+              <!-- design-ok: Dateiname, abgeschnitten --><td class="mono" title={r.rel}>{r.file}{#if !r.used} <span class="dim small">{t("projrom-unbenutzt")}</span>{/if}</td>
               <td>{r.revision ?? t("projrom-revision-unbekannt")}</td>
-              <td class="mono dim" title={r.sha256}>{kurz(r.sha256)}</td>
+              <!-- design-ok: Prüfsumme, abgekürzt --><td class="mono dim" title={r.sha256}>{kurz(r.sha256)}</td>
               <td class="act"><button type="button" class="btn sm" aria-label={t("projrom-entfernen-aria", { file: r.file })} onclick={() => void entfernen(r.rel)}>{t("projrom-entfernen")}</button></td>
             </tr>
           {/each}
@@ -45,5 +45,5 @@
       </table></div>
     {:else}<p class="small dim" data-pj="keine-roms">{t("projrom-leer")}</p>{/if}
     {#if s.system}<div class="pjrow"><button type="button" class="btn" data-pj="rom-hinzu" onclick={() => void kopieren()}>{t("projrom-hinzu")}</button></div>{/if}
-  </section>
+  </Kasten>
 {/if}

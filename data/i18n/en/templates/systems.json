@@ -12,13 +12,8 @@
    "status": "unverändert"
   },
   "/systems/plus4/label": {
-   "de": "Commodore Plus/4",
-   "en": "Commodore Plus/4",
-   "status": "unverändert"
-  },
-  "/systems/c16/label": {
-   "de": "Commodore 16 / 116",
-   "en": "Commodore 16 / 116",
+   "de": "Plus/4 / C16",
+   "en": "Plus/4 / C16",
    "status": "unverändert"
   },
   "/systems/vic20/label": {

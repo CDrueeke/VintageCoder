@@ -8,7 +8,7 @@ siehe_auch: [editor, basic, bauen-starten, debugger]
 referenz: [assembler, asm-cpu-basics, asm-directives, asm-macros, asm-library, asm-op-6502, asm-index]
 teil: Part II: Programming
 i18n_status: maschinell
-i18n_quelle: 04e6fec485b2
+i18n_quelle: a58655ef37db
 ---
 
 # Assembler (VCASM) for beginners
@@ -116,7 +116,7 @@ start:  lda #$00        ; label with a colon
 - **Directive:** starts with a period and is an instruction **to the assembler**, not a command for the processor (for example `.target`, `.org`, `.byte`).
 - **Comment:** `;` or `//` up to the end of the line.
 - A line holds only **one** instruction.
-- Chip registers are available as `chip.register`, for example `vic2.border` instead of `$d020`. If you rest the mouse over the word for a moment, the description appears (see [The code editor](kapitel:editor)).
+- Chip registers are available as `chip.register`, for example `vic2.border` instead of `$d020`. If you hold Alt (Mac: Option) and rest the mouse over the word for a moment, the description appears (see [The code editor](kapitel:editor)).
 
 ### Labels
 
@@ -444,7 +444,7 @@ start:  lda #5
 table: .byte 1,2,3,4
 ```
 
-After a build, the machine panel on the right lists the segments as a table under **Last build**: number, start address (**from**), end address (**to**) and **length**. Next to it are source, program, size and the start address (SYS). You show and hide the panel with **Cmd/Ctrl+Alt+B**. You see the address space as a grid in the **Memory map** (main section **Data**, second row **Memory**): 256 pages of 256 bytes each, with the program from the last build drawn in, with a **Filter** (All, Program, RAM, ROM, I/O) and, where the system knows it, **Bank switching**. The map exists only after a build (**F7**). The details are in the reference [Memory Map](hilfe:memmap).
+After a build, the machine panel on the right lists the segments as a table under **Last build**: number, start address (**from**), end address (**to**) and **length**. Next to it are source, program, size and the start address (SYS). You show and hide the panel with **Cmd/Ctrl+Alt+B**. You see the address space as a grid in the **Memory map** (main section **Data**, menu **Memory**): 256 pages of 256 bytes each, with the program from the last build drawn in, with a **Filter** (All, Program, RAM, ROM, I/O) and, where the system knows it, **Bank switching**. The map exists only after a build (**F7**). The details are in the reference [Memory Map](hilfe:memmap).
 
 > **Remember:** If a byte leaves its range, the build stops with **E301**.
 

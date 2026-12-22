@@ -11,6 +11,7 @@
 //!   `B155` Zeichenkette am Zeilenende offen (Hinweis), `B167` `'` ist kein Kommentar.
 //! * **Stufe 2** (Dialekte mit `syntax` in der Dialektdatei: BASIC V2 und BASIC 65): `B156` Argumentzahl, `B157` Anweisung eines anderen
 //!   Dialekts, `B159` Funktion ohne Klammer.
+//! * `B202` Großbuchstaben in Zeichenketten steht in [`crate::charset`] (hängt am System, nicht am Dialekt).
 use crate::codes;
 use crate::dialect::Dialect;
 use crate::labels::{parse_line, Unit, K};
@@ -27,7 +28,7 @@ pub struct CheckOptions {
 }
 
 impl CheckOptions {
-    fn on(&self, code: &str) -> bool { !self.off && !(codes::can_disable(code) && self.disabled.iter().any(|d| d.eq_ignore_ascii_case(code))) }
+    pub(crate) fn on(&self, code: &str) -> bool { !self.off && !(codes::can_disable(code) && self.disabled.iter().any(|d| d.eq_ignore_ascii_case(code))) }
 }
 
 // ───────────────────────── Wörter zerlegen ─────────────────────────
@@ -118,7 +119,7 @@ pub fn check_cbm(src: &str, file: &str, d: &Dialect, o: &CheckOptions) -> Vec<Di
     check_units(&[Unit { file: file.to_string(), text: src.to_string() }], d, o)
 }
 
-/// Prüft die Dateien einer Einbindung zusammen (Wurzel zuerst, Einbindungen an ihrer Stelle wie beim Bauen)
+/// Prüft die Dateien einer Einbindung zusammen (Wurzel zuerst, Einbindungen an ihrer Stelle wie beim Build)
 pub fn check_units(units: &[Unit], d: &Dialect, o: &CheckOptions) -> Vec<Diagnostic> {
     if o.off || units.is_empty() { return vec![]; }
     let whole = crate::longnames::active(&units.iter().map(|u| u.text.as_str()).collect::<Vec<_>>(), crate::longnames::Target::Cbm(d));
@@ -206,7 +207,9 @@ pub fn check_units(units: &[Unit], d: &Dialect, o: &CheckOptions) -> Vec<Diagnos
             }
             at_start = matches!(&tok.t, T::Sym(':')) || matches!(&tok.t, T::Kw(w) if w == "THEN" || w == "ELSE");
             let T::Kw(w) = &tok.t else { continue };
-            if let Some(&(lo, hi)) = d.syntax.statements.get(w.as_str()) {
+            // `SCREEN CLOSE [n]` (BASIC 65) ist nicht der Dateibefehl `CLOSE`
+            let bildschirm = w == "CLOSE" && k.checked_sub(1).map_or(false, |j| matches!(&t[j].t, T::Kw(p) if p == "SCREEN"));
+            if let Some(&(lo, hi)) = d.syntax.statements.get(w.as_str()).filter(|_| !bildschirm) {
                 let n = count_args(t, k + 1, false);
                 if n < lo || n > hi { push(&mut ds, "B156", *u, s.line, s.base, rng, msg!("diag-basic-b156-arg-count", word = w.as_str(), count = n, expected = range_text(lo, hi))); }
             }
@@ -250,6 +253,8 @@ pub fn check_units(units: &[Unit], d: &Dialect, o: &CheckOptions) -> Vec<Diagnos
             let T::Kw(w) = &tok.t else { continue };
             match w.as_str() {
                 "FOR" => { if let Some(Tok { t: T::Name(v), .. }) = t.get(k + 1) { stack.push((v.clone(), *u, s.line, s.base + tok.start, s.base + tok.end)); } }
+                // `RESUME NEXT` (BASIC 3.5, 7.0, 65) schließt keine Schleife
+                "NEXT" if k.checked_sub(1).map_or(false, |j| matches!(&t[j].t, T::Kw(p) if p == "RESUME")) => {}
                 "NEXT" => {
                     let mut names = vec![];
                     let mut j = k + 1;

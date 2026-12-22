@@ -1,6 +1,6 @@
 # Troxx (MEGA65)
 
-Eigenständiges Arcade-Beispiel für VCASM auf dem MEGA65: Eine Figur fährt die Linien eines Gitters (14 × 7 Rechtecke) ab und färbt sie. Sind alle vier Kanten eines Rechtecks abgefahren, wird es gefüllt. Gegner laufen auf denselben Linien und kosten ein Leben; **Regel 16.2**: Läuft ein Gegner über das Innenzeichen eines Segments, das an kein gefülltes Rechteck grenzt, wird das Segment zerstört. Die Regeln sind die der Referenzfassung für den VC-20 (`examples/vic20/troxx`) und des C64-Beispiels; der MEGA65 bringt mehr Leistung: 80 × 50 Zeichen mit Vollfarb-Kacheln (VIC-IV), eine 256-Farben-Palette, 16-Farben-Sprites mit Pixelbewegung, eine Füllanimation per DMA, 40 MHz, mehrstimmige Musik über vier SID-Chips, Zusatzfunktionen und **zwei Spieler**, abwechselnd oder gleichzeitig. Konzept: Abschnitt 15 des Konzepts „Gittermosaik“ (Projektunterlagen, nicht im Beispielordner).
+Eigenständiges Arcade-Beispiel für VCASM auf dem MEGA65: Eine Figur fährt die Linien eines Gitters (14 × 7 Rechtecke) ab und färbt sie. Sind alle vier Kanten eines Rechtecks abgefahren, wird es gefüllt. Gegner laufen auf denselben Linien und kosten ein Leben; **Regel 16.2**: Läuft ein Gegner über das Innenzeichen eines Segments, das an kein gefülltes Rechteck grenzt, wird das Segment zerstört. Die Regeln sind die der Referenzfassung für den VC-20 (`examples/vic20/troxx`) und des C64-Beispiels; der MEGA65 bringt mehr Leistung: 80 × 50 Zeichen mit Vollfarb-Tiles (VIC-IV), eine 256-Farben-Palette, 16-Farben-Sprites mit Pixelbewegung, eine Füllanimation per DMA, 40 MHz, mehrstimmige Musik über vier SID-Chips, Zusatzfunktionen und **zwei Spieler**, abwechselnd oder gleichzeitig. Konzept: Abschnitt 15 des Konzepts „Gittermosaik“ (Projektunterlagen, nicht im Beispielordner).
 
 **Stand:** nur im Emulator Xemu (PAL und NTSC) geprüft, nicht an echter Hardware. Handprüfliste für den Inhaber: `HANDTEST.md`. Bildschirmfotos aus Xemu: `bilder/`.
 
@@ -42,10 +42,10 @@ Bei **einem Joystick** und zwei Spielern abwechselnd erscheint vor jedem Zug „
 
 ## Was der MEGA65 hier leistet
 
-- **VIC-IV, 80 × 50 Zeichen** (`$D031 = $C8`, 640 × 400 Bildpunkte): 16-Bit-Zeichennummern, Bildschirm bei `$0001D000`, Farb-RAM bei `$0FF80000`. Linien, Knoten, Füllmuster, Herzen, Tafeln und das Logo sind **Vollfarb-Kacheln** (FCM, 8 × 8 Punkte, ein Byte je Punkt = Palettenindex) aus `assets.inc`; die Schrift kommt aus dem Zeichensatz-ROM (vier Themen für verschiedenfarbige Tafeln).
+- **VIC-IV, 80 × 50 Zeichen** (`$D031 = $C8`, 640 × 400 Bildpunkte): 16-Bit-Zeichennummern, Bildschirm bei `$0001D000`, Farb-RAM bei `$0FF80000`. Linien, Knoten, Füllmuster, Herzen, Tafeln und das Logo sind **Vollfarb-Tiles** (FCM, 8 × 8 Punkte, ein Byte je Punkt = Palettenindex) aus `assets.inc`; die Schrift kommt aus dem Zeichensatz-ROM (vier Themen für verschiedenfarbige Tafeln).
 - **256-Farben-Palette** (`$D100/$D200/$D300`): Grundfarben, Verläufe für die Füllmuster, 64 Regenbogenfarben für das Titelbild (Farbzyklus der Palette ohne Neuzeichnen).
 - **16-Farben-Sprites, 16 × 16** (`$D06B`, echte Bildpunkte): zwei Figuren, fünf Gegner, ein Gegenstand, mit Pixelbewegung: die Spiellogik rechnet weiter in Zeichenzellen, das Sprite gleitet während des Schritts in acht Punkten zur nächsten Zelle (`sprites.asm`).
-- **DMA** (DMAgic, `vic4.asm`): Kacheln und Sprites kopieren, Bildschirm löschen, Gitter für den Spielerwechsel sichern und zurückholen, **Füllanimation**: ein Rechteck füllt sich Zeile für Zeile, die neueste Zeile blitzt auf.
+- **DMA** (DMAgic, `vic4.asm`): Tiles und Sprites kopieren, Bildschirm löschen, Gitter für den Spielerwechsel sichern und zurückholen, **Füllanimation**: ein Rechteck füllt sich Zeile für Zeile, die neueste Zeile blitzt auf.
 - **40 MHz** (`$D054` VFAST); Bildtakt per Rasterabfrage (kein Interrupt).
 - **Klang** (`sound.asm`): vier SID-Chips, zwölf Stimmen; Titelmusik mit sechs Stimmen (SID 1 und 2) mit Pulsbreitenmodulation, Effekte (Schritt, Segment, Rechteck, Kette, Treffer, Stufe, Ende, Stern, Eis, Zerstörung) auf SID 3 und 4 mit Prioritäten.
 - **Bestenliste** (`hiscore.asm`): zehn Einträge auf der SD-Karte über das KERNAL, Namenseingabe mit dem Joystick, Prüfsumme CRC-16; Fehler (kein Laufwerk, keine Datei, falsche Prüfsumme, schreibgeschützt) führen zur Standardliste und zu einer Meldung.
@@ -88,16 +88,16 @@ Bildschirmfotos aus Xemu (`bilder/`): `titelbild.png`, `spielstand.png` (ein Spi
 | Datei | Inhalt |
 |---|---|
 | `main.asm` | Konstanten, Speicherplan, Start, Zustandsautomat (Titel, Stufenanfang, Spiel, Füllen, Treffer, Stufenende, Spielende), Titelbild |
-| `vic4.asm` | VIC-IV: Einrichten, Kacheln, Palette, Schrift, DMA, Bildtakt, Zeichen setzen |
+| `vic4.asm` | VIC-IV: Einrichten, Tiles, Palette, Schrift, DMA, Bildtakt, Zeichen setzen |
 | `grid.asm` | Schattengitter, Zeichnen, Segmente, Rechtecke, Färben (`paint`), Zerstören (`seg_destroy`), Füllen |
 | `player.asm`, `enemies.asm`, `items.asm` | Figuren (ein oder zwei), Gegner, Stern und Eisblock |
 | `sprites.asm` | Sprites: Platz, Pixelbewegung, Treffer-Bild |
 | `hud.asm` | Tafeln, Texte, Punkte (BCD), Herzen, Fortschritt |
 | `input.asm`, `sound.asm`, `hiscore.asm` | Joysticks, vier SID, Bestenliste |
-| `data.inc`, `assets.inc` | Tabellen; Palette, Kacheln, Sprites (erzeugt von `tools/gen_assets.py`) |
+| `data.inc`, `assets.inc` | Tabellen; Palette, Tiles, Sprites (erzeugt von `tools/gen_assets.py`) |
 | `KOPIEN.txt`, `HANDTEST.md`, `XEMU-TESTS.md` | Kopienliste, Handprüfliste, Anleitung für die Xemu-Läufe |
 | `testfassungen/LIESMICH.md` | Testfassungen für Bildschirmaufnahmen der Zerstörung (`zerstoerung-hold`, `szenario-destroy`, `szenario-node`): Bauanleitung, nicht im Standardbau |
 
 ## Speicherplan
 
-`$0002–$00BF` und `$00E0–$00F7` Zeropage (Plan im Kopf von `main.asm`), `$2001–$B7FF` Programm, `$B800–$BFFF` Sprite-Daten und -Zeiger (VIC-Bank 2), `$C000–$CD6F` Schattengitter (43 Zeilen zu 80 Byte), `$CE00–$CFFF` Spielvariablen, `$E000–$FFEF` gesicherte Gitter der beiden Spieler; im Chip-RAM `$0001D000` Bildschirm, `$00012000` Kacheln, `$00014000` Schrift, `$0FF80000` Farb-RAM. Alle ROMs sind im Spiel ausgeblendet; die Bestenliste blendet das KERNAL nur für die Dauer eines Zugriffs wieder ein.
+`$0002–$00BF` und `$00E0–$00F7` Zeropage (Plan im Kopf von `main.asm`), `$2001–$B7FF` Programm, `$B800–$BFFF` Sprite-Daten und -Zeiger (VIC-Bank 2), `$C000–$CD6F` Schattengitter (43 Zeilen zu 80 Byte), `$CE00–$CFFF` Spielvariablen, `$E000–$FFEF` gesicherte Gitter der beiden Spieler; im Chip-RAM `$0001D000` Bildschirm, `$00012000` Tiles, `$00014000` Schrift, `$0FF80000` Farb-RAM. Alle ROMs sind im Spiel ausgeblendet; die Bestenliste blendet das KERNAL nur für die Dauer eines Zugriffs wieder ein.

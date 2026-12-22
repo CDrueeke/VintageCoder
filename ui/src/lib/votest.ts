@@ -12,7 +12,7 @@ export function voTest(variant: string): void {
   const cells: HTMLElement[] = []; let cur = 0;
   if (variant === "a") { box.setAttribute("role", "listbox"); box.setAttribute("aria-label", "Zeichen"); } else if (variant === "b") { box.setAttribute("role", "group"); box.setAttribute("aria-label", "Zeichen"); }
   for (let i = 0; i < 256; i++) {
-    const c = document.createElement(variant === "a" ? "div" : "button"); c.textContent = String.fromCharCode(i >= 32 && i < 127 ? i : 46); c.style.cssText = "width:28px;height:28px;font:12px monospace;border:1px solid #888;background:#fff;color:#000;padding:0";
+    const c = document.createElement(variant === "a" ? "div" : "button"); c.textContent = String.fromCharCode(i >= 32 && i < 127 ? i : 46); c.style.cssText = "width:28px;height:28px;font:12px monospace;border:1px solid #888;background:#fff;color:#000;padding:0"; // design-ok: Prüfhilfe für die Bildschirmleser-Probe, kein Teil der Oberfläche
     c.setAttribute("aria-label", `Zeichen ${i}, ${hex(i)}`); c.tabIndex = i === 0 ? 0 : -1;
     if (variant === "a") { c.setAttribute("role", "option"); c.setAttribute("aria-selected", i === 0 ? "true" : "false"); c.setAttribute("aria-posinset", String(i + 1)); c.setAttribute("aria-setsize", "256"); }
     cells.push(c); box.append(c);

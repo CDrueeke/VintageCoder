@@ -17,8 +17,8 @@
    "status": "unverändert"
   },
   "/regs/3/doc": {
-   "de": "Set low-order byte of DMA list address (bits 0 - 7), and trigger Enhanced DMA job, with list address specified as 28-bit flat address (uses DMA option",
-   "en": "Set low-order byte of DMA list address (bits 0 - 7), and trigger Enhanced DMA job, with list address specified as 28-bit flat address (uses DMA option",
+   "de": "Set low-order byte of DMA list address (bits 0 - 7), and trigger Enhanced DMA job, with list address specified as 28-bit flat address (uses DMA option list)",
+   "en": "Set low-order byte of DMA list address (bits 0 - 7), and trigger Enhanced DMA job, with list address specified as 28-bit flat address (uses DMA option list)",
    "status": "unverändert"
   },
   "/regs/4/doc": {

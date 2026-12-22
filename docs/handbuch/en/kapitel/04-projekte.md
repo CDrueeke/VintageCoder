@@ -8,7 +8,7 @@ siehe_auch: [oberflaeche, editor, bauen-starten]
 referenz: [overview, editor, wizard, layout]
 teil: Part I: Getting started
 i18n_status: maschinell
-i18n_quelle: 4d7b4542b188
+i18n_quelle: 734529a49ee8
 ---
 
 # Projects and files
@@ -17,7 +17,7 @@ i18n_quelle: 4d7b4542b188
 
 ## What you need
 
-- An open project, for example the one from [Your first project](kapitel:erstes-projekt). For exercises with several files, an example also works: on the start page, **Open example** opens a list of all examples from the folder `examples/` of the installation.
+- An open project, for example the one from [Your first project](kapitel:erstes-projekt). For exercises with several files, an example also works: on the start page, **Open example** opens a list of all bundled examples; **Open** creates a working copy of your own (see the section "Examples open as a copy").
 
 ## Overview
 
@@ -25,7 +25,7 @@ i18n_quelle: 4d7b4542b188
 
 A **project** is a folder on your hard disk. The most important content is the **project file** with the extension `.vcprj`. It says which target system you program for, which source files belong to the project, which of them is the **start program** and whether a disk should be created. Next to it are your source files, graphics and songs. When you build, a subfolder `build/` is created with the finished programs.
 
-A project is **self-contained**. You can move the whole folder, copy it or put it into a Git repository, and everything keeps working. All paths in the project file are **relative** to the project folder.
+A project is **self-contained**. You can move the whole folder, copy it or put it into a Git repository, and everything keeps working. All paths in the project file are **relative** to the project folder. The project file does not appear in the project tree (sidebar); you change its settings in the area **Project** on the page **Settings** (Cmd/Ctrl+Alt+0).
 
 A fresh project from the wizard typically looks like this (here for the C64 with the assembler template):
 
@@ -42,17 +42,17 @@ hallo/
 
 If no project is open, VintageCoder shows the **start page** (main area **Home**). You can also reach it at any time through **File > Start page** (this closes the current project; if there are unsaved changes, VintageCoder asks first).
 
-![The start page with no project open: the title VintageCoder, the cards 'New project', 'Open project', 'Open example' and 'Open package', the link 'Choose project file (.vcprj) ...', the section 'Recently opened projects' (still empty), and the 'Example projects' with filters per system and cards with 'Open' and 'Copy ...'.](bild:willkommen-seite "The start page appears as long as no project is open.")
+![The start page with no project open: the title VintageCoder, the cards 'New project', 'Open project', 'Open example' and 'Open package', the link 'Choose project file (.vcprj)', the section 'Recently opened projects' (still empty), next to it the card TOURS with the quick tour and the filters Everything, Layout, Project, Code, Graphics, Music, Data and Debug, and below it the example projects with filters per system and cards with 'Open' and 'Copy'.](bild:willkommen-seite "The start page appears as long as no project is open.")
 
 The page has:
 
 - the buttons **New project**, **Open project**, **Choose project file (.vcprj) ...**, **Open example** and **Open package**,
 - the list **Recently opened projects**. Each row shows the system, the name, the shortened path and when you last opened the project. The star pins a project (pinned ones are at the top), the menu **...** offers **Open**, **Copy ...**, **Show in folder** and **Remove from list**. If the folder of a project is missing, "Folder missing" is shown next to it,
-- the **Example projects**: a selection of recommended examples, each with **Open** and **Copy ...**. **All examples ...** opens a dialog with a search field in which the examples are sorted by target system.
+- the **Example projects**: a selection of recommended examples, each with **Open** (creates a copy in your folder and opens it) and **Copy ...** (creates the copy in a place of your choice). **All examples ...** opens a dialog with a search field in which the examples are sorted by target system.
 
 On the right are the detected emulators ("ready" or "not found") and a **Quick reference** with the most important keyboard shortcuts.
 
-> **Tip:** Some examples can only be copied, not opened directly (no button **Open**). With **Copy ...** you create a copy of your own (see below) and change the copy.
+> **Tip:** You can safely try out any example, change it and start the build: **Open** always works in a copy of its own, even if the examples in the program folder are write-protected.
 
 ## Step by step: Create a new project
 
@@ -77,6 +77,8 @@ At the top of the sidebar are five buttons: **Filter files** (shows a search fie
 
 Which file belongs to the project and which is the start program is not shown in the tree, but in the main area **Project** (see below).
 
+When you open a project, VintageCoder shows the area **Code** with a source file in it: the start program first, otherwise the source file you last opened in the project, otherwise the project's first source file. If the project's session is set to bring back the last open tabs on opening, those apply instead. A project without a source file stays empty.
+
 ## Step by step: Create a new file
 
 1. In the sidebar, click **New file**. The folder in which the file is created is the folder you clicked or the folder of the file you clicked last; otherwise the project folder. (You reach the same thing with a right-click on a folder or on the empty area > **New file**, with **File > New file ...** or through the command palette.)
@@ -97,9 +99,12 @@ Right-click a file in the file tree. The context menu offers:
 - **Open**
 - **New file**, **New note**, **New folder**
 - **Rename**, **Delete**
+- **Add as program** and **Set as start program** (only for source files `.asm`, `.s`, `.bas`, `.tur`, `.sbas` and `.lst`, see "Step by step: Change the start program" below)
 - **Copy path** and **Show in folder** (opens the folder in the file manager of your system)
 
 On the empty area, the context menu also offers **Collapse all**, **Reload** (if you created files outside VintageCoder) and **Undo move**.
+
+Source files show in the tree whether they are active: a symbol before the name and a tag on the right, both readable without colour. **★ START** is the start program, **▶ PRG** another program of the project, **↳ INC** a file that a program pulls in with `#include`, and **○ OFF** (dimmed) a file that is neither a program nor included. The tooltip explains the state. VintageCoder works out which files are included from the `#include` lines of the programs (nested ones too); `.incbin`, system libraries and paths from macros do not count. The switch **Active only** below the filter field (magnifier above the tree) hides the files marked **OFF**.
 
 **Rename:**
 
@@ -125,6 +130,14 @@ How to use a dropped binary file in the assembler is shown by the example in the
 
 > **Caution:** Paths in `.include` and `.incbin` are always **relative to the source file**. If you move an included file in the tree or rename it, VintageCoder adjusts the paths. If you change files outside VintageCoder, you have to correct the lines yourself, otherwise the paths point to nothing.
 
+## Examples open as a copy
+
+The bundled examples are in the program folder (Linux `/usr/share/vintagecoder/examples`, macOS inside the application bundle, Windows under "Program Files") and are usually write-protected there. That is why **Open** on an example quietly creates a **working copy** in your project folder and opens that: `<project folder>/Beispiele/<system>/<name>`, with the default project folder for example `~/VintageCoder/Beispiele/c64/jumprun` (Windows: `Documents\VintageCoder\Beispiele\c64\jumprun`). This applies to the start page, the dialog **Open example**, **Open project**, dropping onto the window and the command line, and also to examples from extensions. The first time, VintageCoder reports once: "Example copied to your folder: ...".
+
+- If the copy already exists, VintageCoder opens exactly that one. Your changes stay; nothing is overwritten (not even by a new program version).
+- **Project > Reset example ...** (also in the command palette) applies only inside such a copy. After a confirmation, VintageCoder saves your copy as `<name>.sicherung-<date>` in the same folder and creates the original again.
+- If the folder cannot be created (not writable, full), VintageCoder opens the original and points out the write protection when you build; then **Copy ...** to a place of your choice helps.
+
 ## Step by step: Copy a whole project
 
 You need a copy when you want to try a variant without touching the original, or when you want to use a project or an example as the starting point for a new one.
@@ -149,7 +162,7 @@ The file on the disk changes only when you save. Windows line endings (CRLF) are
 
 ## The main area Project
 
-Everything that applies to **this** project is in the main area **Project**. You reach it with the button **Project** in the header bar, with **Cmd/Ctrl+Alt+0** or through **View > Areas > Project area**. In the second row below it are four subareas: **Overview**, **Settings**, **Output** and **Export**. Without an open project, the page asks you to open one first.
+Everything that applies to **this** project is in the main area **Project**. You reach it with the button **Project** in the header bar, with **Cmd/Ctrl+Alt+0** or through **View > Areas > Project area**. The button shows the chosen subarea; a click on it opens a menu with the four subareas: **Overview**, **Settings**, **Output** and **Export**. Without an open project, the page asks you to open one first.
 
 ![The project overview: a card with project name, system, the buttons 'Build' and 'Run', location, start program and emulator, below it the card 'Last build succeeded' with the table of generated files.](bild:projekt-uebersicht "The project overview with the last build.")
 
@@ -167,9 +180,9 @@ The overview shows the project at a glance and has up to three cards:
 
 ### Settings
 
-The card **Project** has **Name**, **Description** and **Start program** (the program that **F5** runs; "Automatic" means: the first program). The card **System and start** shows the **Target system**; it is set when the project is created and is only displayed here. It also has **Video standard**, **Emulator**, **Run target (F5)** and, for BASIC projects, the **Dialect**. BASIC projects also have the card **BASIC** with **Start** and **Step** of the line numbers, **Build compact** and **Syntax check when building**.
+The card **Project** has **Name**, **Description** and **Start program** (the program that **F5** runs; "Automatic" means: the first program). The card **System and start** shows the **Target system**; it is set when the project is created and is only displayed here. It also has **Video standard**, **Emulator**, **Run target (F5)** and, for BASIC projects, the **Dialect**. BASIC projects also have the card **BASIC** with **Start** and **Step** of the line numbers, **Build compact**, **Omit REM when building** and **Syntax check when building**.
 
-**Other programs** lists the remaining programs of the project in **build order**. They are built along if the project has a disk (or with `vcc build`). With **+ Add program …** you pick a file from the project, the arrows change the order, and you can take a file out again (the file itself stays).
+**Other programs** lists the remaining programs of the project in **build order**. They are built along if the project has a disk (or with `vcc build`). With **+ Add program …** you pick a file from the project, the arrows change the order, and you can take a file out again (the file itself stays). You can also add a file in the file tree: right-click > **Add as program**.
 
 **Each file in the list is a program of its own.** They are not joined into one program. Include the parts of a program with `#include "file"` (path relative to the including file); such parts do not belong in the list.
 
@@ -187,7 +200,7 @@ Change the name in the field **Name** and confirm. VintageCoder asks and then re
 
 The page **Output** shows what building produces and defines what goes onto the disks. More about building itself is in the chapter [Build and run](kapitel:bauen-starten).
 
-The card **Generated files** lists programs, listing, symbols and disk images with **Type**, **File**, **Size** and **Time**. For the first program and for every disk image, **Show in folder** opens the folder in the file manager.
+The card **Generated files** lists programs, disk images and the text files that the build writes for you to look up, with **Type**, **File**, **Size** and **Time**: listing, symbols (also the address file for VICE), memory map, labels, variables and source text. **Open** shows a text file **read-only** in the code editor, where you can search and copy. The next build rewrites the file, and an open tab then shows the new content. The folder icon (**Show in folder**) opens the folder in the file manager; it is there for every text file, for the first program and for every disk image.
 
 The card **Disks** defines which disk images are created when building and what is on them. Setting up, the content list, several disks and the disk editor are described in the chapter [Disks](kapitel:disketten).
 
@@ -202,9 +215,12 @@ Here you save the project as a package (**Save as package ...**), open a package
 1. Open the main area **Project** and choose **Settings**.
 2. Choose the file from the list in the field **Start program**. *Expected:* F5 now runs this file.
 
+If the file is missing from the list, it is not yet a program of the project (a newly created file is not). Right-click it in the file tree and choose **Add as program**; it then appears in the list and under **Other programs**. **Set as start program** adds it and makes it the start program in one step. For a file that already is a program, the menu offers only **Set as start program**; for the start program itself it shows **Is the start program**, greyed out. Both commands are also in the command palette (**Cmd/Ctrl+K**). Include files (`.inc`) and notes do not offer the entry.
+
 ## Common problems
 
 - **The file does not appear in the file tree.** If you created it outside VintageCoder, right-click the empty area > **Reload**.
+- **My new file is missing in the field "Start program".** It is not yet a program of the project. Add it in the file tree: right-click > **Add as program**. A note below the field says so as long as the project has source files that are not yet programs.
 - **F5 runs the wrong file.** The start program is in the main area **Project**, subarea **Settings** (field **Start program**).
 - **After renaming, the assembler does not find a file any more.** Check the `.include` and `.incbin` lines; if files changed outside VintageCoder, you have to correct them by hand.
 - **The overview reports "Missing file".** The project file points to a file that is no longer on the disk. Create it again, or take it out in the settings or from the disk.

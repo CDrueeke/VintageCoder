@@ -3,12 +3,12 @@
 
 // ---- Prozessorport
 .const CPU_DDR               = $0000   // Datenrichtung des Prozessorports
-.const CPU_PORT              = $0001   // Speicherbelegung (LORAM/HIRAM/CHAREN) und Kassette
+.const CPU_PORT              = $0001   // Speicherbelegung (LORAM/HIRAM/CHAREN), beim C64 auch Kassette
 
 // ---- Speicherbereiche
-.const SCREEN_RAM            = $0400   // Standard-Bildschirmspeicher
-.const SPRITE_PTRS           = $07F8   // Sprite-Zeiger (bei Standard-Bildschirm)
-.const COLOR_RAM             = $D800   // Farb-RAM (nur Bit 0-3)
+.const SCREEN_RAM            = $0400   // Standard-Bildschirm im C64-Modus (MEGA65-Modus: SCREEN_RAM_C65)
+.const SPRITE_PTRS           = $07F8   // Sprite-Zeiger bei Bildschirm ab $0400 (nicht im MEGA65-Modus)
+.const COLOR_RAM             = $D800   // Farb-RAM (C64: nur Bit 0-3; MEGA65: 8 Bit je Zelle)
 
 // ---- VIC-II
 .const VIC_SPR0_X            = $D000   // Sprite 0: X (Bit 0-7)

@@ -1,6 +1,6 @@
 # BASIC: Labels und Zeilennummern
 
-Im klassischen BASIC springt man mit `GOTO 100` zu einer **Zeilennummer**. Das hat zwei Nachteile: Man muss jede Zeile nummerieren, und wer eine Zeile einfügt, muss Nummern ändern oder Platz gelassen haben. Hier benutzt du stattdessen **Labels**: Namen für Stellen im Programm. Beim Bauen vergibt der Übersetzer die Zeilennummern selbst und setzt sie an die Stelle der Labels ein. Das Ergebnis ist ein ganz normales nummeriertes BASIC-Programm. Die Seite gehört zum [BASIC-Handbuch](help:basic).
+Im klassischen BASIC springt man mit `GOTO 100` zu einer **Zeilennummer**. Das hat zwei Nachteile: Man muss jede Zeile nummerieren, und wer eine Zeile einfügt, muss Nummern ändern oder Platz gelassen haben. Hier benutzt du stattdessen **Labels**: Namen für Stellen im Programm. Beim Build vergibt der Übersetzer die Zeilennummern selbst und setzt sie an die Stelle der Labels ein. Das Ergebnis ist ein ganz normales nummeriertes BASIC-Programm. Die Seite gehört zum [BASIC-Handbuch](help:basic).
 
 ## Ein Label festlegen: `@name:`
 
@@ -105,13 +105,13 @@ Schreibe das Label in eine eigene Zeile oder an den Anfang der Zeile.
 
 ## Wie die Zeilennummern entstehen
 
-Beim Bauen geht der Übersetzer die Datei von oben nach unten durch:
+Beim Build geht der Übersetzer die Datei von oben nach unten durch:
 
 - Eine Zeile **ohne Nummer** bekommt die nächste Nummer. Es beginnt bei **10**, die Schrittweite ist **10** (10, 20, 30, …).
 - Eine Zeile **mit eigener Nummer** behält sie. Danach geht es mit dieser Nummer plus der Schrittweite weiter. Du kannst nummerierte und unnummerierte Zeilen mischen.
 - Leere Zeilen, Kommentarzeilen (`;` am Anfang), Zeilen mit nur einem Label und alle Direktivenzeilen (`#include`, `#define`, `#if` …) bekommen **keine** Nummer und kosten nichts. `REM`-Zeilen sind dagegen echte Zeilen und werden nummeriert.
-- Die Nummern müssen **aufsteigen**. Eine eigene Nummer, die nicht größer ist als die vorige, meldet der Bau als Fehler **B100**.
-- Die höchste Zeilennummer ist 63999 (Commodore) bzw. 32767 (Atari). Wird sie überschritten, meldet der Bau B100 (Atari: B185).
+- Die Nummern müssen **aufsteigen**. Eine eigene Nummer, die nicht größer ist als die vorige, meldet der Build als Fehler **B100**.
+- Die höchste Zeilennummer ist 63999 (Commodore) bzw. 32767 (Atari). Wird sie überschritten, meldet der Build B100 (Atari: B185).
 
 ```basic liste
 print "a"
@@ -138,7 +138,7 @@ Fehler bei falscher Reihenfolge:
 main.bas:2: error B100: Zeilennummer 50 nicht größer als die vorige (100)
 ```
 
-Auch eine Nummer, die sich mit einer automatisch vergebenen deckt, ist ein Fehler: Wenn nach `print "a"` (Nummer 10) die Zeile `10 print "b"` folgt, meldet der Bau B100.
+Auch eine Nummer, die sich mit einer automatisch vergebenen deckt, ist ein Fehler: Wenn nach `print "a"` (Nummer 10) die Zeile `10 print "b"` folgt, meldet der Build B100.
 
 ### Schrittweite und Startnummer
 
@@ -157,9 +157,9 @@ vcc basic hallo.bas --start 100 --step 5 -o hallo.prg
 hallo.prg: 24 Bytes
 ```
 
-Die Schrittweite muss mindestens 1 sein, der Start höchstens die größte Nummer des Dialekts (63999, Atari 32767); sonst meldet der Bau **B191**. Reichen die Nummern nicht für alle Zeilen, meldet er **B192** und nennt eine kleinere Schrittweite.
+Die Schrittweite muss mindestens 1 sein, der Start höchstens die größte Nummer des Dialekts (63999, Atari 32767); sonst meldet der Build **B191**. Reichen die Nummern nicht für alle Zeilen, meldet er **B192** und nennt eine kleinere Schrittweite.
 
-![Die Karte BASIC der Projekteinstellungen: unter Zeilennummern die Felder Start und Schrittweite, darunter Kompakt bauen, Syntaxprüfung beim Bauen, die abgeschalteten Meldungen und Speichern.](bild:basic-karte-nummerierung "Die Karte BASIC mit Start und Schrittweite der Zeilennummern.")
+![Die Karte BASIC der Projekteinstellungen: unter Zeilennummern die Felder Start und Schrittweite, darunter Kompakt-Build, Syntaxprüfung beim Build, die abgeschalteten Meldungen und Speichern.](bild:basic-karte-nummerierung "Die Karte BASIC mit Start und Schrittweite der Zeilennummern.")
 
 Nutze eine eigene Nummer, um im Projekt einen anderen Start zu bekommen: `1000 print "start"` setzt die Zählung ab 1000 fort. Das ist auch nützlich, wenn eine Routine eine **feste Zeilennummer** haben muss, etwa weil Maschinencode oder ein anderes Programm sie kennt:
 
@@ -183,7 +183,7 @@ Wie diese Zeilennummer-Sprünge mit `@name` zusammenspielen: Ein klassisches `GO
 
 ## Zwischen Nummern und Labels umwandeln
 
-Eine BASIC-Datei ist entweder im **Nummernmodus** (die Zeilen haben Nummern, gesprungen wird mit `GOTO 100`) oder im **Labelmodus** (Labels `@name`, wenige oder keine Nummern). Der Modus ergibt sich aus dem Inhalt. Mischt eine Datei beides, warnt der Bau mit **B160**. Drei Befehle wandeln um; sie stehen im Menü **Bearbeiten ▸ Zahlen und BASIC**, in der Befehlspalette und im Rechtsklick-Menü einer BASIC-Datei (ohne Kürzel):
+Eine BASIC-Datei ist entweder im **Nummernmodus** (die Zeilen haben Nummern, gesprungen wird mit `GOTO 100`) oder im **Labelmodus** (Labels `@name`, wenige oder keine Nummern). Der Modus ergibt sich aus dem Inhalt. Mischt eine Datei beides, warnt der Build mit **B160**. Drei Befehle wandeln um; sie stehen im Menü **Bearbeiten ▸ Zahlen und BASIC**, in der Befehlspalette und im Rechtsklick-Menü einer BASIC-Datei (ohne Kürzel):
 
 | Befehl | Wirkung |
 |---|---|
@@ -207,12 +207,12 @@ vcc basic --renumber spiel.bas --start 100 --step 5 -o neu.bas
 
 ## Zuordnung Label ↔ Zeilennummer sehen
 
-Nach dem Bauen gibt es mehrere Stellen, an denen du nachsehen kannst, welche Zeile ein Label bekommen hat:
+Nach dem Build gibt es mehrere Stellen, an denen du nachsehen kannst, welche Zeile ein Label bekommen hat:
 
-- **Bauprotokoll:** Die Stufe „Zeilennummern und Labels“ nennt die Zahl der Zeilen und Labels.
+- **Build-Protokoll:** Die Stufe „Zeilennummern und Labels“ nennt die Zahl der Zeilen und Labels.
 - **`build/<name>.labels.txt`:** je Label eine Zeile, z. B. `ende                     Zeile 70`.
-- **`build/<name>.classic.txt`:** das fertige Programm als Text mit Zeilennummern, aus dem gebauten Programm zurückgelesen. So siehst du genau, was das Gerät bekommt.
-- **Editor:** Die Nummer, die eine Zeile ohne eigene Nummer beim Bauen bekommt, zeigt der Editor in dieser Version noch nicht an.
+- **`build/<name>.classic.txt`:** das fertige Programm als Text mit Zeilennummern, aus dem Programm des Builds zurückgelesen. So siehst du genau, was das Gerät bekommt.
+- **Editor:** Die Nummer, die eine Zeile ohne eigene Nummer beim Build bekommt, zeigt der Editor in dieser Version noch nicht an.
 - **Kommandozeile:** `vcc basic datei.bas` druckt `@name = Zeile n` für jedes Label.
 
 Diese Zuordnung brauchst du vor allem bei **Fehlermeldungen des Geräts**. Meldet der C64 `?SYNTAX ERROR IN 40`, ist 40 die erzeugte Nummer; ein Blick in `.classic.txt` zeigt die zugehörige Quellzeile.

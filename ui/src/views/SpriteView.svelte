@@ -2,7 +2,8 @@
 <script lang="ts">
   import { flaecheAnmelden } from "../lib/ansicht";
   import { openExport } from "../lib/export.svelte";
-  import { frameMove, markAll, markFrame, markNone, setPmgPrior, setPmgSize, animAddStep, animDelay, animDelayAll, animMoveTo, animDelete, animDelStep, animMove, animNew, animRename, animSelect, animMode, loadPng, answerAsk, clearImage, flip, frameDelete, frameDup, frameNew, openSprite, selectFrame, setFlag, setFrameMode as setSpriteMode, shift, pickSprite, saveSprite, setColor, setNorm, setTool, setValue, spriteDateien, spriteRedo, spriteUndo, sp, zoomFit, zoomStep } from "../lib/sprite.svelte";
+  import { frameMove, markAll, markFrame, markNone, setPmgPrior, setPmgSize, animDelete, animMode, animNew, animRename, animSelect, loadPng, answerAsk, clearImage, flip, frameDelete, frameDup, frameNew, openSprite, setFlag, setFrameMode as setSpriteMode, shift, pickSprite, saveSprite, setColor, setNorm, setTool, spriteDateien, spriteRedo, spriteUndo, sp, zoomFit, zoomStep } from "../lib/sprite.svelte";
+  import { copyPath, revealIn } from "../lib/editor.svelte";
   import AnimTimeline from "../lib/components/AnimTimeline.svelte";
   import { dragSource, dropTarget } from "../lib/dnd.svelte";
   import AnimPreviewDialog from "../lib/components/AnimPreviewDialog.svelte";
@@ -17,9 +18,17 @@
   import Icon from "../lib/components/Icon.svelte";
   import Segment from "../lib/components/Segment.svelte";
   import Tooltip from "../lib/components/Tooltip.svelte";
+  import Rahmen from "../lib/components/Rahmen.svelte";
+  import Kasten from "../lib/components/Kasten.svelte";
+  import Auswahl from "../lib/components/Auswahl.svelte";
+  import Switch from "../lib/components/Switch.svelte";
+  import ColorGrid from "../lib/components/ColorGrid.svelte";
+  import Farbwerte from "../lib/components/Farbwerte.svelte";
+  import type { Aktion, Gruppe } from "../lib/components/leiste";
   import { ui } from "../lib/state.svelte";
   import { t } from "../lib/i18n.svelte";
-  // Sprite-Editor (E3.1): links die Sprite-Dateien des Projekts, in der Mitte Werkzeuge und Zeichenfläche, rechts Farben (nach Mockup neu-4)
+  // Sprite-Editor im gemeinsamen Rahmen (DESIGN.md §4): Datei-Aktionen in der Kopfzeile, eine Werkzeugleiste, Liste (Bilder, Animationen), Pixelraster,
+  // Seitenspalte (Zeichenfarbe = Werkzeug, Sprite = Dokument, Vorschau und Speicher = Info), Fußzeile (Zelle, Bild, Auswahl). Die Sprite-Dateien wählt der Projektbaum.
   const v = $derived(sp.view);
   const dateien = $derived(spriteDateien(ui.project?.tree));
   let fit = $state(8);
@@ -32,9 +41,54 @@
   $effect(() => { if (!askOpen && sp.ask) void answerAsk("cancel"); });
   const tools = [{ id: "pen", icon: "pen", key: "D", label: "pixel-werkzeug-stift" }, { id: "erase", icon: "eraser", key: "E", label: "pixel-werkzeug-radierer" }, { id: "pick", icon: "pipette", key: "I", label: "pixel-werkzeug-pipette" },
     { id: "fill", icon: "fill", key: "F", label: "pixel-werkzeug-fuellen" }, { id: "line", icon: "line", key: "L", label: "pixel-werkzeug-linie" }, { id: "rect", icon: "rect", key: "R", label: "pixel-werkzeug-rechteck" }, { id: "select", icon: "select", key: "S", label: "pixel-werkzeug-auswahl" }];
-  const pfeile = [{ d: "l", icon: "arrl", label: "sprite-links" }, { d: "r", icon: "arrr", label: "sprite-rechts" }, { d: "u", icon: "arru", label: "sprite-oben" }, { d: "d", icon: "arrd", label: "sprite-unten" }] as const;
+  const pfeile = [{ d: "l", icon: "shiftl", label: "sprite-links" }, { d: "r", icon: "shiftr", label: "sprite-rechts" }, { d: "u", icon: "shiftu", label: "sprite-oben" }, { d: "d", icon: "shiftd", label: "sprite-unten" }] as const;
   const cur = $derived(v?.values[v.pv]);
+  const rolle = $derived(cur?.role ? v?.slots.find((s) => s.key === cur.role) : undefined);
   const normen = $derived([{ id: "project", label: t("sprite-ansicht-projekt") }, { id: "pal", label: "PAL" }, { id: "ntsc", label: "NTSC" }]);
+  // Die im Baum gewählte Datei ist die geöffnete (auch nach „Abbrechen“ der Rückfrage)
+  const rel = $derived(v && v.kind !== "charset" ? v.rel : null);
+  $effect(() => { if (rel && sp.ask === null) ui.selected = rel; });
+  const artName = $derived(t(v?.kind === "pmg" ? "sprite-karte-pmg" : "sprite-karte-sprite"));
+  const masse = $derived(v ? [`${v.width} × ${v.height}`, v.modes?.[v.multicolor ? 1 : 0]?.label].filter(Boolean).join(" · ") : "");
+
+  /** ② Datei-Aktionen: nur hier (DESIGN.md §4) */
+  const datei = $derived<Gruppe[]>(!v ? [] : [{ id: "file", aktionen: [
+    { id: "new", label: t("sprite-neu"), text: t("rahmen-neu"), rang: 20, data: { "data-act": "new" }, run: () => (neu = true) },
+    { id: "oeffnen", label: t("sprite-oeffnen"), text: t("rahmen-oeffnen"), rang: 10, data: { "data-act": "open" }, run: () => void pickSprite() },
+    { id: "png", label: t("sprite-png"), text: t("sprite-png"), tipp: t("sprite-png-tipp"), rang: 30, data: { "data-act": "png" }, run: () => void loadPng() },
+    { id: "export", label: `${t("export-titel")} …`, text: `${t("export-titel")} …`, rang: 40, data: { "data-act": "export" }, run: () => { if (sp.docId !== null) void openExport(sp.docId); } },
+    { id: "save", label: t("cmd-speichern"), text: t("cmd-speichern"), haupt: true, gesperrt: !v.dirty, data: { "data-act": "save" }, run: () => void saveSprite() },
+    { id: "pfad", label: t("tree-pfad-kopieren"), nurMenue: true, run: () => void copyPath(v.rel) },
+    { id: "zeigen", label: t("tree-im-ordner-zeigen"), nurMenue: true, run: () => void revealIn(v.rel) },
+  ] }]);
+  /** ③ Werkzeugleiste: Zeichnen · Umformen · Rückgängig, rechts die Ansicht */
+  const werkzeuge = $derived<Gruppe[]>(!v ? [] : [
+    { id: "zeichnen", label: t("sprite-werkzeuge"), aktionen: tools.map((tl): Aktion => ({ id: tl.id, label: t(tl.label), icon: tl.icon, taste: tl.key, an: v.tool === tl.id, data: { "data-tool": tl.id }, run: () => void setTool(tl.id) })) },
+    { id: "umformen", label: t("sprite-gruppe-umformen"), aktionen: [
+      { id: "fliph", label: t("sprite-spiegeln-h"), icon: "fliph", taste: "X", rang: 40, data: { "data-act": "fliph" }, run: () => void flip("h") },
+      { id: "flipv", label: t("sprite-spiegeln-v"), icon: "flipv", taste: "Y", rang: 40, data: { "data-act": "flipv" }, run: () => void flip("v") },
+      ...pfeile.map((p): Aktion => ({ id: `shift-${p.d}`, label: t(p.label), icon: p.icon, rang: 20, data: { "data-shift": p.d }, run: () => void shift(p.d) })),
+      { id: "leeren", label: t("sprite-leeren"), icon: "clear", rang: 15, data: { "data-act": "clear" }, run: () => void clearImage() },
+    ] },
+    { id: "verlauf", aktionen: [
+      { id: "undo", label: t("cmd-rueckgaengig"), icon: "undo", rang: 80, gesperrt: !v.canUndo, data: { "data-act": "undo" }, run: () => void spriteUndo() },
+      { id: "redo", label: t("cmd-wiederholen"), icon: "redo", rang: 80, gesperrt: !v.canRedo, data: { "data-act": "redo" }, run: () => void spriteRedo() },
+    ] },
+    { id: "ansicht", label: t("sprite-gruppe-ansicht"), rechts: true, aktionen: [
+      { id: "onion", label: t("sprite-onion"), text: t("sprite-onion"), taste: "O", tipp: v.fi === 0 ? undefined : `${t("sprite-onion")} (O)`, rang: 50, an: sp.onion, gesperrt: v.fi === 0, grund: t("sprite-onion-grund"), data: { "data-act": "onion" }, run: () => (sp.onion = !sp.onion) },
+      { id: "grid", label: t("sprite-raster"), icon: "grid", taste: "G", rang: 65, an: sp.grid, data: { "data-act": "grid" }, run: () => (sp.grid = !sp.grid) },
+      { id: "zoomout", label: t("sprite-zoom-minus"), icon: "zoomout", taste: "−", rang: 70, data: { "data-act": "zoomout" }, run: () => zoomStep(-1, fit) },
+      { id: "zoomwert", label: t("sprite-kurz-zoom"), text: t("sprite-zoom-text", { z: String(zoomPct) }), anzeige: true, rang: 70, data: { "data-sp": "zoom" } },
+      { id: "zoomin", label: t("sprite-zoom-plus"), icon: "zoomin", taste: "+", rang: 70, data: { "data-act": "zoomin" }, run: () => zoomStep(1, fit) },
+      { id: "fit", label: t("sprite-zoom-einpassen"), icon: "max", taste: "0", rang: 60, an: sp.zoom === null, data: { "data-act": "fit" }, run: zoomFit },
+    ] },
+  ]);
+
+  /** Zur Animation aufklappen und sie ins Bild holen (auch nach „Animation aus Auswahl“) */
+  let animTeil = $state<HTMLElement | undefined>();
+  $effect(() => { if (sp.tab === "anims") animTeil?.scrollIntoView({ block: "nearest" }); });
+  function animNeu() { sp.tab = "anims"; void animNew(); }
+  function animWahl(i: number) { sp.tab = "anims"; void animSelect(i); }
   function framesKey(e: KeyboardEvent) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a") { e.preventDefault(); markAll(); } else if (e.key === "Escape" && sp.marked.length > 1) { markNone(); } }
   function frameMenu(e: MouseEvent, i: number) {
     e.preventDefault(); if (!sp.marked.includes(i)) void markFrame(i, {});
@@ -59,136 +113,103 @@
     {/if}
   </div>
 {:else}
-  <div class="sprite" aria-label={t("view-title-sprites")}>
-    <section class="col l" aria-label={t("sprite-dateien")}>
-      <h3>{t("sprite-dateien")}</h3>
-      <ul class="files" data-sp="files">{#each dateien as f (f)}
-        <li><button type="button" class="fbtn" class:on={f === v.rel} aria-current={f === v.rel ? "true" : undefined} onclick={() => void openSprite(f)} title={f}>
-          <Icon name="sprite" size={14} /><span class="nm">{f.split("/").pop()}</span>{#if f === v.rel && v.dirty}<span class="udot" title={t("sprite-ungespeichert")}>●</span>{/if}</button></li>
-      {/each}</ul>
-      <button type="button" class="btn" onclick={() => void pickSprite()}>{t("sprite-oeffnen")}</button>
-      <button type="button" class="btn" data-act="new" onclick={() => (neu = true)}>{t("sprite-neu")}</button>
-      <Segment items={[{ id: "frames", label: t("sprite-reiter-bilder") }, ...(v.anims ? [{ id: "anims", label: t("sprite-reiter-anim") }] : [])]} value={sp.tab} onselect={(id) => (sp.tab = id as "frames" | "anims")} label={t("sprite-bilder")} small />
-      {#if sp.tab === "frames" || !v.anims}
-      <p class="small dim n">{t("sprite-bilder-n", { n: v.frames })}</p>
+  <Rahmen fenster="sprites" label={t("view-title-sprites")} art={artName} name={v.title} ungespeichert={v.dirty} {masse} {datei} {werkzeuge} listeTitel={t("sprite-liste-titel")} flaecheLabel={t("sprite-flaeche-label")}>
+    {#snippet liste()}
+      <div class="ueberschrift"><h3 class="kapitel">{t("sprite-bilder")}</h3><span class="anzahl" data-sp="anzahl" aria-label={t("sprite-bilder-n", { n: v.frames })}>{v.frames}</span></div>
       <div class="frames" role="listbox" aria-multiselectable="true" tabindex="-1" aria-label={t("sprite-bilder")} data-sp="frames" onkeydown={framesKey} oncontextmenu={(e) => e.preventDefault()}>
         {#each v.thumbs as th, i (i)}
           {@const mk = sp.marked.includes(i)}
           <button type="button" class="fr" class:on={i === v.fi} class:mk role="option" aria-selected={mk || i === v.fi} data-frame={i} data-marked={mk ? "1" : undefined} use:dragSource={() => ({ kind: "frame", id: String(i), label: String(i + 1) })} use:dropTarget={() => ({ accept: (p) => p.kind === "frame" && Number(p.id) !== i && !v.fixedFrames, drop: (p) => void frameMove(Number(p.id), i) })} title={v.frameNames[i] ?? String(i + 1)} onclick={(e) => void markFrame(i, e)} oncontextmenu={(e) => frameMenu(e, i)}>
-            <FrameThumb pixels={th.pixels} w={th.w} h={th.pixels.length / th.w} aspect={th.aspect} colors={th.colors} boxW={64} boxH={50} fest /><span class="fn">{v.frameNames[i] ?? i + 1}</span>{#if mk && sp.marked.length > 1}<span class="mkdot" aria-hidden="true">✓</span>{/if}</button>
+            <FrameThumb pixels={th.pixels} w={th.w} h={th.pixels.length / th.w} aspect={th.aspect} colors={th.colors} boxW={56} boxH={48} fest /><span class="fn">{v.frameNames[i] ?? i + 1}</span>{#if mk && sp.marked.length > 1}<span class="mkdot" aria-hidden="true">✓</span>{/if}</button>
         {/each}
       </div>
+      {#if !v.fixedFrames}
+        <div class="reihe" role="group" aria-label={t("sprite-bild-aktionen")}>
+          <Tooltip text={t("sprite-bild-neu")}><button type="button" class="btn sym" aria-label={t("sprite-bild-neu")} data-act="frame-new" onclick={() => void frameNew()}><Icon name="plus" size={15} /></button></Tooltip>
+          <Tooltip text={t("sprite-bild-dupl")}><button type="button" class="btn sym" aria-label={t("sprite-bild-dupl")} data-act="frame-dup" onclick={() => void frameDup()}><Icon name="copy" size={15} /></button></Tooltip>
+          <Tooltip text={t("sprite-bild-links")}><button type="button" class="btn sym" aria-label={t("sprite-bild-links")} data-act="frame-left" disabled={v.fi < 1} onclick={() => void frameMove(v.fi, v.fi - 1)}><Icon name="arrl" size={15} /></button></Tooltip>
+          <Tooltip text={t("sprite-bild-rechts")}><button type="button" class="btn sym" aria-label={t("sprite-bild-rechts")} data-act="frame-right" disabled={v.fi >= v.frames - 1} onclick={() => void frameMove(v.fi, v.fi + 1)}><Icon name="arrr" size={15} /></button></Tooltip>
+          <Tooltip text={t("sprite-bild-loeschen")}><button type="button" class="btn sym" aria-label={t("sprite-bild-loeschen")} data-act="frame-del" disabled={v.frames < 2} onclick={() => void frameDelete()}><Icon name="trash" size={15} /></button></Tooltip>
+        </div>
+      {/if}
       {#if v.anims && sp.marked.length >= 2}
         <div class="marks" data-sp="marks" role="status"><span class="small">{t("sprite-bilder-markiert", { n: sp.marked.length })}</span>
-          <div class="row"><button type="button" class="btn sm pri" data-act="anim-from" onclick={() => (sp.animDialog = true)}>{t("sprite-anim-aus-auswahl")}</button>
-            <button type="button" class="btn sm" data-act="mark-none" onclick={markNone}>{t("sprite-markierung-aufheben")}</button></div></div>
-      {:else if v.anims && v.frames > 1}<p class="small dim" data-sp="mark-hint">{t("sprite-markier-hinweis")}</p><div class="row"><button type="button" class="btn sm" data-act="play-all" onclick={() => { markAll(); sp.animDialog = true; }}>{t("sprite-vorschau-abspielen")}</button></div>{/if}
-      {#if !v.fixedFrames}
-        <div class="row">
-          <button type="button" class="btn sm" data-act="frame-new" onclick={() => void frameNew()}>{t("sprite-bild-neu")}</button>
-          <button type="button" class="btn sm" data-act="frame-left" disabled={v.fi < 1} onclick={() => void frameMove(v.fi, v.fi - 1)}>{t("sprite-bild-links")}</button>
-          <button type="button" class="btn sm" data-act="frame-right" disabled={v.fi >= v.frames - 1} onclick={() => void frameMove(v.fi, v.fi + 1)}>{t("sprite-bild-rechts")}</button>
-          <button type="button" class="btn sm" data-act="frame-dup" onclick={() => void frameDup()}>{t("sprite-bild-dupl")}</button>
-          <button type="button" class="btn sm" data-act="frame-del" disabled={v.frames < 2} onclick={() => void frameDelete()}>{t("sprite-bild-loeschen")}</button>
-        </div>
-      {/if}
-      {:else}
+          <div class="reihe"><button type="button" class="btn" data-act="anim-from" onclick={() => (sp.animDialog = true)}>{t("sprite-anim-aus-auswahl")}</button>
+            <button type="button" class="btn" data-act="mark-none" onclick={markNone}>{t("sprite-markierung-aufheben")}</button></div></div>
+      {:else if v.anims && v.frames > 1}<p class="small dim" data-sp="mark-hint">{t("sprite-markier-hinweis")}</p><div class="reihe"><button type="button" class="btn" data-act="play-all" onclick={() => { markAll(); sp.animDialog = true; }}>{t("sprite-vorschau-abspielen")}</button></div>{/if}
+      {#if v.anims}
         {@const an = v.anims[Math.min(v.selAnim, Math.max(0, v.anims.length - 1))]}
-        {#if v.animError}<p class="small bad">{t("sprite-anim-fehler", { e: v.animError })}</p>{/if}
-        <div class="row" data-sp="anims">{#each v.anims as a, i (i)}<button type="button" class="btn sm tgl" class:on={i === v.selAnim} aria-pressed={i === v.selAnim} data-anim={i} onclick={() => void animSelect(i)}>{a.name}</button>{/each}</div>
-        <div class="row"><button type="button" class="btn sm" data-act="anim-new" onclick={() => void animNew()}>{t("sprite-anim-neu")}</button>
-          <button type="button" class="btn sm" data-act="anim-del" disabled={!an} onclick={() => void animDelete()}>{t("sprite-anim-loeschen")}</button></div>
-        {#if !an}<p class="small dim">{t("sprite-anim-keine")}</p>
-        {:else}
-          <label class="fld small"><span class="dim">{t("sprite-anim-name")}</span><input class="inp" data-sp="anim-rename" value={an.name} onchange={(e) => void animRename(e.currentTarget.value)} /></label>
-          <Segment items={[{ id: "loop", label: t("sprite-ablauf-loop") }, { id: "pingpong", label: t("sprite-ablauf-pingpong") }, { id: "once", label: t("sprite-ablauf-once") }]} value={an.mode} onselect={(id) => void animMode(id)} label={t("sprite-ablauf")} small />
-          <AnimSteps view={v} {an} />
-        {/if}
-      {/if}
-    </section>
-
-    <section class="col m" aria-label={t("sprite-flaeche-label")}>
-      <div class="bar" role="toolbar" aria-label={t("sprite-werkzeuge")}>
-        {#each tools as tl (tl.id)}
-          <Tooltip text={`${t(tl.label)} (${tl.key})`}><button type="button" class="ibtn" class:on={v.tool === tl.id} aria-pressed={v.tool === tl.id} aria-label={t(tl.label)} data-tool={tl.id} onclick={() => void setTool(tl.id)}><Icon name={tl.icon} size={17} /></button></Tooltip>
-        {/each}
-        <span class="sep"></span>
-        <Tooltip text={`${t("sprite-spiegeln-h")} (X)`}><button type="button" class="ibtn" aria-label={t("sprite-spiegeln-h")} data-act="fliph" onclick={() => void flip("h")}><Icon name="fliph" size={17} /></button></Tooltip>
-        <Tooltip text={`${t("sprite-spiegeln-v")} (Y)`}><button type="button" class="ibtn" aria-label={t("sprite-spiegeln-v")} data-act="flipv" onclick={() => void flip("v")}><Icon name="flipv" size={17} /></button></Tooltip>
-        <span class="sep"></span>
-        <Tooltip text={t("cmd-rueckgaengig")}><button type="button" class="ibtn" disabled={!v.canUndo} aria-label={t("cmd-rueckgaengig")} data-act="undo" onclick={() => void spriteUndo()}><Icon name="undo" size={17} /></button></Tooltip>
-        <Tooltip text={t("cmd-wiederholen")}><button type="button" class="ibtn" disabled={!v.canRedo} aria-label={t("cmd-wiederholen")} data-act="redo" onclick={() => void spriteRedo()}><Icon name="redo" size={17} /></button></Tooltip>
-        <span class="grow"></span>
-        <Tooltip text={`${t("sprite-onion")} (O)`}><button type="button" class="btn sm tgl" class:on={sp.onion} aria-pressed={sp.onion} data-act="onion" disabled={v.fi === 0} onclick={() => (sp.onion = !sp.onion)}>{t("sprite-onion")}</button></Tooltip>
-        <Tooltip text={`${t("sprite-raster")} (G)`}><button type="button" class="ibtn" class:on={sp.grid} aria-pressed={sp.grid} aria-label={t("sprite-raster")} data-act="grid" onclick={() => (sp.grid = !sp.grid)}><Icon name="grid" size={17} /></button></Tooltip>
-        <Tooltip text={`${t("sprite-zoom-minus")} (−)`}><button type="button" class="ibtn" aria-label={t("sprite-zoom-minus")} data-act="zoomout" onclick={() => zoomStep(-1, fit)}><Icon name="zoomout" size={17} /></button></Tooltip>
-        <span class="zoom mono" data-sp="zoom" aria-label={t("sprite-kurz-zoom")}>{t("sprite-zoom-text", { z: String(zoomPct) })}</span>
-        <Tooltip text={`${t("sprite-zoom-plus")} (+)`}><button type="button" class="ibtn" aria-label={t("sprite-zoom-plus")} data-act="zoomin" onclick={() => zoomStep(1, fit)}><Icon name="zoomin" size={17} /></button></Tooltip>
-        <Tooltip text={`${t("sprite-zoom-einpassen")} (0)`}><button type="button" class="ibtn" class:on={sp.zoom === null} aria-label={t("sprite-zoom-einpassen")} data-act="fit" onclick={zoomFit}><Icon name="max" size={17} /></button></Tooltip>
-        <span class="sep"></span>
-        <button type="button" class="btn sm" data-act="png" title={t("sprite-png-tipp")} onclick={() => void loadPng()}>{t("sprite-png")}</button>
-        <button type="button" class="btn sm" data-act="export" onclick={() => sp.docId !== null && void openExport(sp.docId)}>{t("export-titel")} …</button>
-        <button type="button" class="btn sm" disabled={!v.dirty} data-act="save" onclick={() => void saveSprite()}>{t("cmd-speichern")}</button>
-      </div>
-      <PixelCanvas view={v} bind:fit fest />
-      {#if v.anims}<AnimTimeline view={v} />{/if}
-      <p class="foot small dim" data-sp="fuss">{#if v.dirty}<span class="warn">● {t("sprite-ungespeichert")} · </span>{/if}{t("sprite-fuss", { name: v.title, w: v.width, h: v.height, i: v.fi + 1, n: v.frames })}{#if v.sel} · {t("sprite-auswahl-ansage", { w: v.sel[2] - v.sel[0] + 1, h: v.sel[3] - v.sel[1] + 1 })}{/if}</p>
-    </section>
-
-    <section class="col r" aria-label={t("sprite-karte-farben")}>
-      <h3>{t("sprite-karte-farben")}</h3>
-      <div class="vals" role="radiogroup" aria-label={t("sprite-kurz-wert")}>
-        {#each v.values as w (w.v)}
-          <button type="button" class="val" class:on={w.v === v.pv} role="radio" aria-checked={w.v === v.pv} data-val={w.v} title={w.name} onclick={() => void setValue(w.v)}>
-            <span class="wsw" class:tr={!w.color} style={w.color ? `background:${w.color}` : ""}></span><span class="k mono">{w.v + 1}</span><span class="vn">{(w.name || t("sprite-wert", { n: w.v + 1 })).split(" (")[0]}</span></button>
-        {/each}
-      </div>
-      <h3>{t("sprite-palette", { name: v.normActive.toUpperCase() })}</h3>
-      {#if v.normChoice}<Segment items={normen} value={v.norm} onselect={(id) => void setNorm(id)} label={t("sprite-ansicht")} small />{/if}
-      {#if cur?.role}
-        {@const rolle = v.slots.find((s) => s.key === cur.role)}
-        <p class="small dim">{t("sprite-farbe-fuer", { name: rolle?.label ?? cur.name })}</p>
-        <div class="farbraster" role="radiogroup" aria-label={t("sprite-farbe-fuer", { name: rolle?.label ?? cur.name })} data-sp="palette">
-          {#each v.palette as p (p.i)}
-            <button type="button" class="pc" class:on={rolle?.index === p.i} role="radio" aria-checked={rolle?.index === p.i} aria-label={`${p.i}`} title={`${p.i}`} data-idx={p.i} style={`background:${p.color}`} onclick={() => void setColor(cur.role!, p.i)}></button>
-          {/each}
+        <div class="anims" bind:this={animTeil}>
+          <div class="ueberschrift">
+            <button type="button" class="klapp" aria-expanded={sp.tab === "anims"} data-act="anim-open" onclick={() => (sp.tab = sp.tab === "anims" ? "frames" : "anims")}><Icon name={sp.tab === "anims" ? "chevd" : "chevr"} size={12} /><span class="kapitel">{t("sprite-reiter-anim")}</span></button>
+            <span class="reihe">
+              <Tooltip text={t("sprite-anim-neu")}><button type="button" class="ibtn" aria-label={t("sprite-anim-neu")} data-act="anim-new" onclick={animNeu}><Icon name="plus" size={15} /></button></Tooltip>
+              <Tooltip text={t("sprite-anim-loeschen")}><button type="button" class="ibtn" aria-label={t("sprite-anim-loeschen")} data-act="anim-del" disabled={!an} onclick={() => void animDelete()}><Icon name="trash" size={15} /></button></Tooltip>
+            </span>
+          </div>
+          {#if v.animError}<p class="small bad">{t("sprite-anim-fehler", { e: v.animError })}</p>{/if}
+          <div class="animliste" data-sp="anims">{#each v.anims as a, i (i)}<button type="button" class="btn tgl anim" class:on={i === v.selAnim} aria-pressed={i === v.selAnim} data-anim={i} onclick={() => animWahl(i)}><span class="nm">{a.name}</span><span class="dim">{t("sprite-bilder-n", { n: a.steps.length })}</span></button>{/each}</div>
+          {#if !an}<p class="small dim">{t("sprite-anim-keine")}</p>
+          {:else if sp.tab === "anims"}
+            <label class="fld small"><span class="dim">{t("sprite-anim-name")}</span><input class="inp" data-sp="anim-rename" value={an.name} onchange={(e) => void animRename(e.currentTarget.value)} /></label>
+            <Segment items={[{ id: "loop", label: t("sprite-ablauf-loop") }, { id: "pingpong", label: t("sprite-ablauf-pingpong") }, { id: "once", label: t("sprite-ablauf-once") }]} value={an.mode} onselect={(id) => void animMode(id)} label={t("sprite-ablauf")} small />
+            <AnimSteps view={v} {an} />
+          {/if}
         </div>
-      {:else}<p class="small dim">{t("sprite-durchsichtig")}</p>{/if}
-      {#if v.pmg}
-        <h3>{t("sprite-karte-pmg")}</h3>
-        {#each v.pmg.sizes as sz, i (i)}
-          <label class="sw2"><span><b>{t("sprite-pmg-breite", { n: i })}</b><br /><span class="dim small">SIZEP{i} ${(0xd008 + i).toString(16).toUpperCase()}</span></span>
-            <select class="inp sel" data-pmg-size={i} value={sz} onchange={(e) => void setPmgSize(i, Number(e.currentTarget.value))}>
-              {#each v.pmg.sizeChoices as c (c)}<option value={c} selected={c === sz}>{t(`sprite-pmg-breite-${c}`)}</option>{/each}</select></label>
-        {/each}
-        <label class="sw2"><span><b>{t("sprite-pmg-prior")}</b><br /><span class="dim small">PRIOR $D01B</span></span>
-          <select class="inp sel" data-pmg-prior value={v.pmg.prior} onchange={(e) => void setPmgPrior(Number(e.currentTarget.value))}>
-            <option value={0} selected={v.pmg.prior === 0}>{t("sprite-pmg-prior-0")}</option>{#each v.pmg.priorChoices as c (c)}<option value={c} selected={c === v.pmg.prior}>{t(`sprite-pmg-prior-${c}`)}</option>{/each}</select></label>
-        <p class="small dim" data-pmg-sichtbar>{t("sprite-pmg-sichtbar")}</p>
       {/if}
-      {#if v.modes || v.flags}
-        <h3>{t("sprite-karte-sprite")}</h3>
-        {#if v.modes}
-          <div class="sw2"><span><b>{t("sprite-multicolor")}</b><br /><span class="dim small">{v.modes[1]?.hint}</span></span>
-            <button type="button" role="switch" class="swt" aria-checked={v.multicolor} aria-label={t("sprite-multicolor")} data-flag="mc" onclick={() => void setSpriteMode(!v.multicolor)}></button></div>
-        {/if}
-        {#if v.flags}
-          {#each [["x2", "sprite-doppelt-breit", v.width * v.aspect * 2], ["y2", "sprite-doppelt-hoch", v.height * 2], ["bg", "sprite-hinter-hintergrund", 0]] as [key, lab, pts] (key)}
-            <div class="sw2"><span><b>{t(String(lab))}</b>{#if key !== "bg"}<br /><span class="dim small">{t("sprite-im-spiel", { n: Number(pts) })}</span>{/if}</span>
-              <button type="button" role="switch" class="swt" aria-checked={v.flags[key as "x2" | "y2" | "bg"]} aria-label={t(String(lab))} data-flag={key} onclick={() => void setFlag(key as "x2" | "y2" | "bg", !v.flags![key as "x2" | "y2" | "bg"])}></button></div>
+    {/snippet}
+
+    {#snippet flaeche()}
+      <PixelCanvas view={v} bind:fit fest marke={false} />
+      {#if v.anims}<AnimTimeline view={v} />{/if}
+    {/snippet}
+
+    {#snippet seite()}
+      <Kasten titel={t("sprite-kasten-zeichenfarbe")} art="werkzeug">
+        <Farbwerte view={v} />
+        {#if v.normChoice}<div class="norm"><span class="small dim">{t("sprite-ansicht")}</span><Segment items={normen} value={v.norm} onselect={(id) => void setNorm(id)} label={t("sprite-ansicht")} small /></div>{/if}
+      </Kasten>
+
+      <Kasten titel={artName} art="dokument">
+        <p class="small dim paar"><span>{cur?.role ? t("sprite-farbe-fuer", { name: rolle?.label ?? cur.name }) : ""}</span><span>{t("sprite-palette", { name: v.normActive.toUpperCase() })}</span></p>
+        {#if cur?.role}
+          <div data-sp="palette"><ColorGrid palette={v.palette} value={rolle?.index ?? -1} label={t("sprite-farbe-fuer", { name: rolle?.label ?? cur.name })} size={27} onselect={(i) => void setColor(cur.role!, i)} /></div>
+        {:else}<p class="small dim">{t("sprite-durchsichtig")}</p>{/if}
+        {#if v.pmg}
+          <hr />
+          {#each v.pmg.sizes as sz, i (i)}
+            <div class="feld"><span>{t("sprite-pmg-breite", { n: i })}<br /><span class="dim reg">SIZEP{i} ${(0xd008 + i).toString(16).toUpperCase()}</span></span>
+              <Auswahl value={sz} label={t("sprite-pmg-breite", { n: i })} optionen={v.pmg.sizeChoices.map((c) => ({ id: c, label: t(`sprite-pmg-breite-${c}`) }))} data={{ "data-pmg-size": i }} onchange={(c) => void setPmgSize(i, Number(c))} /></div>
           {/each}
+          <div class="feld hoch"><span>{t("sprite-pmg-prior")} <span class="dim reg">PRIOR $D01B</span></span>
+            <Auswahl value={v.pmg.prior} label={t("sprite-pmg-prior")} optionen={[0, ...v.pmg.priorChoices.filter((c) => c !== 0)].map((c) => ({ id: c, label: t(`sprite-pmg-prior-${c}`) }))} data={{ "data-pmg-prior": "" }} onchange={(c) => void setPmgPrior(Number(c))} /></div>
+          <p class="small dim" data-pmg-sichtbar>{t("sprite-pmg-sichtbar")}</p>
         {/if}
-      {/if}
-      <h3>{t("sprite-karte-vorschau")}</h3>
-      <SpriteScene view={v} />
-      <p class="small dim" data-sp="speicher">{t("sprite-speicher", { bytes: v.blockBytes, n: v.frames, total: v.blockBytes * v.frames })}</p>
-      <h3>{t("sprite-verschieben")}</h3>
-      <div class="pfeile" role="group" aria-label={t("sprite-verschieben")}>
-        {#each pfeile as p (p.d)}<Tooltip text={t(p.label)}><button type="button" class="btn" aria-label={t(p.label)} data-shift={p.d} onclick={() => void shift(p.d)}><Icon name={p.icon} size={16} /></button></Tooltip>{/each}
-      </div>
-      <button type="button" class="btn" data-act="clear" onclick={() => void clearImage()}>{t("sprite-leeren")}</button>
-    </section>
-  </div>
+        {#if v.modes || v.flags}
+          <hr />
+          {#if v.modes}<Switch gesteuert checked={v.multicolor} label={t("sprite-multicolor")} hinweis={v.modes[1]?.hint ?? ""} data={{ "data-flag": "mc" }} onchange={(on) => void setSpriteMode(on)} />{/if}
+          {#if v.flags}
+            <Switch gesteuert checked={v.flags.x2} label={t("sprite-doppelt-breit")} hinweis={t("sprite-im-spiel", { n: v.width * v.aspect * 2 })} data={{ "data-flag": "x2" }} onchange={(on) => void setFlag("x2", on)} />
+            <Switch gesteuert checked={v.flags.y2} label={t("sprite-doppelt-hoch")} hinweis={t("sprite-im-spiel", { n: v.height * 2 })} data={{ "data-flag": "y2" }} onchange={(on) => void setFlag("y2", on)} />
+            <Switch gesteuert checked={v.flags.bg} label={t("sprite-hinter-hintergrund")} data={{ "data-flag": "bg" }} onchange={(on) => void setFlag("bg", on)} />
+          {/if}
+        {/if}
+      </Kasten>
+
+      <Kasten titel={t("sprite-kasten-vorschau")} art="info">
+        <div class="szene"><SpriteScene view={v} /></div>
+        <dl class="werte" data-sp="speicher">
+          <dt>{t("sprite-info-je-bild")}</dt><dd>{t("sprite-info-byte", { n: v.blockBytes })}</dd>
+          <dt>{t("sprite-info-gesamt", { n: v.frames })}</dt><dd>{t("sprite-info-byte", { n: v.blockBytes * v.frames })}</dd>
+        </dl>
+      </Kasten>
+    {/snippet}
+
+    {#snippet fuss()}
+      {#if sp.cursor}<span class="zellmarke mono" data-sp="zelle" aria-hidden="true">{t("sprite-zelle", { x: sp.cursor[0], y: sp.cursor[1] })}</span>{/if}
+      <span data-sp="fuss">{t("sprite-bild-ansage", { i: v.fi + 1, n: v.frames })}{#if v.sel} · {t("sprite-auswahl-ansage", { w: v.sel[2] - v.sel[0] + 1, h: v.sel[3] - v.sel[1] + 1 })}{/if}</span>
+    {/snippet}
+  </Rahmen>
 {/if}
 
 <NewSpriteDialog bind:open={neu} />
@@ -206,32 +227,32 @@
 {/if}
 
 <style>
-  .fr.mk { outline: 2px solid var(--accent); outline-offset: -2px; } .fr { position: relative; } .mkdot { position: absolute; top: 2px; right: 4px; font-size: 11px; color: var(--accent2); }
-  .marks { display: flex; flex-direction: column; gap: 6px; padding: 6px 8px; border-radius: 8px; background: var(--accentbg); }
-  .blank { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--dim); text-align: center; padding: 20px; }
-  .blank h2 { color: var(--text); font-size: 18px; } .blank p { max-width: 420px; } .row { display: flex; gap: 6px; flex-wrap: wrap; }
-  .sprite { flex: 1; min-height: 0; display: grid; grid-template-columns: 220px minmax(0, 1fr) 260px; gap: 10px; padding: 10px; overflow: auto; }
-  @media (max-width: 1000px) { .sprite { grid-template-columns: 200px minmax(0, 1fr); } .col.r { grid-column: 1 / -1; } }
-  @media (max-width: 640px) { .sprite { grid-template-columns: 1fr; } }
-  .col { background: var(--card); border: 1px solid var(--line2); border-radius: 12px; padding: 12px; min-width: 0; display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: auto; }
-  .col.m { min-height: 360px; }
-  h3 { margin: 4px 0 0; font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--dim); }
-  .files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; overflow: auto; }
-  .fbtn { display: flex; align-items: center; gap: 7px; width: 100%; padding: 6px 8px; border-radius: 8px; color: var(--text); text-align: left; } .fbtn:hover { background: var(--hover); } .fbtn.on { background: var(--accentbg); color: var(--accent2); }
-  .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .udot { color: var(--warn); }
-  .bar { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; } .grow { flex: 1; } .sep { width: 1px; height: 20px; background: var(--line2); margin: 0 6px; }
-  .zoom { min-width: 56px; text-align: center; font-size: 12px; color: var(--dim); }
-  .foot { margin: 0; } .warn { color: var(--warn); } .dim { color: var(--dim); } .small { font-size: 12px; }
-  .vals { display: grid; grid-template-columns: 1fr; gap: 6px; }
-  .val { display: flex; align-items: center; gap: 6px; padding: 6px 7px; border-radius: 8px; background: var(--raise); border: 1px solid var(--line2); color: var(--text); font-size: 12px; text-align: left; min-width: 0; }
-  .val.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-  .wsw { width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--swborder); flex: none; } .wsw.tr { background: repeating-conic-gradient(var(--check1) 0 25%, var(--check2) 0 50%) 0 0 / 8px 8px; }
-  .k { color: var(--dim); } .vn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .farbraster { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
-  .frames { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; overflow: auto; min-height: 60px; } .fr { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px; border-radius: 8px; background: var(--raise); border: 1px solid var(--line2); color: var(--dim); font-size: 11px; } .fr.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); color: var(--text); } .fr :global(canvas) { background: repeating-conic-gradient(var(--check1) 0 25%, var(--check2) 0 50%) 0 0 / 8px 8px; border-radius: 4px; max-width: 100%; }
-  .n { font-weight: normal; letter-spacing: 0; text-transform: none; } .tgl.on { background: var(--accentbg); color: var(--accent); border-color: var(--accent); }
-  .sw2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; border-top: 1px solid var(--line); } .swt { width: 34px; height: 20px; border-radius: 10px; background: var(--hover); position: relative; flex: none; } .swt::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.4); transition: left .12s; } .swt[aria-checked="true"] { background: var(--accent); } .swt[aria-checked="true"]::after { left: 16px; }
-  .sel { width: 118px; flex: none; }
-  .pfeile { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .pfeile :global(.btn) { justify-content: center; }
-  .pc { aspect-ratio: 1; border-radius: 5px; border: 1px solid var(--swborder); min-width: 14px; } .pc.on { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .blank { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-2); color: var(--dim); text-align: center; padding: var(--s-4); }
+  .blank h2 { color: var(--text); font-size: var(--fs-5); } .blank p { max-width: 420px; } .row { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+  .files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-1); overflow: auto; }
+  .dim { color: var(--dim); } .small { font-size: var(--fs-2); } .bad { color: var(--err); }
+  .ueberschrift { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-height: var(--h-ctl); flex: none; }
+  .anzahl { color: var(--dim); font-size: var(--fs-1); font-variant-numeric: tabular-nums; }
+  .reihe { display: flex; gap: var(--s-1); flex-wrap: wrap; flex: none; }
+  .btn.sym { width: 36px; padding: 0; justify-content: center; }
+  .frames { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); flex: none; }
+  .fr { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--s-1); padding: var(--s-1); border-radius: var(--r-ctl); background: var(--raise); border: 1px solid var(--line2); color: var(--dim); font-size: var(--fs-1); min-width: 0; overflow: hidden; }
+  .fr.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); color: var(--text); }
+  .fr.mk { outline: 2px solid var(--accent); outline-offset: -2px; } .mkdot { position: absolute; top: 2px; right: 4px; color: var(--accent2); }
+  .fr :global(canvas) { background: repeating-conic-gradient(var(--check1) 0 25%, var(--check2) 0 50%) 0 0 / 8px 8px; border-radius: var(--r-sm); max-width: 100%; }
+  .marks { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-2); border-radius: var(--r-ctl); background: var(--accentbg); flex: none; }
+  .anims { display: flex; flex-direction: column; gap: var(--s-2); border-top: 1px solid var(--line); padding-top: var(--s-2); flex: none; }
+  .klapp { display: inline-flex; align-items: center; gap: var(--s-1); color: var(--dim); min-height: var(--h-ctl); }
+  .animliste { display: flex; flex-direction: column; gap: var(--s-1); }
+  .btn.anim { justify-content: space-between; width: 100%; } .anim .nm { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .anims :global(.seg) { flex-wrap: wrap; } .anims :global(.seg button) { flex: 1 0 auto; justify-content: center; }
+  .fld { display: flex; flex-direction: column; gap: var(--s-1); }
+  .norm { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); flex-wrap: wrap; }
+  .feld { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); font-size: var(--fs-2); }
+  .feld > :global(.aw) { width: 120px; flex: none; } .feld.hoch { flex-direction: column; align-items: stretch; gap: var(--s-1); } .feld.hoch > :global(.aw) { width: 100%; }
+  .reg { font-size: var(--fs-1); }
+  .szene { display: flex; justify-content: center; }
+  .werte { display: grid; grid-template-columns: 1fr auto; gap: var(--s-1) var(--s-2); margin: 0; font-size: var(--fs-2); } .werte dt { color: var(--dim); } .werte dd { margin: 0; text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .zellmarke { min-width: 80px; }
+  .paar { display: flex; justify-content: space-between; gap: var(--s-2); }
 </style>

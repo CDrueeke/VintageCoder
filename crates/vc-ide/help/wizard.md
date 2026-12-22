@@ -3,7 +3,7 @@
 ## Startseite
 Ist kein Projekt offen, zeigt VintageCoder den Hauptbereich **Startseite**. Mit dem Befehl **Startseite** (Menü **Datei**, auch in der Befehlspalette) holst du sie jederzeit zurück; das schließt das Projekt (bei Ungespeichertem fragt VintageCoder vorher).
 
-![Die Startseite ohne offenes Projekt: der Titel VintageCoder, die Karten Neues Projekt, Projekt öffnen, Beispiel öffnen und Paket öffnen, der Link Projektdatei (.vcprj) wählen, der Abschnitt Zuletzt geöffnete Projekte (noch leer) und die Beispielprojekte mit Filtern je System und Karten mit Öffnen und Kopieren.](bild:willkommen-seite "Die Startseite erscheint, solange kein Projekt offen ist.")
+![Die Startseite ohne offenes Projekt: der Titel VintageCoder, die Karten Neues Projekt, Projekt öffnen, Beispiel öffnen und Paket öffnen, der Link Projektdatei (.vcprj) wählen, der Abschnitt Zuletzt geöffnete Projekte (noch leer), rechts daneben die Karte „TOUREN“ mit der Schnellübersicht und den Filtern Alles, Aufbau, Projekt, Code, Grafik, Musik, Daten und Debug, darunter die Beispielprojekte mit Filtern je System und Karten mit Öffnen und Kopieren.](bild:willkommen-seite "Die Startseite erscheint, solange kein Projekt offen ist.")
 
 Oben stehen Logo, Name und Versionsnummer. Darunter folgen:
 - die Karten **Neues Projekt**, **Projekt öffnen** (Cmd/Strg+Umschalt+O), **Beispiel öffnen** und **Paket öffnen** sowie der Link **Projektdatei (.vcprj) wählen …**,
@@ -39,17 +39,17 @@ Die Schritte:
 - **Zusammenfassung:** jede Änderung mit Haken, Bereich, Art (+ neu, ~ geändert, − entfernt) sowie altem und neuem Wert; ein abgewählter Haken heißt „nicht übernehmen“. **Übernehmen** schreibt. Danach zeigt der Schritt den Ort der Sicherung, die Zahl der kopierten Beispiele und den Knopf **Rückgängig**. Gibt es nichts zu ändern, steht das dort.
 - **Fertig:** meldet, dass die Einrichtung fertig ist. Unter **Erstes Projekt** öffnest du mit **Neues Projekt anlegen …** gleich den Dialog **Neues Projekt erstellen** oder mit **Beispiel öffnen: …** ein kopiertes Beispiel. **Schließen** beendet den Assistenten.
 
-Der Assistent baut und startet nichts von selbst. Zur Konfiguration gehören nicht: Tastenkürzel (sie sind fest), die Passwortablage im Schlüsselbund (fehlt noch). Das Sichern und Zurücksetzen der Einstellungen steht unter **Einstellungen ▸ Sicherung**, siehe [Konfiguration sichern](help:config).
+Der Assistent startet von selbst weder einen Build noch ein Programm. Zur Konfiguration gehören nicht: Tastenkürzel (sie sind fest), die Passwortablage im Schlüsselbund (fehlt noch). Das Sichern und Zurücksetzen der Einstellungen steht unter **Einstellungen ▸ Sicherung**, siehe [Konfiguration sichern](help:config).
 
 ## Neues Projekt
 **Datei ▸ Neues Projekt …** (Cmd/Strg+Alt+N), der Knopf auf der Startseite oder `vcc new` legt ein Projekt an: Projektdatei `.vcprj`, Quelldateien aus einer Vorlage (bei einem Zielsystem liegt die Hauptdatei flach im Projektordner, wie in den Beispielen; mit mehreren Zielsystemen auf der Kommandozeile unter `src/<system>/`). Der Dialog **Neues Projekt erstellen** fragt vier Angaben ab und legt das Projekt immer flach an:
 
-1. **Zielsystem:** C64, C128, C16/Plus/4, VC-20, Atari 800 XL/XE oder MEGA65.
-2. **Sprache und Vorlage:** **Assembler** oder **BASIC**, dann die Vorlage und, wo es mehrere gibt, der **BASIC-Dialekt**. Gibt es für die Kombination keine Vorlage, steht das da. BASIC wird im Dialekt des Zielsystems geschrieben, ohne Zeilennummern und mit Labels (`@name`); beim Bauen entsteht das native Programm.
+1. **Zielsystem:** C64, C128, Plus/4 / C16, VC-20, Atari 800 XL/XE oder MEGA65.
+2. **Sprache und Vorlage:** **Assembler** oder **BASIC**, dann die Vorlage und, wo es mehrere gibt, der **BASIC-Dialekt**. Gibt es für die Kombination keine Vorlage, steht das da. BASIC wird im Dialekt des Zielsystems geschrieben, ohne Zeilennummern und mit Labels (`@name`); beim Build entsteht das native Programm.
 3. **Name:** Buchstaben (auch Umlaute und ß), Ziffern, `_` und `-`, ohne Leerzeichen, höchstens 48 Zeichen.
 4. **Ort:** mit **Wählen …**. Darunter steht, welche Dateien angelegt werden.
 
-**Weitere Einstellungen** ist eingeklappt: **Videonorm** PAL oder NTSC (nicht beim MEGA65), beim VC-20 der **Speicherausbau**, **Emulator** (ohne Angabe gilt der aus den Einstellungen), **Diskette** (keine oder ein Format, das zum System passt: C64 D64, C128 D64, D71 oder D81, Atari ATR, MEGA65 D81), **README.md** und **Git-Repository** (mit `.gitignore` für `build/`). Den Zeichensatz des Projekts legt der Dialog ohne Rückfrage an: dein ROM hat Vorrang, sonst der eigene Satz VC-Standard als Kopie (andere Wahl nur auf der Kommandozeile mit `vcc new … --charset auto|own|none`).
+**Weitere Einstellungen** ist eingeklappt: **Videonorm** PAL oder NTSC (nicht beim MEGA65), beim VC-20 und beim Plus/4 / C16 der **Speicherausbau** (Plus/4 / C16: 16, 32 oder 64 KB, vorgewählt 64 KB), **Emulator** (ohne Angabe gilt der aus den Einstellungen), **Diskette** (keine oder ein Format, das zum System passt: C64 D64, C128 D64, D71 oder D81, Atari ATR, MEGA65 D81), **README.md** und **Git-Repository** (mit `.gitignore` für `build/`). Den Zeichensatz des Projekts legt der Dialog ohne Rückfrage an: dein ROM hat Vorrang, sonst der eigene Satz VC-Standard als Kopie (andere Wahl nur auf der Kommandozeile mit `vcc new … --charset auto|own|none`).
 
 ![Der Dialog „Neues Projekt erstellen“ mit den vier Abschnitten Zielsystem, Sprache und Vorlage, Name und Ort, der eingeklappten Zeile Weitere Einstellungen und dem Dateibaum. Unten das Ziel und die Knöpfe „Abbrechen“ und „Projekt erstellen und öffnen“.](bild:neues-projekt-dialog "Der Dialog „Neues Projekt erstellen“.")
 
@@ -70,10 +70,10 @@ Der Dialog legt keine zusätzlichen Ordner an. Auf der Kommandozeile wählst du 
 
 Eigene Vorlagen: Ordner und Eintrag in `data/templates/index.json` (`{system}` im Pfad, `{{name}}` im Text). Eine Vorlage kann unter `variants` Varianten mit eigenen Systemen, Dateien und Quellen haben; sie ersetzen die Dateien der Vorlage.
 
-Konstanten für den Assembler stehen im Target der Projektdatei (wie `vcc asm -D NAME=Zahl`), zum Beispiel `"defines": { "DEBUG": 1 }` für `.if DEBUG`; `true` und `false` zählen als 1 und 0. Sie gelten beim Bauen und in den Live-Fehlern des Editors.
+Konstanten für den Assembler stehen im Target der Projektdatei (wie `vcc asm -D NAME=Zahl`), zum Beispiel `"defines": { "DEBUG": 1 }` für `.if DEBUG`; `true` und `false` zählen als 1 und 0. Sie gelten beim Build und in den Live-Fehlern des Editors.
 
-Assembler-Warnungen lassen sich je Target abschalten: `"assembler": { "no_warn": ["W218", "W219"] }` (wie `vcc asm --no-warn W218,W219`; auch `vcc build --no-warn …`). Die Codes stehen in der Hilfe „Meldungen“; Fehler lassen sich nie abschalten, ein unbekannter Code ergibt die Warnung W220. Der Eintrag gilt beim Bauen und in den Live-Meldungen des Editors (Problem-Panel).
+Assembler-Warnungen lassen sich je Target abschalten: `"assembler": { "no_warn": ["W218", "W219"] }` (wie `vcc asm --no-warn W218,W219`; auch `vcc build --no-warn …`). Die Codes stehen in der Hilfe „Meldungen“; Fehler lassen sich nie abschalten, ein unbekannter Code ergibt die Warnung W220. Der Eintrag gilt beim Build und in den Live-Meldungen des Editors (Problem-Panel).
 
-Ebenso lässt sich die Warnung **W222** für veraltete Direktiven-Namen je Target einschalten: `"assembler": { "warn_deprecated": true }` (wie `vcc asm --warn-deprecated` und `vcc build --warn-deprecated`). Ohne den Eintrag meldet der Bau dazu nichts.
+Ebenso lässt sich die Warnung **W222** für veraltete Direktiven-Namen je Target einschalten: `"assembler": { "warn_deprecated": true }` (wie `vcc asm --warn-deprecated` und `vcc build --warn-deprecated`). Ohne den Eintrag meldet der Build dazu nichts.
 
 Mit `--structure <id>` (`vcc new --list` nennt die Strukturen) legt `vcc new` dieselben Ordner und das `layout` an, z. B. `vcc new spiel --target c64 --structure large`.

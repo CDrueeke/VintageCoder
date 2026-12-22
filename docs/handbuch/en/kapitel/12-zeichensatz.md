@@ -8,7 +8,7 @@ siehe_auch: [grafik-ueberblick, bildschirm-kacheln, sprites]
 referenz: [charset, graphics, roms, export]
 teil: Part IV: Graphics and sound
 i18n_status: maschinell
-i18n_quelle: 56a3fe1b86de
+i18n_quelle: 4baeec6896df
 ---
 
 # Character set editor
@@ -64,7 +64,7 @@ Which kind a character set is, is decided by its **profile** (for example `c64.c
 ## Step by step: My first character set (using the example `jumprun`)
 
 1. **Open the example:** On the start page, open `examples/c64/jumprun` from the example projects (to change it, use **Copy**, then you have your own version). *Expected:* The project is open; in the file tree there is `graphics/chars.vcchar`.
-2. **Open the character set:** At the top, choose the main section **Graphics** and in the second row **Character set**. If nothing is open yet, the editor shows the **Character set files** of the project as buttons; click `graphics/chars.vcchar`. A double-click on the file in the file tree works the same way. *Expected:* On the left the **Character overview** with all 256 characters, in the middle the chosen character, greatly enlarged, on the right the preview and the cards.
+2. **Open the character set:** At the top, choose the main section **Graphics** and in the menu of the button **Character set**. If nothing is open yet, the editor shows the **Character set files** of the project as buttons; click `graphics/chars.vcchar`. A double-click on the file in the file tree works the same way. *Expected:* On the left the **Character overview** with all 256 characters, in the middle the chosen character, greatly enlarged, on the right the preview and the cards.
 3. **Choose a character:** click in the overview. *Expected:* Above the canvas you see the number, for example "Character 1 · $01", and the matching character next to it. With **Page Up** and **Page Down** (or **Alt+Left/Right arrow**) you go to the previous and next character.
 4. **Draw:** choose the **Pen** (key **D**). The left mouse button sets a dot, the right one erases it. *Expected:* The small tile in the overview and the **Preview in the picture** show your character right away, and **●** ("unsaved") appears above the name.
 5. **Undo:** **Cmd/Ctrl+Z**; **Cmd/Ctrl+Shift+Z** brings the step back.
@@ -85,7 +85,7 @@ The character set editor has three areas side by side. In narrow windows, the ri
 
 The toolbar contains, from left to right: **Pen** (D), **Eraser** (E), **Eyedropper** (I), **Fill** (F), **Line** (L), **Rectangle** (R), **Selection** (S), Undo and Redo, **Flip horizontally** (X) and **Flip vertically** (Y), then **Grid** (G), **Zoom out** (-), the zoom display, **Zoom in** (+), **Fit** (0) and to the right of that the file buttons **New charset …**, **Load PNG …**, **Export …** and **Save**. When you point at the buttons, they show their key.
 
-![The character set editor in the area 'Graphics' with the file chars.vcchar. On the left is the character matrix 'CHARS' with 256 characters and the ranges 'All', 'Letters', 'Digits', 'Punctuation' and 'Custom'. In the middle is the large drawing area with a toolbar. On the right are the cards 'PREVIEW IN THE PICTURE', 'TEMPLATE', 'CHARACTER', 'COLORS' and 'SHIFT'.](bild:zeichensatz-ueberblick "The character set editor with the character matrix, drawing area and the cards on the right.")
+![The character set editor in the Graphics area with the file chars.vcchar. On the left the character matrix CHARACTERS with 256 characters and the RANGES All, Letters, Digits, Punctuation and Custom. In the middle the large drawing area with a toolbar and the neighbor characters below it, on the right the cards DRAWING COLOR, CHARSET with a template, and PREVIEW AND USAGE.](bild:zeichensatz-ueberblick "The character set editor with the character matrix, drawing area and the cards on the right.")
 
 The single keys apply when the canvas has the focus:
 
@@ -120,13 +120,13 @@ On the right under **Template**, you choose another base font in the list **Temp
 
 Below it, the card **Origin** says in words where the characters come from, with a label: **OWN**, **OWN, CHANGED**, **FROM YOUR ROM** or **ROM MISSING**. A set that you designed yourself has the note "Designed by you, no template loaded". If a template is loaded, the editor also shows how many characters differ from it ("Changed from the template" or "Same as the template" for the chosen character). Changed characters have a small dot in the overview. The button **Reset character to template** brings back the original of the chosen character.
 
-![The character set editor for font.vcchar. On the left is the grid of 256 characters with the range buttons 'All', 'Letters', 'Digits', 'Punctuation' and 'Custom' and the character set files. In the middle is the large drawing area for character 1 (A). On the right are the preview, the template card with a C64 character set choice and a 'Load template' button, the note 'Designed by you, no template loaded', and the character and color cards.](bild:zeichensatz-standard "The character set editor with the Template card on the right; shown here is a set of your own with only a few characters so far.")
+![The character set editor for font.vcchar: on the left the grid of 256 characters with the ranges, in the middle the large drawing area for character 1 (A), on the right the cards DRAWING COLOR, CHARSET with the template 'C64 Character set: Uppercase' and 'Load template', and PREVIEW AND USAGE showing the characters H, A and B.](bild:zeichensatz-standard "The character set editor with the Template card on the right; shown here is a set of your own with only a few characters so far.")
 
 ### Drawing multicolor
 
 With a multicolor profile, each dot gets one of four **pixel values**. The card **Colors** lists each value with its color; which register sets which color is shown next to the respective value (on the C64 background `$D021`, plus `$D022` and `$D023`; the fourth color comes from the **Color RAM `$D800`**). You choose the value with a click or with the key 1 to 4. Below that, for the chosen value you choose the color from the color grid of the system. Three of the colors (background and two more) apply to the whole screen, the fourth comes from the color memory of the respective screen cell. On systems with PAL and NTSC colors (Atari), you switch the **Palette view** between **Project**, **PAL** and **NTSC**.
 
-![The character set editor with a multicolor character: the pixels are twice as wide, on the right the Colors card with the four pixel values.](bild:zeichensatz-multicolor "In multicolor mode the pixels are twice as wide; you choose the four colors on the right.")
+![The character set editor with a multicolor character: the pixels are twice as wide; on the right the DRAWING COLOR card with the four pixel values Background, Multicolor 1, Multicolor 2 and Character.](bild:zeichensatz-multicolor "In multicolor mode the pixels are twice as wide; you choose the four colors on the right.")
 
 ### MEGA65: full color characters
 
@@ -163,7 +163,7 @@ Export as a PNG grid is not available in this version yet.
 
 ## Export a character set
 
-**Export …** (toolbar, also **Cmd/Ctrl+Shift+E**) opens the export dialog. There you choose the **Format**: **Assembler**, **Constants**, **Binary**, **PRG** or **BASIC DATA**. In addition there are the **Name** and, depending on the format, an **Address** (for PRG the **Load address**). With **BASIC DATA** you can tick **Include a read routine**. The **Preview** shows the text and, except for BASIC DATA, the bytes as **Hex**; below it you see how many files and bytes are created.
+**Export …** (toolbar, also **Cmd/Ctrl+Shift+E**) opens the export dialog. There you choose the **Format**: **Assembler**, **Constants**, **Binary**, **PRG** or **BASIC DATA**. In addition there are the **Name** and, depending on the format, an **Address** (for PRG the **Load address**). With **BASIC DATA** you can switch on **Include loader** (see [BASIC in the IDE](kapitel:basic)): it loads the data into memory itself; the dialog shows target, protected limit, free memory, loading time and call. Where there is no loader (for example on the PET), you can tick **Include a read routine** instead. The **Preview** shows the text and, except for BASIC DATA, the bytes as **Hex**; below it you see how many files and bytes are created.
 
 At the bottom you choose what happens to the result:
 

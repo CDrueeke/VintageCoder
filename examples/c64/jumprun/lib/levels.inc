@@ -1,6 +1,6 @@
 ; levels.inc - ERZEUGT von tools/gen_jumprun_c64.py (Spielwege aus tools/jumprun_art.py) - nicht von Hand ändern
 
-; Kacheleigenschaften je Kachelnummer (0 leer, 1 tragend, 2 Leiter) stehen im Kachelsatz graphics/hg.vctiles (Export: hg_props, hg_p_solid, hg_p_ladder)
+; Tile-Eigenschaften je Tile-Nummer (0 leer, 1 tragend, 2 Leiter) stehen im Tileset graphics/hg.vctiles (Export: hg_props, hg_p_solid, hg_p_ladder)
 lvl_mc1:
         .byte 9,11,2,14
 lvl_mc2:

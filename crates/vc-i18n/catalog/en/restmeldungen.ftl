@@ -40,3 +40,4 @@ rest-platzhalter-symbols-label = Symbol file
 rest-platzhalter-symbols-hint = Labels for the monitor (VICE: .vs next to the output file); only after a build
 rest-platzhalter-disk-label = Disk image
 rest-platzhalter-disk-hint = The disk image of the project (disk field of the project file); only if the project has one
+rest-debug-halt-hinter-ruecksprung = Stopped after the return: the instruction at the return address has already run

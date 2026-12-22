@@ -1,15 +1,17 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
-  import Tooltip from "../lib/components/Tooltip.svelte";
-  import { call } from "../lib/api";
   import { hex, hexBreite, hexSeite, hexSuchen, hx, loadHexFiles, openHex, pickHexDatei } from "../lib/daten.svelte";
   import Icon from "../lib/components/Icon.svelte";
-  import Segment from "../lib/components/Segment.svelte";
-  import { fail, ui } from "../lib/state.svelte";
+  import Rahmen from "../lib/components/Rahmen.svelte";
+  import Kasten from "../lib/components/Kasten.svelte";
+  import { dateiaktionen } from "../lib/components/dateiaktionen";
+  import type { Gruppe } from "../lib/components/leiste";
+  import { ui } from "../lib/state.svelte";
   import { oeffneExtern } from "../lib/editor.svelte";
   import { currentLang, t } from "../lib/i18n.svelte";
   import { dezimal } from "../lib/i18n";
-  // Hex-Ansicht (E11, nach Mockup neu-12): links die Binärdateien des Projekts, in der Mitte Adresse, Bytes und Text (nur lesen), rechts Auswahl, Deutung (Byte, Wort, Text) und Seitenwahl.
+  // Hex-Ansicht im gemeinsamen Rahmen (DESIGN.md §4): Datei-Aktionen in der Kopfzeile (nur Öffnen und das Menü: die Ansicht verändert nie eine Datei), eine Werkzeugleiste (Seiten, Bytes je Zeile),
+  // Liste (Binärdateien des Projekts), die Bytes mit Adresse und Text (nur lesen), Seitenspalte (Suche = Werkzeug, Datei = Dokument, Auswahl und Deutung = Info), Fußzeile (Meldung der Suche).
   // Die Bytes sind eine Auswahlliste (Pfeiltasten, Umschalt erweitert); gelesen werden höchstens die ersten 4 MiB.
   $effect(() => { if (ui.project) void loadHexFiles(); });
   const p = $derived(hx.page);
@@ -31,30 +33,72 @@
     queueMicrotask(() => document.querySelector<HTMLElement>(`[data-hx=byte][data-o='${n}']`)?.focus());
   }
   let zug = false;
+  // Schmale Fläche: passen 16 Bytes mit Text nicht hinein, schaltet die Ansicht von selbst auf 8 und zurück, sobald es wieder passt.
+  // Wer 16 ausdrücklich wählt, bekommt 16 und scrollt (nach Wahl von 8 bleibt es bei 8).
+  let auto8 = false, manuell16 = false, brauche16 = 0;
+  function breiteWaehlen(w: number) { auto8 = false; manuell16 = w === 16; void hexBreite(w); }
+  function beobachte(el: HTMLElement) {
+    const pruefe = () => {
+      if (!p) return;
+      if (hx.width === 16) { brauche16 = el.scrollWidth; if (!manuell16 && el.scrollWidth > el.clientWidth + 1) { auto8 = true; void hexBreite(8); } }
+      else if (auto8 && brauche16 && el.clientWidth >= brauche16) { auto8 = false; void hexBreite(16); }
+    };
+    const ro = new ResizeObserver(pruefe); ro.observe(el); queueMicrotask(pruefe);
+    return { destroy() { ro.disconnect(); } };
+  }
   const download = async () => { if (!hx.rel) return; await oeffneExtern(hx.rel); };
+
+  // Die im Baum gewählte Datei ist die geöffnete
+  $effect(() => { if (hx.rel && p) ui.selected = hx.rel; });
+  const name = $derived(hx.rel?.split("/").pop() ?? "");
+  const masse = $derived(p ? [`${p.total} ${t("hexui-bytes")}`, p.load !== null ? t("hexui-ladeadresse", { a: hex(p.load, 4) }) : ""].filter(Boolean).join(" · ") : "");
+  /** ② Datei-Aktionen: nur Öffnen und das Menü; Speichern und Exportieren gibt es nicht, die Datei bleibt unverändert */
+  const datei = $derived<Gruppe[]>(!p ? [] : dateiaktionen({
+    rel: hx.rel ?? "", dirty: false,
+    oeffnen: { label: t("hexui-datei-oeffnen"), run: () => void pickHexDatei() },
+    weitere: [{ id: "extern", label: t("hexui-extern"), data: { "data-hx": "extern" }, run: () => void download() }],
+  }));
+  /** ③ Werkzeugleiste: Seite · rechts Bytes je Zeile */
+  const werkzeuge = $derived<Gruppe[]>(!p ? [] : [
+    { id: "seiten", label: t("hexui-seite-label"), aktionen: [
+      { id: "anfang", label: t("hexui-anfang"), icon: "first", gesperrt: p.page === 0, data: { "data-hx": "anfang" }, run: () => void hexSeite(0) },
+      { id: "zurueck", label: t("hexui-vorige"), icon: "arrl", gesperrt: p.page === 0, data: { "data-hx": "zurueck" }, run: () => void hexSeite(p.page - 1) },
+      { id: "seitenzahl", label: t("hexui-seite-label"), text: `${p.page + 1} / ${p.pages}`, anzeige: true, data: { "data-hx": "seite" } },
+      { id: "weiter", label: t("hexui-naechste"), icon: "arrr", gesperrt: p.page >= p.pages - 1, data: { "data-hx": "weiter" }, run: () => void hexSeite(p.page + 1) },
+      { id: "ende", label: t("hexui-ende"), icon: "last", gesperrt: p.page >= p.pages - 1, data: { "data-hx": "ende" }, run: () => void hexSeite(p.pages - 1) },
+    ] },
+    { id: "ansicht", label: t("hexui-breite"), rechts: true, aktionen: [
+      { id: "breite16", label: `${t("hexui-breite")}: ${t("hexui-16")}`, text: t("hexui-16"), rang: 60, an: hx.width === 16, data: { "data-hx": "breite-16" }, run: () => breiteWaehlen(16) },
+      { id: "breite8", label: `${t("hexui-breite")}: ${t("hexui-8")}`, text: t("hexui-8"), rang: 60, an: hx.width === 8, data: { "data-hx": "breite-8" }, run: () => breiteWaehlen(8) },
+    ] },
+  ]);
 </script>
 
-<div class="hx" aria-label={t("view-title-hex")}>
-  <section class="col l" aria-label={t("hexui-dateien")}>
-    <h3>{t("hexui-dateien")}</h3>
-    {#if !ui.project}<p class="dim small">{t("hexui-kein-projekt")}</p>
-    {:else if !hx.files.length}<p class="dim small" data-hx="empty">{t("hexui-keine-dateien")}</p>
-    {:else}<ul class="files" data-hx="files">{#each hx.files as f (f.rel)}<li><button type="button" class="fbtn" class:on={f.rel === hx.rel} aria-current={f.rel === hx.rel ? "true" : undefined} data-hx="file" onclick={() => void openHex(f.rel)} title={f.rel}><Icon name="file" size={14} /><span class="nm">{f.rel.split("/").pop()}</span><span class="dim small">{kb(f.size)}</span></button></li>{/each}</ul>{/if}
-    {#if ui.project}<div class="row"><button type="button" class="btn sm" data-hx="pick" onclick={() => void pickHexDatei()}>{t("hexui-datei-oeffnen")}</button></div><p class="dim small">{t("hexui-listen-hinweis")}</p>{/if}
-  </section>
-
-  <section class="col m" aria-label={t("hexui-ansicht")}>
-    {#if !p}<div class="blank"><Icon name="memory" size={28} /><h2>{t("hexui-leer-titel")}</h2><p>{t("hexui-leer-text")}</p></div>
+{#if !p}
+  <div class="blank" aria-label={t("view-title-hex")}>
+    <Icon name="memory" size={28} />
+    <h2>{t("hexui-leer-titel")}</h2>
+    {#if !ui.project}<p>{t("hexui-kein-projekt")}</p>
     {:else}
-      <div class="bar">
-        <div class="suche"><Icon name="search" size={15} /><input class="inp" data-hx="suche" placeholder={t("hexui-suche")} aria-label={t("hexui-suche")} bind:value={hx.query} onkeydown={(e) => { if (e.key === "Enter") void hexSuchen(); }} /></div>
-        <button type="button" class="btn sm" data-hx="suchen" onclick={() => void hexSuchen()}>{t("hexui-weiter-suchen")}</button>
-        <Segment small label={t("hexui-breite")} items={[{ id: "16", label: t("hexui-16") }, { id: "8", label: t("hexui-8") }]} value={String(hx.width)} onselect={(id) => void hexBreite(Number(id))} />
-        <span class="chip">{t("hexui-nur-lesen")}</span>
-      </div>
-      {#if hx.status}<p class="small dim" role="status" data-hx="status">{hx.status}</p>{/if}
-      <div class="grid mono" data-hx="raster">
-        <div class="kopf"><span class="a">{t("hexui-adr")}</span><span class="bs">{#each Array.from({ length: p.width }, (_, i) => i) as i (i)}<i>{hex(i, 2)}</i>{/each}</span><span class="tx">{t("hexui-text")}</span></div>
+      <p>{t("hexui-leer-text")}</p>
+      {#if !hx.files.length}<p class="dim small" data-hx="empty">{t("hexui-keine-dateien")}</p>
+      {:else}<ul class="files" data-hx="files" aria-label={t("hexui-dateien")}>{#each hx.files as f (f.rel)}<li><button type="button" class="btn" data-hx="file" onclick={() => void openHex(f.rel)} title={f.rel}>{f.rel.split("/").pop()} <span class="dim">{kb(f.size)}</span></button></li>{/each}</ul>{/if}
+      <div class="row"><button type="button" class="btn pri" data-hx="pick" onclick={() => void pickHexDatei()}>{t("hexui-datei-oeffnen")}</button></div>
+      <p class="dim small">{t("hexui-listen-hinweis")}</p>
+    {/if}
+  </div>
+{:else}
+  <Rahmen fenster="hex" label={t("view-title-hex")} art={t("hexui-marke")} {name} {masse} {datei} {werkzeuge} listeTitel={t("hexui-dateien")} flaecheLabel={t("hexui-ansicht")}>
+    {#snippet liste()}
+      <div class="rk-kopf"><h3 class="kapitel">{t("hexui-dateien")}</h3><span class="rk-anzahl">{hx.files.length}</span></div>
+      {#if !hx.files.length}<p class="rk-text rk-dim" data-hx="empty">{t("hexui-keine-dateien")}</p>
+      {:else}<ul class="rk-eintraege" data-hx="files">{#each hx.files as f (f.rel)}<li><button type="button" class="rk-eintrag" class:on={f.rel === hx.rel} aria-current={f.rel === hx.rel ? "true" : undefined} data-hx="file" onclick={() => void openHex(f.rel)} title={f.rel}><Icon name="file" size={14} /><span class="rk-nm">{f.rel.split("/").pop()}</span><span class="rk-dim">{kb(f.size)}</span></button></li>{/each}</ul>{/if}
+      <p class="rk-text rk-dim">{t("hexui-listen-hinweis")}</p>
+    {/snippet}
+
+    {#snippet flaeche()}
+      <div class="grid mono" data-hx="raster" use:beobachte>
+        <div class="kopf"><span class="a"><span class="kl">{t("hexui-adr")}</span></span><span class="bs">{#each Array.from({ length: p.width }, (_, i) => i) as i (i)}<i><span class="kl">{hex(i, 2)}</span></i>{/each}</span><span class="tx"><span class="kl">{t("hexui-text")}</span></span></div>
         <div class="rows" role="listbox" aria-label={t("hexui-liste", { n: p.loaded })} tabindex="-1" onkeydown={taste} onpointerup={() => (zug = false)}>
           {#each p.rows as r (r.off)}
             <div class="z" role="presentation"><span class="a dim">{hex(r.off, 6)}</span>
@@ -65,46 +109,53 @@
           {/each}
         </div>
       </div>
-    {/if}
-  </section>
+    {/snippet}
 
-  <section class="col r" aria-label={t("hexui-seite-label")}>
-    {#if p}
-      <h3>{t("hexui-auswahl")}</h3>
-      {#if sel}
-        <div class="kv" data-hx="auswahl"><span>{t("hexui-bereich")}</span><b class="mono">${hex(sel.lo, 4)}{sel.hi !== sel.lo ? `–$${hex(sel.hi, 4)}` : ""}</b></div><p class="small dim">{t("hexui-bytes-ab", { n: sel.hi - sel.lo + 1, off: hex(sel.lo, 4) })}{p.load !== null ? " · " + t("hexui-speicheradresse", { a: hex((p.load + sel.lo - 2) & 0xffff, 4) }) : ""}</p>
-        <h3>{t("hexui-gedeutet")}</h3>
-        {#if byteW !== null}<div class="kv"><span>{t("hexui-byte")}</span><b class="mono" data-hx="deut-byte">{byteW} · ${hex(byteW, 2)} · %{byteW.toString(2).padStart(8, "0")}</b></div>{/if}
-        {#if wortW !== null}<div class="kv"><span>{t("hexui-wort")}</span><b class="mono" data-hx="deut-wort">{wortW} · ${hex(wortW, 4)}</b></div>{/if}
-        <div class="kv"><span>{t("hexui-text-deutung")}</span><b class="mono" data-hx="deut-text">{textW}</b></div>
-      {:else}<p class="dim small">{t("hexui-nichts-gewaehlt")}</p>{/if}
-      <h3>{t("hexui-datei")}</h3>
-      <div class="kv"><span class="nm">{hx.rel?.split("/").pop()}</span><span class="dim small mono">{p.total} {t("hexui-bytes")}</span></div>
-      {#if p.load !== null}<p class="small dim" data-hx="lade">{t("hexui-ladeadresse", { a: hex(p.load, 4) })}</p>{/if}
-      <p class="small dim" data-hx="umfang">{p.truncated ? t("hexui-nur-erste", { mib: 4, n: p.total }) : t("hexui-ganze-datei")}</p>
-      <div class="seite" role="group" aria-label={t("hexui-seite-label")}>
-        <Tooltip text={t("hexui-anfang")}><button type="button" class="ibtn" disabled={p.page === 0} aria-label={t("hexui-anfang")} data-hx="anfang" onclick={() => void hexSeite(0)}>⏮</button></Tooltip>
-        <Tooltip text={t("hexui-vorige")}><button type="button" class="ibtn" disabled={p.page === 0} aria-label={t("hexui-vorige")} data-hx="zurueck" onclick={() => void hexSeite(p.page - 1)}><Icon name="arrl" size={16} /></button></Tooltip>
-        <span class="mono" data-hx="seite">{p.page + 1} / {p.pages}</span>
-        <Tooltip text={t("hexui-naechste")}><button type="button" class="ibtn" disabled={p.page >= p.pages - 1} aria-label={t("hexui-naechste")} data-hx="weiter" onclick={() => void hexSeite(p.page + 1)}><Icon name="chevr" size={16} /></button></Tooltip>
-        <Tooltip text={t("hexui-ende")}><button type="button" class="ibtn" disabled={p.page >= p.pages - 1} aria-label={t("hexui-ende")} data-hx="ende" onclick={() => void hexSeite(p.pages - 1)}>⏭</button></Tooltip>
-      </div>
-      <p class="small dim">{t("hexui-4kb")}</p>
-      <button type="button" class="btn sm" data-hx="extern" onclick={() => void download()}>{t("hexui-extern")}</button>
-    {/if}
-  </section>
-</div>
+    {#snippet seite()}
+      <Kasten titel={t("hexui-suche-titel")} art="werkzeug">
+        <div class="suche"><Icon name="search" size={15} /><input class="inp" data-hx="suche" placeholder={t("hexui-suche")} aria-label={t("hexui-suche")} bind:value={hx.query} onkeydown={(e) => { if (e.key === "Enter") void hexSuchen(); }} /></div>
+        <button type="button" class="btn" data-hx="suchen" onclick={() => void hexSuchen()}>{t("hexui-weiter-suchen")}</button>
+      </Kasten>
+
+      <Kasten titel={t("hexui-datei")} art="dokument">
+        <dl class="rk-werte"><dt>{t("hexui-name")}</dt><dd class="nm">{name}</dd><dt>{t("hexui-groesse")}</dt><dd>{p.total} {t("hexui-bytes")}</dd></dl>
+        {#if p.load !== null}<p class="rk-text rk-dim" data-hx="lade">{t("hexui-ladeadresse", { a: hex(p.load, 4) })}</p>{/if}
+        <p class="rk-text rk-dim" data-hx="umfang">{p.truncated ? t("hexui-nur-erste", { mib: 4, n: p.total }) : t("hexui-ganze-datei")}</p>
+        <p class="rk-text rk-dim">{t("hexui-4kb")}</p>
+      </Kasten>
+
+      <Kasten titel={t("hexui-auswahl")} art="info">
+        {#if sel}
+          <dl class="rk-werte">
+            <dt>{t("hexui-bereich")}</dt><dd data-hx="auswahl">${hex(sel.lo, 4)}{sel.hi !== sel.lo ? `–$${hex(sel.hi, 4)}` : ""}</dd>
+          </dl>
+          <p class="rk-text rk-dim">{t("hexui-bytes-ab", { n: sel.hi - sel.lo + 1, off: hex(sel.lo, 4) })}{p.load !== null ? " · " + t("hexui-speicheradresse", { a: hex((p.load + sel.lo - 2) & 0xffff, 4) }) : ""}</p>
+          <hr />
+          <span class="kapitel">{t("hexui-gedeutet")}</span>
+          <dl class="rk-werte">
+            {#if byteW !== null}<dt>{t("hexui-byte")}</dt><dd data-hx="deut-byte">{byteW} · ${hex(byteW, 2)} · %{byteW.toString(2).padStart(8, "0")}</dd>{/if}
+            {#if wortW !== null}<dt>{t("hexui-wort")}</dt><dd data-hx="deut-wort">{wortW} · ${hex(wortW, 4)}</dd>{/if}
+            <dt>{t("hexui-text-deutung")}</dt><dd data-hx="deut-text">{textW}</dd>
+          </dl>
+        {:else}<p class="rk-text rk-dim">{t("hexui-nichts-gewaehlt")}</p>{/if}
+      </Kasten>
+    {/snippet}
+
+    {#snippet fuss()}
+      <span class="chip" data-hx="nur-lesen">{t("hexui-nur-lesen")}</span>{#if hx.status}<span role="status" data-hx="status">{hx.status}</span>{/if}
+    {/snippet}
+  </Rahmen>
+{/if}
 
 <style>
-  .blank { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--dim); text-align: center; padding: 20px; } .blank h2 { color: var(--text); font-size: 18px; }
-  .hx { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(200px, 260px) minmax(0, 1fr) 280px; gap: 10px; padding: 10px; overflow: auto; }
-  @media (max-width: 1150px) { .hx { grid-template-columns: 220px minmax(0, 1fr); grid-auto-rows: min-content; } .col.r { grid-column: 1 / -1; } .col { overflow: visible; } } @media (max-width: 760px) { .hx { grid-template-columns: 1fr; } }
-  .col { background: var(--card); border: 1px solid var(--line2); border-radius: 12px; padding: 12px; min-width: 0; display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: auto; } .col.m { min-height: 460px; }
-  h3 { margin: 4px 0 0; font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--dim); } .files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
-  .fbtn { display: flex; align-items: center; gap: 7px; width: 100%; padding: 6px 8px; border-radius: 8px; color: var(--text); text-align: left; } .fbtn:hover { background: var(--hover); } .fbtn.on { background: var(--accentbg); color: var(--accent2); } .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .suche { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 200px; } .suche .inp { width: 100%; } .chip { font-size: 12px; padding: 3px 10px; border-radius: 12px; border: 1px solid var(--line2); color: var(--dim); }
-  .small { font-size: 12px; margin: 0; } .dim { color: var(--dim); } .grid { background: var(--code_bg, var(--raise)); border-radius: 10px; padding: 8px 10px; overflow: auto; flex: 1; font-size: 13px; max-height: 68vh; }
-  .kopf, .z { display: grid; grid-template-columns: 7ch minmax(0, 1fr) 17ch; gap: 12px; align-items: center; } .kopf { color: var(--dim); font-size: 11px; position: sticky; top: 0; background: var(--code_bg, var(--raise)); padding-bottom: 4px; }
-  .bs { display: flex; gap: 4px; flex-wrap: nowrap; } .bs i { font-style: normal; width: 2.4ch; text-align: center; } .b { width: 2.4ch; text-align: center; border-radius: 3px; cursor: default; } .b.nul { color: var(--faint); } .b.sel { background: var(--accentbg); color: var(--accent2); font-weight: 700; } .b:focus-visible { outline: 2px solid var(--accent2); }
-  .kv { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line2); font-size: 13px; } .seite { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .blank { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-2); color: var(--dim); text-align: center; padding: var(--s-4); } .blank h2 { color: var(--text); font-size: var(--fs-5); } .blank p { max-width: 420px; }
+  .files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-1); align-items: center; } .row { display: flex; gap: var(--s-2); }
+  .small { font-size: var(--fs-2); margin: 0; } .dim { color: var(--dim); }
+  .chip { font-size: var(--fs-1); padding: 1px var(--s-2); border-radius: var(--r-pill); border: 1px solid var(--line2); color: var(--dim); }
+  .suche { display: flex; align-items: center; gap: var(--s-2); color: var(--dim); } .suche .inp { flex: 1; width: 100%; }
+  .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .grid { flex: 1; min-height: 0; overflow: auto; padding: var(--s-2) var(--s-3); font-size: var(--fs-3); }
+  .kopf, .z { display: grid; grid-template-columns: 7ch max-content 17ch; gap: var(--s-3); align-items: center; } .kopf { color: var(--dim); position: sticky; top: calc(-1 * var(--s-2)); background: var(--canvas); padding-bottom: var(--s-1); z-index: 1; }
+  .kl { font-size: var(--fs-1); }   /* Schrift nur innen: die Spaltenbreiten in ch müssen denen der Zeilen gleichen */
+  .bs { display: flex; gap: var(--s-1); flex-wrap: nowrap; } .bs i { font-style: normal; width: 2.4ch; text-align: center; } .b { width: 2.4ch; text-align: center; border-radius: 3px; cursor: default; } .b.nul { color: var(--faint); } .b.sel { background: var(--accentbg); color: var(--accent2); font-weight: 700; } .b:focus-visible { outline: 2px solid var(--accent2); }
 </style>

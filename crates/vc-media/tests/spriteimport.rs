@@ -17,7 +17,7 @@ fn spd_v1() -> Vec<u8> {
     f.extend(block([0x1B, 0xE4, 0x00], 0x80 | 0x02));                     // multicolor, Farbe 2
     f.extend([0, 0, 1, 0]); f                                             // Animationsinfo am Ende
 }
-/// SPD v5: 20 Byte Kopf (Flags, Sprites u16, Kacheln u16, Animationen, Kachelanimationen, Kachelgröße, Farben, Überlappungen)
+/// SPD v5: 20 Byte Kopf (Flags, Sprites u16, Tiles u16, Animationen, Tile-Animationen, Tile-Größe, Farben, Überlappungen)
 fn spd_v5() -> Vec<u8> {
     let mut f = b"SPD".to_vec(); f.push(5);
     f.extend([0, 2, 0, 0, 0, 1, 0, 1, 1]); f.extend([0, 5, 8]); f.extend([0, 0, 0, 0]);

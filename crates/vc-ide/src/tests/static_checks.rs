@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Statische Prüfungen ohne Emulator: Segmentgröße, verbotene Adressbereiche, Überlappung und Zyklenspanne.
 //!
-//! Grundlage sind die Zwischendateien des Bauens: `.vcdbg` (Symbole, Segmente, Zyklenblöcke, Zeilen mit Adresse und
+//! Grundlage sind die Zwischendateien des Builds: `.vcdbg` (Symbole, Segmente, Zyklenblöcke, Zeilen mit Adresse und
 //! Zyklen) und das Programmabbild (`.prg`, `.xex`) für die Opcodes. Die Zyklenspanne folgt allen Wegen eines Unterprogramms
 //! von der Marke bis zu `rts`/`rti`. Bei Schleifen (Rücksprung), Unterprogrammaufrufen (`jsr`), `jmp (…)` und unbekannten
 //! Befehlen meldet sie „nicht bestimmbar“ – sie rät keine Zahl. Gezählt werden die Zyklen der CPU; Abzüge durch DMA

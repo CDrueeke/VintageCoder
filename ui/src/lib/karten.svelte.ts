@@ -1,16 +1,21 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Karten-Editor (E10): eine geöffnete Bank-Datei (.vcscreen mit Kachelsatz und mehreren Karten) als Dokument im Kern (`karten_open`; `pixel_apply`/`pixel_view`/`pixel_close` sind allgemein). Die Oberfläche hält nur
+// Map-Editor (E10): eine geöffnete Bank-Datei (.vcscreen mit Tileset und mehreren Maps) als Dokument im Kern (`karten_open`; `pixel_apply`/`pixel_view`/`pixel_close` sind allgemein). Die Oberfläche hält nur
 // den Anzeigezustand und sendet Absichten nacheinander; ein Zug mit der Maus (mehrere Zellen) ist eine Absicht (ein Rückgängig-Schritt).
+import { externDokument, istExtern } from "./extern";
+import { fensterWirt } from "./fensterwirt";
 import { onLangChange } from "./i18n.svelte";
 import { call, callAny, type KartenView } from "./api";
-import { fail, setMode, setSub, toast, ui } from "./state.svelte";
+import { fail, schreibschutzMelden, setMode, setSub, toast, ui } from "./state.svelte";
 
 export const kt = $state({ docId: null as number | null, view: null as KartenView | null, pending: 0, ask: null as null | (() => void | Promise<void>) });
 onLangChange(async () => { const id = kt.docId; if (id === null) return; try { kt.view = (await callAny("pixel_view", { docId: id })) as KartenView; } catch { /* Ansicht bleibt */ } });   // Kern-Texte der Ansicht folgen der Sprache
 
+/** Anzeigezustand zu scrollenden Maps (nicht gespeichert): Sichtfenster, seine Lage, Markierung abweichender Tiles, Einheit der Größenfelder */
+export const ka = $state({ rel: "", fenster: null as boolean | null, fx: 0, fy: 0, markieren: false, einheit: "zellen" as "zellen" | "bildschirme" });
 export const aktiv = (): boolean => !!kt.view && ui.mode === "grafik" && ui.sub.grafik === "karten";
-/** Öffnen; `false`, wenn der Kern die Datei nicht als Karten-Bank lesen kann (Fehlermeldung ist dann schon gezeigt) */
+/** Öffnen; `false`, wenn der Kern die Datei nicht als Map-Bank lesen kann (Fehlermeldung ist dann schon gezeigt) */
 export async function openKarten(rel: string): Promise<boolean> {
+  if (await fensterWirt.umleiten("karten", { rel })) return true;   // die Datei gehört in ein anderes Fenster (dev#116)
   if (kt.view?.rel === rel) { setMode("grafik"); setSub("grafik", "karten"); return true; }
   if (kt.view?.dirty) { kt.ask = () => { void openKarten(rel); }; return true; }
   try {
@@ -28,11 +33,20 @@ export function kartenOp(op: Record<string, unknown>): Promise<boolean> {
   const id = kt.docId; if (id === null) return Promise.resolve(false);
   kt.pending++;
   const r = kette.then(async () => {
+    void schreibschutzMelden();
     try { neueste = (await callAny("pixel_apply", { docId: id, op })) as KartenView; return true; }
-    catch (e) { fail(e); try { neueste = (await callAny("pixel_view", { docId: id })) as KartenView; } catch { /* weg */ } return false; }
+    catch (e) { if (!istExtern(e)) fail(e); try { neueste = (await callAny("pixel_view", { docId: id })) as KartenView; } catch { /* weg */ } return istExtern(e) ? "extern" as const : false; }
   });
   kette = r;
-  return r.finally(() => { kt.pending--; if (kt.pending === 0 && neueste && kt.docId === id) { kt.view = neueste; neueste = null; } });
+  const fertig = r.finally(() => { kt.pending--; if (kt.pending === 0 && neueste && kt.docId === id) { kt.view = neueste; neueste = null; } });
+  return fertig.then((x) => {
+    if (x !== "extern") return x;
+    const rel = kt.view?.rel ?? "";
+    return externDokument(rel, () => kartenOp({ ...op, force: true }), async () => {
+      try { await closeKarten(); const n = await callAny("karten_open", { rel }) as { docId: number; view: KartenView }; kt.docId = n.docId; kt.view = n.view; return true; }
+      catch (e) { fail(e); return false; }
+    });
+  });
 }
 export const selScreen = (i: number) => kartenOp({ kind: "screen", i });
 export const setMode2 = (mode: "tile" | "cell") => kartenOp({ kind: "mode", mode });
@@ -67,6 +81,8 @@ export const screenOrder = (from: number, to: number) => kartenOp({ kind: "scree
 export const screenRename = (name: string, first = true) => kartenOp({ kind: "screen_rename", name, first });
 export const screenSize = (w: number, h: number, ox: number, oy: number, first = true) => kartenOp({ kind: "screen_size", w, h, ox, oy, first });
 export const screenColor = (role: string, i: number) => kartenOp({ kind: "screen_color", role, i });
+export const screenAdd = (side: "left" | "right" | "top" | "bottom", n: number, tile: number) => kartenOp({ kind: "screen_add", side, n, tile });
+export const scrollSetzen = (key: "dir" | "wrap" | "color" | "viewColor" | "window" | "limit", value: unknown) => kartenOp({ kind: "scroll", key, value });
 export const setTileSet = (rel: string) => kartenOp({ kind: "set", rel });
 export const kartenUndo = () => kartenOp({ kind: "undo" });
 export const kartenRedo = () => kartenOp({ kind: "redo" });

@@ -17,7 +17,7 @@ const fails = []; let n = 0; const ok = (c, m) => { n++; if (!c) { fails.push(m)
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message); });
 const snap = async (name) => { if (shots) await page.screenshot({ path: join(shots, name + ".png") }); };
 const warte = (ms = 450) => page.waitForTimeout(ms);
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await page.evaluate(async (p) => { await window.__vc.setLanguage("de"); await window.__vc.openProject(p); await window.__vc.call("tree_reload"); await window.__vc.openFile("notizen.md"); }, proj); await warte(900);
 await page.waitForSelector("[data-md=vorschau]"); await warte(300);
 ok(await page.locator("[data-md=vorschau] h1").innerText() === "Notizen", "Markdown-Datei öffnet in der Vorschau (Überschrift)");

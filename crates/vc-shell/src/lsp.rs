@@ -10,7 +10,10 @@ use vc_lsp::Server;
 
 struct Spiegel { version: u64, text: String }
 
-pub struct Bruecke { server: Server, root: PathBuf, docs: HashMap<String, Spiegel> }
+/// Kennung von Dateien der mitgelieferten Systembibliothek (`data/sys`) in der Oberfläche: kein Projektpfad, Rest ist der Pfad wie in `#include <…>`
+pub const SYSTEM: &str = "\u{1}system/";
+
+pub struct Bruecke { server: Server, root: PathBuf, /** `data/sys`, normalisiert wie die Pfade der Sprachdienste */ sys: Option<String>, docs: HashMap<String, Spiegel> }
 
 /// Spalte in Zeichen → UTF-16-Einheiten
 fn zu16(line: &str, col: usize) -> usize { line.chars().take(col).map(char::len_utf16).sum() }
@@ -41,16 +44,30 @@ impl Bruecke {
         let mut server = Server::new();
         server.set_language(lang);
         let mut opts = json!({});
-        if let Some(d) = daten_ordner() { opts["dataDir"] = json!(d.to_string_lossy()); }
+        let daten = daten_ordner().map(|d| std::path::absolute(&d).unwrap_or(d));
+        if let Some(d) = &daten { opts["dataDir"] = json!(d.to_string_lossy()); }
         if let Some(z) = ziel { opts["target"] = json!(z); }
         let root_s = root.to_string_lossy().replace('\\', "/");
         let _ = server.handle(json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": { "rootUri": vc_core::paths::file_uri(&root_s), "initializationOptions": opts } }));
-        Bruecke { server, root: root.to_path_buf(), docs: HashMap::new() }
+        let sys = daten.map(|d| vc_asm::norm_path(&d.join("sys").to_string_lossy()));
+        Bruecke { server, root: root.to_path_buf(), sys, docs: HashMap::new() }
     }
 
     pub fn sprache(&mut self, lang: vc_i18n::Lang) { self.server.set_language(lang); }
 
-    fn uri(&self, rel: &str) -> String { vc_core::paths::file_uri(&self.root.join(rel).to_string_lossy().replace('\\', "/")) }
+    fn uri(&self, rel: &str) -> String {
+        if let (Some(sys), Some(rest)) = (&self.sys, rel.strip_prefix(SYSTEM)) { return vc_core::paths::file_uri(&format!("{sys}/{rest}")); }
+        vc_core::paths::file_uri(&self.root.join(rel).to_string_lossy().replace('\\', "/"))
+    }
+
+    /// Adresse eines Definitionsziels → Pfad im Projekt oder in der Systembibliothek; `None` bei allem anderen.
+    /// `..` wird vorher aufgelöst: `.include "../lib/x.asm"` liefert sonst einen Pfad, den die Oberfläche nicht öffnen darf.
+    fn rel_von(&self, uri: &str) -> Option<String> {
+        let pfad = vc_asm::norm_path(&vc_core::paths::uri_to_path(uri));
+        let root = vc_asm::norm_path(&self.root.to_string_lossy());
+        if let Some(rel) = vc_core::paths::rel_str(&root, &pfad) { return Some(rel); }
+        self.sys.as_deref().and_then(|s| vc_core::paths::rel_str(s, &pfad)).map(|r| format!("{SYSTEM}{r}"))
+    }
 
     /// Öffnen (auch erneut, um nach einem Versionssprung den ganzen Text zu liefern). Ergebnis: Ereignisse `(Name, Nutzlast)`
     pub fn oeffnen(&mut self, rel: &str, text: &str) -> Vec<(&'static str, Value)> {
@@ -106,7 +123,7 @@ impl Bruecke {
         // Spalte 0 und Ende am Zeilenende = ganze Zeile: die Oberfläche unterstreicht dann den Code der Zeile
         let mut out = json!({ "line": l, "endLine": le, "from": zu16(src, cs), "to": zu16(if le == l { src } else { text.map(|t| zeile(t, le)).unwrap_or("") }, ce),
                 "severity": d["severity"], "code": d["code"], "key": data["key"], "args": data["args"], "message": d["message"] });
-        // Include einer Datei aus `build/export/`, die es noch nicht gibt, deren Quelle (Sprite, Zeichensatz …) aber im Projekt liegt: Hinweis „entsteht beim Bauen“ statt Fehler
+        // Include einer Datei aus `build/export/`, die es noch nicht gibt, deren Quelle (Sprite, Zeichensatz …) aber im Projekt liegt: Hinweis „entsteht beim Build“ statt Fehler
         if d["code"] == "E212" { if let Some(q) = export_quelle(&self.root, data["args"]["name"].as_str().unwrap_or("")) {
             out["severity"] = json!(3); out["code"] = json!("H212"); out["key"] = json!("diag-export-wird-beim-bauen-erzeugt");
             out["args"] = json!({ "name": data["args"]["name"], "quelle": q });
@@ -148,12 +165,12 @@ impl Bruecke {
         Ok(r["items"].clone())
     }
 
-    /// Definition: `{ rel, line, col }` (Datei im Projekt) oder null
+    /// Definition: `{ rel, line, col }` (Datei im Projekt oder, mit Vorsatz [`SYSTEM`], in der Systembibliothek) oder null
     pub fn definition(&mut self, rel: &str, line: usize, col16: usize) -> Result<Value, Fehler> {
         let p = self.pos(rel, line, col16)?;
         let r = self.antwort(json!({ "jsonrpc": "2.0", "id": 4, "method": "textDocument/definition", "params": p }));
         if r.is_null() { return Ok(Value::Null); }
-        let Some(ziel) = r["uri"].as_str().and_then(|u| vc_core::paths::uri_to_rel(&self.root, u)) else { return Ok(Value::Null) };
+        let Some(ziel) = r["uri"].as_str().and_then(|u| self.rel_von(u)) else { return Ok(Value::Null) };
         Ok(json!({ "rel": ziel, "line": r["range"]["start"]["line"], "col": 0 }))
     }
 
@@ -180,7 +197,42 @@ impl Bruecke {
     }
 }
 
-/// Mediendatei im Projekt, aus der `build/export/<name>.…` beim Bauen entsteht (gleicher Name ohne Endungen); `None`, wenn es keine gibt
+/// Datei der Systembibliothek zum Ansehen lesen (`rel` mit Vorsatz [`SYSTEM`]). `en`: die englisch kommentierte Kopie, wenn es sie gibt
+/// (gleicher Code Zeile für Zeile, `tools/check_i18n_data.py`), damit die Zeilennummern der Sprachdienste passen.
+pub fn system_lesen(data: &Path, rel: &str, en: bool) -> Result<Value, Fehler> {
+    let ungueltig = || Fehler::mit("pfad-ungueltig", json!({ "detail": rel.trim_start_matches('\u{1}') }));
+    let rest = rel.strip_prefix(SYSTEM).ok_or_else(ungueltig)?;
+    let sys = data.join("sys");
+    let dir = if en && !rest.contains("..") && sys.join("en").join(rest).is_file() { sys.join("en") } else { sys };
+    let mut o = crate::text::lesen(&dir, rest)?;
+    o["rel"] = json!(rel);
+    o["lang"] = json!("asm");
+    Ok(o)
+}
+
+/// Datei der Systembibliothek als eigene Kopie ins Projekt legen (`lib/<Pfad wie in #include <…>>`). Überschreibt nie etwas: gibt es die Datei dort schon mit
+/// gleichem Inhalt, bleibt sie, mit anderem Inhalt gibt es den Fehler `system-kopie-existiert`. Antwort: `{ rel, neu }` (Pfad im Projekt).
+pub fn system_kopieren(data: &Path, root: &Path, rel: &str, en: bool) -> Result<Value, Fehler> {
+    let o = system_lesen(data, rel, en)?;
+    let rest = rel.strip_prefix(SYSTEM).unwrap_or_default();
+    let ziel = format!("lib/{rest}");
+    let text = o["text"].as_str().unwrap_or_default();
+    let eol = o["eol"].as_str().unwrap_or("lf");
+    if let Ok(p) = crate::dateien::absolut(root, &ziel) {
+        if p.is_file() {
+            let vorhanden = std::fs::read_to_string(&p).unwrap_or_default().replace("\r\n", "\n");
+            if vorhanden == text { return Ok(json!({ "rel": ziel, "neu": false })); }
+            return Err(Fehler::mit("system-kopie-existiert", json!({ "rel": ziel })));
+        }
+    }
+    if let Some(ordner) = crate::dateien::absolut(root, &ziel).ok().and_then(|p| p.parent().map(Path::to_path_buf)) {
+        std::fs::create_dir_all(&ordner).map_err(|e| Fehler::mit("datei-fehler", json!({ "rel": ziel, "detail": e.to_string() })))?;
+    }
+    crate::text::schreiben(root, &ziel, text, eol)?;
+    Ok(json!({ "rel": ziel, "neu": true }))
+}
+
+/// Mediendatei im Projekt, aus der `build/export/<name>.…` beim Build entsteht (gleicher Name ohne Endungen); `None`, wenn es keine gibt
 pub fn export_quelle(root: &Path, name: &str) -> Option<String> {
     let rest = name.replace('\\', "/"); let rest = rest.split("build/export/").nth(1)?;
     let stem = rest.split('.').next().filter(|s| !s.is_empty())?;
@@ -205,6 +257,57 @@ mod tests {
     }
     fn daten() -> Option<PathBuf> { daten_ordner() }
 
+    #[test] fn definition_in_systembibliothek_und_eigenen_includes() {
+        let Some(data) = daten() else { eprintln!("kein data-Ordner: übersprungen"); return; };
+        let r = projekt("sysdef", &[("a.asm", "")]);
+        std::fs::create_dir_all(r.join("src")).unwrap(); std::fs::create_dir_all(r.join("lib")).unwrap();
+        std::fs::write(r.join("lib/eigen.asm"), "; eigene Bibliothek\n.const EIGEN = 7\n.macro Hallo\n nop\n.endmacro\n").unwrap();
+        let text = ".target mega65\n#include <mega65/gs4502.asm>\n#include <mega65/kernal.asm>\n.include \"../lib/eigen.asm\"\n.org $2001\n jsr IOBASE\n lda #EIGEN\n hallo\n mega65_fast\n sta VIC4_KEY\n";
+        std::fs::write(r.join("src/main.asm"), text).unwrap();
+        let mut b = Bruecke::neu(&r, Some("mega65"), vc_i18n::Lang::De);
+        b.oeffnen("src/main.asm", text);
+        let ziel = |b: &mut Bruecke, line: usize, col: usize| { let d = b.definition("src/main.asm", line, col).unwrap(); (d["rel"].as_str().unwrap_or("").to_string(), d["line"].as_u64().unwrap_or(0) as usize) };
+        let zeile = |rel: &str, n: usize| system_lesen(&data, rel, false).unwrap()["text"].as_str().unwrap().lines().nth(n).unwrap().to_string();
+        let (rel, n) = ziel(&mut b, 5, 6);
+        assert_eq!(rel, format!("{SYSTEM}mega65/kernal.asm")); assert!(zeile(&rel, n).contains("IOBASE"), "{}", zeile(&rel, n));
+        assert_eq!(ziel(&mut b, 6, 7), ("lib/eigen.asm".to_string(), 1), "eigene Include-Datei, `..` aufgelöst");
+        assert_eq!(ziel(&mut b, 7, 2), ("lib/eigen.asm".to_string(), 2), "Makro der eigenen Include-Datei, Name ohne Groß/klein");
+        let (rel, n) = ziel(&mut b, 8, 3);
+        assert_eq!(rel, format!("{SYSTEM}mega65/gs4502.asm")); assert!(zeile(&rel, n).starts_with(".macro mega65_fast"), "Makro der Systembibliothek");
+        let (rel, n) = ziel(&mut b, 9, 7);   // mittelbar eingebunden (gs4502 → hardware)
+        assert!(rel.starts_with(SYSTEM), "{rel}"); assert!(zeile(&rel, n).contains("VIC4_KEY"));
+        // Auch mit Fehler im Programm (kein Assemblerlauf) führt der Sprung zum Makro
+        b.oeffnen("src/main.asm", ".target mega65\n#include <mega65/gs4502.asm>\n mega65_fast\n lda gibtsnicht\n");
+        assert_eq!(ziel(&mut b, 2, 3).0, format!("{SYSTEM}mega65/gs4502.asm"));
+        // In der geöffneten Bibliotheksdatei gehen die Sprachdienste weiter; ihre Meldungen kommen nicht ins Projekt
+        let sys = format!("{SYSTEM}mega65/gs4502.asm"); let t = system_lesen(&data, &sys, false).unwrap()["text"].as_str().unwrap().to_string();
+        let ev = b.oeffnen(&sys, &t);
+        assert!(ev.iter().all(|e| !e.1["rel"].as_str().unwrap_or("").starts_with('\u{1}')), "{ev:?}");
+        let (n, l) = t.lines().enumerate().find(|(_, l)| l.contains("sta VIC4_KEY")).unwrap();
+        let d = b.definition(&sys, n, l.find("VIC4_KEY").unwrap() + 1).unwrap();
+        let rel = d["rel"].as_str().unwrap(); assert!(rel.starts_with(SYSTEM) && rel != sys, "Sprung in die nächste Bibliotheksdatei: {d}");
+        let _ = std::fs::remove_dir_all(&r);
+    }
+    #[test] fn system_kopieren_legt_kopie_an_und_ueberschreibt_nie() {
+        let data = daten_ordner().expect("data"); let root = std::env::temp_dir().join(format!("vc-syskopie-{}", std::process::id())); let _ = std::fs::remove_dir_all(&root); std::fs::create_dir_all(&root).unwrap();
+        let rel = format!("{SYSTEM}mega65/gs4502.asm");
+        let r = system_kopieren(&data, &root, &rel, false).unwrap(); assert_eq!((r["rel"].as_str(), r["neu"].as_bool()), (Some("lib/mega65/gs4502.asm"), Some(true)));
+        let orig = system_lesen(&data, &rel, false).unwrap()["text"].as_str().unwrap().to_string();
+        assert_eq!(std::fs::read_to_string(root.join("lib/mega65/gs4502.asm")).unwrap().replace("\r\n", "\n"), orig, "Kopie gleicht dem Original");
+        assert_eq!(system_kopieren(&data, &root, &rel, false).unwrap()["neu"].as_bool(), Some(false), "zweites Mal: nichts zu tun");
+        std::fs::write(root.join("lib/mega65/gs4502.asm"), "; eigene Änderung\n").unwrap();
+        assert!(system_kopieren(&data, &root, &rel, false).is_err(), "geänderte Kopie wird nie überschrieben");
+        assert_eq!(std::fs::read_to_string(root.join("lib/mega65/gs4502.asm")).unwrap(), "; eigene Änderung\n");
+        assert!(system_kopieren(&data, &root, "a.asm", false).is_err() && system_kopieren(&data, &root, &format!("{SYSTEM}../x"), false).is_err());
+        let _ = std::fs::remove_dir_all(&root);
+    }
+    #[test] fn system_lesen_bleibt_in_der_bibliothek() {
+        let Some(data) = daten() else { eprintln!("kein data-Ordner: übersprungen"); return; };
+        for boese in ["a.asm", "\u{1}system/../roms/known.json", "\u{1}system//etc/passwd", "\u{1}system/"] { assert!(system_lesen(&data, boese, false).is_err(), "{boese:?}"); }
+        let de = system_lesen(&data, &format!("{SYSTEM}mega65/kernal.asm"), false).unwrap(); let en = system_lesen(&data, &format!("{SYSTEM}mega65/kernal.asm"), true).unwrap();
+        assert_ne!(de["text"], en["text"]); assert_eq!(de["text"].as_str().unwrap().lines().count(), en["text"].as_str().unwrap().lines().count());
+        assert_eq!(de["lang"], "asm");
+    }
     #[test] fn umrechnung_utf16_und_zeichen() {
         let l = "a😀b"; assert_eq!(zu16(l, 2), 3); assert_eq!(zu_zeichen(l, 3), 2); assert_eq!(zu_zeichen(l, 1), 1); assert_eq!(zu_zeichen(l, 99), 3);
         assert_eq!(byte_von16("a😀b", 3), 5);

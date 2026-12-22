@@ -5,7 +5,7 @@
 bankdoc-alter-zeichen-screen-erwartet = alter Zeichen-Screen erwartet
 
 # Kontext: bankdoc.rs, Err
-bankdoc-kachelgroesse-1-16 = Kachelgröße 1..16
+bankdoc-kachelgroesse-1-16 = Tile-Größe 1..16
 
 # Kontext: bankdoc.rs, ok_or
 bankdoc-chars-fehlt = chars fehlt
@@ -14,10 +14,10 @@ bankdoc-chars-fehlt = chars fehlt
 bankdoc-leerer-bildschirm = leerer Bildschirm
 
 # Kontext: bankdoc.rs, Err
-bankdoc-p1-verschiedene-kacheln-mit-8-bit = { $p1 } verschiedene Kacheln: mit 8-Bit-Index sind höchstens { $p2 } möglich; größere Kacheln wählen
+bankdoc-p1-verschiedene-kacheln-mit-8-bit = { $p1 } verschiedene Tiles: mit 8-Bit-Index sind höchstens { $p2 } möglich; größere Tiles wählen
 
 # Kontext: bankdoc.rs, Err
-bankdoc-p1-zellen-ausserhalb-des-kachelrasters-mehr = { $p1 } Zellen außerhalb des Kachelrasters: mehr als { $MAX_PATCHES } Patches; anderen Ursprung oder andere Größe wählen
+bankdoc-p1-zellen-ausserhalb-des-kachelrasters-mehr = { $p1 } Zellen außerhalb des Tile-Rasters: mehr als { $MAX_PATCHES } Patches; anderen Ursprung oder andere Größe wählen
 
 # Kontext: bankdoc.rs, Err
 bankdoc-r-gibt-es-schon-bitte-erst = { $r } gibt es schon; bitte erst umbenennen oder entfernen
@@ -32,7 +32,7 @@ bankdoc-bank-rel-e = { $bank_rel }: { $e }
 bankdoc-rel-e = { $rel }: { $e }
 
 # Kontext: bankdoc.rs, Text
-bankdoc-die-bank-nennt-noch-keinen-kachelsatz = Die Bank nennt noch keinen Kachelsatz: rechts einen wählen.
+bankdoc-die-bank-nennt-noch-keinen-kachelsatz = Die Bank nennt noch kein Tileset: rechts einen wählen.
 
 # Kontext: bankdoc.rs, Text
 bankdoc-stift = Stift
@@ -68,16 +68,16 @@ bankdoc-text = Text
 bankdoc-hoechstens-max-patches-zellen-patches-je = Höchstens { $MAX_PATCHES } Zellen-Patches je Screen
 
 # Kontext: bankdoc.rs, Text
-bankdoc-eigenschaft-der-kachel-umgeschaltet-gilt-fuer = Eigenschaft der Kachel umgeschaltet (gilt für alle ihre Stellen)
+bankdoc-eigenschaft-der-kachel-umgeschaltet-gilt-fuer = Eigenschaft des Tiles umgeschaltet (gilt für alle seine Stellen)
 
 # Kontext: bankdoc.rs, Text
-bankdoc-ab-p1-p2-passt-keine-p3 = Ab { $p1 },{ $p2 } passt keine { $p3 }×{ $p4 }-Kachel mehr in den Screen
+bankdoc-ab-p1-p2-passt-keine-p3 = Ab { $p1 },{ $p2 } passt kein { $p3 }×{ $p4 }-Tile mehr in den Screen
 
 # Kontext: bankdoc.rs, Text
-bankdoc-kachel-idx-p2 = Kachel { $idx } { $p2 }
+bankdoc-kachel-idx-p2 = Tile { $idx } { $p2 }
 
 # Kontext: manuell
-bankdoc-modus-kachel = Kachel
+bankdoc-modus-kachel = Tile
 
 # Kontext: manuell
 bankdoc-modus-zelle = Zelle

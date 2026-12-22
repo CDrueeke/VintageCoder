@@ -1,10 +1,40 @@
 {
  "source": "chips/sid.chip.json",
  "entries": {
+  "/groups/0/label": {
+   "de": "Stimme 1",
+   "en": "Voice 1",
+   "status": "maschinell"
+  },
+  "/groups/1/label": {
+   "de": "Stimme 2",
+   "en": "Voice 2",
+   "status": "maschinell"
+  },
+  "/groups/2/label": {
+   "de": "Stimme 3",
+   "en": "Voice 3",
+   "status": "maschinell"
+  },
+  "/groups/3/label": {
+   "de": "Filter und Lautstärke",
+   "en": "Filter and volume",
+   "status": "maschinell"
+  },
+  "/groups/4/label": {
+   "de": "Lesen",
+   "en": "Read",
+   "status": "maschinell"
+  },
   "/regs/0/doc": {
    "de": "Stimme 1 Frequenz Low",
    "en": "Voice 1 frequency low",
    "status": "geprüft"
+  },
+  "/regs/0/split/doc": {
+   "de": "Stimme 1 Frequenz (16 Bit)",
+   "en": "Voice 1 frequency (16 bits)",
+   "status": "maschinell"
   },
   "/regs/1/doc": {
    "de": "Stimme 1 Frequenz High",
@@ -16,9 +46,19 @@
    "en": "Voice 1 pulse width low",
    "status": "maschinell"
   },
+  "/regs/2/split/doc": {
+   "de": "Stimme 1 Pulsbreite (12 Bit)",
+   "en": "Voice 1 pulse width (12 bits)",
+   "status": "maschinell"
+  },
   "/regs/3/doc": {
    "de": "Stimme 1 Pulsbreite High",
    "en": "Voice 1 pulse width high",
+   "status": "maschinell"
+  },
+  "/regs/3/bits/0/doc": {
+   "de": "Pulsbreite Bit 8-11",
+   "en": "Pulse width bits 8-11",
    "status": "maschinell"
   },
   "/regs/4/doc": {
@@ -26,19 +66,84 @@
    "en": "Voice 1 control (waveform, gate)",
    "status": "maschinell"
   },
+  "/regs/4/bits/0/doc": {
+   "de": "Wellenform Rauschen",
+   "en": "Noise waveform",
+   "status": "maschinell"
+  },
+  "/regs/4/bits/1/doc": {
+   "de": "Wellenform Rechteck",
+   "en": "Pulse waveform",
+   "status": "maschinell"
+  },
+  "/regs/4/bits/2/doc": {
+   "de": "Wellenform Sägezahn",
+   "en": "Sawtooth waveform",
+   "status": "maschinell"
+  },
+  "/regs/4/bits/3/doc": {
+   "de": "Wellenform Dreieck",
+   "en": "Triangle waveform",
+   "status": "maschinell"
+  },
+  "/regs/4/bits/4/doc": {
+   "de": "Test: Oszillator anhalten und zurücksetzen",
+   "en": "Test: hold and reset the oscillator",
+   "status": "maschinell"
+  },
+  "/regs/4/bits/5/doc": {
+   "de": "Ringmodulation mit Stimme 3",
+   "en": "Ring modulation with voice 3",
+   "status": "maschinell"
+  },
+  "/regs/4/bits/6/doc": {
+   "de": "Synchronisation mit Stimme 3",
+   "en": "Synchronization with voice 3",
+   "status": "maschinell"
+  },
+  "/regs/4/bits/7/doc": {
+   "de": "Gate: 1 startet die Hüllkurve (Attack), 0 löst Release aus",
+   "en": "Gate: 1 starts the envelope (attack), 0 starts release",
+   "status": "maschinell"
+  },
   "/regs/5/doc": {
    "de": "Stimme 1 Attack/Decay",
    "en": "Voice 1 attack/decay",
    "status": "geprüft"
+  },
+  "/regs/5/bits/0/doc": {
+   "de": "Attack-Zeit (0-15)",
+   "en": "Attack time (0-15)",
+   "status": "maschinell"
+  },
+  "/regs/5/bits/1/doc": {
+   "de": "Decay-Zeit (0-15)",
+   "en": "Decay time (0-15)",
+   "status": "maschinell"
   },
   "/regs/6/doc": {
    "de": "Stimme 1 Sustain/Release",
    "en": "Voice 1 sustain/release",
    "status": "maschinell"
   },
+  "/regs/6/bits/0/doc": {
+   "de": "Sustain-Pegel (0-15)",
+   "en": "Sustain level (0-15)",
+   "status": "maschinell"
+  },
+  "/regs/6/bits/1/doc": {
+   "de": "Release-Zeit (0-15)",
+   "en": "Release time (0-15)",
+   "status": "maschinell"
+  },
   "/regs/7/doc": {
    "de": "Stimme 2 Frequenz Low",
    "en": "Voice 2 frequency low",
+   "status": "maschinell"
+  },
+  "/regs/7/split/doc": {
+   "de": "Stimme 2 Frequenz (16 Bit)",
+   "en": "Voice 2 frequency (16 bits)",
    "status": "maschinell"
   },
   "/regs/8/doc": {
@@ -51,14 +156,64 @@
    "en": "Voice 2 pulse width low",
    "status": "maschinell"
   },
+  "/regs/9/split/doc": {
+   "de": "Stimme 2 Pulsbreite (12 Bit)",
+   "en": "Voice 2 pulse width (12 bits)",
+   "status": "maschinell"
+  },
   "/regs/10/doc": {
    "de": "Stimme 2 Pulsbreite High",
    "en": "Voice 2 pulse width high",
    "status": "geprüft"
   },
+  "/regs/10/bits/0/doc": {
+   "de": "Pulsbreite Bit 8-11",
+   "en": "Pulse width bits 8-11",
+   "status": "maschinell"
+  },
   "/regs/11/doc": {
    "de": "Stimme 2 Steuerung (Wellenform, Gate)",
    "en": "Voice 2 control (waveform, gate)",
+   "status": "maschinell"
+  },
+  "/regs/11/bits/0/doc": {
+   "de": "Wellenform Rauschen",
+   "en": "Noise waveform",
+   "status": "maschinell"
+  },
+  "/regs/11/bits/1/doc": {
+   "de": "Wellenform Rechteck",
+   "en": "Pulse waveform",
+   "status": "maschinell"
+  },
+  "/regs/11/bits/2/doc": {
+   "de": "Wellenform Sägezahn",
+   "en": "Sawtooth waveform",
+   "status": "maschinell"
+  },
+  "/regs/11/bits/3/doc": {
+   "de": "Wellenform Dreieck",
+   "en": "Triangle waveform",
+   "status": "maschinell"
+  },
+  "/regs/11/bits/4/doc": {
+   "de": "Test: Oszillator anhalten und zurücksetzen",
+   "en": "Test: hold and reset the oscillator",
+   "status": "maschinell"
+  },
+  "/regs/11/bits/5/doc": {
+   "de": "Ringmodulation mit Stimme 1",
+   "en": "Ring modulation with voice 1",
+   "status": "maschinell"
+  },
+  "/regs/11/bits/6/doc": {
+   "de": "Synchronisation mit Stimme 1",
+   "en": "Synchronization with voice 1",
+   "status": "maschinell"
+  },
+  "/regs/11/bits/7/doc": {
+   "de": "Gate: 1 startet die Hüllkurve (Attack), 0 löst Release aus",
+   "en": "Gate: 1 starts the envelope (attack), 0 starts release",
    "status": "maschinell"
   },
   "/regs/12/doc": {
@@ -66,14 +221,39 @@
    "en": "Voice 2 attack/decay",
    "status": "maschinell"
   },
+  "/regs/12/bits/0/doc": {
+   "de": "Attack-Zeit (0-15)",
+   "en": "Attack time (0-15)",
+   "status": "maschinell"
+  },
+  "/regs/12/bits/1/doc": {
+   "de": "Decay-Zeit (0-15)",
+   "en": "Decay time (0-15)",
+   "status": "maschinell"
+  },
   "/regs/13/doc": {
    "de": "Stimme 2 Sustain/Release",
    "en": "Voice 2 sustain/release",
    "status": "maschinell"
   },
+  "/regs/13/bits/0/doc": {
+   "de": "Sustain-Pegel (0-15)",
+   "en": "Sustain level (0-15)",
+   "status": "maschinell"
+  },
+  "/regs/13/bits/1/doc": {
+   "de": "Release-Zeit (0-15)",
+   "en": "Release time (0-15)",
+   "status": "maschinell"
+  },
   "/regs/14/doc": {
    "de": "Stimme 3 Frequenz Low",
    "en": "Voice 3 frequency low",
+   "status": "maschinell"
+  },
+  "/regs/14/split/doc": {
+   "de": "Stimme 3 Frequenz (16 Bit)",
+   "en": "Voice 3 frequency (16 bits)",
    "status": "maschinell"
   },
   "/regs/15/doc": {
@@ -86,9 +266,19 @@
    "en": "Voice 3 pulse width low",
    "status": "maschinell"
   },
+  "/regs/16/split/doc": {
+   "de": "Stimme 3 Pulsbreite (12 Bit)",
+   "en": "Voice 3 pulse width (12 bits)",
+   "status": "maschinell"
+  },
   "/regs/17/doc": {
    "de": "Stimme 3 Pulsbreite High",
    "en": "Voice 3 pulse width high",
+   "status": "maschinell"
+  },
+  "/regs/17/bits/0/doc": {
+   "de": "Pulsbreite Bit 8-11",
+   "en": "Pulse width bits 8-11",
    "status": "maschinell"
   },
   "/regs/18/doc": {
@@ -96,20 +286,90 @@
    "en": "Voice 3 control (waveform, gate)",
    "status": "maschinell"
   },
+  "/regs/18/bits/0/doc": {
+   "de": "Wellenform Rauschen",
+   "en": "Noise waveform",
+   "status": "maschinell"
+  },
+  "/regs/18/bits/1/doc": {
+   "de": "Wellenform Rechteck",
+   "en": "Pulse waveform",
+   "status": "maschinell"
+  },
+  "/regs/18/bits/2/doc": {
+   "de": "Wellenform Sägezahn",
+   "en": "Sawtooth waveform",
+   "status": "maschinell"
+  },
+  "/regs/18/bits/3/doc": {
+   "de": "Wellenform Dreieck",
+   "en": "Triangle waveform",
+   "status": "maschinell"
+  },
+  "/regs/18/bits/4/doc": {
+   "de": "Test: Oszillator anhalten und zurücksetzen",
+   "en": "Test: hold and reset the oscillator",
+   "status": "maschinell"
+  },
+  "/regs/18/bits/5/doc": {
+   "de": "Ringmodulation mit Stimme 2",
+   "en": "Ring modulation with voice 2",
+   "status": "maschinell"
+  },
+  "/regs/18/bits/6/doc": {
+   "de": "Synchronisation mit Stimme 2",
+   "en": "Synchronization with voice 2",
+   "status": "maschinell"
+  },
+  "/regs/18/bits/7/doc": {
+   "de": "Gate: 1 startet die Hüllkurve (Attack), 0 löst Release aus",
+   "en": "Gate: 1 starts the envelope (attack), 0 starts release",
+   "status": "maschinell"
+  },
   "/regs/19/doc": {
    "de": "Stimme 3 Attack/Decay",
    "en": "Voice 3 attack/decay",
    "status": "geprüft"
+  },
+  "/regs/19/bits/0/doc": {
+   "de": "Attack-Zeit (0-15)",
+   "en": "Attack time (0-15)",
+   "status": "maschinell"
+  },
+  "/regs/19/bits/1/doc": {
+   "de": "Decay-Zeit (0-15)",
+   "en": "Decay time (0-15)",
+   "status": "maschinell"
   },
   "/regs/20/doc": {
    "de": "Stimme 3 Sustain/Release",
    "en": "Voice 3 sustain/release",
    "status": "maschinell"
   },
+  "/regs/20/bits/0/doc": {
+   "de": "Sustain-Pegel (0-15)",
+   "en": "Sustain level (0-15)",
+   "status": "maschinell"
+  },
+  "/regs/20/bits/1/doc": {
+   "de": "Release-Zeit (0-15)",
+   "en": "Release time (0-15)",
+   "status": "maschinell"
+  },
   "/regs/21/doc": {
    "de": "Filter-Grenzfrequenz Low",
    "en": "Filter cutoff frequency low",
    "status": "geprüft"
+  },
+  "/regs/21/bits/0/doc": {
+   "de": "Grenzfrequenz Bit 0-2",
+   "en": "Cutoff frequency bits 0-2",
+   "status": "maschinell"
+  },
+  "/regs/21/split/doc": {
+   "de": "Filter-Grenzfrequenz (11 Bit)",
+   "en": "Filter cutoff frequency (11 bits)",
+   "status": "maschinell"
   },
   "/regs/22/doc": {
    "de": "Filter-Grenzfrequenz High",
@@ -121,9 +381,59 @@
    "en": "Resonance/filter routing",
    "status": "maschinell"
   },
+  "/regs/23/bits/0/doc": {
+   "de": "Resonanz (0-15)",
+   "en": "Resonance (0-15)",
+   "status": "maschinell"
+  },
+  "/regs/23/bits/1/doc": {
+   "de": "Externen Eingang durch das Filter leiten",
+   "en": "Route the external input through the filter",
+   "status": "maschinell"
+  },
+  "/regs/23/bits/2/doc": {
+   "de": "Stimme 3 durch das Filter leiten",
+   "en": "Route voice 3 through the filter",
+   "status": "maschinell"
+  },
+  "/regs/23/bits/3/doc": {
+   "de": "Stimme 2 durch das Filter leiten",
+   "en": "Route voice 2 through the filter",
+   "status": "maschinell"
+  },
+  "/regs/23/bits/4/doc": {
+   "de": "Stimme 1 durch das Filter leiten",
+   "en": "Route voice 1 through the filter",
+   "status": "maschinell"
+  },
   "/regs/24/doc": {
    "de": "Filtermodus und Lautstärke",
    "en": "Filter mode and volume",
+   "status": "maschinell"
+  },
+  "/regs/24/bits/0/doc": {
+   "de": "Stimme 3 stumm (nicht am Ausgang)",
+   "en": "Mute voice 3 (not at the output)",
+   "status": "maschinell"
+  },
+  "/regs/24/bits/1/doc": {
+   "de": "Hochpass",
+   "en": "High-pass",
+   "status": "maschinell"
+  },
+  "/regs/24/bits/2/doc": {
+   "de": "Bandpass",
+   "en": "Band-pass",
+   "status": "maschinell"
+  },
+  "/regs/24/bits/3/doc": {
+   "de": "Tiefpass",
+   "en": "Low-pass",
+   "status": "maschinell"
+  },
+  "/regs/24/bits/4/doc": {
+   "de": "Lautstärke (0-15)",
+   "en": "Volume (0-15)",
    "status": "maschinell"
   },
   "/regs/25/doc": {

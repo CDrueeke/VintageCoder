@@ -18,6 +18,22 @@ pub fn unsupported_reason(profile: &str, chip: &str, channels: usize) -> Option<
     }
 }
 
+/// Liedtabellen als Assemblertext (Export des Lieds mit dem Namen `song`: Labels `song_order`, `song_patterns` …, Konstanten `song_speed` …)
+pub fn song_tables(data: &Path, song_json: &str) -> Result<String, String> {
+    static N: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    let tmp = std::env::temp_dir().join(format!("vc-songtab-{}-{}", std::process::id(), N.fetch_add(1, std::sync::atomic::Ordering::SeqCst)));
+    std::fs::create_dir_all(&tmp).map_err(|e| format!("{}: {e}", tmp.display()))?;
+    let result = (|| -> Result<String, String> {
+        let mut v: serde_json::Value = serde_json::from_str(song_json).map_err(|e| e.to_string())?;
+        v["name"] = serde_json::json!("song");
+        std::fs::write(tmp.join("song.vcsong"), v.to_string()).map_err(|e| e.to_string())?;
+        vc_media::project::export(&tmp, data, "song.vcsong", "asm", Some("song"), None, 10, 10).map_err(|e| format!("Lied: {e}"))?;
+        std::fs::read_to_string(tmp.join("build/export/song.asm")).map_err(|e| format!("song.asm: {e}"))
+    })();
+    let _ = std::fs::remove_dir_all(&tmp);
+    result
+}
+
 /// Setzt das Abspielprogramm (PRG mit BASIC-Starter) aus dem Text der Lied-Datei (`.vcsong`) zusammen. `ntsc` wählt die NTSC-Frequenztabelle.
 /// Das Lied wird so genommen, wie es im Editor steht (auch ungespeichert).
 pub fn build_player(data: &Path, song_json: &str, ntsc: bool) -> Result<Vec<u8>, String> {

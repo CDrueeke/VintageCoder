@@ -19,13 +19,17 @@ pub struct PlainOptions {
     pub numbers: crate::numbers::NumberOptions,
     /// Syntaxprüfung (Warnungen `B150`–`B159`, `B167`; Commodore-Dialekte): je Code abschaltbar, siehe `check`
     pub check: crate::check::CheckOptions,
-    /// Bauoption „kompakt“: Leerzeichen innerhalb der Anweisungen entfernen, wo es nichts ändert (nur Commodore; Standard aus), siehe `compact`
+    /// Build-Option „kompakt“: Leerzeichen innerhalb der Anweisungen entfernen, wo es nichts ändert (nur Commodore; Standard aus), siehe `compact`
     pub compact: bool,
+    /// Build-Option „REM weglassen“ (Standard aus), siehe `strip`
+    pub strip_rem: bool,
     /// Zielsystem (`c64`, `atari8` …) für `#if SYSTEM_…` (`preprocess`)
     pub system: Option<String>,
+    /// freier BASIC-Speicher der gewählten Speicherstufe (`B195`); `None`: Vorgabe des Systems
+    pub free: Option<u32>,
     /// vordefinierte Namen für `#define`-Ersetzung (Kommandozeile `-D NAME=wert`)
     pub defines: Vec<(String, String)>,
-    /// Zahl der per `#include` eingebundenen Medien (setzt der Bau nach `expand_includes_with`; für die Lesereihenfolge-Warnung `B196`)
+    /// Zahl der per `#include` eingebundenen Medien (setzt der Build nach `expand_includes_with`; für die Lesereihenfolge-Warnung `B196`)
     pub media: usize,
 }
 
@@ -44,7 +48,7 @@ impl PlainOptions {
     pub fn preprocess(&self, keywords: std::collections::HashSet<String>) -> crate::preprocess::PreOptions {
         crate::preprocess::PreOptions { file: self.file.clone(), system: self.system.clone(), defines: self.defines.clone(), keywords }
     }
-    pub fn new(file: impl Into<String>, max_line: u32) -> Self { PlainOptions { file: file.into(), start: 10, step: 10, max_line, numbers: crate::numbers::defaults(), check: Default::default(), compact: false, system: None, defines: vec![], media: 0 } }
+    pub fn new(file: impl Into<String>, max_line: u32) -> Self { PlainOptions { file: file.into(), start: 10, step: 10, max_line, numbers: crate::numbers::defaults(), check: Default::default(), compact: false, strip_rem: false, system: None, free: None, defines: vec![], media: 0 } }
 }
 
 #[derive(Debug, Clone)]
@@ -120,8 +124,20 @@ pub fn include_directive(line: &str) -> Option<&str> {
     r.find('"').map(|e| &r[..e])
 }
 
-/// Zeile im Gesamttext → (Datei, Zeile) in der Quelle, aus der sie stammt
-pub type LineMap = Vec<(String, usize)>;
+/// Herkunft einer Zeile des Gesamttextes
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SourceLine {
+    pub file: String,
+    /// Zeile in dieser Datei (ab 1); bei erzeugten Zeilen die `#include`-Stelle
+    pub line: usize,
+    /// vom Build erzeugt (Loader und DATA, siehe [`crate::loader`]): keine Zeile, die so in der Quelle steht
+    pub generated: bool,
+}
+
+impl SourceLine { pub fn new(file: impl Into<String>, line: usize) -> Self { SourceLine { file: file.into(), line, generated: false } } }
+
+/// Zeile im Gesamttext → Quelle, aus der sie stammt
+pub type LineMap = Vec<SourceLine>;
 
 /// Ersetzt `#include "datei"`-Zeilen durch den Inhalt der Datei (Pfad relativ zur einbindenden Datei, auch verschachtelt).
 /// Liefert den Gesamttext und je Zeile die Herkunft, damit Fehlermeldungen auf die richtige Datei und Zeile zeigen.
@@ -138,7 +154,7 @@ pub fn expand_includes_with(src: &str, file: &str, hooks: &crate::include::Inclu
 pub fn remap_diagnostics(ds: &[Diagnostic], file: &str, map: &LineMap) -> Vec<Diagnostic> {
     ds.iter().map(|d| {
         let mut d = d.clone();
-        if d.file == file { if let Some((f, l)) = d.line.checked_sub(1).and_then(|i| map.get(i)) { d.file = f.clone(); d.line = *l; } }
+        if d.file == file { if let Some(o) = d.line.checked_sub(1).and_then(|i| map.get(i)) { d.file = o.file.clone(); d.line = o.line; } }
         d
     }).collect()
 }
@@ -187,7 +203,7 @@ pub fn number_lines(src: &str, o: &PlainOptions) -> Result<Numbered, Vec<Diagnos
     Ok(Numbered { text, labels: order, long_names: crate::longnames::has_directive(src), auto_long: false })
 }
 
-/// Vorschau für den Editor: die Zeilennummer, die jede Quellzeile beim Bauen automatisch bekommt.
+/// Vorschau für den Editor: die Zeilennummer, die jede Quellzeile beim Build automatisch bekommt.
 /// `None` für Zeilen mit eigener Nummer, Kommentar-, Leer- und Labelzeilen. Fehler (z. B. unbekannte Labels) spielen hier keine Rolle.
 pub fn auto_line_numbers(src: &str, start: u32, step: u32) -> Vec<Option<u32>> {
     let mut next = start;
@@ -218,7 +234,7 @@ mod include_tests {
         let main = dir.join("m.bas").to_string_lossy().into_owned();
         let (t, map) = expand_includes("PRINT 1\n#include \"lib/d.bas\"\nREAD A\n", &main).unwrap();
         assert_eq!(t, "PRINT 1\n@d:\nDATA 1,2\nREAD A\n");
-        assert_eq!(map[2].1, 2); assert!(map[1].0.ends_with("d.bas")); assert_eq!(map[3], (main.clone(), 3));
+        assert_eq!(map[2].line, 2); assert!(map[1].file.ends_with("d.bas")); assert_eq!(map[3], SourceLine::new(main.clone(), 3));
         let e = expand_includes("#include \"fehlt.bas\"\n", &main).unwrap_err();
         assert_eq!(e[0].code, "B120");
         let n = number_lines("PRINT 1\n#include \"x\"\nPRINT 2\n", &PlainOptions::new("m.bas", 63999)).unwrap();

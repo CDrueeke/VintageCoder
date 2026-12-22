@@ -2,7 +2,7 @@
   "format": 1,
   "project": {
     "name": "C64: gfx_demo",
-    "description": "Zeichensatz, Bildschirm und Kacheln laden"
+    "description": "Zeichensatz, Bildschirm und Tiles laden"
   },
   "targets": [
     {

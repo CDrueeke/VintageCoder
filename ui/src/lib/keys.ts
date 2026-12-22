@@ -51,7 +51,7 @@ export function parseSpec(spec: string): { cmd: boolean; shift: boolean; alt: bo
   return { cmd: parts.includes("Cmd"), shift: parts.includes("Umschalt"), alt: parts.includes("Alt"), key };
 }
 
-const SPEC_KEYS: Record<string, string> = { Plus: "Equal", Minus: "Minus", Komma: "Comma", Rechts: "ArrowRight", Links: "ArrowLeft", Enter: "Enter" };
+const SPEC_KEYS: Record<string, string> = { Plus: "Equal", Minus: "Minus", Komma: "Comma", ".": "Period", Rechts: "ArrowRight", Links: "ArrowLeft", Enter: "Enter" };
 
 /** Passt das Tastenereignis auf ein Kürzel der Befehlstabelle? (nur für den Betrieb ohne natives Menü, z. B. im Browser) */
 export function matchesSpec(e: { code: string; metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; altKey: boolean }, spec: string, mac = isMac): boolean {
@@ -67,7 +67,7 @@ export const isWindows = typeof navigator !== "undefined" && /Win/.test(navigato
 /** Unter Windows erreicht eine Taste die Kürzel des nativen Menüs nicht, solange die Oberfläche den Fokus hat (WebView2): dort führt die Oberfläche
  *  sie selbst aus, mit denselben Sperren wie das Menü (crates/vc-shell/src/menu.rs, `Kontext`). */
 export type Lage = { project: boolean; editor: boolean; turbo: boolean };
-const DEBUG_BEFEHLE = ["debuggen", "debuggen_aktiv", "debug_weiter", "debug_pause", "debug_ueber", "debug_hinein", "debug_raus", "debug_hierher"];
+const DEBUG_BEFEHLE = ["debuggen", "debuggen_aktiv", "debug_weiter", "debug_pause", "debug_ueber", "debug_hinein", "debug_raus", "debug_hierher", "debug_rueckblick", "debug_takte", "debug_rasterhalt"];
 const ZWISCHENABLAGE = ["ausschneiden", "kopieren", "einfuegen", "alle_auswaehlen"];
 /** `webview`: der Webview macht es selbst; `sperren`: nichts tun, auch nicht das Browserverhalten (F5 lüde neu); `ausfuehren` */
 export function winTaste(c: { id: string; needs: string }, l: Lage, imTextfeld: boolean): "webview" | "sperren" | "ausfuehren" {

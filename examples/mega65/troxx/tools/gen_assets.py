@@ -1,7 +1,7 @@
-﻿#!/usr/bin/env python3
-# gen_assets.py - erzeugt assets.inc fuer TROXX auf dem MEGA65: Palette (256 Eintraege), Vollfarb-Kacheln (8 x 8, 64 Byte), Sprite-Palette
+#!/usr/bin/env python3
+# gen_assets.py - erzeugt assets.inc fuer TROXX auf dem MEGA65: Palette (256 Eintraege), Vollfarb-Tiles (8 x 8, 64 Byte), Sprite-Palette
 # (8 Sprites zu je 16 Eintraegen) und 16-Farben-Sprites (16 x 16, 128 Byte).  Aufruf im Projektordner:  python3 tools/gen_assets.py
-# Die Ausgabe ist reiner Text (.byte); das Werkzeug wird nur zum Erzeugen gebraucht, nicht zum Bauen.
+# Die Ausgabe ist reiner Text (.byte); das Werkzeug wird nur zum Erzeugen gebraucht, nicht zum Build.
 import colorsys
 import sys
 
@@ -71,7 +71,7 @@ for i in range(64):
     r, g, b = colorsys.hsv_to_rgb(i / 64.0, 0.75, 1.0)
     setp(128 + i, (r * 255, g * 255, b * 255))
 
-# ---------------------------------------------------------------- Kacheln
+# ---------------------------------------------------------------- Tiles
 tiles = []
 
 
@@ -280,11 +280,11 @@ def sw(v):
 
 out = []
 out.append("; =====================================================================================================================")
-out.append("; assets.inc - ERZEUGT von tools/gen_assets.py (nicht von Hand aendern): Palette, Kacheln, Sprite-Palette, Sprites")
+out.append("; assets.inc - ERZEUGT von tools/gen_assets.py (nicht von Hand aendern): Palette, Tiles, Sprite-Palette, Sprites")
 out.append("; =====================================================================================================================")
-out.append(".const NTILES = %d                   ; Anzahl der Vollfarb-Kacheln (je 64 Byte)" % NTILES)
-out.append(".const T_FILL  = %d                   ; erste Fuellkachel: T_FILL + 5 * Farbe + Zeile im Rechteck" % FILL_T)
-out.append(".const T_PANEL = %d                   ; Tafelkacheln: T_PANEL + 9 * Thema + Teil (0..8 zeilenweise)" % PAN_T)
+out.append(".const NTILES = %d                   ; Anzahl der Vollfarb-Tiles (je 64 Byte)" % NTILES)
+out.append(".const T_FILL  = %d                   ; erste Fuell-Tile: T_FILL + 5 * Farbe + Zeile im Rechteck" % FILL_T)
+out.append(".const T_PANEL = %d                   ; Tafel-Tiles: T_PANEL + 9 * Thema + Teil (0..8 zeilenweise)" % PAN_T)
 out.append(".const T_HEART = %d" % MISC_T)
 out.append(".const T_HEART_E = %d" % (MISC_T + 1))
 out.append(".const T_BAR_FULL = %d" % (MISC_T + 2))
@@ -314,7 +314,7 @@ for nm in ORDER:
     for i in range(0, 128, 16):
         out.append("        .byte " + ", ".join("$%02x" % v for v in b[i:i + 16]))
 open(sys.argv[1] if len(sys.argv) > 1 else "assets.inc", "w", encoding="utf-8", newline="\n").write("\n".join(out) + "\n")
-print("Kacheln", NTILES, "Sprites", len(ORDER))
+print("Tiles", NTILES, "Sprites", len(ORDER))
 
 
 

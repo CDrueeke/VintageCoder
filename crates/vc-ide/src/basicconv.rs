@@ -23,6 +23,9 @@ pub struct Req<'a> {
     pub kind: Kind,
     /// nur Zeilen mit Nummern in diesem Bereich (nur „Neu nummerieren“)
     pub range: Option<(u32, u32)>,
+    /// Start und Schrittweite für diesen Lauf (nur „Neu nummerieren“), statt der Werte aus Projekt oder `#numbering`
+    pub start: Option<u32>,
+    pub step: Option<u32>,
     /// eingebundene Dateien mitumwandeln (sonst nur die Datei selbst)
     pub with_includes: bool,
 }
@@ -62,7 +65,9 @@ fn compute(r: &Req) -> Value {
     // Medien-Einheiten sind schreibgeschützt: sie bleiben in der Menge (für die Sprungziele), werden aber nie zurückgeschrieben
     let n_inc = units.iter().skip(1).filter(|u| !media.contains(&u.file)).count();
     if !r.with_includes { units.truncate(1); }
-    let cx = labels::Cx::new(&s.dialect, &s.info).numbering(s.start, s.step);
+    let eigen = |v: Option<u32>, sonst: u32| if r.kind == Kind::Renumber { v.unwrap_or(sonst) } else { sonst };
+    let (start, step) = (eigen(r.start, s.start), eigen(r.step, s.step));
+    let cx = labels::Cx::new(&s.dialect, &s.info).numbering(start, step);
     let mode = labels::detect_mode(&units, &cx);
     let base = json!({ "mode": mode_name(mode), "numbering": { "start": s.start, "step": s.step }, "includes": n_inc, "maxLine": s.info.max_line_number });
     let mut out = base.clone();
@@ -72,9 +77,12 @@ fn compute(r: &Req) -> Value {
         out["warnings"] = json!(s.notes.iter().chain(ws.iter()).map(|d| diag_json(r.root, d)).collect::<Vec<_>>());
         return out;
     }
+    if r.kind == Kind::Renumber {
+        if let Err(d) = vc_basic::numbering::Numbering::new(start, step).validate(s.info.max_line_number, &abs, 1) { let mut v = fail(&[d]); v["mode"] = base["mode"].clone(); v["numbering"] = base["numbering"].clone(); return v; }
+    }
     let res: Result<Conversion, Vec<Diagnostic>> = match r.kind { Kind::Labels => labels::to_labels(&units, &cx), Kind::Numbers => labels::to_numbers(&units, &cx, None), _ => labels::renumber(&units, &cx, r.range), Kind::Mode => unreachable!() };
     match res {
-        Err(ds) => { let mut v = fail(&ds); v["mode"] = base["mode"].clone(); v }
+        Err(ds) => { let mut v = fail(&ds); v["mode"] = base["mode"].clone(); v["numbering"] = base["numbering"].clone(); v }
         Ok(c) => {
             out["ok"] = json!(true);
             out["changes"] = json!(c.changes.iter().map(|ch| json!({ "file": rel_of(r.root, &ch.file), "line": ch.line, "old": ch.old, "new": ch.new })).collect::<Vec<_>>());

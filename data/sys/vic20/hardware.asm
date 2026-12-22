@@ -1,7 +1,7 @@
 // VC-20 (VIC-20): VIC-I (6560/6561), zwei VIA 6522, Speicherbereiche
 // Konstanten für den Assembler: #include <vic20/hardware.asm>
 //
-// Bildschirm-, Farb-RAM und BASIC-Anfang hängen vom Speicherausbau ab (Projekteinstellung `memory`): Beim Bauen definiert VintageCoder
+// Bildschirm-, Farb-RAM und BASIC-Anfang hängen vom Speicherausbau ab (Projekteinstellung `memory`): Beim Build definiert VintageCoder
 // MEM_SCREEN_RAM, MEM_COLOR_RAM und MEM_BASIC_START; ohne Angabe gilt das Grundgerät.
 
 // ---- Speicherbereiche

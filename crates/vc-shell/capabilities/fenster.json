@@ -1,0 +1,15 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "fenster",
+  "description": "Zusatzfenster (herausgelöste Ansichten): Ereignisse hören und Fensterziehen; welche Befehle des Kerns sie aufrufen dürfen, prüft der Kern je Fensterart",
+  "windows": [
+    "fenster-*"
+  ],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-start-dragging",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-internal-toggle-maximize"
+  ]
+}

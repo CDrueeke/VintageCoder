@@ -1,8 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import { hinweis } from "../lib/tip";
   import { flaecheAnmelden } from "../lib/ansicht";
   import { openExport } from "../lib/export.svelte";
-  import { answerAsk, clearImage, flip, loadPng, loadTemplate, openSprite, pickSprite, resetChar, saveSprite, selectFrame, setColor, setNorm, setTool, setValue, shift, sp, spriteRedo, spriteUndo, zeichenBereiche, zeichensatzDateien, zoomFit, zoomStep } from "../lib/sprite.svelte";
+  import { answerAsk, clearImage, flip, loadPng, loadTemplate, openSprite, pickSprite, resetChar, saveSprite, selectFrame, setColor, setNorm, setTool, shift, sp, spriteRedo, spriteUndo, zeichenBereiche, zeichensatzDateien, zoomFit, zoomStep } from "../lib/sprite.svelte";
   import NewSpriteDialog from "../lib/components/NewSpriteDialog.svelte";
   import CharGrid from "../lib/components/CharGrid.svelte";
   import FrameThumb from "../lib/components/FrameThumb.svelte";
@@ -10,10 +11,18 @@
   import Dialog from "../lib/components/Dialog.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import Segment from "../lib/components/Segment.svelte";
-  import Tooltip from "../lib/components/Tooltip.svelte";
+  import Rahmen from "../lib/components/Rahmen.svelte";
+  import Kasten from "../lib/components/Kasten.svelte";
+  import Auswahl from "../lib/components/Auswahl.svelte";
+  import Zahlenfeld from "../lib/components/Zahlenfeld.svelte";
+  import ColorGrid from "../lib/components/ColorGrid.svelte";
+  import Farbwerte from "../lib/components/Farbwerte.svelte";
+  import { dateiaktionen } from "../lib/components/dateiaktionen";
+  import type { Aktion, Gruppe } from "../lib/components/leiste";
   import { ui } from "../lib/state.svelte";
   import { t } from "../lib/i18n.svelte";
-  // Zeichensatz-Editor (E4): links die Übersicht aller Zeichen, in der Mitte Werkzeuge und der 8×8-Editor (dieselbe Zeichenfläche wie im Sprite-Editor), rechts Vorschau im Bild, Zeichen, Verschieben (nach Mockup neu-6)
+  // Zeichensatz-Editor im gemeinsamen Rahmen (DESIGN.md §4): Datei-Aktionen in der Kopfzeile, eine Werkzeugleiste, Liste (alle Zeichen, Bereiche), 8×8-Raster mit den Nachbarzeichen,
+  // Seitenspalte (Zeichenfarbe = Werkzeug, Zeichensatz = Dokument, Vorschau und Belegung = Info), Fußzeile (Zelle, Zeichen, Auswahl). Die Dateien wählt der Projektbaum.
   const v = $derived(sp.view?.kind === "charset" ? sp.view : null);
   const dateien = $derived(zeichensatzDateien(ui.project?.tree));
   let fit = $state(8);
@@ -25,7 +34,7 @@
   $effect(() => { if (!askOpen && sp.ask) void answerAsk("cancel"); });
   const tools = [{ id: "pen", icon: "pen", key: "D", label: "pixel-werkzeug-stift" }, { id: "erase", icon: "eraser", key: "E", label: "pixel-werkzeug-radierer" }, { id: "pick", icon: "pipette", key: "I", label: "pixel-werkzeug-pipette" },
     { id: "fill", icon: "fill", key: "F", label: "pixel-werkzeug-fuellen" }, { id: "line", icon: "line", key: "L", label: "pixel-werkzeug-linie" }, { id: "rect", icon: "rect", key: "R", label: "pixel-werkzeug-rechteck" }, { id: "select", icon: "select", key: "S", label: "pixel-werkzeug-auswahl" }];
-  const pfeile = [{ d: "l", icon: "arrl", label: "sprite-links" }, { d: "r", icon: "arrr", label: "sprite-rechts" }, { d: "u", icon: "arru", label: "sprite-oben" }, { d: "d", icon: "arrd", label: "sprite-unten" }] as const;
+  const pfeile = [{ d: "l", icon: "shiftl", label: "sprite-links" }, { d: "r", icon: "shiftr", label: "sprite-rechts" }, { d: "u", icon: "shiftu", label: "sprite-oben" }, { d: "d", icon: "shiftd", label: "sprite-unten" }] as const;
   const normen = $derived([{ id: "project", label: t("sprite-ansicht-projekt") }, { id: "pal", label: "PAL" }, { id: "ntsc", label: "NTSC" }]);
   const hex = (i: number) => "$" + i.toString(16).toUpperCase().padStart(2, "0");
   const cur = $derived(v?.values[v.pv]);
@@ -45,6 +54,44 @@
   let vorlageSel = $state("");
   $effect(() => { const c = v?.charset; if (c && !c.vorlagen.some((x) => x.ref === vorlageSel && !x.missing)) vorlageSel = c.vorlage || c.vorlagen.find((x) => !x.missing)?.ref || ""; });
   const abweichend = $derived(v?.charset?.geaendert ? v.charset.geaendert.filter(Boolean).length : 0);
+
+  // Die im Baum gewählte Datei ist die geöffnete (auch nach „Abbrechen“ der Rückfrage)
+  const rel = $derived(v?.rel ?? null);
+  $effect(() => { if (rel && sp.ask === null) ui.selected = rel; });
+  const masse = $derived(v ? [`${v.width} × ${v.height}`, v.modes?.[v.multicolor ? 1 : 0]?.label, t("zeichensatz-anzahl", { n: v.frames })].filter(Boolean).join(" · ") : "");
+  const zeichen = $derived(v ? String.fromCharCode(v.target === "atari8" ? v.fi + 32 : v.fi >= 1 && v.fi <= 26 ? v.fi + 64 : v.fi >= 32 && v.fi < 64 ? v.fi : 63) : "");
+  const rolle = $derived(cur?.role ? v?.slots.find((s) => s.key === cur.role) : undefined);
+
+  /** ② Datei-Aktionen: nur hier (DESIGN.md §4) */
+  const datei = $derived<Gruppe[]>(!v ? [] : dateiaktionen({
+    rel: v.rel, dirty: v.dirty,
+    neu: { label: t("zeichensatz-neu"), run: () => (neu = true) },
+    oeffnen: { label: t("zeichensatz-leer-oeffnen"), run: () => void pickSprite(true) },
+    importieren: { id: "png", label: t("sprite-png"), text: t("sprite-png"), tipp: t("sprite-png-tipp"), rang: 30, data: { "data-act": "png" }, run: () => void loadPng() },
+    exportieren: () => { if (sp.docId !== null) void openExport(sp.docId); },
+    speichern: () => void saveSprite(),
+  }));
+  /** ③ Werkzeugleiste: Zeichnen · Umformen · Rückgängig, rechts die Ansicht */
+  const werkzeuge = $derived<Gruppe[]>(!v ? [] : [
+    { id: "zeichnen", label: t("sprite-werkzeuge"), aktionen: tools.map((tl): Aktion => ({ id: tl.id, label: t(tl.label), icon: tl.icon, taste: tl.key, an: v.tool === tl.id, data: { "data-tool": tl.id }, run: () => void setTool(tl.id) })) },
+    { id: "umformen", label: t("sprite-gruppe-umformen"), aktionen: [
+      { id: "fliph", label: t("sprite-spiegeln-h"), icon: "fliph", taste: "X", rang: 40, data: { "data-act": "fliph" }, run: () => void flip("h") },
+      { id: "flipv", label: t("sprite-spiegeln-v"), icon: "flipv", taste: "Y", rang: 40, data: { "data-act": "flipv" }, run: () => void flip("v") },
+      ...pfeile.map((p): Aktion => ({ id: `shift-${p.d}`, label: t(p.label), icon: p.icon, rang: 20, data: { "data-shift": p.d }, run: () => void shift(p.d) })),
+      { id: "leeren", label: t("zeichensatz-zeichen-leeren"), icon: "clear", rang: 15, data: { "data-act": "clear" }, run: () => void clearImage() },
+    ] },
+    { id: "verlauf", aktionen: [
+      { id: "undo", label: t("cmd-rueckgaengig"), icon: "undo", rang: 80, gesperrt: !v.canUndo, data: { "data-act": "undo" }, run: () => void spriteUndo() },
+      { id: "redo", label: t("cmd-wiederholen"), icon: "redo", rang: 80, gesperrt: !v.canRedo, data: { "data-act": "redo" }, run: () => void spriteRedo() },
+    ] },
+    { id: "ansicht", label: t("sprite-gruppe-ansicht"), rechts: true, aktionen: [
+      { id: "grid", label: t("sprite-raster"), icon: "grid", taste: "G", rang: 65, an: sp.grid, data: { "data-act": "grid" }, run: () => (sp.grid = !sp.grid) },
+      { id: "zoomout", label: t("sprite-zoom-minus"), icon: "zoomout", taste: "−", rang: 70, data: { "data-act": "zoomout" }, run: () => zoomStep(-1, fit) },
+      { id: "zoomwert", label: t("sprite-kurz-zoom"), text: t("sprite-zoom-text", { z: String(zoomPct) }), anzeige: true, rang: 70, data: { "data-sp": "zoom" } },
+      { id: "zoomin", label: t("sprite-zoom-plus"), icon: "zoomin", taste: "+", rang: 70, data: { "data-act": "zoomin" }, run: () => zoomStep(1, fit) },
+      { id: "fit", label: t("sprite-zoom-einpassen"), icon: "max", taste: "0", rang: 60, an: sp.zoom === null, data: { "data-act": "fit" }, run: zoomFit },
+    ] },
+  ]);
 
   // Vorschau im Bild: ein Text in den Zeichen dieses Satzes (Bildschirmcodes: Atari nach ANTIC-Reihenfolge, die übrigen Systeme nach Commodore-Art)
   let text = $state(t("zeichensatz-vorschau-text"));
@@ -73,104 +120,76 @@
     {/if}
   </div>
 {:else}
-  <div class="cs" aria-label={t("view-title-zeichensatz")}>
-    <section class="col l" aria-label={t("zeichensatz-uebersicht-titel")}>
-      <h3>{v.title.replace(/\.vcchar$/i, "")} <span class="n dim">{t("zeichensatz-anzahl", { n: v.frames })}</span></h3>
-      <CharGrid view={v} {marked} changed={v.charset?.geaendert ?? null} />
-      <h3>{t("zeichensatz-bereiche")}</h3>
-      <div class="chips" role="group" aria-label={t("zeichensatz-bereiche")} data-cs="bereiche">
-        {#each bereiche as b (b.id)}<button type="button" class="chipbtn" class:on={bereich === b.id} aria-pressed={bereich === b.id} data-bereich={b.id} onclick={() => waehleBereich(b.id, t(b.label))}>{t(b.label)}</button>{/each}
-        <button type="button" class="chipbtn" class:on={bereich === "custom"} aria-pressed={bereich === "custom"} data-bereich="custom" onclick={() => waehleBereich("custom", t("zeichensatz-bereich-frei"))}>{t("zeichensatz-bereich-frei")}</button>
+  <Rahmen fenster="zeichensatz" label={t("view-title-zeichensatz")} art={t("zeichensatz-marke")} name={v.title} ungespeichert={v.dirty} {masse} {datei} {werkzeuge} listeTitel={t("zeichensatz-uebersicht-titel")} flaecheLabel={t("zeichensatz-flaeche-label")}>
+    {#snippet liste()}
+      <div class="rk-kopf"><h3 class="kapitel">{t("zeichensatz-uebersicht-kurz")}</h3><span class="rk-anzahl">{t("zeichensatz-anzahl", { n: v.frames })}</span></div>
+      <div class="gitter"><CharGrid view={v} {marked} changed={v.charset?.geaendert ?? null} /></div>
+      <div class="rk-kopf"><h3 class="kapitel">{t("zeichensatz-bereiche")}</h3></div>
+      <div class="rk-reihe" role="group" aria-label={t("zeichensatz-bereiche")} data-cs="bereiche">
+        {#each bereiche as b (b.id)}<button type="button" class="btn tgl" class:on={bereich === b.id} aria-pressed={bereich === b.id} data-bereich={b.id} onclick={() => waehleBereich(b.id, t(b.label))}>{t(b.label)}</button>{/each}
+        <button type="button" class="btn tgl" class:on={bereich === "custom"} aria-pressed={bereich === "custom"} data-bereich="custom" onclick={() => waehleBereich("custom", t("zeichensatz-bereich-frei"))}>{t("zeichensatz-bereich-frei")}</button>
       </div>
-      <span class="sr" role="status" aria-live="polite">{bereichAnsage}</span>
-      {#if bereich === "custom"}<div class="custom"><label>{t("zeichensatz-bereich-von")} <input class="inp mono" type="number" min="0" max={v.frames - 1} data-cs="from" bind:value={custom[0]} /></label><label>{t("zeichensatz-bereich-bis")} <input class="inp mono" type="number" min="0" max={v.frames - 1} data-cs="to" bind:value={custom[1]} /></label></div>{/if}
-      {#if dateien.length > 1}<h3>{t("zeichensatz-dateien")}</h3>
-        <ul class="files" data-cs="files">{#each dateien as f (f)}<li><button type="button" class="fbtn" class:on={f === v.rel} aria-current={f === v.rel ? "true" : undefined} onclick={() => void openSprite(f)} title={f}><Icon name="chip" size={14} /><span class="nm">{f.split("/").pop()}</span>{#if f === v.rel && v.dirty}<span class="udot" title={t("sprite-ungespeichert")}>●</span>{/if}</button></li>{/each}</ul>{/if}
-    </section>
+      <span class="sr-only" role="status" aria-live="polite">{bereichAnsage}</span>
+      {#if bereich === "custom"}<div class="rk-reihe vonbis">
+        <span class="rk-text dim">{t("zeichensatz-bereich-von")}</span><Zahlenfeld value={custom[0]} min={0} max={v.frames - 1} label={t("zeichensatz-bereich-von")} breite={48} data={{ "data-cs": "from" }} onchange={(n) => (custom = [n, custom[1]])} />
+        <span class="rk-text dim">{t("zeichensatz-bereich-bis")}</span><Zahlenfeld value={custom[1]} min={0} max={v.frames - 1} label={t("zeichensatz-bereich-bis")} breite={48} data={{ "data-cs": "to" }} onchange={(n) => (custom = [custom[0], n])} />
+      </div>{/if}
+    {/snippet}
 
-    <section class="col m" aria-label={t("zeichensatz-flaeche-label")}>
-      <div class="bar" role="toolbar" aria-label={t("sprite-werkzeuge")}>
-        {#each tools as tl (tl.id)}
-          <Tooltip text={`${t(tl.label)} (${tl.key})`}><button type="button" class="ibtn" class:on={v.tool === tl.id} aria-pressed={v.tool === tl.id} aria-label={t(tl.label)} data-tool={tl.id} onclick={() => void setTool(tl.id)}><Icon name={tl.icon} size={17} /></button></Tooltip>
-        {/each}
-        <span class="sep"></span>
-        <Tooltip text={t("cmd-rueckgaengig")}><button type="button" class="ibtn" disabled={!v.canUndo} aria-label={t("cmd-rueckgaengig")} data-act="undo" onclick={() => void spriteUndo()}><Icon name="undo" size={17} /></button></Tooltip>
-        <Tooltip text={t("cmd-wiederholen")}><button type="button" class="ibtn" disabled={!v.canRedo} aria-label={t("cmd-wiederholen")} data-act="redo" onclick={() => void spriteRedo()}><Icon name="redo" size={17} /></button></Tooltip>
-        <span class="sep"></span>
-        <Tooltip text={`${t("sprite-spiegeln-h")} (X)`}><button type="button" class="ibtn" aria-label={t("sprite-spiegeln-h")} data-act="fliph" onclick={() => void flip("h")}><Icon name="fliph" size={17} /></button></Tooltip>
-        <Tooltip text={`${t("sprite-spiegeln-v")} (Y)`}><button type="button" class="ibtn" aria-label={t("sprite-spiegeln-v")} data-act="flipv" onclick={() => void flip("v")}><Icon name="flipv" size={17} /></button></Tooltip>
-        <span class="grow"></span>
-        <Tooltip text={`${t("sprite-raster")} (G)`}><button type="button" class="ibtn" class:on={sp.grid} aria-pressed={sp.grid} aria-label={t("sprite-raster")} data-act="grid" onclick={() => (sp.grid = !sp.grid)}><Icon name="grid" size={17} /></button></Tooltip>
-        <Tooltip text={`${t("sprite-zoom-minus")} (−)`}><button type="button" class="ibtn" aria-label={t("sprite-zoom-minus")} data-act="zoomout" onclick={() => zoomStep(-1, fit)}><Icon name="zoomout" size={17} /></button></Tooltip>
-        <span class="zoom mono" data-sp="zoom" aria-label={t("sprite-kurz-zoom")}>{t("sprite-zoom-text", { z: String(zoomPct) })}</span>
-        <Tooltip text={`${t("sprite-zoom-plus")} (+)`}><button type="button" class="ibtn" aria-label={t("sprite-zoom-plus")} data-act="zoomin" onclick={() => zoomStep(1, fit)}><Icon name="zoomin" size={17} /></button></Tooltip>
-        <Tooltip text={`${t("sprite-zoom-einpassen")} (0)`}><button type="button" class="ibtn" class:on={sp.zoom === null} aria-label={t("sprite-zoom-einpassen")} data-act="fit" onclick={zoomFit}><Icon name="max" size={17} /></button></Tooltip>
-        <span class="sep"></span>
-        <button type="button" class="btn sm" data-act="new" onclick={() => (neu = true)}>{t("zeichensatz-neu")}</button>
-        <button type="button" class="btn sm" data-act="png" title={t("sprite-png-tipp")} onclick={() => void loadPng()}>{t("sprite-png")}</button>
-        <button type="button" class="btn sm" data-act="export" onclick={() => sp.docId !== null && void openExport(sp.docId)}>{t("export-titel")} …</button>
-        <button type="button" class="btn sm" disabled={!v.dirty} data-act="save" onclick={() => void saveSprite()}>{t("cmd-speichern")}</button>
+    {#snippet flaeche()}
+      <PixelCanvas view={v} bind:fit marke={false} />
+      <div class="rk-streifen" role="group" aria-label={t("zeichensatz-umgebung")}>
+        <span class="kapitel">{t("zeichensatz-umgebung")}</span>
+        {#each nachbarn as i (i)}{@const th = v.thumbs[i]!}
+          <button type="button" class="nbtn" class:on={i === v.fi} data-cs="nachbar" data-i={i} aria-label={t("zeichensatz-ansage", { n: i, hex: hex(i) })} onclick={() => void selectFrame(i)}>
+            <FrameThumb pixels={th.pixels} w={th.w} h={th.pixels.length / th.w} aspect={th.aspect} colors={th.colors} boxW={36} boxH={36} /><span class="rk-dim mono">{i}</span></button>{/each}
       </div>
-      <p class="chip mono" data-cs="chip"><b>{String.fromCharCode(v.target === "atari8" ? v.fi + 32 : v.fi >= 1 && v.fi <= 26 ? v.fi + 64 : v.fi >= 32 && v.fi < 64 ? v.fi : 63)}</b> {t("zeichensatz-chip", { n: v.fi, hex: hex(v.fi) })}</p>
-      <div class="edit"><PixelCanvas view={v} bind:fit />
-        <div class="side" aria-label={t("zeichensatz-umgebung")}>
-          <h3>{t("zeichensatz-umgebung")}</h3>
-          <div class="nb">{#each nachbarn as i (i)}{@const th = v.thumbs[i]!}
-            <button type="button" class="nbtn" class:on={i === v.fi} data-cs="nachbar" data-i={i} aria-label={t("zeichensatz-ansage", { n: i, hex: hex(i) })} onclick={() => void selectFrame(i)}>
-              <FrameThumb pixels={th.pixels} w={th.w} h={th.pixels.length / th.w} aspect={th.aspect} colors={th.colors} boxW={44} boxH={44} /><span class="k mono">{i}</span></button>{/each}</div>
-        </div>
-      </div>
-      <p class="foot small dim" data-sp="fuss">{#if v.dirty}<span class="warn">● {t("sprite-ungespeichert")} · </span>{/if}{t("zeichensatz-fuss", { name: v.title, n: v.fi, hex: hex(v.fi) })}{#if v.sel} · {t("sprite-auswahl-ansage", { w: v.sel[2] - v.sel[0] + 1, h: v.sel[3] - v.sel[1] + 1 })}{/if}</p>
-    </section>
+    {/snippet}
 
-    <section class="col r" aria-label={t("zeichensatz-vorschau-titel")}>
-      <h3>{t("zeichensatz-vorschau-titel")}</h3>
-      <canvas bind:this={pv} class="pvc" data-cs="vorschau" aria-label={t("zeichensatz-vorschau-label")}></canvas>
-      <textarea class="inp txt" rows="2" data-cs="text" aria-label={t("zeichensatz-text-label")} bind:value={text}></textarea>
-      {#if v.charset}
-        <h3>{t("zeichensatz-vorlage-titel")}</h3>
-        <div class="vl" data-cs="vorlage">
-          <select class="inp" data-cs="vorlage-wahl" aria-label={t("zeichensatz-vorlage-label")} bind:value={vorlageSel}>
-            {#each v.charset.vorlagen as x (x.ref)}<option value={x.ref} disabled={x.missing}>{x.label}{x.missing ? ` – ${t("zeichensatz-vorlage-fehlt")}` : ""}</option>{/each}
-          </select>
-          <button type="button" class="btn" data-act="vorlage" disabled={!vorlageSel} onclick={() => void loadTemplate(vorlageSel)}>{t("zeichensatz-vorlage-laden")}</button>
-        </div>
-        <p class="small dim">{t("zeichensatz-vorlage-hinweis")}</p>
-        {#if v.charset.herkunft}
-          <div class="sw2 her" data-cs="herkunft"><span><b>{t("zeichensatz-herkunft")}</b><br />{#each v.charset.herkunft.lines as z (z)}<span class="dim small">{z}<br /></span>{/each}</span><span class="mono badge">{v.charset.herkunft.label}</span></div>
-        {:else}<p class="small dim" data-cs="herkunft">{t("zeichensatz-vorlage-keine")}</p>{/if}
-        {#if v.charset.geaendert}
-          <div class="sw2" data-cs="abweichung"><span class="small" data-cs="abweichung-text">{#if v.charset.geaendert[v.fi]}<b>{t("zeichensatz-geaendert")}</b>{:else}{t("zeichensatz-wie-vorlage")}{/if}<br /><span class="dim">{t("zeichensatz-aenderungen", { n: abweichend })}</span></span>
-            <button type="button" class="btn sm" data-act="original" disabled={!v.charset.geaendert[v.fi]} onclick={() => void resetChar(v.fi)}>{t("zeichensatz-original-zurueck")}</button></div>
+    {#snippet seite()}
+      <Kasten titel={t("sprite-kasten-zeichenfarbe")} art="werkzeug">
+        <Farbwerte view={v} />
+        {#if v.normChoice}<div class="rk-zeile"><span class="rk-dim">{t("sprite-ansicht")}</span><Segment items={normen} value={v.norm} onselect={(id) => void setNorm(id)} label={t("sprite-ansicht")} small /></div>{/if}
+      </Kasten>
+
+      <Kasten titel={t("zeichensatz-marke")} art="dokument">
+        {#if cur?.role}
+          <p class="rk-text dim">{t("sprite-farbe-fuer", { name: rolle?.label ?? cur.name })}</p>
+          <div data-sp="palette"><ColorGrid palette={v.palette} value={rolle?.index ?? -1} label={t("sprite-farbe-fuer", { name: rolle?.label ?? cur.name })} size={v.palette.length > 64 ? 11 : v.palette.length > 16 ? 18 : 27} onselect={(i) => void setColor(cur.role!, i)} /></div>
         {/if}
-      {/if}
-      <h3>{t("zeichensatz-karte-zeichen")}</h3>
-      <div class="sw2"><span><b>{t("zeichensatz-nummer")}</b><br /><span class="dim small">{t("zeichensatz-nummer-hinweis")}</span></span><span class="mono" data-cs="nummer">{v.fi} · {hex(v.fi)}</span></div>
-      <div class="sw2"><span><b>{t("zeichensatz-position")}</b><br /><span class="dim small">{t("zeichensatz-position-hinweis", { n: v.blockBytes })}</span></span><span class="mono" data-cs="position">+{hex(v.fi * 8)}</span></div>
-      <h3>{t("sprite-karte-farben")}</h3>
-      <div class="vals" role="radiogroup" aria-label={t("sprite-kurz-wert")}>
-        {#each v.values as w (w.v)}
-          <button type="button" class="val" class:on={w.v === v.pv} role="radio" aria-checked={w.v === v.pv} data-val={w.v} title={w.name} onclick={() => void setValue(w.v)}>
-            <span class="wsw" class:tr={!w.color} style={w.color ? `background:${w.color}` : ""}></span><span class="k mono">{w.v + 1}</span><span class="vn">{(w.name || t("sprite-wert", { n: w.v + 1 })).split(" (")[0]}</span></button>
-        {/each}
-      </div>
-      {#if v.normChoice}<Segment items={normen} value={v.norm} onselect={(id) => void setNorm(id)} label={t("sprite-ansicht")} small />{/if}
-      {#if cur?.role}
-        {@const rolle = v.slots.find((s) => s.key === cur.role)}
-        <p class="small dim">{t("sprite-farbe-fuer", { name: rolle?.label ?? cur.name })}</p>
-        <div class="farbraster" role="radiogroup" aria-label={t("sprite-farbe-fuer", { name: rolle?.label ?? cur.name })} data-sp="palette">
-          {#each v.palette as p (p.i)}
-            <button type="button" class="pc" class:on={rolle?.index === p.i} role="radio" aria-checked={rolle?.index === p.i} aria-label={`${p.i}`} title={`${p.i}`} data-idx={p.i} style={`background:${p.color}`} onclick={() => void setColor(cur.role!, p.i)}></button>
-          {/each}
-        </div>
-      {/if}
-      <h3>{t("sprite-verschieben")}</h3>
-      <div class="pfeile" role="group" aria-label={t("sprite-verschieben")}>
-        {#each pfeile as p (p.d)}<Tooltip text={t(p.label)}><button type="button" class="btn" aria-label={t(p.label)} data-shift={p.d} onclick={() => void shift(p.d)}><Icon name={p.icon} size={16} /></button></Tooltip>{/each}
-      </div>
-      <button type="button" class="btn" data-act="clear" onclick={() => void clearImage()}>{t("zeichensatz-zeichen-leeren")}</button>
-    </section>
-  </div>
+        {#if v.charset}
+          <hr />
+          <div class="rk-feld" data-cs="vorlage"><span class="rk-dim">{t("zeichensatz-vorlage-titel")}</span>
+            <Auswahl value={vorlageSel} label={t("zeichensatz-vorlage-label")} data={{ "data-cs": "vorlage-wahl" }} optionen={v.charset.vorlagen.map((x) => ({ id: x.ref, label: x.missing ? `${x.label} – ${t("zeichensatz-vorlage-fehlt")}` : x.label, gesperrt: x.missing }))} onchange={(r) => (vorlageSel = String(r))} />
+            <button type="button" class="btn" data-act="vorlage" disabled={!vorlageSel} onclick={() => void loadTemplate(vorlageSel)}>{t("zeichensatz-vorlage-laden")}</button>
+          </div>
+          <p class="rk-text dim">{t("zeichensatz-vorlage-hinweis")}</p>
+          {#if v.charset.herkunft}
+            <div class="rk-zeile" style="align-items:flex-start" data-cs="herkunft"><span><b>{t("zeichensatz-herkunft")}</b><br />{#each v.charset.herkunft.lines as z (z)}<span class="rk-dim">{z}<br /></span>{/each}</span><span class="mono marke">{v.charset.herkunft.label}</span></div>
+          {:else}<p class="rk-text dim" data-cs="herkunft">{t("zeichensatz-vorlage-keine")}</p>{/if}
+          {#if v.charset.geaendert}
+            <div class="rk-feld" data-cs="abweichung"><span data-cs="abweichung-text">{#if v.charset.geaendert[v.fi]}<b>{t("zeichensatz-geaendert")}</b>{:else}{t("zeichensatz-wie-vorlage")}{/if}<br /><span class="rk-dim">{t("zeichensatz-aenderungen", { n: abweichend })}</span></span>
+              <button type="button" class="btn wrap" data-act="original" disabled={!v.charset.geaendert[v.fi]} onclick={() => void resetChar(v.fi)}>{t("zeichensatz-original-zurueck")}</button></div>
+          {/if}
+        {/if}
+      </Kasten>
+
+      <Kasten titel={t("zeichensatz-kasten-vorschau")} art="info">
+        <canvas bind:this={pv} class="pvc" data-cs="vorschau" aria-label={t("zeichensatz-vorschau-label")}></canvas>
+        <textarea class="inp txt" rows="2" data-cs="text" aria-label={t("zeichensatz-text-label")} bind:value={text}></textarea>
+        <dl class="rk-werte">
+          <dt use:hinweis={t("zeichensatz-nummer-hinweis")}>{t("zeichensatz-nummer")}</dt><dd data-cs="nummer">{v.fi} · {hex(v.fi)}</dd>
+          <dt>{t("zeichensatz-position")}</dt><dd data-cs="position">+{hex(v.fi * 8)}</dd>
+        </dl>
+        <p class="rk-text dim">{t("zeichensatz-position-hinweis", { n: v.blockBytes })}</p>
+      </Kasten>
+    {/snippet}
+
+    {#snippet fuss()}
+      {#if sp.cursor}<span class="zellmarke mono" data-sp="zelle" aria-hidden="true">{t("sprite-zelle", { x: sp.cursor[0], y: sp.cursor[1] })}</span>{/if}
+      <span data-sp="fuss"><span data-cs="chip"><b class="mono">{zeichen}</b> {t("zeichensatz-chip", { n: v.fi, hex: hex(v.fi) })}</span>{#if v.sel} · {t("sprite-auswahl-ansage", { w: v.sel[2] - v.sel[0] + 1, h: v.sel[3] - v.sel[1] + 1 })}{/if}</span>
+    {/snippet}
+  </Rahmen>
 {/if}
 
 <NewSpriteDialog bind:open={neu} kinds={["charset"]} title="zeichensatz-neu-titel" defaultName={t("zeichensatz-neu-name")} />
@@ -187,35 +206,15 @@
 {/if}
 
 <style>
-  .blank { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--dim); text-align: center; padding: 20px; }
-  .blank h2 { color: var(--text); font-size: 18px; } .blank p { max-width: 420px; } .row { display: flex; gap: 6px; flex-wrap: wrap; }
-  .cs { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr) 280px; gap: 10px; padding: 10px; overflow: auto; }
-  @media (max-width: 1000px) { .cs { grid-template-columns: 260px minmax(0, 1fr); grid-auto-rows: min-content; } .col.r { grid-column: 1 / -1; } .col { overflow: visible; } }
-  @media (max-width: 640px) { .cs { grid-template-columns: 1fr; } }
-  .col { background: var(--card); border: 1px solid var(--line2); border-radius: 12px; padding: 12px; min-width: 0; display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: auto; }
-  .col.m { min-height: 360px; }
-  h3 { margin: 4px 0 0; font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--dim); } .n { font-weight: normal; letter-spacing: 0; text-transform: none; float: right; }
-  .files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; overflow: auto; }
-  .fbtn { display: flex; align-items: center; gap: 7px; width: 100%; padding: 6px 8px; border-radius: 8px; color: var(--text); text-align: left; } .fbtn:hover { background: var(--hover); } .fbtn.on { background: var(--accentbg); color: var(--accent2); }
-  .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .udot { color: var(--warn); }
-  .bar { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; } .grow { flex: 1; } .sep { width: 1px; height: 20px; background: var(--line2); margin: 0 6px; }
-  .zoom { min-width: 56px; text-align: center; font-size: 12px; color: var(--dim); }
-  .chip { align-self: flex-start; margin: 0; padding: 5px 12px; border-radius: 10px; border: 1px solid var(--line2); background: var(--raise); font-size: 12px; } .chip b { margin-right: 6px; }
-  .edit { display: flex; gap: 12px; align-items: stretch; flex: 1; min-height: 380px; } .edit > :global(*:first-child) { flex: 1; min-width: 0; min-height: 360px; } .side { flex: none; width: 176px; }
-  .nb { display: flex; gap: 6px; } .nbtn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px; border-radius: 8px; background: var(--raise); border: 1px solid var(--line2); } .nbtn.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-  .foot { margin: 0; } .warn { color: var(--warn); } .dim { color: var(--dim); } .small { font-size: 12px; }
-  .pvc { max-width: 100%; height: auto; border-radius: 8px; image-rendering: pixelated; } .txt { width: 100%; resize: vertical; font-family: var(--mono, monospace); text-transform: uppercase; }
-  .vals { display: grid; grid-template-columns: 1fr; gap: 6px; }
-  .val { display: flex; align-items: center; gap: 6px; padding: 6px 7px; border-radius: 8px; background: var(--raise); border: 1px solid var(--line2); color: var(--text); font-size: 12px; text-align: left; min-width: 0; }
-  .val.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-  .wsw { width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--swborder); flex: none; } .wsw.tr { background: repeating-conic-gradient(var(--check1) 0 25%, var(--check2) 0 50%) 0 0 / 8px 8px; }
-  .k { color: var(--dim); } .vn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .farbraster { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
-  .sw2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; border-top: 1px solid var(--line); }
-  .pfeile { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .pfeile :global(.btn) { justify-content: center; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .chips { display: flex; flex-wrap: wrap; gap: 5px; } .chipbtn { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line2); background: var(--raise); color: var(--text); font-size: 12px; } .chipbtn.on { border-color: var(--accent); background: var(--accentbg); color: var(--accent2); }
-  .custom { display: flex; gap: 8px; } .custom label { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--dim); } .custom .inp { width: 72px; }
-  .vl { display: flex; gap: 6px; flex-wrap: wrap; } .vl .inp { flex: 1; min-width: 140px; } .her { align-items: flex-start; } .badge { padding: 2px 8px; border-radius: 6px; border: 1px solid var(--line2); background: var(--raise); font-size: 11px; white-space: nowrap; }
-  .pc { aspect-ratio: 1; border-radius: 5px; border: 1px solid var(--swborder); min-width: 14px; } .pc.on { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .blank { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-2); color: var(--dim); text-align: center; padding: var(--s-4); }
+  .blank h2 { color: var(--text); font-size: var(--fs-5); } .blank p { max-width: 420px; } .row { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+  .files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-1); overflow: auto; }
+  .dim { color: var(--dim); } .small { font-size: var(--fs-2); }
+  .gitter { flex: none; }
+  .vonbis > .rk-text { margin-right: 0; }
+  .nbtn { display: flex; flex-direction: column; align-items: center; gap: 0; padding: var(--s-1); border-radius: var(--r-ctl); background: var(--raise); border: 1px solid var(--line2); font-size: var(--fs-1); }
+  .nbtn.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .marke { padding: 2px var(--s-2); border-radius: var(--r-sm); border: 1px solid var(--line2); font-size: var(--fs-1); white-space: nowrap; }
+  .pvc { max-width: 100%; height: auto; border-radius: var(--r-ctl); image-rendering: pixelated; align-self: flex-start; } .txt { width: 100%; resize: vertical; font-family: var(--font-mono); text-transform: uppercase; }
+  .zellmarke { min-width: 80px; }
 </style>

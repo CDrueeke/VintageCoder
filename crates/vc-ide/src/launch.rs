@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Startet ein gebautes Programm im passenden externen Emulator (VICE, atari800, Xemu).
+//! Startet ein Programm aus dem Build im passenden externen Emulator (VICE, atari800, Xemu).
 use std::path::Path;
 use std::process::Child;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
@@ -33,15 +33,43 @@ static ASYNC_ERRORS: Mutex<Vec<String>> = Mutex::new(Vec::new());
 /// Fehlermeldungen aus Hintergrundstarts abholen (leer, wenn nichts schiefging)
 pub fn take_errors() -> Vec<String> { std::mem::take(&mut *ASYNC_ERRORS.lock().unwrap_or_else(|e| e.into_inner())) }
 
+/// Argument für `explorer`, um `p` markiert anzuzeigen; unverändert übergeben (`raw_arg`). Der Explorer versteht nur `\` und kein Präfix `\\?\`;
+/// bei `/` im Pfad (Projektpfade wie `src/a.asm`) öffnet er ohne Meldung „Dokumente“, unter OneDrive also den Ordner dort.
+/// Die Anführungszeichen umschließen nur den Pfad (Leerzeichen, Komma).
+pub fn explorer_argument(p: &Path) -> String {
+    let mut s = p.to_string_lossy().replace('/', "\\");
+    if let Some(r) = s.strip_prefix(r"\\?\UNC\") { s = format!(r"\\{r}"); } else if let Some(r) = s.strip_prefix(r"\\?\") { s = r.to_string(); }
+    while s.ends_with(r"\.") { s.truncate(s.len() - 2); }
+    if s.len() > 3 && s.ends_with('\\') { s.pop(); }
+    format!("/select,\"{s}\"")
+}
+
+#[cfg(test)]
+mod explorer_tests {
+    use super::explorer_argument;
+    use std::path::Path;
+
+    #[test]
+    fn explorer_bekommt_nur_rueckstriche_und_kein_praefix() {
+        let a = |s: &str| explorer_argument(Path::new(s));
+        assert_eq!(a(r"C:\Users\anna\OneDrive - Firma, AG\Projekt Ä\src/unter ordner/a.asm"), r#"/select,"C:\Users\anna\OneDrive - Firma, AG\Projekt Ä\src\unter ordner\a.asm""#);
+        assert_eq!(a(r"\\?\C:\p\a.asm"), r#"/select,"C:\p\a.asm""#);
+        assert_eq!(a(r"\\?\UNC\server\teil\a.asm"), r#"/select,"\\server\teil\a.asm""#);
+        assert_eq!(a(r"C:\p\roms\."), r#"/select,"C:\p\roms""#);
+        assert_eq!(a("C:/p/src/"), r#"/select,"C:\p\src""#);
+        assert_eq!(a(r"C:\"), r#"/select,"C:\""#);
+    }
+}
+
 /// Windows: Pfade mit dem Präfix `\\?\` (aus `canonicalize`) versteht kein Emulator (VICE: „Cannot open file“), deshalb ohne Präfix übergeben.
 fn ohne_praefix(p: &Path) -> std::path::PathBuf { let t = p.to_string_lossy(); match t.strip_prefix(r"\\?\") { Some(r) if !r.starts_with("UNC\\") => std::path::PathBuf::from(r), _ => p.to_path_buf() } }
 
 /// Ein gestarteter Emulator samt seiner Prozessgruppe. Unter macOS/Linux ist `x64sc` oft eine Kette von Shell-Wrappern (`x64sc` → `VICE.sh` → das eigentliche VICE);
 /// beendet man nur den ersten Prozess, bleibt VICE offen. Darum gehört zum Emulator der ganze Nachkommenbaum.
-struct Run { child: Child, /** Prozessgruppe, wenn der Emulator ihr Anführer ist (siehe [`isolate`]) */ grp: Option<i32>, done: Option<std::process::ExitStatus>, /** ASCII-Pfade für VICE unter Windows; fällt weg, sobald das Ende bemerkt ist */ _ablage: vc_emu::asciipfad::Ablage }
+struct Run { child: Child, /** Prozessgruppe, wenn der Emulator ihr Anführer ist (siehe [`isolate`]) */ grp: Option<i32>, done: Option<std::process::ExitStatus>, /** ASCII-Pfade für VICE unter Windows; fällt weg, sobald das Ende bemerkt ist */ _ablage: vc_emu::asciipfad::Ablage, /** beendet den Emulator, wenn die Anwendung endet, ohne [`stop_running`] zu erreichen (dev#132) */ wache: Option<vc_emu::Wache> }
 
 impl Run {
-    fn new(child: Child) -> Run { let grp = own_group(child.id()); Run { child, grp, done: None, _ablage: Default::default() } }
+    fn new(child: Child) -> Run { let grp = own_group(child.id()); Run { child, grp, done: None, _ablage: Default::default(), wache: None } }
     fn id(&self) -> u32 { self.child.id() }
     /// Wie `Child::try_wait`, meldet das Ende aber erst, wenn auch alle Nachkommen weg sind (ein Wrapper darf nicht vor dem Emulator „enden“)
     fn try_wait(&mut self) -> std::io::Result<Option<std::process::ExitStatus>> {
@@ -225,7 +253,7 @@ pub fn wait_early_exit(timeout: std::time::Duration) -> Vec<String> {
 
 /// Merkt sich den gestarteten Emulator; ein noch laufender vorheriger wird beendet (sonst bliebe er ohne Handle zurück und ließe sich nicht mehr beenden)
 fn register(c: Child) { register_mit(c, Default::default()) }
-fn register_mit(c: Child, ablage: vc_emu::asciipfad::Ablage) { let mut r = Run::new(c); r._ablage = ablage; if let Ok(mut g) = RUNNING.lock() { if let Some(old) = g.take() { kill(old); } *g = Some(r); } else { kill(r); } }
+fn register_mit(c: Child, ablage: vc_emu::asciipfad::Ablage) { let mut r = Run::new(c); r._ablage = ablage; r.wache = Some(vc_emu::bewachen_gruppe(&r.child)); if let Ok(mut g) = RUNNING.lock() { if let Some(old) = g.take() { kill(old); } *g = Some(r); } else { kill(r); } }
 
 /// Für Tests und Prüfbrücke: einen fremden Prozess als „laufenden Emulator“ anmelden
 pub fn adopt(c: Child) { register(c); }
@@ -290,13 +318,25 @@ pub fn vic20_cart_arg(path: &Path) -> Option<[String; 2]> {
     Some([flag.into(), path.to_string_lossy().into_owned()])
 }
 
-/// Emulator-Argumente, die vom Projekt abhängen: C16 → `-model c16`, VC-20 → `-memory <Ausbau>` (Einstellung `memory` des Targets in der Projektdatei)
+/// Emulator-Argumente, die vom Projekt abhängen:
+/// * Plus/4 und C16: `-model` (mit Videonorm) und `-ramsize` der Speicherstufe, immer beides (gespeicherte VICE-Einstellungen sollen nicht durchschlagen);
+///   ohne Projekteintrag bestimmt die Kennung die Stufe (`c16` = 16 KB, `plus4` = 64 KB).
+/// * VC-20: `-memory <Ausbau>` (Einstellung `memory` des Targets in der Projektdatei).
 pub fn project_args(data: &Path, root: &Path, target: &str) -> Vec<String> {
-    if target == "c16" { return vec!["-model".into(), "c16".into()]; }
-    if target != "vic20" { return vec![]; }
+    let kennung = vc_target::canonical_id(target);
+    if kennung != "vic20" && kennung != "plus4" { return vec![]; }
     let Ok(mut t) = vc_target::load_target(data, target) else { return vec![] };
-    if t.apply_memory(crate::projfile::target_setting(root, target, "memory").as_deref()).is_err() { return vec![]; }
-    let id = crate::projfile::target_setting(root, target, "memory").filter(|m| t.memory.iter().any(|c| &c.id == m)).or(t.memory_default.clone());
+    let gewaehlt = vc_target::project_memory(root, target);
+    if kennung == "plus4" {
+        if t.apply_memory(gewaehlt.as_deref()).is_err() { return vec![]; }
+        let Some(m) = t.memory_config().filter(|m| !m.vice_model.is_empty()) else { return vec![] };
+        let ntsc = crate::projfile::target_setting(root, target, "variant").is_some_and(|v| v.eq_ignore_ascii_case("ntsc"));
+        let mut a = vec!["-model".into(), if ntsc { format!("{}ntsc", m.vice_model) } else { m.vice_model.clone() }];
+        if let Some(r) = m.vice_ramsize { a.extend(["-ramsize".into(), r.to_string()]); }
+        return a;
+    }
+    if t.apply_memory(gewaehlt.as_deref()).is_err() { return vec![]; }
+    let id = gewaehlt.filter(|m| t.memory.iter().any(|c| &c.id == m)).or(t.memory_default.clone());
     t.memory.iter().find(|c| Some(&c.id) == id.as_ref()).filter(|c| !c.vice.is_empty()).map(|c| vec!["-memory".into(), c.vice.clone()]).unwrap_or_default()
 }
 
@@ -308,21 +348,31 @@ pub fn project_root_of(path: &Path) -> std::path::PathBuf {
 }
 
 /// Art des Emulators, in dem [`spawn`] ein Programm für `target` startet: MEGA65 → Xemu, Atari → Altirra (wenn gewählt und gefunden) sonst
-/// atari800, alle anderen Systeme → der VICE des Systems. Der Start richtet sich nach dem Ziel des Baus (Issue #24: falsches Ziel = falscher Emulator).
-pub fn start_kind(settings: &crate::settings::Settings, target: &str, altirra: bool) -> String {
+/// atari800, alle anderen Systeme → der VICE des Systems. Der Start richtet sich nach dem Ziel des Builds (Issue #24: falsches Ziel = falscher Emulator).
+pub fn start_kind(settings: &crate::settings::Settings, target: &str, altirra: bool) -> String { start_kind_mit(settings, target, altirra, None) }
+
+/// Wie [`start_kind`]; `art` ist die Wahl im Zielmenü der Kopfzeile (`denise`: Denise statt des Standard-Emulators). Denise gibt es nur für den
+/// C64. Achtung: `vice_for` liefert bei Standard Denise den VICE des Systems, deshalb steht Denise **vor** ihm (sonst startete F5 still VICE).
+pub fn start_kind_mit(settings: &crate::settings::Settings, target: &str, altirra: bool, art: Option<&str>) -> String {
     match target {
         "atari8" => if altirra { "altirra" } else { "atari800" }.to_string(),
         "mega65" => "xemu".to_string(),
+        "c64" if denise_gewaehlt(settings, art) => "denise".to_string(),
         _ => settings.vice_for(target).kind,
     }
 }
 
-/// Was der letzte Bau über das zu startende Programm weiß (für den Start von der Startdiskette)
+/// Startet der C64 in Denise? Ja, wenn das Zielmenü Denise wählt oder Denise der Standard-Emulator ist
+pub fn denise_gewaehlt(settings: &crate::settings::Settings, art: Option<&str>) -> bool {
+    match art { Some(a) => a == "denise", None => settings.emulator_for("c64").kind == "denise" }
+}
+
+/// Was der letzte Build über das zu startende Programm weiß (für den Start von der Startdiskette)
 #[derive(Clone, Copy, Debug)]
 pub struct Herkunft<'a> {
     /// Quelldatei, relativ zum Projekt
     pub rel: &'a str,
-    /// Der Bau hat die Disketten des Projekts neu geschrieben (sonst liegt höchstens ein altes Abbild da)
+    /// Der Build hat die Disketten des Projekts neu geschrieben (sonst liegt höchstens ein altes Abbild da)
     pub disk_neu: bool,
 }
 
@@ -384,7 +434,10 @@ fn vice_name(inhalt: &crate::diskimage::Image, nr: usize) -> Option<String> {
 pub fn spawn(path: &Path, target: &str, atari_variant: &str, extra: &[String]) -> Result<String, String> { spawn_von(path, target, atari_variant, extra, None) }
 
 /// Wie [`spawn`]; mit `herkunft` (F5) startet VICE ein Disketten-Projekt von der Startdiskette, atari800 bekommt sie in D1:
-pub fn spawn_von(path: &Path, target: &str, atari_variant: &str, extra: &[String], herkunft: Option<Herkunft>) -> Result<String, String> {
+pub fn spawn_von(path: &Path, target: &str, atari_variant: &str, extra: &[String], herkunft: Option<Herkunft>) -> Result<String, String> { spawn_mit(path, target, atari_variant, extra, herkunft, None) }
+
+/// Wie [`spawn_von`]; `art` ist die Wahl im Zielmenü (`denise`, sonst leer = Standard-Emulator), siehe [`start_kind_mit`]
+pub fn spawn_mit(path: &Path, target: &str, atari_variant: &str, extra: &[String], herkunft: Option<Herkunft>, art: Option<&str>) -> Result<String, String> {
     let path = &ohne_praefix(path);
     stop_running();
     let generation = GENERATION.load(Ordering::SeqCst);
@@ -402,7 +455,9 @@ pub fn spawn_von(path: &Path, target: &str, atari_variant: &str, extra: &[String
         let altirra = if target == "atari8" { altirra_choice() } else { None };
         let vice = settings.vice_for(target);
         // abgewählte Anbindung: kein Start (Altirra ist hier schon ausgeschlossen, siehe `altirra_choice`)
-        if altirra.is_none() { crate::emulators::require(&start_kind(&settings, target, false))?; }
+        if altirra.is_none() { crate::emulators::require(&start_kind_mit(&settings, target, false, art))?; }
+        // Denise (nur C64): eigener Weg, nie über den VICE-Zweig
+        if start_kind_mit(&settings, target, false, art) == "denise" { return spawn_denise(path, &settings, &ctx, herkunft); }
         let (cmd, args): (String, Vec<String>) = match target {
             "atari8" if altirra.is_some() => {
                 let pal = if atari_variant == "ntsc" { "/ntsc" } else { "/pal" };
@@ -428,12 +483,14 @@ pub fn spawn_von(path: &Path, target: &str, atari_variant: &str, extra: &[String
                 let rom_lines = rplan.lines();
                 let load = prg.get(0).copied().unwrap_or(1) as u16 | (prg.get(1).copied().unwrap_or(0x20) as u16) << 8;
                 let entry = crate::debug::sys_target(&prg).unwrap_or(load);
-                let mit_run = vc_emu::xemu_startet_mit_run(&rom, load, entry);
-                let laedt_selbst = xemu_laedt_selbst(cfg!(windows), cfg!(target_os = "macos"), load, mit_run);
+                let mit_run = vc_emu::xemu_startet_mit_run(&rom, load, entry); let rom_pfad = rom.clone();
+                let laedt_selbst = xemu_laedt_selbst(cfg!(windows), load, mit_run);
                 // `-prg` startet mit den Open-ROMs kein Programm mit SYS-Zeile: dann wie auf macOS laden und anspringen, ohne anzuhalten
                 let im_lauf = cfg!(target_os = "macos") || (load == 0x2001 && !mit_run);
                 let mut xargs = xemu.launch_args(&ctx)?;
                 if laedt_selbst { xargs.extend(["-prg".to_string(), path.to_string_lossy().into_owned(), "-prgmode".to_string(), "65".to_string()]); }
+                let lw = laufwerke_fuer(path, target, "Xemu");
+                xargs.extend(lw.vor);
                 let xexe = xemu.path.clone();
                 STARTET.fetch_add(1, Ordering::SeqCst);
                 std::thread::spawn(move || {
@@ -448,7 +505,8 @@ pub fn spawn_von(path: &Path, target: &str, atari_variant: &str, extra: &[String
                     STARTET.fetch_sub(1, Ordering::SeqCst);
                 });
                 let diskette = match herkunft.map(|h| startdiskette(path, h)) { Some(Ok(Some(d))) => Some(vc_i18n::t!("launch-startdiskette-nicht-hier", f = &d.rel, e = "Xemu").to_string()), Some(Err(h)) => Some(h), _ => None };
-                let rom_lines: Vec<String> = rom_lines.into_iter().chain(diskette).chain(laufwerke_fuer(path, target, "Xemu").hinweise).collect();
+                let open_basic = vc_emu::open_roms_ohne_basic65(&rom_pfad, load, entry).then(|| vc_i18n::t!("launch-m65-open-roms-basic").to_string());
+                let rom_lines: Vec<String> = rom_lines.into_iter().chain(diskette).chain(open_basic).chain(lw.hinweise).collect();
                 // ab $2001 startet BASIC das Programm selbst (`RUN`), sonst gilt die Einstiegsadresse
                 return Ok(with_lines(if laedt_selbst { vc_i18n::t!("launch-xemu-programm-wird-mit-prg-im").to_string() }
                     else if mit_run { vc_i18n::t!("launch-xemu-programm-mit-run").to_string() }
@@ -476,7 +534,7 @@ pub fn spawn_von(path: &Path, target: &str, atari_variant: &str, extra: &[String
         let lw = laufwerke_fuer(path, target, if altirra.is_some() { "Altirra" } else if target == "atari8" { "atari800" } else { "vice" });
         args.splice(0..0, lw.vor);
         let mut nach = lw.nach;
-        // Startdiskette (F5): VICE lädt von ihr, atari800 bekommt sie in D1: (die gebaute ATR ist nicht bootfähig, gestartet wird weiter das Programm)
+        // Startdiskette (F5): VICE lädt von ihr, atari800 bekommt sie in D1: (die ATR aus dem Build ist nicht bootfähig, gestartet wird weiter das Programm)
         if let Some(h) = herkunft {
             match startdiskette(path, h) {
                 Ok(Some(d)) if target != "atari8" => match vice_von_diskette(&d, target, path, h) {
@@ -503,6 +561,83 @@ pub fn spawn_von(path: &Path, target: &str, atari_variant: &str, extra: &[String
     Ok(with_lines(vc_i18n::t!("launch-cmd-p2", cmd = &cmd, p2 = args.join(" ")), &rom_lines))
 }
 
+// ───────────────────────── Denise (C64, nur Starten) ─────────────────────────
+
+/// Videonorm eines VIC-II-Schalters von Denise: `Some(true)` = PAL, `Some(false)` = NTSC (Takt und Zeilen), `None` = kein VIC-II-Schalter
+pub fn denise_vic_pal(flag: &str) -> Option<bool> {
+    match flag {
+        "-vic-6569R3" | "-vic-8565" | "-vic-6569R1" | "-vic-6572" => Some(true),
+        "-vic-6567R8" | "-vic-8562" | "-vic-6567R56A" | "-vic-6573" => Some(false),
+        _ => None,
+    }
+}
+
+/// Kommandozeile von Denise (rein, ohne Prozess): `(Argumente, Hinweise)`. Gemessen mit Denise 3.0:
+/// * ein Programm je Start (zwei PRG: nur das erste läuft); PRG mit `-autostart-prg 1` (Inject), Module und Abbilder als Dateiargument;
+/// * Startdiskette immer als `-attach8 <Abbild> <PRG> -autostart-prg 1` (Entscheidung dev#147: `<Abbild>:<Position>` bleibt bei größeren
+///   Programmen unter Windows bei „LOADING“ stehen, `-attach8` läuft zuverlässig); ohne PRG ist das ein Fehler mit Meldung, kein stiller Ausweg;
+/// * die Videonorm kommt aus dem Projekt (`-vic-6569R3` PAL, `-vic-6567R8` NTSC); ein gewähltes VIC-II-Modell bleibt, wenn es zur Norm passt,
+///   sonst entfällt es mit Hinweis (die Projekt-Videonorm entscheidet);
+/// * `weitere`: Argumente für Laufwerke 9 bis 11 (`-attachN <Abbild>`), `nutzer`: Katalogauswahl und freies Feld.
+pub fn denise_args(programm: &Path, ntsc: bool, nutzer: &[String], disk: Option<&Path>, weitere: &[String]) -> Result<(Vec<String>, Vec<String>), String> {
+    let mut hinweise = vec![];
+    let mut a: Vec<String> = vec![];
+    let mut behalten: Vec<String> = vec![];
+    let mut eigenes_vic = false;
+    for u in nutzer {
+        match denise_vic_pal(u) {
+            Some(pal) if pal != ntsc => { eigenes_vic = true; behalten.push(u.clone()); }
+            Some(_) => hinweise.push(vc_i18n::t!("launch-denise-vic-passt-nicht", m = u, n = if ntsc { "NTSC" } else { "PAL" }).to_string()),
+            None => behalten.push(u.clone()),
+        }
+    }
+    if !eigenes_vic { a.push(if ntsc { "-vic-6567R8" } else { "-vic-6569R3" }.into()); }
+    a.extend(behalten);
+    a.extend(weitere.iter().cloned());
+    let prg = programm.extension().is_some_and(|e| e.eq_ignore_ascii_case("prg"));
+    let datei = programm.to_string_lossy().into_owned();
+    match disk {
+        Some(image) => {
+            if !prg { return Err(vc_i18n::t!("launch-denise-diskette-kein-prg", f = &datei).to_string()); }
+            a.extend(["-attach8".to_string(), image.to_string_lossy().into_owned(), datei, "-autostart-prg".to_string(), "1".to_string()]);
+        }
+        None => { a.push(datei); if prg { a.extend(["-autostart-prg".to_string(), "1".to_string()]); } }
+    }
+    Ok((a, hinweise))
+}
+
+/// Start in Denise (nur C64). Aufruf aus [`spawn_mit`], wenn Denise gewählt oder Standard ist.
+fn spawn_denise(path: &Path, settings: &crate::settings::Settings, ctx: &crate::args::ArgCtx, herkunft: Option<Herkunft>) -> Result<String, String> {
+    let emu = settings.emulator_of_kind("c64", "denise");
+    let dirs = crate::emulators::search_dirs("denise");
+    let cmd = resolve(&emu, &dirs.iter().map(String::as_str).collect::<Vec<_>>()).ok_or_else(|| {
+        let hinweis = crate::emulators::find("denise").and_then(|e| e.manual_hint().map(String::from).or_else(|| (!e.packages_here().is_empty()).then(|| vc_i18n::t!("launch-denise-portabel-installieren").to_string()))).unwrap_or_default();
+        vc_i18n::t!("launch-denise-nicht-gefunden", hinweis = hinweis).to_string()
+    })?;
+    let root = project_root_of(path);
+    let ntsc = crate::projfile::target_setting(&root, "c64", "variant").is_some_and(|v| v.eq_ignore_ascii_case("ntsc"));
+    let nutzer = emu.launch_args(ctx)?;
+    let mut lw = laufwerke_fuer(path, "c64", "denise");
+    let mut hinweise: Vec<String> = vec![];
+    let mut disk: Option<std::path::PathBuf> = None;
+    if let Some(h) = herkunft {
+        match startdiskette(path, h) {
+            Ok(Some(d)) if matches!(d.format.as_str(), "d64" | "d71" | "d81") => disk = Some(d.image.clone()),
+            Ok(Some(d)) => hinweise.push(vc_i18n::t!("launch-startdiskette-format", f = &d.rel).to_string()),
+            Ok(None) => {}
+            Err(h) => hinweise.push(h),
+        }
+    }
+    // die Startdiskette kommt über `-attach8` in Laufwerk 8, nicht doppelt
+    if let Some(img) = &disk { let i = img.to_string_lossy().into_owned(); if let Some(k) = lw.vor.iter().position(|a| a == "-attach8") { if lw.vor.get(k + 1) == Some(&i) { lw.vor.drain(k..k + 2); } } }
+    let (args, region) = denise_args(path, ntsc, &nutzer, disk.as_deref(), &lw.vor)?;
+    hinweise.extend(region);
+    hinweise.extend(lw.hinweise);
+    hinweise.push(vc_i18n::t!("launch-denise-dauert").to_string());
+    spawn_watched(&cmd, &args)?;
+    Ok(with_lines(vc_i18n::t!("launch-cmd-p2", cmd = &cmd, p2 = args.join(" ")), &hinweise))
+}
+
 /// Zusätze zum Start, wenn weitere Disketten ein Laufwerk haben
 #[derive(Debug, Default, PartialEq)]
 pub struct Laufwerke {
@@ -514,13 +649,16 @@ pub struct Laufwerke {
 }
 
 /// Disketten, die beim Start eingelegt werden. Ohne eine weitere Diskette mit Laufwerk bleibt der Start unverändert; sonst kommt die
-/// Startdiskette in Laufwerk 8 bzw. D1: und jede weitere in ihr Laufwerk. `emulator`: `vice`, `atari800` oder die Anzeige eines
-/// Emulators/Geräts, das das nicht kann. Was nicht eingelegt wird, steht in `hinweise` (nie stillschweigend weglassen).
+/// Startdiskette in Laufwerk 8 bzw. D1: und jede weitere in ihr Laufwerk. `emulator`: `vice`, `atari800`, `Xemu` (nur Laufwerk 9,
+/// D81 oder D64; die Startdiskette legt es nicht ein) oder die Anzeige eines Emulators/Geräts, das das nicht kann. Was nicht
+/// eingelegt wird, steht in `hinweise` (nie stillschweigend weglassen).
 pub fn laufwerke(root: &Path, pf: &crate::projfile::ProjectFile, target: &str, emulator: &str, programm: &Path) -> Laufwerke {
     let mut out = Laufwerke::default();
     if !pf.all_disks().skip(1).any(|d| d.drive != 0) { return out; }
+    if emulator == "Xemu" && target == "mega65" { return xemu_laufwerk(root, pf); }
     let vice = emulator == "vice" && matches!(target, "c64" | "c128" | "plus4" | "c16" | "vic20");
     let atari = emulator == "atari800" && target == "atari8";
+    if emulator == "denise" && target == "c64" { return denise_laufwerke(root, pf); }
     if !vice && !atari { out.hinweise.push(vc_i18n::t!("launch-laufwerke-nicht-moeglich", e = if emulator == "vice" { target } else { emulator }).to_string()); return out; }
     let name = |n: u8| if atari { format!("D{}:", n - 7) } else { n.to_string() };
     // (Laufwerk, Abbild, Format) in Laufwerksreihenfolge
@@ -543,6 +681,40 @@ pub fn laufwerke(root: &Path, pf: &crate::projfile::ProjectFile, target: &str, e
     }
     // VICE legt beim Autostart eines PRG sonst ein eigenes Abbild in Laufwerk 8 (autostartprgmode 2): Programm direkt in den Speicher laden
     if out.vor.iter().any(|a| a == "-8") && programm.extension().is_some_and(|e| e.eq_ignore_ascii_case("prg")) { out.vor.extend(["-autostartprgmode".to_string(), "1".to_string()]); }
+    out
+}
+
+/// Denise: jede Diskette des Projekts mit Laufwerk (die erste in 8, weitere 9 bis 11) als `-attachN <Abbild>` (D64, D71, D81)
+fn denise_laufwerke(root: &Path, pf: &crate::projfile::ProjectFile) -> Laufwerke {
+    let mut out = Laufwerke::default();
+    let mut liste: Vec<(u8, String, &str)> = pf.all_disks().enumerate().filter(|(i, d)| *i == 0 || crate::projfile::LAUFWERKE.contains(&d.drive))
+        .map(|(i, d)| (if i == 0 { 8 } else { d.drive }, crate::projfile::disk_file_nr(root, d, i), d.format.as_str())).collect();
+    liste.sort_by_key(|l| l.0);
+    for (n, rel, format) in liste {
+        if !matches!(format, "d64" | "d71" | "d81") { out.hinweise.push(vc_i18n::t!("launch-laufwerk-format", f = &rel, n = n.to_string()).to_string()); continue; }
+        match crate::safepath::resolve(root, &rel) {
+            Ok(p) if p.is_file() => out.vor.extend([format!("-attach{n}"), ohne_praefix(&p).to_string_lossy().into_owned()]),
+            _ => out.hinweise.push(vc_i18n::t!("launch-laufwerk-abbild-fehlt", f = &rel, n = n.to_string()).to_string()),
+        }
+    }
+    out
+}
+
+/// Xemu kennt neben seiner Startdiskette nur Laufwerk 9 (`-9 abbild`)
+fn xemu_laufwerk(root: &Path, pf: &crate::projfile::ProjectFile) -> Laufwerke {
+    let mut out = Laufwerke::default();
+    let mut weitere: Vec<(usize, &crate::projfile::DiskSpec)> = pf.all_disks().enumerate().skip(1).filter(|(_, d)| crate::projfile::LAUFWERKE.contains(&d.drive)).collect();
+    weitere.sort_by_key(|(_, d)| d.drive);
+    for (i, d) in weitere {
+        let rel = crate::projfile::disk_file_nr(root, d, i);
+        let n = d.drive.to_string();
+        if d.drive != 9 { out.hinweise.push(vc_i18n::t!("launch-laufwerk-xemu-nur-neun", f = &rel, n = n).to_string()); continue; }
+        if !matches!(d.format.as_str(), "d81" | "d64") { out.hinweise.push(vc_i18n::t!("launch-laufwerk-format", f = &rel, n = n).to_string()); continue; }
+        match crate::safepath::resolve(root, &rel) {
+            Ok(p) if p.is_file() => out.vor.extend(["-9".to_string(), ohne_praefix(&p).to_string_lossy().into_owned()]),
+            _ => out.hinweise.push(vc_i18n::t!("launch-laufwerk-abbild-fehlt", f = &rel, n = n).to_string()),
+        }
+    }
     out
 }
 
@@ -630,13 +802,15 @@ pub fn run_on_machine(m: &crate::settings::Machine, path: &Path, target: &str) -
         }
         "mega65" => {
             if target != "mega65" { return Err(vc_i18n::t!("launch-die-mega65-hardware-spielt-nur-mega65").into()); }
-            // Ethernet (etherload / mega65_ftp), UNGEPRÜFT: eine Diskette wird kopiert und eingebunden, ein Programm geladen und gestartet
+            // Ethernet: eine Diskette wird kopiert und eingebunden, ein Programm geladen und gestartet
             if m.link_for(crate::mega65net::Action::Start) == crate::mega65net::Link::Eth {
-                let ext = path.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
-                return if ext == "d81" { crate::mega65net::copy_and_mount(m, path) } else { crate::mega65net::start(m, path) };
+                return if ist_abbild(path) { crate::mega65net::copy_and_mount(m, path) } else { crate::mega65net::start(m, path) };
             }
-            // über USB gibt es nur Programme; ein Abbild würde sonst wie ein Programm in den Speicher geladen
-            if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("d81") || e.eq_ignore_ascii_case("d64")) { return Err(vc_i18n::t!("launch-eine-diskette-laesst-sich-nur-ueber").to_string()); }
+            // über USB gibt es nur Programme (Disketten nur abgeschaltet vorbereitet); ein Abbild würde sonst wie ein Programm in den Speicher geladen
+            if ist_abbild(path) {
+                if !machine_runs_disks(m) { return Err(vc_i18n::t!("launch-eine-diskette-laesst-sich-nur-ueber").to_string()); }
+                return crate::mega65usb::diskette(m, path, None, None, None).map_err(|e| e.to_string());
+            }
             let spec = crate::settings::mega65_spec(m)?;
             let mut mm = vc_emu::Mega65::connect(&spec)?;
             let load = prg.get(0).copied().unwrap_or(1) as u16 | (prg.get(1).copied().unwrap_or(0x20) as u16) << 8;
@@ -654,53 +828,116 @@ pub fn run_on_machine(m: &crate::settings::Machine, path: &Path, target: &str) -
 /// Wie [`run_on_machine`], meldet aber bei einer MEGA65-Diskette als eigenen Fall, dass auf der SD-Karte eine abweichende Datei
 /// gleichen Namens liegt (nichts geschrieben); nach Bestätigung des Nutzers erneut mit deren Namen in `ersetzen` aufrufen.
 pub fn run_on_machine_confirmed(m: &crate::settings::Machine, path: &Path, target: &str, ersetzen: Option<&str>) -> Result<String, crate::mega65net::Fehler> {
-    let diskette = m.kind == "mega65" && target == "mega65" && m.link_for(crate::mega65net::Action::Start) == crate::mega65net::Link::Eth
-        && path.extension().is_some_and(|e| e.eq_ignore_ascii_case("d81"));
+    let diskette = target == "mega65" && machine_runs_disks(m) && ist_abbild(path);
     if !diskette { return Ok(run_on_machine(m, path, target)?); }
     crate::emulators::require_device(&m.kind)?;
     stop_running();
-    crate::mega65net::copy_and_mount_confirmed(m, &ohne_praefix(path), ersetzen)
+    let path = ohne_praefix(path);
+    if m.link_for(crate::mega65net::Action::Start) == crate::mega65net::Link::Usb { return crate::mega65usb::diskette(m, &path, None, ersetzen, None); }
+    crate::mega65net::copy_and_mount_confirmed(m, &path, ersetzen)
 }
 
-/// Startet ein Programm von einer Diskette auf einer echten MEGA65 über Ethernet: Diskette auf die SD-Karte kopieren, einbinden, `prg` starten.
-/// UNGEPRÜFT (nur gegen Attrappen getestet). Über USB gibt es das nicht. `ersetzen` wie bei [`run_on_machine_confirmed`].
-pub fn run_disk_on_machine(m: &crate::settings::Machine, disk: &Path, prg: &Path, target: &str, ersetzen: Option<&str>) -> Result<String, crate::mega65net::Fehler> {
+/// Diskettenabbild, das auf die SD-Karte eines MEGA65 gelegt werden kann
+fn ist_abbild(p: &Path) -> bool { p.extension().is_some_and(|e| e.eq_ignore_ascii_case("d81") || e.eq_ignore_ascii_case("d64")) }
+
+/// Startet ein Programm von einer Diskette auf einer echten MEGA65: Diskette auf die SD-Karte kopieren, einbinden, `prg` starten; über
+/// Ethernet oder, nur eingeschaltet ([`crate::mega65usb::freigegeben`]), über USB. `ersetzen` wie bei [`run_on_machine_confirmed`];
+/// `zweite` geht zusätzlich in Laufwerk 9.
+pub fn run_disk_on_machine(m: &crate::settings::Machine, disk: &Path, prg: &Path, target: &str, ersetzen: Option<&str>, zweite: Option<&Path>) -> Result<String, crate::mega65net::Fehler> {
     let (disk, prg) = (&ohne_praefix(disk), &ohne_praefix(prg));
     crate::emulators::require_device(&m.kind)?;
     if m.kind != "mega65" || target != "mega65" { return Err(vc_i18n::t!("launch-diskette-auf-hardware-starten-gibt-es").to_string().into()); }
     if !machine_runs_disks(m) { return Err(vc_i18n::t!("launch-eine-diskette-laesst-sich-nur-ueber").to_string().into()); }
     stop_running();
-    crate::mega65net::start_disk(m, disk, prg, ersetzen)
+    if m.link_for(crate::mega65net::Action::Start) == crate::mega65net::Link::Usb { return crate::mega65usb::diskette(m, disk, Some(prg), ersetzen, zweite); }
+    crate::mega65net::start_disk(m, disk, prg, ersetzen, zweite)
 }
 
 /// F5 auf einer echten Maschine: liefert Meldung und Warnungen. Auf einem MEGA65 mit Ethernet geht die Startdiskette des Projekts mit
-/// (kopieren, einhängen, Programm starten); sonst wird nur das Programm übertragen und gewarnt.
+/// (kopieren, einhängen, Programm starten), dazu die Diskette mit „Laufwerk 9“; sonst wird nur das Programm übertragen und gewarnt.
 pub fn start_auf_maschine(m: &crate::settings::Machine, path: &Path, target: &str, herkunft: Herkunft, ersetzen: Option<&str>) -> Result<(String, Vec<String>), crate::mega65net::Fehler> {
+    let plan = start_plan(m, path, target, herkunft);
+    let meldung = match plan.disketten {
+        Some((disk, neun)) => run_disk_on_machine(m, &disk, path, target, ersetzen, neun.as_deref())?,
+        None => run_on_machine_confirmed(m, path, target, ersetzen)?,
+    };
+    Ok((meldung, plan.hinweise))
+}
+
+/// Was F5 auf einer Maschine mitnimmt, ohne etwas zu senden
+#[derive(Debug)]
+pub struct StartPlan {
+    /// Startdiskette und Abbild für Laufwerk 9; `None`: nur das Programm
+    pub disketten: Option<(std::path::PathBuf, Option<std::path::PathBuf>)>,
+    pub hinweise: Vec<String>,
+}
+
+/// Plan für [`start_auf_maschine`]; prüft nur, was ohne das Gerät geht
+pub fn start_plan(m: &crate::settings::Machine, path: &Path, target: &str, herkunft: Herkunft) -> StartPlan {
+    let mega65 = m.kind == "mega65" && target == "mega65";
     let hinweis = match startdiskette(&ohne_praefix(path), herkunft) {
         Ok(None) => None,
         Err(h) => Some(h),
-        Ok(Some(d)) if m.kind != "mega65" || target != "mega65" => Some(vc_i18n::t!("launch-startdiskette-nicht-hier", f = &d.rel, e = m.display_name()).to_string()),
+        Ok(Some(d)) if !mega65 => Some(vc_i18n::t!("launch-startdiskette-nicht-hier", f = &d.rel, e = m.display_name()).to_string()),
         Ok(Some(d)) if !machine_runs_disks(m) => Some(vc_i18n::t!("launch-startdiskette-nur-programm", f = &d.rel).to_string()),
-        Ok(Some(d)) => match crate::mega65net::diskette_moeglich(m, &d.image) {
+        Ok(Some(d)) => match diskette_pruefen(m, &d.image) {
             Err(grund) => Some(vc_i18n::t!("launch-startdiskette-geht-nicht-mit", f = &d.rel, grund = &grund).to_string()),
-            Ok(()) => return Ok((run_disk_on_machine(m, &d.image, path, target, ersetzen)?, vec![])),
+            Ok(()) => {
+                let (neun, hinweise) = mega65_laufwerk9(m, &d);
+                return StartPlan { disketten: Some((d.image, neun)), hinweise };
+            }
         },
     };
-    Ok((run_on_machine_confirmed(m, path, target, ersetzen)?, hinweis.into_iter().collect()))
+    let mut hinweise: Vec<String> = hinweis.into_iter().collect();
+    let laufwerke = laufwerke_fuer(path, target, m.display_name()).hinweise;
+    // am MEGA65 gehen weitere Disketten nur zusammen mit der Startdiskette mit
+    if mega65 && !laufwerke.is_empty() { hinweise.push(vc_i18n::t!("launch-laufwerke-ohne-startdiskette").to_string()); } else { hinweise.extend(laufwerke); }
+    StartPlan { disketten: None, hinweise }
 }
 
-/// Kann die Maschine das Programm von einer Diskette starten (MEGA65 mit Ethernet als Startverbindung)?
+/// Weitere Disketten beim Start von der Startdiskette auf einem MEGA65: das Abbild für Laufwerk 9, wenn es mitgehen kann, und je
+/// Diskette, die nicht mitgeht, ein Hinweis mit Grund
+fn mega65_laufwerk9(m: &crate::settings::Machine, d: &Startdiskette) -> (Option<std::path::PathBuf>, Vec<String>) {
+    let (mut neun, mut hinweise) = (None, vec![]);
+    let mut weitere: Vec<(usize, &crate::projfile::DiskSpec)> = d.pf.all_disks().enumerate().skip(1).filter(|(_, s)| crate::projfile::LAUFWERKE.contains(&s.drive)).collect();
+    weitere.sort_by_key(|(_, s)| s.drive);
+    for (i, s) in weitere {
+        let rel = crate::projfile::disk_file_nr(&d.root, s, i);
+        let n = s.drive.to_string();
+        if s.drive != 9 { hinweise.push(vc_i18n::t!("launch-laufwerk-mega65-nur-neun", f = &rel, n = n).to_string()); continue; }
+        if !matches!(s.format.as_str(), "d81" | "d64") { hinweise.push(vc_i18n::t!("launch-laufwerk-format", f = &rel, n = n).to_string()); continue; }
+        let abbild = match crate::safepath::resolve(&d.root, &rel) { Ok(p) if p.is_file() => ohne_praefix(&p), _ => { hinweise.push(vc_i18n::t!("launch-laufwerk-abbild-fehlt", f = &rel, n = n).to_string()); continue; } };
+        let geht = if m.link_for(crate::mega65net::Action::Start) == crate::mega65net::Link::Usb { crate::mega65usb::zweite_moeglich(m, &d.image, &abbild) }
+            else { crate::mega65net::zweite_moeglich(m, &d.image, &abbild) };
+        match geht { Ok(()) => neun = Some(abbild), Err(grund) => hinweise.push(vc_i18n::t!("launch-laufwerk-mega65-geht-nicht-mit", f = &rel, grund = &grund).to_string()) }
+    }
+    (neun, hinweise)
+}
+
+/// Kann die Maschine das Programm von einer Diskette starten? MEGA65 mit Ethernet oder, nur eingeschaltet, USB; Starten und Kopieren
+/// müssen über denselben Weg gehen.
 pub fn machine_runs_disks(m: &crate::settings::Machine) -> bool {
-    m.kind == "mega65" && m.link_for(crate::mega65net::Action::Start) == crate::mega65net::Link::Eth && m.link_for(crate::mega65net::Action::Copy) == crate::mega65net::Link::Eth
+    use crate::mega65net::{Action, Link};
+    m.kind == "mega65" && match (m.link_for(Action::Start), m.link_for(Action::Copy)) {
+        (Link::Eth, Link::Eth) => true,
+        (Link::Usb, Link::Usb) => crate::mega65usb::freigegeben() && m.usb_eingerichtet(),
+        _ => false,
+    }
+}
+
+fn diskette_pruefen(m: &crate::settings::Machine, image: &Path) -> Result<(), String> {
+    if m.link_for(crate::mega65net::Action::Start) == crate::mega65net::Link::Usb { return crate::mega65usb::diskette_moeglich(m, image); }
+    crate::mega65net::diskette_moeglich(m, image)
 }
 
 /// Lädt und startet Xemu das Programm selbst (`-prg`, C65-Modus), statt dass wir es über den Monitor hineinschreiben?
 ///
 /// Windows: ja, denn das Laden über den Monitor startet dort mit dem Original-ROM nicht (bei `$2000`-`$7FFF` liegt das ROM-BASIC darüber).
-/// Ausnahme ist ein Programm ab `$2001`, das nicht mit `RUN` starten kann (Open-ROMs mit SYS-Zeile). macOS: nur wo `RUN` starten muss,
-/// denn Xemu stürzt dort beim Fortsetzen nach dem Anhalten ab.
-fn xemu_laedt_selbst(windows: bool, macos: bool, load: u16, mit_run: bool) -> bool {
-    if windows { mit_run || load != 0x2001 } else { macos && mit_run }
+/// Ausnahme ist ein Programm ab `$2001`, das nicht mit `RUN` starten kann (Open-ROMs mit SYS-Zeile). macOS und Linux: nur wo `RUN` starten muss.
+/// macOS: Xemu stürzt beim Fortsetzen nach dem Anhalten ab. Linux: Das Laden über den Monitor startete das Programm erst nach rund zehn Sekunden
+/// (Rückmeldung dev#71), `-prg` startet es ohne Verzögerung.
+fn xemu_laedt_selbst(windows: bool, load: u16, mit_run: bool) -> bool {
+    if windows { mit_run || load != 0x2001 } else { mit_run }
 }
 
 #[cfg(test)]
@@ -708,9 +945,9 @@ mod xemu_start_tests {
     use super::xemu_laedt_selbst as selbst;
     #[test]
     fn wer_laedt() {
-        // (load, mit_run): mit Original-ROM, mit Open-ROMs und SYS-Zeile, andere Ladeadresse
-        for (load, mit_run, win, mac) in [(0x2001, true, true, true), (0x2001, false, false, false), (0x4000, false, true, false)] {
-            assert_eq!((selbst(true, false, load, mit_run), selbst(false, true, load, mit_run), selbst(false, false, load, mit_run)), (win, mac, false), "${load:04X} {mit_run}");
+        // (load, mit_run): mit Original-ROM, mit Open-ROMs und SYS-Zeile, andere Ladeadresse; macOS und Linux verhalten sich gleich
+        for (load, mit_run, win, sonst) in [(0x2001, true, true, true), (0x2001, false, false, false), (0x4000, false, true, false)] {
+            assert_eq!((selbst(true, load, mit_run), selbst(false, load, mit_run)), (win, sonst), "${load:04X} {mit_run}");
         }
     }
 }
@@ -727,6 +964,95 @@ mod start_kind_tests {
             assert_eq!(start_kind(&s, ziel, false), soll, "Ziel {ziel}");
         }
         assert_eq!(start_kind(&s, "atari8", true), "altirra");
+    }
+
+    /// Fallstrick `vice_for`: bei Standard Denise liefert es den VICE des Systems. Denise darf deshalb nie über `vice_for` gewählt werden,
+    /// sonst startete F5 still VICE.
+    #[test]
+    fn denise_startet_nur_wenn_gewaehlt_oder_standard() {
+        let mut s = crate::settings::Settings::default();
+        s.add_target("c64");
+        assert_eq!(start_kind(&s, "c64", false), "x64sc", "VICE bleibt Standard neuer Systeme");
+        assert_eq!(start_kind_mit(&s, "c64", false, Some("denise")), "denise", "Wahl im Zielmenü");
+        assert_eq!(start_kind_mit(&s, "c64", false, Some("x")), "x64sc");
+        assert_eq!(start_kind_mit(&s, "c128", false, Some("denise")), "x128", "Denise gibt es nur für den C64");
+        assert_eq!(start_kind_mit(&s, "atari8", false, Some("denise")), "atari800");
+        let t = s.target_mut("c64").unwrap(); let id = t.add_emulator("denise"); t.set_standard(&id);
+        assert_eq!(start_kind(&s, "c64", false), "denise", "Standard-Emulator Denise");
+        assert_eq!(s.vice_for("c64").kind, "x64sc", "Debuggen und alles andere bleibt VICE");
+        assert_eq!(start_kind(&s, "c128", false), "x128");
+    }
+}
+
+#[cfg(test)]
+mod denise_tests {
+    use super::*;
+    fn v(a: &[&str]) -> Vec<String> { a.iter().map(|s| s.to_string()).collect() }
+
+    #[test]
+    fn ein_prg_pal_und_ntsc() {
+        let p = Path::new("/p/build/a.prg");
+        assert_eq!(denise_args(p, false, &[], None, &[]).unwrap(), (v(&["-vic-6569R3", "/p/build/a.prg", "-autostart-prg", "1"]), vec![]));
+        assert_eq!(denise_args(p, true, &[], None, &[]).unwrap().0, v(&["-vic-6567R8", "/p/build/a.prg", "-autostart-prg", "1"]));
+    }
+    #[test]
+    fn modul_wird_als_datei_gestartet() {
+        assert_eq!(denise_args(Path::new("/p/build/m.crt"), false, &[], None, &[]).unwrap().0, v(&["-vic-6569R3", "/p/build/m.crt"]), "gemessen: Modul als Dateiargument, kein -autostart-prg");
+    }
+    #[test]
+    fn nutzerparameter_stehen_vor_der_datei_und_das_modell_der_norm_bleibt() {
+        let (a, h) = denise_args(Path::new("a.prg"), true, &v(&["-fullscreen", "-vic-8562", "-reu", "512"]), None, &[]).unwrap();
+        assert_eq!(a, v(&["-fullscreen", "-vic-8562", "-reu", "512", "a.prg", "-autostart-prg", "1"]), "gewähltes Modell zur Norm ersetzt die Vorgabe");
+        assert!(h.is_empty());
+    }
+    #[test]
+    fn modell_gegen_die_projektnorm_entfaellt_mit_hinweis() {
+        let (a, h) = denise_args(Path::new("a.prg"), false, &v(&["-vic-6567R8", "-fullscreen"]), None, &[]).unwrap();
+        assert_eq!(a, v(&["-vic-6569R3", "-fullscreen", "a.prg", "-autostart-prg", "1"]));
+        assert_eq!(h.len(), 1); assert!(h[0].contains("-vic-6567R8") && h[0].contains("PAL"), "{h:?}");
+        let (a, h) = denise_args(Path::new("a.prg"), true, &v(&["-vic-6573"]), None, &[]).unwrap();
+        assert_eq!((a[0].as_str(), h.len()), ("-vic-6573", 0), "6573 ist NTSC (mit PAL-Kodierung)");
+    }
+    #[test]
+    fn startdiskette_immer_mit_attach8_und_prg() {
+        let img = Path::new("/p/build/a.d64");
+        let (a, _) = denise_args(Path::new("/p/build/a.prg"), false, &[], Some(img), &[]).unwrap();
+        assert_eq!(a, v(&["-vic-6569R3", "-attach8", "/p/build/a.d64", "/p/build/a.prg", "-autostart-prg", "1"]), "nie <Abbild>:<Position>");
+        let (a, _) = denise_args(Path::new("/p/build/a.prg"), true, &[], Some(img), &v(&["-attach9", "/p/build/b.d64"])).unwrap();
+        assert_eq!(a, v(&["-vic-6567R8", "-attach9", "/p/build/b.d64", "-attach8", "/p/build/a.d64", "/p/build/a.prg", "-autostart-prg", "1"]));
+    }
+    #[test]
+    fn startdiskette_ohne_prg_ist_ein_fehler() {
+        let e = denise_args(Path::new("/p/build/a.crt"), false, &[], Some(Path::new("/p/build/a.d64")), &[]).unwrap_err();
+        assert!(e.contains("a.crt"), "{e}");
+        // ohne Diskette bleibt ein Modul eine einfache Datei
+        assert!(denise_args(Path::new("/p/build/a.crt"), false, &[], None, &[]).is_ok());
+    }
+    #[test]
+    fn vic_normen() {
+        for f in ["-vic-6569R3", "-vic-8565", "-vic-6569R1", "-vic-6572"] { assert_eq!(denise_vic_pal(f), Some(true), "{f}"); }
+        for f in ["-vic-6567R8", "-vic-8562", "-vic-6567R56A", "-vic-6573"] { assert_eq!(denise_vic_pal(f), Some(false), "{f}"); }
+        assert_eq!(denise_vic_pal("-fullscreen"), None);
+    }
+    #[test]
+    fn laufwerke_9_bis_11_ueber_attach() {
+        let d = std::env::temp_dir().join(format!("vc_denise_lw_{}", std::process::id()));
+        let root = d.as_path();
+        let _ = std::fs::remove_dir_all(root);
+        std::fs::create_dir_all(root.join("build")).unwrap();
+        for f in ["a.d64", "b.d64", "c.d81"] { std::fs::write(root.join("build").join(f), b"x").unwrap(); }
+        let mut pf = crate::projfile::ProjectFile::default();
+        let spec = |f: &str, fmt: &str, dr: u8| crate::projfile::DiskSpec { file: format!("build/{f}"), format: fmt.into(), drive: dr, ..Default::default() };
+        pf.disk = Some(spec("a.d64", "d64", 0)); pf.disks = vec![spec("b.d64", "d64", 9), spec("c.d81", "d81", 10), spec("e.atr", "atr", 11)];
+        let lw = laufwerke(root, &pf, "c64", "denise", Path::new("build/p.prg"));
+        let r = |f: &str| ohne_praefix(&root.join("build").join(f)).to_string_lossy().into_owned();
+        // Windows nimmt beide Trenner; der Pfad aus dem Projekt behält das „/“ der Projektdatei
+        let vor: Vec<String> = lw.vor.iter().map(|x| x.replace('\\', "/")).collect();
+        let soll: Vec<String> = ["-attach8", &r("a.d64"), "-attach9", &r("b.d64"), "-attach10", &r("c.d81")].iter().map(|x| x.replace('\\', "/")).collect();
+        assert_eq!(vor, soll);
+        assert_eq!(lw.hinweise.len(), 1, "ATR passt nicht zum C64: {:?}", lw.hinweise);
+        assert!(lw.nach.is_empty());
+        let _ = std::fs::remove_dir_all(root);
     }
 }
 

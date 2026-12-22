@@ -20,3 +20,6 @@ For C64, C128 and Atari 800 XL/XE, the target (`data/targets/*.target.json`, sec
 | Atari 800 XL/XE | PORTB `$D301` | OSROM, BASIC, BANK0/1, CPUBANK, ANTICBANK, SELFTEST |
 
 At the bottom right you see the register with its address and the list of presets (for example "Standard (BASIC, I/O, KERNAL)" on the C64 with `$37` or "All RAM" with `$34`); a click chooses the view. A note about the preset appears below. A preset can be limited to one model with the note "130XE only". If a target has no presets (VIC-20, C16/Plus/4, MEGA65), the map shows only the segments of the program.
+
+## In its own window
+You can move the memory map into a window of its own, for example next to the editor on a second screen: with the **Open in own window** button in the header, with Cmd/Ctrl+Alt+A, or by dragging the title out of the window. Preset, filter and selected page come along; the map follows every build that runs in the main window and keeps the selected page. **Back to main window** or closing the window brings it back.

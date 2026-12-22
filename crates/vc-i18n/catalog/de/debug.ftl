@@ -42,3 +42,27 @@ debug-momentaufnahme-e = Snapshot: { $e }
 
 # Kontext: Vorgabe für den Dateinamen eines Snapshots
 debug-snapshot-name = momentaufnahme
+debug-rasterhalt-zeile-fehlt = Gib eine Rasterzeile an (eine Zahl).
+debug-rasterhalt-keine-zahl = „{ $text }“ ist keine gültige Rasterzeile oder kein gültiger Zyklus. Erlaubt sind ganze Zahlen ohne Vorzeichen.
+
+# Kontext: basicdbg, BASIC-Debugger
+basicdbg-keine-datendatei = Zu diesem System gibt es keine Daten für den BASIC-Debugger.
+basicdbg-zeile-nicht-haltbar = In Zeile { $nr } lässt sich nicht anhalten.
+basicdbg-rom-unbekannt = Unbekannte BASIC-Version: nur Maschinenebene.
+basicdbg-kein-unterprogramm = „Raus“ geht nicht: Du bist in keinem Unterprogramm.
+basicdbg-bed-ende = Die Bedingung ist unvollständig.
+basicdbg-bed-anfuehrungszeichen = Nach dem String fehlt das schließende Anführungszeichen.
+basicdbg-bed-unverstanden = „{ $t }“ wird in der Bedingung nicht verstanden. Schreib sie wie nach IF, zum Beispiel a>5 and n$="x".
+basicdbg-bed-fehlt = Es fehlt „{ $ch }“.
+basicdbg-bed-zu-tief = Die Bedingung ist zu tief verschachtelt.
+basicdbg-bed-typ = Zahl und String passen hier nicht zusammen.
+basicdbg-bed-unbekannt = Die Variable { $name } kommt im Programm nicht vor.
+basicdbg-bed-nicht-unterstuetzt = { $name } wird in Bedingungen nicht unterstützt. Möglich sind len, left$, right$, mid$, asc, abs, int, sgn und peek.
+basicdbg-bed-zeichen = Der String „{ $text }“ enthält Zeichen, die sich nicht übernehmen lassen.
+basicdbg-bed-index = Der Index passt nicht zum Feld { $name }.
+basicdbg-bed-bereich = Ein Wert liegt außerhalb des erlaubten Bereichs.
+basicdbg-bed-ueberlauf = Die Zahl wird für BASIC zu groß.
+basicdbg-bed-string-lang = Der String wird länger als 255 Zeichen.
+basicdbg-bed-fehler = Bedingung in Zeile { $nr }: { $detail }
+basicdbg-punkt-keine-zeile = Gib eine BASIC-Zeilennummer an, die es im Programm gibt.
+debug-basic-nur-c64-vice = Die BASIC-Ansicht gibt es nur für den C64 mit VICE. Hier arbeitet der Debugger auf Maschinenebene.

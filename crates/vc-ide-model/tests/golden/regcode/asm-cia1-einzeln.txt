@@ -1,0 +1,20 @@
+=== timer_a
+        lda cia1.cra            ; designer: START=1 RUNMODE=1
+        ora #%00001001
+        sta cia1.cra            ; $DC0E Steuerregister A
+        lda #%00100101          ; designer: cia1.ta_lo = 37
+        sta cia1.ta_lo          ; $DC04 Timer A Low
+        lda #%01000000          ; designer: cia1.ta_hi = 64
+        sta cia1.ta_hi          ; $DC05 Timer A High
+; designer: 18 Bytes, 22 Takte
+=== interrupt_maske
+        lda #%00000001          ; designer: SETCLR=0 TA=1
+        sta cia1.icr            ; $DC0D Interrupt-Steuerung
+; designer: 5 Bytes, 6 Takte
+!! cia1.icr: Das Register lässt sich nicht gefahrlos zurücklesen; die nicht gewählten Bits werden 0.
+=== ports
+        lda #%11111111          ; designer: cia1.ddra = 255
+        sta cia1.ddra           ; $DC02 Datenrichtung A
+        lda #%00000000          ; designer: cia1.ddrb = 0
+        sta cia1.ddrb           ; $DC03 Datenrichtung B
+; designer: 10 Bytes, 12 Takte

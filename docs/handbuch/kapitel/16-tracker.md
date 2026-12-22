@@ -64,7 +64,7 @@ Die wichtigsten Begriffe:
 4. **Eine Note setzen:** Zelle anklicken, die Taste links unten drücken (deutsche Tastatur: **Y**). *Erwartet:* In der Zelle steht eine Note, der Cursor rückt weiter, der Ton erklingt kurz.
 5. **Klang ändern:** Wähle in der Liste **Instrumente** ein anderes Instrument. Rechts wechselst du die Klangform oder verschiebst die Regler. Ein Klick auf eine Taste der **Klaviatur** spielt den Ton mit dem Instrument vor. *Erwartet:* Der Klang ändert sich hörbar.
 6. **Speichern:** **Cmd/Strg+S**. *Erwartet:* Das **●** („ungespeichert“) in der Fußzeile verschwindet.
-7. **Bauen und starten:** **F7**, **F5**. *Erwartet:* Das Programm spielt den Song im Emulator.
+7. **Build und starten:** **F7**, **F5**. *Erwartet:* Das Programm spielt den Song im Emulator.
 
 Einen neuen Song legt der Dialog **Neue Datei** in dieser Version noch nicht an. Beginne mit einem Beispielprojekt oder einem vorhandenen Song.
 
@@ -80,7 +80,7 @@ Der Musik-Editor hat drei Bereiche nebeneinander. In schmalen Fenstern rutschen 
 
 Die Werkzeugleiste enthält von links nach rechts: **Rückgängig**, **Wiederholen**, **Song abspielen**, **Muster ▶**, **Wiedergabe stoppen**, den Schalter **Mitscrollen**, die Felder **Tempo**, **Zeilen**, **Oktave** und **Schritt** (wie viele Zeilen der Cursor nach einer Note weiterrückt), **Halbton ↑**, **Halbton ↓**, **Instrument anwenden**, **Übernehmen …**, bei POKEY **RMT-Modul importieren …**, **Exportieren …** und **Speichern**.
 
-![Der Reiter Musik mit der Datei tune.vcsong: links Reihenfolge (Muster 1, 2, 1, 2), Instrumente Puls, Bass und Snare, in der Mitte die Werkzeugleiste mit Mitscrollen, Tempo, Zeilen, Oktave und Schritt und das Raster mit drei Stimmen, rechts die Karten „Instrument 00 · Puls“, „Klaviatur“ und „Lautstärke“. Der Cursor steht in Stimme 1 auf Zeile 00.](bild:tracker-ueberblick "Der Tracker mit Reihenfolge, Raster mit drei Stimmen und Instrumenten.")
+![Der Bereich Musik mit der Datei tune.vcsong: links Reihenfolge (Muster 1, 2, 1, 2), Muster und Instrumente Puls, Bass und Snare, in der Mitte die Werkzeugleiste (Muster, Halbton hoch und runter, Instrument anwenden, Mitscrollen) und das Raster mit drei Stimmen, rechts die Karten „EINGABE“, „STIMMEN“, „KLAVIATUR“, „SONG“ und „INSTRUMENT 00 · PULS“. Der Cursor steht in Stimme 1 auf Zeile 00.](bild:tracker-ueberblick "Der Tracker mit Reihenfolge, Raster mit drei Stimmen und Instrumenten.")
 
 Die Fußzeile zeigt den Namen der Datei, das aktuelle Muster, die Reihe und die Stimme des Cursors sowie einen Tastenhinweis; **●** meldet ungespeicherte Änderungen, bei laufender Wiedergabe steht dort der Eintrag und die Zeile.
 
@@ -119,7 +119,7 @@ Die Einzeltasten (Noten, **1**, **[**, **]**, **,**, **.**) lassen sich in den E
 
 In der **Klaviatur** rechts leuchten die Tasten der gerade klingenden Töne. Ein Klick auf eine Taste spielt den Ton mit dem gewählten Instrument vor, trägt aber nichts ein. Beschriftet ist die Computertaste, wenn die Tastenhinweise eingeschaltet sind.
 
-![Der Reiter „Musik“ mit tune.vcsong. Links Reihenfolge und Instrumente, in der Mitte die Werkzeugleiste, die Stimmen 1 bis 3 und das Muster-Raster mit Noten wie C-4 00 und C-2 01; der Cursor steht in Stimme 3, Reihe 01. Rechts das Instrument „Puls“ mit Klangform, Reglern und der Klaviatur mit Computertasten.](bild:tracker-muster "Das Muster-Raster mit drei Stimmen und rechts die Klaviatur.")
+![Der Bereich „Musik“ mit tune.vcsong. Links Reihenfolge und Instrumente, in der Mitte die Werkzeugleiste, die Stimmen 1 bis 3 und das Muster-Raster mit Noten wie C-4 00 und C-2 01; der Cursor steht in Stimme 3, Reihe 01. Rechts die Karten „EINGABE“ mit der Klaviatur und den Computertasten, „SONG“ und das Instrument „Puls“ mit Klangform und Reglern.](bild:tracker-muster "Das Muster-Raster mit drei Stimmen und rechts die Klaviatur.")
 
 ### Muster und Reihenfolge
 
@@ -176,7 +176,7 @@ Das Anhören verwendet einen **eingebauten Synthesizer** und klingt ähnlich, ab
 
 ## Einbinden im Programm
 
-Wie bei allen Editoren entsteht der Export beim Bauen von selbst (Werkzeugleiste ▸ **Exportieren …** oder **Cmd/Strg+Umschalt+E** für den Dialog).
+Wie bei allen Editoren entsteht der Export beim Build von selbst (Werkzeugleiste ▸ **Exportieren …** oder **Cmd/Strg+Umschalt+E** für den Dialog).
 
 ### C64 (SID)
 
@@ -228,8 +228,8 @@ music_runtime
 
 > **Achtung:** Nimm den **Raster**-Interrupt, nicht den KERNAL-Interrupt. Der KERNAL-Interrupt des C64 läuft auch am PAL-Gerät mit 60 Hz; der Song spielte dann ein Fünftel zu schnell.
 
-1. Öffne `examples/c64/musik`, baue mit **F7**, starte mit **F5** (VICE).
-2. Ändere im Tracker eine Note, speichere, baue und starte neu.
+1. Öffne `examples/c64/musik`, starte den Build mit **F7** und das Programm mit **F5** (VICE).
+2. Ändere im Tracker eine Note, speichere, starte den Build und das Programm neu.
 
 ### Atari (POKEY)
 

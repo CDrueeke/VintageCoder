@@ -24,10 +24,10 @@ sys.path.insert(0, HERE)
 import release  # noqa: E402  (ide_words, technical_ide_token, load_json)
 
 MAX_SIZE = 2 * 1024 * 1024
-BINARY_EXT = {".png", ".webp", ".icns", ".ico", ".otf", ".ttf"}
+BINARY_EXT = {".png", ".webp", ".icns", ".ico", ".otf", ".ttf", ".tbl"}   # .tbl: Zeichentabelle für `.encoding` (256 Byte, eigene Beispiele)
 # Bekannte Testdaten (Binaerdateien): Ordnerpraefixe (relativ zum Wurzelordner)
 # crates/vc-emu/ethlets/: eigene MEGA65-Hilfsprogramme, uebersetzt aus data/mega65/ethlets/*.asm (ein Test in vc-cli prueft die Uebereinstimmung)
-BINARY_DIRS = ("crates/vc-emu/tests/data/", "crates/vc-basic/tests/fixtures/", "crates/vc-emu/ethlets/")
+BINARY_DIRS = ("crates/vc-emu/tests/data/", "crates/vc-basic/tests/fixtures/", "crates/vc-emu/ethlets/", "crates/vc-emu/usb/")   # usb/: sdhelfer.bin, übersetzt aus data/mega65/usb/sdhelfer.asm (ein Test prüft die Übereinstimmung)
 
 # Dateien, die die gesuchten Muster selbst beschreiben (Regeln, Testdaten, Ausschlussbegruendungen): dort keine Funde fuer die Musterregeln.
 SELF_FILES = {"tools/export_check.py", "tools/test_export_check.py", "tools/export-public.sh", "tools/export-update.sh", "tools/export-exclude.txt", "tools/export-replace.txt"}
@@ -66,6 +66,9 @@ WEAK_WORD_PARTS = [["v", "im"], ["Ze", "d"], ["Hel", "ix"], ["Notepad", "++"]]
 BAD_TOP_DIRS = {"assets", ".claude", "target", "build"}
 BAD_ANY_DIRS = {"build", "target", ".claude"}
 BAD_NAME_RX = re.compile(r"konzept|mockup|^\.DS_Store$", re.I)
+# Private Systemreferenz (Ordner `referenz/`, Dateien `…Systemreferenz…`): steht in export-exclude.txt, faellt hier auf, falls die Zeile fehlt
+PRIVATE_DIRS = {"referenz"}
+PRIVATE_DOC_RX = re.compile(r"systemreferenz", re.I)
 TEXT_SNIFF = 8192
 
 
@@ -113,6 +116,8 @@ def scan_name(rel, word_rx):
         if d in BAD_ANY_DIRS and parts[0] not in BAD_TOP_DIRS:
             out.append(Finding(rel, 0, "verbotener-ordner", "Ordner '%s/' gehoert nicht in den Export" % d))
             break
+    if PRIVATE_DIRS.intersection(parts[:-1]) or PRIVATE_DOC_RX.search(parts[-1]):
+        out.append(Finding(rel, 0, "private-referenz", "die Systemreferenz ist privat (tools/export-exclude.txt)"))
     if BAD_NAME_RX.search(parts[-1]):
         out.append(Finding(rel, 0, "datei-name", "Konzept-/Mockup-Datei oder .DS_Store"))
     if word_rx and rel not in WORDLIST_FILES:

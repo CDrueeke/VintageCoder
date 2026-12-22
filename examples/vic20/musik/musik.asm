@@ -13,9 +13,9 @@
 ;   Rauschstöße ("Tick") als Schlagzeug. Der Bildschirm bleibt, wie BASIC ihn hinterlassen hat; das Programm gibt nichts aus, der Cursor blinkt
 ;   weiter, weil der KERNAL-IRQ weiterläuft.
 ;
-; BAUEN UND STARTEN
+; BUILD UND STARTEN
 ;   Projekt musik.vcprj (VC-20 PAL, Speicherausbau "unexpanded", CPU 6502): "vcc build examples/vic20/musik" wandelt den Song beim Einbinden
-;   um und baut build/musik.prg. Starten mit LOAD und RUN (die BASIC-Zeile "10 SYS" erzeugt
+;   um und erzeugt build/musik.prg. Starten mit LOAD und RUN (die BASIC-Zeile "10 SYS" erzeugt
 ;   .basicstub); beendet wird mit Reset. Für NTSC die Tabelle wählen: "-D NTSC=1" (oder .const NTSC = 1 vor dem Einbinden von lib/vic_freq.inc); das
 ;   Tempo hängt außerdem am Fernsehstandard (siehe unten).
 ;
@@ -39,7 +39,7 @@
 ;   die Frequenztabelle gilt nur für den gewählten Standard (PAL ohne -D NTSC=1).
 ; =====================================================================================================================
 ;
-; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Bauen):
+; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Build):
 ;   .target      für welches System übersetzt wird
 ;   .cpu         Prozessor; illegals = deny/warn/allow regelt undokumentierte Befehle
 ;   .org         ab dieser Adresse liegt der folgende Code im Speicher
@@ -81,4 +81,4 @@ old_irq: .word 0                    ; gemerkter alter IRQ-Vektor (von start gese
 
 music_runtime                       ; Spielroutine und Variablen des Players, hier EINMAL hinter dem Hauptprogramm (nicht ausgeführt)
 .include "lib/vic_freq.inc"         ; Frequenztabellen (Note 1..96 -> Registerwert) für Bass, Alt, Sopran und Rauschen, PAL oder mit NTSC=1 NTSC
-.include "music/tune.vcsong"    ; Songdaten aus dem Tracker-Export (entsteht beim Bauen aus music/tune.vcsong, nicht im Quellbaum)
+.include "music/tune.vcsong"    ; Songdaten aus dem Tracker-Export (entsteht beim Build aus music/tune.vcsong, nicht im Quellbaum)

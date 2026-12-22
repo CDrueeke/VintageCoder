@@ -11,7 +11,7 @@ studios-zeichensaetze = Zeichensätze
 studios-bildschirme = Bildschirme
 
 # Kontext: studios.rs, Text
-studios-kacheln = Kacheln
+studios-kacheln = Tiles
 
 # Kontext: studios.rs, Text
 studios-paletten = Paletten

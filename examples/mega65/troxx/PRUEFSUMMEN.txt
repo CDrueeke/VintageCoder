@@ -1,4 +1,4 @@
-# Pruefsummen (SHA-256) von Troxx (MEGA65), gebaut mit vcc build (Projekt troxx.vcprj, MEGA65, 45GS02)
+# Pruefsummen (SHA-256) von Troxx (MEGA65), Build mit vcc build (Projekt troxx.vcprj, MEGA65, 45GS02)
 
 build/main.prg  4a60a78e3b48c7e23d477b169159846e41beef6ec1607fe7a265eb23afadaa26  (20824 Byte)
 

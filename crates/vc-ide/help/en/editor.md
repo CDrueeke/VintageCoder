@@ -15,12 +15,15 @@ Files with the extension `.md` or `.markdown` (notes, `README.md`) are shown in 
 Arrows next to the line numbers fold blocks (`.macro`, `.if`, `.repeat`, `while`, `for` ...); a click folds or unfolds. **Fold all** and **Unfold all** fold or unfold all sections at once (command palette and right click, no shortcut).
 
 ## More controls
-- A click on the narrow column next to the line numbers sets a breakpoint; **F9** toggles it on the cursor line. The breakpoint works while debugging, see [Breakpoints](help:breakpoints).
-- **F12** (Edit > Find and replace > Go to definition) jumps to the definition of the symbol under the cursor, also into other files (assembler only).
+- A click on the line number sets a breakpoint (red capsule behind the number), Shift-click a bookmark (blue bar under the number); **F9** toggles the breakpoint on the cursor line. Errors show a wavy line under the number, warnings a double line. The breakpoint works while debugging, see [Breakpoints](help:breakpoints).
+- **F12** (Edit > Find and replace > Go to definition) jumps to the definition of the symbol under the cursor, also into other files (assembler only). Files of the system library (`#include <system/file>`) open read-only.
 - **Cmd/Ctrl+.** offers fixes for a message.
 - You set **bookmarks** with Cmd/Ctrl+Alt+K; Cmd/Ctrl+Alt+J jumps to the next one, Cmd/Ctrl+Alt+H to the previous one.
 - **Toggle comment:** Cmd/Ctrl+Alt+C.
 - **Cmd/Ctrl+S** saves the file, **Cmd/Ctrl+Alt+S** all changed files.
+
+## Tabs in a window of their own
+You can **drag a tab out of the window**: grab it with the mouse, move it past the window edge and release it there. While you are outside, the tab shows a dashed frame with the pop-out icon, and next to the tabs a note says what happens on release ("Release: own window"). Releasing outside always sends the tab to the **other window**: from the main window into the Code window (it opens if needed), from the Code window back to the main window; the last tab closes the Code window. **Esc** cancels the drag without changing anything. Text, undo history and the "unsaved" dot move along; read-only tabs stay. Without a mouse: **Cmd/Ctrl+Alt+A** or "Open in its own window" in the tab's context menu.
 
 ## Dragging files into the project
 Drag files from Finder or Explorer onto the window: an area "Drop files here to open them" appears. Text files from the project open right away; if a file is outside the project, VintageCoder asks "Copy into the project and open?" (**Copy and open**). A project file (`.vcprj`) opens the project, a disk image opens in the [Disk editor](help:disks). Without an open project, files cannot be dropped.
@@ -36,6 +39,15 @@ If you leave an **edited** line (cursor to another line, Enter, mouse click), it
 
 **BASIC (`.bas`, `.lst`)**
 - One space after the line number, multiple spaces outside strings merged; the text after `REM` stays unchanged. No indentation.
+
+## ToDo notes
+A comment that starts with a **marker** is colored in the editor and listed in the drawer under **ToDo**. The markers are `TODO`, `FIXME`, `HACK`, `XXX` and `NOTE`; they must be uppercase, a whole word and the start of the comment (`; TODO: add sound`, `REM FIXME wrong line`). A "TODO" in the middle of a comment does not count.
+
+- **Two colors:** *Task* (TODO, NOTE) and *Defect* (FIXME, HACK, XXX). The shape also tells them apart: markers are bold and shaded, FIXME has a dotted underline. Change the colors under **Settings ▸ Syntax colors**.
+- **List:** The **ToDo** drawer searches the whole project. Filter buttons show one marker, **This file only** limits it to the active tab. A click jumps to the line; right-click copies an entry. The count is shown on the tab and in the status bar. ToDo notes do not appear as problems.
+- **Jumping:** **Next ToDo** (Cmd/Ctrl+Alt+L) and **Previous ToDo** (Cmd/Ctrl+Alt+Shift+L), menu **Project ▸ ToDo**.
+- **Create ToDo file:** writes the list as Markdown into the project (default `TODO.md`, grouped by marker, `- [ ] file.asm:42 – text`). Only the area between the two marker lines `<!-- vintagecoder:todo:anfang -->` and `<!-- vintagecoder:todo:ende -->` is replaced; your text around it stays. Ticking items in the file is overwritten the next time it is created.
+- **Settings:** under **Settings ▸ Editor**: ToDo on or off, own markers, file name, one file per marker, and automatic creation on save or on build (both off by default).
 
 ## Character encoding and line endings
 

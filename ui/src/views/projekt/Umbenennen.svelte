@@ -29,6 +29,6 @@
 </Dialog>
 
 <style>
-  .u { display: flex; flex-direction: column; gap: 10px; max-width: 500px; font-size: 13px; } p { margin: 0; } .dim { color: var(--dim); font-size: 12px; }
-  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; } dt { color: var(--dim); } dd { margin: 0; overflow-wrap: anywhere; }
+  .u { display: flex; flex-direction: column; gap: var(--s-2); max-width: 500px; font-size: var(--fs-3); } p { margin: 0; } .dim { color: var(--dim); font-size: var(--fs-2); }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px var(--s-3); margin: 0; } dt { color: var(--dim); } dd { margin: 0; overflow-wrap: anywhere; }
 </style>

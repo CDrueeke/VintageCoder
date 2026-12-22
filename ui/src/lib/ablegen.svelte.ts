@@ -4,10 +4,10 @@
 import { call, type DropItem } from "./api";
 import { dk, diskOp, openDisk } from "./disk.svelte";
 import { confirmLeave, openFile, reloadTree } from "./editor.svelte";
-import { flushSession } from "./sitzung.svelte";
+import { flushSession, sitzungFertig, vorrang } from "./sitzung.svelte";
 import { openImportPaket } from "./paket.svelte";
 import { t } from "./i18n.svelte";
-import { fail, openProject, toast, ui } from "./state.svelte";
+import { fail, openBeispiel, toast, ui } from "./state.svelte";
 import { cfg } from "./settings.svelte";
 
 export const drop = $state({ over: false, ask: null as null | { items: DropItem[] } });
@@ -30,7 +30,7 @@ async function handleDropEcht(paths: string[]): Promise<void> {
   if (imDisk && dk.view?.fs && !paths.some((p) => /\.(d64|d71|d81|atr)$/i.test(p))) { await diskOp({ kind: "add_files", paths }); return; }   // Dateien auf eine offene Diskette ziehen: als Einträge hinzufügen
   let plan: DropItem[]; try { plan = await call("drop_plan", { paths }); } catch (e) { fail(e); return; }
   const proj = plan.find((x) => x.action === "project");
-  if (proj) { if (await confirmLeave()) { await flushSession(); await openProject(proj.path); } return; }
+  if (proj) { if (await confirmLeave()) { await flushSession(); await openBeispiel(proj.path); } return; }
   const copies: DropItem[] = [];
   for (const it of plan) {
     if (it.action === "open" && it.rel) await openFile(it.rel);
@@ -64,11 +64,13 @@ export const startFertig = (): Promise<void> => nacheinander(async () => {});
 /** Start mit Pfaden (Kommandozeile, „Öffnen mit“, `open -a`): wie auf das Fenster gezogen; `--open` öffnet danach eine Datei im Projekt, `--view` zeigt eine Ansicht */
 export const startPfade = (kind: string): Promise<void> => nacheinander(() => startPfadeEcht(kind));
 async function startPfadeEcht(kind: string): Promise<void> {
-  if (import.meta.env.DEV && kind === "tauri") return;   // Entwicklungs- und Prüfbau: das (versteckte) Fenster lässt die Pfade der Prüfbrücke, sonst holte es sie weg, bevor der Ablauftest sie sieht
+  if (import.meta.env.DEV && kind === "tauri") return;   // Entwicklungs- und Prüf-Build: das (versteckte) Fenster lässt die Pfade der Prüfbrücke, sonst holte es sie weg, bevor der Ablauftest sie sieht
   let a; try { a = await call("start_args"); } catch { return; }
   if (!a.paths.length && !a.open && !a.view) return;
+  if (a.open && a.paths.length) vorrang.an = true;   // ausdrücklich genannte Datei: das Projekt öffnet keine eigene
   if (a.paths.length) await handleDropEcht(a.paths);
   if (a.open && ui.project) await openFile(a.open);
+  if (vorrang.an) { await sitzungFertig(); vorrang.an = false; }
   if (a.view === "vo-test") { location.search = "?vo-test=a"; return; }   // Minimalbeispiel für die VoiceOver-Prüfung (siehe votest.ts)
   if (a.view) { const { runCommand } = await import("./commands"); await runCommand(`nav:${a.view === "sprites" ? "grafik:sprites" : a.view === "disk" ? "daten:disk" : a.view}`); }
 }

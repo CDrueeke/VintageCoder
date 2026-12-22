@@ -9,13 +9,11 @@ targets-atari-800-xl-xe = Atari 800 XL / XE
 
 targets-commodore-128 = Commodore 128
 
-targets-commodore-16-116 = Commodore 16 / 116
-
 targets-commodore-64 = Commodore 64
 
 targets-commodore-8-bit = Commodore 8-bit
 
-targets-commodore-plus-4 = Commodore Plus/4
+targets-commodore-plus-4 = Plus/4 / C16
 
 targets-emulatorparameter-p1 = Emulator parameters: { $p1 }
 
@@ -25,9 +23,7 @@ targets-mos-6502c-antic-gtia-pokey = MOS 6502C · ANTIC · GTIA · POKEY
 
 targets-mos-6510-vic-ii-sid = MOS 6510 · VIC-II · SID
 
-targets-mos-7501-8501-ted = MOS 7501/8501 · TED
-
-targets-mos-7501-ted-16-kb = MOS 7501 · TED · 16 KB
+targets-mos-7501-8501-ted = MOS 7501/8501 · TED · also C116
 
 targets-mos-8502-z80-vdc = MOS 8502 / Z80 · VDC
 

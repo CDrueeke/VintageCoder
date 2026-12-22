@@ -30,7 +30,7 @@ pub fn remove(path: &str) -> Value { let mut v = recent::load(None); if let Some
 
 /// Anzeigename eines Systemordners unter `examples/`
 fn system_name(dir: &str) -> String {
-    match dir { "c64" => "C64", "c128" => "C128", "c16" => "C16", "plus4" => "Plus/4", "vic20" => return vc_i18n::t!("system-name-vic20").to_string(), "pet" => "PET", "mega65" => "MEGA65", "atari" => "Atari 8-Bit", x => x }.to_string()
+    match dir { "c64" => "C64", "c128" => "C128", "c16" | "plus4" => "Plus/4 / C16", "vic20" => return vc_i18n::t!("system-name-vic20").to_string(), "pet" => "PET", "mega65" => "MEGA65", "atari" => "Atari 8-Bit", x => x }.to_string()
 }
 /// Empfohlene Einsteigerbeispiele (stehen auf der Startseite; der Rest im Dialog „Alle Beispiele“)
 const EMPFOHLEN: [&str; 4] = ["c64/jumprun", "c64/hello_basic", "mega65/hello", "atari/jumprun"];
@@ -55,12 +55,12 @@ pub fn beispiele(r: &vc_ide::registry::Registry) -> Value {
             }
         }
         v.sort();
-        // Im Programmpaket (macOS: `….app/Contents/Resources`) sind die Beispiele schreibgeschützt: dort nur „Kopieren“ (Bauen würde ins Paket schreiben und es beschädigen); Beispiele aus Erweiterungen ebenso
-        let readonly = quelle.is_some() || dir.to_string_lossy().contains(".app/Contents/");
-        alle.extend(v.into_iter().map(|(sys, name, p, titel, beschr)| json!({
+        // Im Programmpaket (macOS: `….app/Contents/Resources`) sind die Beispiele schreibgeschützt: dort nur „Kopieren“ (Build würde ins Paket schreiben und es beschädigen); Beispiele aus Erweiterungen ebenso
+        let programm_readonly = quelle.is_some() || vc_ide::schreibschutz::pfad_im_programmpaket(&dir) || dir.to_string_lossy().contains(".app/Contents");
+        alle.extend(v.into_iter().map(|(sys, name, p, titel, beschr)| { let readonly = programm_readonly || vc_ide::schreibschutz::projekt_schreibgeschuetzt(&p); json!({
             "name": format!("{} / {}", sys, name), "system": system_name(&sys), "title": if titel.is_empty() { name.clone() } else { titel }, "description": beschr,
             "path": p.to_string_lossy(), "image": projektbild(&p), "readonly": readonly, "featured": quelle.is_none() && EMPFOHLEN.contains(&format!("{sys}/{name}").as_str()), "source": quelle,
-        })));
+        }) }));
     }
     json!(alle)
 }
@@ -119,7 +119,7 @@ pub fn im_programm(ort: &Path, programm: &[PathBuf]) -> bool {
 }
 /// Vorgeschlagener Zielort einer Kopie: neben der Quelle; bei Beispielen des Programms der Projektordner des Anwenders
 pub fn kopie_ort(quelle: &Path, programm: &[PathBuf], projekte: &Path) -> PathBuf {
-    match quelle.parent() { Some(p) if !im_programm(p, programm) => p.to_path_buf(), _ => projekte.to_path_buf() }
+    match quelle.parent() { Some(p) if !im_programm(p, programm) && vc_ide::schreibschutz::ordner_schreibbar(p) => p.to_path_buf(), _ => projekte.to_path_buf() }
 }
 /// Warum das Kopieren noch nicht geht (`None`: es geht)
 pub fn kopie_problem(quelle: &Path, ort: &Path, name: &str) -> Option<String> {
@@ -167,6 +167,25 @@ mod tests {
         let r = vc_ide::registry::Registry::programm(Some(&t.join("prog/data"))).mit_paketordner(vc_ide::registry::Quelle::Benutzer, &t.join("ext"));
         let v = beispiele(&r); let a = v.as_array().unwrap();
         assert_eq!(a.iter().map(|x| (x["title"].as_str().unwrap(), x["source"].as_str(), x["readonly"].as_bool().unwrap())).collect::<Vec<_>>(), vec![("Eins", None, false), ("Zwei", Some("autor.demo"), true)]);
+        std::fs::remove_dir_all(t).ok();
+    }
+    /// #59: Beispiele in einem root-eigenen/schreibgeschützten Ordner (Linux `/usr/share/vintagecoder/examples`) sind `readonly`; die Kopie geht in den Projektordner
+    #[cfg(unix)]
+    #[test] fn beispiele_in_schreibgeschuetztem_ordner_sind_readonly() {
+        use std::os::unix::fs::PermissionsExt;
+        let t = std::env::temp_dir().join(format!("vc_bsp_ro_{}", std::process::id())); let _ = std::fs::remove_dir_all(&t);
+        let d = t.join("prog/examples/c64/eins"); std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(d.join("eins.vcprj"), r#"{"project":{"name":"Eins","description":"d"}}"#).unwrap();
+        std::fs::create_dir_all(t.join("prog/data")).unwrap();
+        let r = vc_ide::registry::Registry::programm(Some(&t.join("prog/data")));
+        assert_eq!(beispiele(&r)[0]["readonly"], false, "schreibbar: normal öffnen");
+        let sys = d.parent().unwrap().to_path_buf();
+        for x in [&d, &sys] { std::fs::set_permissions(x, std::fs::Permissions::from_mode(0o555)).unwrap(); }
+        let als_root = std::fs::write(d.join(".x"), b"").is_ok(); let _ = std::fs::remove_file(d.join(".x"));
+        let ro = beispiele(&r)[0]["readonly"].as_bool().unwrap();
+        let ort = kopie_ort(&d, &[], &t.join("Projekte"));
+        for x in [&sys, &d] { std::fs::set_permissions(x, std::fs::Permissions::from_mode(0o755)).unwrap(); }
+        if !als_root { assert!(ro, "ohne Schreibrecht nur Kopieren"); assert_eq!(ort, t.join("Projekte")); }
         std::fs::remove_dir_all(t).ok();
     }
     #[test] fn englischer_spiegel_titel_und_kopie_ueberlagern() {

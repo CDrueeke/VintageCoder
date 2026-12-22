@@ -36,7 +36,7 @@ fn file_directive_beats_the_project_value() {
     assert_eq!(numbering::resolve("#numbering start=100 step=5\nPRINT\n", "a", p, 63999).unwrap(), Numbering::new(100, 5));
     assert_eq!(numbering::resolve("#NUMBERING step=2\n", "a", p, 63999).unwrap(), Numbering::new(10, 2), "Teilangabe ergänzt den Projektwert");
     assert_eq!(numbering::directive_line(Numbering::new(100, 5)), "#numbering start=100 step=5");
-    // Bau: die Direktive gilt, die Zeile wird nicht zum Programm
+    // Build: die Direktive gilt, die Zeile wird nicht zum Programm
     assert_eq!(line_numbers(&prg("#numbering start=100 step=5\nPRINT 1\nPRINT 2\n", 10, 10).unwrap()), [100, 105]);
     // auch bei der Umwandlung
     let (d, i) = (AnyDialect::load(&data(), "cbm_v2").unwrap(), dialects::info(&data(), "cbm_v2").unwrap());

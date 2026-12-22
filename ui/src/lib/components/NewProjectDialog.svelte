@@ -3,6 +3,8 @@
   import { cards, closeNewProject, createProject, nameOk, np, pickDir, setBasic, setCard, setField, setSystem } from "../neuprojekt.svelte";
   import { t } from "../i18n.svelte";
   import Dialog from "./Dialog.svelte";
+  import Switch from "./Switch.svelte";
+  import Auswahl from "./Auswahl.svelte";
   import Segment from "./Segment.svelte";
   // Neues Projekt: vier Pflichtangaben (Zielsystem, Sprache und Vorlage, Name, Ort), der Rest unter „Weitere Einstellungen“ mit Vorgaben; Projekte sind immer flach.
   const f = $derived(np.form);
@@ -61,7 +63,7 @@
         <section aria-label={t("neuprojekt-projekt-details")}>
           <label class="fld"><span class="kopf">3 · {t("neuprojekt-name")}</span><input class="inp mono" aria-label={t("neuprojekt-projektname")} value={f.name} aria-invalid={!nameOk(f.name)} oninput={(e) => setField("name", e.currentTarget.value)} /></label>
           {#if !nameOk(f.name)}<p class="err small" role="alert">{t("neuprojekt-nur-buchstaben-ziffern-und")}</p>{/if}
-          <div class="fld"><span class="kopf">4 · {t("neuprojekt-ort")}</span><div class="row"><span class="mono small grow" title={f.dir}>{np.dirPretty}</span><button type="button" class="btn" onclick={() => void pickDir()}>{t("neuprojekt-waehlen")}</button></div></div>
+          <div class="fld"><span class="kopf">4 · {t("neuprojekt-ort")}</span><div class="row"><!-- design-ok: Ortspfad, abgeschnitten --><span class="mono small grow" title={f.dir}>{np.dirPretty}</span><button type="button" class="btn" onclick={() => void pickDir()}>{t("neuprojekt-waehlen")}</button></div></div>
           <div class="trenn"></div>
           <button type="button" class="mehr" aria-expanded={mehr} data-np="mehr" onclick={() => (mehr = !mehr)}><span aria-hidden="true">{mehr ? "⌄" : "›"}</span> {t("neuprojekt-weitere-einstellungen")}</button>
           {#if !mehr}<p class="dim small" data-np="vorgaben">{t("neuprojekt-vorgaben", { v: vorgaben })}</p>
@@ -70,13 +72,13 @@
               {#if o.norm}<div class="fld"><span>{t("neuprojekt-videonorm")}</span><Segment small label={t("neuprojekt-videonorm")} items={[{ id: "pal", label: "PAL" }, { id: "ntsc", label: "NTSC" }]} value={f.norm} onselect={(v) => setField("norm", v)} /></div>{/if}
               <div class="fld"><span>{t("neuprojekt-diskette")}</span><Segment small label={t("neuprojekt-diskette")} items={[{ id: "", label: t("neuprojekt-keine") }, ...o.disks.map((d) => ({ id: d, label: d.toUpperCase() }))]} value={f.disk} onselect={(v) => setField("disk", v)} /></div>
             </div>
-            {#if o.memory.length}<div class="fld"><span>{t("neuprojekt-speicherausbau")}</span><Segment small label={t("neuprojekt-speicherausbau")} items={o.memory} value={f.memory} onselect={(v) => setField("memory", v)} /></div>{/if}
-            <label class="fld"><span>{t("neuprojekt-emulator-feld")}</span><select class="inp" data-np="emulator" value={f.emulator} onchange={(e) => setField("emulator", e.currentTarget.value)}><option value="">{t("neuprojekt-emulator-global", { e: globalerEmu })}</option>{#each o.emulators as e (e.id)}<option value={e.id}>{e.name}</option>{/each}</select></label>
-            <label class="chk"><input type="checkbox" checked={f.readme} onchange={(e) => setField("readme", e.currentTarget.checked)} />{t("neuprojekt-readme-md-mit-bauhinweisen-anlegen")}</label>
-            <label class="chk"><input type="checkbox" checked={f.git} onchange={(e) => setField("git", e.currentTarget.checked)} />{t("neuprojekt-git-repository-anlegen-gitignore-fuer-build")}</label>
+            {#if o.memory.length}<div class="fld"><span>{t("neuprojekt-speicherausbau")}</span><Segment small label={t("neuprojekt-speicherausbau")} items={o.memory} value={f.memory} onselect={(v) => setField("memory", v)} />{#if f.system === "plus4" && f.memory === "16k"}<span class="small dim" data-np="speicher-hinweis">{t("projekt-speicher-hinweis-16k")}</span>{/if}</div>{/if}
+            <div class="fld"><span>{t("neuprojekt-emulator-feld")}</span><Auswahl value={f.emulator} optionen={[{ id: "", label: t("neuprojekt-emulator-global", { e: globalerEmu }) }, ...o.emulators.map((e) => ({ id: e.id, label: e.name }))]} label={t("neuprojekt-emulator-feld")} onchange={(id) => setField("emulator", String(id))} data={{ "data-np": "emulator" }} /></div>
+            <Switch checked={f.readme} gesteuert label={t("neuprojekt-readme-md-mit-bauhinweisen-anlegen")} onchange={(on) => setField("readme", on)} data={{ "data-np": "readme" }} />
+            <Switch checked={f.git} gesteuert label={t("neuprojekt-git-repository-anlegen-gitignore-fuer-build")} onchange={(on) => setField("git", on)} data={{ "data-np": "git" }} />
           {/if}
           <div class="fld tree"><span class="kopf">{t("neuprojekt-dateien")}</span>
-            <ul class="mono small" aria-label={t("neuprojekt-dateien")}><li><b>{f.name}/</b></li>{#each baum as p (p)}<li style={`padding-left:${(p.replace(/\/$/, "").split("/").length) * 14}px`}>{p.replace(/\/$/, "").split("/").pop()}{p.endsWith("/") ? "/" : ""}{#if p === "build/"} <small class="dim">{t("neuprojekt-entsteht-beim-bauen")}</small>{/if}</li>{/each}</ul></div>
+            <ul class="mono small" aria-label={t("neuprojekt-dateien")}><li><b>{f.name}/</b></li>{#each baum as p (p)}<li style={`padding-left:${(p.replace(/\/$/, "").split("/").length) * 12}px`}>{p.replace(/\/$/, "").split("/").pop()}{p.endsWith("/") ? "/" : ""}{#if p === "build/"} <small class="dim">{t("neuprojekt-entsteht-beim-bauen")}</small>{/if}</li>{/each}</ul></div>
         </section>
       </div>
     </div>
@@ -91,24 +93,22 @@
 
 <style>
   .np { color: var(--text); }
-  .cols { display: grid; grid-template-columns: minmax(180px, 2fr) minmax(220px, 3fr) minmax(280px, 4fr); gap: 18px; align-items: start; }
+  .cols { display: grid; grid-template-columns: minmax(180px, 2fr) minmax(220px, 3fr) minmax(280px, 4fr); gap: var(--s-4); align-items: start; }
   @media (max-width: 1000px) { .cols { grid-template-columns: 1fr; } }
-  h3 { margin: 0 0 8px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
+  h3 { margin: 0 0 8px; font-size: var(--fs-1); letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
   .hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; } .hd h3 { margin: 0; }
-  .list { display: flex; flex-direction: column; gap: 6px; }
-  .opt { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 8px 10px; border-radius: var(--r-ctl); border: 1px solid var(--line); background: var(--raise); color: var(--text); font: inherit; cursor: pointer; }
+  .list { display: flex; flex-direction: column; gap: var(--s-1); }
+  .opt { display: flex; flex-direction: column; gap: var(--s-1); text-align: left; padding: var(--s-2) var(--s-2); border-radius: var(--r-ctl); border: 1px solid var(--line); background: var(--raise); color: var(--text); font: inherit; cursor: pointer; }
   .opt:hover { background: var(--hover); } .opt.on { border-color: var(--accent); background: var(--accentbg); }
-  .opt small { color: var(--dim); font-size: 11.5px; }
+  .opt small { color: var(--dim); font-size: var(--fs-1); }
   .trenn { border-top: 1px solid var(--line); margin: 4px 0 8px; }
   .mehr { background: none; border: 0; padding: 0; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; margin-bottom: 8px; display: block; }
-  .paar { display: flex; gap: 24px; flex-wrap: wrap; } .dialekt { margin-top: 10px; }
+  .paar { display: flex; gap: var(--s-4); flex-wrap: wrap; } .dialekt { margin-top: var(--s-2); }
   .kopf { text-transform: uppercase; letter-spacing: 0.06em; }
   .fld :global(.seg) { display: flex; flex-wrap: wrap; max-width: 100%; } .fld :global(.seg button) { white-space: normal; text-align: left; }
-  .fld { display: flex; flex-direction: column; gap: 4px; margin: 0 0 10px; } .fld > span { font-size: 11.5px; color: var(--dim); }
-  .inp { height: 30px; padding: 0 8px; border-radius: var(--r-ctl); border: 1px solid var(--line2); background: var(--raise); color: var(--text); font: inherit; }
+  .fld { display: flex; flex-direction: column; gap: 4px; margin: 0 0 var(--s-2); } .fld > span { font-size: var(--fs-1); color: var(--dim); }
   .row { display: flex; align-items: center; gap: 8px; } .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .chk { display: flex; gap: 8px; align-items: center; margin: 4px 0; font-size: 13px; color: var(--text); }
-  .small { font-size: 11.5px; margin: 0; } .dim { color: var(--dim); } .err { color: var(--err); }
+  .small { font-size: var(--fs-1); margin: 0; } .dim { color: var(--dim); } .err { color: var(--err); }
   .tree ul { list-style: none; margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--bg); max-height: 200px; overflow: auto; }
-  .sum { flex: 1; text-align: left; color: var(--dim); font-size: 12px; align-self: center; }
+  .sum { flex: 1; text-align: left; color: var(--dim); font-size: var(--fs-2); align-self: center; }
 </style>

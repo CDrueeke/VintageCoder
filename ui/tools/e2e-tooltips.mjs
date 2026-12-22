@@ -7,11 +7,11 @@ import { join } from "node:path";
 const [proj, bilder] = process.argv.slice(2);
 if (!proj) { console.error("Aufruf: node tools/e2e-tooltips.mjs <Projektkopie> [Bilder]"); process.exit(2); }
 if (bilder) mkdirSync(bilder, { recursive: true });
-const browser = await webkit.launch(); const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
+const browser = await webkit.launch(); const page = await (await browser.newContext({ viewport: { width: 1700, height: 720 } })).newPage();
 const fails = []; let n = 0;
 const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log("FEHLER:", m); } else console.log("ok:", m); };
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message); });
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await page.evaluate(async ([p]) => { await window.__vc.openProject(p); await window.__vc.openFile("jumprun.asm"); await window.__vc.runCommand("nav:code"); }, [proj]);
 const tip = async (label) => {
   await page.mouse.move(5, 300); await page.waitForTimeout(200);
@@ -47,10 +47,10 @@ const ansichten = [
   ["Projekt ▸ Einstellungen", async () => { await page.evaluate(async () => { await window.__vc.runCommand("nav:projekt:einstellungen"); }); }],
   ["Debug", async () => { await page.evaluate(async () => { await window.__vc.runCommand("nav:debug"); }); }],
   ["Zeichensatz-Editor", async () => { await page.evaluate(async () => { await window.__vc.openFile("graphics/chars.vcchar"); }); }],
-  ["Kachel-Editor", async () => { await page.evaluate(async () => { await window.__vc.openFile("graphics/hg.vctiles"); }); }],
+  ["Tile-Editor", async () => { await page.evaluate(async () => { await window.__vc.openFile("graphics/hg.vctiles"); }); }],
   ["Bildschirm-Editor", async () => { await page.evaluate(async () => { await window.__vc.openFile("graphics/title.vcscreen"); }); }],
-  ["Karten-Editor", async () => { await page.evaluate(async () => { await window.__vc.openFile("graphics/levels.vcscreen"); }); }],
-  ["Sprite-Editor mit Animationen", async () => { await page.evaluate(async () => { await window.__vc.openFile("graphics/hero_base.vcsprite"); }); await page.getByRole("tab", { name: "Animationen" }).click().catch(() => {}); await page.waitForTimeout(300); }],
+  ["Map-Editor", async () => { await page.evaluate(async () => { await window.__vc.openFile("graphics/levels.vcscreen"); }); }],
+  ["Sprite-Editor mit Animationen", async () => { await page.evaluate(async () => { await window.__vc.openFile("graphics/hero_base.vcsprite"); }); await page.locator("[data-act=anim-open]").click(); await page.waitForTimeout(300); }],
 ];
 for (const [name, f] of ansichten) { await f(); await page.waitForTimeout(700); const l = await luecken(); ok(l.length === 0, `${name}: alle Icon-Knöpfe haben einen Tooltip${l.length ? " – fehlt: " + l.join("; ") : ""}`); }
 // Mouse-over zeigt den Text: Tracker-Pfeil und Hex-Blättern

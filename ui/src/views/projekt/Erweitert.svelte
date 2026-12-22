@@ -1,9 +1,11 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import Kasten from "../../lib/components/Kasten.svelte";
   import { pj, setzeProjekt } from "../../lib/projekt.svelte";
   import { t } from "../../lib/i18n.svelte";
   import Switch from "../../lib/components/Switch.svelte";
   import Segment from "../../lib/components/Segment.svelte";
+  import Auswahl from "../../lib/components/Auswahl.svelte";
   // „Erweitert“ (zugeklappt): Angaben je Zielsystem (illegale Opcodes; bei alten Projekten mit mehreren Zielen alle Angaben und „Ziel entfernen“),
   // Sitzung und Projektbild. Beim einzigen Ziel stehen Videonorm, Emulator und Startziel nur links.
   const i = $derived(pj.info);
@@ -11,7 +13,7 @@
 </script>
 
 {#if i}
-  <section class="pjc" data-pj-karte="erweitert" aria-label={t("projekt-erweitert")}>
+  <Kasten seite label={t("projekt-erweitert")} data={{ "data-pj-karte": "erweitert" }}>
     <button type="button" class="kopf" data-pj="erweitert" aria-expanded={offen} onclick={() => (offen = !offen)}>
       <span aria-hidden="true">{offen ? "⌄" : "›"}</span><b>{t("projekt-erweitert")}</b><span class="dim small">{t("projekt-erweitert-inhalt")}</span>
     </button>
@@ -23,11 +25,12 @@
             <div class="pjrow"><b>{z.name}</b>{#if z.id !== z.system}<span class="dim">({z.id})</span>{/if}<span class="sp"></span>
               <button type="button" class="btn sm" data-pj="ziel-weg" onclick={() => void setzeProjekt({ removeTarget: z.id })}>{t("projekt-ziel-entfernen")}</button></div>
             {#if z.variants.length}<div class="pjfld"><span class="l">{t("projekt-videonorm")}</span><Segment small label={t("projekt-variante-von", { s: z.name })} items={z.variants.map((v) => ({ id: v, label: v.toUpperCase() }))} value={z.variant || z.variants[0]!} onselect={(v) => void setzeProjekt({ variant: { id: z.id, variant: v } })} /></div>{/if}
+            {#if z.memories.length}<div class="pjfld" data-pj="ziel-speicher"><span class="l">{t("projekt-speicher")}</span><Segment small label={t("projekt-speicher-von", { s: z.name })} items={z.memories} value={z.memory} onselect={(v) => void setzeProjekt({ memory: { id: z.id, memory: v } })} />{#if z.system === "plus4" && z.memory === "16k"}<span class="small dim">{t("projekt-speicher-hinweis-16k")}</span>{/if}</div>{/if}
           {/if}
-          <label class="pjfld"><span class="l">{t("projekt-illegale")}</span><select class="pjin" data-pj="illegale" value={z.illegals} onchange={(e) => void setzeProjekt({ targetSet: { id: z.id, illegals: e.currentTarget.value } })}><option value="">{t("projekt-illegale-auto")}</option><option value="deny">{t("projekt-illegale-deny")}</option><option value="warn">{t("projekt-illegale-warn")}</option><option value="allow">{t("projekt-illegale-allow")}</option></select></label>
+          <label class="pjfld"><span class="l">{t("projekt-illegale")}</span><Auswahl value={z.illegals} label={t("projekt-illegale")} data={{ "data-pj": "illegale" }} onchange={(v) => void setzeProjekt({ targetSet: { id: z.id, illegals: String(v) } })} optionen={[{ id: "", label: t("projekt-illegale-auto") }, { id: "deny", label: t("projekt-illegale-deny") }, { id: "warn", label: t("projekt-illegale-warn") }, { id: "allow", label: t("projekt-illegale-allow") }]} /></label>
           {#if i.targets.length > 1}
-            <label class="pjfld"><span class="l">{t("projekt-emulator")}</span><select class="pjin" data-pj="ziel-emulator" value={z.defaultEmulator} onchange={(e) => void setzeProjekt({ targetSet: { id: z.id, defaultEmulator: e.currentTarget.value } })}><option value="">{t("projekt-aus-einstellungen")}</option>{#each z.emulators as e (e.id)}<option value={e.id}>{e.name}</option>{/each}{#if z.defaultEmulator && !z.emulators.some((e) => e.id === z.defaultEmulator)}<option value={z.defaultEmulator}>{z.defaultEmulator}</option>{/if}</select></label>
-            <label class="pjfld"><span class="l">{t("projekt-startziel-f5")}</span><select class="pjin" data-pj="ziel-startziel" value={z.startOn} onchange={(e) => void setzeProjekt({ targetSet: { id: z.id, startOn: e.currentTarget.value } })}><option value="">{t("projekt-aus-einstellungen")}</option><option value="@emulator">{t("projekt-startziel-emulator")}</option>{#each z.machines as m (m.id)}<option value={m.id}>{m.name}</option>{/each}</select></label>
+            <label class="pjfld"><span class="l">{t("projekt-emulator")}</span><Auswahl value={z.defaultEmulator} label={t("projekt-emulator")} data={{ "data-pj": "ziel-emulator" }} onchange={(v) => void setzeProjekt({ targetSet: { id: z.id, defaultEmulator: String(v) } })} optionen={[{ id: "", label: t("projekt-aus-einstellungen") }, ...z.emulators.map((e) => ({ id: e.id, label: e.name })), ...(z.defaultEmulator && !z.emulators.some((e) => e.id === z.defaultEmulator) ? [{ id: z.defaultEmulator, label: z.defaultEmulator }] : [])]} /></label>
+            <label class="pjfld"><span class="l">{t("projekt-startziel-f5")}</span><Auswahl value={z.startOn} label={t("projekt-startziel-f5")} data={{ "data-pj": "ziel-startziel" }} onchange={(v) => void setzeProjekt({ targetSet: { id: z.id, startOn: String(v) } })} optionen={[{ id: "", label: t("projekt-aus-einstellungen") }, { id: "@emulator", label: t("projekt-startziel-emulator") }, ...z.machines.map((m) => ({ id: m.id, label: m.name }))]} /></label>
           {/if}
           {#if z.emulator}<p class="small dim">{t("projekt-emulator-dieses-ziels", { e: z.emulator })}</p>{/if}
         </div>
@@ -39,12 +42,12 @@
         <p class="small dim" data-pj="projektbild-hinweis">{i.previewPossible ? t("projekt-projektbild-hinweis") : t("projekt-projektbild-nicht-moeglich")}</p>
       </div>
     {/if}
-  </section>
+  </Kasten>
 {/if}
 
 <style>
-  .kopf { display: flex; gap: 8px; align-items: baseline; background: none; border: 0; padding: 0; color: var(--text); font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; flex-wrap: wrap; }
-  h4 { margin: 6px 0 0; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--dim); }
-  .block { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
+  .kopf { display: flex; gap: 8px; align-items: baseline; background: none; border: 0; padding: 0; color: var(--text); font: inherit; font-size: var(--fs-3); text-align: left; cursor: pointer; flex-wrap: wrap; }
+  h4 { margin: 6px 0 0; font-size: var(--fs-1); letter-spacing: .05em; text-transform: uppercase; color: var(--dim); }
+  .block { display: flex; flex-direction: column; gap: 8px; padding: var(--s-2); border: 1px solid var(--line); border-radius: var(--r-ctl); }
   .schalter { display: flex; flex-direction: column; gap: 8px; } .sp { flex: 1; }
 </style>

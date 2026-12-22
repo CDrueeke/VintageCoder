@@ -142,7 +142,7 @@ diag-basic-b121-include-nesting = #include "{ $name }": zu tief verschachtelt od
 
 # Fehler B120: #include-Datei nicht gefunden
 # $name: Dateiname | Beispiel: fehlt.bas
-diag-basic-b120-include-not-found = #include "{ $name }": Datei nicht gefunden (bei exportierten Dateien: erst bauen bzw. exportieren)
+diag-basic-b120-include-not-found = #include "{ $name }": Datei nicht gefunden (bei exportierten Dateien: erst den Build starten bzw. exportieren)
 
 # Fehler B100: Zeilennummer größer als das Maximum des Dialekts
 # $digits: die Zeilennummer | Beispiel: 70000
@@ -349,9 +349,10 @@ diag-basic-b133-hex-bits = Hexzahl über { $bits } Bit (größter Wert { $max })
 # $max: größter Wert | Beispiel: 65535
 diag-basic-b133-bin-bits = Binärzahl über { $bits } Bit (größter Wert { $max })
 
-# Fehler B134: Adresse außerhalb 0–65535 (Warnung, wenn die Prüfung auf Warnung steht)
+# Fehler B134: Adresse außerhalb des Bereichs (Warnung, wenn die Prüfung auf Warnung steht)
 # $v: der Wert | Beispiel: 70000
-diag-basic-b134-address-range = Adresse { $v } außerhalb 0–65535
+# $max: größte Adresse des Dialekts | Beispiel: 65535
+diag-basic-b134-address-range = Adresse { $v } außerhalb 0–{ $max }
 
 # Fehler B135: Wert außerhalb 0–255 (Warnung, wenn die Prüfung auf Warnung steht)
 # $v: der Wert | Beispiel: 300
@@ -367,7 +368,7 @@ diag-basic-b136-hex-keyword = Hexzahl grenzt an das Schlüsselwort { $kw }: Leer
 diag-basic-b137-int-range = { $v } passt nicht in eine Ganzzahlvariable (−32768 … 32767)
 
 # Fehler B138: Hex- oder Binärzahl als Sprungziel
-diag-basic-b138-jump-target = Hex/Binär als Sprungziel: Zeilennummern entstehen beim Bauen, Label verwenden (@name)
+diag-basic-b138-jump-target = Hex/Binär als Sprungziel: Zeilennummern entstehen beim Build, Label verwenden (@name)
 
 # Warnung B139: Hexzahl in C-Schreibweise
 diag-basic-b139-c-hex = 0x… ist kein BASIC: Hexzahlen schreibt man { "$" }FF
@@ -375,7 +376,7 @@ diag-basic-b139-c-hex = 0x… ist kein BASIC: Hexzahlen schreibt man { "$" }FF
 # Warnung B140: Hex- oder Binärzahl wird im klassischen Weg nicht umgewandelt
 # $t: das Literal | Beispiel: $FF
 # $file: Name der Quelldatei | Beispiel: spiel.bas
-diag-basic-b140-classic-literal = { $t } wird im klassischen Weg nicht umgewandelt, der Dialekt kennt keine Hex-/Binärzahlen (als natives BASIC bauen: vcc basic { $file }, oder Dezimalzahl schreiben)
+diag-basic-b140-classic-literal = { $t } wird im klassischen Weg nicht umgewandelt, der Dialekt kennt keine Hex-/Binärzahlen (den Build als natives BASIC starten: vcc basic { $file }, oder Dezimalzahl schreiben)
 
 # Fehler B131: Kein freier Kurzname mehr für einen langen Variablennamen
 # $key: der lange Name | Beispiel: punktestand
@@ -383,7 +384,7 @@ diag-basic-b131-no-short-name = Für den Namen '{ $key }' ist kein freier Kurzna
 
 # Warnung B169: Lange Namen bleiben aus, weil ein Befehl an einem Namen oder einer Zahl klebt
 # $word: die Stelle | Beispiel: fori
-diag-basic-b169-long-names-off = Lange Variablennamen bleiben aus: in '{ $word }' klebt ein Befehl (nur die ersten 2 Zeichen eines Namens zählen). Mit Leerzeichen um die Befehle gelten sie von selbst
+diag-basic-b169-long-names-off = In '{ $word }' fehlt ein Leerzeichen vor oder nach einem Befehl, deshalb zählen nur die ersten 2 Zeichen eines Variablennamens. Setze Leerzeichen um die Befehle, dann gelten die langen Namen
 
 # Warnung W313: Lange Namen unterscheiden sich erst nach den signifikanten Zeichen
 # $names: die langen Namen, in Anführungszeichen, mit Komma getrennt | Beispiel: 'punktestand', 'punktezahl'
@@ -835,6 +836,17 @@ diag-basic-b161-convert-failed = Umwandlung in Labels nicht möglich: { $count }
 # Fehler B161: Neu-Nummerieren eines Bereichs nicht möglich, weil Zeilen ohne Nummer vorkommen
 diag-basic-b161-range-labels = Bereich neu nummerieren geht nur im Nummernmodus (es gibt Zeilen ohne Nummer)
 
+# Fehler B161: der neue Startwert des Blocks liegt nicht hinter der Zeile davor
+# $num: neuer Start | Beispiel: 20
+# $other: Zeile davor | Beispiel: 30
+diag-basic-b161-range-before = Start { $num } liegt nicht hinter Zeile { $other } vor dem Block. Wähle einen größeren Start. Es wurde nichts geändert.
+
+# Fehler B161: der neu nummerierte Block reicht bis in die Zeilen dahinter
+# $first: erste neue Nummer | Beispiel: 100
+# $num: letzte neue Nummer | Beispiel: 130
+# $other: erste Zeile nach dem Block | Beispiel: 120
+diag-basic-b161-range-after = Der Block bekäme die Nummern { $first } bis { $num }, danach folgt aber schon Zeile { $other }. Wähle einen kleineren Start oder eine kleinere Schrittweite. Es wurde nichts geändert.
+
 # Fehler B161: Neu-Nummerieren eines Bereichs würde die Reihenfolge der Zeilen ändern
 # $num: neue Nummer | Beispiel: 120
 # $last: davor stehende Nummer | Beispiel: 150
@@ -967,7 +979,7 @@ diag-basic-b177-address-unstable = Adresse des Maschinencodes wird nicht stabil 
 diag-basic-b177-code-too-large = Maschinencode ({ $bytes } Bytes) passt nicht unter { "$" }A000
 
 # Fehler B177: #asm ist hier nicht möglich (Übersetzen ohne Anbindung des Assemblers)
-diag-basic-b177-blob-here = #asm braucht den Bau mit Maschinencode (vcc basic bzw. Bauen in der IDE mit Assembler-Anbindung)
+diag-basic-b177-blob-here = #asm braucht den Build mit Maschinencode (vcc basic bzw. Build in der IDE mit Assembler-Anbindung)
 
 # Fehler B173: Die DATA-Zeilen des Maschinencodes passen nicht mehr hinter die letzte Zeilennummer
 # $last: höchste Zeilennummer | Beispiel: 63000
@@ -1029,7 +1041,7 @@ diag-basic-unset-kept = '{ $word }' bekommt nirgends einen Wert und bleibt unver
 # Warnung B179: Ein nie belegter Kurzname ist dieselbe Variable wie ein langer Name
 # $word: Kurzname | Beispiel: co
 # $long: langer Name | Beispiel: count
-diag-basic-unset-same = '{ $word }' bekommt nirgends einen Wert; im gebauten Programm ist es dieselbe Variable wie '{ $long }'
+diag-basic-unset-same = '{ $word }' bekommt nirgends einen Wert; im Programm aus dem Build ist es dieselbe Variable wie '{ $long }'
 
 # Fehler B177: `data` ist für dieses System nicht möglich
 diag-basic-b177-data-unsupported = `data` hinter `#asm` wird für dieses Zielsystem noch nicht unterstützt (derzeit C64; MEGA65 und Atari legen den Code ohnehin als DATA-Zeilen ab)
@@ -1044,3 +1056,88 @@ diag-basic-b177-block-syntax = Block `#asm name [data]`: Der Name fehlt oder ist
 
 # Fehler B177: Ein #asm-Block ist nicht mit #endasm geschlossen
 diag-basic-b177-block-unclosed = Block `#asm name` ohne `#endasm`
+
+# Fehler B197: Zusatz hinter #include wird nicht verstanden
+# $text: Text hinter dem Pfad | Beispiel: loader fix
+diag-basic-b197-loader-syntax = Zusatz hinter #include nicht verstanden: „{ $text }“. Erlaubt sind loader, at=Adresse und noactivate
+
+# Fehler B197: derselbe Loader zweimal mit verschiedenen Zusätzen
+# $name: Pfad im #include | Beispiel: graphics/hero.vcsprite
+diag-basic-b197-loader-twice = #include "{ $name }" loader steht zweimal mit verschiedenen Zusätzen; behalte eine der beiden Zeilen
+
+# Fehler B197: loader an einer Datei, die kein Medium ist
+# $name: Pfad im #include | Beispiel: lib/text.bas
+diag-basic-b197-loader-not-media = „loader“ geht nur bei Medien (Sprite, Zeichensatz, Bildschirm), „{ $name }“ ist keins
+
+# Fehler B197: loader an einer Stelle ohne Projekt
+diag-basic-b197-loader-not-here = „loader“ braucht einen Build mit Projekt
+
+# Fehler B198: Loader für das System noch nicht vorhanden
+# $system: Zielsystem | Beispiel: atari8
+diag-basic-b198-loader-system = Den Loader gibt es für { $system } noch nicht; die Speicherplätze sind dort nicht geprüft. Ohne „loader“ bindet #include nur die DATA-Zeilen ein
+
+# Fehler B198: Dialekt ohne Loader
+# $dialect: Dialekt | Beispiel: basic7
+diag-basic-b198-loader-dialect = Den Loader gibt es für { $dialect } nicht; er erzeugt das BASIC, das zum System gehört
+
+# Fehler B198: diese Art von Medium lädt der Loader hier nicht
+# $system: Zielsystem | Beispiel: plus4
+diag-basic-b198-loader-kind = Auf { $system } lädt der Loader diese Art von Medium nicht. Ohne „loader“ bindet #include nur die DATA-Zeilen ein
+
+# Fehler B198: VC-20 mit 8 KB oder mehr, eigener Zeichensatz gesperrt
+diag-basic-b198-loader-vic20-charset = Auf dem VC-20 ab 8 KB ist der Loader für Zeichensätze gesperrt: Der VIC sieht nur den Grundspeicher, der Schutz ließe BASIC nur rund 2,4 KB
+
+# Fehler B199: zwei Loader mit demselben Namen
+# $name: Name | Beispiel: hero
+diag-basic-b199-loader-name-twice = Zwei Medien heißen „{ $name }“; die Labels load_{ $name } wären doppelt. Benenne eines um
+
+# Fehler B199: Adresse hinter at= passt nicht
+# $name: Name des Mediums | Beispiel: font
+# $addr: Adresse hexadezimal | Beispiel: 3100
+diag-basic-b199-loader-address = at=${ $addr } passt nicht zu „{ $name }“: Die Adresse muss frei, richtig ausgerichtet und für den Grafikchip sichtbar sein (Hilfe „DATA-Loader“)
+
+# Fehler B199: Bildschirm mit at= und sofortiger Anzeige
+# $name: Name des Mediums | Beispiel: title
+diag-basic-b199-loader-screen-at = „{ $name }“: Angezeigt wird ein Bildschirm immer im Textbildschirm; eine eigene Adresse geht nur mit noactivate
+
+# Fehler B199: kein Platz
+# $name: Name des Mediums | Beispiel: font
+# $bytes: Größe in Byte | Beispiel: 2048
+diag-basic-b199-loader-no-space = Für „{ $name }“ ({ $bytes } Byte) ist kein passender Speicher frei. Nimm weniger Medien, at=Adresse oder noactivate
+
+# Fehler B199: mehr als acht Sprites
+diag-basic-b199-loader-sprites = Es gibt acht Hardwaresprites; mehr Sprite-Medien mit Loader gehen nicht
+
+# Fehler B199: zwei Player/Missile-Medien
+diag-basic-b199-loader-pmg = Der Loader setzt die vier Player nur einmal; binde ein einziges Player/Missile-Medium mit Loader ein
+
+# Fehler B199: Lied lässt sich für den gewählten Platz nicht übersetzen
+# $name: Name | Beispiel: tune
+# $reason: Meldung des Assemblers | Beispiel: Ladeadresse C000 erwartet
+diag-basic-b199-loader-song = Das Lied „{ $name }“ lässt sich für den gewählten Platz nicht übersetzen: { $reason }
+
+# Fehler B199: Loader-Zeilen nicht mehr auffindbar
+# $name: Name | Beispiel: hero
+diag-basic-b199-loader-lost = Die erzeugten Zeilen von load_{ $name } fehlen im Programm; prüfe #define und #if um die Loader-Zeile
+
+# Fehler B199: Code aus #asm liegt im Ziel eines Loaders
+# $name: Name des Mediums | Beispiel: font
+# $code: Adresse hexadezimal | Beispiel: 3800
+diag-basic-b199-loader-code = „{ $name }“ würde den Maschinencode ab ${ $code } überschreiben
+
+# Fehler B199: Programm samt DATA reicht ins Ziel
+# $end: Programmende hexadezimal | Beispiel: 3A10
+# $target: erstes Ziel hexadezimal | Beispiel: 3800
+# $bytes: zu viele Byte | Beispiel: 528
+diag-basic-b199-loader-program = Das Programm samt DATA und Loader reicht bis ${ $end } und damit in das Ziel ab ${ $target } ({ $bytes } Byte zu viel). Weniger Medien, kleinere Medien oder #asm verwenden
+
+# Warnung B200: Variable des Programms, die der Loader überschreibt
+# $name: Variablenname | Beispiel: ZAHL
+diag-basic-b200-loader-variable = Der Loader benutzt die Variablen ZA und ZB; „{ $name }“ ist für BASIC V2 eine davon und wird beim Laden überschrieben
+
+# Warnung B201: wenig freier Speicher
+# $free: freie Byte | Beispiel: 612
+diag-basic-b201-loader-memory = Zwischen Programm und Schutzgrenze bleiben nur { $free } Byte für Variablen und Zeichenketten
+
+# Warnung B202: Großbuchstaben in einer Zeichenkette (Commodore, Startzeichensatz)
+diag-basic-b202-uppercase-in-string = Großbuchstaben in der Zeichenkette sind im Startzeichensatz Grafikzeichen. Für Großschrift auf dem Bildschirm schreibst du sie klein.

@@ -56,7 +56,7 @@ kopierdlg-speicherort = Speicherort
 kopierdlg-waehlen = Wählen …
 
 # Kontext: kopierdlg.rs, label
-kopierdlg-bauordner-build-mitkopieren = Bauordner (build/) mitkopieren
+kopierdlg-bauordner-build-mitkopieren = Build-Ordner (build/) mitkopieren
 
 # Kontext: kopierdlg.rs, label
 kopierdlg-versionsgeschichte-git-mitkopieren = Versionsgeschichte (.git/) mitkopieren

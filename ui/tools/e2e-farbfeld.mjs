@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Ablauftest „Rand der Farbfelder“: weiße Farbfelder (Zeichensatz-Farbwahl, Kachel-Farbleisten, Palette-Editor) sind in allen drei Farbschemata gegen ihre Umgebung abgegrenzt sichtbar (Rand mit Kontrast ≥ 2 : 1 oder Füllung selbst ≥ 2 : 1 zur Umgebung).
+// Ablauftest „Rand der Farbfelder“: weiße Farbfelder (Zeichensatz-Farbwahl, Tile-Farbleisten, Palette-Editor) sind in allen drei Farbschemata gegen ihre Umgebung abgegrenzt sichtbar (Rand mit Kontrast ≥ 2 : 1 oder Füllung selbst ≥ 2 : 1 zur Umgebung).
 // Aufruf: node tools/e2e-farbfeld.mjs <Kopie von testdata/beispiele/c64/gfx_demo> <Kopie von testdata/beispiele/mega65/pal_demo> [Bilderordner]   (Vite :1420, vintagecoder mit VC_TESTBRIDGE=17420 VC_TEST_NO_SPAWN=1 VC_NO_SAVE=1)
 import { webkit } from "playwright";
 import { mkdirSync } from "node:fs";
@@ -11,7 +11,7 @@ const browser = await webkit.launch(); const page = await (await browser.newCont
 const fails = []; let n = 0;
 const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log("FEHLER:", m); } else console.log("ok:", m); };
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message); });
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await page.evaluate(async () => { await window.__vc.setLanguage("de"); });
 const messen = (sel) => page.evaluate((sel) => {
   const rgba = (s) => { const m = (s.match(/[\d.]+/g) ?? [0, 0, 0, 0]).map(Number); return { r: m[0], g: m[1], b: m[2], a: m[3] ?? 1 }; };
@@ -32,7 +32,7 @@ const pruefen = (name, theme, r) => {
   ok(sichtbar, `${theme}: ${name}: Farbfeld grenzt sich ab (Füllung/Umgebung ${r.fuellZuUmgebung.toFixed(1)}, Rand ${r.rand} zu Füllung ${r.randZuFuellung.toFixed(1)}, zu Umgebung ${r.randZuUmgebung.toFixed(1)})`);
 };
 const szenen = [
-  ["zeichensatz", gfx, "graphics/font.vcchar", "button.pc"],
+  ["zeichensatz", gfx, "graphics/font.vcchar", ".cg button.f"],
   ["kacheln", gfx, "graphics/level_tiles.vctiles", ".cg button.f"],
   ["palette", pal, "graphics/pal65.vcpal", "div.fz"],
 ];

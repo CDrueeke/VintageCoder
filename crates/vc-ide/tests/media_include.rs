@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Medien als Include im Bau (Konzept „Include von Medien“, Teil C): gleiche Bytes wie über build/export, kein build/export, Neubau bei Änderung, Altpfad-Hinweis.
+//! Medien als Include im Build (Konzept „Include von Medien“, Teil C): gleiche Bytes wie über build/export, kein build/export, erneuter Build bei Änderung, Altpfad-Hinweis.
 use std::path::PathBuf;
 use vc_ide::build::{build, Ctx};
 

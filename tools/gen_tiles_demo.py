@@ -4,7 +4,7 @@
 # Nach dem Neuerzeugen die englische Kopie anpassen; `python3 tools/examples_en.py pruefen` meldet jede Abweichung im Code.
 """Erzeugt die Daten und Testdateien der Beispiele testdata/beispiele/<system>/tiles_demo (C64, Atari 8 Bit, Plus/4, VC-20, C128, MEGA65).
 
-Die Kacheldaten (data_3x2.inc, data_2x2.inc) haben das Exportformat des Kachel-Editors (Konzept, Anhang A). Der Python-Teil
+Die Tile-Daten (data_3x2.inc, data_2x2.inc) haben das Exportformat des Tile-Editors (Konzept, Anhang A). Der Python-Teil
 unten ist die unabhängige Referenz: er "zeichnet" die Screens selbst in ein Abbild (Zeichen und, wo vorhanden, Farb-RAM)
 und rechnet die CRC-16 (XMODEM) darüber; das Testprogramm rechnet dieselbe CRC über den echten Bildschirm.
 Beim C64 sind demo.inc und die vier tiles_demo_*.asm von Hand geschrieben; bei den anderen Systemen erzeugt dieses Skript
@@ -14,11 +14,11 @@ import argparse, binascii, json, os, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 
-# Gemeinsame Kachelsätze: Kachelgröße, Anzahl der Screens; die Kartengröße (Kacheln) hängt vom Bildschirm ab
-COL_C64 = [1, 2, 5, 7, 13, 14]       # Farbe je Kachel (Farb-RAM-Wert; Bit 3 = Mehrfarbe)
-COL_C64[3] = 8 | 7                    # Kachel 3 mit Mehrfarbbit
+# Gemeinsame Tilesets: Tile-Größe, Anzahl der Screens; die Map-Größe (Tiles) hängt vom Bildschirm ab
+COL_C64 = [1, 2, 5, 7, 13, 14]       # Farbe je Tile (Farb-RAM-Wert; Bit 3 = Mehrfarbe)
+COL_C64[3] = 8 | 7                    # Tile 3 mit Mehrfarbbit
 COL_PLUS4 = [0x71, 0x42, 0x55, 0x6f, 0x5d, 0x3e]   # Attribut-Byte: Helligkeit * 16 + Farbton
-PROPS = [0, 1, 1, 2, 4, 5]            # Eigenschaftenbyte je Kachel
+PROPS = [0, 1, 1, 2, 4, 5]            # Eigenschaftenbyte je Tile
 
 SYSTEMS = {
     'c64': dict(
@@ -115,7 +115,7 @@ def render(Y, s, cells, maps_sc, draw=None, rows=None):
 
 
 def rle(vals):
-    """Lauflängenkodierung wie im Export der Screen-Bank (Option "rle"): Paare Kachelnummer, Anzahl (1-255), über die ganze Karte."""
+    """Lauflängenkodierung wie im Export der Screen-Bank (Option "rle"): Paare Tile-Nummer, Anzahl (1-255), über die ganze Map."""
     out, i = [], 0
     while i < len(vals):
         j = i
@@ -141,7 +141,7 @@ def bytes_lines(label, vals, per=16):
 def new_routines(color):
     """Prüfroutinen für tile_erase, tile_restore und tile_row (Kapitel K6); der Text steht bei allen Systemen gleich in demo.inc (beim C64 von Hand eingefügt)."""
     chk = lambda k: ('check EXP_%s_SCR, EXP_%s_COL' % (k, k)) if color else ('check EXP_%s_SCR' % k)
-    return """; t_erase - tile_erase: Screen 1 (lv2_id) wählen, nur die Karten-Kacheln bei (3,4) und rechts unten zeichnen; Ausgabe wie t_screen1.
+    return """; t_erase - tile_erase: Screen 1 (lv2_id) wählen, nur die Map-Tiles bei (3,4) und rechts unten zeichnen; Ausgabe wie t_screen1.
 t_erase:
         jsr clear_all
         screen_select lv2_id
@@ -153,19 +153,19 @@ t_erase:
         jsr tile_erase
         %s
 
-; t_erase_at - tile_erase einzeln für den Test: ZP_X, ZP_Y = Kachelposition (Screen 1 ist schon gewählt, siehe setup mem).
+; t_erase_at - tile_erase einzeln für den Test: ZP_X, ZP_Y = Tile-Position (Screen 1 ist schon gewählt, siehe setup mem).
 t_erase_at:
         jsr tile_erase
         rts
 
-; t_restore - tile_restore (Rechteck 4 x 3 ab (2,1) aus der Karte von Screen 1); Ausgabe wie t_screen1.
+; t_restore - tile_restore (Rechteck 4 x 3 ab (2,1) aus der Map von Screen 1); Ausgabe wie t_screen1.
 t_restore:
         jsr clear_all
         screen_select lv2_id
         tile_restore 2, 1, 4, 3
         %s
 
-; t_restore_bg - Hintergrundwiederherstellung: Screen 1 zeichnen, eine Figur (Kachel 4, 3 x 2) darüber setzen, dann das Rechteck neu
+; t_restore_bg - Hintergrundwiederherstellung: Screen 1 zeichnen, eine Figur (Tile 4, 3 x 2) darüber setzen, dann das Rechteck neu
 ;   zeichnen; das Ergebnis muss wieder Screen 1 sein.
 t_restore_bg:
         jsr clear_all
@@ -174,7 +174,7 @@ t_restore_bg:
         tile_restore 2, 2, 3, 2
         %s
 
-; t_row - tile_row: Kachelzeile 5 mit Kachel 3 füllen; Ausgabe wie t_screen1.
+; t_row - tile_row: Tile-Zeile 5 mit Tile 3 füllen; Ausgabe wie t_screen1.
 t_row:
         jsr clear_all
         tile_row 5, 3
@@ -189,8 +189,8 @@ def demo_inc(Y):
     zp = Y['zp_crc']
     lines = []
     A = lines.append
-    A('; Gemeinsamer Teil des Beispiels tiles_demo (%s): zeigt die Kachel-Bibliothek (#include <%s/tiles.asm>) und enthält die' % (Y['title'], Y['lib']))
-    A('; Prüfroutinen für vcc test. Die vier Programme tiles_demo_*.asm unterscheiden sich nur in Kachelgröße (DEMO_SET = 3 für')
+    A('; Gemeinsamer Teil des Beispiels tiles_demo (%s): zeigt die Tile-Bibliothek (#include <%s/tiles.asm>) und enthält die' % (Y['title'], Y['lib']))
+    A('; Prüfroutinen für vcc test. Die vier Programme tiles_demo_*.asm unterscheiden sich nur in Tile-Größe (DEMO_SET = 3 für')
     A('; 3x2, 2 für 2x2), TILE_SMC und TILE_MAPRAM; sie legen diese Schalter fest und binden dann diese Datei ein.')
     A('; Erzeugt von tools/gen_tiles_demo.py (nicht von Hand ändern).')
     A('.target %s' % Y['target'])
@@ -199,7 +199,7 @@ def demo_inc(Y):
     for inc in Y.get('includes', []):
         A(inc)
     A('')
-    A('; ZP für die Prüfroutinen (außerhalb der Kachelgruppe $F7-$FE)')
+    A('; ZP für die Prüfroutinen (außerhalb der Tile-Gruppe $F7-$FE)')
     A('.const ZP_CRC = $%02x             ; CRC-16 (2 Byte)' % zp)
     A('.const ZP_PTR = $%02x             ; Zeiger auf die zu prüfenden Daten (2 Byte)' % (zp + 2))
     A('.const ZP_X   = $%02x' % (zp + 4))
@@ -222,7 +222,7 @@ def demo_inc(Y):
     A('.endif')
     A('')
     A('.ifndef DEMO_RLE')
-    A('.const DEMO_RLE = 0                ; 1 = Karten lauflängenkodiert (levels_rle_*), TILE_RLE und TILE_MAPRAM kommen aus der Programmdatei')
+    A('.const DEMO_RLE = 0                ; 1 = Maps lauflängenkodiert (levels_rle_*), TILE_RLE und TILE_MAPRAM kommen aus der Programmdatei')
     A('.endif')
     A('.if DEMO_RLE')
     A('        tiles_use hg_c0, hg_col, hg_props, hg_tw, hg_th, hg_count, levels_rle_lo, levels_rle_hi, levels_tiles_w, levels_tiles_h')
@@ -244,13 +244,13 @@ def demo_inc(Y):
             A('        ' + l)
     A('        jsr clear_all')
     A('        screen_draw lv1_id          ; Screen 0 wählen und zeichnen')
-    A('        tile_draw 3, 5, 2           ; Kachel 3 an Kachelposition (5, 2), nur Konstanten')
+    A('        tile_draw 3, 5, 2           ; Tile 3 an Tile-Position (5, 2), nur Konstanten')
     A('        tile_draw_color 1, 0, 0, %d' % Y['fcol'])
-    A('        tile_fill 4, FX, FY, 2, 2   ; 2 x 2 Kacheln der Kachel 4')
+    A('        tile_fill 4, FX, FY, 2, 2   ; 2 x 2 Tiles des Tiles 4')
     A('        lda #1')
     A('        ldx #4')
     A('        ldy #6')
-    A('        jsr tile_put                ; Laufzeit: A = Kachel, X = Spalte, Y = Zeile')
+    A('        jsr tile_put                ; Laufzeit: A = Tile, X = Spalte, Y = Zeile')
     if mailbox:
         A('        test_end')
     else:
@@ -412,7 +412,7 @@ def demo_inc(Y):
     A('        screen_draw lv2_id')
     A('        rts')
     A('')
-    A('t_rows:                             ; Kachelzeilen 3..5 von Screen 3')
+    A('t_rows:                             ; Tile-Zeilen 3..5 von Screen 3')
     A('        jsr clear_all')
     A('        screen_select lv3_id')
     A('        lda #3')
@@ -444,7 +444,7 @@ def demo_inc(Y):
     A('        ' + chk('PUT'))
     A('')
     A(new_routines(color))
-    A('''t_map_get:                          ; X = Spalte, Y = Zeile von Screen 2 (lv2_id) -> A = Kachelnummer
+    A('''t_map_get:                          ; X = Spalte, Y = Zeile von Screen 2 (lv2_id) -> A = Tile-Nummer
         stx ZP_X
         sty ZP_Y
         screen_select lv2_id
@@ -462,7 +462,7 @@ t_prop:
 ''')
     A('; ---------------------------------------------------------------- Laufzeit der Bibliothek (einmal, hinter dem Programm)')
     A('        tiles_runtime')
-    A('        .assert * <= $%04x, "Programm überschreitet die Grenze des freien Speichers (Bildschirm, Display-Liste oder Karte)"' % Y['limit'])
+    A('        .assert * <= $%04x, "Programm überschreitet die Grenze des freien Speichers (Bildschirm, Display-Liste oder Map)"' % Y['limit'])
     if mailbox:
         A('')
         A('        .org $3800                  ; Display-Liste (darf keine 1-KB-Grenze überschreiten)')
@@ -483,7 +483,7 @@ def vcprj(Y):
     files = ['tiles_demo_3x2_ptr.asm', 'tiles_demo_3x2_smc.asm', 'tiles_demo_3x2_rle.asm', 'tiles_demo_2x2_ptr.asm', 'tiles_demo_2x2_smc.asm']
     d = {"format": 1,
          "project": {"name": "%s: tiles_demo" % Y['title'].split(' (')[0],
-                     "description": "Kachel-Bibliothek #include <%s/tiles.asm>: 3x2- und 2x2-Kacheln, Zeiger-, SMC- und RLE-Version, Test mit vcc test" % Y['lib']},
+                     "description": "Tile-Bibliothek #include <%s/tiles.asm>: 3x2- und 2x2-Tiles, Zeiger-, SMC- und RLE-Version, Test mit vcc test" % Y['lib']},
          "targets": [t], "sources": [{"targets": [t['id']], "kind": "asm", "files": files}], "main": files[0]}
     return json.dumps(d, indent=2, ensure_ascii=False) + '\n'
 
@@ -507,7 +507,7 @@ def gen(key, Y):
         s = dict(tw=tw, th=th, mw=mw, mh=mh, count=6, screens=3)
         cells, maps = build(s, (mw, mh))
         n = s['count']
-        L = ['; Kachelsatz hg (%s) und Screen-Bank levels, von Hand im Exportformat des Kachel-Editors (Konzept, Anhang A).' % name,
+        L = ['; Tileset hg (%s) und Screen-Bank levels, von Hand im Exportformat des Tile-Editors (Konzept, Anhang A).' % name,
              '; Erzeugt von tools/gen_tiles_demo.py (die Daten sind frei erfunden, kein Bildinhalt).', '']
         for k in range(tw * th):
             L += bytes_lines('hg_c%d' % k, cells[k])
@@ -528,7 +528,7 @@ def gen(key, Y):
 
         # Szenarien: (Name, Bild); Positionen für Systeme mit kleinem Bildschirm angepasst (FX/FY)
         fx, fy = (6, 6) if key == 'c64' else (min(6, mw - 2), min(6, mh - 2))
-        put_calls = [(5, 2, 3), (0, mw - 1, mh - 1), (3, 0, 0)]                      # tile_put: A = Kachel, X = Spalte, Y = Zeile
+        put_calls = [(5, 2, 3), (0, mw - 1, mh - 1), (3, 0, 0)]                      # tile_put: A = Tile, X = Spalte, Y = Zeile
         macro_draw = [(3, 5, 2, None), (1, 0, 0, 14)] + [(4, fx + dx, fy + dy, None) for dy in (0, 1) for dx in (0, 1)]
         if key == 'c64':
             macro_draw = [(3, 5, 2, None), (1, 0, 0, 14), (4, 6, 6, None), (4, 7, 6, None), (4, 6, 7, None), (4, 7, 7, None)]
@@ -539,7 +539,7 @@ def gen(key, Y):
             'ROWS': R(maps[2], rows=(3, 6)),
             'MACRO': R(None, draw=macro_draw),
             'PUT': R(None, draw=[(t, x, y, None) for (t, x, y) in put_calls]),
-            # tile_erase: zwei Kacheln der Karte von Screen 1 (3,4) und rechts unten; tile_restore: Rechteck 4 x 3 ab (2,1); tile_row: Zeile 5 aus Kachel 3
+            # tile_erase: zwei Tiles der Map von Screen 1 (3,4) und rechts unten; tile_restore: Rechteck 4 x 3 ab (2,1); tile_row: Zeile 5 aus Tile 3
             'ERASE': R(None, draw=[(maps[1][4][3], 3, 4, None), (maps[1][mh - 1][mw - 1], mw - 1, mh - 1, None)]),
             'RESTORE': R(None, draw=[(maps[1][y][x], x, y, None) for y in range(1, 4) for x in range(2, 6)]),
             'ROW': R(None, draw=[(3, x, 5, None) for x in range(mw)]),
@@ -556,7 +556,7 @@ def gen(key, Y):
             E.append('.const DEMO_FY = %d' % fy)
             mid3 = [(0, 0), (mw - 1, mh - 1), (3, 4)]
             if Y['mode'] == 'mailbox':
-                E.append('; Selbsttest: drei Stellen der Karte von Screen 1 (Spalte, Zeile, Kachelnummer, Eigenschaftenbyte)')
+                E.append('; Selbsttest: drei Stellen der Map von Screen 1 (Spalte, Zeile, Tile-Nummer, Eigenschaftenbyte)')
                 for i, (x, y) in enumerate(mid3):
                     t = maps[1][y][x]
                     E += ['.const SELF_X%d = %d' % (i, x), '.const SELF_Y%d = %d' % (i, y), '.const SELF_T%d = %d' % (i, t), '.const SELF_P%d = %d' % (i, PROPS[t])]
@@ -588,16 +588,16 @@ def gen(key, Y):
         put_max = 150 if tw * th <= 4 else 190              # 150 Zyklen für 2x2 (Konzept 6.4), sonst anteilig
         for (t, x, y) in put_calls:
             img = sc['PUT']
-            tc = {"name": "tile_put: Kachel %d nach (%d,%d)%s" % (t, x, y, ', Zyklen' if Y['cycles_tests'] else ''),
+            tc = {"name": "tile_put: Tile %d nach (%d,%d)%s" % (t, x, y, ', Zyklen' if Y['cycles_tests'] else ''),
                   "setup": {"a": str(t), "x": x, "y": y}, "call": "tile_put",
                   "expect": cell_exprs(img, y, x, t), "timeoutMs": 2000}
             if Y['cycles_tests']:
                 tc["cycles"] = {"max": put_max, "level": "error"}
             tests.append(tc)
-        tests.append({"name": "tile_erase zweimal: Kacheln der Karte neu gezeichnet (Referenz)", "call": "t_erase", "expect": ["a == 0"], "timeoutMs": 20000})
-        tests.append({"name": "tile_restore 4 x 3 aus der Karte (Referenz)", "call": "t_restore", "expect": ["a == 0"], "timeoutMs": 20000})
+        tests.append({"name": "tile_erase zweimal: Tiles der Map neu gezeichnet (Referenz)", "call": "t_erase", "expect": ["a == 0"], "timeoutMs": 20000})
+        tests.append({"name": "tile_restore 4 x 3 aus der Map (Referenz)", "call": "t_restore", "expect": ["a == 0"], "timeoutMs": 20000})
         tests.append({"name": "tile_restore stellt den Hintergrund unter einer Figur wieder her (= Screen 1)", "call": "t_restore_bg", "expect": ["a == 0"], "timeoutMs": 20000})
-        tests.append({"name": "tile_row: Zeile 5 aus Kachel 3 (Referenz)", "call": "t_row", "expect": ["a == 0"], "timeoutMs": 20000})
+        tests.append({"name": "tile_row: Zeile 5 aus Tile 3 (Referenz)", "call": "t_row", "expect": ["a == 0"], "timeoutMs": 20000})
         for (x, y) in [(0, 0), (mw - 1, mh - 1), (3, 4)]:
             t = maps[1][y][x]
             tests.append({"name": "screen_map_get (%d,%d) von Screen 1 = %d" % (x, y, t), "setup": {"x": x, "y": y},
@@ -605,7 +605,7 @@ def gen(key, Y):
             tests.append({"name": "tile_prop (%d,%d) von Screen 1 = %d" % (x, y, PROPS[t]), "setup": {"x": x, "y": y},
                           "call": "t_prop", "expect": ["a == %d" % PROPS[t]], "timeoutMs": 2000})
         if Y['cycles_tests']:
-            # Screen 1 ist gewählt, wenn tz_idx ($FE) = 1 ist (Karte direkt im ROM-Kartenfeld); tz_t ($FD) trägt die Höhe von tile_restore_a
+            # Screen 1 ist gewählt, wenn tz_idx ($FE) = 1 ist (Map direkt im ROM-Map-Feld); tz_t ($FD) trägt die Höhe von tile_restore_a
             ce, cr, cw = CYC[name]
             tests.append({"name": "tile_erase (3,4): Zyklen", "setup": {"x": 3, "y": 4, "mem": {"$fe": 1}}, "call": "tile_erase",
                           "cycles": {"max": ce, "level": "error"}, "timeoutMs": 2000})
@@ -614,17 +614,17 @@ def gen(key, Y):
             tests.append({"name": "tile_row_a: Zeile 5, Zyklen", "setup": {"a": 3, "y": 5}, "call": "tile_row_a",
                           "cycles": {"max": cw, "level": "error"}, "timeoutMs": 2000})
         if Y['cycles_tests']:
-            tests.append({"name": "screen_draw 1 (ganze Kachelebene) Zyklen", "call": "t_draw_only", "cycles": {"max": 40000, "level": "hint"}, "timeoutMs": 20000})
+            tests.append({"name": "screen_draw 1 (ganze Tile-Ebene) Zyklen", "call": "t_draw_only", "cycles": {"max": 40000, "level": "hint"}, "timeoutMs": 20000})
         variants = [('ptr', False, False), ('smc', True, False)] + ([('rle', False, True)] if name == '3x2' else [])
         for var, smc, use_rle in variants:
             vt = list(tests)
             if use_rle:
                 mp0 = [v for row in maps[1] for v in row]
-                vt.append({"name": "RLE: Karte von Screen 1 liegt entpackt bei $%04x" % Y['mapram'], "call": "t_screen1_nocheck",
+                vt.append({"name": "RLE: Map von Screen 1 liegt entpackt bei $%04x" % Y['mapram'], "call": "t_screen1_nocheck",
                            "expect": ["[$%04x] == %d" % (Y['mapram'] + i, mp0[i]) for i in (0, 1, mw + 1, mw * mh - 1)], "timeoutMs": 20000})
             if smc and name == '3x2':
                 mp = [v for row in maps[1] for v in row]
-                vt.append({"name": "TILE_MAPRAM: Karte von Screen 1 liegt nach screen_select bei $%04x" % Y['mapram'], "call": "t_screen1_nocheck",
+                vt.append({"name": "TILE_MAPRAM: Map von Screen 1 liegt nach screen_select bei $%04x" % Y['mapram'], "call": "t_screen1_nocheck",
                            "expect": ["[$%04x] == %d" % (Y['mapram'] + i, mp[i]) for i in (0, 1, mw + 1, mw * mh - 1)], "timeoutMs": 20000})
             static = [{"check": "overlap"}, {"check": "zeropage", "forbid": Y['zp_forbid']},
                       {"check": "cycles", "label": "tile_put", "max": put_max, "level": "error"}]
@@ -645,13 +645,13 @@ def gen(key, Y):
                 spec["tests"] = vt
             open(os.path.join(OUT, 'tiles_demo_%s_%s.vctest' % (name, var)), 'w', encoding='utf-8').write(json.dumps(spec, indent=1, ensure_ascii=False) + '\n')
             if Y['generate_asm']:
-                a = ['; Kachel-Bibliothek, Variante %s_%s, siehe demo.inc' % (name, var), '.const DEMO_SET = %d' % tw,
+                a = ['; Tile-Bibliothek, Variante %s_%s, siehe demo.inc' % (name, var), '.const DEMO_SET = %d' % tw,
                      '.const TILE_SMC = %d' % (1 if smc else 0)]
                 if use_rle:
-                    a += ['.const DEMO_RLE = 1                ; Karten lauflängenkodiert (Zeigerversion, ROM-tauglich)', '.const TILE_RLE = 1',
+                    a += ['.const DEMO_RLE = 1                ; Maps lauflängenkodiert (Zeigerversion, ROM-tauglich)', '.const TILE_RLE = 1',
                           '.const TILE_MAPRAM = $%04x     ; Ziel des Entpackens' % Y['mapram']]
                 if smc and name == '3x2':
-                    a.append('.const TILE_MAPRAM = $%04x     ; Karte beim Wählen in den RAM-Puffer kopieren' % Y['mapram'])
+                    a.append('.const TILE_MAPRAM = $%04x     ; Map beim Wählen in den RAM-Puffer kopieren' % Y['mapram'])
                 a.append('.include "demo.inc"')
                 open(os.path.join(OUT, 'tiles_demo_%s_%s.asm' % (name, var)), 'w', encoding='utf-8').write('\n'.join(a) + '\n')
         print(key, name, {k2: ('%04x' % crc(v[0]), '%04x' % crc(v[1])) for k2, v in sc.items()})
@@ -662,7 +662,7 @@ if __name__ == '__main__':
         description="""Erzeugt die Daten und Testdateien der Beispiele testdata/beispiele/<system>/tiles_demo (C64, Atari 8 Bit, Plus/4, VC-20, C128, MEGA65).
 
 Je System werden in testdata/beispiele/<system>/tiles_demo geschrieben (UTF-8, vorhandene Dateien werden überschrieben, der Ordner wird bei Bedarf angelegt):
-die Kacheldaten data_3x2.inc und data_2x2.inc (Exportformat des Kachel-Editors), die Testbeschreibungen tiles_demo_<größe>_<variante>.vctest und - außer beim
+die Tile-Daten data_3x2.inc und data_2x2.inc (Exportformat des Tile-Editors), die Testbeschreibungen tiles_demo_<größe>_<variante>.vctest und - außer beim
 C64, wo sie von Hand geschrieben sind - demo.inc und die tiles_demo_*.asm. Der Python-Teil ist die unabhängige Referenz: er zeichnet die Screens selbst in ein Abbild
 und rechnet die CRC-16 (XMODEM) darüber. ACHTUNG: Ein Lauf erzeugt viele Dateien. Pfade gelten relativ zum Repository (aus dem Ort des Skripts bestimmt);
 der Arbeitsordner ist egal.""",

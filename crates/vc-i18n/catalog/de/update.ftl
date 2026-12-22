@@ -116,7 +116,7 @@ update-p1-utc-source-p3 = { $p1 } UTC  { $source }  { $p3 }
 update-diese-installation-stammt-aus-einem-linux = Diese Installation stammt aus einem Linux-Paket. Neue Versionen installierst du mit deiner Paketverwaltung (beide Pakete, vintagecoder und vintagecoder-cli, in gleicher Version); die Pakete stehen auf der Releaseseite.
 
 # Kontext: update.rs, Text
-update-diese-installation-wurde-aus-dem-quelltext = Diese Installation wurde aus dem Quelltext gebaut. Hole den neuen Stand mit git und baue ihn neu.
+update-diese-installation-wurde-aus-dem-quelltext = Diese Installation stammt aus einem Build des Quelltexts. Hole den neuen Stand mit git und starte den Build neu.
 
 # Kontext: manuell
 update-die-versionsliste-hat-das-format-n = Die Versionsliste hat das Format { $n }; diese Version von VintageCoder kennt höchstens { $max }

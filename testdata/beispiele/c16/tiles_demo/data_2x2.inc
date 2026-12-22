@@ -1,12 +1,12 @@
-; Kachelsatz hg (2x2) und Screen-Bank levels im Exportformat des Kachel-Editors (Konzept, Anhang A), hier aber von
+; Tileset hg (2x2) und Screen-Bank levels im Exportformat des Tile-Editors (Konzept, Anhang A), hier aber von
 ; tools/gen_tiles_demo.py erzeugt (die Daten sind frei erfunden, kein Bildinhalt).
 ;
-; Kachelsatz hg: 6 Kacheln, jede 2x2 Zeichenzellen gross.
-;   hg_c0..hg_c3  eine Tabelle je Zelle (planar): Index = Kachelnummer, Wert = Bildschirmcode der Zelle k; Zellen zeilenweise (k = Zeile * 2 + Spalte)
-;   hg_col         Farb-RAM-Byte je Kachel (TED-Farbwert: Farbton + 16 * Helligkeit)
-;   hg_props       Eigenschaftenbyte je Kachel (frei erfundene Beispielwerte; P_SOLID = 1 ist ein Bit davon)
-;   hg_tw, hg_th, hg_count  Breite und Hoehe in Zellen und Anzahl der Kacheln
-; Screen-Bank levels: 3 Karten (levels_map0..2), jede levels_tiles_w x levels_tiles_h Bytes zeilenweise mit Kachelnummern;
+; Tileset hg: 6 Tiles, jede 2x2 Zeichenzellen gross.
+;   hg_c0..hg_c3  eine Tabelle je Zelle (planar): Index = Tile-Nummer, Wert = Bildschirmcode der Zelle k; Zellen zeilenweise (k = Zeile * 2 + Spalte)
+;   hg_col         Farb-RAM-Byte je Tile (TED-Farbwert: Farbton + 16 * Helligkeit)
+;   hg_props       Eigenschaftenbyte je Tile (frei erfundene Beispielwerte; P_SOLID = 1 ist ein Bit davon)
+;   hg_tw, hg_th, hg_count  Breite und Hoehe in Zellen und Anzahl der Tiles
+; Screen-Bank levels: 3 Maps (levels_map0..2), jede levels_tiles_w x levels_tiles_h Bytes zeilenweise mit Tile-Nummern;
 ;   levels_screens ist die Adresstabelle (zuerst alle Low-Bytes, dann alle High-Bytes: .lohifill); lv1_id..lv3_id sind die Screen-Nummern 0..2.
 
 hg_c0:  .byte $11,$18,$1f,$26,$2d,$34

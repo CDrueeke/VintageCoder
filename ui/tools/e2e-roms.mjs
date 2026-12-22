@@ -13,7 +13,7 @@ writeFileSync(join(dir, "pack.zip"), "PK");
 const browser = await webkit.launch(); const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: [] }); const page = await ctx.newPage();
 const fails = []; let n = 0; const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log("FEHLER:", m); } else console.log("ok:", m); };
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message); });
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await page.evaluate(async () => { await window.__vc.setLanguage("de"); });
 await page.locator("[data-act=einstellungen]").click(); await page.waitForTimeout(500);
 await page.locator("[data-es=pagebtn][data-s=roms]").click(); await page.waitForTimeout(700);

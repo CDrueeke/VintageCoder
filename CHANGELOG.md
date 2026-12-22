@@ -4,6 +4,51 @@ Die Versionsnummer hat die Form `MAJOR.MINOR.PATCH`. Solange sie unter 1.0 liegt
 einen Bruch bei Projektdateien oder Einstellungen und `PATCH` für Fehlerkorrekturen. Die Nummer und die Tags (`vMAJOR.MINOR.PATCH`) legt
 der Projektinhaber fest. Änderungen für die nächste Version stehen unter „Unveröffentlicht“.
 
+## 0.5.0
+
+### Neu
+
+- **Hilfe immer im eigenen Fenster:** Ein neuer Schalter in den Einstellungen öffnet jeden Weg zur Hilfe im Hilfe-Fenster.
+- **Neuer Rahmen der Oberfläche:** Bedienelemente für Build, Starten und Debuggen in der Kopfzeile überarbeitet, beschriftete Debug-Leiste, einheitliche Ansichten.
+- **Debugger:** Labels statt Zahlen, Aufrufkette, Stack, Bild mit Rasterstrahl, Takte, Rückblick, Haltepunkt auf einer Rasterzeile und eine Zeitlupe, die die aktuelle Zeile zeigt.
+- **BASIC-Debugger für den C64** (BASIC V2 in VICE 3.10, experimentell).
+- **Fenster lösen:** Hilfe, Code-Editoren, Hex, Speicherkarte, Register-Designer und Debugger lassen sich in eigene Fenster legen, auch durch Ziehen eines Reiters.
+- **Register-Designer** für Chip-Register mit Code für Assembler und BASIC.
+- **Geführte Tour** durch die Oberfläche.
+- **Scrollende Karten (C64)** mit Bibliothek, Map-Editor für große Maps und dem Beispiel „Münzpfad“.
+- **Denise** als zusätzlicher C64-Emulator zum Starten.
+- **ToDo-Anmerkungen** im Editor und frei wählbare **Syntaxfarben**.
+- **DATA-Loader für BASIC** (experimentell, am C64 geprüft).
+- **Beispiele öffnen sich als Arbeitskopie.**
+- **Systemreferenzen** für C64, MEGA65 und Atari 8-Bit sowie ein VCASM-Entwicklerhandbuch.
+
+### Geändert
+
+- **Die Anbindung eines echten MEGA65 und der BASIC-Debugger gelten als experimentell.**
+- **Lizenz der Dokumentation:** CC BY 4.0, Codebeispiele MIT-0.
+- **MEGA65:** Der Weg über Fremdwerkzeuge entfällt.
+
+### Behoben
+
+- **Hex-Ansicht:** Die Spaltenüberschriften stehen wieder über ihren Werten.
+- **Projektbaum:** Das Kontextmenü einer Datei hat den im Handbuch genannten Eintrag „Als Hex ansehen (nur Lesen)“.
+- **45GS02:** Zyklenangaben nach Messung am MEGA65 berichtigt; die Befehlsreferenz wurde fachlich geprüft und berichtigt.
+- **Assembler:** `.branchlong auto` verlängert keine Sprünge mehr unnötig; verständliche Meldungen bei fehlenden Argumenten.
+- **Debugger:** Der Emulator läuft nach dem Beenden nicht mehr weiter; „Schritt hinaus“ endet nicht mehr am nächsten Interrupt; der erste Start wartet auf das Ende des Builds.
+- **Linux:** Menüs bei Zoom 150 % werden nicht mehr abgeschnitten, Fenster wachsen unter Wayland nicht mehr, und das Fenster startet nicht mehr von selbst maximiert.
+- **Windows:** „Im Ordner zeigen“ und relative Pfade funktionieren.
+- Viele kleinere Fehler bei Zoom, Dialogen, Projektbaum und Fenstern behoben.
+- **Speichern überschreibt keine Änderungen von außen mehr ungefragt.** Wurde eine Datei seit dem Laden an anderer Stelle geändert, wirst du gefragt: meine Fassung speichern, fremde Fassung laden oder abbrechen. Gilt für den Code-Editor und die Grafik-, Musik- und Disk-Editoren.
+- **Einleseroutine beim Export:** Mehrteilige Medien werden vollständig geladen; die Farben eines Bildschirms landen im Farb-RAM ($D800).
+- **BASIC:** `RESUME NEXT` gilt nicht mehr als `NEXT` ohne `FOR`; die Labels eines `#asm`-Blocks überstehen das Umwandeln zwischen Zeilennummern und Labels.
+- **Assembler:** `.pc = …` setzt keine Adresse; dafür gibt es jetzt die Warnung W223 mit Hinweis auf `.org` bzw. `*=`. Die erzeugten Dateien bleiben unverändert.
+- **Eingabe-Bibliothek:** `input_wait_release` wartet wirklich auf das Loslassen; `input_paddle` liest auf C64, C128 und MEGA65 Port 2 (am MEGA65 nicht am Gerät geprüft).
+- **MEGA65-Includes und Registerbeschreibungen** berichtigt (KERNAL-Einsprünge, Bildschirm und Farb-RAM, Hypervisor-Register, DOS-Variablen in Bank 1). Namen und Werte sind unverändert.
+
+### Bekannte Einschränkungen
+
+- MEGA65 mit den Open ROMs: BASIC-Programme (ab `$2001`, ohne SYS-Zeile) führen die Open ROMs nicht aus, der Emulator zeigt nur „READY.“. Das betrifft alle BASIC-Beispiele, auch mit `#asm`. Nimm dafür das Original-ROM; VintageCoder weist beim Start darauf hin.
+
 ## 0.4.0
 
 ### Neu
@@ -32,7 +77,6 @@ der Projektinhaber fest. Änderungen für die nächste Version stehen unter „U
 - **Windows: Tastenkürzel (F5, F7 …) funktionieren wieder.**
 - Viele kleinere Fehler behoben.
 
-## 0.3.1“ in `release/CHANGELOG.public.md`. Nur belegte Funktionen; Lagerhaus ist nicht enthalten.
 
 ## 0.3.1
 

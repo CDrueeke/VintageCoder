@@ -19,7 +19,7 @@ class Kuerzel(unittest.TestCase):
         sys.path.insert(0, str(ROOT / "tools")); import check_kuerzel as c
         menues, pfade = c.menuepfade()
         self.assertEqual(menues, ["Datei", "Bearbeiten", "Ansicht", "Projekt", "Hilfe"])
-        for p in [("Bearbeiten", "Markdown", "Fett"), ("Bearbeiten", "Markdown"), ("Projekt", "Debuggen", "Weiter"), ("Ansicht", "Bereiche", "Layout zurücksetzen"), ("Projekt", "Projekt bauen")]:
+        for p in [("Bearbeiten", "Markdown", "Fett"), ("Bearbeiten", "Markdown"), ("Projekt", "Debuggen", "Weiter"), ("Ansicht", "Bereiche", "Layout zurücksetzen"), ("Projekt", "Build starten")]:
             self.assertIn(p, pfade)
         self.assertNotIn(("Bearbeiten", "Fett"), pfade)
 

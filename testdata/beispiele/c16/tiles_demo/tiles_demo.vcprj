@@ -2,7 +2,7 @@
   "format": 1,
   "project": {
     "name": "C16: tiles_demo",
-    "description": "Kachel-Bibliothek #include <plus4/tiles.asm>: 3x2- und 2x2-Kacheln, Zeiger- und SMC-Version, Test mit vcc test"
+    "description": "Tile-Bibliothek #include <plus4/tiles.asm>: 3x2- und 2x2-Tiles, Zeiger- und SMC-Version, Test mit vcc test"
   },
   "targets": [
     {

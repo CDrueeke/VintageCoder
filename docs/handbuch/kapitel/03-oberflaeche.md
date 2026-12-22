@@ -21,20 +21,19 @@ teil: Teil I: Einstieg
 
 ### Das Gerüst des Fensters
 
-Oben stehen die **Kopfzeile** und darunter, wo es sie gibt, eine **zweite Reihe**. Darunter liegt die Arbeitsfläche, ganz unten die **Statusleiste**. Die Hauptbereiche wechselst du in der Kopfzeile; was die Arbeitsfläche zeigt, hängt vom Hauptbereich ab.
+Oben steht die **Kopfzeile**. Darunter liegt die Arbeitsfläche, ganz unten die **Statusleiste**. Die Hauptbereiche wechselst du in der Kopfzeile; bei **Projekt**, **Grafik** und **Daten** zeigt der aktive Knopf zusätzlich den gewählten Unterbereich mit einem Dreieck (zum Beispiel **Grafik · Sprites ▾**), und ein Klick darauf öffnet ein Menü mit den Unterbereichen. was die Arbeitsfläche zeigt, hängt vom Hauptbereich ab.
 
 ![Das Hauptfenster im Bereich „Code“. Oben die Kopfzeile mit dem Projektnamen und den Hauptbereichen von „Startseite“ bis „Debug“. Links die Seitenleiste „PROJEKT“ mit dem Dateibaum, in der Mitte der Editor mit jumprun.asm, darunter die Ablage mit dem Reiter „Ausgabe“, rechts das Panel „Maschine“, ganz unten die Statusleiste.](bild:ui-gesamt "Das Hauptfenster im Überblick: Kopfzeile, Seitenleiste, Editor, Ablage, Panel Maschine und Statusleiste.")
 
 | Zone | Wofür sie da ist |
 |---|---|
 | **Menüleiste** | Datei, Bearbeiten, Ansicht, Projekt, Hilfe. Auf dem Mac liegt sie in der Menüleiste des Systems. Lange Menüs (Bearbeiten, Ansicht, Projekt) haben Untermenüs. Nicht mögliche Einträge sind grau (zum Beispiel ohne offenes Projekt). |
-| **Kopfzeile** | Knopf für die Seitenleiste, Projektname mit Pfad, die **Hauptbereiche**, die Knöpfe **Bauen**, **Starten** und (solange ein Programm läuft) **Beenden**, der **Ziel**-Knopf, die Menüs für **Sprache** und **Farbschema** und das Zahnrad für die Einstellungen und das Suchsymbol für die Befehlspalette |
-| **Zweite Reihe** | Unterbereiche des gewählten Hauptbereichs (bei **Projekt**, **Grafik** und **Daten**) |
+| **Kopfzeile** | Knopf für die Seitenleiste, der Projektname (der Pfad steht unten in der Statusleiste), die **Hauptbereiche**, die **Lauf-Gruppe** (**Build**, **Starten** bzw. **Beenden** und **Debuggen**), der **Ziel**-Knopf, die Menüs für **Sprache** und **Farbschema** und das Zahnrad für die Einstellungen und das Suchsymbol für die Befehlspalette |
 | **Seitenleiste** (links in **Code**, **Grafik**, **Musik** und **Daten**) | der Dateibaum des Projekts |
 | **Editor** (Mitte) | die geöffneten Dateien als **Reiter** |
 | **Ablage** (unter dem Editor) | **Probleme**, **Ausgabe**, **Tests**, **Suche**, **Gliederung** |
-| **Panel Maschine** (rechts, nur im Hauptbereich **Code**) | Ziel, Zustand und Ergebnis des letzten Baus; in einer Debug-Sitzung auch Register, Flags und das Bild des Emulators |
-| **Statusleiste** | Projektname, Art der Datei und Zeilenende, Zahl der Probleme, Zeile und Spalte, Zustand des Baus, bei laufender Debug-Sitzung der Program Counter, bei einer neuen Version der Update-Hinweis und der Hinweis auf die Befehlspalette |
+| **Panel Maschine** (rechts, nur im Hauptbereich **Code**) | Ziel, Zustand und Ergebnis des letzten Builds; in einer Debug-Sitzung auch Register, Flags und das Bild des Emulators |
+| **Statusleiste** | der volle Projektpfad (in der Mitte gekürzt, wenn der Platz fehlt; der ganze Pfad steht im Hinweis beim Zeigen), Art der Datei und Zeilenende, Zahl der Probleme, Zeile und Spalte, Zustand des Builds, bei laufender Debug-Sitzung der Program Counter, bei einer neuen Version der Update-Hinweis und der Hinweis auf die Befehlspalette |
 
 ### Die Hauptbereiche
 
@@ -43,20 +42,20 @@ In der Kopfzeile stehen die Hauptbereiche nebeneinander. Ein Klick wechselt den 
 | Hauptbereich | Wofür er da ist |
 |---|---|
 | **Startseite** | neue, zuletzt geöffnete und Beispielprojekte. Ist ein Projekt offen, fragt ein Klick „Zur Startseite wechseln?“ und schließt es erst mit **Projekt schließen**. Ohne Projekt ist sie hervorgehoben |
-| **Projekt** | Einstellungen und Übersicht zum ganzen Projekt. Zweite Reihe: **Übersicht**, **Einstellungen**, **Ausgabe**, **Export**. Mehr im Kapitel [Projekte und Dateien](kapitel:projekte). Kürzel: **Cmd/Strg+Alt+0** |
+| **Projekt** | Einstellungen und Übersicht zum ganzen Projekt. Unterbereiche: **Übersicht**, **Einstellungen**, **Ausgabe**, **Export**. Mehr im Kapitel [Projekte und Dateien](kapitel:projekte). Kürzel: **Cmd/Strg+Alt+0** |
 | **Code** | Quelltexte schreiben (Seitenleiste, Editor, Ablage, Panel Maschine) und ohne Projekt die Startseite. Mehr dazu im Kapitel [Der Code-Editor](kapitel:editor) |
-| **Grafik** | Zweite Reihe: **Sprites**, **Zeichensatz**, **Kacheln**, **Bildschirm**, **Karten**, **Palette**. Hier arbeiten der Sprite-Editor, der Zeichensatz-Editor, der Kachel-Editor, der Bildschirm-Editor, der Karten-Editor und die Palette. Mehr dazu im Kapitel [Grafik und Klang im Überblick](kapitel:grafik-ueberblick) |
+| **Grafik** | Unterbereiche: **Sprites**, **Zeichensatz**, **Tiles**, **Bildschirm**, **Maps**, **Palette**. Hier arbeiten der Sprite-Editor, der Zeichensatz-Editor, der Tile-Editor, der Bildschirm-Editor, der Map-Editor und die Palette. Mehr dazu im Kapitel [Grafik und Klang im Überblick](kapitel:grafik-ueberblick) |
 | **Musik** | der Tracker für Songs (Dateien `.vcsong` und `.vcplay`). Mehr dazu im Kapitel [Der Tracker](kapitel:tracker) |
-| **Daten** | Zweite Reihe: **Disk**, **Hex**, **Speicher**. **Disk** ist der Disk-Editor (siehe [Disketten](kapitel:disketten)), **Hex** zeigt Binärdateien des Projekts nur zum Ansehen, **Speicher** ist die grafische Speicherkarte des letzten Baus |
+| **Daten** | Unterbereiche: **Disk**, **Hex**, **Speicher**, **Register**. **Disk** ist der Disk-Editor (siehe [Disketten](kapitel:disketten)), **Hex** zeigt Binärdateien des Projekts nur zum Ansehen, **Speicher** ist die grafische Speicherkarte des letzten Builds, **Register** ist der Register-Designer, der Code für Hardwareregister erzeugt (siehe [Der Debugger](kapitel:debugger)) |
 | **Debug** | die Debug-Sitzung mit Haltepunkten, Einzelschritt, Registern, Speicher und Bild des Emulators. Mehr dazu im Kapitel [Der Debugger](kapitel:debugger) |
 
 **Editoren abschalten.** Welche Editoren ein Projekt braucht, legst du im Bereich **Projekt** auf der Seite **Einstellungen** in der Karte **Editoren** fest (siehe [Projekte und Dateien](kapitel:projekte)). Die Navigation zeigt dann nur, was bleibt: **Grafik** verschwindet, wenn alle Grafik-Editoren abgeschaltet sind, **Musik** ohne den Tracker und **Daten**, wenn Disk, Hex und Speicher abgeschaltet sind. **Startseite**, **Projekt**, **Code** und **Debug** sowie Einstellungen und Hilfe bleiben immer sichtbar. Ein Bereich oder Unterbereich kann außerdem fehlen, wenn die Ausgabe von VintageCoder, die du benutzt, den zugehörigen Editor nicht enthält.
 
 ## Die Kopfzeile
 
-Von links nach rechts: der Knopf für die **Seitenleiste** (Tipp zeigt das Kürzel), der **Projektname** mit dem gekürzten Pfad darunter, die **Hauptbereiche**, dann bei offenem Projekt die Knöpfe **Bauen** (F7) und **Starten** (F5). Läuft ein Programm im Emulator, kommt der Knopf **Beenden** dazu. Der **Ziel**-Knopf zeigt das Zielsystem und den Namen des Startziels; ein Klick öffnet eine Liste mit dem Emulator und den eingetragenen Maschinen, ein Haken steht beim aktuellen Startziel. Es folgen zwei Menüs mit Symbol, **Sprache** (Automatisch, Deutsch, English) und **Farbschema** (System, Hell, Dunkel), dann das Zahnrad ⚙ für die **Einstellungen** (**Cmd/Strg+Komma**) und zuletzt das Suchsymbol für die Befehlspalette (**Cmd/Strg+K**).
+Von links nach rechts: der Knopf für die **Seitenleiste** (Tipp zeigt das Kürzel), der **Projektname** mit dem gekürzten Pfad darunter, die **Hauptbereiche**, dann bei offenem Projekt die **Lauf-Gruppe** in einem gemeinsamen Kasten: **Build** (F7), **Starten** (F5, farbig hervorgehoben) und **Debuggen** (F6), jeweils mit Symbol, Name und Kürzel. Läuft ein Programm im Emulator, wird **Starten** zum Knopf **Beenden**; in einer Debug-Sitzung wird **Debuggen** zu **Beenden**. Ein gesperrter Knopf nennt seinen Grund im Tooltip. Wird das Fenster schmal, verschwinden zuerst die Kürzel, dann die Namen; zuletzt bleibt **Starten** mit einem Menü für Build und Debuggen. Der **Ziel**-Knopf zeigt das Zielsystem und den Namen des Startziels; ein Klick öffnet eine Liste mit dem Emulator und den eingetragenen Maschinen, ein Haken steht beim aktuellen Startziel. Es folgen zwei Menüs mit Symbol, **Sprache** (Automatisch, Deutsch, English) und **Farbschema** (System, Hell, Dunkel), dann das Zahnrad ⚙ für die **Einstellungen** (**Cmd/Strg+Komma**) und zuletzt das Suchsymbol für die Befehlspalette (**Cmd/Strg+K**).
 
-Einen eigenen Speichern-Knopf gibt es im Fenster nicht: **Cmd/Strg+S** speichert. Vor jedem Bauen wird ohnehin gespeichert.
+Einen eigenen Speichern-Knopf gibt es im Fenster nicht: **Cmd/Strg+S** speichert. Vor jedem Build wird ohnehin gespeichert.
 
 ## Die Seitenleiste
 
@@ -75,18 +74,18 @@ Die Editoren für Grafik, Musik und Disketten sind eigene Hauptbereiche (**Grafi
 Die **Ablage** liegt unter dem Editor und hat fünf Reiter:
 
 - **Probleme:** Fehler und Warnungen mit Datei und Zeile (Klick springt zur Stelle).
-- **Ausgabe:** was beim Bauen und Starten geschehen ist, mit den Knöpfen **Kopieren** und **Leeren**.
+- **Ausgabe:** was beim Build und Starten geschehen ist, mit den Knöpfen **Kopieren** und **Leeren**.
 - **Tests:** die Testergebnisse (siehe [Tests](kapitel:tests)).
 - **Suche:** sucht Text in allen Textdateien des Projekts (**Cmd/Strg+Umschalt+F** öffnet sie).
 - **Gliederung:** die Labels, Konstanten und Makros der Datei im Reiter; ein Klick springt dorthin.
 
 ![Der Reiter Code mit der Datei jumprun.asm und dem geöffneten Fach unter dem Editor, Reiter „Probleme“ aktiv (daneben Ausgabe, Tests, Suche, Gliederung). Es steht dort „Projekt: 2 Meldungen in 2 Dateien, davon 0 Fehler“ und zwei Hinweise zu lib/core.asm und lib/music.inc über automatisch verlängerte Sprünge.](bild:probleme-panel "Das Fach unter dem Editor mit dem Reiter „Probleme“ (hier nur Hinweise, keine Fehler).")
 
-Die Ablage öffnet sich von selbst, wenn es etwas zu zeigen gibt (Baufehler, Ausgabe). **Cmd/Strg+J** klappt sie ein und aus; mit **×** rechts oben schließt du sie. Zwischen den Reitern wechselst du mit den Pfeiltasten.
+Die Ablage öffnet sich von selbst, wenn es etwas zu zeigen gibt (Build-Fehler, Ausgabe). **Cmd/Strg+J** klappt sie ein und aus; mit **×** rechts oben schließt du sie. Zwischen den Reitern wechselst du mit den Pfeiltasten.
 
 ## Das Panel Maschine
 
-Rechts steht auf Wunsch das Panel **Maschine**. Es zeigt das System und das Startziel, den Zustand (bereit, baut, läuft) und das Ergebnis des letzten Baus (Quelle, Programm, Größe, Startadresse und die Segmente), dazu die Knöpfe **Bauen**, **Starten** und **Beenden**. Während einer Debug-Sitzung zeigt es zusätzlich die Register, die Flags und, wo der Emulator es liefert, das Bild der Maschine. **Cmd/Strg+Alt+B** blendet das Panel ein und aus.
+Rechts steht auf Wunsch das Panel **Maschine**. Es zeigt das System und das Startziel, den Zustand (bereit, Build läuft, läuft) und das Ergebnis des letzten Builds (Quelle, Programm, Größe, Startadresse und die Segmente), dazu die Knöpfe **Build**, **Starten** und **Beenden**. Während einer Debug-Sitzung zeigt es zusätzlich die Register, die Flags und, wo der Emulator es liefert, das Bild der Maschine. **Cmd/Strg+Alt+B** blendet das Panel ein und aus.
 
 ## Schritt für Schritt: Bereiche ein- und ausblenden
 
@@ -104,6 +103,10 @@ Seitenleiste, Ablage und Panel haben oben rechts einen Knopf **Bereich maximiere
 
 Alle diese Befehle stehen im Menü **Ansicht** und in der Befehlspalette.
 
+## Daten-Ansichten im eigenen Fenster
+
+**Hex**, **Speicher** und **Register** (Bereich **Daten**) lassen sich wie die Editoren in ein eigenes Fenster legen, zum Beispiel auf den zweiten Bildschirm: mit dem Knopf **In eigenem Fenster öffnen** in der Kopfzeile der Ansicht, mit Cmd/Strg+Alt+A oder indem du die Überschrift aus dem Fenster ziehst. Im Hauptfenster steht an ihrer Stelle ein Hinweis mit **Fenster zeigen** und **Zurück ins Hauptfenster**. Datei, Seite und Auswahl (Hex), Preset, Filter und Seite (Speicher) sowie gesetzte Bits und Optionen (Register) ziehen mit. VintageCoder fragt nichts, denn diese Ansichten ändern keine Datei. Das Fenster ist mindestens 640 × 480 groß; Größe und Lage merkt sich VintageCoder, und jedes Projekt öffnet seine Fenster wieder, wenn du zu ihm zurückkehrst.
+
 ## Schmale Fenster
 
 Das Fenster darf schmal werden. Ist der Editor schmaler als etwa 640 Punkte, schweben Seitenleiste und Panel über dem Editor; ein Klick in den Editor klappt sie wieder zu. Zwei Hälften des geteilten Editors stehen bei schmalem Platz untereinander statt nebeneinander.
@@ -113,7 +116,7 @@ Das Fenster darf schmal werden. Ist der Editor schmaler als etwa 640 Punkte, sch
 Die **Befehlspalette** ist die schnellste Art, etwas zu finden: ein Befehl, eine Datei, ein Ort in der Navigation oder ein zuletzt geöffnetes Projekt.
 
 1. Drücke **Cmd/Strg+K** oder klicke auf das Suchsymbol in der Kopfzeile. Es öffnet sich ein Fenster mit einem Eingabefeld.
-2. Tippe ein paar Buchstaben, zum Beispiel `bauen`. Alle Wörter müssen im Namen vorkommen. Die Liste ist in Gruppen geordnet: **Befehle**, **Dateien**, **Projekte** und **Gehe zu** (die Hauptbereiche und Unterbereiche).
+2. Tippe ein paar Buchstaben, zum Beispiel `build`. Alle Wörter müssen im Namen vorkommen. Die Liste ist in Gruppen geordnet: **Befehle**, **Dateien**, **Projekte** und **Gehe zu** (die Hauptbereiche und Unterbereiche).
 3. Wähle mit den Pfeiltasten und drücke Enter, oder klicke auf einen Eintrag. Esc schließt das Fenster.
 
 ![Die Befehlspalette über dem Code-Editor: oben das Suchfeld „Befehl oder Datei suchen ...“, darunter unter BEFEHLE eine Liste mit Einträgen wie „Über VintageCoder“, „Konfigurationsassistent ...“ und mehreren Markdown-Befehlen, teils mit Tastenkürzeln. Unten steht der Hinweis zur Bedienung mit Pfeiltasten und Esc.](bild:befehlspalette "Die Befehlspalette findet jeden Befehl und jede Datei.")
@@ -127,10 +130,23 @@ Die Menüs bieten dieselben Befehle wie die Befehlspalette, geordnet nach Aufgab
 - **Datei:** Neues Projekt, Projekt öffnen, Startseite, neue Datei, Speichern, Projekt kopieren, Als Paket sichern, Paket öffnen, Exportieren und mehr.
 - **Bearbeiten:** Rückgängig, Suchen und Ersetzen, Falten, Formatieren, Markdown und weitere Hilfen für den Quelltext.
 - **Ansicht:** Befehlspalette, Bereiche (Seitenleiste, Ablage, Panel, Maximieren, Layout), Editor-Schrift, Farbschema, Reiter und Teilen, Zen-Modus, Bereich Projekt.
-- **Projekt:** Bauen, Starten, Probleme und Protokoll, Tests, Projekt schließen.
-- **Hilfe:** Hilfe und weitere Einträge.
+- **Projekt:** Build, Starten, Probleme und Protokoll, Tests, Projekt schließen.
+- **Hilfe:** Hilfe, geführte Tour und weitere Einträge.
 
 Die Kürzel stehen hinter den Einträgen. Eine Liste der wichtigsten findest du im Kapitel [Kürzel und häufige Fragen](kapitel:kuerzel-faq).
+
+## Die geführte Tour
+
+Die Tour zeigt dir die Oberfläche an Ort und Stelle: Ein Rahmen markiert, wovon die Rede ist, und eine Karte erklärt es. Nichts wird abgedunkelt oder gesperrt. Du startest sie im Kasten **Touren** auf der Startseite oder in der Hilfe, im Menü **Hilfe** oder in der Befehlspalette.
+
+- **Schnellübersicht:** sieben Schritte durch das Fenster, etwa zwei Minuten.
+- **Bereiche:** je eine Tour zu Aufbau, Projekt, Code, Grafik, Musik, Daten und Debug; **Geführte Tour: zu dieser Ansicht** wählt die passende.
+- **Alles:** alle Bereiche nacheinander; mit **Kapitel überspringen** gehst du zum nächsten.
+- **Neu in …:** nur das, was seit der zuletzt gesehenen Version dazugekommen ist. Die Zeile erscheint im Kasten nur, wenn es etwas gibt.
+
+Die Tour läuft in einem eigenen Übungsprojekt. Speichern, Export, Emulator und Debugger sind dort gesperrt, Build geht; im Bereich **Debug** siehst du deshalb feste Beispielwerte. Mit **Später** merkt sie sich den Schritt, mit **Schließen** endet sie, und danach ist alles wieder wie vorher. Pfeil links, Pfeil rechts und Esc bedienen die Karte, wenn sie den Fokus hat.
+
+![Die geführte Tour im Übungsprojekt: die Projektleiste links ist mit der Ziffer 2 markiert, unten rechts steht die Karte „Schnellübersicht · Schritt 2 von 7“ mit dem Titel „Dein Projekt“ und den Knöpfen „Zur Stelle springen“, „Später“, „Zurück“ und „Weiter“.](bild:tour-schritt "Ein Schritt der geführten Tour: die Karte erklärt die markierte Stelle der Oberfläche.")
 
 ## Farbschema, Sprache und Schrift
 
@@ -151,8 +167,8 @@ Du musst Größen und Sichtbarkeit der Bereiche nicht speichern: VintageCoder me
 - **Seitenleiste, Ablage und Panel fehlen.** Du hast vielleicht den **Zen-Modus** (Cmd/Strg+Alt+Z) oder einen maximierten Bereich eingeschaltet; derselbe Befehl bringt sie zurück. Außerdem gibt es die Seitenleiste nur mit offenem Projekt in **Code**, **Grafik**, **Musik** und **Daten**, das Panel nur in **Code**.
 - **Das Panel ist nicht da.** Es ist nur auf Wunsch sichtbar: **Cmd/Strg+Alt+B**.
 - **Das Layout ist verkorkst.** **Ansicht ▸ Bereiche ▸ Layout zurücksetzen**.
-- **Cmd/Strg+B baut nicht.** Das Kürzel blendet die Seitenleiste ein und aus. Gebaut wird mit F7.
-- **Ein Unterbereich fehlt in der zweiten Reihe.** Ein Bereich fehlt, wenn die Ausgabe von VintageCoder, die du benutzt, den zugehörigen Editor nicht enthält.
+- **Cmd/Strg+B startet keinen Build.** Das Kürzel blendet die Seitenleiste ein und aus. Den Build startest du mit F7.
+- **Ein Unterbereich fehlt im Menü des Hauptbereichs.** Ein Bereich fehlt, wenn die Ausgabe von VintageCoder, die du benutzt, den zugehörigen Editor nicht enthält.
 
 ## Wie geht es weiter?
 

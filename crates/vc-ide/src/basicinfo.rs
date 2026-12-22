@@ -17,7 +17,7 @@ fn context(r: &Req) -> (String, Option<vc_basic::dialects::DialectInfo>) {
     (tid, vc_basic::dialects::info(r.data, &id).ok())
 }
 
-/// Kennung des Dialekts, mit dem die Datei gebaut wird (`#dialect` der Datei, Projekt, Zielsystem)
+/// Kennung des Dialekts, mit dem der Build der Datei läuft (`#dialect` der Datei, Projekt, Zielsystem)
 pub fn dialect_id(r: &Req) -> Option<String> { context(r).1.map(|d| d.id) }
 
 /// Leitet `'` im Dialekt `id` einen Kommentar ein? (Commodore: nein, Warnung `B167`; Atari: ja)
@@ -51,7 +51,62 @@ fn pre(r: &Req, tid: &str) -> Option<vc_basic::preprocess::Preprocessed> {
     vc_basic::preprocess::run(&text, &o).ok()
 }
 
-/// `{ dialect: {id, name, family}, system, defines: [{name, value, line}], excluded: [Zeile ab 0], outline: [{name, line, kind}], diagnostics: [Meldungen der #asm-Blöcke] }`
+/// Text der Datei samt allem, was sie einbindet (höchstens acht Ebenen); `dateien` sammelt die Pfade
+fn with_includes(path: &Path, text: &str, depth: usize, dateien: &mut Vec<std::path::PathBuf>) -> String {
+    let mut out = String::from(text);
+    out.push('\n');
+    dateien.push(path.to_path_buf());
+    if depth >= 8 { return out; }
+    for name in text.lines().filter_map(vc_basic::include_directive) {
+        let p = std::path::PathBuf::from(vc_asm::norm_path(&path.parent().unwrap_or(Path::new("")).join(name).to_string_lossy()));
+        if dateien.contains(&p) { continue; }
+        if let Ok(t) = vc_core::textfile::read_source(&p) { out.push_str(&with_includes(&p, &t, depth + 1, dateien)); }
+    }
+    out
+}
+
+/// Schaltet das Programm, zu dem die Datei gehört, den Zeichensatz um? Geprüft werden die Datei mit ihren Einbindungen und jede Quelle des
+/// Projekts, die sie einbindet (samt deren Einbindungen).
+fn program_switches_charset(r: &Req, d: &vc_basic::Dialect, system: &str, vorbereitet: Option<&str>) -> bool {
+    let abs = |rel: &str| std::path::PathBuf::from(vc_asm::norm_path(&r.root.join(rel).to_string_lossy()));
+    let me = abs(r.rel);
+    let mut eigene = with_includes(&me, r.text, 0, &mut vec![]);
+    if let Some(p) = vorbereitet { eigene.push_str(p); }                     // `#define` aufgelöst
+    if vc_basic::charset::switches(&eigene, d, system) { return true; }
+    let Some(pf) = crate::projfile::find(r.root).and_then(|f| crate::projfile::ProjectFile::load(&f).ok()) else { return false };
+    let quellen: Vec<String> = pf.source_files().into_iter().map(|q| q.0).chain(pf.main_file()).collect();
+    quellen.iter().filter(|q| { let q = q.to_ascii_lowercase(); q.ends_with(".bas") || q.ends_with(".lst") }).any(|q| {
+        let p = abs(q);
+        if p == me { return false; }
+        let Ok(t) = vc_core::textfile::read_source(&p) else { return false };
+        let mut dateien = vec![];
+        let ganz = with_includes(&p, &t, 0, &mut dateien);
+        dateien.contains(&me) && vc_basic::charset::switches(&ganz, d, system)
+    })
+}
+
+/// `B202` beim Tippen (Großbuchstaben in Zeichenketten), mit den Einstellungen der Syntaxprüfung des Projekts
+fn charset_diagnostics(r: &Req, tid: &str, dialect: Option<&vc_basic::dialects::DialectInfo>, p: Option<&vc_basic::preprocess::Preprocessed>, excluded: &[usize]) -> Vec<Value> {
+    let Some(di) = dialect.filter(|d| d.family != "atari") else { return vec![] };
+    let o = crate::projfile::basic_settings(r.root).check_options();
+    if o.off || o.disabled.iter().any(|c| c.eq_ignore_ascii_case(vc_basic::charset::CODE)) || !vc_basic::charset::applies(tid) { return vec![]; }
+    // durch `#if` ausgeschlossene Zeilen zählen nicht; `#asm`-Blöcke sind Assembler
+    let ls: Vec<&str> = r.text.lines().collect();
+    let im_block = vc_basic::blob::block_mask(ls.iter().copied());
+    let text = ls.iter().zip(&im_block).enumerate().map(|(i, (l, b))| if *b || excluded.contains(&i) { "" } else { *l }).collect::<Vec<_>>().join("\n");
+    let found = vc_basic::charset::find(&text, r.rel, tid);
+    if found.is_empty() { return vec![]; }
+    let Ok(d) = vc_basic::Dialect::load(r.data, &di.id) else { return vec![] };
+    if program_switches_charset(r, &d, tid, p.map(|p| p.text.as_str())) { return vec![]; }
+    found.iter().filter_map(|d| {
+        let range = &d.range;
+        let line = ls.get(d.line.checked_sub(1)?)?;
+        let u16at = |col: usize| line.chars().take(col - 1).map(char::len_utf16).sum::<usize>();
+        Some(json!({ "line": d.line - 1, "endLine": d.line - 1, "from": u16at(range.col), "to": u16at(range.end_col), "severity": 2, "code": d.code, "key": d.key, "args": json!({}), "message": d.message }))
+    }).collect()
+}
+
+/// `{ dialect: {id, name, family}, system, defines: [{name, value, line}], excluded: [Zeile ab 0], outline: [{name, line, kind}], diagnostics: [Meldungen der #asm-Blöcke und B202] }`
 pub fn info(r: &Req) -> Value {
     let (tid, di) = context(r);
     let p = pre(r, &tid);
@@ -63,10 +118,12 @@ pub fn info(r: &Req) -> Value {
     let mut outline: Vec<Value> = labels(r.text).into_iter().map(|(n, l)| json!({ "name": format!("@{n}"), "line": l, "kind": "label" })).collect();
     outline.extend(defines.iter().map(|d| json!({ "name": d["name"], "line": d["line"], "kind": "const" })));
     outline.sort_by_key(|o| o["line"].as_u64().unwrap_or(0));
-    json!({ "dialect": di.map(|d| json!({ "id": d.id, "name": d.name, "family": d.family })), "system": tid, "defines": defines, "excluded": excluded, "outline": outline, "diagnostics": block_diagnostics(r) })
+    let mut diagnostics = block_diagnostics(r);
+    diagnostics.extend(charset_diagnostics(r, &tid, di.as_ref(), p.as_ref(), &excluded));
+    json!({ "dialect": di.map(|d| json!({ "id": d.id, "name": d.name, "family": d.family })), "system": tid, "defines": defines, "excluded": excluded, "outline": outline, "diagnostics": diagnostics })
 }
 
-/// Meldungen für `#asm name` … `#endasm` beim Tippen: Syntax der Blöcke und Assemblerfehler jedes Blocks (für sich übersetzt, wie beim Bau).
+/// Meldungen für `#asm name` … `#endasm` beim Tippen: Syntax der Blöcke und Assemblerfehler jedes Blocks (für sich übersetzt, wie beim Build).
 /// Leere Blöcke bleiben still (sie entstehen beim Tippen); die Zeilen sind 0-basiert wie bei `lsp:diagnostics`. Dateien ohne Block liefern nichts.
 pub fn block_diagnostics(r: &Req) -> Vec<Value> {
     let ls: Vec<&str> = r.text.lines().collect();
@@ -109,7 +166,7 @@ fn directive_card(w: &str) -> Option<String> {
     })
 }
 
-/// Erklärtext zu einem BASIC-Diagnosecode (B150 bis B196); `None` für andere Codes. Reiner Text, Befehle in Rückwärtsstrichen.
+/// Erklärtext zu einem BASIC-Diagnosecode (B150 bis B202); `None` für andere Codes. Reiner Text, Befehle in Rückwärtsstrichen.
 pub fn code_text(code: &str) -> Option<String> {
     Some(match code {
         "B150" => vc_i18n::t!("basiccode-b150").to_string(),
@@ -155,6 +212,12 @@ pub fn code_text(code: &str) -> Option<String> {
         "B194" => vc_i18n::t!("basiccode-b194").to_string(),
         "B195" => vc_i18n::t!("basiccode-b195").to_string(),
         "B196" => vc_i18n::t!("basiccode-b196").to_string(),
+        "B197" => vc_i18n::t!("basiccode-b197").to_string(),
+        "B198" => vc_i18n::t!("basiccode-b198").to_string(),
+        "B199" => vc_i18n::t!("basiccode-b199").to_string(),
+        "B200" => vc_i18n::t!("basiccode-b200").to_string(),
+        "B201" => vc_i18n::t!("basiccode-b201").to_string(),
+        "B202" => vc_i18n::t!("basiccode-b202").to_string(),
         _ => return None,
     })
 }
@@ -176,6 +239,8 @@ pub fn hover(r: &Req, line: usize, col: usize) -> Option<(String, usize, usize)>
     let src = r.text.split('\n').nth(line)?.trim_end_matches('\r');
     let ch: Vec<char> = src.chars().collect();
     if col >= ch.len() { return None; }
+    // `#include "…" loader` (auch auf dem Pfad): Ziel, Schutz, Ladezeit und Aufruf
+    if let Some(md) = crate::loaderdlg::hover_card(r.root, r.data, r.rel, r.text, line) { return Some((md, 0, ch.len())); }
     let is_w = |c: char| c.is_ascii_alphanumeric() || c == '_';
     // Zeichenkette: nichts erklären
     if ch[..col].iter().filter(|c| **c == '"').count() % 2 == 1 { return None; }

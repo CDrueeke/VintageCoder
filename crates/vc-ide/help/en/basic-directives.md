@@ -44,6 +44,7 @@ print "only for the C64"
 ```
 
 - The condition is `SYSTEM_` plus the identifier of the target system in uppercase (`SYSTEM_C64`, `SYSTEM_PLUS4`, `SYSTEM_ATARI8` ...), a name set with `#define` (true if its value is not `0`), or one of the two with a leading `!` (not).
+- On the target Plus/4 / C16, `SYSTEM_C16` is true with 16 KB of memory, `SYSTEM_PLUS4` with 32 or 64 KB.
 - `#else` is optional, `#endif` closes the block. Nesting is allowed.
 - Excluded lines do not go into the program. Messages still point to the correct line of the source.
 - Errors in the structure (`#else` or `#endif` without `#if`, a second `#else`, `#if` without `#endif`, an unreadable condition) report **B175**.
@@ -123,11 +124,52 @@ You do not have to export anything: when building, VintageCoder converts the med
 - Several media side by side: each gets its label `@<name>:`. How you read them depends on the dialect (see below).
 - **Line number as a constant:** For every label `<name>` there is a constant `<name>_line` that is replaced by the line number of the label when numbering. It applies only if at least one medium is included, and not in strings, `REM` and `DATA`. For media made of several parts it is called `<medium>_<part>_line` (for example `font_chars_line`).
 - In pure number mode, the line that follows the medium must carry a larger number than the last line of the medium; otherwise the build reports **B100**.
-- If the program together with the media is larger than the free memory, **B195** warns (checked for C64: 38911 bytes, VIC-20 without expansion: 3583 bytes, Plus/4: 60671 bytes; other systems are not checked). Then machine code with `#asm` or fewer DATA lines helps.
+- If the program together with the media is larger than the free memory, **B195** warns (checked for C64: 38911 bytes, VIC-20 without expansion: 3583 bytes, Plus/4 / C16: 12277, 28661 or 60671 bytes depending on the memory; other systems are not checked). Then machine code with `#asm` or fewer DATA lines helps.
 
-You do not have to type the `#include` entry. In the export dialog (Cmd/Ctrl+Shift+E), **Insert as include** inserts the line into the open source. If the format there is **BASIC DATA**, **Copy into source** copies the data into the source, with **Include a read routine** checked together with a read routine.
+You do not have to type the `#include` entry. In the export dialog (Cmd/Ctrl+Shift+E), **Insert as include** inserts the line into the open source. If the format there is **BASIC DATA**, **Copy into source** copies the data into the source, with **Include loader** switched on together with the DATA loader.
 
-![The export dialog over the sprite editor with the file graphics/bit.vcsprite in the format BASIC DATA, the target hello_basic.bas and the buttons 'Insert as include' and 'Copy into source'.](bild:basic-medium-include "The export dialog inserts the include line into the source.")
+![The export dialog over the sprite editor with the file graphics/bit.vcsprite in the format BASIC DATA, the target hello_basic.bas, the switch 'Include loader' (off) and the buttons 'Insert as include' and 'Copy into source'.](bild:basic-medium-include "The export dialog inserts the include line into the source.")
+
+## DATA loader
+
+> **Experimental:** the DATA loader is new and not yet tried on real machines. Check the result in an emulator before you rely on it.
+
+With the addition `loader` you do not have to write a read loop. The build appends an `END`, the loader and the `DATA` lines to the end of the program:
+
+```
+GOSUB @load_hero
+PRINT "LET'S GO"
+END
+#include "graphics/hero.vcsprite" loader
+```
+
+- **Call:** `GOSUB @load_<name>` loads the data and shows them, in a program with line numbers `GOSUB load_<name>_line`. With `noactivate` the call only loads, and `GOSUB @show_<name>` shows them later.
+- **Address:** the memory location is chosen automatically; with `at=$3000` you set it yourself. Each system wants its own alignment; if the address does not fit, **B199** gives the reason. Point at the `#include` line: you see target, protection, free memory, room in the program, loading time and call.
+- **Memory protection:** if a target lies in BASIC memory, the loader keeps it free, depending on the system with a lower upper limit, the graphics reservation, `MEM` or `RAMTOP`. So call the loaders **at the start of the program**, before strings are created.
+- **Variables:** the loader uses `ZA` and `ZB`, on the Atari also `ZS`. Your own variables of these names (in Commodore BASIC the first two characters count, for example `ZAHL`) are reported with **B200**.
+- **DATA pointer:** the build sets it itself; after loading it is back at the start (`RESTORE`), so you read your own `DATA` as usual.
+- **Messages:** **B197** (addition not understood), **B198** (not available for this system or kind), **B199** (no room, wrong address, program reaches into the target), **B201** (little free memory).
+
+### What the loader loads on each system
+
+| System | Media | Protection |
+| --- | --- | --- |
+| C64 (BASIC V2) | sprites (up to eight files), character sets, text screens (40 × 25), tile banks, tracker songs | upper limit (`POKE 56`) |
+| C128 (BASIC 7.0) | sprites, character sets, text screens (40 × 25), tile banks | `GRAPHIC 1` |
+| Plus/4 and C16 (BASIC 3.5) | character sets, text screens, tile banks | `GRAPHIC 1`, with 16 KB the upper limit |
+| VIC-20 (BASIC V2) | character sets (64 characters, only unexpanded or with 3 KB), text screens (22 × 23) | upper limit (`POKE 56`) |
+| MEGA65 (BASIC 65) | sprites, character sets, text screens (40 columns), palettes, tile banks, PLAY songs | `MEM` |
+| Atari BASIC and Turbo BASIC XL | character sets (128 characters), text screens (40 × 24), one player/missile medium, tile banks | `RAMTOP` (`POKE 106`) |
+
+- **C128:** for multicolor character sets the loader also sets `POKE 216,255`; the editor then leaves the video chip alone.
+- **Atari:** the first call may reopen the screen (`GRAPHICS 0`). A later `GRAPHICS` resets character set and players; call `GOSUB @show_<name>` again afterwards.
+- **Tile banks:** the loader loads the character set the build composes from the tiles (up to the highest code used) and shows the **first screen** of the bank, finished. The screen must be exactly as wide as the system's text screen and no taller, otherwise the build reports an error; cells without a tile get code 0. If the character set is larger than the system loads (VIC-20: 64 characters) the build stops instead of cutting it. `at=` applies to the character set. Scrolling and further screens are up to your program.
+- **Songs:** the build assembles a **tracker song** (C64) together with its player for the chosen place (default `$C000`); `GOSUB @load_<name>` loads it and starts it with `SYS` as a raster interrupt, BASIC keeps running (zero page `$F7`–`$FA`, PAL table; the clock `TI` then runs at frame rate). There is no stop call. A **PLAY song** (MEGA65) is inserted as BASIC lines (`ENVELOPE`, `TEMPO`, `PLAY`) without `DATA`. PLAY songs are BASIC lines without `DATA`; the export dialog creates no loader for them. The loader does not load songs of other systems (**B198**); if a tracker song cannot be assembled for the place, **B199** gives the reason.
+- **Not available:** PET. The build reports **B198** there.
+- **Tested:** in VICE, Xemu and atari800, not on real machines. The tracker song is tested in VICE up to the running raster interrupt, not the sound itself; the PLAY song only as generated text.
+- **Example:** `bit_basic.bas` in the example projects **figur** (C64, C128, MEGA65, Atari).
+
+The export dialog offers the same with the switch **Include loader**; where there is no loader, **Include a read routine** appears there instead (see [Export](help:export)).
 
 ### The old way through `build/export`
 
@@ -305,7 +347,7 @@ If the code lies elsewhere (screen, I/O, ROM, zero page, stack) or overlaps anot
 
 Errors: **B177** reports a wrong spelling (expected is `#asm "datei.asm" [with "song.asm"] [as name] [data]`), a label `asm.name` that the code does not define, a program together with code that is too large (it ends above the memory) and code that does not fit below `$A000` on the Atari. **B173** reports that the line numbers in number mode are not enough for the DATA lines of the code. **B195** warns if the program does not fit into the free memory.
 
-![The code editor with the BASIC file test.bas, which contains lines with #define, #if, #else and #asm with the file code.asm. Above the text is a help card for the '#asm' directive that explains that machine code is included and that asm.name gives the address of a label.](bild:basic-asm-direktive "The help card for the #asm directive in the BASIC editor.")
+![The code editor with the BASIC file test.bas, which contains lines with #define, #if, #else, #endif and #asm with the file code.asm. The cursor in the last line is behind the directive #asm code.asm that was just typed.](bild:basic-asm-direktive "The #asm directive includes an assembler file in the BASIC program.")
 
 There are also two older ways:
 

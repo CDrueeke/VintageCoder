@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Turbo BASIC XL starten (Konzept „Turbo BASIC XL starten“, Etappen E0–E2): Turbo BASIC XL läuft auf dem Atari von einer Diskette, die der
-//! Anwender selbst besitzt (wir liefern keine aus). Das Projekt bekommt eine **Kopie** dieser Diskette (`turbo/<Originalname>.atr`); beim Bauen
+//! Anwender selbst besitzt (wir liefern keine aus). Das Projekt bekommt eine **Kopie** dieser Diskette (`turbo/<Originalname>.atr`); beim Build
 //! entsteht daraus `build/<name>.atr` mit dem übersetzten Programm als `AUTORUN.BAS`, das Turbo BASIC XL nach dem Boot selbst lädt.
 //!
 //! * [`check_bytes`]/[`check_file`]: Prüfung eines Abbilds („ist das eine Turbo-Diskette?“, Version, freie Sektoren, SHA-256 gegen die Liste bekannter Abbilder).
 //! * [`provide`]: Original in `turbo/` kopieren (das Original bleibt unberührt), `.gitignore`, Eintrag in der Projektdatei, auf Wunsch [`reduce`].
 //! * [`reduce`]: Kopie auf `DOS.SYS`, `DUP.SYS`, `AUTORUN.SYS` verkleinern (T2: 482 statt 103 freie Sektoren) – nur in der Projektkopie.
-//! * [`make_turbo_disk`]: Bau der Diskette (Kopie + Programm + `files`), mit Platzprüfung; [`start`]: Bauen und im Emulator booten.
+//! * [`make_turbo_disk`]: Build der Diskette (Kopie + Programm + `files`), mit Platzprüfung; [`start`]: Build und im Emulator booten.
 //!
 //! Alle Meldungen stehen im Katalog (`catalog/*/turbo.ftl`).
 use crate::projfile::{ProjectFile, TurboSpec};
@@ -238,7 +238,7 @@ pub fn is_turbo_project(pf: &ProjectFile) -> bool {
     turbo && pf.target_of(&main).map_or(true, |t| t == "atari8")
 }
 
-/// Grund, warum keine Turbo-Diskette gebaut werden konnte
+/// Grund, warum der Build keine Turbo-Diskette erzeugen konnte
 #[derive(Clone, Debug, PartialEq)]
 pub enum TurboErr {
     /// Die Diskette fehlt (Hinweis, kein Fehler des Programms; `vcc build --strict` macht daraus einen Fehler)

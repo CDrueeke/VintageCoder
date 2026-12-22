@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import { hinweis } from "../lib/tip";
   import { openExport } from "../lib/export.svelte";
   import { answerAsk, bildschirmDateien, bildschirmOp, bildschirmRedo, bildschirmUndo, bs, moveCursor, openBildschirm, pickBildschirm, rectOp, saveBildschirm, setChar, setCharset, setColor, setNorm, setRole, setTool, stroke, typeText, zerlegen, zerlegenVorschau } from "../lib/bildschirm.svelte";
   import { openKacheln } from "../lib/kachel.svelte";
@@ -8,11 +9,15 @@
   import Dialog from "../lib/components/Dialog.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import Segment from "../lib/components/Segment.svelte";
-  import Tooltip from "../lib/components/Tooltip.svelte";
+  import Rahmen from "../lib/components/Rahmen.svelte";
+  import Kasten from "../lib/components/Kasten.svelte";
+  import Auswahl from "../lib/components/Auswahl.svelte";
+  import { dateiaktionen } from "../lib/components/dateiaktionen";
+  import type { Aktion, Gruppe } from "../lib/components/leiste";
   import { singleKeyOk, ui } from "../lib/state.svelte";
   import { t } from "../lib/i18n.svelte";
-  // Bildschirm-Editor (E9, nach Mockup neu-8): links die Zeichentafel und die Zeichenfarbe, in der Mitte Werkzeuge und der Bildschirm (Rand, Hintergrund, Zeichen im Zeichensatz des Projekts),
-  // rechts Größe, Farben des Systems, Zeichensatz, Ansicht und Ausgabe. Die Zellen sind eine Auswahlliste (Pfeiltasten bewegen den Cursor, Enter wendet das Werkzeug an).
+  // Bildschirm-Editor im gemeinsamen Rahmen (DESIGN.md §4): Datei-Aktionen in der Kopfzeile, eine Werkzeugleiste, Liste (Zeichentafel, Dateien), der Bildschirm (Rand, Hintergrund, Zeichen im
+  // Zeichensatz des Projekts), Seitenspalte (Zeichenfarbe = Werkzeug, Farben und Zeichensatz = Dokument, Ausgabe = Info). Die Zellen sind eine Auswahlliste (Pfeile bewegen, Enter wendet an).
   const v = $derived(bs.view);
   const dateien = $derived(bildschirmDateien(ui.project?.tree));
   const hex = (i: number) => "$" + i.toString(16).toUpperCase().padStart(2, "0");
@@ -69,12 +74,32 @@
   const normen = $derived([{ id: "project", label: t("sprite-ansicht-projekt") }, { id: "pal", label: "PAL" }, { id: "ntsc", label: "NTSC" }]);
   const zellInfo = $derived(v ? t("bildschirm-zelle-info", { x: v.cursor[0] + 1, y: v.cursor[1] + 1, code: v.cursorCode, hex: hex(v.cursorCode) }) : "");
   const links = $derived(v ? (v.rand / v.imgW) * 100 : 0), breite = $derived(v ? ((v.w * 16) / v.imgW) * 100 : 0), oben = $derived(v ? (v.rand / v.imgH) * 100 : 0), hoehe = $derived(v ? ((v.h * 16) / v.imgH) * 100 : 0);
-  // Nach dem Zerlegen: Ergebnis einmal abholen (Kern löschen lassen), Baum neu laden und den Kachelsatz öffnen
+  // Nach dem Zerlegen: Ergebnis einmal abholen (Kern löschen lassen), Baum neu laden und das Tileset öffnen
   let letzteZ: string | null = null;
   $effect(() => {
     const z = v?.zerlegt; if (!z) { letzteZ = null; return; } if (z.set === letzteZ) return; letzteZ = z.set; const satz = z.set;
     void (async () => { await bildschirmOp({ kind: "zerlegen_ende" }); await reloadTree(); bs.zerlegenOffen = false; await openKacheln(satz); })();
   });
+  // Die im Baum gewählte Datei ist die geöffnete (auch nach „Abbrechen“ der Rückfrage)
+  const rel = $derived(v?.rel ?? null);
+  $effect(() => { if (rel && bs.ask === null) ui.selected = rel; });
+  const feld = $derived(!v ? 18 : v.palette.length > 64 ? 11 : v.palette.length > 16 ? 18 : 27);
+  /** ② Datei-Aktionen: nur hier (DESIGN.md §4) */
+  const datei = $derived<Gruppe[]>(!v ? [] : dateiaktionen({
+    rel: v.rel, dirty: v.dirty,
+    oeffnen: { label: t("bildschirm-oeffnen"), run: () => void pickBildschirm() },
+    exportieren: () => { if (bs.docId !== null) void openExport(bs.docId); },
+    speichern: () => void saveBildschirm(),
+  }));
+  /** ③ Werkzeugleiste: Setzen · Zerlegen · Rückgängig */
+  const leiste = $derived<Gruppe[]>(!v ? [] : [
+    { id: "zeichnen", label: t("bildschirm-werkzeuge"), aktionen: werkzeuge.map((w): Aktion => ({ id: w.id, label: t(w.label), icon: w.icon, taste: w.key, an: v.tool === w.id, data: { "data-tool": w.id }, run: () => void setTool(w.id) })) },
+    { id: "umformen", label: t("sprite-gruppe-umformen"), aktionen: [{ id: "zerlegen", label: t("bildschirm-zerlegen"), text: t("bildschirm-zerlegen"), rang: 40, data: { "data-act": "zerlegen" }, run: () => { bs.zerlegenOffen = true; void zerlegenVorschau(bs.zw, bs.zh); } }] },
+    { id: "verlauf", aktionen: [
+      { id: "undo", label: t("cmd-rueckgaengig"), icon: "undo", rang: 80, gesperrt: !v.canUndo, data: { "data-act": "undo" }, run: () => void bildschirmUndo() },
+      { id: "redo", label: t("cmd-wiederholen"), icon: "redo", rang: 80, gesperrt: !v.canRedo, data: { "data-act": "redo" }, run: () => void bildschirmRedo() },
+    ] },
+  ]);
 </script>
 
 {#if !v}
@@ -94,65 +119,69 @@
     {/if}
   </div>
 {:else}
-  <div class="be" aria-label={t("view-title-bildschirm")}>
-    <section class="col l" aria-label={t("bildschirm-zeichen-titel")}>
-      <h3>{t("bildschirm-zeichen-titel")} <span class="dim n">{v.charset ? v.charset.split("/").pop() : t("bildschirm-ohne-zeichensatz")}</span></h3>
+  <Rahmen fenster="bildschirm" label={t("view-title-bildschirm")} art={t("bildschirm-karte-titel")} name={v.title} ungespeichert={v.dirty} masse={`${v.w} × ${v.h}`} {datei} werkzeuge={leiste} listeTitel={t("bildschirm-zeichen-titel")} flaecheLabel={t("bildschirm-flaeche-label")}>
+    {#snippet liste()}
+      <div class="rk-kopf"><h3 class="kapitel">{t("bildschirm-zeichen-titel")}</h3><span class="rk-anzahl">{v.charset ? v.charset.split("/").pop() : t("bildschirm-ohne-zeichensatz")}</span></div>
       <div class="tbox" data-bs="tafel">
         <img src={v.tafel.img} alt="" draggable="false" />
         <div class="tcells" role="listbox" aria-label={t("bildschirm-tafel-label", { n: v.tafel.n })} tabindex="-1" onkeydown={cTaste}>
           {#each Array.from({ length: v.tafel.n }, (_, i) => i) as c (c)}
             <!-- svelte-ignore a11y_click_events_have_key_events -->
             <div role="option" class="tz" class:on={c === v.brush.code} bind:this={cz[c]} tabindex={c === cfokus ? 0 : -1} aria-selected={c === v.brush.code} aria-setsize={v.tafel.n} aria-posinset={c + 1}
-              aria-label={t("zeichensatz-ansage", { n: c, hex: hex(c) })} data-bs="zeichen" data-c={c} onclick={() => cWaehle(c, true)}></div>
+              aria-label={t("zeichensatz-ansage", { n: c, hex: hex(c) })} use:hinweis={t("zeichensatz-ansage", { n: c, hex: hex(c) })} data-bs="zeichen" data-c={c} onclick={() => cWaehle(c, true)}></div>
           {/each}
         </div>
       </div>
-      {#if v.farbRam}<h3>{t("bildschirm-farbe-titel")}</h3><ColorGrid palette={v.palette} value={v.brush.color} label={t("bildschirm-zeichenfarbe")} onselect={(i) => void setColor(i)} size={20} />{/if}
-      {#if dateien.length > 1}<h3>{t("bildschirm-dateien")}</h3>
-        <ul class="files" data-bs="files">{#each dateien as f (f)}<li><button type="button" class="fbtn" class:on={f === v.rel} aria-current={f === v.rel ? "true" : undefined} onclick={() => void openBildschirm(f)} title={f}><Icon name="memory" size={14} /><span class="nm">{f.split("/").pop()}</span>{#if f === v.rel && v.dirty}<span class="udot" title={t("sprite-ungespeichert")}>●</span>{/if}</button></li>{/each}</ul>{/if}
-    </section>
+      {#if dateien.length > 1}
+        <div class="rk-kopf"><h3 class="kapitel">{t("bildschirm-dateien")}</h3><span class="rk-anzahl">{dateien.length}</span></div>
+        <ul class="files" data-bs="files">{#each dateien as f (f)}<li><!-- design-ok: Dateiname, abgeschnitten --><button type="button" class="fbtn" class:on={f === v.rel} aria-current={f === v.rel ? "true" : undefined} onclick={() => void openBildschirm(f)} title={f}><Icon name="memory" size={14} /><span class="nm">{f.split("/").pop()}</span>{#if f === v.rel && v.dirty}<span class="udot" use:hinweis={t("sprite-ungespeichert")}>●</span>{/if}</button></li>{/each}</ul>
+      {/if}
+    {/snippet}
 
-    <section class="col m" aria-label={t("bildschirm-flaeche-label")}>
-      <div class="bar" role="toolbar" aria-label={t("bildschirm-werkzeuge")}>
-        {#each werkzeuge as w (w.id)}<Tooltip text={`${t(w.label)} (${w.key})`}><button type="button" class="ibtn" class:on={v.tool === w.id} aria-pressed={v.tool === w.id} aria-label={t(w.label)} data-tool={w.id} onclick={() => void setTool(w.id)}><Icon name={w.icon} size={17} /></button></Tooltip>{/each}
-        <span class="sep"></span>
-        <Tooltip text={t("cmd-rueckgaengig")}><button type="button" class="ibtn" disabled={!v.canUndo} aria-label={t("cmd-rueckgaengig")} data-act="undo" onclick={() => void bildschirmUndo()}><Icon name="undo" size={17} /></button></Tooltip>
-        <Tooltip text={t("cmd-wiederholen")}><button type="button" class="ibtn" disabled={!v.canRedo} aria-label={t("cmd-wiederholen")} data-act="redo" onclick={() => void bildschirmRedo()}><Icon name="redo" size={17} /></button></Tooltip>
-        <span class="grow"></span>
-        <button type="button" class="btn sm" data-act="zerlegen" onclick={() => { bs.zerlegenOffen = true; void zerlegenVorschau(bs.zw, bs.zh); }}>{t("bildschirm-zerlegen")}</button>
-        <button type="button" class="btn sm" data-act="export" onclick={() => bs.docId !== null && void openExport(bs.docId)}>{t("export-titel")} …</button>
-        <button type="button" class="btn sm" disabled={!v.dirty} data-act="save" onclick={() => void saveBildschirm()}>{t("cmd-speichern")}</button>
-      </div>
-      <p class="chip mono" data-bs="chip">{v.tool === "text" ? t("bildschirm-text-hinweis") : v.tool === "rect" && rahmenStart ? t("bildschirm-rahmen-hinweis") : t("bildschirm-zeichen-hinweis")}</p>
-      <div class="buehne" data-bs="buehne" style={`aspect-ratio:${v.imgW}/${v.imgH}`}>
-        <img src={v.img} alt="" draggable="false" />
-        <div class="cells" role="listbox" aria-label={t("bildschirm-zellen-label", { w: v.w, h: v.h })} tabindex="-1" style={`left:${links}%;top:${oben}%;width:${breite}%;height:${hoehe}%;grid-template-columns:repeat(${v.w}, 1fr);grid-template-rows:repeat(${v.h}, 1fr)`}
-          onkeydown={zTaste} onpointermove={zMove} onpointerup={zUp} oncontextmenu={(e) => e.preventDefault()}>
-          {#each v.codes as c, k (k)}
-            <div role="option" class="zl" class:on={k === v.cursor[1] * v.w + v.cursor[0]} class:zug={live.includes(k)} bind:this={zz[k]} tabindex={k === zfokus ? 0 : -1} aria-selected={k === v.cursor[1] * v.w + v.cursor[0]} aria-setsize={v.codes.length} aria-posinset={k + 1}
-              aria-label={t("bildschirm-zelle-ansage", { x: (k % v.w) + 1, y: Math.floor(k / v.w) + 1, code: c, hex: hex(c) })} data-bs="zelle" data-k={k} onfocus={() => (zfokus = k)} onpointerdown={(e) => zDown(e, k % v.w, Math.floor(k / v.w))}></div>
-          {/each}
+    {#snippet flaeche()}
+      <div class="rk-pass">
+        <div class="buehne" data-bs="buehne" style={`aspect-ratio:${v.imgW}/${v.imgH};width:min(100cqw, 100cqh * ${v.imgW / v.imgH}, 1280px)`}>
+          <img src={v.img} alt="" draggable="false" />
+          <div class="cells" role="listbox" aria-label={t("bildschirm-zellen-label", { w: v.w, h: v.h })} tabindex="-1" style={`left:${links}%;top:${oben}%;width:${breite}%;height:${hoehe}%;grid-template-columns:repeat(${v.w}, 1fr);grid-template-rows:repeat(${v.h}, 1fr)`}
+            onkeydown={zTaste} onpointermove={zMove} onpointerup={zUp} oncontextmenu={(e) => e.preventDefault()}>
+            {#each v.codes as c, k (k)}
+              <div role="option" class="zl" class:on={k === v.cursor[1] * v.w + v.cursor[0]} class:zug={live.includes(k)} bind:this={zz[k]} tabindex={k === zfokus ? 0 : -1} aria-selected={k === v.cursor[1] * v.w + v.cursor[0]} aria-setsize={v.codes.length} aria-posinset={k + 1}
+                aria-label={t("bildschirm-zelle-ansage", { x: (k % v.w) + 1, y: Math.floor(k / v.w) + 1, code: c, hex: hex(c) })} data-bs="zelle" data-k={k} onfocus={() => (zfokus = k)} onpointerdown={(e) => zDown(e, k % v.w, Math.floor(k / v.w))}></div>
+            {/each}
+          </div>
         </div>
       </div>
-      <p class="foot small dim" data-bs="fuss">{#if v.dirty}<span class="warn">● {t("sprite-ungespeichert")} · </span>{/if}{v.title} · <span data-bs="zellinfo">{zellInfo}</span></p>
-    </section>
+      <p class="rk-streifen" data-bs="chip">{v.tool === "text" ? t("bildschirm-text-hinweis") : v.tool === "rect" && rahmenStart ? t("bildschirm-rahmen-hinweis") : t("bildschirm-zeichen-hinweis")}</p>
+    {/snippet}
 
-    <section class="col r" aria-label={t("bildschirm-karte-titel")}>
-      <h3>{t("bildschirm-karte-titel")}</h3>
-      <div class="sw2"><span><b>{t("bildschirm-groesse")}</b><br /><span class="dim small">{v.farbRam ? t("bildschirm-groesse-farbram") : t("bildschirm-groesse-einfarbig")}</span></span><span class="mono" data-bs="groesse">{v.w} × {v.h}</span></div>
-      <h3>{t("bildschirm-farben-system")}</h3>
-      <p class="small dim">{t("bildschirm-rahmen")}</p><ColorGrid palette={v.palette} value={v.roles.border} label={t("bildschirm-rahmen")} onselect={(i) => void setRole("border", i)} size={v.palette.length > 64 ? 11 : 16} />
-      <p class="small dim">{t("bildschirm-hintergrund")}</p><ColorGrid palette={v.palette} value={v.roles.bg} label={t("bildschirm-hintergrund")} onselect={(i) => void setRole("bg", i)} size={v.palette.length > 64 ? 11 : 16} />
-      <p class="small dim">{t("bildschirm-zeichen-rolle")}</p><ColorGrid palette={v.palette} value={v.roles.fg} label={t("bildschirm-zeichen-rolle")} onselect={(i) => void setRole("fg", i)} size={v.palette.length > 64 ? 11 : 16} />
-      <h3>{t("bildschirm-zeichensatz")}</h3>
-      <select class="inp" data-bs="zeichensatz" aria-label={t("bildschirm-zeichensatz")} value={v.charset ?? ""} onchange={(e) => void setCharset(e.currentTarget.value || null)}>
-        <option value="">{t("bildschirm-ohne-zeichensatz")}</option>{#each v.charsets as c (c)}<option value={c}>{c}</option>{/each}
-      </select>
-      {#if v.projectNorm}<Segment small label={t("sprite-ansicht")} items={normen} value={v.norm} onselect={(id) => void setNorm(id)} />{/if}
-      <h3>{t("bildschirm-ausgabe")}</h3>
-      <div class="ausg"><span class="small dim">{t("bildschirm-ausgabe-text", { n: v.w * v.h })}</span><button type="button" class="btn sm" data-act="export2" onclick={() => bs.docId !== null && void openExport(bs.docId)}>{t("export-titel")} …</button></div>
-    </section>
-  </div>
+    {#snippet seite()}
+      <Kasten titel={t("bildschirm-farbe-titel")} art="werkzeug">
+        {#if v.farbRam}<ColorGrid palette={v.palette} value={v.brush.color} label={t("bildschirm-zeichenfarbe")} onselect={(i) => void setColor(i)} size={feld} />
+        {:else}<p class="rk-text dim">{t("bildschirm-groesse-einfarbig")}</p>{/if}
+        {#if v.projectNorm}<div class="rk-zeile"><span class="rk-dim">{t("sprite-ansicht")}</span><Segment small label={t("sprite-ansicht")} items={normen} value={v.norm} onselect={(id) => void setNorm(id)} /></div>{/if}
+      </Kasten>
+
+      <Kasten titel={t("bildschirm-karte-titel")} art="dokument">
+        <h4 class="kapitel">{t("bildschirm-farben-system")}</h4>
+        <p class="rk-text dim">{t("bildschirm-rahmen")}</p><ColorGrid palette={v.palette} value={v.roles.border} label={t("bildschirm-rahmen")} onselect={(i) => void setRole("border", i)} size={feld} />
+        <p class="rk-text dim">{t("bildschirm-hintergrund")}</p><ColorGrid palette={v.palette} value={v.roles.bg} label={t("bildschirm-hintergrund")} onselect={(i) => void setRole("bg", i)} size={feld} />
+        <p class="rk-text dim">{t("bildschirm-zeichen-rolle")}</p><ColorGrid palette={v.palette} value={v.roles.fg} label={t("bildschirm-zeichen-rolle")} onselect={(i) => void setRole("fg", i)} size={feld} />
+        <hr />
+        <div class="rk-feld"><span class="rk-dim">{t("bildschirm-zeichensatz")}</span>
+          <Auswahl value={v.charset ?? ""} label={t("bildschirm-zeichensatz")} data={{ "data-bs": "zeichensatz" }} optionen={[{ id: "", label: t("bildschirm-ohne-zeichensatz") }, ...v.charsets.map((c) => ({ id: c, label: c }))]} onchange={(c) => void setCharset(String(c) || null)} /></div>
+      </Kasten>
+
+      <Kasten titel={t("bildschirm-ausgabe")} art="info">
+        <dl class="rk-werte"><dt>{t("bildschirm-groesse")}</dt><dd data-bs="groesse">{v.w} × {v.h}</dd></dl>
+        <p class="rk-text dim">{v.farbRam ? t("bildschirm-groesse-farbram") : t("bildschirm-groesse-einfarbig")}</p>
+        <p class="rk-text dim">{t("bildschirm-ausgabe-text", { n: v.w * v.h })}</p>
+      </Kasten>
+    {/snippet}
+
+    {#snippet fuss()}
+      <span data-bs="fuss"><span data-bs="zellinfo">{zellInfo}</span></span>
+    {/snippet}
+  </Rahmen>
 {/if}
 
 {#if bs.zerlegenOffen && v}
@@ -182,20 +211,14 @@
 
 <style>
   .zl.zug { background: color-mix(in srgb, var(--accent) 55%, transparent); outline: 1px solid var(--accent); outline-offset: -1px; }
-  .blank { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--dim); text-align: center; padding: 20px; }
-  .blank h2 { color: var(--text); font-size: 18px; } .blank p { max-width: 420px; } .row { display: flex; gap: 6px; flex-wrap: wrap; } .files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-  .be { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(250px, 300px) minmax(0, 1fr) 280px; gap: 10px; padding: 10px; overflow: auto; }
-  @media (max-width: 1100px) { .be { grid-template-columns: 260px minmax(0, 1fr); grid-auto-rows: min-content; } .col.r { grid-column: 1 / -1; } .col { overflow: visible; } } @media (max-width: 760px) { .be { grid-template-columns: 1fr; } }
-  .col { background: var(--card); border: 1px solid var(--line2); border-radius: 12px; padding: 12px; min-width: 0; display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: auto; } .col.m { min-height: 420px; }
-  h3 { margin: 4px 0 0; font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--dim); display: flex; align-items: center; justify-content: space-between; gap: 6px; } .n { font-weight: normal; letter-spacing: 0; text-transform: none; }
-  .tbox { position: relative; width: 100%; background: #000; border-radius: 6px; overflow: hidden; } .tbox img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
-  .tcells { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(16, 1fr); grid-auto-rows: 1fr; } .tz { cursor: pointer; } .tz.on { outline: 2px solid var(--accent); outline-offset: -2px; } .tz:hover { background: rgba(255, 255, 255, 0.18); } .tz:focus-visible { outline: 2px solid var(--accent2); outline-offset: -2px; }
-  .fbtn { display: flex; align-items: center; gap: 7px; width: 100%; padding: 6px 8px; border-radius: 8px; color: var(--text); text-align: left; } .fbtn:hover { background: var(--hover); } .fbtn.on { background: var(--accentbg); color: var(--accent2); }
-  .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .udot, .warn { color: var(--warn); }
-  .bar { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; } .grow { flex: 1; } .sep { width: 1px; height: 20px; background: var(--line2); margin: 0 6px; }
-  .chip { align-self: flex-start; margin: 0; padding: 5px 12px; border-radius: 10px; border: 1px solid var(--line2); background: var(--raise); font-size: 12px; }
-  .buehne { position: relative; width: min(100%, 960px); background: #000; border-radius: 6px; overflow: hidden; touch-action: none; align-self: flex-start; } .buehne img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
-  .cells { position: absolute; display: grid; } .zl { cursor: crosshair; } .zl.on { outline: 1px solid var(--accent); outline-offset: -1px; background: rgba(255, 255, 255, 0.12); } .zl:focus-visible { outline: 2px solid var(--accent2); outline-offset: -2px; }
-  .foot { margin: 0; margin-top: auto; } .small { font-size: 12px; margin: 0; } .dim { color: var(--dim); } .bad { color: var(--err); } .inp { width: 100%; }
-  .sw2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; } .ausg { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .blank { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-2); color: var(--dim); text-align: center; padding: var(--s-4); }
+  .blank h2 { color: var(--text); font-size: var(--fs-5); } .blank p { max-width: 420px; } .row { display: flex; gap: var(--s-2); flex-wrap: wrap; } .files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-1); }
+  .tbox { position: relative; width: 100%; flex: none; background: var(--schwarz); border-radius: var(--r-sm); overflow: hidden; } .tbox img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+  .tcells { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(16, 1fr); grid-auto-rows: 1fr; } .tz { cursor: pointer; } .tz.on { outline: 2px solid var(--accent); outline-offset: -2px; } .tz:hover { background: var(--weiss-18); } .tz:focus-visible { outline: 2px solid var(--accent2); outline-offset: -2px; }
+  .fbtn { display: flex; align-items: center; gap: var(--s-2); width: 100%; min-height: var(--h-ctl); padding: 0 var(--s-2); border-radius: var(--r-ctl); color: var(--text); text-align: left; } .fbtn:hover { background: var(--hover); } .fbtn.on { background: var(--accentbg); color: var(--accent2); }
+  .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .udot { color: var(--warn); }
+  .buehne { position: relative; background: var(--schwarz); border-radius: var(--r-sm); overflow: hidden; touch-action: none; } .buehne img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  .cells { position: absolute; display: grid; } .zl { cursor: crosshair; } .zl.on { outline: 1px solid var(--accent); outline-offset: -1px; background: var(--weiss-12); } .zl:focus-visible { outline: 2px solid var(--accent2); outline-offset: -2px; }
+  p.rk-streifen { margin: 0; }
+  .small { font-size: var(--fs-2); margin: 0; } .dim { color: var(--dim); } .bad { color: var(--err); }
 </style>

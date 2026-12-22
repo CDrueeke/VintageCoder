@@ -9,17 +9,17 @@
 ;     * den AUTOPILOTEN, der den Helden Hugo ohne Spieler durch ein Bild fuehrt (laufen, springen, klettern, warten),
 ;     * die BEWEGUNG des Helden (Gehen, Sprung als Sinuskurve, Klettern),
 ;     * die KUENSTLICHE INTELLIGENZ des Gegners Gumbo (verfolgt Hugo, klettert Leitern, kann aber NIE springen),
-;     * kleine Hilfen: Kachel an einer Position lesen, Muenzen einsammeln, Punkte zaehlen.
+;     * kleine Hilfen: Tile an einer Position lesen, Muenzen einsammeln, Punkte zaehlen.
 ;   Was sie NICHT tut: Sie schreibt nie in Hardware-Register. Alles, was die Hardware braucht, steht in der
 ;   "Hardware-Schicht" (HAL) des jeweiligen Systems (z. B. hal_c64.asm).
 ;
 ; SO WIRD SIE EINGEBUNDEN
 ;   Der Einbinder (jumprun.asm des jeweiligen Systems) legt vorher zwei Konstanten fest und bindet dann diese Datei ein:
 ;     ZP    = erste Zeropage-Adresse fuer die Variablen dieser Datei (sie belegt ZP bis ZP_END-1, also 52 Byte)
-;     LMAP  = Adresse von 240 Byte RAM fuer die Bildkarte (20 Spalten x 12 Zeilen, ein Byte je Kachel)
+;     LMAP  = Adresse von 240 Byte RAM fuer die Bild-Map (20 Spalten x 12 Zeilen, ein Byte je Tile)
 ;   Alles Uebrige steht ausserhalb (Tabellen, HAL-Routinen); der Assembler loest die Verweise auf, die Reihenfolge der
 ;   .include-Zeilen ist deshalb gleichgueltig.  Belegung der Zeropage je System (die Bereiche duerfen sich nicht ueberlappen):
-;     C64, MEGA65:  Kern $10-$43   HAL $50-$56   Kachel-Bibliothek (nur C64) $58-$5F   Musik (lib/music.inc) $F7-$FA
+;     C64, MEGA65:  Kern $10-$43   HAL $50-$56   Tile-Bibliothek (nur C64) $58-$5F   Musik (lib/music.inc) $F7-$FA
 ;     Atari:        Kern $80-$B3   HAL $B4-$BB   RMT-Player $CB-$DD
 ;     Plus/4:       Kern $80-$B3   HAL $C0-$E3
 ;
@@ -31,13 +31,13 @@
 ;        hal_sfx          A = Effektnummer 0..7: Klangeffekt starten, ein laufender wird ersetzt.  Nummern: 0 Absprung, 1 Landung,
 ;                         2 Schritt, 3 Klettern (Hugo), 4 Muenze, 5 Klettern (Gumbo), 6 Bildwechsel-Jingle, 7 Fanfare (Finale).
 ;                         Der Kern startet selbst 2, 3, 4 und 5; 0 und 1 kommen aus den Skripten (Befehl SFX), 6 und 7 vom Hauptprogramm.
-;        hal_put_tile     X = Spalte 0..19, Y = Zeile 0..11, A = Kachelnummer: eine Kachel (2 x 2 Zeichen) auf den Bildschirm legen.
+;        hal_put_tile     X = Spalte 0..19, Y = Zeile 0..11, A = Tile-Nummer: ein Tile (2 x 2 Zeichen) auf den Bildschirm legen.
 ;                         Der Kern ruft es nur mit A = 0 (leer) auf, um eine eingesammelte Muenze zu loeschen.
 ;        hal_score_draw   keine Eingabe: Punktestand aus sc2:sc1:sc0 (BCD) in die Statuszeile schreiben.
 ;        sfx_on           Speicherbyte der HAL (kein Unterprogramm): ungleich 0, solange ein Effekt klingt.  Der Kern liest es nur,
 ;                         damit Schritt- und Klettergeraeusche keinen laufenden Effekt abwuergen.
-;   B) Was der KERN an Daten erwartet (Tabellen aus lib/levels.inc; beim C64 teilweise aus dem Export des Kachelsatzes):
-;        tile_attr        Eigenschaft je Kachelnummer (0 leer, 1 tragend, 2 Leiter).  Atari, Plus/4, MEGA65: Tabelle in lib/levels.inc.
+;   B) Was der KERN an Daten erwartet (Tabellen aus lib/levels.inc; beim C64 teilweise aus dem Export des Tilesets):
+;        tile_attr        Eigenschaft je Tile-Nummer (0 leer, 1 tragend, 2 Leiter).  Atari, Plus/4, MEGA65: Tabelle in lib/levels.inc.
 ;                         C64: Tabelle hg_props aus dem Export von graphics/hg.vctiles (jumprun.asm setzt .const tile_attr = hg_props).
 ;        lvl_hx/hy/hd     Startposition (x als .word, Fuss-y, Blickrichtung) des Helden je Bild;  lvl_ex/ey/ed dasselbe fuer den Gegner
 ;        script_lo/hi     Zeiger auf das Autopilot-Skript je Bild
@@ -45,8 +45,8 @@
 ;        core_level_init  A = Bildnummer 0..3: Spielzustand fuer ein Bild setzen
 ;        hero_update, enemy_update       je ein Spielschritt, einmal je Bild
 ;        core_prepare_sprites            rechnet die Ausgabewerte h_px_l.. / e_px_l.. fuer die HAL aus
-;        get_tile         X = Spalte, Y = Zeile -> A = Kachelnummer aus LMAP (benutzt von hal_draw_level der HALs fuer Atari, Plus/4
-;                         und MEGA65; der C64 zeichnet mit der Kachel-Bibliothek c64/tiles.asm)
+;        get_tile         X = Spalte, Y = Zeile -> A = Tile-Nummer aus LMAP (benutzt von hal_draw_level der HALs fuer Atari, Plus/4
+;                         und MEGA65; der C64 zeichnet mit der Tile-Bibliothek c64/tiles.asm)
 ;      Variablen des Kerns, die ausserhalb gelesen oder geschrieben werden:
 ;        lvl (Bildnummer 0..3; die HAL liest sie in hal_hud), lvl_done (Hauptprogramm liest), sc0/sc1/sc2 (Punkte, BCD; das
 ;        Hauptprogramm loescht sie, die HAL liest sie), tmr_l/tmr_h (Zaehler des Titelbilds, nur Hauptprogramm), hx../hy/hdir/hmode/
@@ -58,7 +58,7 @@
 ;        hal_wait_frame       auf das naechste Bild warten (Bildtakt 50 Hz PAL; ein Spielschritt je Bild)
 ;        hal_blank/hal_unblank   Bild aus / an (hal_blank wartet zuerst auf ein Bildende)
 ;        hal_title            Titelbild in den Bildschirmspeicher bringen
-;        hal_load_level       A = Bildnummer: Farben, Himmel, Karte nach LMAP, Kacheln und Statuszeile
+;        hal_load_level       A = Bildnummer: Farben, Himmel, Map nach LMAP, Tiles und Statuszeile
 ;        hal_update_sprites   Held und Gegner aus h_*/e_* auf den Bildschirm bringen
 ;      Zusaetzlich greift show_title im Hauptprogramm DIREKT in HAL-Interna: Himmelsfarben-Tabelle skyc, Farbregister des Bildchips,
 ;      Bildschirmspeicher SCREEN/COLOR (blinkender Hinweis) und beim Plus/4 die Hintergrundkopie BGS.  Das Hauptprogramm ist deshalb
@@ -78,16 +78,16 @@
 ;   Bildtakt:  Rasterinterrupt (C64, MEGA65 in Zeile 251; Plus/4 in Zeile 0) bzw. Zaehler RTCLOK des Betriebssystems (Atari).
 ;   Start:     BASIC-Starter bei $0801 (C64), $1001 (Plus/4, danach ROM aus), $2001 (MEGA65, BASIC-65-Umfeld wird abgeraeumt);
 ;              Atari: XEX-Datei mit Startadresse.
-;   Kacheln:   C64 zeichnet mit der Kachel-Bibliothek (tile_put, screen_draw_all); die drei anderen Systeme haben eine eigene Schleife
-;              hal_draw_level und die Kachelliste lv1_tiles (4 Zeichen je Kachel).
+;   Tiles:   C64 zeichnet mit der Tile-Bibliothek (tile_put, screen_draw_all); die drei anderen Systeme haben eine eigene Schleife
+;              hal_draw_level und die Tile-Liste lv1_tiles (4 Zeichen je Tile).
 ;
 ; KOORDINATEN
 ;   Alle Positionen sind LOGISCH 320 x 200 Punkte gross, unabhaengig vom System (die HAL rechnet auf die Hardware um).
 ;     x  = 16 Bit (hx_h:hx_l) plus 8 Bit Nachkommaanteil (hx_f), also Festkomma 8.8: 0,5 Punkt = $80 im Nachkommateil.
 ;          Gemeint ist immer die LINKE KANTE der Figur; die Figur ist 24 Punkte breit, ihre Mitte liegt bei x + 12.
-;     y  = 8 Bit, "Fuss-y": die Zeile, auf der die Fuesse stehen = Oberkante der Kachel, auf der die Figur steht.
-;          Eine Kachel ist 16 Punkte hoch; Kachelzeile k beginnt bei y = 16 * k. Zeile 0 ist die Statuszeile.
-;   Die Kachelkarte hat 20 Spalten (x / 16) und 12 Zeilen (y / 16).
+;     y  = 8 Bit, "Fuss-y": die Zeile, auf der die Fuesse stehen = Oberkante des Tiles, auf der die Figur steht.
+;          Ein Tile ist 16 Punkte hoch; Tile-Zeile k beginnt bei y = 16 * k. Zeile 0 ist die Statuszeile.
+;   Die Tilemap hat 20 Spalten (x / 16) und 12 Zeilen (y / 16).
 ;
 ; FESTKOMMA 8.8 ("wie rechnet man mit halben Punkten?")
 ;   Ein Wert wie 1,5 Punkte je Bild wird als 16-Bit-Zahl $0180 gespeichert: hoeherwertiges Byte = ganze Punkte (1),
@@ -176,14 +176,14 @@
 ; Sinustabelle fuer den Sprung. Ein Sprung dauert 32 Bilder (t = 0..32). In jedem Bild liegt die Figur um
 ;     40 * sin(pi * t / 32)
 ; Punkte ueber ihrer Grundlinie. Bei t = 0 und t = 32 ist der Sinus 0 (Absprung und Landung auf der Grundlinie),
-; bei t = 16 ist er 1 (hoechster Punkt, 40 Punkte hoch = zweieinhalb Kacheln).  Die Zahlen werden beim Uebersetzen
+; bei t = 16 ist er 1 (hoechster Punkt, 40 Punkte hoch = zweieinhalb Tiles).  Die Zahlen werden beim Uebersetzen
 ; berechnet (.repeat und die Funktion sin), es muss also keine Tabelle von Hand getippt werden.
 ; Beispiel: t = 8 ergibt 40 * sin(pi/4) = 28,28, gerundet 28.
 sinetab:                     ; Sprungbogen: 40 * sin(pi * t / 32), t = 0..32
     .repeat 33, i
         .byte round(40 * sin(i * pi / 32))
     .endrepeat
-; row20[k] = k * 20: Startindex der Kachelzeile k in der Bildkarte (20 Kacheln je Zeile).  Damit ist
+; row20[k] = k * 20: Startindex der Tile-Zeile k in der Bild-Map (20 Tiles je Zeile).  Damit ist
 ; Index = row20[Zeile] + Spalte; mit hoechstens 11 * 20 + 19 = 239 passt der Index in ein Byte.
 row20:
     .repeat 12, i
@@ -242,7 +242,7 @@ pick_hop:
 ; Wirkung:  setzt alle Held- und Gegner-Variablen auf die Startwerte dieses Bildes (aus lib/levels.inc),
 ;           loescht den Bewegungszustand und richtet den Autopiloten auf den Anfang des Skripts dieses Bildes.
 ;           Der Punktestand (sc0..sc2) bleibt unberuehrt: Das Hauptprogramm loescht ihn nur zu Beginn eines ganzen Durchlaufs.
-; Hinweis:  Die Bildkarte (LMAP) laedt NICHT dieser Kern, sondern die HAL (hal_load_level), weil nur sie weiss, woher die Karte kommt.
+; Hinweis:  Die Bild-Map (LMAP) laedt NICHT dieser Kern, sondern die HAL (hal_load_level), weil nur sie weiss, woher die Map kommt.
 ; Aendert:  A, X, Y, Flags; alle Variablen des Helden und des Gegners; ruft nichts auf.
 ; Beispiel: Bild 0 startet den Helden bei x = 16, y = 160 (steht auf dem Gras), Blick nach rechts.
 core_level_init:
@@ -303,18 +303,18 @@ core_level_init:
         sta ap_ptr+1
         rts
 
-; ---------------------------------------------------------------- Kachel lesen
-; get_tile: Eingang X = Spalte (0..19), Y = Zeile (0..11).  Ausgang A = Kachelnummer an dieser Stelle (0 = leer/Himmel).
-;           Verbraucht X (und A, Carry); Y bleibt erhalten.  Die Karte liegt in LMAP (RAM), weil eingesammelte Muenzen dort
+; ---------------------------------------------------------------- Tile lesen
+; get_tile: Eingang X = Spalte (0..19), Y = Zeile (0..11).  Ausgang A = Tile-Nummer an dieser Stelle (0 = leer/Himmel).
+;           Verbraucht X (und A, Carry); Y bleibt erhalten.  Die Map liegt in LMAP (RAM), weil eingesammelte Muenzen dort
 ;           geloescht werden.  Index = row20[Zeile] + Spalte.
 get_tile:
         txa
         clc
-        adc row20,y                     ; A = Spalte + 20 * Zeile = Index in die Bildkarte
+        adc row20,y                     ; A = Spalte + 20 * Zeile = Index in die Bild-Map
         tax
-        lda LMAP,x                      ; Kachelnummer aus der Karte im RAM
+        lda LMAP,x                      ; Tile-Nummer aus der Map im RAM
         rts
-; get_attr: Eingang wie get_tile.  Ausgang A = Eigenschaft der Kachel: 0 = leer/Dekoration (man faellt hindurch),
+; get_attr: Eingang wie get_tile.  Ausgang A = Eigenschaft des Tiles: 0 = leer/Dekoration (man faellt hindurch),
 ;           1 = tragend (Boden, Plattform, Mauer), 2 = Leiter.  Spalten ausserhalb 0..19 zaehlen als Wand (1), damit
 ;           der Gegner nie ueber den Bildrand laeuft.  Verbraucht X und Y bleibt erhalten.
 get_attr:
@@ -324,7 +324,7 @@ get_attr:
         rts
 +       jsr get_tile
         tax
-        lda tile_attr,x                 ; Eigenschaft dieser Kachelnummer nachschlagen
+        lda tile_attr,x                 ; Eigenschaft dieser Tile-Nummer nachschlagen
         rts
 
 ; ---------------------------------------------------------------- Autopilot
@@ -338,13 +338,13 @@ get_attr:
 ;     3  d  n            CLIMB    d = 0 hoch, 1 runter, n Bilder lang klettern (1 Punkt je Bild)
 ;     4  n               WAIT     n Bilder stehen bleiben
 ;     5  k               SFX      Klangeffekt k abspielen (kostet keine Zeit)
-;     6  col row         COIN     Muenze an Kachel (col,row) einsammeln: Kachel loeschen, 50 Punkte, Klang (kostet keine Zeit)
+;     6  col row         COIN     Muenze an Tile (col,row) einsammeln: Tile loeschen, 50 Punkte, Klang (kostet keine Zeit)
 ;
 ; Grenze: Die Dauer n von WALK, CLIMB und WAIT soll 1..254 sein.  n = 255 gilt sofort als "Skript zu Ende".  n = 0 ist ein Befehl
 ; ohne Dauer: hero_update ueberspringt ihn und holt gleich den naechsten (sonst wuerde ap_cnt beim Herunterzaehlen auf 255 laufen).
 ;
 ; Die Skripte erzeugt tools/jumprun_art.py: Dort wird jeder Weg vorab simuliert und geprueft (landet der Held nach
-; jedem Sprung wirklich auf einer tragenden Kachel?), bevor die Bytes in lib/levels.inc geschrieben werden.
+; jedem Sprung wirklich auf einem tragenden Tile?), bevor die Bytes in lib/levels.inc geschrieben werden.
 ;
 ; ap_byte: liest das naechste Skriptbyte nach A und rueckt ap_ptr um eins weiter (16-Bit-Zeiger; bei Ueberlauf des
 ;          niederwertigen Bytes wird das hoeherwertige erhoeht).  Verbraucht Y (= 0); Flags nach dem Zeigerinkrement.
@@ -480,9 +480,9 @@ ap_jump:
         sta hmode
         rts
 
-; do_coin: sammelt eine Muenze ein.  Eingang t0 = Spalte, t1 = Zeile der Muenzenkachel.  Aendert A, X, Y, Flags.
-;   1. Die Kachel in der Bildkarte (LMAP) auf 0 (leer) setzen, damit sie nie wieder auftaucht,
-;   2. dieselbe Kachel auf dem Bildschirm loeschen (hal_put_tile),
+; do_coin: sammelt eine Muenze ein.  Eingang t0 = Spalte, t1 = Zeile der Muenzen-Tile.  Aendert A, X, Y, Flags.
+;   1. Das Tile in der Bild-Map (LMAP) auf 0 (leer) setzen, damit sie nie wieder auftaucht,
+;   2. dasselbe Tile auf dem Bildschirm loeschen (hal_put_tile),
 ;   3. 50 Punkte addieren - im Dezimalmodus (sed), damit der Punktestand direkt als Dezimalziffern lesbar ist
 ;      (BCD: $50 + $50 = $00 mit Uebertrag, das hoeherwertige Byte bekommt +1),
 ;   4. Punktestand neu zeichnen und den Muenzenklang (Effekt 4) starten (der Aufruf von hal_sfx ist ein Sprung, kein Unterprogramm-
@@ -801,8 +801,8 @@ catch_check:
 ; ---------------------------------------------------------------- Gegner "Gumbo": geht, klettert Leitern, springt NIE
 ;
 ; Gumbo hat eine EIGENE Physik, die sich von Hugos unterscheidet (das ist der Witz der Demo):
-;   * er geht nur auf tragenden Kacheln und bleibt an jeder Kante stehen (er laeuft nie ins Leere),
-;   * er stoppt vor Mauern (tragende Kacheln auf Hoehe des Koerpers) - ueber Hindernisse springen kann er nicht,
+;   * er geht nur auf tragenden Tiles und bleibt an jeder Kante stehen (er laeuft nie ins Leere),
+;   * er stoppt vor Mauern (tragende Tiles auf Hoehe des Koerpers) - ueber Hindernisse springen kann er nicht,
 ;   * er klettert Leitern, aber nur, wenn eine Leiter in seiner Reichweite liegt,
 ;   * er ist langsamer als Hugo (0,6 statt 1,5 Punkte je Bild beim Gehen, 0,5 beim Klettern).
 ; Der Zustandsautomat (emode):  0 = gehen/entscheiden,  1 = klettern,  2 = warten ("schimpfen") nach einem Fehlschlag.
@@ -810,8 +810,8 @@ catch_check:
 ; enemy_step: versucht EINEN Gehschritt in Richtung edir.  Ausgang: Carry = 1 bei Erfolg, 0 wenn blockiert.
 ;   Pruefung am "Frontpunkt" = Mitte der Figur +/- 9 Punkte (je nach Richtung):
 ;     1. Spalte = Frontpunkt / 16 (vier Mal rechts schieben; ausserhalb 0..19 gilt als blockiert),
-;     2. Boden: Kachel in der Zeile der Fuesse (ey / 16) muss tragend sein (Eigenschaft 1),
-;     3. Wand: Kachel eine Zeile hoeher ((ey-1) / 16) darf NICHT tragend sein.
+;     2. Boden: Tile in der Zeile der Fuesse (ey / 16) muss tragend sein (Eigenschaft 1),
+;     3. Wand: Tile eine Zeile hoeher ((ey-1) / 16) darf NICHT tragend sein.
 ;   Dann Position um 154/256 = 0,6 Punkte aendern.
 ;   Aendert A, X, Y, t0, t1, t2 und (bei Erfolg) ex_h:ex_l:ex_f; ruft get_attr.
 enemy_step:                     ; C = 1 wenn der Schritt gelungen ist
@@ -907,7 +907,7 @@ enemy_step:                     ; C = 1 wenn der Schritt gelungen ist
         rts
 
 ; chk_ladder: ist in Spalte X eine passende Leiter?  Eingang X = Spalte, want = 0 (nach oben) oder 1 (nach unten).
-;   Nach oben muss die Kachel ueber den Fuessen (Zeile (ey-1)/16) eine Leiter sein, nach unten die Kachel auf Fusshoehe (ey/16).
+;   Nach oben muss das Tile ueber den Fuessen (Zeile (ey-1)/16) eine Leiter sein, nach unten das Tile auf Fusshoehe (ey/16).
 ;   Ausgang: Carry = 1 wenn ja.  X bleibt die Spalte (find_ladder braucht sie danach).  Aendert A, Y, t2; ruft get_attr.
 chk_ladder:
         stx t2
@@ -1005,7 +1005,7 @@ find_ladder:
 ; enemy_update: einmal je Bild.  Entscheidung des Gegners:
 ;   emode 2 (warten):  ewait herunterzaehlen, dann wieder entscheiden - die Figur steht und "wackelt" (Animation laeuft).
 ;   emode 1 (klettern): 0,5 Punkt je Bild (der Bruchteil in ey_f laeuft jedes zweite Bild ueber), am Ende der Leiter
-;                       (naechste Kachel in Kletterrichtung ist keine Leiter mehr) zurueck in den Gehmodus.
+;                       (naechstes Tile in Kletterrichtung ist keine Leiter mehr) zurueck in den Gehmodus.
 ;   emode 0 (gehen):   a) Steht der Held etwa auf gleicher Hoehe (Unterschied < 8 Punkte in y)? Dann auf ihn zu, bis auf
 ;                         24 Punkte Abstand.  Blockiert der Weg (Kante, Mauer), wartet Gumbo 25 Bilder.
 ;                      b) Sonst eine Leiter suchen (find_ladder).  Gibt es keine, wartet er 40 Bilder (er kann nicht

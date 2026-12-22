@@ -1,6 +1,6 @@
 ; levels.inc - ERZEUGT von tools/gen_jumprun_atari.py (Spielwege aus tools/jumprun_art.py) - nicht von Hand aendern
 
-; Kacheleigenschaften (0 leer, 1 tragend, 2 Leiter) und Zeichenbit 7 (Gras, Busch) stehen im Kachelsatz graphics/hg.vctiles (Export: hg_props, hg_p_solid, hg_p_ladder)
+; Tile-Eigenschaften (0 leer, 1 tragend, 2 Leiter) und Zeichenbit 7 (Gras, Busch) stehen im Tileset graphics/hg.vctiles (Export: hg_props, hg_p_solid, hg_p_ladder)
 lvl_pf0:
         .byte 36,4,52,132
 lvl_pf1:

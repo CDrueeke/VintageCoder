@@ -1,0 +1,74 @@
+=== bit_setzen
+set_registers:
+        lda vic2.ctrl1          ; designer: BMM=1
+        ora #%00100000
+        sta vic2.ctrl1          ; $D011 Steuerregister 1
+        rts
+; designer: 9 Bytes, 16 Takte
+=== bit_loeschen
+set_registers:
+        lda vic2.ctrl1          ; designer: BMM=0
+        and #%11011111
+        sta vic2.ctrl1          ; $D011 Steuerregister 1
+        rts
+; designer: 9 Bytes, 16 Takte
+=== setzen_und_loeschen
+set_registers:
+        lda vic2.ctrl1          ; designer: BMM=0 DEN=1 YSCROLL=3
+        and #%11001000
+        ora #%00010011
+        sta vic2.ctrl1          ; $D011 Steuerregister 1
+        rts
+; designer: 11 Bytes, 18 Takte
+=== grafikmodus
+set_registers:
+        lda vic2.ctrl1          ; designer: BMM=1 DEN=1 RSEL=1 YSCROLL=3
+        and #%11000000
+        ora #%00111011
+        sta vic2.ctrl1          ; $D011 Steuerregister 1
+        lda vic2.ctrl2          ; designer: MCM=1
+        ora #%00010000
+        sta vic2.ctrl2          ; $D016 Steuerregister 2
+        lda vic2.memptr         ; designer: VS=1 CB=4
+        and #%00000001
+        ora #%00011000
+        sta vic2.memptr         ; $D018 Speicherzeiger (Screen/Zeichensatz)
+        rts
+; designer: 29 Bytes, 40 Takte
+=== farben
+set_registers:
+        lda #%00000110          ; designer: vic2.border = 6
+        sta vic2.border         ; $D020 Rahmenfarbe
+        lda #%00000000          ; designer: vic2.bg0 = 0
+        sta vic2.bg0            ; $D021 Hintergrundfarbe 0
+        lda #%00000001          ; designer: vic2.bg1 = 1
+        sta vic2.bg1            ; $D022 Hintergrundfarbe 1
+        rts
+; designer: 16 Bytes, 24 Takte
+=== sprites
+set_registers:
+        lda #%00000011          ; designer: vic2.spena = 3
+        sta vic2.spena          ; $D015 Sprites aktivieren
+        lda #%01100100          ; designer: vic2.sp0x = 100
+        sta vic2.sp0x           ; $D000 Sprite 0 X (Bit 0-7)
+        lda #%01111000          ; designer: vic2.sp0y = 120
+        sta vic2.sp0y           ; $D001 Sprite 0 Y
+        lda #%00000001          ; designer: vic2.sp0col = 1
+        sta vic2.sp0col         ; $D027 Sprite 0 Farbe
+        lda vic2.spmc           ; designer: SP1=1
+        ora #%00000010
+        sta vic2.spmc           ; $D01C Sprites Multicolor
+        rts
+; designer: 29 Bytes, 40 Takte
+=== interrupt_quittieren
+set_registers:
+        lda #%00000001          ; designer: IRST=1
+        sta vic2.irq            ; $D019 Interrupt-Status
+        lda vic2.irqen          ; designer: ERST=1
+        ora #%00000001
+        sta vic2.irqen          ; $D01A Interrupt-Freigabe
+        lda #%00110010          ; designer: vic2.raster = 50
+        sta vic2.raster         ; $D012 Rasterzeile (Bit 0-7) / Vergleichswert
+        rts
+; designer: 19 Bytes, 28 Takte
+!! vic2.irq: Das Register lässt sich nicht gefahrlos zurücklesen; die nicht gewählten Bits werden 0.

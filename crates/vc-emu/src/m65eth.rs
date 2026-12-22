@@ -246,6 +246,16 @@ pub mod ethlet {
     pub const CODE_SDLESEN: &[u8] = include_bytes!("../ethlets/sdlesen.bin");
     pub const CODE_SDSCHREIBEN: &[u8] = include_bytes!("../ethlets/sdschreiben.bin");
     pub const CODE_EINHAENGEN: &[u8] = include_bytes!("../ethlets/einhaengen.bin");
+    /// Wie [`CODE_EINHAENGEN`], aber in Laufwerk 1 (Einheit 9; `einhaengen9.asm`, UNGEPRÜFT)
+    pub const CODE_EINHAENGEN9: &[u8] = include_bytes!("../ethlets/einhaengen9.bin");
+    /// Wie [`CODE_EINHAENGEN`], wechselt vorher in einen Ordner (`einhaengenordner.asm`, UNGEPRÜFT)
+    pub const CODE_EINHAENGEN_ORDNER: &[u8] = include_bytes!("../ethlets/einhaengenordner.bin");
+    pub const CODE_EINHAENGEN_ORDNER9: &[u8] = include_bytes!("../ethlets/einhaengenordner9.bin");
+    /// Ergebnisbyte: in den Ordner ließ sich nicht wechseln
+    pub const ERGEBNIS_ORDNER: u8 = 0x07;
+    /// Lagen im Nutzteil: Zahl der Ordnerebenen und ihre Namen (je 16 Byte); der Dateiname liegt bei [`DATEN`]
+    pub const ORDNER_ZAHL: usize = DATEN + 0x10;
+    pub const ORDNER: usize = DATEN + 0x20;
     pub const CODE_ECHO: &[u8] = include_bytes!("../ethlets/echo.bin");
     pub const CODE_SCHREIBEN: &[u8] = include_bytes!("../ethlets/schreiben.bin");
     pub const CODE_SPRINGEN: &[u8] = include_bytes!("../ethlets/springen.bin");
@@ -292,11 +302,22 @@ pub mod ethlet {
         p[SD_PRUEFSUMME..SD_PRUEFSUMME + 2].copy_from_slice(&pruefsumme(&daten[..512]));
         p
     }
-    /// Paket „Einhängen“ (`name`: 8.3 in Großbuchstaben, höchstens 12 Zeichen)
-    pub fn einhaengen(name: &str) -> Vec<u8> {
-        let mut p = grundpaket(CODE_EINHAENGEN);
+    /// Paket „Einhängen“ (`name`: 8.3 in Großbuchstaben, höchstens 12 Zeichen) in Laufwerk 8 oder 9
+    pub fn einhaengen(ordner: &[String], name: &str, laufwerk: u8) -> Vec<u8> {
+        // die oberste Ebene behält das am Gerät geprüfte Ethlet
+        let mut p = grundpaket(match (ordner.is_empty(), laufwerk) {
+            (true, 9) => CODE_EINHAENGEN9, (true, _) => CODE_EINHAENGEN,
+            (false, 9) => CODE_EINHAENGEN_ORDNER9, (false, _) => CODE_EINHAENGEN_ORDNER,
+        });
         let n = name.len().min(15);
         p[DATEN..DATEN + n].copy_from_slice(&name.as_bytes()[..n]);
+        if !ordner.is_empty() {
+            p[ORDNER_ZAHL] = ordner.len() as u8;
+            for (i, t) in ordner.iter().enumerate() {
+                let n = t.len().min(15);
+                p[ORDNER + 16 * i..ORDNER + 16 * i + n].copy_from_slice(&t.as_bytes()[..n]);
+            }
+        }
         p
     }
     /// Paket „BASIC-Start“: Kaltstart, danach Programmende `ende` setzen und bei `run` das Kommando RUN auslösen

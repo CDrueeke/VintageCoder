@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Bildschirm-Editor (E9): eine geöffnete Textbildschirm-Datei (.vcscreen) als Dokument im Kern (`bildschirm_open`; `pixel_apply`/`pixel_view`/`pixel_close` sind allgemein). Die Oberfläche hält nur den
 // Anzeigezustand und sendet Absichten nacheinander; ein Zug über mehrere Zellen und getippter Text sind je eine Absicht (ein Rückgängig-Schritt).
+import { externDokument, istExtern } from "./extern";
+import { fensterWirt } from "./fensterwirt";
 import { onLangChange } from "./i18n.svelte";
 import { call, callAny, CoreError, type BildschirmView, type TreeNode } from "./api";
-import { fail, setMode, setSub, toast, ui } from "./state.svelte";
+import { fail, schreibschutzMelden, setMode, setSub, toast, ui } from "./state.svelte";
 
 export const bs = $state({ docId: null as number | null, view: null as BildschirmView | null, pending: 0, ask: null as null | (() => void | Promise<void>), kachel: null as string | null, zerlegenOffen: false, zw: 2, zh: 2 });
 onLangChange(async () => { const id = bs.docId; if (id === null) return; try { bs.view = (await callAny("pixel_view", { docId: id })) as BildschirmView; } catch { /* Ansicht bleibt */ } });   // Kern-Texte der Ansicht folgen der Sprache
@@ -16,6 +18,7 @@ export function bildschirmDateien(tree: TreeNode[] | undefined): string[] {
 }
 /** Öffnen; `false`, wenn die Datei kein einfacher Textbildschirm ist (zum Beispiel eine Bank): sie öffnet dann als Text */
 export async function openBildschirm(rel: string): Promise<boolean> {
+  if (await fensterWirt.umleiten("bildschirm", { rel })) return true;   // die Datei gehört in ein anderes Fenster (dev#116)
   if (bs.view?.rel === rel) { setMode("grafik"); setSub("grafik", "bildschirm"); return true; }
   if (bs.view?.dirty) { bs.ask = () => { void openBildschirm(rel); }; return true; }
   try {
@@ -23,7 +26,7 @@ export async function openBildschirm(rel: string): Promise<boolean> {
     await closeBildschirm();
     bs.kachel = null; bs.docId = r.docId; bs.view = r.view; setMode("grafik"); setSub("grafik", "bildschirm"); return true;
   } catch (e) {
-    if (e instanceof CoreError && e.code === "bildschirm-kachel") {   // Bank mit Kacheln und mehreren Karten: der Karten-Editor; nur wenn auch er sie nicht lesen kann, die Erklärung mit „Als Text öffnen“
+    if (e instanceof CoreError && e.code === "bildschirm-kachel") {   // Bank mit Tiles und mehreren Maps: der Map-Editor; nur wenn auch er sie nicht lesen kann, die Erklärung mit „Als Text öffnen“
       const { openKarten } = await import("./karten.svelte"); if (await openKarten(rel)) { await closeBildschirm(); return true; }
       await closeBildschirm(); bs.kachel = rel; setMode("grafik"); setSub("grafik", "bildschirm"); return true;
     }
@@ -43,11 +46,20 @@ export function bildschirmOp(op: Record<string, unknown>): Promise<boolean> {
   const id = bs.docId; if (id === null) return Promise.resolve(false);
   bs.pending++;
   const r = kette.then(async () => {
+    void schreibschutzMelden();
     try { neueste = (await callAny("pixel_apply", { docId: id, op })) as BildschirmView; return true; }
-    catch (e) { fail(e); try { neueste = (await callAny("pixel_view", { docId: id })) as BildschirmView; } catch { /* weg */ } return false; }
+    catch (e) { if (!istExtern(e)) fail(e); try { neueste = (await callAny("pixel_view", { docId: id })) as BildschirmView; } catch { /* weg */ } return istExtern(e) ? "extern" as const : false; }
   });
   kette = r;
-  return r.finally(() => { bs.pending--; if (bs.pending === 0 && neueste && bs.docId === id) { bs.view = neueste; neueste = null; } });
+  const fertig = r.finally(() => { bs.pending--; if (bs.pending === 0 && neueste && bs.docId === id) { bs.view = neueste; neueste = null; } });
+  return fertig.then((x) => {
+    if (x !== "extern") return x;
+    const rel = bs.view?.rel ?? "";
+    return externDokument(rel, () => bildschirmOp({ ...op, force: true }), async () => {
+      try { await closeBildschirm(); const n = await callAny("bildschirm_open", { rel }) as { docId: number; view: BildschirmView }; bs.kachel = null; bs.docId = n.docId; bs.view = n.view; return true; }
+      catch (e) { fail(e); return false; }
+    });
+  });
 }
 export const setTool = (tool: string) => bildschirmOp({ kind: "tool", tool });
 export const setChar = (code: number) => bildschirmOp({ kind: "char", code });

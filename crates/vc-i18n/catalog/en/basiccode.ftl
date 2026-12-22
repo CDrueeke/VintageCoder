@@ -21,7 +21,7 @@ basiccode-b165 = A marker line `;@name` has no statement after it. The marker th
 basiccode-b166 = An included file has a different mode (numbers or labels) than the other files. Converting cannot work uniformly this way.
 basiccode-b167 = In this BASIC the apostrophe is not a comment character. The rest of the line is read as program text. Write comments with `REM`.
 basiccode-b168 = A marker line (`;@name`) is invalid or used twice. Labels must be unique in the program.
-basiccode-b169 = The program has long variable names, but somewhere a command sticks to a name or number. Everything therefore stays classic: only the first two characters of a name count.
+basiccode-b169 = The program has long variable names, but somewhere a space is missing before or after a command (for example `FORI=1TO10` instead of `FOR I=1 TO 10`). Therefore only the first two characters of a variable name count. Put spaces around the commands and the long names apply.
 basiccode-b170 = The chosen dialect is not intended for the target system of the project. The build runs, but the result may not suit the machine.
 basiccode-b171 = A required part of the dialect is missing (for example an extension). The build cannot continue.
 basiccode-b172 = The name for `#define` is a keyword. That would replace every occurrence of the word in the program; pick another name.
@@ -44,7 +44,19 @@ basiccode-b193 = An included medium (sprite, character set, song …) could not 
 basiccode-b194 = The path under `build/export/` is outdated. Include the medium directly, for example `#include "graphics/hero.vcsprite"`; the build creates the DATA lines itself.
 basiccode-b195 = The program is larger than the free memory of the target system. Shorten it, use `#asm` for machine code, or turn on the “Build compact” option.
 basiccode-b196 = Included media are present as DATA lines, but the dialect has no `RESTORE` to a line. `READ` reads strictly in order; the order of the media matters.
+# B197: explanation
+basiccode-b197 = The text behind `#include "…"` is not understood. Allowed are `loader`, `at=$3000` and `noactivate`; `loader` works only with media.
+# B198: explanation
+basiccode-b198 = There is no DATA loader for this system or medium yet, because the memory locations are unchecked there or BASIC would keep too little memory. Without `loader`, `#include` adds the DATA lines only.
+# B199: explanation
+basiccode-b199 = The loader finds no suitable place, the address after `at=` does not fit, or the program with its DATA reaches into the target. The message gives the numbers.
+# B200: explanation
+basiccode-b200 = The loader uses `ZA` and `ZB`. BASIC V2 distinguishes only two characters, so your own variable such as `ZAHL` would be the same one.
+# B201: explanation
+basiccode-b201 = Little memory is left between the end of the program and the protected limit. Variables, arrays and strings must fit there, otherwise BASIC reports `OUT OF MEMORY`.
 basiccode-anzeigen = Show explanation of { $code }
 basiccode-abschaltbar = Can be turned off in the project settings (BASIC, “Disabled messages”).
 basiccode-fest = An error cannot be turned off.
 basiccode-b179 = With automatically detected long names only words that are given a value somewhere are mapped (=, FOR, DIM, INPUT, READ, GET). This word is not: check the spelling. #longnames maps every name.
+
+basiccode-b202 = Uppercase letters in a string become graphic characters while the power-on character set is active. Lowercase letters appear as uppercase. A program that switches with `{"{"}lower{"}"}` or `CHR$(14)` does not get this warning.

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Einrichtungsassistent (E12.3): Ablauf, Entwurf (im Kern) und Darstellung. Die Seiten für Ziele und ROMs sind die der Einstellungen; sie bearbeiten denselben Entwurf (`cfg.draft`).
+import { imp } from "./paket.svelte";
 import { onLangChange } from "./i18n.svelte";
 import { call, type WizData } from "./api";
 import { cfg, zl } from "./settings.svelte";
@@ -12,8 +13,8 @@ export const willkommen = $state({ weg: (() => { try { return sessionStorage.get
 export function willkommenSpaeter(): void { willkommen.weg = true; wz.popup = false; try { sessionStorage.setItem("willkommen-weg", "1"); } catch { /* ohne Speicher */ } }
 /** „Beim Start fragen“ ausschalten (`never`, „Nicht mehr fragen“) oder wieder einschalten (`again`) */
 export async function wizFragen(mode: "never" | "again"): Promise<void> { try { await call("wiz_fragen", { mode }); if (wz.data) wz.data.disabled = mode === "never"; if (mode === "never") { wz.hinweis = false; wz.popup = false; } else willkommen.weg = false; } catch (e) { fail(e); } }
-export const wz = $state({ popup: false, hinweis: false, open: false, data: null as WizData | null, step: 0, abgewaehlt: [] as string[], report: null as null | { notes: string[]; copied: string[]; backup: string | null }, busy: false, vorher: null as null | { theme: Theme; zoom: number; font: number } });
-const norm = (s: Record<string, unknown>) => { for (const k of ["updates", "help", "assembler", "roms"]) (s as Record<string, unknown>)[k] ??= {}; return s; };
+export const wz = $state({ spaeter: false, popup: false, hinweis: false, open: false, data: null as WizData | null, step: 0, abgewaehlt: [] as string[], report: null as null | { notes: string[]; copied: string[]; backup: string | null }, busy: false, vorher: null as null | { theme: Theme; zoom: number; font: number } });
+const norm = (s: Record<string, unknown>) => { for (const k of ["updates", "help", "assembler", "roms"]) (s as Record<string, unknown>)[k] ??= {}; for (const m of ((s as { machines?: { link?: string }[] }).machines ?? [])) m.link ??= ""; return s; };
 const uebernehmen = (d: WizData) => { wz.data = d; cfg.draft = norm(JSON.parse(JSON.stringify(d.settings))); cfg.saved = cfg.saved ?? norm(JSON.parse(JSON.stringify(d.settings))); };
 export const thema = (): string => wz.data?.steps[wz.step]?.id ?? "";
 
@@ -26,11 +27,13 @@ export async function wizStarten(mode = "quick"): Promise<void> {
     try { zl.info = (await call("ziele_info")).systems; } catch { /* ohne Liste */ }
   } catch (e) { fail(e); }
 }
+/// Hat die App ein Paket zu öffnen, wartet das Willkommensfenster, bis dessen Dialog zu ist
+export function wizNachPaket(): void { if (!wz.spaeter || imp.open) return; wz.spaeter = false; if (wz.hinweis && !willkommen.weg && !wz.open) wz.popup = true; }
 /// Beim Start: die Einrichtung öffnet sich NICHT von selbst. Fehlen Einstellungen, zeigt die Startseite die Willkommenskarte; mit offenem Projekt steht ein Hinweis in der Statuszeile
 export async function wizAutoStart(): Promise<void> {
   try {
     await startFertig();   // wurde die App mit einem Projekt gestartet, öffnet sich erst das Projekt
-    const s = await call("wiz_stand"); wz.hinweis = s.ask && !s.suppressed; if (wz.hinweis && !willkommen.weg && !wz.open) wz.popup = true;   // Willkommensfenster (Popup) bei jedem Start, bis die Einrichtung durchlief oder „Nicht mehr fragen“ gilt; VC_NO_WIZARD unterdrückt es
+    const s = await call("wiz_stand"); wz.hinweis = s.ask && !s.suppressed; if (wz.hinweis && !willkommen.weg && !wz.open) { if (imp.open) wz.spaeter = true; else wz.popup = true; }   // Willkommensfenster (Popup) bei jedem Start, bis die Einrichtung durchlief oder „Nicht mehr fragen“ gilt; VC_NO_WIZARD unterdrückt es
   } catch { /* ohne Assistenten */ }
 }
 

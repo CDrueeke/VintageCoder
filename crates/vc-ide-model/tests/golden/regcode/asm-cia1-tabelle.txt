@@ -1,0 +1,55 @@
+=== timer_a
+set_registers:
+        ldx #0                  ; designer: cia1
+set_registers_loop:
+        lda set_registers_values,x
+        ldy set_registers_offsets,x
+        sta cia1.pra,y
+        inx
+        cpx #2
+        bne set_registers_loop
+        lda cia1.cra            ; designer: START=1 RUNMODE=1
+        ora #%00001001
+        sta cia1.cra            ; $DC0E Steuerregister A
+        rts
+; designer: cia1: ta_lo ta_hi
+set_registers_offsets:
+        .byte $04, $05
+set_registers_values:
+        .byte %00100101, %01000000
+; designer: 29 Bytes, 57 Takte
+=== interrupt_maske
+set_registers:
+        ldx #0                  ; designer: cia1
+set_registers_loop:
+        lda set_registers_values,x
+        ldy set_registers_offsets,x
+        sta cia1.pra,y
+        inx
+        cpx #1
+        bne set_registers_loop
+        rts
+; designer: cia1: icr
+set_registers_offsets:
+        .byte $0D
+set_registers_values:
+        .byte %00000001
+; designer: 19 Bytes, 27 Takte
+!! cia1.icr: Das Register lässt sich nicht gefahrlos zurücklesen; die nicht gewählten Bits werden 0.
+=== ports
+set_registers:
+        ldx #0                  ; designer: cia1
+set_registers_loop:
+        lda set_registers_values,x
+        ldy set_registers_offsets,x
+        sta cia1.pra,y
+        inx
+        cpx #2
+        bne set_registers_loop
+        rts
+; designer: cia1: ddra ddrb
+set_registers_offsets:
+        .byte $02, $03
+set_registers_values:
+        .byte %11111111, %00000000
+; designer: 21 Bytes, 47 Takte

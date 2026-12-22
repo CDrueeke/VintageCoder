@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Die Beispiele der Hilfeseiten zu den Direktiven bauen mit dem Assembler und erzeugen die in `;=`-Zeilen genannten Bytes.
+//! Die Beispiele der Hilfeseiten zu den Direktiven gelingen im Build mit dem Assembler und erzeugen die in `;=`-Zeilen genannten Bytes.
 //! Kennzeichen am Anfang des Blocks: `asm [roh] [fehler|warnung] [target=…] [fmt=…]`; `;=*` (nur Segmentanfang) wird nicht verglichen.
 use std::path::PathBuf;
 use vc_asm::{assemble, Options, Policy};

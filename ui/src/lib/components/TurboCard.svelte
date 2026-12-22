@@ -76,16 +76,16 @@
 {/if}
 
 <style>
-  .body { padding: 4px 14px 14px; color: var(--text); display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
-  .state { font-size: 11.5px; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--line2); } .state.ok { color: var(--ok); } .state.bad { color: var(--warn); }
-  .legal { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--raise); border: 1px solid var(--line2); font-size: 12.5px; }
-  .facts { margin: 0; padding-left: 18px; } .facts li { margin: 2px 0; }
-  .btns, .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .row.save { margin-top: 6px; }
-  h3 { font-size: 11.5px; margin: 12px 0 2px; color: var(--dim); letter-spacing: 0.04em; text-transform: uppercase; }
-  .inp { height: 30px; padding: 0 8px; border-radius: var(--r-ctl); border: 1px solid var(--line2); background: var(--raise); color: var(--text); font: inherit; max-width: 480px; } .inp[aria-invalid="true"] { border-color: var(--err); }
+  .body { padding: var(--s-1) var(--s-3) var(--s-3); color: var(--text); display: flex; flex-direction: column; gap: var(--s-1); font-size: var(--fs-3); }
+  .state { /* design-ok: Marke (Zustand), DESIGN 8.1 */ font-size: var(--fs-1); padding: 2px 8px; border-radius: var(--r-ctl); border: 1px solid var(--line2); } .state.ok { color: var(--ok); } .state.bad { color: var(--warn); }
+  .legal { margin: 0; padding: var(--s-2) var(--s-2); border-radius: var(--r-ctl); background: var(--raise); border: 1px solid var(--line2); font-size: var(--fs-2); }
+  .facts { margin: 0; padding-left: var(--s-4); } .facts li { margin: 2px 0; }
+  .btns, .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .row.save { margin-top: var(--s-1); }
+  h3 { font-size: var(--fs-1); margin: 12px 0 2px; color: var(--dim); letter-spacing: 0.04em; text-transform: uppercase; }
+  .inp { max-width: 480px; }
   .grow { flex: 1; min-width: 0; } .zl { list-style: none; margin: 0; padding: 0; } .zl li { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
-  .small { font-size: 11.5px; margin: 2px 0; } .dim { color: var(--dim); } .warn { color: var(--warn); } .err { color: var(--err); }
-  .note { border: 1px solid var(--warn); border-radius: 8px; padding: 6px 10px; } .note.okn { border-color: var(--ok); } .note p { margin: 0; } .note ul { margin: 4px 0 0; padding-left: 18px; }
-  .files summary { cursor: pointer; font-size: 12px; } .files ul { margin: 4px 0 0; padding-left: 18px; max-height: 180px; overflow: auto; }
+  .small { font-size: var(--fs-1); margin: 2px 0; } .dim { color: var(--dim); } .warn { color: var(--warn); } .err { color: var(--err); }
+  .note { border: 1px solid var(--warn); border-radius: var(--r-ctl); padding: var(--s-1) var(--s-2); } .note.okn { border-color: var(--ok); } .note p { margin: 0; } .note ul { margin: 4px 0 0; padding-left: var(--s-4); }
+  .files summary { cursor: pointer; font-size: var(--fs-2); } .files ul { margin: 4px 0 0; padding-left: var(--s-4); max-height: 180px; overflow: auto; }
   @media (forced-colors: active) { .legal, .state, .note { border: 1px solid CanvasText; } }
 </style>

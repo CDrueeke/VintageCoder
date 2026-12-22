@@ -1,5 +1,5 @@
 {
-  "i18n": { "status": "maschinell", "source_hash": "8ce84c5116f7" },
+  "i18n": { "status": "maschinell", "source_hash": "ac4e76e94348" },
   "command": "streams",
   "group": "testen",
   "summary": "Receive the video, audio and debug streams of an Ultimate 64",

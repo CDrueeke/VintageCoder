@@ -26,16 +26,22 @@ pub const TOPICS: &[Topic] = &[
     Topic { id: "updates", group: "Erste Schritte", title: "Nach Updates suchen", body: include_str!("../help/updates.md") },
     Topic { id: "editor", group: "Programmieren", title: "Editor", body: include_str!("../help/editor.md") },
     Topic { id: "assembler", group: "Assembler-Referenz", title: "Assembler", body: include_str!("../help/assembler.md") },
+    Topic { id: "asm-conventions", group: "Assembler-Referenz", title: "Assembler: Konventionen und Aufbau", body: include_str!("../help/asm-conventions.md") },
+    Topic { id: "asm-lexis", group: "Assembler-Referenz", title: "Assembler: Quelltext und Lexik", body: include_str!("../help/asm-lexis.md") },
     Topic { id: "asm-expr", group: "Assembler-Referenz", title: "Assembler: Ausdrücke und Funktionen", body: include_str!("../help/asm-expr.md") },
     Topic { id: "asm-directives", group: "Assembler-Referenz", title: "Assembler: Direktiven", body: include_str!("../help/asm-directives.md") },
     Topic { id: "asm-text", group: "Assembler-Referenz", title: "Assembler: Texte und Zeichensätze", body: include_str!("../help/asm-text.md") },
     Topic { id: "asm-macros", group: "Assembler-Referenz", title: "Assembler: Labels, Makros, Scopes", body: include_str!("../help/asm-macros.md") },
     Topic { id: "asm-library", group: "Assembler-Referenz", title: "Assembler: Systembibliothek", body: include_str!("../help/asm-library.md") },
+    Topic { id: "asm-media", group: "Assembler-Referenz", title: "Assembler: Mediendateien einbinden", body: include_str!("../help/asm-media.md") },
+    Topic { id: "asm-cli", group: "Assembler-Referenz", title: "Assembler: Kommandozeile", body: include_str!("../help/asm-cli.md") },
+    Topic { id: "asm-glossary", group: "Assembler-Referenz", title: "Assembler: Glossar", body: include_str!("../help/asm-glossary.md") },
     Topic { id: "asm-cpu-basics", group: "Assembler-Referenz", title: "Grundlagen der 6502-Familie", body: include_str!("../help/asm-cpu-basics.md") },
     Topic { id: "asm-op-6502", group: "Assembler-Referenz", title: "Befehle: 6502-Familie", body: include_str!("../help/asm-op-6502.md") },
     Topic { id: "asm-op-illegal", group: "Assembler-Referenz", title: "Befehle: undokumentiert (6502)", body: include_str!("../help/asm-op-illegal.md") },
     Topic { id: "asm-op-45gs02", group: "Assembler-Referenz", title: "Befehle: 45GS02 (MEGA65)", body: include_str!("../help/asm-op-45gs02.md") },
     Topic { id: "asm-op-matrix", group: "Assembler-Referenz", title: "Befehle: Opcode-Matrizen und Vergleich", body: include_str!("../help/asm-op-matrix.md") },
+    Topic { id: "asm-errors", group: "Assembler-Referenz", title: "Assembler: Fehler und Warnungen", body: include_str!("../help/asm-errors.md") },
     Topic { id: "asm-index", group: "Assembler-Referenz", title: "Assembler: Spickzettel und Fehlercodes", body: include_str!("../help/asm-index.md") },
     Topic { id: "basic", group: "Programmieren", title: "BASIC", body: include_str!("../help/basic.md") },
     Topic { id: "basic-labels", group: "Programmieren", title: "BASIC: Labels und Zeilennummern", body: include_str!("../help/basic-labels.md") },
@@ -45,18 +51,20 @@ pub const TOPICS: &[Topic] = &[
     Topic { id: "basic-tools", group: "Programmieren", title: "BASIC: Werkzeuge und Fehlersuche", body: include_str!("../help/basic-tools.md") },
     Topic { id: "basic-index", group: "Programmieren", title: "BASIC: Spickzettel und Fehlercodes", body: include_str!("../help/basic-index.md") },
     Topic { id: "license-build", group: "Programmieren", title: "Lizenzhinweis beim Übersetzen", body: include_str!("../help/license-build.md") },
-    Topic { id: "build", group: "Programmieren", title: "Bauen und Starten", body: include_str!("../help/build.md") },
+    Topic { id: "build", group: "Programmieren", title: "Build und Starten", body: include_str!("../help/build.md") },
     Topic { id: "cli", group: "Programmieren", title: "Kommandozeile (vcc)", body: include_str!("../help/cli.md") },
     Topic { id: "debugger", group: "Testen", title: "Debugger", body: include_str!("../help/debugger.md") },
+    Topic { id: "basic-debug", group: "Testen", title: "BASIC debuggen", body: include_str!("../help/basic-debug.md") },
     Topic { id: "breakpoints", group: "Testen", title: "Haltepunkte", body: include_str!("../help/breakpoints.md") },
     Topic { id: "memmap", group: "Testen", title: "Memory Map", body: include_str!("../help/memmap.md") },
+    Topic { id: "registers", group: "Grafik und Klang", title: "Register-Designer", body: include_str!("../help/registers.md") },
     Topic { id: "tests", group: "Testen", title: "Tests mit vcc test", body: include_str!("../help/tests.md") },
     Topic { id: "graphics", group: "Grafik und Klang", title: "Sprites, Zeichensätze, Songs", body: include_str!("../help/graphics.md") },
     Topic { id: "export", group: "Grafik und Klang", title: "Export", body: include_str!("../help/export.md") },
     Topic { id: "sprite", group: "Grafik und Klang", title: "Sprite-/PMG-Editor", body: include_str!("../help/sprite.md") },
     Topic { id: "charset", group: "Grafik und Klang", title: "Zeichensatz-Editor", body: include_str!("../help/charset.md") },
     Topic { id: "screen", group: "Grafik und Klang", title: "Bildschirm-Editor", body: include_str!("../help/screen.md") },
-    Topic { id: "tiles", group: "Grafik und Klang", title: "Kachel-Editor", body: include_str!("../help/tiles.md") },
+    Topic { id: "tiles", group: "Grafik und Klang", title: "Tile-Editor", body: include_str!("../help/tiles.md") },
     Topic { id: "tracker", group: "Grafik und Klang", title: "Tracker", body: include_str!("../help/tracker.md") },
     Topic { id: "envelope", group: "Grafik und Klang", title: "Hüllkurve", body: include_str!("../help/envelope.md") },
     Topic { id: "cartridges", group: "Systeme und Formate", title: "Segmente, Bänke, Module", body: include_str!("../help/cartridges.md") },
@@ -96,16 +104,22 @@ const EN_BODIES: &[(&str, &str)] = &[
     ("updates", include_str!("../help/en/updates.md")),
     ("editor", include_str!("../help/en/editor.md")),
     ("assembler", include_str!("../help/en/assembler.md")),
+    ("asm-conventions", include_str!("../help/en/asm-conventions.md")),
+    ("asm-lexis", include_str!("../help/en/asm-lexis.md")),
     ("asm-expr", include_str!("../help/en/asm-expr.md")),
     ("asm-directives", include_str!("../help/en/asm-directives.md")),
     ("asm-text", include_str!("../help/en/asm-text.md")),
     ("asm-macros", include_str!("../help/en/asm-macros.md")),
     ("asm-library", include_str!("../help/en/asm-library.md")),
+    ("asm-media", include_str!("../help/en/asm-media.md")),
+    ("asm-cli", include_str!("../help/en/asm-cli.md")),
+    ("asm-glossary", include_str!("../help/en/asm-glossary.md")),
     ("asm-cpu-basics", include_str!("../help/en/asm-cpu-basics.md")),
     ("asm-op-6502", include_str!("../help/en/asm-op-6502.md")),
     ("asm-op-illegal", include_str!("../help/en/asm-op-illegal.md")),
     ("asm-op-45gs02", include_str!("../help/en/asm-op-45gs02.md")),
     ("asm-op-matrix", include_str!("../help/en/asm-op-matrix.md")),
+    ("asm-errors", include_str!("../help/en/asm-errors.md")),
     ("asm-index", include_str!("../help/en/asm-index.md")),
     ("basic", include_str!("../help/en/basic.md")),
     ("basic-labels", include_str!("../help/en/basic-labels.md")),
@@ -118,8 +132,10 @@ const EN_BODIES: &[(&str, &str)] = &[
     ("build", include_str!("../help/en/build.md")),
     ("cli", include_str!("../help/en/cli.md")),
     ("debugger", include_str!("../help/en/debugger.md")),
+    ("basic-debug", include_str!("../help/en/basic-debug.md")),
     ("breakpoints", include_str!("../help/en/breakpoints.md")),
     ("memmap", include_str!("../help/en/memmap.md")),
+    ("registers", include_str!("../help/en/registers.md")),
     ("tests", include_str!("../help/en/tests.md")),
     ("graphics", include_str!("../help/en/graphics.md")),
     ("export", include_str!("../help/en/export.md")),
@@ -189,7 +205,7 @@ pub fn needs(id: &str) -> &'static [&'static str] {
         "c128-plus4" => &["SYS-C128", "SYS-PLUS4"],
         "pet" => &["SYS-PET"],
         "mega65" | "mega65-hardware" => &["SYS-MEGA65"],
-        "emulators" => &["EMU-VICE", "EMU-ATARI800", "EMU-ALTIRRA", "EMU-FUJISAN", "EMU-XEMU"],
+        "emulators" => &["EMU-VICE", "EMU-ATARI800", "EMU-ALTIRRA", "EMU-FUJISAN", "EMU-XEMU", "EMU-DENISE"],
         _ => &[],
     }
 }
@@ -215,7 +231,7 @@ pub fn topic_list() -> Value {
 
 /// Kurzname eines Systems für die Seite „Emulatoren“
 fn system_short(id: &str) -> String {
-    match id { "c64" => "C64", "c128" => "C128", "plus4" => "Plus/4", "c16" => "C16/C116", "vic20" => if en() { "VIC-20" } else { "VC-20" }, "atari8" => "Atari 800 XL/XE", "mega65" => "MEGA65", other => other }.to_string()
+    match id { "c64" => "C64", "c128" => "C128", "plus4" | "c16" => "Plus/4 / C16", "vic20" => if en() { "VIC-20" } else { "VC-20" }, "atari8" => "Atari 800 XL/XE", "mega65" => "MEGA65", other => other }.to_string()
 }
 
 fn mb(b: u64) -> String { format!("{:.1} MB", b as f64 / 1_048_576.0) }
@@ -283,6 +299,7 @@ const CHAPTERS: &[&str] = &[
     include_str!("../../../docs/handbuch/kapitel/07-basic.md"),
     include_str!("../../../docs/handbuch/kapitel/08-bauen-starten.md"),
     include_str!("../../../docs/handbuch/kapitel/09-debugger.md"),
+    include_str!("../../../docs/handbuch/kapitel/09a-basic-debugger.md"),
     include_str!("../../../docs/handbuch/kapitel/10-tests.md"),
     include_str!("../../../docs/handbuch/kapitel/11-grafik-ueberblick.md"),
     include_str!("../../../docs/handbuch/kapitel/12-zeichensatz.md"),
@@ -313,6 +330,7 @@ const CHAPTERS_EN: &[&str] = &[
     include_str!("../../../docs/handbuch/en/kapitel/07-basic.md"),
     include_str!("../../../docs/handbuch/en/kapitel/08-bauen-starten.md"),
     include_str!("../../../docs/handbuch/en/kapitel/09-debugger.md"),
+    include_str!("../../../docs/handbuch/en/kapitel/09a-basic-debugger.md"),
     include_str!("../../../docs/handbuch/en/kapitel/10-tests.md"),
     include_str!("../../../docs/handbuch/en/kapitel/11-grafik-ueberblick.md"),
     include_str!("../../../docs/handbuch/en/kapitel/12-zeichensatz.md"),
@@ -405,15 +423,22 @@ pub fn q_mode(m: Mode) -> bool { matches!(m, Mode::Imp | Mode::Acc | Mode::Zp | 
 
 /// Tabelle der Formen eines Befehls (Adressierung, Schreibweise, Opcode, Bytes, Zyklen, Flags) in der aktuellen Sprache.
 /// Dieselbe Tabelle steht in der Hilfe zum Wort (F1) und in der erzeugten Befehlsreferenz.
-pub fn op_table(w: &str, ops: &[&vc_target::Op], quad: bool) -> String {
+pub fn op_table(w: &str, ops: &[&vc_target::Op], quad: Option<&Cpu>) -> String {
+    let quad_cpu = quad;
+    let quad = quad.is_some();
     let mut md = format!("{}\n|---|---|---|---|---|---|\n", vc_i18n::t!("help-mn-table-head"));
     for o in ops {
         let syn = o.mode.syntax().replace("Ziel (16 Bit)", &vc_i18n::t!("help-mn-target16")).replace("Ziel", &vc_i18n::t!("help-mn-target"));
         let syn = if quad && o.mode == Mode::Acc { "q".to_string() } else { syn.to_ascii_lowercase() };
+        // Q-Befehle außer LDQ addieren Z nicht zur Zeigeradresse (am MEGA65 gemessen): Form `($nn)`, nicht `($nn),z`
+        let ohne_z = quad && o.mode == Mode::Izz && !w.eq_ignore_ascii_case("LDQ");
+        let syn = if ohne_z { syn.trim_end_matches(",z").to_string() } else { syn };
+        let modus = if ohne_z { Mode::Ind.label_l() } else { o.mode.label_l() };
         let pre = if quad { 2 } else { 0 };
         let zeile = format!("{} {}", w.to_ascii_lowercase(), syn);
-        let zyklen = if o.cycles == 0 { "–".to_string() } else { format!("{}{}{}", o.cycles, if o.page_cross { "+1" } else { "" }, if o.branch { "+1/+2" } else { "" }) };
-        md.push_str(&format!("| {} | `{}` | `{}${:02X}` | {} | {} | {} |\n", o.mode.label_l(), zeile.trim_end(), if quad { "$42 $42 " } else { "" }, o.opcode, o.bytes + pre, zyklen, if o.affects.is_empty() { "–".into() } else { o.affects.clone() }));
+        let gemessen = quad_cpu.and_then(|c| c.quad_cycle(&w.to_ascii_uppercase(), o.mode, false));
+        let zyklen = if let Some(z) = gemessen { z.to_string() } else if o.cycles == 0 { "–".to_string() } else { o.cycles_text() };
+        md.push_str(&format!("| {} | `{}` | `{}${:02X}` | {} | {} | {} |\n", modus, zeile.trim_end(), if quad { "$42 $42 " } else { "" }, o.opcode, o.bytes + pre, zyklen, if o.affects.is_empty() { "–".into() } else { o.affects.clone() }));
     }
     md
 }
@@ -430,11 +455,14 @@ fn mnemonic_page(cpu: &Cpu, word: &str) -> Option<Value> {
     let mut md = format!("# {w}\n\n{doc}\n\n");
     if quad { md.push_str(&format!("{}\n\n", vc_i18n::t!("help-mn-quad", base = base.as_str()))); }
     if ops.iter().any(|o| o.mode == Mode::Izz) && !quad { md.push_str(&format!("{}\n\n", vc_i18n::t!("help-mn-izz"))); }
-    md.push_str(&op_table(&w, &ops, quad));
+    md.push_str(&op_table(&w, &ops, if quad { Some(cpu) } else { None }));
     let any_illegal = ops.iter().any(|o| o.group != "official");
     if any_illegal { md.push_str(&format!("\n{}\n", vc_i18n::t!("help-mn-illegal"))); }
     md.push_str(&format!("\n{}\n", vc_i18n::t!("help-mn-cycles-flags")));
-    Some(json!({ "kind": "mnemonic", "id": w, "title": w, "markdown": md, "topics": ["assembler"] }))
+    // Verweis auf die Seite der Befehlsreferenz mit Wirkung, Flags und Beispiel
+    let rel = if cpu.has_mnemonic("LDQ") || cpu.quad_base("LDQ").is_some() { "asm-op-45gs02" } else if ops.iter().all(|o| o.group != "official") { "asm-op-illegal" } else { "asm-op-6502" };
+    md.push_str(&format!("\n{}\n", vc_i18n::t!("help-see-topic", title = TOPICS.iter().find(|t| t.id == rel).map(|t| t.title_l()).unwrap_or_default(), rel = rel)));
+    Some(json!({ "kind": "mnemonic", "id": w, "title": w, "markdown": md, "topics": [rel, "assembler"] }))
 }
 
 fn register_pages(data: &Path, t: &vc_target::Target, word: &str) -> Vec<(String, String, u32, String, String)> {
@@ -470,7 +498,7 @@ pub fn lookup(data: &Path, target: &str, word: &str, lang: &str) -> Result<Value
     }
     if w.starts_with('.') {
         if let Some(d) = vc_lsp::directive_doc(&w) {
-            let rel = if matches!(w.as_str(), ".bank" | ".segment" | ".cartridge") { "cartridges" } else { "assembler" };
+            let rel = direktiven_seite(&w);
             return Ok(json!({ "kind": "directive", "id": w, "title": w, "markdown": format!("# {w}\n\n{d}\n\n{}", vc_i18n::t!("help-see-topic", title = TOPICS.iter().find(|t| t.id == rel).map(|t| t.title_l()).unwrap_or_default(), rel = rel)), "topics": [rel] }));
         }
     }
@@ -532,6 +560,16 @@ pub fn search(data: &Path, target: &str, q: &str) -> Result<Value, String> {
     Ok(json!({ "results": res.into_iter().take(40).map(|r| r.1).collect::<Vec<_>>() }))
 }
 
+/// Hilfeseite, die eine Direktive erklärt (Ziel der Hilfe zum Wort)
+fn direktiven_seite(d: &str) -> &'static str {
+    match d {
+        ".bank" | ".segment" | ".cartridge" => "cartridges",
+        ".text" | ".textnull" | ".textshift" | ".textlen" | ".encoding" | ".petscii" | ".screencode" | ".atascii" => "asm-text",
+        ".macro" | ".endmacro" | ".exitmacro" | ".function" | ".scope" | ".endscope" | ".namespace" | ".struct" | ".endstruct" | ".enum" | ".endenum" => "asm-macros",
+        _ => "asm-directives",
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -569,6 +607,15 @@ mod tests {
         }
     }
 
+    #[test]
+    fn befehlshilfe_verweist_auf_die_befehlsreferenz() {
+        let data = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data");
+        for (ziel, wort, seite) in [("c64", "lda", "asm-op-6502"), ("c64", "lax", "asm-op-illegal"), ("mega65", "lda", "asm-op-45gs02"), ("mega65", "ldq", "asm-op-45gs02")] {
+            let s = lookup(&data, ziel, wort, "asm").unwrap();
+            assert_eq!(s["topics"][0], seite, "{ziel} {wort}");
+            assert!(s["markdown"].as_str().unwrap().contains(&format!("(help:{seite})")), "{ziel} {wort}");
+        }
+    }
     #[test]
     fn themen_sind_eindeutig_und_nicht_leer() {
         let mut ids: Vec<&str> = TOPICS.iter().map(|t| t.id).collect();
@@ -745,7 +792,7 @@ mod tests {
         vc_i18n::set_thread_language(Some(vc_i18n::Lang::En));
         let en = handbook();
         assert_eq!(en.len(), de.len(), "Anzahl der Kapitel");
-        assert_eq!(en.len(), 26);
+        assert_eq!(en.len(), 27);
         for (t, (id, title)) in en.iter().zip(&de) {
             assert_eq!(t.id, id);
             assert!(t.title != title || title.chars().all(|c| c.is_ascii()), "{id}: Titel nicht übersetzt");
@@ -831,5 +878,14 @@ mod themenregister_tests {
         assert_eq!(topic_mit(&r, "help:autor.demo:erste-schritte").unwrap()["markdown"], "# Hallo\n\nText.");
         assert!(topic_mit(&r, "start").is_some() && topic_mit(&r, "autor.demo:nein").is_none());
         std::fs::remove_dir_all(t).ok();
+    }
+
+    #[test]
+    fn direktiven_fuehren_auf_eine_seite_die_sie_nennt() {
+        for (d, _) in vc_lsp::DIRECTIVES {
+            let seite = direktiven_seite(d);
+            let t = TOPICS.iter().find(|t| t.id == seite).unwrap_or_else(|| panic!("Seite {seite} fehlt"));
+            assert!(t.body.contains(d), "{d}: {seite} nennt die Direktive nicht");
+        }
     }
 }

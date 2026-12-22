@@ -1,15 +1,50 @@
 {
  "source": "chips/mmu128.chip.json",
  "entries": {
+  "/groups/0/label": {
+   "de": "Konfiguration",
+   "en": "Configuration",
+   "status": "maschinell"
+  },
+  "/groups/1/label": {
+   "de": "Betriebsart",
+   "en": "Mode",
+   "status": "maschinell"
+  },
+  "/groups/2/label": {
+   "de": "RAM-Aufteilung",
+   "en": "RAM layout",
+   "status": "maschinell"
+  },
   "/regs/0/doc": {
    "de": "Konfiguration (Bank, ROM-Auswahl, E/A)",
    "en": "Configuration (bank, ROM selection, I/O)",
+   "status": "maschinell"
+  },
+  "/regs/0/guard": {
+   "de": "Schaltet Bank, ROM-Sicht und E/A um; ein falscher Wert blendet den laufenden Code oder das E/A aus.",
+   "en": "Switches bank, ROM view and I/O; a wrong value hides the running code or the I/O area.",
    "status": "maschinell"
   },
   "/regs/1/doc": {
    "de": "Vorkonfiguration A",
    "en": "Preconfiguration A",
    "status": "maschinell"
+  },
+  "/regs/10/doc": {
+   "de": "Stack-Zeiger High",
+   "en": "Stack pointer high",
+   "status": "maschinell"
+  },
+  "/regs/10/guard": {
+   "de": "Verlegt die Stackseite (Zeiger hoch, Bank).",
+   "en": "Relocates the stack page (pointer high, bank).",
+   "status": "maschinell"
+  },
+  "/regs/11/doc": {
+   "de": "Version",
+   "en": "Version",
+   "status": "unverändert"
   },
   "/regs/2/doc": {
    "de": "Vorkonfiguration B",
@@ -31,9 +66,19 @@
    "en": "Mode (40/80 columns, C64 mode, 8502/Z80)",
    "status": "maschinell"
   },
+  "/regs/5/guard": {
+   "de": "Schaltet die Betriebsart um (40/80 Spalten, C64-Modus, Prozessor).",
+   "en": "Switches the mode (40/80 columns, C64 mode, processor).",
+   "status": "maschinell"
+  },
   "/regs/6/doc": {
    "de": "RAM-Konfiguration (Common RAM, VIC-Bank)",
    "en": "RAM configuration (common RAM, VIC bank)",
+   "status": "maschinell"
+  },
+  "/regs/6/guard": {
+   "de": "Verändert den gemeinsamen RAM-Bereich und die VIC-Bank.",
+   "en": "Changes the common RAM area and the VIC bank.",
    "status": "maschinell"
   },
   "/regs/7/doc": {
@@ -41,9 +86,19 @@
    "en": "Zero page pointer low",
    "status": "maschinell"
   },
+  "/regs/7/guard": {
+   "de": "Verlegt die Zeropage (Zeiger niedrig).",
+   "en": "Relocates the zero page (pointer low).",
+   "status": "maschinell"
+  },
   "/regs/8/doc": {
    "de": "Zeropage-Zeiger High",
    "en": "Zero page pointer high",
+   "status": "maschinell"
+  },
+  "/regs/8/guard": {
+   "de": "Verlegt die Zeropage (Zeiger hoch, Bank).",
+   "en": "Relocates the zero page (pointer high, bank).",
    "status": "maschinell"
   },
   "/regs/9/doc": {
@@ -51,15 +106,10 @@
    "en": "Stack pointer low",
    "status": "maschinell"
   },
-  "/regs/10/doc": {
-   "de": "Stack-Zeiger High",
-   "en": "Stack pointer high",
+  "/regs/9/guard": {
+   "de": "Verlegt die Stackseite (Zeiger niedrig).",
+   "en": "Relocates the stack page (pointer low).",
    "status": "maschinell"
-  },
-  "/regs/11/doc": {
-   "de": "Version",
-   "en": "Version",
-   "status": "unverändert"
   }
  }
 }

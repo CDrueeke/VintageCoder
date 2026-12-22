@@ -115,7 +115,7 @@ fn kacheln_und_screen_bank_haengen_von_anderen_medien_ab() {
     assert!(!set.text.is_empty());
     let bank = resolve_include(&root, &data(), Path::new("graphics/levels.vcscreen"), IncFormat::Asm, None).unwrap();
     assert!(bank.deps.len() >= 3 && bank.deps.contains(&root.join("graphics/hg.vctiles")), "Bank hängt vom Kachelsatz ab: {:?}", bank.deps);
-    // Zweiter Aufruf: Treffer. Kachelsatz ändern: Bank wird neu umgewandelt
+    // Zweiter Aufruf: Treffer. Tileset ändern: Bank wird neu umgewandelt
     assert!(resolve_include(&root, &data(), Path::new("graphics/levels.vcscreen"), IncFormat::Asm, None).unwrap().cached);
     let p = root.join("graphics/hg.vctiles");
     let mut v: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&p).unwrap()).unwrap();
@@ -140,7 +140,7 @@ fn fehler_nicht_gefunden_und_kein_medium() {
 fn profil_passt_nicht_zum_ziel() {
     let root = proj("ziel");
     let rel = make(&root, "hero", "c64.sprite.hires");
-    // ausdrückliches Ziel des Baus
+    // ausdrückliches Ziel des Builds
     let e = resolve_include(&root, &data(), &rel, IncFormat::Asm, Some("atari8")).unwrap_err();
     assert!(matches!(e, IncludeError::Failed(_)) && e.to_string().contains("atari8") && e.to_string().contains("c64"), "{e:?}");
     assert!(resolve_include(&root, &data(), &rel, IncFormat::Asm, Some("c64")).is_ok());

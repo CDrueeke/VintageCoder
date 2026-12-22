@@ -1,0 +1,26 @@
+{
+  "system": "c64",
+  "style": "c64",
+  "dialects": ["cbm_v2"],
+  "kinds": ["sprite", "charset", "screen", "song"],
+  "protect": "top",
+  "sources": {
+    "measured": "docs/data-loader-s1.md (VICE 3.10, x64sc PAL): Sichtprobe der Zeichensaetze bei $3000 und $3800 und der Sprites in Block 13 und 15, Schutz ueber $37/$38 und $33/$34, Ladezeit",
+    "graphicsWindow": "VIC-II-Bank 0 ($0000-$3FFF), Zeichen-ROM bei $1000-$1FFF fuer den VIC eingeblendet (C64 Programmer's Reference Guide, VIC-II-Speicherplan); ab $0800 (darunter Zeropage, Stack, Systemvariablen, Bildschirm)",
+    "cassette": "Kassettenpuffer $033C-$03FB, frei ohne Bandbetrieb; volle Sprite-Bloecke 13 bis 15",
+    "buffers": "freies RAM $C000-$CFFF, von BASIC nicht benutzt (C64 Programmer's Reference Guide, Speicherplan)",
+    "readUsPerByte": "gemessen: 2048 Byte in 15,1 s mit Laufvariable als Adresse (docs/data-loader-s1.md, Ladezeiten)"
+  },
+  "basicStart": 2049,
+  "basicTop": 40960,
+  "graphicsWindow": [2048, 16384],
+  "graphicsHoles": [[4096, 8192]],
+  "cassette": [832, 1024],
+  "charsets": [14336, 12288, 10240, 8192],
+  "screen": 1024,
+  "colorRam": 55296,
+  "spritePointers": 2040,
+  "buffers": [49152, 53248],
+  "ramAt": [[2048, 40960], [49152, 53248], [832, 1024]],
+  "readUsPerByte": 7400
+}

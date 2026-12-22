@@ -7,15 +7,15 @@
 Plus/4-Besonderheiten gegenueber C64 und Atari (siehe Konzept "Hugo & Gumbo"):
   * TED-Mehrfarb-Text 40x25: Je Zeichen sind vier Farben moeglich: 00 = Hintergrund ($FF15), 01 = Farbe 1 ($FF16), 10 = Farbe 2 ($FF17),
     11 = Zeichenfarbe aus dem Farb-RAM.  Mehrfarbe gilt nur fuer Zellen, deren Farbwert Bit 3 gesetzt hat; dann wird fuer Paar 11 der Farbton Bit 0-2 benutzt.
-    Die Zeichensaetze gleichen deshalb dem Atari-Satz (gleiche Wertezuordnung 1/2/3); aus der Atari-Karte wird nur das Zeichenbit 7 (Gruen) entfernt.
+    Die Zeichensaetze gleichen deshalb dem Atari-Satz (gleiche Wertezuordnung 1/2/3); aus der Atari-Map wird nur das Zeichenbit 7 (Gruen) entfernt.
   * KEINE Sprites: Held und Gegner sind "Zeichen-Sprites". Die Bilder (8 bzw. 8 Mehrfarbpunkte breit) werden hier um 0..3 Punkte nach rechts
     vorverschoben und als Zeilen zu je 3 Byte abgelegt; die Spielroutine setzt sie zur Laufzeit in 3 Spalten umdefinierter Zeichen zusammen.
     Hero: Umriss = Farbe 1 (dunkel), Koerper = Paar 11 (Zellfarbe je Zellzeile); Gegner: Koerper = Paar 11 (gruen), Augen = Farbe 1.
   * Musik: TED hat zwei Stimmen (Melodie, Bass); Tabellen aus denselben Noten wie beim Atari. (Der Tracker-Export fuer TED fehlt noch.)
 
 Was dieses Skript erzeugt (alles unter examples/plus4/jumprun/):
-  graphics/chars.vcchar, hg.vctiles, levels.vcscreen, title.vcscreen   Projektdateien der Editoren (Zeichensatz, Kachelsatz, Screen-Bank, Titelbild)
-  lib/levels.inc     Assemblertabellen: Kacheleigenschaften, Farben, Startpositionen, Autopilot-Skripte, Texte, Zellfarben je Zeichen,
+  graphics/chars.vcchar, hg.vctiles, levels.vcscreen, title.vcscreen   Projektdateien der Editoren (Zeichensatz, Tileset, Screen-Bank, Titelbild)
+  lib/levels.inc     Assemblertabellen: Tile-Eigenschaften, Farben, Startpositionen, Autopilot-Skripte, Texte, Zellfarben je Zeichen,
                      vorverschobene Figurenbilder, Musik, Klangeffekte.  Die HAL (hal_plus4.asm) und die Spiellogik lesen sie ein.
 
 TED-Farben: Farbwert = Helligkeit * 16 + Farbton (Helligkeit 0..7, Farbton 0..15).  Im Farb-RAM bedeutet Bit 3 (+8) "Mehrfarbe", der
@@ -43,8 +43,8 @@ def charset():
     d['colors'] = {"fg": 113, "bg": 0, "mc1": 34, "mc2": 42}      # Vorschaufarben des Editors (TED-Farbwerte: Zeichen weiss, Hintergrund schwarz)
     return d
 def tileset():
-    # Kachelsatz "hg" (21 Kacheln zu 2 x 2 Zeichen) wie beim Atari, aber ohne Zeichenbit 7 (Gruen kommt aus der Zellfarbe char_col) und mit 256 angepinnten Zeichen.
-    # colorMode "none": die Farbe haengt hier am Zeichen (Tabelle char_col), nicht an der Kachel; die HAL schreibt sie selbst (put_cell).
+    # Tileset "hg" (21 Tiles zu 2 x 2 Zeichen) wie beim Atari, aber ohne Zeichenbit 7 (Gruen kommt aus der Zellfarbe char_col) und mit 256 angepinnten Zeichen.
+    # colorMode "none": die Farbe haengt hier am Zeichen (Tabelle char_col), nicht an dem Tile; die HAL schreibt sie selbst (put_cell).
     d = G.tileset(); d['profile'] = 'plus4.tileset'
     for t in d['tiles']: t['cells'] = [c['c'] if isinstance(c, dict) else c for c in t['cells']]
     d['pins'] = [{"cs": 0, "from": 0, "to": 255}]
@@ -136,8 +136,8 @@ def sfx():
 def inc():
     # Baut den Text von lib/levels.inc Abschnitt fuer Abschnitt (Farben, Zellfarben, Startwerte, Skripte, Texte, Figurenbilder, Musik, Effekte)
     L = ["; levels.inc - ERZEUGT von tools/gen_jumprun_plus4.py (Spielwege aus tools/jumprun_art.py) - nicht von Hand aendern", ""]
-    L.append("; Kacheleigenschaften je Kachelnummer: 0 leer, 1 tragend, 2 Leiter")
-    L.append("; (tile_attr steht im Kachelsatz graphics/hg.vctiles: hg_props)")
+    L.append("; Tile-Eigenschaften je Tile-Nummer: 0 leer, 1 tragend, 2 Leiter")
+    L.append("; (tile_attr steht im Tileset graphics/hg.vctiles: hg_props)")
     # Farbwerte der Register $FF16 (Farbe 1), $FF17 (Farbe 2) und sechs Himmelsbalken ($FF15) je Bild; TED-Farbwert = Helligkeit * 16 + Farbton
     pal = [(ted(3, 9), ted(5, 9), [ted(5, 13), ted(5, 13), ted(4, 13), ted(4, 13), ted(3, 13), ted(2, 13)]),
            (ted(2, 1), ted(4, 1), [0] * 6),
@@ -192,7 +192,7 @@ def main():
     _ap = argparse.ArgumentParser(
         description="""Erzeugt die Assets des Plus/4-Beispiels examples/plus4/jumprun aus den gemeinsamen Kunstdaten (tools/jumprun_art.py).
 
-Schreibt im Projektordner examples/plus4/jumprun (UTF-8, vorhandene Dateien werden überschrieben, fehlende Ordner angelegt): Zeichensatz (graphics/chars.vcchar), je Bild eine Kachelkarte (graphics/lv1..lv4.vctiles), Titelbild (graphics/title.vcscreen) und lib/levels.inc. Die JSON-Dateien sind normale Projektdateien der Editoren. Pfade werden relativ zum Ort des Skripts bestimmt; der Arbeitsordner ist egal.""",
+Schreibt im Projektordner examples/plus4/jumprun (UTF-8, vorhandene Dateien werden überschrieben, fehlende Ordner angelegt): Zeichensatz (graphics/chars.vcchar), je Bild eine Tilemap (graphics/lv1..lv4.vctiles), Titelbild (graphics/title.vcscreen) und lib/levels.inc. Die JSON-Dateien sind normale Projektdateien der Editoren. Pfade werden relativ zum Ort des Skripts bestimmt; der Arbeitsordner ist egal.""",
         epilog="""Beispiele:
   python3 tools/gen_jumprun_plus4.py
   cd tools && python3 gen_jumprun_plus4.py

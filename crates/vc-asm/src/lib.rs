@@ -21,7 +21,7 @@ use parse::{parse_operand, split_top, Body, Operand, Stmt};
 use std::collections::{BTreeMap, HashMap};
 use std::path::PathBuf;
 use std::rc::Rc;
-use tree::{build, load, quoted, LoadCtx, resolve, substitute, Cond, ForSpec, Macros, Node, StructNode};
+use tree::{build, inner_quote, load, quoted, LoadCtx, resolve, substitute, Cond, ForSpec, Macros, MediaSite, Node, StructNode};
 use vc_core::{msg, Diagnostic, Msg};
 use vc_target::{Cpu, Mode};
 
@@ -50,7 +50,7 @@ pub struct Options {
     pub basic_start: Option<u16>,
     /// Ungespeicherter Text einzelner Dateien (Schlüssel: [`norm_path`] des Pfads): wird beim Einbinden statt des Dateiinhalts verwendet (Editor)
     pub overrides: HashMap<String, String>,
-    /// Medien als Include: wandelt `.include "graphics/hero.vcsprite"` beim Einbinden um (Bau und Sprachdienste setzen ihn mit `vc_media::include::resolve_include`); `None`: nur gewöhnliche Dateien
+    /// Medien als Include: wandelt `.include "graphics/hero.vcsprite"` beim Einbinden um (Build und Sprachdienste setzen ihn mit `vc_media::include::resolve_include`); `None`: nur gewöhnliche Dateien
     pub include_provider: Option<IncludeProvider>,
     /// Hinweis W208 für alte Pfade `build/export/…`: das Medium, aus dem die Datei stammt
     pub legacy_hint: Option<LegacyHint>,
@@ -177,6 +177,8 @@ struct Pass<'a> {
     branch_jmp: bool,
     branch_idx: usize,
     long: std::collections::HashSet<usize>,
+    /// zu weite Sprünge in `long` vormerken (erst, wenn die Symbolwerte aus anderen Größenentscheidungen stabil sind, siehe `assemble`)
+    collect_long: bool,
     vars: HashMap<String, Val>,
     funcs: HashMap<String, Func>,
     loop_ctl: Option<LoopCtl>,
@@ -189,11 +191,53 @@ struct Pass<'a> {
     /// erste `.run`-Direktive und erster übersetzter Befehl (Ort), für die Hinweise W206 und W207 am Ende des Durchlaufs
     first_run: Option<(Rc<str>, usize)>,
     first_ins: Option<(Rc<str>, usize)>,
+    /// eingebundene Medien: eine E204 aus ihrem Text zeigt auf die `.include`-Zeile
+    media_sites: &'a [MediaSite],
+    /// Direktive (oder Zuweisung), deren Ausdrücke gerade ausgewertet werden: fehlt einer, nennt die Meldung sie und das Erwartete
+    wo: Wo,
+}
+
+/// Siehe [`Pass::wo`]
+#[derive(Clone, Default)]
+enum Wo {
+    #[default]
+    Start,
+    /// Befehl oder Makroaufruf
+    Befehl(String),
+    /// Direktive (kanonischer Name); `true`: sie steht ganz ohne Argument da
+    Direktive(String, bool),
+    Zuweisung(String),
+}
+
+/// Meldung für einen fehlenden Ausdruck (E202)
+fn fehlt(wo: &Wo) -> Msg {
+    match wo {
+        Wo::Start => msg!("diag-asm-e202-empty"),
+        Wo::Befehl(name) => msg!("diag-asm-e202-missing-operand", name = name.as_str()),
+        Wo::Zuweisung(name) => msg!("diag-asm-e202-missing-assigned", name = name.as_str()),
+        Wo::Direktive(d, ohne) => {
+            let d = d.as_str();
+            match d {
+                ".const" | ".var" | ".set" => msg!("diag-asm-e202-missing-value", directive = d),
+                _ if !ohne => msg!("diag-asm-e202-missing-part", directive = d),
+                ".org" | ".relocate" | ".run" => msg!("diag-asm-e202-missing-address", directive = d),
+                ".align" => msg!("diag-asm-e202-missing-alignment", directive = d),
+                ".bank" => msg!("diag-asm-e202-missing-bank", directive = d),
+                ".if" | ".elseif" | ".assert" => msg!("diag-asm-e202-missing-condition", directive = d),
+                ".repeat" => msg!("diag-asm-e202-missing-count", directive = d),
+                _ => msg!("diag-asm-e202-missing-part", directive = d),
+            }
+        }
+    }
 }
 
 impl<'a> Pass<'a> {
     fn err(&mut self, code: &'static str, msg: Msg) {
-        if self.strict { self.diags.push(Diagnostic::error(code, &self.file, self.line, msg)); }
+        if !self.strict { return; }
+        // ein doppelter Name aus einem Medium wird an der `.include`-Zeile gemeldet
+        let site = if code == "E204" { self.media_sites.iter().find(|s| Rc::ptr_eq(&s.lines, &self.file)) } else { None };
+        let (file, line) = site.map_or((&self.file, self.line), |s| (&s.file, s.line));
+        self.diags.push(Diagnostic::error(code, file, line, msg));
     }
     fn warn(&mut self, code: &'static str, msg: Msg) {
         if self.strict { self.diags.push(Diagnostic::warning(code, &self.file, self.line, msg)); }
@@ -203,6 +247,11 @@ impl<'a> Pass<'a> {
         if !self.strict || !self.opts.warn_deprecated { return; }
         if self.diags.iter().any(|d| d.code == "W222" && d.line == self.line && *d.file == *self.file) { return; }
         self.warn("W222", msg!("diag-asm-w222", name = alt, instead = neu));
+    }
+    /// W223: `.pc = adresse` setzt keine Adresse (es entsteht nur ein Wert namens `.pc`); der Hinweis nennt `.org` und `*=`. Je Zeile und Datei einmal.
+    fn warn_pc_zuweisung(&mut self) {
+        if !self.strict || self.diags.iter().any(|d| d.code == "W223" && d.line == self.line && *d.file == *self.file) { return; }
+        self.warn("W223", msg!("diag-asm-w223"));
     }
     /// Anonymes Label als Operand: `-` / `--` … = das (n-te) vorige `-`-Label, `+` / `++` … = das (n-te) nächste `+`-Label.
     fn anon_ref(&mut self, t: &str) -> Val {
@@ -222,6 +271,11 @@ impl<'a> Pass<'a> {
         let t = s.trim();
         if !t.is_empty() && (t.chars().all(|c| c == '+') || t.chars().all(|c| c == '-')) { return self.anon_ref(t); }
         let ctx = Ctx { syms: self.syms, locals: &self.locals, vars: &self.vars, funcs: &self.funcs, stack: &[], pc: self.pc.unwrap_or(0), scope: &self.scope, path: &self.path_str, strict: self.strict };
+        if s.trim().is_empty() {
+            let m = fehlt(&self.wo);
+            self.err("E202", m);
+            return Val::int(0, false);
+        }
         match eval(s, &ctx) {
             Ok(v) => v,
             Err(e) => { self.err("E202", msg!("diag-asm-e202-expression", inner = e, expr = s)); Val::int(0, false) }
@@ -283,6 +337,11 @@ impl<'a> Pass<'a> {
         let mut f = |k: &str| (self.new_syms.contains_key(k) || self.locals.contains_key(k)).then_some(());
         lookup_scoped(name, &self.scope, &self.path_str, &mut f).is_some()
     }
+    /// Ist `name` hier als Label, Konstante oder Variable bekannt? (im letzten Durchlauf sind es auch die Vorwärtsreferenzen)
+    fn has_symbol(&self, name: &str) -> bool {
+        let mut f = |k: &str| (self.syms.contains_key(k) || self.vars.contains_key(k) || self.locals.contains_key(k)).then_some(());
+        lookup_scoped(name, &self.scope, &self.path_str, &mut f).is_some()
+    }
     fn define(&mut self, name: &str, v: i64) {
         let key = qualified(name, &self.scope, &self.path_str);
         if self.strict && self.new_syms.get(&key).map_or(false, |old| *old != v) { self.err("E204", msg!("diag-asm-e204-symbol", name = name)); }
@@ -338,15 +397,21 @@ impl<'a> Pass<'a> {
             Err(e) => { self.err("E208", e); None }
         }
     }
+    /// Eine oder mehrere Zeichenketten (kommagetrennt) mit fester Kodierung: `.petscii`, `.screencode`, `.atascii`
     fn string_bytes(&mut self, args: &str, conv: fn(u8) -> u8, names: tokens::Names) {
-        match quoted(args) {
-            Some(s) => { if let Some(b) = self.text_bytes(s, names, &conv) { self.emit(&b); } }
-            None => self.err("E208", msg!("diag-asm-e208-string-expected")),
+        let parts = split_top(args, ',');
+        if parts.is_empty() { self.err("E208", msg!("diag-asm-e208-string-expected")); return; }
+        for part in parts {
+            let Some(s) = quoted(&part) else { self.err("E208", msg!("diag-asm-e208-string-expected")); return };
+            let Some(b) = self.text_bytes(s, names, &conv) else { return };
+            self.emit(&b);
         }
     }
     /// Zeichenketten (kommagetrennt) in der aktuellen Kodierung; `f` formt die Bytes einer Kette um
     fn enc_strings(&mut self, dir: &str, args: &str, f: fn(Vec<u8>) -> Result<Vec<u8>, Msg>) {
-        for part in split_top(args, ',') {
+        let parts = split_top(args, ',');
+        if parts.is_empty() { self.err("E208", msg!("diag-asm-e208-strings-expected", dir = dir)); return; }
+        for part in parts {
             let Some(s) = quoted(&part) else { self.err("E208", msg!("diag-asm-e208-strings-expected", dir = dir)); return };
             let names = match self.enc { Enc::Ascii => tokens::Names::Off, Enc::Petscii => tokens::Names::Petscii, Enc::Atascii => tokens::Names::Atascii, _ => tokens::Names::Numeric };
             let enc = self.enc.clone();
@@ -365,6 +430,7 @@ impl<'a> Pass<'a> {
             "screen" | "screencode" => if self.opts.atari_text { Enc::Internal } else { Enc::Screen },
             "atascii" => Enc::Atascii,
             _ => {
+                if name.is_empty() { self.err("E208", msg!("diag-asm-e208-name-missing", directive = ".encoding")); return; }
                 let Some(path) = resolve(&self.file, name, &self.opts.include_dirs) else { self.err("E208", msg!("diag-asm-e208-encoding-unknown", name = name)); return };
                 match std::fs::read(&path) {
                     Ok(d) if d.len() == 256 => Enc::Table(Rc::new(d)),
@@ -377,6 +443,10 @@ impl<'a> Pass<'a> {
     }
 
     fn directive(&mut self, name: &str, args: &str) {
+        // Datenzeilen: ein Anführungszeichen in einer Zeichenkette gibt es nicht; `.basicstub` prüft seinen Text selbst (er setzt auch die Adresse)
+        if matches!(name, ".byte" | ".text" | ".textnull" | ".textlen" | ".textshift" | ".petscii" | ".screencode" | ".atascii") {
+            if let Some(part) = split_top(args, ',').iter().find(|p| inner_quote(p)) { self.err("E208", msg!("diag-asm-e208-string-quote", text = part.as_str())); return; }
+        }
         match name {
             ".org" => {
                 let v = self.ev(args);
@@ -518,6 +588,7 @@ impl<'a> Pass<'a> {
             ".incbin" => {
                 let p = split_top(args, ',');
                 let Some(name) = p.first().and_then(|s| quoted(s)).map(str::to_string) else { self.err("E208", msg!("diag-asm-e208-incbin-name")); return };
+                if name.is_empty() { self.err("E212", msg!("diag-asm-e212-filename-empty", directive = ".incbin")); return; }
                 let Some(path) = resolve(&self.file, &name, &self.opts.include_dirs) else { self.err("E212", msg!("diag-asm-e212-incbin-missing", name = name.as_str())); return };
                 match std::fs::read(&path) {
                     Ok(data) => {
@@ -597,13 +668,14 @@ impl<'a> Pass<'a> {
                     }
                 }
                 let parts = split_top(args, ',');
-                let v = self.ev(&parts[0]);
+                let v = self.ev(parts.first().map_or("", String::as_str));
                 let target = if v.known { v.v } else { 2061 };
                 let (mut line, mut rem) = (10i64, None::<String>);
-                for p in &parts[1..] {
+                for p in parts.iter().skip(1) {
                     let p = p.trim();
                     if p.is_empty() { continue; }
-                    if let Some(t) = quoted(p) { rem = Some(t.to_string()); }
+                    if inner_quote(p) { self.err("E208", msg!("diag-asm-e208-string-quote", text = p)); }
+                    else if let Some(t) = quoted(p) { rem = Some(t.to_string()); }
                     else {
                         let n = self.ev(p);
                         if n.known { line = n.v; }
@@ -627,11 +699,11 @@ impl<'a> Pass<'a> {
             }
             ".assert" => {
                 let p = split_top(args, ',');
-                let v = self.ev(&p[0]);
-                if self.strict && v.v == 0 { self.err("E207", match p.get(1) { Some(m) => msg!("diag-asm-e207-assert-message", message = m.as_str()), None => msg!("diag-asm-e207-assert") }); }
+                let v = self.ev(p.first().map_or("", String::as_str));
+                if self.strict && v.v == 0 { self.err("E207", match p.get(1).filter(|m| !m.trim_matches('"').is_empty()) { Some(m) => msg!("diag-asm-e207-assert-message", message = m.as_str()), None => msg!("diag-asm-e207-assert") }); }
             }
-            ".error" => self.err("E207", msg!("diag-asm-e207-user", text = args.trim_matches('"'))),
-            ".warning" => self.warn("W200", msg!("diag-asm-w200", text = args.trim_matches('"'))),
+            ".error" => { let t = args.trim_matches('"'); self.err("E207", if t.is_empty() { msg!("diag-asm-e207-no-text", directive = ".error") } else { msg!("diag-asm-e207-user", text = t) }) }
+            ".warning" => { let t = args.trim_matches('"'); self.warn("W200", if t.is_empty() { msg!("diag-asm-w200-no-text", directive = ".warning") } else { msg!("diag-asm-w200", text = t) }) }
             _ => self.err("E208", msg!("diag-asm-e208-unknown-directive", name = name)),
         }
     }
@@ -678,6 +750,16 @@ impl<'a> Pass<'a> {
         };
         if !self.cpu.has_mnemonic(mn) { self.err("E205", msg!("diag-asm-e205", mn = mn)); return; }
         let operand = match parse_operand(args) { Ok(o) => o, Err(e) => { self.err("E206", e); return } };
+        // `q` ist nur auf CPUs mit Q-Register (45GS02) ein Register; sonst ein gewöhnlicher Name, also ein Label oder eine Konstante
+        let operand = if matches!(operand, Operand::Acc) && args.trim().eq_ignore_ascii_case("q") && self.cpu.quad_ops.is_empty() {
+            let name = args.trim();
+            if self.strict && !self.has_symbol(name) {
+                let acc = self.cpu.lookup(mn, Mode::Acc).is_some();
+                self.err("E206", if acc { msg!("diag-asm-e206-q-register-acc", name = name, mn = mn) } else { msg!("diag-asm-e206-q-register", name = name, mn = mn) });
+                return;
+            }
+            Operand::Direct(name.to_string(), None)
+        } else { operand };
         if force.is_some() && !matches!(operand, Operand::Direct(..)) {
             self.err("E215", msg!("diag-asm-e215-suffix", suffix = if force == Some('z') { "z" } else { "a" })); return;
         }
@@ -729,7 +811,7 @@ impl<'a> Pass<'a> {
             let idx = self.branch_idx;
             self.branch_idx += 1;
             let off = val.v - (pc + 2);
-            if val.known && !(-128..=127).contains(&off) { self.long.insert(idx); }
+            if self.collect_long && val.known && !(-128..=127).contains(&off) { self.long.insert(idx); }
             if self.long.contains(&idx) && self.long_branch(mn, &val, pc) { return; }
         }
         if op.group != "official" {
@@ -774,9 +856,10 @@ impl<'a> Pass<'a> {
                 bytes.push((off & 0xFF) as u8);
             }
         }
-        let worst = op.cycles + op.page_cross as u8 + 2 * op.branch as u8;
-        self.last_cycles = Some((op.cycles, worst));
-        for b in &mut self.open_cycles { b.min += op.cycles as u32; b.max += worst as u32; }
+        let basis = if quad { self.cpu.quad_cycle(&self.cpu.quad_name(mn), mode, prefix32).unwrap_or(op.cycles) } else { op.cycles };
+        let worst = basis + op.page_cross as u8 + 2 * op.branch as u8 + op.taken;
+        self.last_cycles = Some((basis, worst));
+        for b in &mut self.open_cycles { b.min += basis as u32; b.max += worst as u32; }
         if self.first_ins.is_none() { self.first_ins = Some((self.file.clone(), self.line)); }
         self.emit(&bytes);
     }
@@ -786,7 +869,7 @@ impl<'a> Pass<'a> {
         let (bytes, cycles): (Vec<u8>, (u8, u8)) = if let Some(rl) = self.cpu.lookup(&format!("L{mn}"), Mode::Rl).cloned().filter(|_| !self.branch_jmp) {   // 45GS02: LBEQ, LBRA …
             let off = val.v - (pc + 2);
             if self.strict && val.known && !(-32768..=32767).contains(&off) { self.err("E203", msg!("diag-asm-e203-branch-range", off = off)); }
-            (vec![rl.opcode, (off & 0xFF) as u8, ((off >> 8) & 0xFF) as u8], (rl.cycles, rl.cycles + rl.page_cross as u8 + 2 * rl.branch as u8))
+            (vec![rl.opcode, (off & 0xFF) as u8, ((off >> 8) & 0xFF) as u8], (rl.cycles, rl.cycles + rl.page_cross as u8 + 2 * rl.branch as u8 + rl.taken))
         } else {
             let inverse = match mn { "BEQ" => "BNE", "BNE" => "BEQ", "BCC" => "BCS", "BCS" => "BCC", "BMI" => "BPL", "BPL" => "BMI", "BVC" => "BVS", "BVS" => "BVC", _ => "" };
             let Some(jmp) = self.cpu.lookup("JMP", Mode::Abs).cloned() else { return false };
@@ -868,8 +951,15 @@ impl<'a> Pass<'a> {
         // Q-Lint: ein Label, eine Direktive, eine Zuweisung oder ein Makroaufruf beendet den Block nach `ldq`
         if s.label.is_some() || !matches!(&s.body, Body::Empty | Body::Ins(..)) { self.qlint = None; }
         match &s.body {
+            Body::Dir(n, a) => self.wo = Wo::Direktive(n.clone(), a.trim().is_empty()),
+            Body::Assign(n, _) => self.wo = Wo::Zuweisung(n.clone()),
+            Body::Ins(m, _) => self.wo = Wo::Befehl(m.to_ascii_lowercase()),
+            Body::Empty => {}
+        }
+        match &s.body {
             Body::Empty => {}
             Body::Assign(n, e) => {
+                if n.eq_ignore_ascii_case(".pc") { self.warn_pc_zuweisung(); }
                 if let Some(k) = self.var_key(n) { let v = self.ev_raw(e); self.vars.insert(k, v); }
                 else { let v = self.ev(e); self.define(n, v.v); }
             }
@@ -907,6 +997,8 @@ impl<'a> Pass<'a> {
     }
     fn run_for(&mut self, spec: &ForSpec, body: &[Node]) {
         const LIMIT: usize = 65536;
+        let wo = Wo::Direktive(".for".into(), false);
+        self.wo = wo.clone();
         match spec {
             ForSpec::C { init, cond, step } => {
                 let Some((var, e)) = self.parse_assign(init) else { return };
@@ -915,11 +1007,12 @@ impl<'a> Pass<'a> {
                 let v = self.ev_raw(&e);
                 self.vars.insert(key.clone(), v);
                 let mut n = 0;
-                while self.ev(cond).v != 0 {
+                while { self.wo = wo.clone(); self.ev(cond).v != 0 } {
                     n += 1;
                     if n > LIMIT { self.err("E217", msg!("diag-asm-e217", limit = LIMIT)); break; }
                     self.run_nodes(body);
                     if self.loop_ctl.take() == Some(LoopCtl::Break) || self.exit_macro { break; }
+                    self.wo = wo.clone();
                     let Some((sv, se)) = self.parse_assign(step) else { break };
                     match self.var_key(&sv) {
                         Some(k) => { let v = self.ev_raw(&se); self.vars.insert(k, v); }
@@ -949,7 +1042,8 @@ impl<'a> Pass<'a> {
         self.file = s.file.clone();
         let name = s.name.trim();
         if name.is_empty() || !name.chars().all(|c| c.is_alphanumeric() || c == '_') || name.starts_with(|c: char| c.is_ascii_digit()) {
-            self.err("E208", msg!("diag-asm-e208-struct-name", dir = if s.is_enum { ".enum" } else { ".struct" }, name = name)); return;
+            let dir = if s.is_enum { ".enum" } else { ".struct" };
+            self.err("E208", if name.is_empty() { msg!("diag-asm-e208-name-missing", directive = dir) } else { msg!("diag-asm-e208-struct-name", dir = dir, name = name) }); return;
         }
         if self.structs.contains_key(name) { self.err("E204", msg!("diag-asm-e204-struct", name = name)); return; }
         let mut members: Vec<(String, i64)> = vec![];
@@ -1010,7 +1104,7 @@ impl<'a> Pass<'a> {
         let name = args[..open].trim();
         let Some(body) = args[close + 1..].trim().strip_prefix('=').filter(|b| !b.starts_with('=')) else { self.err("E208", msg!("diag-asm-e208-function-syntax")); return };
         if name.is_empty() || !name.chars().all(|c| c.is_alphanumeric() || c == '_') || name.starts_with(|c: char| c.is_ascii_digit()) {
-            self.err("E208", msg!("diag-asm-e208-function-name", name = name)); return;
+            self.err("E208", if name.is_empty() { msg!("diag-asm-e208-name-missing", directive = ".function") } else { msg!("diag-asm-e208-function-name", name = name) }); return;
         }
         let params: Vec<String> = split_top(&args[open + 1..close], ',').into_iter().filter(|p| !p.is_empty()).collect();
         if expr::is_builtin(&name.to_ascii_lowercase()) { self.err("E204", msg!("diag-asm-e204-builtin-function", name = name)); return; }
@@ -1032,7 +1126,8 @@ impl<'a> Pass<'a> {
                         if !doppelt { self.warn("W221", if *elseif { msg!("diag-asm-w221-elseif") } else { msg!("diag-asm-w221-else") }); }
                         self.line = alt;
                     }
-                    for (cond, body) in &f.arms {
+                    for (arm, (cond, body)) in f.arms.iter().enumerate() {
+                        if let Cond::Expr(e) = cond { self.wo = Wo::Direktive(if arm == 0 { ".if" } else { ".elseif" }.into(), e.trim().is_empty()); }
                         let take = match cond {
                             Cond::Expr(e) => self.ev(e).v != 0,
                             Cond::Defined(n) => self.is_defined(n),
@@ -1045,6 +1140,7 @@ impl<'a> Pass<'a> {
                 Node::Repeat(r) => {
                     self.line = r.line;
                     self.file = r.file.clone();
+                    self.wo = Wo::Direktive(".repeat".into(), r.count.trim().is_empty());
                     let n = self.ev(&r.count);
                     if n.v < 0 || n.v > 65536 { self.err("E203", msg!("diag-asm-e203-repeat-count")); continue; }
                     self.loop_depth += 1;
@@ -1057,7 +1153,7 @@ impl<'a> Pass<'a> {
                     self.loop_depth -= 1;
                     if let Some(v) = &r.var { self.locals.remove(v); }
                 }
-                Node::Struct(s) => self.run_struct(s),
+                Node::Struct(s) => { self.wo = Wo::Direktive(if s.is_enum { ".enum" } else { ".struct" }.into(), false); self.run_struct(s) }
                 Node::For(f) => {
                     self.line = f.line;
                     self.file = f.file.clone();
@@ -1072,7 +1168,7 @@ impl<'a> Pass<'a> {
 
 /// Alle Warnungscodes des Assemblers (für den Warnungsfilter `--no-warn`): ein Code, der hier fehlt, ergibt W220. Der Test `warnungscodes_sind_vollstaendig` hält die Liste
 /// mit dem Quelltext zusammen.
-pub const WARNING_CODES: &[&str] = &["W104", "W105", "W200", "W201", "W202", "W203", "W204", "W205", "W206", "W207", "W208", "W215", "W216", "W217", "W218", "W219", "W220", "W221", "W222"];
+pub const WARNING_CODES: &[&str] = &["W104", "W105", "W200", "W201", "W202", "W203", "W204", "W205", "W206", "W207", "W208", "W215", "W216", "W217", "W218", "W219", "W220", "W221", "W222", "W223"];
 
 /// Warnungen ohne die abgeschalteten Codes (Fehler bleiben immer stehen). `no_warn` darf Kleinbuchstaben und Leerraum enthalten.
 pub fn filter_warnings(diags: Vec<Diagnostic>, no_warn: &[String]) -> Vec<Diagnostic> {
@@ -1100,7 +1196,7 @@ pub fn assemble(src: &str, cpu: &Cpu, opts: &Options) -> Result<Output, Vec<Diag
 fn assemble_ungefiltert(src: &str, cpu: &Cpu, opts: &Options) -> Result<Output, Vec<Diagnostic>> {
     let mut raw = vec![];
     let mut files = vec![];
-    let mut ctx = LoadCtx { overrides: &opts.overrides, provider: opts.include_provider.as_ref(), legacy: opts.legacy_hint.as_ref(), warnings: vec![] };
+    let mut ctx = LoadCtx { overrides: &opts.overrides, provider: opts.include_provider.as_ref(), legacy: opts.legacy_hint.as_ref(), warnings: vec![], media_sites: vec![] };
     load(src, &opts.file, &opts.include_dirs, 0, &mut raw, &mut files, &mut ctx).map_err(|d| vec![d])?;
     let load_warnings = std::mem::take(&mut ctx.warnings);
     let mut macros = Macros::new();
@@ -1114,6 +1210,18 @@ fn assemble_ungefiltert(src: &str, cpu: &Cpu, opts: &Options) -> Result<Output, 
     let mut syms = base.clone();
     let mut converged = false; let mut passes = 0usize;
     let mut long: std::collections::HashSet<usize> = Default::default();
+    // Phase 1: Symbolwerte stabil bekommen, ohne Sprünge zu verlängern. Eine Vorwärtsreferenz, die im ersten Lauf noch unbekannt ist, kann
+    // Befehle (zum Beispiel Zeropage statt absolut) größer machen, als sie am Ende sind; daraus dürfen keine langen Sprünge entstehen,
+    // die später nicht mehr zurückgenommen werden (dev#149).
+    for _ in 0..16 {
+        passes += 1;
+        let mut p = new_pass(cpu, opts, &macros, &syms, &base, false);
+        p.collect_long = false;
+        p.run_nodes(&nodes);
+        if p.new_syms == syms { break; }
+        syms = p.new_syms;
+    }
+    // Phase 2: lange Sprünge hinzunehmen (nur wachsend), bis sich nichts mehr ändert
     for _ in 0..16 {
         passes += 1;
         let mut p = new_pass(cpu, opts, &macros, &syms, &base, false);
@@ -1127,10 +1235,12 @@ fn assemble_ungefiltert(src: &str, cpu: &Cpu, opts: &Options) -> Result<Output, 
     if !converged { return Err(vec![Diagnostic::error("E300", &opts.file, 0, msg!("diag-asm-e300-no-convergence"))]); }
     let mut p = new_pass(cpu, opts, &macros, &syms, &base, true);
     p.long = long;
+    p.media_sites = &ctx.media_sites;
     p.run_nodes(&nodes);
     if !p.path.is_empty() { p.diags.push(Diagnostic::error("E213", &opts.file, p.line, msg!("diag-asm-e213-scope-unclosed", name = p.path_str.as_str()))); }
     for b in std::mem::take(&mut p.open_cycles) {
-        p.diags.push(Diagnostic::error("E210", &b.file, b.line, msg!("diag-asm-e210-cycles-unclosed", name = b.name.as_str())));
+        let m = if b.name.is_empty() { msg!("diag-asm-e210-cycles-unclosed-unnamed") } else { msg!("diag-asm-e210-cycles-unclosed", name = b.name.as_str()) };
+        p.diags.push(Diagnostic::error("E210", &b.file, b.line, m));
     }
     // Hinweise bei unpassendem Ziel: nur Warnungen, die Ausgabe bleibt unverändert; Module (`.cartridge`) haben einen eigenen Start
     if p.cart.is_none() {
@@ -1164,7 +1274,7 @@ fn new_pass<'a>(cpu: &'a Cpu, opts: &'a Options, macros: &'a Macros, syms: &'a H
                 base: &HashMap<String, i64>, strict: bool) -> Pass<'a> {
     Pass { real: None, run: None, open_cycles: vec![], cycle_reports: vec![], cpu, opts, macros, strict, syms, new_syms: base.clone(), defs: HashMap::new(), locals: HashMap::new(), segments: vec![], bank: 0, bank_pos: HashMap::new(), seg_name: String::new(), seg_range: None, cart: None, lines: vec![], diags: vec![],
            pc: None, scope: String::new(), path: vec![], path_str: String::new(), scope_stack: vec![], anon: 0, enc: Enc::Ascii, blocks: vec![], policy: opts.illegals, line: 0, file: Rc::from(opts.file.as_str()), trace: vec![],
-           last_cycles: None, qlint: None, macro_counter: 0, structs: HashMap::new(), branch_auto: opts.branch_long, branch_jmp: false, branch_idx: 0, long: Default::default(), vars: HashMap::new(), funcs: HashMap::new(), loop_ctl: None, loop_depth: 0, exit_macro: false, depth: 0, anon_minus: 0, anon_plus: 0, first_run: None, first_ins: None }
+           last_cycles: None, qlint: None, macro_counter: 0, structs: HashMap::new(), branch_auto: opts.branch_long, branch_jmp: false, branch_idx: 0, long: Default::default(), collect_long: true, vars: HashMap::new(), funcs: HashMap::new(), loop_ctl: None, loop_depth: 0, exit_macro: false, depth: 0, anon_minus: 0, anon_plus: 0, first_run: None, first_ins: None, media_sites: &[], wo: Wo::Start }
 }
 
 /// Schwelle der Lückenwarnung W218 in Byte (fest; eine Einstellung im Quelltext gibt es nicht).
@@ -1253,7 +1363,7 @@ pub fn vice_labels(out: &Output) -> String {
     s
 }
 
-/// `vcc asm --export-symbols`: die Symbole des Programms als einbindbare Datei (nur `.const`-Zeilen), damit getrennt gebaute Blöcke Einsprünge und
+/// `vcc asm --export-symbols`: die Symbole des Programms als einbindbare Datei (nur `.const`-Zeilen), damit getrennt per Build erzeugte Blöcke Einsprünge und
 /// Tabellenadressen des Hauptprogramms kennen (`#include "block.inc"`). Nur Namen ohne Punkt (lokale Labels `eltern.name` sind außerhalb nicht einbindbar);
 /// Werte von `$0000` bis `$FFFF` mit vier Hexstellen, größere Werte mit so vielen Stellen wie nötig, negative dezimal. Die Zeilen stehen nach Namen sortiert,
 /// die Datei ist byte-genau wiederholbar (kein Datum, kein Pfad: nur der Dateiname der Quelle).

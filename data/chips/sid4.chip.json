@@ -1,186 +1,70 @@
 {
- "$schema": "https://vintagecoder.dev/schema/chip-1.json",
- "id": "sid4",
- "name": "SID 4 (MEGA65)",
- "window": {
-  "space": "cpu16",
-  "start": "$D460",
-  "end": "$D47F"
- },
- "regs": [
-  {
-   "name": "v1_freq_lo",
-   "addr": "$D460",
-   "access": "w",
-   "doc": "Stimme 1 Frequenz Low"
+  "$schema": "https://vintagecoder.dev/schema/chip-2.json",
+  "id": "sid4",
+  "name": "SID 4 (MEGA65)",
+  "window": {
+    "space": "cpu16",
+    "start": "$D460",
+    "end": "$D47F"
   },
-  {
-   "name": "v1_freq_hi",
-   "addr": "$D461",
-   "access": "w",
-   "doc": "Stimme 1 Frequenz High"
-  },
-  {
-   "name": "v1_pw_lo",
-   "addr": "$D462",
-   "access": "w",
-   "doc": "Stimme 1 Pulsbreite Low"
-  },
-  {
-   "name": "v1_pw_hi",
-   "addr": "$D463",
-   "access": "w",
-   "doc": "Stimme 1 Pulsbreite High"
-  },
-  {
-   "name": "v1_ctrl",
-   "addr": "$D464",
-   "access": "w",
-   "doc": "Stimme 1 Steuerung (Wellenform, Gate)"
-  },
-  {
-   "name": "v1_ad",
-   "addr": "$D465",
-   "access": "w",
-   "doc": "Stimme 1 Attack/Decay"
-  },
-  {
-   "name": "v1_sr",
-   "addr": "$D466",
-   "access": "w",
-   "doc": "Stimme 1 Sustain/Release"
-  },
-  {
-   "name": "v2_freq_lo",
-   "addr": "$D467",
-   "access": "w",
-   "doc": "Stimme 2 Frequenz Low"
-  },
-  {
-   "name": "v2_freq_hi",
-   "addr": "$D468",
-   "access": "w",
-   "doc": "Stimme 2 Frequenz High"
-  },
-  {
-   "name": "v2_pw_lo",
-   "addr": "$D469",
-   "access": "w",
-   "doc": "Stimme 2 Pulsbreite Low"
-  },
-  {
-   "name": "v2_pw_hi",
-   "addr": "$D46A",
-   "access": "w",
-   "doc": "Stimme 2 Pulsbreite High"
-  },
-  {
-   "name": "v2_ctrl",
-   "addr": "$D46B",
-   "access": "w",
-   "doc": "Stimme 2 Steuerung (Wellenform, Gate)"
-  },
-  {
-   "name": "v2_ad",
-   "addr": "$D46C",
-   "access": "w",
-   "doc": "Stimme 2 Attack/Decay"
-  },
-  {
-   "name": "v2_sr",
-   "addr": "$D46D",
-   "access": "w",
-   "doc": "Stimme 2 Sustain/Release"
-  },
-  {
-   "name": "v3_freq_lo",
-   "addr": "$D46E",
-   "access": "w",
-   "doc": "Stimme 3 Frequenz Low"
-  },
-  {
-   "name": "v3_freq_hi",
-   "addr": "$D46F",
-   "access": "w",
-   "doc": "Stimme 3 Frequenz High"
-  },
-  {
-   "name": "v3_pw_lo",
-   "addr": "$D470",
-   "access": "w",
-   "doc": "Stimme 3 Pulsbreite Low"
-  },
-  {
-   "name": "v3_pw_hi",
-   "addr": "$D471",
-   "access": "w",
-   "doc": "Stimme 3 Pulsbreite High"
-  },
-  {
-   "name": "v3_ctrl",
-   "addr": "$D472",
-   "access": "w",
-   "doc": "Stimme 3 Steuerung (Wellenform, Gate)"
-  },
-  {
-   "name": "v3_ad",
-   "addr": "$D473",
-   "access": "w",
-   "doc": "Stimme 3 Attack/Decay"
-  },
-  {
-   "name": "v3_sr",
-   "addr": "$D474",
-   "access": "w",
-   "doc": "Stimme 3 Sustain/Release"
-  },
-  {
-   "name": "fc_lo",
-   "addr": "$D475",
-   "access": "w",
-   "doc": "Filter-Grenzfrequenz Low"
-  },
-  {
-   "name": "fc_hi",
-   "addr": "$D476",
-   "access": "w",
-   "doc": "Filter-Grenzfrequenz High"
-  },
-  {
-   "name": "res_filt",
-   "addr": "$D477",
-   "access": "w",
-   "doc": "Resonanz/Filterzuordnung"
-  },
-  {
-   "name": "mode_vol",
-   "addr": "$D478",
-   "access": "w",
-   "doc": "Filtermodus und Lautstärke"
-  },
-  {
-   "name": "potx",
-   "addr": "$D479",
-   "access": "r",
-   "doc": "Paddle X"
-  },
-  {
-   "name": "poty",
-   "addr": "$D47A",
-   "access": "r",
-   "doc": "Paddle Y"
-  },
-  {
-   "name": "osc3",
-   "addr": "$D47B",
-   "access": "r",
-   "doc": "Oszillator 3 (Zufall)"
-  },
-  {
-   "name": "env3",
-   "addr": "$D47C",
-   "access": "r",
-   "doc": "Hüllkurve 3"
-  }
- ]
+  "source": [
+    "MEGA65 Chipset Reference, SID Registers (Bitnamen und Lagen)",
+    "C64 KERNAL 901227-03: IOINIT bei $FDA3 (Lautstärke nach dem Start 0)",
+    "Commodore 64 Programmer's Reference Guide (Commodore, 1. Auflage, 11. Druck 1984; Scan auf archive.org, Eintrag commodore-64-programmers-reference-guide_202205): Tabelle der Attack-, Decay- und Release-Zeiten (Kapitel Programming Sound and Music, S. 198) und Speicherplan D400-D41C (Filter-Grenzfrequenz Bit 0-2 in $D415, S. 327)",
+    "MEGA65 Chipset Reference und Skill mega65 (memory-map.md, audio.md): vier SIDs bei $D400, $D420, $D440, $D460 mit demselben Registeraufbau im Abstand $20; Adressen hier um den Versatz verschoben, Bits und Texte vom SID 1"
+  ],
+  "verified": true,
+  "groups": [
+    {
+      "id": "voice1",
+      "label": "Stimme 1"
+    },
+    {
+      "id": "voice2",
+      "label": "Stimme 2"
+    },
+    {
+      "id": "voice3",
+      "label": "Stimme 3"
+    },
+    {
+      "id": "filter",
+      "label": "Filter und Lautstärke"
+    },
+    {
+      "id": "read",
+      "label": "Lesen"
+    }
+  ],
+  "regs": [
+    {"name": "v1_freq_lo", "addr": "$D460", "access": "w", "group": "voice1", "doc": "Stimme 1 Frequenz Low", "default": "$00", "defaultSource": "reset", "split": {"name": "FREQ1", "width": 16, "doc": "Stimme 1 Frequenz (16 Bit)", "parts": [{"reg": "v1_freq_lo", "bit": 0, "width": 8, "at": 0}, {"reg": "v1_freq_hi", "bit": 0, "width": 8, "at": 8}]}},
+    {"name": "v1_freq_hi", "addr": "$D461", "access": "w", "group": "voice1", "doc": "Stimme 1 Frequenz High", "default": "$00", "defaultSource": "reset"},
+    {"name": "v1_pw_lo", "addr": "$D462", "access": "w", "group": "voice1", "doc": "Stimme 1 Pulsbreite Low", "default": "$00", "defaultSource": "reset", "split": {"name": "PW1", "width": 12, "doc": "Stimme 1 Pulsbreite (12 Bit)", "parts": [{"reg": "v1_pw_lo", "bit": 0, "width": 8, "at": 0}, {"reg": "v1_pw_hi", "bit": 0, "width": 4, "at": 8}]}},
+    {"name": "v1_pw_hi", "addr": "$D463", "access": "w", "group": "voice1", "doc": "Stimme 1 Pulsbreite High", "default": "$00", "defaultSource": "reset", "bits": [{"name": "PWHI", "bit": 0, "width": 4, "doc": "Pulsbreite Bit 8-11", "widget": "slider", "min": 0, "max": 15}]},
+    {"name": "v1_ctrl", "addr": "$D464", "access": "w", "group": "voice1", "doc": "Stimme 1 Steuerung (Wellenform, Gate)", "default": "$00", "defaultSource": "reset", "bits": [{"name": "NOISE", "bit": 7, "doc": "Wellenform Rauschen"}, {"name": "PULSE", "bit": 6, "doc": "Wellenform Rechteck"}, {"name": "SAW", "bit": 5, "doc": "Wellenform Sägezahn"}, {"name": "TRI", "bit": 4, "doc": "Wellenform Dreieck"}, {"name": "TEST", "bit": 3, "doc": "Test: Oszillator anhalten und zurücksetzen"}, {"name": "RING", "bit": 2, "doc": "Ringmodulation mit Stimme 3"}, {"name": "SYNC", "bit": 1, "doc": "Synchronisation mit Stimme 3"}, {"name": "GATE", "bit": 0, "doc": "Gate: 1 startet die Hüllkurve (Attack), 0 löst Release aus"}]},
+    {"name": "v1_ad", "addr": "$D465", "access": "w", "group": "voice1", "doc": "Stimme 1 Attack/Decay", "default": "$00", "defaultSource": "reset", "bits": [{"name": "ATTACK", "bit": 4, "width": 4, "doc": "Attack-Zeit (0-15)", "widget": "slider", "min": 0, "max": 15, "enum": [{"value": 0, "name": "2 ms"}, {"value": 1, "name": "8 ms"}, {"value": 2, "name": "16 ms"}, {"value": 3, "name": "24 ms"}, {"value": 4, "name": "38 ms"}, {"value": 5, "name": "56 ms"}, {"value": 6, "name": "68 ms"}, {"value": 7, "name": "80 ms"}, {"value": 8, "name": "100 ms"}, {"value": 9, "name": "250 ms"}, {"value": 10, "name": "500 ms"}, {"value": 11, "name": "800 ms"}, {"value": 12, "name": "1000 ms"}, {"value": 13, "name": "3000 ms"}, {"value": 14, "name": "5000 ms"}, {"value": 15, "name": "8000 ms"}]}, {"name": "DECAY", "bit": 0, "width": 4, "doc": "Decay-Zeit (0-15)", "widget": "slider", "min": 0, "max": 15, "enum": [{"value": 0, "name": "6 ms"}, {"value": 1, "name": "24 ms"}, {"value": 2, "name": "48 ms"}, {"value": 3, "name": "72 ms"}, {"value": 4, "name": "114 ms"}, {"value": 5, "name": "168 ms"}, {"value": 6, "name": "204 ms"}, {"value": 7, "name": "240 ms"}, {"value": 8, "name": "300 ms"}, {"value": 9, "name": "750 ms"}, {"value": 10, "name": "1500 ms"}, {"value": 11, "name": "2400 ms"}, {"value": 12, "name": "3000 ms"}, {"value": 13, "name": "9000 ms"}, {"value": 14, "name": "15000 ms"}, {"value": 15, "name": "24000 ms"}]}]},
+    {"name": "v1_sr", "addr": "$D466", "access": "w", "group": "voice1", "doc": "Stimme 1 Sustain/Release", "default": "$00", "defaultSource": "reset", "bits": [{"name": "SUSTAIN", "bit": 4, "width": 4, "doc": "Sustain-Pegel (0-15)", "widget": "slider", "min": 0, "max": 15}, {"name": "RELEASE", "bit": 0, "width": 4, "doc": "Release-Zeit (0-15)", "widget": "slider", "min": 0, "max": 15, "enum": [{"value": 0, "name": "6 ms"}, {"value": 1, "name": "24 ms"}, {"value": 2, "name": "48 ms"}, {"value": 3, "name": "72 ms"}, {"value": 4, "name": "114 ms"}, {"value": 5, "name": "168 ms"}, {"value": 6, "name": "204 ms"}, {"value": 7, "name": "240 ms"}, {"value": 8, "name": "300 ms"}, {"value": 9, "name": "750 ms"}, {"value": 10, "name": "1500 ms"}, {"value": 11, "name": "2400 ms"}, {"value": 12, "name": "3000 ms"}, {"value": 13, "name": "9000 ms"}, {"value": 14, "name": "15000 ms"}, {"value": 15, "name": "24000 ms"}]}]},
+    {"name": "v2_freq_lo", "addr": "$D467", "access": "w", "group": "voice2", "doc": "Stimme 2 Frequenz Low", "default": "$00", "defaultSource": "reset", "split": {"name": "FREQ2", "width": 16, "doc": "Stimme 2 Frequenz (16 Bit)", "parts": [{"reg": "v2_freq_lo", "bit": 0, "width": 8, "at": 0}, {"reg": "v2_freq_hi", "bit": 0, "width": 8, "at": 8}]}},
+    {"name": "v2_freq_hi", "addr": "$D468", "access": "w", "group": "voice2", "doc": "Stimme 2 Frequenz High", "default": "$00", "defaultSource": "reset"},
+    {"name": "v2_pw_lo", "addr": "$D469", "access": "w", "group": "voice2", "doc": "Stimme 2 Pulsbreite Low", "default": "$00", "defaultSource": "reset", "split": {"name": "PW2", "width": 12, "doc": "Stimme 2 Pulsbreite (12 Bit)", "parts": [{"reg": "v2_pw_lo", "bit": 0, "width": 8, "at": 0}, {"reg": "v2_pw_hi", "bit": 0, "width": 4, "at": 8}]}},
+    {"name": "v2_pw_hi", "addr": "$D46A", "access": "w", "group": "voice2", "doc": "Stimme 2 Pulsbreite High", "default": "$00", "defaultSource": "reset", "bits": [{"name": "PWHI", "bit": 0, "width": 4, "doc": "Pulsbreite Bit 8-11", "widget": "slider", "min": 0, "max": 15}]},
+    {"name": "v2_ctrl", "addr": "$D46B", "access": "w", "group": "voice2", "doc": "Stimme 2 Steuerung (Wellenform, Gate)", "default": "$00", "defaultSource": "reset", "bits": [{"name": "NOISE", "bit": 7, "doc": "Wellenform Rauschen"}, {"name": "PULSE", "bit": 6, "doc": "Wellenform Rechteck"}, {"name": "SAW", "bit": 5, "doc": "Wellenform Sägezahn"}, {"name": "TRI", "bit": 4, "doc": "Wellenform Dreieck"}, {"name": "TEST", "bit": 3, "doc": "Test: Oszillator anhalten und zurücksetzen"}, {"name": "RING", "bit": 2, "doc": "Ringmodulation mit Stimme 1"}, {"name": "SYNC", "bit": 1, "doc": "Synchronisation mit Stimme 1"}, {"name": "GATE", "bit": 0, "doc": "Gate: 1 startet die Hüllkurve (Attack), 0 löst Release aus"}]},
+    {"name": "v2_ad", "addr": "$D46C", "access": "w", "group": "voice2", "doc": "Stimme 2 Attack/Decay", "default": "$00", "defaultSource": "reset", "bits": [{"name": "ATTACK", "bit": 4, "width": 4, "doc": "Attack-Zeit (0-15)", "widget": "slider", "min": 0, "max": 15, "enum": [{"value": 0, "name": "2 ms"}, {"value": 1, "name": "8 ms"}, {"value": 2, "name": "16 ms"}, {"value": 3, "name": "24 ms"}, {"value": 4, "name": "38 ms"}, {"value": 5, "name": "56 ms"}, {"value": 6, "name": "68 ms"}, {"value": 7, "name": "80 ms"}, {"value": 8, "name": "100 ms"}, {"value": 9, "name": "250 ms"}, {"value": 10, "name": "500 ms"}, {"value": 11, "name": "800 ms"}, {"value": 12, "name": "1000 ms"}, {"value": 13, "name": "3000 ms"}, {"value": 14, "name": "5000 ms"}, {"value": 15, "name": "8000 ms"}]}, {"name": "DECAY", "bit": 0, "width": 4, "doc": "Decay-Zeit (0-15)", "widget": "slider", "min": 0, "max": 15, "enum": [{"value": 0, "name": "6 ms"}, {"value": 1, "name": "24 ms"}, {"value": 2, "name": "48 ms"}, {"value": 3, "name": "72 ms"}, {"value": 4, "name": "114 ms"}, {"value": 5, "name": "168 ms"}, {"value": 6, "name": "204 ms"}, {"value": 7, "name": "240 ms"}, {"value": 8, "name": "300 ms"}, {"value": 9, "name": "750 ms"}, {"value": 10, "name": "1500 ms"}, {"value": 11, "name": "2400 ms"}, {"value": 12, "name": "3000 ms"}, {"value": 13, "name": "9000 ms"}, {"value": 14, "name": "15000 ms"}, {"value": 15, "name": "24000 ms"}]}]},
+    {"name": "v2_sr", "addr": "$D46D", "access": "w", "group": "voice2", "doc": "Stimme 2 Sustain/Release", "default": "$00", "defaultSource": "reset", "bits": [{"name": "SUSTAIN", "bit": 4, "width": 4, "doc": "Sustain-Pegel (0-15)", "widget": "slider", "min": 0, "max": 15}, {"name": "RELEASE", "bit": 0, "width": 4, "doc": "Release-Zeit (0-15)", "widget": "slider", "min": 0, "max": 15, "enum": [{"value": 0, "name": "6 ms"}, {"value": 1, "name": "24 ms"}, {"value": 2, "name": "48 ms"}, {"value": 3, "name": "72 ms"}, {"value": 4, "name": "114 ms"}, {"value": 5, "name": "168 ms"}, {"value": 6, "name": "204 ms"}, {"value": 7, "name": "240 ms"}, {"value": 8, "name": "300 ms"}, {"value": 9, "name": "750 ms"}, {"value": 10, "name": "1500 ms"}, {"value": 11, "name": "2400 ms"}, {"value": 12, "name": "3000 ms"}, {"value": 13, "name": "9000 ms"}, {"value": 14, "name": "15000 ms"}, {"value": 15, "name": "24000 ms"}]}]},
+    {"name": "v3_freq_lo", "addr": "$D46E", "access": "w", "group": "voice3", "doc": "Stimme 3 Frequenz Low", "default": "$00", "defaultSource": "reset", "split": {"name": "FREQ3", "width": 16, "doc": "Stimme 3 Frequenz (16 Bit)", "parts": [{"reg": "v3_freq_lo", "bit": 0, "width": 8, "at": 0}, {"reg": "v3_freq_hi", "bit": 0, "width": 8, "at": 8}]}},
+    {"name": "v3_freq_hi", "addr": "$D46F", "access": "w", "group": "voice3", "doc": "Stimme 3 Frequenz High", "default": "$00", "defaultSource": "reset"},
+    {"name": "v3_pw_lo", "addr": "$D470", "access": "w", "group": "voice3", "doc": "Stimme 3 Pulsbreite Low", "default": "$00", "defaultSource": "reset", "split": {"name": "PW3", "width": 12, "doc": "Stimme 3 Pulsbreite (12 Bit)", "parts": [{"reg": "v3_pw_lo", "bit": 0, "width": 8, "at": 0}, {"reg": "v3_pw_hi", "bit": 0, "width": 4, "at": 8}]}},
+    {"name": "v3_pw_hi", "addr": "$D471", "access": "w", "group": "voice3", "doc": "Stimme 3 Pulsbreite High", "default": "$00", "defaultSource": "reset", "bits": [{"name": "PWHI", "bit": 0, "width": 4, "doc": "Pulsbreite Bit 8-11", "widget": "slider", "min": 0, "max": 15}]},
+    {"name": "v3_ctrl", "addr": "$D472", "access": "w", "group": "voice3", "doc": "Stimme 3 Steuerung (Wellenform, Gate)", "default": "$00", "defaultSource": "reset", "bits": [{"name": "NOISE", "bit": 7, "doc": "Wellenform Rauschen"}, {"name": "PULSE", "bit": 6, "doc": "Wellenform Rechteck"}, {"name": "SAW", "bit": 5, "doc": "Wellenform Sägezahn"}, {"name": "TRI", "bit": 4, "doc": "Wellenform Dreieck"}, {"name": "TEST", "bit": 3, "doc": "Test: Oszillator anhalten und zurücksetzen"}, {"name": "RING", "bit": 2, "doc": "Ringmodulation mit Stimme 2"}, {"name": "SYNC", "bit": 1, "doc": "Synchronisation mit Stimme 2"}, {"name": "GATE", "bit": 0, "doc": "Gate: 1 startet die Hüllkurve (Attack), 0 löst Release aus"}]},
+    {"name": "v3_ad", "addr": "$D473", "access": "w", "group": "voice3", "doc": "Stimme 3 Attack/Decay", "default": "$00", "defaultSource": "reset", "bits": [{"name": "ATTACK", "bit": 4, "width": 4, "doc": "Attack-Zeit (0-15)", "widget": "slider", "min": 0, "max": 15, "enum": [{"value": 0, "name": "2 ms"}, {"value": 1, "name": "8 ms"}, {"value": 2, "name": "16 ms"}, {"value": 3, "name": "24 ms"}, {"value": 4, "name": "38 ms"}, {"value": 5, "name": "56 ms"}, {"value": 6, "name": "68 ms"}, {"value": 7, "name": "80 ms"}, {"value": 8, "name": "100 ms"}, {"value": 9, "name": "250 ms"}, {"value": 10, "name": "500 ms"}, {"value": 11, "name": "800 ms"}, {"value": 12, "name": "1000 ms"}, {"value": 13, "name": "3000 ms"}, {"value": 14, "name": "5000 ms"}, {"value": 15, "name": "8000 ms"}]}, {"name": "DECAY", "bit": 0, "width": 4, "doc": "Decay-Zeit (0-15)", "widget": "slider", "min": 0, "max": 15, "enum": [{"value": 0, "name": "6 ms"}, {"value": 1, "name": "24 ms"}, {"value": 2, "name": "48 ms"}, {"value": 3, "name": "72 ms"}, {"value": 4, "name": "114 ms"}, {"value": 5, "name": "168 ms"}, {"value": 6, "name": "204 ms"}, {"value": 7, "name": "240 ms"}, {"value": 8, "name": "300 ms"}, {"value": 9, "name": "750 ms"}, {"value": 10, "name": "1500 ms"}, {"value": 11, "name": "2400 ms"}, {"value": 12, "name": "3000 ms"}, {"value": 13, "name": "9000 ms"}, {"value": 14, "name": "15000 ms"}, {"value": 15, "name": "24000 ms"}]}]},
+    {"name": "v3_sr", "addr": "$D474", "access": "w", "group": "voice3", "doc": "Stimme 3 Sustain/Release", "default": "$00", "defaultSource": "reset", "bits": [{"name": "SUSTAIN", "bit": 4, "width": 4, "doc": "Sustain-Pegel (0-15)", "widget": "slider", "min": 0, "max": 15}, {"name": "RELEASE", "bit": 0, "width": 4, "doc": "Release-Zeit (0-15)", "widget": "slider", "min": 0, "max": 15, "enum": [{"value": 0, "name": "6 ms"}, {"value": 1, "name": "24 ms"}, {"value": 2, "name": "48 ms"}, {"value": 3, "name": "72 ms"}, {"value": 4, "name": "114 ms"}, {"value": 5, "name": "168 ms"}, {"value": 6, "name": "204 ms"}, {"value": 7, "name": "240 ms"}, {"value": 8, "name": "300 ms"}, {"value": 9, "name": "750 ms"}, {"value": 10, "name": "1500 ms"}, {"value": 11, "name": "2400 ms"}, {"value": 12, "name": "3000 ms"}, {"value": 13, "name": "9000 ms"}, {"value": 14, "name": "15000 ms"}, {"value": 15, "name": "24000 ms"}]}]},
+    {"name": "fc_lo", "addr": "$D475", "access": "w", "group": "filter", "doc": "Filter-Grenzfrequenz Low", "default": "$00", "defaultSource": "reset", "bits": [{"name": "FCLO", "bit": 0, "width": 3, "doc": "Grenzfrequenz Bit 0-2", "widget": "slider", "min": 0, "max": 7}], "split": {"name": "FC", "width": 11, "doc": "Filter-Grenzfrequenz (11 Bit)", "parts": [{"reg": "fc_lo", "bit": 0, "width": 3, "at": 0}, {"reg": "fc_hi", "bit": 0, "width": 8, "at": 3}]}},
+    {"name": "fc_hi", "addr": "$D476", "access": "w", "group": "filter", "doc": "Filter-Grenzfrequenz High", "default": "$00", "defaultSource": "reset"},
+    {"name": "res_filt", "addr": "$D477", "access": "w", "group": "filter", "doc": "Resonanz/Filterzuordnung", "default": "$00", "defaultSource": "reset", "bits": [{"name": "RES", "bit": 4, "width": 4, "doc": "Resonanz (0-15)", "widget": "slider", "min": 0, "max": 15}, {"name": "FILTEX", "bit": 3, "doc": "Externen Eingang durch das Filter leiten"}, {"name": "FILT3", "bit": 2, "doc": "Stimme 3 durch das Filter leiten"}, {"name": "FILT2", "bit": 1, "doc": "Stimme 2 durch das Filter leiten"}, {"name": "FILT1", "bit": 0, "doc": "Stimme 1 durch das Filter leiten"}]},
+    {"name": "mode_vol", "addr": "$D478", "access": "w", "group": "filter", "doc": "Filtermodus und Lautstärke", "default": "$00", "defaultSource": "kernal", "bits": [{"name": "3OFF", "bit": 7, "doc": "Stimme 3 stumm (nicht am Ausgang)"}, {"name": "HP", "bit": 6, "doc": "Hochpass"}, {"name": "BP", "bit": 5, "doc": "Bandpass"}, {"name": "LP", "bit": 4, "doc": "Tiefpass"}, {"name": "VOL", "bit": 0, "width": 4, "doc": "Lautstärke (0-15)", "widget": "slider", "min": 0, "max": 15}]},
+    {"name": "potx", "addr": "$D479", "access": "r", "group": "read", "doc": "Paddle X"},
+    {"name": "poty", "addr": "$D47A", "access": "r", "group": "read", "doc": "Paddle Y"},
+    {"name": "osc3", "addr": "$D47B", "access": "r", "group": "read", "doc": "Oszillator 3 (Zufall)"},
+    {"name": "env3", "addr": "$D47C", "access": "r", "group": "read", "doc": "Hüllkurve 3"}
+  ]
 }

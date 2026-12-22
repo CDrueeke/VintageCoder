@@ -199,6 +199,11 @@ fn range_warnings_for_addresses_and_poke_values() {
     assert_eq!(warn_codes(cbm("cbm_v2", "SYS 65536\n")), vec!["B134"]);
     assert_eq!(warn_codes(cbm("basic7", "WAIT 53265,256\n")), vec!["B135"]);
     assert_eq!(warn_codes(cbm("cbm_v2", "A%=40000\n")), vec!["B137"]);
+    // BASIC 65: 28-Bit-Adressen (auch hinter BANK), SYS nur bis Bank 5
+    assert!(warn_codes(cbm("basic65", "BANK 0\nPOKE $FFD2020,7\nPOKE $8000000,63\nX=PEEK($40000)\nPOKE 268435455,0\nWAIT $FFD3019,1\nSYS $1FFD2,65\nSYS $5FFFF\n")).is_empty());
+    for src in ["POKE $10000000,1\n", "X=PEEK(268435456)\n", "SYS $60000\n", "POKE -1,0\n"] { assert_eq!(warn_codes(cbm("basic65", src)), vec!["B134"], "{src}"); }
+    assert_eq!(warn_codes(cbm("basic65", "POKE $FFD2020,256\n")), vec!["B135"]);
+    assert_eq!(warn_codes(cbm("basic7", "POKE $10000,1\n")), vec!["B134"]);
     // gültige Werte, Ausdrücke und Variablen bleiben still
     assert!(warn_codes(cbm("cbm_v2", "POKE 53280,255\nPOKE A+1,B\nPOKE 65535,0\nA%=32767\nX=PEEK(A)\nPOKE 2*40000,1\nSYS 64738\nB%=-32768\nPOKE 53280,1.5\n")).is_empty());
     // Atari: USR

@@ -1674,7 +1674,7 @@
    "timeoutMs": 20000
   },
   {
-   "name": "node_free: gefuelltes Rechteck diagonal (21, 19) (Kachel): Knoten bleibt",
+   "name": "node_free: gefuelltes Rechteck diagonal (21, 19) (Tile): Knoten bleibt",
    "setup": {
     "mem": {
      "$25": [

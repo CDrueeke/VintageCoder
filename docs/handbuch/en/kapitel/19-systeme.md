@@ -8,7 +8,7 @@ siehe_auch: [willkommen, erstes-projekt, debugger, tests, grafik-ueberblick]
 referenz: [overview, c128-plus4, vic20, mega65, mega65-hardware, roms, settings]
 teil: Part V: Disks, systems, hardware
 i18n_status: maschinell
-i18n_quelle: f0b6dc1a0b57
+i18n_quelle: 645051d03577
 ---
 
 # Target systems compared
@@ -26,10 +26,9 @@ A **target system** is the computer your program is built for. You choose it in 
 
 | System | Identifier | Processor | Graphics | Sound | Emulator in the IDE | Debugger |
 |---|---|---|---|---|---|---|
-| Commodore 64 | `c64` | 6510 | VIC-II | SID | VICE (x64sc, x64) | yes, several breakpoints |
+| Commodore 64 | `c64` | 6510 | VIC-II | SID | VICE (x64sc, x64); Denise (run only) | yes, several breakpoints (VICE) |
 | Commodore 128 | `c128` | 8502 (C128 mode) | VIC-IIe, VDC | SID | VICE (x128) | yes |
-| Plus/4 | `plus4` | 7501/8501 | TED | TED | VICE (xplus4) | yes |
-| C16 / C116 | `c16` | 7501 | TED | TED | VICE (xplus4, model c16) | yes |
+| Plus/4 / C16 (also C116) | `plus4` | 7501/8501 | TED | TED | VICE (xplus4) | yes |
 | VIC-20 | `vic20` | 6502 | VIC-I | VIC-I | VICE (xvic) | yes |
 | Atari 800 XL / XE | `atari8` | 6502C (Sally) | ANTIC, GTIA | POKEY | atari800, Altirra | atari800: one breakpoint |
 | MEGA65 | `mega65` | 45GS02 | VIC-IV | four SIDs | Xemu | one breakpoint |
@@ -77,14 +76,14 @@ In this IDE, the C128 starts in **C128 mode** with CPU 8502 (the same instructio
 - **Disks:** D64, D71 and D81.
 - **Example:** `examples/c128/hello`, `examples/c128/figur`, `examples/c128/prallball`, `examples/c128/prallball_vdc`.
 
-## C16 and Plus/4 (`c16`, `plus4`)
+## Plus/4 / C16 (`plus4`)
 
 - **BASIC:** BASIC 3.5 (dialect `basic35`); programs start at `$1001`. `.basicstub` creates `SYS 4109` at `.org $1001`.
 - **Chip:** The **TED** does picture and sound in one. It has **no sprites**, and there is no SID.
-- **Graphics and sound:** There are no editor profiles for sprites, character sets or songs of this system yet. So you write your program directly against the TED registers.
-- **Memory:** color RAM at `$0800`, screen at `$0C00`. The **C16/C116** (target `c16`) has the same hardware, but only 16 KB RAM (user memory up to `$3FFF`). When creating a new project, choose "Commodore 16 / 116", then F5 starts the emulator as a C16 (`-model c16`). A C16 program also runs on the Plus/4.
+- **Graphics and sound:** there are editors for character sets, screens, tiles and songs; they apply to all memory sizes.
+- **Memory:** color RAM at `$0800`, screen at `$0C00`. You choose 16, 32 or 64 KB under **Project → Settings** in the field **Memory** (default 64 KB; free for BASIC: 12277, 28661 or 60671 bytes). The **C16 and C116** are the target with 16 KB; they have no user port. F5 starts VICE to match your choice. `c16` still works as an alias for `plus4` with 16 KB (`.target c16`, `--target c16`, older projects). A program that fits into 16 KB also runs on the Plus/4.
 - **Emulator:** VICE **xplus4**.
-- **Example:** `examples/c16/hello`, `examples/c16/figur`, `examples/c16/musik` (they run on C16 and Plus/4), `examples/plus4/jumprun`, `examples/plus4/prallball`.
+- **Example:** `examples/plus4/hello`, `examples/plus4/figur`, `examples/plus4/musik` (with 16 KB, they run on C16 and Plus/4), `examples/plus4/jumprun`, `examples/plus4/prallball`.
 
 ## VIC-20 (`vic20`)
 
@@ -149,7 +148,7 @@ What works over which connection, how you set up the machine and what you need f
 1. Open an example project from the folder `examples/` through the start page or **File > Open project ...** (**Cmd/Ctrl+Shift+O**), for example `c64/hello`.
 2. Press **F7** (Build). In the tab **Output** of the tray below the editor you see the result, for example `hello.asm -> build/hello.prg` with the size in bytes.
 3. Press **F5** to run the program in the emulator, or **F6** to debug it.
-4. Repeat this with `c128/hello`, `c16/hello`, `atari/hello`, `mega65/hello` and `vic20/hello`. These examples build without errors.
+4. Repeat this with `c128/hello`, `plus4/hello`, `atari/hello`, `mega65/hello` and `vic20/hello`. These examples build without errors.
 
 ## Common problems
 

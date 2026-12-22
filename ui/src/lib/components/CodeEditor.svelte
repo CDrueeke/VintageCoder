@@ -1,15 +1,19 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
   import Tooltip from "./Tooltip.svelte";
+  import Icon from "./Icon.svelte";
   import { dropTarget } from "../dnd.svelte";
   import { EditorView } from "@codemirror/view";
   import { onDestroy, onMount } from "svelte";
-  import { ui } from "../state.svelte";
+  import { toast, ui } from "../state.svelte";
   import type { Group } from "../groups";
-  import { attachView, ed, focusGroup, lspTransactions, moveToGroup, onState, refresh, scrollMerken, scrollHolen, splitOn, stateOf } from "../editor.svelte";
+  import { attachView, ed, focusGroup, lspHooks, lspTransactions, moveToGroup, onState, refresh, scrollMerken, scrollHolen, splitOn, stateOf } from "../editor.svelte";
   import { t } from "../i18n.svelte";
   import MdPreview from "./MdPreview.svelte";
   import { istMarkdown, md, mdBefehl, vorschauAn } from "../markdown.svelte";
+  import { SYSTEM, erzeugtPfad, istErzeugt, sperrText } from "../system";
+  import { beobachteTag } from "../ecke";
+  import Ecke from "./Ecke.svelte";
   let { group = 0 }: { group?: Group } = $props();
   // Ein CodeMirror-Fenster für alle Reiter: beim Wechsel wird der Zustand des Reiters (Text, Verlauf, Auswahl, Faltungen) eingesetzt
   let host: HTMLDivElement;
@@ -37,7 +41,14 @@
     view.scrollDOM.addEventListener("scroll", () => { if (view && shown && view.scrollDOM.scrollHeight > 0 && view.scrollDOM.clientHeight > 0) scrollMerken(shown, view.scrollDOM.scrollTop); }, { passive: true });   // laufend merken: beim Bereichswechsel ist das Fenster schon verborgen, wenn es abgebaut wird
     show();
   });
+  /** Systembibliothek als eigene Datei ins Projekt kopieren (nur die Datei; Include-Zeilen ändern sich nicht) */
+  async function kopieren(rel: string) { const r = await lspHooks.systemKopieren(rel.slice(SYSTEM.length)); if (r) toast(t("system-kopie-nur-kopiert", { path: r.rel })); }
   onDestroy(() => { clearTimeout(timer); attachView(group, null); view?.destroy(); });
+
+  // Zeichnung am Rand (DESIGN.md §10): nur an einzelnen Tagen, sonst kein Element; bei geteiltem Editor nur rechts
+  let eckTag = $state<number | null>(null);
+  const ecke = $derived(group === (splitOn() ? 1 : 0) ? eckTag : null);
+  onMount(() => beobachteTag((nr) => (eckTag = nr), window, document));
 
   function show() {
     if (!view) return;
@@ -64,6 +75,7 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="pane" onfocusin={() => focusGroup(group)} onpointerdown={() => focusGroup(group)}>
   <div class="col">
+    {#if tab?.system}<div class="sysleiste" role="note" data-testid="system-leiste"><Icon name="lock" size={14} /><span>{t(sperrText(tab.rel, "leiste"), { name: istErzeugt(tab.rel) ? erzeugtPfad(tab.rel) : tab.title ?? "" })}</span>{#if !istErzeugt(tab.rel) && ui.project}<span class="sp"></span><button type="button" class="btn wrap" data-sys="kopieren" onclick={() => void kopieren(tab.rel)}>{t("system-kopieren-knopf")}</button>{/if}</div>{/if}
     {#if tab && mdTab}
       <div class="mdbar" role="toolbar" aria-label={t("md-leiste")} data-md="leiste">
         <div class="seg" role="group" aria-label={t("md-ansicht")}><button type="button" data-md="vorschau-an" aria-pressed={preview} onclick={() => (md.quelltext[tab!.rel] = false)}>{t("md-vorschau")}</button><button type="button" data-md="quelltext-an" aria-pressed={!preview} onclick={() => (md.quelltext[tab!.rel] = true)}>{t("md-quelltext")}</button></div>
@@ -73,6 +85,8 @@
     <div class="cmhost" class:weg={preview} bind:this={host}></div>
     {#if preview && tab}<MdPreview rel={tab.rel} {group} />{/if}
   </div>
+  <!-- Neben der Editor-Spalte, außerhalb des Flusses; am Editor selbst ändert sich nichts -->
+  {#if ecke !== null && tab && !preview}<Ecke nr={ecke} />{/if}
   {#if ed.dragRel}
     <!-- Ablagezonen beim Ziehen eines Reiters: in diese Hälfte, oder (ungeteilt) an den rechten Rand zum Teilen -->
     <div class="drop" aria-hidden="true">
@@ -85,13 +99,14 @@
 <style>
   .pane { flex: 1; min-height: 0; min-width: 0; display: flex; position: relative; }
   .drop { position: absolute; inset: 0; display: flex; z-index: 5; }
-  .z { flex: 1; display: grid; place-items: center; font-size: 13px; color: var(--dim); background: color-mix(in srgb, var(--card) 70%, transparent); border: 2px dashed transparent; }
+  .z { flex: 1; display: grid; place-items: center; font-size: var(--fs-3); color: var(--dim); background: color-mix(in srgb, var(--card) 70%, transparent); border: 2px dashed transparent; }
   .z.edge { flex: 0 0 30%; border-left: 2px dashed var(--line2); }
   .z.on { background: var(--accentbg); border-color: var(--accent); color: var(--text); }
   .col { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-  .mdbar { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; padding: 4px 8px; border-bottom: 1px solid var(--line2); background: var(--card); } .mdbar .seg { display: flex; gap: 2px; margin-right: 8px; }
-  .mdbar button { height: 26px; min-width: 28px; padding: 0 8px; border: 1px solid var(--line2); border-radius: 6px; background: var(--raise); color: var(--text); font: inherit; font-size: 12px; cursor: pointer; } .mdbar button[aria-pressed="true"] { background: var(--accentbg); border-color: var(--accent); }
+  .mdbar { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; padding: 4px 8px; border-bottom: 1px solid var(--line2); background: var(--card); } .mdbar .seg { display: flex; gap: var(--s-1); margin-right: 8px; }
+  .mdbar button { height: 26px; min-width: 28px; padding: 0 8px; border: 1px solid var(--line2); border-radius: var(--r-sm); background: var(--raise); color: var(--text); font: inherit; font-size: var(--fs-2); cursor: pointer; } .mdbar button[aria-pressed="true"] { background: var(--accentbg); border-color: var(--accent); }
   .cmhost.weg { display: none; }
+  .sysleiste { display: flex; gap: 8px; align-items: center; flex: none; padding: var(--s-1) var(--s-3); border-bottom: 1px solid var(--line2); background: var(--card); color: var(--dim); font-size: var(--fs-2); } .sysleiste span { min-width: 0; overflow-wrap: anywhere; }
   .cmhost { flex: 1; min-height: 0; min-width: 0; display: flex; }
   .cmhost :global(.cm-editor) { flex: 1; min-width: 0; }
 </style>

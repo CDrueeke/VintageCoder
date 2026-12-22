@@ -16,7 +16,7 @@ fn provider(calls: Arc<AtomicUsize>) -> vc_asm::IncludeProvider {
     Arc::new(move |p: &Path| {
         let n = p.to_string_lossy();
         if n.ends_with(".vcsprite") { calls.fetch_add(1, Ordering::SeqCst); Some(Ok("hero: .byte 1, 2, 3\n.const hero_count = 3\n".to_string())) }
-        else if n.ends_with(".vcbad") { Some(Err("Medium graphics/x.vcbad ist für atari8, das Ziel des Baus ist c64".to_string())) }
+        else if n.ends_with(".vcbad") { Some(Err("Medium graphics/x.vcbad ist für atari8, das Ziel des Builds ist c64".to_string())) }
         else { None }
     })
 }

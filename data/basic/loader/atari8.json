@@ -1,0 +1,33 @@
+{
+  "system": "atari8",
+  "style": "atari",
+  "dialects": ["atari_basic", "turbo_basic_xl"],
+  "kinds": ["pmg", "charset", "screen"],
+  "protect": "ramtop",
+  "sources": {
+    "measured": "docs/data-loader-s1.md und docs/data-loader-s5.md (atari800 7.2.1, XL-OS BB01R2, Atari BASIC C, Turbo BASIC XL)",
+    "basicStart": "Atari BASIC: 7420 ($1CFC, DOS 2.5) vorsichtig angenommen, nicht gemessen (ohne DOS gemessen 1792); Turbo BASIC XL: 13865 gemessen (docs/data-loader-s1.md)",
+    "readUsPerByte": "gemessen: 2048 Byte in 29,5 s (Atari BASIC) und 9,6 s (Turbo BASIC XL) mit Laufvariable (docs/data-loader-s1.md, Ladezeiten)",
+    "pmg": "Einzelzeilen: PMBASE auf 2 KB, Player ab PMBASE+$400 (Altirra Hardware Reference Manual)"
+  },
+  "basicStart": 7420,
+  "basicTop": 40960,
+  "graphicsWindow": [32768, 40960],
+  "protectRange": [16384, 40960],
+  "charsets": [],
+  "charsetChars": 128,
+  "charsetCount": 128,
+  "screenSize": [40, 24],
+  "ramAt": [[1536, 1792], [32768, 40960]],
+  "readUsPerByte": 14400,
+  "dialectOverrides": {
+    "turbo_basic_xl": {
+      "basicStart": 13865,
+      "basicTop": 49152,
+      "graphicsWindow": [32768, 49152],
+      "protectRange": [16384, 49152],
+      "ramAt": [[1536, 1792], [32768, 49152]],
+      "readUsPerByte": 4700
+    }
+  }
+}

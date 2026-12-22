@@ -1,5 +1,5 @@
 {
-  "i18n": { "status": "maschinell", "source_hash": "34c0c339c7a9" },
+  "i18n": { "status": "maschinell", "source_hash": "0e8b2458a822" },
   "command": "pack",
   "group": "projekte",
   "summary": "Save a project as a package (.vcpack), list and check a package",

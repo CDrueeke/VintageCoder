@@ -2,7 +2,7 @@
 
 Deutsch | [English](README.en.md)
 
-Entwicklungsumgebung für Retro-Rechner mit 6502-Prozessor: Programme in Assembler oder BASIC schreiben, bauen, im Emulator oder auf echter Hardware starten und debuggen – dazu Editoren für Sprites, Zeichensätze, Bildschirme, Paletten und Musik.
+Entwicklungsumgebung für Retro-Rechner mit 6502-Prozessor: Programme in Assembler oder BASIC schreiben, den Build starten, im Emulator oder auf echter Hardware starten und debuggen – dazu Editoren für Sprites, Zeichensätze, Bildschirme, Paletten und Musik.
 
 > **Hinweis.** VintageCoder ist in Entwicklung und enthält mit Sicherheit noch Fehler. Sichere deine Arbeit regelmäßig. Es gibt keine Gewähr, auch nicht für Datenverlust (siehe [Lizenz](#lizenz)).
 
@@ -32,7 +32,7 @@ Entwicklungsumgebung für Retro-Rechner mit 6502-Prozessor: Programme in Assembl
 
 Beides zusammen geht auch: Starten und Disketten über Ethernet, Debuggen über USB. Einzelheiten stehen in der Hilfe „MEGA65 am Gerät“.
 
-**In den Paketen des nächsten Releases sind C64, Plus/4 (und C16), Commodore 128, VC-20, Atari 8 Bit und MEGA65 enthalten.** PET (Stand Spike: erst Daten, Vorlagen und BASIC-Beispiele) ist im Quelltext vorhanden, aber in der Release-Auswahl ([FEATURES.md](FEATURES.md)) abgewählt und in den Paketen ausgeblendet. Neu dabei ist der Anschluss eines echten MEGA65 über USB oder Ethernet; er ist als experimentell gekennzeichnet. In einem Bau aus dem Quelltext ist alles sichtbar (es gibt keine `data/release.json`); die Auswahl steht in [docs/release-auswahl.md](docs/release-auswahl.md). Wie weit die Funktionen geprüft sind, steht in [STATUS.md](STATUS.md). Die Hardware-Beschreibungen (Prozessoren, Chips, Speicherkarten) liegen als JSON-Dateien in `data/`. Neue Systeme lassen sich damit ergänzen, ohne die Programme zu ändern.
+**In den Paketen des nächsten Releases sind C64, Plus/4 (und C16), Commodore 128, VC-20, Atari 8 Bit und MEGA65 enthalten.** PET (Stand Spike: erst Daten, Vorlagen und BASIC-Beispiele) ist im Quelltext vorhanden, aber in der Release-Auswahl ([FEATURES.md](FEATURES.md)) abgewählt und in den Paketen ausgeblendet. Neu dabei ist der Anschluss eines echten MEGA65 über USB oder Ethernet; er ist als experimentell gekennzeichnet. In einem Build aus dem Quelltext ist alles sichtbar (es gibt keine `data/release.json`); die Auswahl steht in [docs/release-auswahl.md](docs/release-auswahl.md). Wie weit die Funktionen geprüft sind, steht in [STATUS.md](STATUS.md). Die Hardware-Beschreibungen (Prozessoren, Chips, Speicherkarten) liegen als JSON-Dateien in `data/`. Neue Systeme lassen sich damit ergänzen, ohne die Programme zu ändern.
 
 ## Was VintageCoder kann
 
@@ -41,9 +41,9 @@ Beides zusammen geht auch: Starten und Disketten über Ethernet, Debuggen über 
 - **BASIC im Originaldialekt** des Zielsystems, auf Wunsch ohne Zeilennummern (mit Sprungmarken und langen Variablennamen) und mit Umwandlung nach Assembler.
 - **Debugger** mit Haltepunkten (auch bedingt), Datenhaltepunkten, Registern, Speicher, Disassembler und Memory Map.
 - **Automatische Tests** für Assembler-Projekte: statische Prüfungen und Unterprogramm-Tests im Emulator.
-- **Grafik- und Musik-Editoren:** Sprites (auch Atari-PMG), Zeichensätze, Textbildschirme, Kachelkarten, Paletten, Tracker für SID und POKEY, PLAY-Tracker für den MEGA65. Export als Assembler, Konstanten, Binärdatei, PRG oder BASIC-DATA.
+- **Grafik- und Musik-Editoren:** Sprites (auch Atari-PMG), Zeichensätze, Textbildschirme, Tilemaps, Paletten, Tracker für SID und POKEY, PLAY-Tracker für den MEGA65. Export als Assembler, Konstanten, Binärdatei, PRG oder BASIC-DATA.
 - **Disk-Editor** für D64, D71, D81 und ATR, auch bootbare Atari-Disketten.
-- **Kommandozeile `vcc`** für Bauen, Tests, Disk-Images und Medien, geeignet für Skripte und CI.
+- **Kommandozeile `vcc`** für Build, Tests, Disk-Images und Medien, geeignet für Skripte und CI.
 - **Language Server** (`vc-lsp`) für andere Editoren ([Anleitung](docs/sprachserver.md)).
 - **Projektassistent** mit Vorlagen und geführter Ersteinrichtung.
 
@@ -53,7 +53,7 @@ Eine bebilderte Anleitung steht im [Handbuch](docs/handbuch/kapitel/) (auch in d
 
 ### Fertige Pakete
 
-Die Pakete für Version 0.4.0 gibt es unter [GitHub ▸ Releases](https://github.com/CDrueeke/VintageCoder/releases) (Tag `v0.4.0`) und auf der [Webseite des Projekts](https://vintagecoder.drueeke.de/). Zu jedem Release gehört eine Datei `SHA256SUMS` zum Prüfen der Downloads.
+Die Pakete für Version 0.5.0 gibt es unter [GitHub ▸ Releases](https://github.com/CDrueeke/VintageCoder/releases) (Tag `v0.5.0`) und auf der [Webseite des Projekts](https://vintagecoder.drueeke.de/). Zu jedem Release gehört eine Datei `SHA256SUMS` zum Prüfen der Downloads.
 
 | System | Paket | Voraussetzung |
 |---|---|---|
@@ -63,7 +63,7 @@ Die Pakete für Version 0.4.0 gibt es unter [GitHub ▸ Releases](https://github
 | Fedora, openSUSE | zwei `.rpm` | Fedora 45 oder neuer, openSUSE Tumbleweed, x86_64 |
 | andere Linux-Systeme | `.tar.gz` | x86_64, glibc 2.39 oder neuer |
 
-**Nicht unterstützt:** Intel-Macs sowie ARM-Rechner unter Windows und Linux. Dafür gibt es keine Pakete; ein Bau aus dem Quelltext ist dort ungeprüft.
+**Nicht unterstützt:** Intel-Macs sowie ARM-Rechner unter Windows und Linux. Dafür gibt es keine Pakete; ein Build aus dem Quelltext ist dort ungeprüft.
 
 > **Die Pakete sind nicht signiert.** Windows und macOS warnen deshalb beim ersten Start:
 > - **macOS:** im Ordner „Programme“ mit der rechten Maustaste auf VintageCoder klicken, **Öffnen** wählen und im Dialog noch einmal **Öffnen** (neuere macOS-Versionen: *Systemeinstellungen ▸ Datenschutz & Sicherheit ▸ Trotzdem öffnen*).
@@ -72,9 +72,9 @@ Die Pakete für Version 0.4.0 gibt es unter [GitHub ▸ Releases](https://github
 >
 > Prüfe Downloads mit `SHA256SUMS` und lade nur aus dem offiziellen Release oder von der Website. Weitere Schritte und die Installation je System stehen im Handbuch, Kapitel [Installation und Ersteinrichtung](docs/handbuch/kapitel/00-installation.md). Der Stand der Prüfung: Die Linux-Pakete wurden in frischen Containern und auf einer Ubuntu-24.04-Testmaschine mit Desktop geprüft (Ton und Wayland nicht); das Windows-Setup ist unter Windows 11 geprüft; das macOS-Paket ist nur teilweise geprüft (siehe [STATUS.md](STATUS.md)).
 
-### Aus dem Quelltext bauen
+### Build aus dem Quelltext
 
-Nötig sind die [Rust](https://rustup.rs)-Toolchain, und zwar in Version **1.95 oder neuer** (die höchste Mindestversion der Abhängigkeiten laut `cargo metadata`; gebaut und getestet wird mit der jeweils aktuellen stabilen Version), sowie `git`.
+Nötig sind die [Rust](https://rustup.rs)-Toolchain, und zwar in Version **1.95 oder neuer** (die höchste Mindestversion der Abhängigkeiten laut `cargo metadata`; Build und Tests laufen mit der jeweils aktuellen stabilen Version), sowie `git`.
 
 ```bash
 git clone https://github.com/CDrueeke/VintageCoder.git
@@ -98,7 +98,7 @@ Zum Starten und Debuggen braucht man einen Emulator, der unter *Einstellungen �
 
 ## Kommandozeile und Sprachserver
 
-`vcc` bietet Bauen, Tests, Disk-Images und Medien für Skripte und CI; alle Befehle stehen in [docs/cli.md](docs/cli.md). Der Sprachserver `vc-lsp` liefert Editor-Funktionen (Fehler, Vervollständigung, Hover, Gehe zu Definition) über das Language Server Protocol; Einbinden in andere Editoren: [docs/sprachserver.md](docs/sprachserver.md).
+`vcc` bietet Build, Tests, Disk-Images und Medien für Skripte und CI; alle Befehle stehen in [docs/cli.md](docs/cli.md). Der Sprachserver `vc-lsp` liefert Editor-Funktionen (Fehler, Vervollständigung, Hover, Gehe zu Definition) über das Language Server Protocol; Einbinden in andere Editoren: [docs/sprachserver.md](docs/sprachserver.md).
 
 ## Mitwirken und Fehler melden
 

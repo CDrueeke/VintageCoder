@@ -13,7 +13,7 @@ const browser = await webkit.launch(); const page = await (await browser.newCont
 const fails = []; let n = 0;
 const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log("FEHLER:", m); } else console.log("ok:", m); };
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message); });
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await page.evaluate(async (p) => { await window.__vc.setLanguage("de"); await window.__vc.openProject(p); await window.__vc.openFile("sprite_demo.asm"); }, proj);
 await page.waitForSelector(".cm-editor .cm-content"); await page.waitForTimeout(500);
 const zeile = (text) => page.locator(".cm-line", { hasText: text }).first();
@@ -65,15 +65,15 @@ await page.keyboard.press("Escape");
 // Haltepunkte und Ansicht (Handtest Block B): Klick auf die Zeilennummer, Haltepunkt bleibt nach Schließen/Öffnen, Cursor und Bildlauf bleiben beim Bereichswechsel
 await page.evaluate(async () => { await window.__vc.runCommand("nav:code"); await window.__vc.openFile("sprite_demo.asm"); }); await page.waitForTimeout(600);
 const nummer = (n) => page.locator(".cm-lineNumbers .cm-gutterElement", { hasText: new RegExp("^" + n + "$") }).first();
-const bp0 = await page.locator(".mk-breakpoint").count();
+const bp0 = await page.locator(".cm-lineNumbers .vc-bp").count();
 await nummer(4).click(); await page.waitForTimeout(250);
-ok(await page.locator(".mk-breakpoint").count() === bp0 + 1, "Klick auf die Zeilennummer setzt einen Haltepunkt");
+ok(await page.locator(".cm-lineNumbers .vc-bp").count() === bp0 + 1, "Klick auf die Zeilennummer setzt einen Haltepunkt");
 await nummer(4).click(); await page.waitForTimeout(250);
-ok(await page.locator(".mk-breakpoint").count() === bp0, "Zweiter Klick auf die Zeilennummer entfernt ihn wieder");
+ok(await page.locator(".cm-lineNumbers .vc-bp").count() === bp0, "Zweiter Klick auf die Zeilennummer entfernt ihn wieder");
 await nummer(4).click(); await page.waitForTimeout(250);
 await page.evaluate(async () => { await window.__vc.runCommand("datei_schliessen"); }); await page.waitForTimeout(400);
 await page.evaluate(async () => { await window.__vc.openFile("sprite_demo.asm"); }); await page.waitForTimeout(700);
-ok(await page.locator(".mk-breakpoint").count() === bp0 + 1, "Haltepunkt bleibt nach Schließen und erneutem Öffnen der Datei");
+ok(await page.locator(".cm-lineNumbers .vc-bp").count() === bp0 + 1, "Haltepunkt bleibt nach Schließen und erneutem Öffnen der Datei");
 // Cursor und Bildlauf: weit nach unten, Bereich wechseln, zurück
 await page.evaluate(() => { const v = window.__vc.getView?.(); });
 const stand = () => page.evaluate(() => { const sc = document.querySelector(".cm-scroller"); const sel = window.getSelection(); return { top: sc ? Math.round(sc.scrollTop) : -1, sel: window.__vc.ed.cursor?.line }; });

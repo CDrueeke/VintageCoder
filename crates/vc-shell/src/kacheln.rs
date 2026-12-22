@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Kachel-Editor (E8): `TilesetDoc` (vc-ide-model) als Dokument im `DocStore`. Die Ansicht (`view`) liefert Kachelliste mit Vorschaubildern (PNG als Datenadresse), die große Kachel
+//! Tile-Editor (E8): `TilesetDoc` (vc-ide-model) als Dokument im `DocStore`. Die Ansicht (`view`) liefert Tile-Liste mit Vorschaubildern (PNG als Datenadresse), das große Tile
 //! mit Zellen, die Zeichentafel, Farben, Eigenschaften, Füllstand und Rückfragen; Absichten (`apply`) sind die Operationen des Modells. Ein Pinselzug (`paint` mit mehreren Zellen) ist ein Verlaufsschritt.
 use crate::docstore::{Dokument, ExportQuelle, Fehler};
 use serde_json::{json, Value};
@@ -34,6 +34,9 @@ impl KachelDok {
 }
 
 impl Dokument for KachelDok {
+    fn dateien(&self) -> Vec<(std::path::PathBuf, bool)> { vec![(self.doc.datei(), true)] }
+    fn pfad_wechseln(&mut self, root: &std::path::Path, alt: &str, neu: &str) -> bool { if self.doc.rel != alt { return false } self.doc.pfad_wechseln(root, neu); true }
+    fn schreibt(&self, op: &serde_json::Value) -> bool { matches!(op["kind"].as_str(), Some("save" | "ask_yes" | "tile_merge")) }
     fn art(&self) -> &'static str { "tileset" }
     fn view(&self) -> Value {
         let d = &self.doc; let ts = &d.ts; let pal = self.palette();

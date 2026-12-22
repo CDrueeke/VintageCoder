@@ -61,7 +61,7 @@ pub fn scan_basic(d: &NameDialect, line: &str, long_names: bool) -> vc_basic::nu
     match d { NameDialect::Cbm(d) => scan_line(line, &Lexicon::Cbm(d), &o), NameDialect::Atari(d) => scan_line(line, &Lexicon::Atari(d), &o) }
 }
 
-/// Hover über einem langen Namen (`#longnames`): der Kurzname im gebauten Programm
+/// Hover über einem langen Namen (`#longnames`): der Kurzname im Programm aus dem Build
 pub fn long_name_hover(text: &str, word: &str) -> Option<String> {
     if word.starts_with('@') || !vc_basic::longnames::has_directive(text) { return None; }
     let d = NAME_DIALECT.lock().ok()?.as_ref()?.1.clone();

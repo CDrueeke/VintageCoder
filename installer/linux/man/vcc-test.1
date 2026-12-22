@@ -1,6 +1,6 @@
 .\" Erzeugt von "vcc man"; nicht von Hand ändern (Quelle: data/cli/*.json).
 .\" -*- coding: UTF-8 -*-
-.TH VCC\-TEST 1 "" "VintageCoder 0.4.0" "VintageCoder Handbuch"
+.TH VCC\-TEST 1 "" "VintageCoder 0.5.0" "VintageCoder Handbuch"
 .SH NAME
 vcc\-test \- Tests aus *.vctest prüfen und im Emulator oder auf Hardware ausführen
 .SH ÜBERSICHT
@@ -11,7 +11,7 @@ Tests aus *.vctest prüfen und im Emulator oder auf Hardware ausführen
 .PP
 Sucht unter dem Pfad alle Dateien *.vctest und führt zuerst ihre statischen Prüfungen aus. Mit \-\-backend laufen zusätzlich die Einträge unter "tests": im Emulator (vice, atari800, fujisan, xemu) oder auf echter Hardware (u64, m65). Ohne \-\-backend erscheinen diese Tests als übersprungen.
 .PP
-Vorher bauen (vcc build): der Läufer lädt das gebaute Programm. Testdateien mit "mode": "mailbox" prüfen sich selbst und werden über das Postfach im RAM gelesen, solche mit "mode": "measure" messen Zyklen (nur auf der Ultimate 64).
+Vorher den Build starten (vcc build): der Läufer lädt das Programm aus dem Build. Testdateien mit "mode": "mailbox" prüfen sich selbst und werden über das Postfach im RAM gelesen, solche mit "mode": "measure" messen Zyklen (nur auf der Ultimate 64).
 .PP
 Ergebnisse je Test: OK, FEHLER, HINWEIS, ZEIT (Zeitüberschreitung), ÜBERSPR. Am Ende steht eine Zusammenfassung.
 .SH OPTIONEN

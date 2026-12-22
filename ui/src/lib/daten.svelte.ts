@@ -3,6 +3,7 @@
 import { call, type HexPage, type SpeicherInfo } from "./api";
 import { fail, setMode, setSub, toast } from "./state.svelte";
 import { t } from "./i18n.svelte";
+import { fensterWirt } from "./fensterwirt";
 
 export const hx = $state({ files: [] as { rel: string; size: number }[], rel: null as string | null, page: null as HexPage | null, sel: null as null | { a: number; b: number }, width: 16, query: "", status: "", loading: false });
 export const spk = $state({ info: null as SpeicherInfo | null, preset: undefined as string | undefined, filter: "all" as "all" | "prog" | "ram" | "rom" | "io", loading: false });
@@ -15,11 +16,12 @@ export async function hexSeite(page: number): Promise<void> {
   if (!hx.rel) return; hx.loading = true;
   try { hx.page = await call("hex_page", { rel: hx.rel, page, width: hx.width }); } catch (e) { fail(e); hx.page = null; } finally { hx.loading = false; }
 }
-/** Beliebige Datei des Projekts im Hex-Editor öffnen (zum Beispiel ein gebautes Programm) */
+/** Beliebige Datei des Projekts im Hex-Editor öffnen (zum Beispiel ein Programm aus dem Build) */
 export async function pickHexDatei(): Promise<void> {
   try { const r = await call("file_pick"); if (r?.rel) await openHex(r.rel); else if (r?.outside) toast(r.outside, true); } catch (e) { fail(e); }
 }
 export async function openHex(rel: string, off?: number): Promise<void> {
+  if (await fensterWirt.umleiten("hex", { rel, off })) return;   // die Hex-Ansicht steht in ihrem eigenen Fenster (dev#116, E4)
   setMode("daten"); setSub("daten", "hex");
   if (hx.rel !== rel) { hx.rel = rel; hx.sel = null; hx.status = ""; hx.query = ""; }
   await hexSeite(off === undefined ? (hx.page?.page ?? 0) : Math.floor(off / 4096)); void loadHexFiles();

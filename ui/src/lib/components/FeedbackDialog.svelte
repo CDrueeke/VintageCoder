@@ -28,6 +28,6 @@
   </Dialog>
 {/if}
 <style>
-  .fb { display: flex; flex-direction: column; gap: 8px; min-width: 420px; } label { display: flex; flex-direction: column; gap: 4px; } .inp { width: 100%; font: inherit; } textarea.inp { font-family: var(--font-mono, monospace); font-size: 12px; resize: vertical; }
-  .small { font-size: 12px; margin: 0; } .dim { color: var(--dim); } .warn { color: var(--warn); } .ok { color: var(--ok); }
+  .fb { display: flex; flex-direction: column; gap: 8px; min-width: min(420px, var(--dlg-innen)); } label { display: flex; flex-direction: column; gap: 4px; } .inp { width: 100%; font: inherit; } textarea.inp { font-family: var(--font-mono, monospace); font-size: var(--fs-2); resize: vertical; }
+  .small { font-size: var(--fs-2); margin: 0; } .dim { color: var(--dim); } .warn { color: var(--warn); } .ok { color: var(--ok); }
 </style>

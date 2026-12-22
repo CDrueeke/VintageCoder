@@ -38,7 +38,7 @@ fn mailbox_case_and_mode_parsing() {
     assert!(MailboxCase::parse(0, &serde_json::json!({ "expect": "a" })).is_err());
 }
 
-// ---------- Programm bauen ----------
+// ---------- Build des Programms ----------
 
 fn project(tag: &str, target: &str, name: &str, asm: &str) -> (PathBuf, PathBuf) {
     let dir = std::env::temp_dir().join(format!("vc-mbox-{tag}-{}", std::process::id()));

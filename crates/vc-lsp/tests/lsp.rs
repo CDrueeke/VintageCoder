@@ -233,3 +233,55 @@ fn language_falls_back_to_vc_lang_and_unknown_means_english() {
         let _ = c.child.wait();
     }
 }
+
+/// Register-Hover mit Bitfeldern (Konzept Register-Designer, Stufe 2): Namen und Adresse, Felder, Standardwert, Zerlegung des Werts aus `lda #…`
+#[test]
+fn hover_on_register_shows_bit_fields_and_decomposes_the_loaded_value() {
+    let mut c = client();
+    let uri = "file:///tmp/vc_lsp_test_regs.asm";
+    let src = ".target c64\n.org $c000\n        lda #%00111011\n        sta vic2.ctrl1\n        lda #3\n        sta $d018\n        lda vic2.border\n        lda #1\n        sta $d019\n";
+    c.open(uri, src);
+    let h = hover(&mut c, uri, 3, 14);
+    assert!(h.contains("**vic2.ctrl1**") && h.contains("`$D011`"), "{h}");
+    assert!(h.contains("| Feld | Bits | Wert | Bedeutung |") && h.contains("| BMM | 5 | 1 | Bitmap-Modus |") && h.contains("| YSCROLL | 2–0 | 3 | Vertikales Scrollen |") && h.contains("| ECM | 6 | 0 |"), "{h}");
+    assert!(h.contains("Wert aus dem Befehl davor: `$3B`") && h.contains("Standardwert nach dem Start (KERNAL): `$9B`") && h.contains("*Quelle: MEGA65 Chipset Reference"), "{h}");
+    // Zahlenliteral als Adresse: dieselbe Karte
+    let h = hover(&mut c, uri, 5, 14);
+    assert!(h.contains("vic2.memptr") && h.contains("| VS | 7–4 | 0 |") && h.contains("| CB | 3–1 | 1 |"), "{h}");
+    // Bit 7 von $D019 ist seit dem Abgleich mit dem C64 Programmer's Reference Guide belegt: kein Hinweis mehr
+    let h = hover(&mut c, uri, 8, 14);
+    assert!(h.contains("vic2.irq") && !h.contains("Nicht gegen die Quelle geprüft"), "{h}");
+    // Feld nicht gegen die Quelle abgeglichen: Hinweis (TED $FF13, Zeichensatzadresse und Statusbits)
+    let uri_ted = "file:///tmp/vc_lsp_test_regs_ted.asm";
+    c.open(uri_ted, ".target plus4\n.org $1001\n        sta $ff13\n");
+    let t = hover(&mut c, uri_ted, 2, 14);
+    assert!(t.contains("ted.charset") && t.contains("Nicht gegen die Quelle geprüft"), "{t}");
+    // ohne vorangehendes `lda #n`: Tabelle ohne Wertspalte
+    let h = hover(&mut c, uri, 6, 20);
+    assert!(h.contains("vic2.border") && h.contains("| COLOR | 3–0 | Farbe |") && !h.contains("Wert aus dem Befehl davor"), "{h}");
+}
+
+#[test]
+fn register_hover_is_english_with_an_english_client() {
+    let mut c = client_in(Some("en"));
+    let uri = "file:///tmp/vc_lsp_test_regs_en.asm";
+    c.open(uri, ".target c64\n.org $c000\n        lda #1\n        sta cia1.icr\n        sta vic2.ctrl1\n");
+    let h = hover(&mut c, uri, 3, 14);
+    assert!(h.contains("**cia1.icr**") && h.contains("| Field | Bits | Value | Meaning |") && h.contains("| TA | 0 | 1 | Enable timer A underflow |"), "{h}");
+    assert!(h.contains("When read: Interrupt status (reading clears all flags)") && h.contains("Note:") && !h.contains("Wert aus"), "{h}");
+    let h = hover(&mut c, uri, 4, 14);
+    assert!(h.contains("| BMM | 5 |") && h.contains("Bitmap mode"), "{h}");
+}
+
+#[test]
+fn hover_auf_include_wie_bei_anderen_direktiven() {
+    let mut c = client();
+    let uri = "file:///tmp/vc_lsp_include.asm";
+    c.open(uri, ".target c64\n#include <c64/vic2.asm>\n.include \"a.asm\"\n#include \"b.asm\"\n");
+    let alt = hover(&mut c, uri, 2, 3);
+    assert!(alt.contains("**.include**"), "Vergleich .include: {alt}");
+    for (zeile, spalte) in [(1, 0), (1, 3), (1, 7), (3, 0), (3, 5)] {
+        let h = hover(&mut c, uri, zeile, spalte);
+        assert!(h.contains("**#include**") && h.contains("#include <c64/vic2.asm>"), "Hover auf #include (Zeile {zeile}, Spalte {spalte}) fehlt: {h:?}");
+    }
+}

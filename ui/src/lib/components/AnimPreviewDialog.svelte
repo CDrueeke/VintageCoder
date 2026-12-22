@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
   import Dialog from "./Dialog.svelte";
+  import Auswahl from "./Auswahl.svelte";
   import Segment from "./Segment.svelte";
   import AnimSteps from "./AnimSteps.svelte";
   import FrameThumb from "./FrameThumb.svelte";
@@ -30,8 +31,8 @@
       <div class="bar">
         <button type="button" class="play" class:on={playing} aria-pressed={playing} aria-label={playing ? t("sprite-stopp") : t("sprite-abspielen")} data-pv="play" onclick={() => (playing = !playing)}><Icon name={playing ? "stop" : "play"} size={16} /></button>
         <Segment items={[{ id: "loop", label: t("sprite-ablauf-loop") }, { id: "pingpong", label: t("sprite-ablauf-pingpong") }, { id: "once", label: t("sprite-ablauf-once") }]} value={anim.mode} onselect={(id) => void animMode(id)} label={t("sprite-ablauf")} small />
-        <label class="small dim" for="pv-zoom">{t("sprite-zoom-label")}</label>
-        <select id="pv-zoom" class="inp sel" data-pv="zoom" bind:value={zoom}><option value="fit">{t("sprite-zoom-einpassen")}</option>{#each [4, 8, 16, 24] as z (z)}<option value={String(z)}>{z} ×</option>{/each}</select>
+        <span class="small dim">{t("sprite-zoom-label")}</span>
+        <Auswahl value={zoom} optionen={[{ id: "fit", label: t("sprite-zoom-einpassen") }, ...[4, 8, 16, 24].map((z) => ({ id: String(z), label: `${z} ×` }))]} label={t("sprite-zoom-label")} onchange={(id) => (zoom = String(id))} data={{ "data-pv": "zoom" }} />
         <span class="small dim" data-pv="step">{t("sprite-vorschau-schritt", { i: step + 1, n: anim.steps.length })}</span>
       </div>
       <div class="stage" data-pv="stage" style={`max-width:${BOX_W}px;max-height:${BOX_H}px`}>
@@ -46,10 +47,10 @@
 {/if}
 
 <style>
-  .bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
-  .play { width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; } .play.on { background: var(--accentbg); color: var(--accent2); }
+  .bar { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; margin-bottom: 8px; }
+  .play { width: 34px; height: 34px; border-radius: var(--r-ctl); background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; } .play.on { background: var(--accentbg); color: var(--accent2); }
   /* Zentriert über `margin: auto` statt über die Ausrichtung des globalen `.stage`: sonst ist beim Vergrößern der obere Rand nicht erreichbar */
-  .stage { overflow: auto; overscroll-behavior: contain; border-radius: 10px; border: 1px solid var(--line2); margin-bottom: 8px; align-items: flex-start; justify-content: flex-start; }
+  .stage { overflow: auto; overscroll-behavior: contain; border-radius: var(--r-ctl); border: 1px solid var(--line2); margin-bottom: 8px; align-items: flex-start; justify-content: flex-start; }
   .chk { margin: auto; flex: none;background: repeating-conic-gradient(var(--check1) 0 25%, var(--check2) 0 50%) 0 0 / 16px 16px; display: flex; align-items: center; justify-content: center; }
-  .small { font-size: 12px; } .dim { color: var(--dim); }
+  .small { font-size: var(--fs-2); } .dim { color: var(--dim); }
 </style>

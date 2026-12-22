@@ -2,7 +2,7 @@
 # Erzeugt VintageCoder.app und ein .dmg (macOS) oder, ohne Entwicklungsumgebung, ein Kommandozeilen-Archiv (.tar.gz).
 # Der Inhalt kommt aus dem Staging von tools/release.py (Auswahl: FEATURES.md); dieses Skript packt es nur ein.
 # Aufruf im Projektordner:
-#   installer/build-macos.sh                  Staging erzeugen (mit Bau der Programme) und einpacken
+#   installer/build-macos.sh                  Staging erzeugen (mit Build der Programme) und einpacken
 #   installer/build-macos.sh --stage ORDNER   vorhandenes Staging einpacken (python3 tools/release.py stage --os macos --out ORDNER ...)
 # Signieren (optional): SIGN_ID="Developer ID Application: Name (TEAMID)" installer/build-macos.sh
 #   Notarisieren (optional, nach dem Signieren): NOTARY_PROFILE=<xcrun notarytool store-credentials-Name>

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Bildschirm-Editor (E9): `ScreenDoc` (vc-ide-model) als Dokument im `DocStore`. Die Ansicht liefert das Bild (PNG als Datenadresse, Rand und Zeichen in den Systemfarben), die Zeichen- und Farbcodes
-//! je Zelle (für Ansagen und Anzeige), Zeichentafel, Farben, Zeichensätze und die Vorschau von „In Kacheln zerlegen“; Absichten (`apply`) sind die Werkzeuge des Modells. Ein Zug ist ein Verlaufsschritt.
+//! je Zelle (für Ansagen und Anzeige), Zeichentafel, Farben, Zeichensätze und die Vorschau von „In Tiles zerlegen“; Absichten (`apply`) sind die Werkzeuge des Modells. Ein Zug ist ein Verlaufsschritt.
 use crate::docstore::{Dokument, ExportQuelle, Fehler};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
@@ -37,7 +37,7 @@ impl BildschirmDok {
         let z = vc_ide_model::bankdoc::decompose(&d.media, &p, &satz, tw, th, (0, 0), vc_media::naming::stem(&d.rel))?;
         Ok(vc_i18n::t!("screenstudio-p1-kacheln-p2-zellen-patches-p3", p1 = &z.tiles, p2 = &z.patches, p3 = &z.bytes_before, p4 = &z.bytes_after))
     }
-    /// Zerlegen und schreiben: (Kachelsatz, Bank, Info)
+    /// Zerlegen und schreiben: (Tileset, Bank, Info)
     pub fn zerlegen(&mut self, tw: usize, th: usize) -> Result<(String, String, String), String> {
         let d = &self.doc; let profiles = vc_media::load_profiles(&self.data)?; let p = vc_media::profile(&profiles, d.media["profile"].as_str().unwrap_or(""))?.clone();
         let satz = profiles.iter().find(|x| x.kind == "tileset" && x.target == p.target).map(|x| x.id.clone()).ok_or_else(|| vc_i18n::t!("screenstudio-fuer-p1-gibt-es-kein-kachelsatz", p1 = &p.target))?;
@@ -48,6 +48,8 @@ impl BildschirmDok {
 }
 
 impl Dokument for BildschirmDok {
+    fn dateien(&self) -> Vec<(std::path::PathBuf, bool)> { vec![(self.doc.datei(), true)] }
+    fn pfad_wechseln(&mut self, root: &std::path::Path, alt: &str, neu: &str) -> bool { if self.doc.rel != alt { return false } self.doc.pfad_wechseln(root, neu); true }
     fn art(&self) -> &'static str { "screen" }
     fn view(&self) -> Value {
         let d = &self.doc; let pal = self.palette();

@@ -9,7 +9,7 @@ mkdirSync(out, { recursive: true });
 const browser = await webkit.launch(); const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
 const liste = []; const bild = async (name, punkt, soll) => { await page.waitForTimeout(500); await page.screenshot({ path: join(out, name + ".png") }); liste.push([punkt, name + ".png", soll]); };
 const V = (js, a) => page.evaluate(js, a); const z = (r, c) => page.locator(`[data-tk=zelle][data-r='${r}'][data-c='${c}']`);
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await V(async () => { await window.__vc.setLanguage("de"); window.__vc.setTheme("dark"); });
 await V(async (p) => { await window.__vc.openProject(p); }, c64); await page.waitForTimeout(900);
 await V(() => window.__vc.runCommand("nav:musik")); await page.waitForTimeout(500);

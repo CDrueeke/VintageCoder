@@ -19,9 +19,10 @@
   "floatFormat": "mbf5",
   "capabilities": {"doLoop": true, "graphic": true, "spriteCmds": true, "trap": true},
   "numberLiterals": {"hex": true, "bin": true, "bits": 32},
+  "addressMax": {"memory": 268435455, "sys": 393215},
   "_comment": "Erzeugt von tools/gen_dialect.py aus petcat -k65 / -w65. Codes wie $FE3C bestehen aus Präfix und Folgebyte.",
   "syntax": {
-    "statements": {"POKE": "2", "WAIT": "2-3", "CLOSE": "1"},
+    "statements": {"POKE": "2-255", "WAIT": "2-3", "CLOSE": "1"},
     "functions": {"ABS": "1", "ATN": "1", "COS": "1", "EXP": "1", "FRE": "1", "INT": "1", "LOG": "1", "PEEK": "1", "POS": "1", "RND": "1", "SGN": "1", "SIN": "1", "SQR": "1", "TAN": "1", "USR": "1", "ASC": "1", "CHR$": "1", "LEN": "1", "LEFT$": "2", "MID$": "2-3", "RIGHT$": "2", "STR$": "1", "VAL": "1", "TAB(": "1", "SPC(": "1", "HEX$": "1", "DEC": "1", "INSTR": "2-3"}
   },
   "tokens": [

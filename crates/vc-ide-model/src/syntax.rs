@@ -36,9 +36,96 @@ fn split_run(kw: &[(usize, usize)], ws: usize, we: usize, line: &str) -> Option<
 /// Zerlegt eine Zeile in (Bereich, Art)
 pub fn tokens(line: &str, lang: Lang, mn: &HashSet<String>, nums: Option<&vc_basic::numbers::Scan>) -> Vec<(usize, usize, Kind)> { tokens_q(line, lang, mn, nums, true) }
 
+/// Was die Färbung einer BASIC-Zeile über den ganzen Text wissen muss
+#[derive(Default)]
+pub struct BasicCtx {
+    /// `'` leitet einen Kommentar ein (Atari, strukturiertes BASIC); sonst gilt der Commodore-Tokenizer
+    pub quote_comment: bool,
+    /// lange Variablennamen (Commodore): `rem` zählt nur am Wortanfang
+    pub long_names: bool,
+    /// Namen aus `#define` (sie werden vor dem Tokenisieren ersetzt)
+    pub defines: Vec<String>,
+}
+
+impl BasicCtx {
+    /// Aus dem ganzen Text der Datei (Commodore: mit dem geladenen Dialekt)
+    pub fn of(text: &str, quote_comment: bool) -> BasicCtx {
+        if quote_comment { return BasicCtx { quote_comment, ..Default::default() }; }
+        let long_names = crate::editor_names::name_dialect().is_some_and(|d| matches!(&*d, crate::editor_names::NameDialect::Cbm(d) if vc_basic::longnames::active(&[text], vc_basic::longnames::Target::Cbm(d))));
+        let defines = text.lines().filter_map(|l| l.trim_start().strip_prefix("#define")).filter_map(|r| r.split_whitespace().next()).map(str::to_string).collect();
+        BasicCtx { quote_comment, long_names, defines }
+    }
+}
+
+/// Ab welchem Byte ist die BASIC-Zeile Kommentar durch `REM` (Atari und Turbo BASIC XL auch `.`, `R.` und `--` am Anweisungsanfang)? Nach `REM` ist alles Text,
+/// auch Schlüsselwörter, Zahlen und `"…"` (dev#110). Zeichenketten, `DATA`-Werte, `{…}` und Labelnamen enthalten keinen Kommentar; `'` erledigt [`tokens_c`].
+fn rem_start(line: &str, ctx: &BasicCtx) -> Option<usize> {
+    let t = line.trim_start(); if t.starts_with('#') { return None; }
+    let numbered = t.starts_with(|c: char| c.is_ascii_digit());
+    let off = line.len() - t.trim_start_matches(|c: char| c.is_ascii_digit()).len();
+    let rest = &line[off..];
+    let word = |c: char| c.is_alphanumeric() || c == '_';
+    // Commodore ohne lange Namen: wie der Tokenizer, also auch mitten im Wort (`forrem`)
+    if !ctx.quote_comment && !ctx.long_names {
+        if let Some(d) = crate::editor_names::name_dialect() {
+            if let crate::editor_names::NameDialect::Cbm(d) = &*d {
+                // Labels, `asm.`-Marken und `#define`-Namen ersetzt der Build vorher: ausblenden (Längen bleiben)
+                let mut mask = String::with_capacity(rest.len());
+                let mut i = 0;
+                while let Some(c) = rest[i..].chars().next() {
+                    let lang = |from: usize| rest[from..].find(|c: char| !(word(c) || c == '.')).map_or(rest.len(), |p| from + p);
+                    let mut end = i + c.len_utf8();
+                    let hide = if c == '@' || rest[i..].get(..4).is_some_and(|h| h.eq_ignore_ascii_case("asm.")) { end = lang(end); true }
+                        else if word(c) { end = rest[i..].find(|c: char| !word(c)).map_or(rest.len(), |p| i + p); ctx.defines.iter().any(|n| *n == rest[i..end]) }
+                        else if c == '"' { end = rest[end..].find('"').map_or(rest.len(), |p| end + p + 1); false }
+                        else { false };
+                    // ein Wort, das kein `#define` ist, Zeichen für Zeichen (der Tokenizer findet Wörter auch darin)
+                    if hide { mask.extend(std::iter::repeat(' ').take(end - i)); } else { mask.push_str(&rest[i..end]); }
+                    i = end;
+                }
+                return vc_basic::keyword_spans(&mask, d).into_iter().find(|(a, b)| mask[*a..*b].eq_ignore_ascii_case("rem")).map(|(a, _)| off + a);
+            }
+        }
+    }
+    let ch: Vec<(usize, char)> = rest.char_indices().collect();
+    let at = |k: usize| ch.get(k).map_or(' ', |x| x.1);
+    let (mut i, mut stmt, mut data) = (0, true, false);
+    while i < ch.len() {
+        let c = ch[i].1;
+        if c.is_whitespace() { i += 1; continue; }
+        if c == '"' { i += 1; while i < ch.len() && ch[i].1 != '"' { i += 1; } i += 1; stmt = false; continue; }
+        if c == '{' { while i < ch.len() && ch[i].1 != '}' { i += 1; } i += 1; continue; }
+        // `DATA` reicht im Atari-BASIC bis zum Zeilenende, sonst bis zum Doppelpunkt
+        if data { if c == ':' && !(ctx.quote_comment && numbered) { data = false; stmt = true; } i += 1; continue; }
+        if ctx.quote_comment && c == '\'' { return None; }
+        if c == ':' { stmt = true; i += 1; continue; }
+        if c == '@' { i += 1; while i < ch.len() && word(at(i)) { i += 1; } if at(i) == ':' { i += 1; } continue; }
+        if ctx.quote_comment && stmt && ((c == '.' && !at(i + 1).is_ascii_digit()) || (matches!(c, 'r' | 'R') && at(i + 1) == '.') || (c == '-' && at(i + 1) == '-')) { return Some(off + ch[i].0); }
+        if word(c) {
+            let st = i; while i < ch.len() && (word(at(i)) || at(i) == '$') { i += 1; }
+            let w: String = ch[st..i].iter().map(|x| x.1.to_ascii_lowercase()).collect();
+            let rem = if ctx.quote_comment { w == "rem" } else if ctx.long_names { w.starts_with("rem") } else { w.contains("rem") };
+            if rem { return Some(off + ch[st + if ctx.quote_comment { 0 } else { w.find("rem").unwrap_or(0) }].0); }
+            data = w == "data"; stmt = false; continue;
+        }
+        stmt = false; i += 1;
+    }
+    None
+}
+
 /// Wie [`tokens`]; `quote_comment`: im BASIC leitet `'` einen Kommentar ein (Atari, strukturiertes BASIC). In den Commodore-Dialekten ist es kein Kommentar (Warnung `B167`).
 pub fn tokens_q(line: &str, lang: Lang, mn: &HashSet<String>, nums: Option<&vc_basic::numbers::Scan>, quote_comment: bool) -> Vec<(usize, usize, Kind)> {
+    tokens_c(line, lang, mn, nums, &BasicCtx { quote_comment, ..Default::default() })
+}
+
+/// Wie [`tokens_q`], mit dem Wissen über die ganze BASIC-Datei ([`BasicCtx::of`])
+pub fn tokens_c(line: &str, lang: Lang, mn: &HashSet<String>, nums: Option<&vc_basic::numbers::Scan>, ctx: &BasicCtx) -> Vec<(usize, usize, Kind)> {
     if lang == Lang::Basic && vc_basic::longnames::is_directive(line) { let a = line.len() - line.trim_start().len(); return vec![(a, line.trim_end().len(), Kind::Directive)]; }   // `#longnames`
+    // Zeilen, die mit `;` beginnen, sind in BASIC ganz Kommentar (wie beim Build); `PRINT A;B` bleibt Code
+    if lang == Lang::Basic && line.trim_start().starts_with(';') { return vec![(line.len() - line.trim_start().len(), line.len(), Kind::Comment)]; }
+    let quote_comment = ctx.quote_comment;
+    // `REM`-Rest: nur der Teil davor wird zerlegt, der Rest ist Kommentar
+    let (line, rem) = match (lang == Lang::Basic).then(|| rem_start(line, ctx)).flatten() { Some(p) => (&line[..p], Some((p, line.len()))), None => (line, None) };
     let b: Vec<(usize, char)> = line.char_indices().collect();
     let mut out = vec![]; let mut i = 0; let mut stmt_seen = false;
     let at = |k: usize| b.get(k).map(|x| x.1);
@@ -49,6 +136,8 @@ pub fn tokens_q(line: &str, lang: Lang, mn: &HashSet<String>, nums: Option<&vc_b
         let c = b[i].1; let start = i;
         if c.is_whitespace() { i += 1; continue; }
         if lang == Lang::Asm && (c == ';' || (c == '/' && at(i + 1) == Some('/'))) || lang == Lang::Basic && quote_comment && c == '\'' { out.push((pos(i), line.len(), Kind::Comment)); break; }
+        // Zeichenliteral wie im Assembler ('x', auch ';' und '"'): darin beginnt weder ein Kommentar noch eine Zeichenkette
+        if lang == Lang::Asm && c == '\'' && at(i + 2) == Some('\'') { i += 3; out.push((pos(start), pos(i), Kind::Str)); continue; }
         // anonyme Labels: `-`/`+` (auch mehrfach) allein am Zeilenanfang oder als gesamter Operand
         if lang == Lang::Asm && (c == '+' || c == '-') {
             let mut j = i; while at(j) == Some(c) { j += 1; }
@@ -104,6 +193,7 @@ pub fn tokens_q(line: &str, lang: Lang, mn: &HashSet<String>, nums: Option<&vc_b
         }
         i += 1; out.push((pos(start), pos(i), Kind::Plain));
     }
+    if let Some((a, b)) = rem { out.push((a, b, Kind::Comment)); }
     out
 }
 
@@ -120,6 +210,59 @@ mod tests {
         })).collect()
     }
     fn has(line: &str, text: &str, kind: &str) -> bool { kinds(line).iter().any(|(t, k)| t == text && *k == kind) }
+
+    #[test]
+    fn zeichenliteral_ist_kein_kommentar() {
+        let mn: HashSet<String> = ["cmp".to_string()].into_iter().collect();
+        for zeile in ["  cmp #';' ; Trenner", "  cmp #'\"' // Anfuehrung"] {
+            let t = tokens(zeile, Lang::Asm, &mn, None);
+            let a = zeile.find('\'').unwrap();
+            assert!(t.contains(&(a, a + 3, Kind::Str)), "{t:?}");
+            assert_eq!(t.last().unwrap().2, Kind::Comment);
+            assert_eq!(t.last().unwrap().0, a + 4, "{t:?}");
+        }
+    }
+    #[test]
+    fn semikolonzeile_ist_in_basic_ganz_kommentar() {
+        let mn = HashSet::new();
+        let zeile = "  ; POKE 16 @asm_x";
+        assert_eq!(tokens_q(zeile, Lang::Basic, &mn, None, false), vec![(2, zeile.len(), Kind::Comment)]);
+        assert!(tokens_q("PRINT A;B", Lang::Basic, &mn, None, false).iter().all(|t| t.2 != Kind::Comment));
+    }
+
+    /// Wörter, die als Schlüsselwort, Zahl oder Zeichenkette gefärbt sind, und der Kommentar (dev#110)
+    fn teile(line: &str, quote: bool) -> (Vec<String>, Option<String>) {
+        let mn = HashSet::new();
+        let toks = tokens_q(line, Lang::Basic, &mn, None, quote);
+        let code = toks.iter().filter(|t| matches!(t.2, Kind::Keyword | Kind::Num | Kind::Str)).map(|t| line[t.0..t.1].to_string()).collect();
+        let com = toks.iter().find(|t| t.2 == Kind::Comment).map(|t| line[t.0..t.1].to_string());
+        (code, com)
+    }
+
+    #[test]
+    fn rem_ist_bis_zum_zeilenende_kommentar() {
+        let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
+        crate::editor_names::select_name_dialect(&data, "cbm_v2");
+        // Commodore: nichts nach REM wird gefärbt
+        assert_eq!(teile("10 rem print for goto 100 \"x\"", false), (vec!["10".into()], Some("rem print for goto 100 \"x\"".into())));
+        assert_eq!(teile("20 print 1:REM for", false).1.as_deref(), Some("REM for"));
+        assert_eq!(teile("rem data for", false), (vec![], Some("rem data for".into())));   // Labels-Modus
+        assert_eq!(teile("30 forrem to", false), (vec!["30".into(), "for".into()], Some("rem to".into())));   // wie der Tokenizer
+        // kein Kommentar: Zeichenkette, DATA-Wert, Labelname, Direktive
+        assert_eq!(teile("40 print \"rem for\"", false).1, None);
+        assert_eq!(teile("50 data rem,1", false).1, None);
+        assert_eq!(teile("@bremse: print 1", false).1, None);
+        assert_eq!(teile("#define BREMSE 1", false).1, None);
+        // Atari und strukturiertes BASIC
+        assert_eq!(teile("10 REM FOR 1 TO 2", true).1.as_deref(), Some("REM FOR 1 TO 2"));
+        assert_eq!(teile("  rem for", true), (vec![], Some("rem for".into())));
+        assert_eq!(teile("10 . for", true).1.as_deref(), Some(". for"));
+        assert_eq!(teile("10 X=1:R. for", true).1.as_deref(), Some("R. for"));
+        assert_eq!(teile("10 -- for", true).1.as_deref(), Some("-- for"));   // Turbo BASIC XL
+        assert_eq!(teile("10 PREMIUM=1:X=.5", true).1, None);
+        assert_eq!(teile("10 DATA A,REM:x", true).1, None);
+        assert_eq!(teile("10 A=1 ' rem", true).1.as_deref(), Some("' rem"));
+    }
 
     #[test]
     fn apostroph_ist_in_commodore_kein_kommentar() {

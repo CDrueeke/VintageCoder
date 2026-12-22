@@ -6,13 +6,13 @@ Die Liste folgt der Befehlstabelle der Oberfläche: Was hier steht, steht auch i
 
 Den Befehl BASIC in Assembler umwandeln gibt es in dieser Version noch nicht; Menü und Befehlspalette zeigen ihn nicht. Er ist hier nicht aufgeführt.
 
-## Bauen, Starten, Tests
+## Build, Starten, Tests
 | Taste | Wirkung |
 |---|---|
-| F7 | Projekt bauen |
-| F5 | Startprogramm starten (baut zuerst) |
-| F6 | Startprogramm debuggen (baut zuerst, öffnet den Bereich **Debug**) |
-| Alt+Umschalt+F7 | aktive Datei bauen |
+| F7 | Build starten |
+| F5 | Startprogramm starten (Build zuerst) |
+| F6 | Startprogramm debuggen (Build zuerst, öffnet den Bereich **Debug**) |
+| Alt+Umschalt+F7 | Build der aktiven Datei |
 | Alt+Umschalt+F5 | aktive Datei starten |
 | Alt+Umschalt+F6 | aktive Datei debuggen |
 | Umschalt+F5 | laufenden Emulator oder die Debug-Sitzung beenden |
@@ -29,11 +29,13 @@ Die Befehle stehen im Menü **Projekt ▸ Debuggen**. Die Schritte wirken, wenn 
 |---|---|
 | Alt+F5 | Weiter (bis zum nächsten Haltepunkt); ohne Sitzung startet es eine |
 | Alt+F6 | Anhalten |
-| F10 | Schritt über (ein `JSR` läuft durch) |
-| F11 | Schritt hinein (ein `JSR` springt hinein) |
-| Umschalt+F11 | Schritt hinaus (bis zum Rücksprung des Unterprogramms) |
-| Umschalt+F5 | Debuggen beenden |
+| F10 (Mac: Cmd+Alt+O) | Schritt über (ein `JSR` läuft durch) |
+| F11 (Mac: Cmd+Alt+I) | Schritt hinein (ein `JSR` springt hinein) |
+| Umschalt+F11 (Mac: Cmd+Alt+U) | Schritt hinaus (bis zum Rücksprung des Unterprogramms) |
+| Umschalt+F5 | Programm oder Debug-Sitzung beenden |
 | F9 | Haltepunkt in der Zeile mit dem Cursor umschalten |
+
+Auf dem Mac sind F10, F11 und Umschalt+F11 vom System belegt, deshalb gelten dort die Kürzel in Klammern. Je nach Mac-Einstellung brauchen F-Tasten zusätzlich fn.
 
 **Bis hierher ausführen** (bis zur Cursorzeile) hat kein Kürzel.
 
@@ -44,11 +46,12 @@ Die Befehle stehen im Menü **Projekt ▸ Debuggen**. Die Schritte wirken, wenn 
 | Cmd/Strg+Umschalt+O | Projekt öffnen … (Projektdatei) |
 | Cmd/Strg+Umschalt+W | Projekt schließen |
 | Cmd/Strg+Alt+0 | Bereich Projekt |
+| Cmd/Strg+Alt+G | Projektstruktur anzeigen (wer bindet wen ein) |
 | Cmd/Strg+O | Datei öffnen … |
 | Cmd/Strg+N | Neuer Reiter (unbenannt) |
 | Cmd/Strg+Umschalt+T | Neue Notiz |
 | Cmd/Strg+S | Speichern (auch im Sprite-, Zeichensatz- und Palette-Editor) |
-| Cmd/Strg+Alt+S | Alle speichern |
+| Cmd/Strg+Alt+S | Alle speichern: Quelltexte und alle Editoren, auch in eigenen Fenstern (F5 speichert Editoren dagegen nicht; aus einem Editorfenster nur dessen Datei) |
 | Cmd/Strg+W | Datei schließen |
 | Cmd/Strg+Q | VintageCoder beenden |
 
@@ -62,9 +65,11 @@ Die Befehle stehen im Menü **Projekt ▸ Debuggen**. Die Schritte wirken, wenn 
 | Cmd/Strg+Umschalt+F | In Projekt suchen … (öffnet in der Ablage den Reiter **Suche**) |
 | F12 | Gehe zu Definition |
 | Cmd/Strg+. | Korrigieren (Quick-Fix) |
+| Cmd/Strg+Alt+. | Hilfe zum Wort am Cursor |
 | Cmd/Strg+Alt+C | Kommentar umschalten |
 | Cmd/Strg+Alt+K | Lesezeichen umschalten |
 | Cmd/Strg+Alt+J / Cmd/Strg+Alt+H | nächstes / voriges Lesezeichen |
+| Cmd/Strg+Alt+L / Cmd/Strg+Alt+Umschalt+L | nächstes / voriges ToDo |
 | F9 | Haltepunkt in der Zeile mit dem Cursor umschalten |
 
 Vorschläge beim Tippen erscheinen von selbst (nach dem Tippen, nach „.“ und nach „@“); eine eigene Taste zum Öffnen gibt es nicht, aber den Befehl **Vervollständigung öffnen** in der Befehlspalette. Die Markdown-Befehle im Menü Bearbeiten haben die Kürzel Cmd/Strg+I (Kursiv), Cmd/Strg+E (Code), Cmd/Strg+Umschalt+X (Durchgestrichen) und Cmd/Strg+Umschalt+K (Link einfügen); **Fett** hat kein Kürzel.
@@ -75,8 +80,9 @@ Vorschläge beim Tippen erscheinen von selbst (nach dem Tippen, nach „.“ und
 | Cmd/Strg+K | Befehl oder Datei suchen … (Befehlspalette) |
 | Cmd/Strg+B | Seitenleiste ein- oder ausklappen |
 | Cmd/Strg+J | Ablage unter dem Editor ein- oder ausklappen |
+| Cmd/Strg+Alt+A | In eigenem Fenster öffnen / zurück ins Hauptfenster (Hilfe, Grafik-Editoren, Tracker, Disk-Editor) |
 | Cmd/Strg+Alt+B | Panel Maschine ein- oder ausklappen |
-| Cmd/Strg+Alt+Z | Zen-Modus: nur Kopfzeile, zweite Reihe und Arbeitsfläche; noch einmal: zurück |
+| Cmd/Strg+Alt+Z | Zen-Modus: nur Kopfzeile und Arbeitsfläche; noch einmal: zurück |
 | Cmd/Strg+Umschalt+Enter | Bereich mit dem Fokus maximieren / wiederherstellen |
 | Cmd/Strg+Alt+T | Editor teilen / Teilung aufheben |
 | Cmd/Strg+Alt+→ / Cmd/Strg+Alt+← | nächster / vorheriger Reiter |
@@ -84,7 +90,7 @@ Vorschläge beim Tippen erscheinen von selbst (nach dem Tippen, nach „.“ und
 | Cmd/Strg+Komma | Einstellungen |
 | F1 | Hilfe zum Wort unter dem Cursor (öffnet die Hilfe) |
 
-Ohne Kürzel, aber im Menü **Ansicht**: Hell/Dunkel umschalten, Hoher Kontrast, Layout zurücksetzen, Editor-Schrift größer und kleiner, Darstellung zurücksetzen, Zeilenumbruch und die Befehle zum Maximieren einzelner Bereiche.
+Ohne Kürzel, aber im Menü **Ansicht**: Hell/Dunkel umschalten, Hoher Kontrast, Layout zurücksetzen, Editor-Schrift größer und kleiner, Darstellung zurücksetzen, Zeilenumbruch, Zyklen im Editor anzeigen und die Befehle zum Maximieren einzelner Bereiche.
 
 ## Einzeltasten in den Editoren
 Sobald die Zeichenfläche eines Editors den Fokus hat und kein Textfeld aktiv ist, gelten Einzeltasten (Buchstaben, Ziffern, Plus und Minus). Mit **Cmd**, **Strg** oder **Alt** gedrückt wirken sie nicht.
@@ -99,7 +105,7 @@ In den Editoren gelten außerdem Cmd/Strg+C, +X, +V und +A. Die Einzeltasten der
 | Editor | Tasten |
 |---|---|
 | Bildschirm | D Zeichen, T Text, F Füllen, R Rahmen, I Pipette, E Löschen; Pfeiltasten bewegen den Cursor, Eingabe oder Leertaste setzt das Zeichen, Esc schließt die Texteingabe ab bzw. bricht einen Rahmen ab |
-| Kacheln | Pfeiltasten bewegen die Zellmarke, Eingabe oder Leertaste setzt das gewählte Zeichen, I Pipette |
+| Tiles | Pfeiltasten bewegen die Zellmarke, Eingabe oder Leertaste setzt das gewählte Zeichen, I Pipette |
 
 ## Tracker
 Die Tasten gelten, wenn die Musterfläche den Fokus hat.

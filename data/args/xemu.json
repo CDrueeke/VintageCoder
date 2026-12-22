@@ -249,14 +249,6 @@
    "hint": "Die Cursortasten ersetzen den Joystick; im BASIC lässt sich dann der Cursor nicht mehr bewegen."
   },
   {
-   "id": "nomouseemu",
-   "group": "input",
-   "type": "switch",
-   "flag": "-nomouseemu",
-   "label": "Keine Mausnachbildung",
-   "hint": "Schaltet die Mausnachbildung ab."
-  },
-  {
    "id": "allowmousegrab",
    "group": "input",
    "type": "switch",

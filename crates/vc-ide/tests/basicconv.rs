@@ -5,7 +5,7 @@ use vc_ide::basicconv::{apply, run, Kind, Req};
 
 fn data() -> PathBuf { PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data") }
 fn proj(tag: &str) -> PathBuf { let d = std::env::temp_dir().join(format!("vc-bc-{tag}-{}", std::process::id())); let _ = std::fs::remove_dir_all(&d); std::fs::create_dir_all(&d).unwrap(); d }
-fn req<'a>(root: &'a Path, data: &'a Path, text: &'a str, kind: Kind) -> Req<'a> { Req { root, data, rel: "a.bas", text, kind, range: None, with_includes: true } }
+fn req<'a>(root: &'a Path, data: &'a Path, text: &'a str, kind: Kind) -> Req<'a> { Req { root, data, rel: "a.bas", text, kind, range: None, start: None, step: None, with_includes: true } }
 
 #[test]
 fn nummern_zu_labels_und_zurueck_mit_vorschau() {
@@ -36,6 +36,25 @@ fn neu_nummerieren_mit_projektwerten_und_bereich() {
     assert_eq!(v["numbering"]["start"], 100);
     let t = v["text"].as_str().unwrap();
     assert!(t.starts_with("100 PRINT 1") && t.contains("GOTO 115"), "{t}");
+    std::fs::remove_dir_all(&d).ok();
+}
+
+#[test]
+fn neu_nummerieren_mit_eigenem_start_und_schritt() {
+    let (d, dt) = (proj("rn-eigen"), data());
+    std::fs::write(d.join("p.vcprj"), r#"{"format":1,"project":{"name":"p"},"basic":{"start":100,"step":5}}"#).unwrap();
+    let src = "10 PRINT 1\n20 GOTO 30\n30 END\n50 GOTO 20\n";
+    let v = run(&Req { range: Some((20, 30)), start: Some(40), step: Some(2), ..req(&d, &dt, src, Kind::Renumber) });
+    assert_eq!(v["ok"], true, "{v}");
+    assert_eq!(v["text"], "10 PRINT 1\n40 GOTO 42\n42 END\n50 GOTO 40\n");
+    // die Vorgabe im Ergebnis bleibt die des Projekts
+    assert_eq!((v["numbering"]["start"].as_u64(), v["numbering"]["step"].as_u64()), (Some(100), Some(5)));
+    // Kollision und Schrittweite 0 werden gemeldet
+    let v = run(&Req { range: Some((20, 30)), start: Some(45), step: Some(10), ..req(&d, &dt, src, Kind::Renumber) });
+    assert_eq!(v["ok"], false, "{v}");
+    assert_eq!(v["diagnostics"][0]["code"], "B161");
+    let v = run(&Req { start: Some(10), step: Some(0), ..req(&d, &dt, src, Kind::Renumber) });
+    assert_eq!(v["diagnostics"][0]["code"], "B191", "{v}");
     std::fs::remove_dir_all(&d).ok();
 }
 

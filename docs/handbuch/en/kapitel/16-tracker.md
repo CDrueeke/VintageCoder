@@ -8,7 +8,7 @@ siehe_auch: [play-tracker, grafik-ueberblick, systeme]
 referenz: [tracker, envelope, export]
 teil: Part IV: Graphics and sound
 i18n_status: maschinell
-i18n_quelle: c9ed7189311c
+i18n_quelle: e75b8ccc7e3a
 ---
 
 # The Tracker
@@ -82,7 +82,7 @@ The music editor has three areas side by side. In narrow windows the areas move 
 
 The toolbar contains, from left to right: **Undo**, **Redo**, **Play song (Space)**, **Pattern ▶**, **Stop playback**, the switch **Follow playback**, the fields **Tempo**, **Rows**, **Octave** and **Step** (how many rows the cursor moves on after a note), **Semitone ↑**, **Semitone ↓**, **Apply instrument**, **Convert**, for POKEY **Import RMT module**, **Export …** and **Save**.
 
-![The 'Music' tab with the file tune.vcsong: on the left the order list (pattern 1, 2, 1, 2) and the instruments Puls, Bass and Snare, in the middle the toolbar with 'Follow playback', tempo, rows, octave and step and the grid with three voices, on the right the cards for instrument 00 Puls, keyboard and volume. The cursor is in voice 1 on row 00.](bild:tracker-ueberblick "The tracker with order list, grid with three voices and instruments.")
+![The Music area with the file tune.vcsong: on the left the order list (pattern 1, 2, 1, 2), the patterns and the instruments Puls, Bass and Snare, in the middle the toolbar (Pattern, Semitone up and down, Apply instrument, Follow playback) and the grid with three voices, on the right the cards INPUT, VOICES, KEYBOARD, SONG and INSTRUMENT 00 - PULS. The cursor is in voice 1 on row 00.](bild:tracker-ueberblick "The tracker with order list, grid with three voices and instruments.")
 
 The footer shows the name of the file, the current pattern, the row and the voice of the cursor and a key hint; **●** reports unsaved changes, and while playback runs it shows the entry and the row.
 
@@ -121,7 +121,7 @@ You can switch the single keys (notes, **1**, **[**, **]**, **,**, **.**) off in
 
 In the **Keyboard** on the right, the keys of the tones that are sounding right now light up. A click on a key previews the tone with the chosen instrument but does not enter anything. The label is the computer key when the key hints are switched on.
 
-![The 'Music' tab with tune.vcsong. On the left the order list and the instruments, in the middle the toolbar, voices 1 to 3 and the pattern grid with notes like C-4 00 and C-2 01; the cursor is in voice 3, row 01. On the right the instrument 'Puls' with waveform, sliders and the keyboard with computer keys.](bild:tracker-muster "The pattern grid with three voices and the keyboard on the right.")
+![The 'Music' area with tune.vcsong. On the left the order list and the instruments, in the middle the toolbar, voices 1 to 3 and the pattern grid with notes like C-4 00 and C-2 01; the cursor is in voice 3, row 01. On the right the INPUT card with the keyboard and computer keys, the SONG card and the instrument 'Puls' with waveform and sliders.](bild:tracker-muster "The pattern grid with three voices and the keyboard on the right.")
 
 ### Patterns and order
 

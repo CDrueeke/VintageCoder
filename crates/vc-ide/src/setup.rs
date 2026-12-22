@@ -200,7 +200,7 @@ pub fn load_snapshot(paths: &Paths) -> Result<Snapshot, String> {
         Err(e) => return Err(format!("{}: {e}", paths.settings.display())),
     };
     // nur eine vorhandene Datei wird migriert; eine neue Installation bekommt nicht alle Systeme auf einmal
-    if disk_hash != 0 { migrate(&mut settings); }
+    if disk_hash != 0 { migrate(&mut settings); settings.merge_c16(); }
     Ok(Snapshot { settings, view: ViewPrefs::load(&paths.view), disk_hash })
 }
 
@@ -463,7 +463,7 @@ pub fn diff(cur: &Snapshot, d: &Draft) -> Vec<Change> {
     // Maschinen
     let ids: BTreeSet<&str> = a.machines.iter().chain(b.machines.iter()).map(|m| m.id.as_str()).collect();
     for id in ids {
-        let (ma, mb) = (a.machine(id), b.machine(id));
+        let (ma, mb) = (a.machine_exact(id), b.machine_exact(id));
         let k = format!("machine:{id}");
         let mut c = match (ma, mb) {
             (None, Some(m)) => ch(k, "HARDWARE", Topic::Hardware, Kind::New, vc_i18n::t!("setup-maschine-p1", p1 = m.display_name()), String::new(), machine_text(m)),
@@ -542,7 +542,7 @@ pub fn merge(cur: &Snapshot, d: &Draft, selected: &dyn Fn(&str) -> bool) -> (Set
     let ids: BTreeSet<String> = cur.settings.machines.iter().chain(b.machines.iter()).map(|m| m.id.clone()).collect();
     for id in ids {
         if !selected(&format!("machine:{id}")) { continue; }
-        let src = b.machine(&id).cloned();
+        let src = b.machine_exact(&id).cloned();
         let pos = s.machines.iter().position(|m| m.id == id);
         match (pos, src) { (Some(p), Some(m)) => s.machines[p] = m, (None, Some(m)) => s.machines.push(m), (Some(p), None) => { s.machines.remove(p); } (None, None) => {} }
     }
@@ -551,8 +551,8 @@ pub fn merge(cur: &Snapshot, d: &Draft, selected: &dyn Fn(&str) -> bool) -> (Set
     if selected("assembler") { s.assembler = b.assembler.clone(); }
     if selected("streams") { s.streams = b.streams.clone(); }
     // Abhängigkeiten: Startziel auf eine Maschine, die es nicht gibt
-    let machine_ids: Vec<String> = s.machines.iter().map(|m| m.id.clone()).collect();
-    for t in &mut s.targets { if !t.start_on.is_empty() && !machine_ids.contains(&t.start_on) { notes.push(vc_i18n::t!("setup-p1-startziel-zeigte-auf-eine-nicht", p1 = targets::system(&t.system).map_or(t.system.clone(), |i| i.name()))); t.start_on.clear(); } }
+    let bekannt = s.clone();
+    for t in &mut s.targets { if !t.start_on.is_empty() && bekannt.machine(&t.start_on).is_none() { notes.push(vc_i18n::t!("setup-p1-startziel-zeigte-auf-eine-nicht", p1 = targets::system(&t.system).map_or(t.system.clone(), |i| i.name()))); t.start_on.clear(); } }
     s.schema_version = s.schema_version.max(SCHEMA_VERSION);
     let mut v = cur.view.clone();
     if selected("view:scheme") { v.scheme = d.view.scheme.clone(); }
@@ -679,7 +679,8 @@ pub fn problems(s: &Settings) -> Vec<Problem> {
         }
     }
     for m in &s.machines {
-        let missing = match m.kind.as_str() { "mega65" => m.device.trim().is_empty(), _ => m.host.trim().is_empty() };
+        // MEGA65: USB und Ethernet laufen je allein (dev#126): es fehlt nur etwas, wenn keiner der beiden Wege eingerichtet ist
+        let missing = match m.kind.as_str() { "mega65" => !m.usb_eingerichtet() && !m.eth_on && m.link_default() != crate::mega65net::Link::Eth, _ => m.host.trim().is_empty() };
         if missing { v.push(Problem { topic: Topic::Hardware, text: vc_i18n::t!("setup-p1-adresse-bzw-schnittstelle-fehlt", p1 = m.display_name()) }); }
     }
     if !s.projects_dir.trim().is_empty() && !Path::new(&expand_home(s.projects_dir.trim())).is_dir() { v.push(Problem { topic: Topic::Projects, text: vc_i18n::t!("setup-projektordner-existiert-nicht-wird-beim-ersten").into() }); }
@@ -797,13 +798,11 @@ pub fn outside_paths(s: &Settings) -> Vec<String> {
 fn path_fields(s: &Settings) -> Vec<String> {
     let mut v = vec![];
     for t in &s.targets { for e in &t.emulators { v.push(e.path.clone()); v.push(e.rom.clone()); } }
-    for m in &s.machines { v.push(m.etherload.clone()); v.push(m.ftp_tool.clone()); }
     v
 }
 
 fn map_paths(s: &mut Settings, f: &dyn Fn(&str) -> String) {
     for t in s.targets.iter_mut().chain(s.hidden_targets.iter_mut()) { for e in &mut t.emulators { e.path = f(&e.path); e.rom = f(&e.rom); } }
-    for m in &mut s.machines { m.etherload = f(&m.etherload); m.ftp_tool = f(&m.ftp_tool); }
 }
 
 /// Exportdatei als JSON: Schemaversion, Einstellungen (Pfade im Projektordner als `{projects_dir}/…`, Passwörter nur auf Wunsch), Darstellung
@@ -913,6 +912,7 @@ pub fn search_places(kind: &str) -> Vec<String> {
     let fixed: &[&str] = match kind {
         "x64sc" | "x64" | "x128" | "xplus4" | "xvic" => &["/Applications/vice-arm64-gtk3-3.10/bin", "/Applications/vice-arm64-gtk3-3.9/bin", "/opt/homebrew/bin", "/usr/local/bin"],
         "atari800" => &["/opt/homebrew/bin", "/usr/local/bin"],
+        "denise" => &["/Applications/denise.app/Contents/MacOS"],
         "xemu" => &["/opt/homebrew/bin", "/usr/local/bin", "/Applications/xmega65.app/Contents/MacOS", "/Applications/Xemu"],
         _ => &[],
     };

@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Dienste der Entwicklungsumgebung als Bibliothek: Bauen, Debug-Sitzung mit Emulator-Adaptern, Start im Emulator und Hilfe.
+//! Dienste der Entwicklungsumgebung als Bibliothek: Build, Debug-Sitzung mit Emulator-Adaptern, Start im Emulator und Hilfe.
 //! (Eine Oberfläche gehört nicht zu diesem Crate; die frühere egui-Oberfläche `vc-app` und die frühere Web-Oberfläche stehen nur noch in der Git-Historie.)
 use std::path::{Path, PathBuf};
 
 pub mod args;
 pub mod b2a;
 pub mod basicconv;
+pub mod basicdbg;
 pub mod basicinfo;
 pub mod basicmedia;
+pub mod loaderdlg;
 pub mod basicwords;
 pub mod blob;
 pub mod build;
@@ -29,7 +31,10 @@ pub mod launch;
 pub mod license;
 pub mod livebild;
 pub mod listen;
+pub mod mega65merge;
 pub mod mega65net;
+pub mod mega65usb;
+pub mod opdoc;
 pub mod pack;
 pub mod projroms;
 pub mod platform;
@@ -40,6 +45,7 @@ pub mod registry;
 pub mod reorganize;
 pub mod roms;
 pub mod safepath;
+pub mod schreibschutz;
 pub mod settings;
 pub mod setup;
 pub mod streams;

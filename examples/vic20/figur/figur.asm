@@ -9,7 +9,7 @@
 ;   2. Die Bildzeilen der Figur werden um den Rest (0..3 Mehrfarbpunkte, 0..7 Zeilen) verschoben in einen Puffer gemalt.
 ;   3. Der Puffer wird in die Zeichen kopiert, die gerade NICHT zu sehen sind (zwei Zeichensätze zu je 16 Codes).
 ;   4. Unterhalb des Bildes werden die alten Zellen gelöscht und die neuen gesetzt. So flackert nichts.
-; Bedienung: F5 baut und startet. Joystick oder die Tasten Z (links), X (rechts), Q (hoch), A (runter).
+; Bedienung: F5 startet den Build und dann das Programm. Joystick oder die Tasten Z (links), X (rechts), Q (hoch), A (runter).
 ; Leertaste oder Feuerknopf: zurück zum BASIC.
 ; Läuft auf dem VC-20 OHNE Speichererweiterung.
 ; DIESE DIREKTIVEN UND FUNKTIONEN VON VINTAGECODER (VCASM) KOMMEN VOR:
@@ -397,5 +397,5 @@ buffer: .fill 128, 0
 #include <vic20/input.asm>
 #include <vic20/timing.asm>
 
-; Prüfung beim Bauen: das Programm darf den Zeichensatz im RAM nicht erreichen.
+; Prüfung beim Build: das Programm darf den Zeichensatz im RAM nicht erreichen.
 .assert * <= CHARSET, "Programm reicht in den Zeichensatz"

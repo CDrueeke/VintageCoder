@@ -1,15 +1,90 @@
 {
  "source": "chips/cia1.chip.json",
  "entries": {
+  "/groups/0/label": {
+   "de": "Ports",
+   "en": "Ports",
+   "status": "unverändert"
+  },
+  "/groups/1/label": {
+   "de": "Timer",
+   "en": "Timers",
+   "status": "maschinell"
+  },
+  "/groups/2/label": {
+   "de": "Uhr (TOD)",
+   "en": "Time of day (TOD)",
+   "status": "maschinell"
+  },
+  "/groups/3/label": {
+   "de": "Serieller Port",
+   "en": "Serial port",
+   "status": "maschinell"
+  },
+  "/groups/4/label": {
+   "de": "Steuerung und Interrupt",
+   "en": "Control and interrupt",
+   "status": "maschinell"
+  },
   "/regs/0/doc": {
    "de": "Port A",
    "en": "Port A",
    "status": "unverändert"
   },
+  "/regs/0/bits/0/doc": {
+   "de": "Joystick Port 2: hoch (0 = gedrückt)",
+   "en": "Joystick port 2: up (0 = pressed)",
+   "status": "maschinell"
+  },
+  "/regs/0/bits/1/doc": {
+   "de": "Joystick Port 2: runter (0 = gedrückt)",
+   "en": "Joystick port 2: down (0 = pressed)",
+   "status": "maschinell"
+  },
+  "/regs/0/bits/2/doc": {
+   "de": "Joystick Port 2: links (0 = gedrückt)",
+   "en": "Joystick port 2: left (0 = pressed)",
+   "status": "maschinell"
+  },
+  "/regs/0/bits/3/doc": {
+   "de": "Joystick Port 2: rechts (0 = gedrückt)",
+   "en": "Joystick port 2: right (0 = pressed)",
+   "status": "maschinell"
+  },
+  "/regs/0/bits/4/doc": {
+   "de": "Joystick Port 2: Feuer (0 = gedrückt)",
+   "en": "Joystick port 2: fire (0 = pressed)",
+   "status": "maschinell"
+  },
   "/regs/1/doc": {
    "de": "Port B",
    "en": "Port B",
    "status": "unverändert"
+  },
+  "/regs/1/bits/0/doc": {
+   "de": "Joystick Port 1: hoch (0 = gedrückt)",
+   "en": "Joystick port 1: up (0 = pressed)",
+   "status": "maschinell"
+  },
+  "/regs/1/bits/1/doc": {
+   "de": "Joystick Port 1: runter (0 = gedrückt)",
+   "en": "Joystick port 1: down (0 = pressed)",
+   "status": "maschinell"
+  },
+  "/regs/1/bits/2/doc": {
+   "de": "Joystick Port 1: links (0 = gedrückt)",
+   "en": "Joystick port 1: left (0 = pressed)",
+   "status": "maschinell"
+  },
+  "/regs/1/bits/3/doc": {
+   "de": "Joystick Port 1: rechts (0 = gedrückt)",
+   "en": "Joystick port 1: right (0 = pressed)",
+   "status": "maschinell"
+  },
+  "/regs/1/bits/4/doc": {
+   "de": "Joystick Port 1: Feuer (0 = gedrückt)",
+   "en": "Joystick port 1: fire (0 = pressed)",
+   "status": "maschinell"
   },
   "/regs/2/doc": {
    "de": "Datenrichtung A",
@@ -26,6 +101,11 @@
    "en": "Timer A low",
    "status": "maschinell"
   },
+  "/regs/4/split/doc": {
+   "de": "Timer A (16 Bit)",
+   "en": "Timer A (16 bits)",
+   "status": "maschinell"
+  },
   "/regs/5/doc": {
    "de": "Timer A High",
    "en": "Timer A high",
@@ -34,6 +114,11 @@
   "/regs/6/doc": {
    "de": "Timer B Low",
    "en": "Timer B low",
+   "status": "maschinell"
+  },
+  "/regs/6/split/doc": {
+   "de": "Timer B (16 Bit)",
+   "en": "Timer B (16 bits)",
    "status": "maschinell"
   },
   "/regs/7/doc": {
@@ -46,9 +131,19 @@
    "en": "Clock: tenths of seconds",
    "status": "maschinell"
   },
+  "/regs/8/bits/0/doc": {
+   "de": "Zehntelsekunden (BCD)",
+   "en": "Tenths of a second (BCD)",
+   "status": "maschinell"
+  },
   "/regs/9/doc": {
    "de": "Uhr: Sekunden",
    "en": "Clock: seconds",
+   "status": "maschinell"
+  },
+  "/regs/9/bits/0/doc": {
+   "de": "Sekunden (BCD)",
+   "en": "Seconds (BCD)",
    "status": "maschinell"
   },
   "/regs/10/doc": {
@@ -56,9 +151,29 @@
    "en": "Clock: minutes",
    "status": "maschinell"
   },
+  "/regs/10/bits/0/doc": {
+   "de": "Minuten (BCD)",
+   "en": "Minutes (BCD)",
+   "status": "maschinell"
+  },
   "/regs/11/doc": {
    "de": "Uhr: Stunden",
    "en": "Clock: hours",
+   "status": "maschinell"
+  },
+  "/regs/11/bits/0/doc": {
+   "de": "1 = nachmittags (PM)",
+   "en": "1 = afternoon (PM)",
+   "status": "maschinell"
+  },
+  "/regs/11/bits/1/doc": {
+   "de": "Stunden (BCD)",
+   "en": "Hours (BCD)",
+   "status": "maschinell"
+  },
+  "/regs/11/warn": {
+   "de": "Lesen hält die angezeigte Zeit fest, bis die Zehntelsekunden gelesen werden; Schreiben hält die Uhr an, bis die Zehntelsekunden geschrieben werden.",
+   "en": "Reading freezes the displayed time until the tenths are read; writing stops the clock until the tenths are written.",
    "status": "maschinell"
   },
   "/regs/12/doc": {
@@ -71,14 +186,184 @@
    "en": "Interrupt control",
    "status": "maschinell"
   },
+  "/regs/13/bits/0/doc": {
+   "de": "1 = die angegebenen Quellen freigeben, 0 = sperren",
+   "en": "1 = enable the given sources, 0 = disable them",
+   "status": "maschinell"
+  },
+  "/regs/13/bits/1/doc": {
+   "de": "FLAG-Pin freigeben",
+   "en": "Enable FLAG pin",
+   "status": "maschinell"
+  },
+  "/regs/13/bits/2/doc": {
+   "de": "Serieller Port voll/leer freigeben",
+   "en": "Enable serial port full/empty",
+   "status": "maschinell"
+  },
+  "/regs/13/bits/3/doc": {
+   "de": "Uhr-Alarm freigeben",
+   "en": "Enable TOD alarm",
+   "status": "maschinell"
+  },
+  "/regs/13/bits/4/doc": {
+   "de": "Timer-B-Unterlauf freigeben",
+   "en": "Enable timer B underflow",
+   "status": "maschinell"
+  },
+  "/regs/13/bits/5/doc": {
+   "de": "Timer-A-Unterlauf freigeben",
+   "en": "Enable timer A underflow",
+   "status": "maschinell"
+  },
+  "/regs/13/pair/doc": {
+   "de": "Interrupt-Status (Lesen löscht alle Flags)",
+   "en": "Interrupt status (reading clears all flags)",
+   "status": "maschinell"
+  },
+  "/regs/13/pair/bits/0/doc": {
+   "de": "Interrupt ausgelöst (mindestens eine freigegebene Quelle)",
+   "en": "Interrupt occurred (at least one enabled source)",
+   "status": "maschinell"
+  },
+  "/regs/13/pair/bits/1/doc": {
+   "de": "FLAG-Pin: Flanke erkannt",
+   "en": "FLAG pin: edge detected",
+   "status": "maschinell"
+  },
+  "/regs/13/pair/bits/2/doc": {
+   "de": "Serieller Port voll/leer",
+   "en": "Serial port full/empty",
+   "status": "maschinell"
+  },
+  "/regs/13/pair/bits/3/doc": {
+   "de": "Uhr-Alarm",
+   "en": "TOD alarm",
+   "status": "maschinell"
+  },
+  "/regs/13/pair/bits/4/doc": {
+   "de": "Timer-B-Unterlauf",
+   "en": "Timer B underflow",
+   "status": "maschinell"
+  },
+  "/regs/13/pair/bits/5/doc": {
+   "de": "Timer-A-Unterlauf",
+   "en": "Timer A underflow",
+   "status": "maschinell"
+  },
+  "/regs/13/warn": {
+   "de": "Lesen löscht alle Flags; Schreiben setzt oder löscht nur die Freigabebits, die du mit 1 nennst. Das KERNAL benutzt Timer A dieses Bausteins für den 60-Hz-Interrupt.",
+   "en": "Reading clears all flags; writing sets or clears only the enable bits you name with a 1. The KERNAL uses timer A of this chip for the 60 Hz interrupt.",
+   "status": "maschinell"
+  },
   "/regs/14/doc": {
    "de": "Steuerregister A",
    "en": "Control register A",
    "status": "maschinell"
   },
+  "/regs/14/bits/0/doc": {
+   "de": "Uhr (TOD): 0 = 60 Hz, 1 = 50 Hz Netzfrequenz",
+   "en": "TOD clock: 0 = 60 Hz, 1 = 50 Hz mains frequency",
+   "status": "maschinell"
+  },
+  "/regs/14/bits/1/doc": {
+   "de": "Serieller Port: 0 = Eingang, 1 = Ausgang",
+   "en": "Serial port: 0 = input, 1 = output",
+   "status": "maschinell"
+  },
+  "/regs/14/bits/2/doc": {
+   "de": "Timer-Takt: 0 = Systemtakt, 1 = Impulse am CNT-Pin",
+   "en": "Timer clock: 0 = system clock, 1 = pulses at the CNT pin",
+   "status": "maschinell"
+  },
+  "/regs/14/bits/3/doc": {
+   "de": "Strobe: Zähler aus dem Latch laden (liest immer 0)",
+   "en": "Strobe: load the counter from the latch (always reads 0)",
+   "status": "maschinell"
+  },
+  "/regs/14/bits/4/doc": {
+   "de": "0 = fortlaufend, 1 = einmal (One-Shot)",
+   "en": "0 = continuous, 1 = one-shot",
+   "status": "maschinell"
+  },
+  "/regs/14/bits/5/doc": {
+   "de": "Ausgang an PB6: 0 = Impuls, 1 = Umschalten (Toggle)",
+   "en": "Output at PB6: 0 = pulse, 1 = toggle",
+   "status": "maschinell"
+  },
+  "/regs/14/bits/6/doc": {
+   "de": "Timer-Ausgang an PB6 statt Portbit",
+   "en": "Timer output at PB6 instead of the port bit",
+   "status": "maschinell"
+  },
+  "/regs/14/bits/7/doc": {
+   "de": "1 = Timer starten, 0 = anhalten",
+   "en": "1 = start the timer, 0 = stop it",
+   "status": "maschinell"
+  },
+  "/regs/14/warn": {
+   "de": "Das KERNAL benutzt Timer A dieses Bausteins für den 60-Hz-Interrupt; Start und Modus nicht verändern.",
+   "en": "The KERNAL uses timer A of this chip for the 60 Hz interrupt; do not change start or mode.",
+   "status": "maschinell"
+  },
   "/regs/15/doc": {
    "de": "Steuerregister B",
    "en": "Control register B",
+   "status": "maschinell"
+  },
+  "/regs/15/bits/0/doc": {
+   "de": "Uhr schreiben: 0 = Uhrzeit setzen, 1 = Alarmzeit setzen",
+   "en": "Writing the clock: 0 = set the time, 1 = set the alarm time",
+   "status": "maschinell"
+  },
+  "/regs/15/bits/1/doc": {
+   "de": "Timer-B-Takt",
+   "en": "Timer B clock",
+   "status": "maschinell"
+  },
+  "/regs/15/bits/1/enum/0/doc": {
+   "de": "Systemtakt",
+   "en": "System clock",
+   "status": "maschinell"
+  },
+  "/regs/15/bits/1/enum/1/doc": {
+   "de": "Impulse am CNT-Pin",
+   "en": "Pulses at the CNT pin",
+   "status": "maschinell"
+  },
+  "/regs/15/bits/1/enum/2/doc": {
+   "de": "Unterläufe von Timer A",
+   "en": "Underflows of timer A",
+   "status": "maschinell"
+  },
+  "/regs/15/bits/1/enum/3/doc": {
+   "de": "Unterläufe von Timer A, solange CNT = 1",
+   "en": "Underflows of timer A while CNT = 1",
+   "status": "maschinell"
+  },
+  "/regs/15/bits/2/doc": {
+   "de": "Strobe: Zähler aus dem Latch laden (liest immer 0)",
+   "en": "Strobe: load the counter from the latch (always reads 0)",
+   "status": "maschinell"
+  },
+  "/regs/15/bits/3/doc": {
+   "de": "0 = fortlaufend, 1 = einmal (One-Shot)",
+   "en": "0 = continuous, 1 = one-shot",
+   "status": "maschinell"
+  },
+  "/regs/15/bits/4/doc": {
+   "de": "Ausgang an PB7: 0 = Impuls, 1 = Umschalten (Toggle)",
+   "en": "Output at PB7: 0 = pulse, 1 = toggle",
+   "status": "maschinell"
+  },
+  "/regs/15/bits/5/doc": {
+   "de": "Timer-Ausgang an PB7 statt Portbit",
+   "en": "Timer output at PB7 instead of the port bit",
+   "status": "maschinell"
+  },
+  "/regs/15/bits/6/doc": {
+   "de": "1 = Timer starten, 0 = anhalten",
+   "en": "1 = start the timer, 0 = stop it",
    "status": "maschinell"
   }
  }

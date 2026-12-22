@@ -42,7 +42,7 @@ jobs:
       - name: Bauen
         run: cargo build --workspace --all-targets
       - name: Testen
-        run: cargo test --workspace
+        run: cargo test --workspace --no-fail-fast
         # Tests mit Emulatoren oder Original-ROMs überspringen sich selbst (VC_EMU_TESTS, VC_LIVE_ORACLE, VC_SBAS_EXAMPLES).
       # Release-Auswahl: FEATURES.md ↔ Registry ↔ Dateisystem, Skripttests, dann je Testauswahl
       # (tools/testdata/*.md) ein Staging mit gebauten Beispielen, Verbotsscan und Prüfung der Anbindungen/Zielsysteme mit dem Staging-vcc.
@@ -62,6 +62,7 @@ jobs:
           python3 tools/check_schreibweise.py
           python3 tools/check_spdx.py
           python3 tools/check_i18n.py
+          python3 tools/check_design.py
       - name: Staging je Testauswahl
         run: python3 tools/ci_staging.py --bin-dir target/debug --oberflaeche egui
 
@@ -77,13 +78,13 @@ jobs:
       - name: Systembibliotheken
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends pkg-config libasound2-dev libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev libegl1-mesa-dev
+          sudo apt-get install -y --no-install-recommends pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libxdo-dev libasound2-dev libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dev libegl1-mesa-dev
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Bauen
         run: cargo build --workspace --all-targets
       - name: Testen
-        run: cargo test --workspace
+        run: cargo test --workspace --no-fail-fast
       - name: Release-Auswahl prüfen
         run: |
           python3 tools/release.py check
@@ -97,6 +98,7 @@ jobs:
           python3 tools/check_schreibweise.py
           python3 tools/check_spdx.py
           python3 tools/check_i18n.py
+          python3 tools/check_design.py
       - name: Staging je Testauswahl
         run: python3 tools/ci_staging.py --bin-dir target/debug --oberflaeche egui
 
@@ -114,4 +116,4 @@ jobs:
       - name: Bauen
         run: cargo build --workspace --all-targets
       - name: Testen
-        run: cargo test --workspace
+        run: cargo test --workspace --no-fail-fast

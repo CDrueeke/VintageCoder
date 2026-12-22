@@ -9,7 +9,7 @@ fn cpu_name(id: &str) -> String { match id { "nmos6502" => "6502".into(), "sally
 
 /// „6510 · 0,985 MHz · PAL · 312 Zeilen · 63 Zyklen/Zeile“ für das System (`c64`, `vic20` …) und die Norm (`pal`/`ntsc`); `None`, wenn die Zieldatei fehlt oder keinen Takt nennt
 pub fn takt_text(data: &Path, system: &str, norm: &str) -> Option<String> {
-    let text = std::fs::read_to_string(data.join("targets").join(format!("{system}.target.json"))).ok()?;
+    let text = std::fs::read_to_string(data.join("targets").join(format!("{}.target.json", vc_target::canonical_id(system)))).ok()?;
     let v: serde_json::Value = serde_json::from_str(&text).ok()?;
     let norm = if norm.eq_ignore_ascii_case("ntsc") { "ntsc" } else { "pal" };
     let var = &v["variants"][norm]; let hz = var["clockHz"].as_f64()?;

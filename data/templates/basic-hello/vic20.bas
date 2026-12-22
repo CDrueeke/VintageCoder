@@ -1,9 +1,9 @@
 REM {{name}} - natives BASIC V2 (VC-20), ohne Zeilennummern
-PRINT CHR$(147);"HALLO VON {{name}}"
+PRINT CHR$(147);"hallo von {{name_lower}}"
 T=0
 FOR I=1 TO 10
 T=T+I
 NEXT I
-PRINT "SUMME=";T
+PRINT "summe=";T
 @ende:
 GOTO @ende

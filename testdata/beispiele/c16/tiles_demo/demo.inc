@@ -5,18 +5,18 @@
 ; gehen Änderungen verloren; Kommentare gehören dann in die Vorlage des Skripts).
 ;
 ; ZWECK
-;   Zeigt die Kachel-Bibliothek (#include <plus4/tiles.asm>, systemneutraler Teil data/sys/common/tiles.asm): ein Bildschirm aus Kacheln
-;   (3x2 oder 2x2 Zeichen große Kacheln) wird in den Textbildschirm des TED gezeichnet, dazu Einzelkacheln, Farbvarianten und ein
+;   Zeigt die Tile-Bibliothek (#include <plus4/tiles.asm>, systemneutraler Teil data/sys/common/tiles.asm): ein Bildschirm aus Tiles
+;   (3x2 oder 2x2 Zeichen große Tiles) wird in den Textbildschirm des TED gezeichnet, dazu Einzel-Tiles, Farbvarianten und ein
 ;   Rechteck.  Die Datei enthält außerdem Prüfroutinen, die vcc test im Emulator aufruft und die Bildschirm- und Farbspeicher
 ;   gegen eine unabhängig berechnete CRC-16 vergleichen (tiles_demo_*.vctest).
-;   Die vier Programme tiles_demo_*.asm unterscheiden sich nur in Kachelgröße (DEMO_SET = 3 für 3x2, 2 für 2x2), TILE_SMC (0 = Zeigerversion,
-;   1 = selbstveränderter Code, schneller, nur im RAM) und TILE_MAPRAM (nur 3x2_smc: die Karte wird beim Wählen in einen RAM-Puffer kopiert);
+;   Die vier Programme tiles_demo_*.asm unterscheiden sich nur in Tile-Größe (DEMO_SET = 3 für 3x2, 2 für 2x2), TILE_SMC (0 = Zeigerversion,
+;   1 = selbstveränderter Code, schneller, nur im RAM) und TILE_MAPRAM (nur 3x2_smc: die Map wird beim Wählen in einen RAM-Puffer kopiert);
 ;   sie legen diese Schalter fest und binden dann diese Datei ein.
 ;
 ; ABLAUF DES PROGRAMMS (Marke main)
 ;   Interrupts aus (das Beispiel läuft ohne KERNAL), Rahmen und Hintergrund schwarz, Bildschirm löschen (clear_all), Screen 0 zeichnen
-;   (screen_draw), dann Kachel 3 an Kachelposition (5,2), Kachel 1 in Farbe $77 an (0,0), ein 2x2-Rechteck aus Kachel 4 und zur Laufzeit
-;   (tile_put) Kachel 1 an (4,6); danach Endlosschleife.  Es gibt keine Eingabe.
+;   (screen_draw), dann Tile 3 an Tile-Position (5,2), Tile 1 in Farbe $77 an (0,0), ein 2x2-Rechteck aus Tile 4 und zur Laufzeit
+;   (tile_put) Tile 1 an (4,6); danach Endlosschleife.  Es gibt keine Eingabe.
 ;   Die Prüfroutinen t_* ruft nur der Test auf (Einsprung über die Marke; die Falle liegt laut .vctest bei $0340).
 ;
 ; BENUTZTE HARDWARE
@@ -24,15 +24,15 @@
 ;   dazu die TED-Register $FF19 (Rahmenfarbe) und $FF15 (Hintergrundfarbe 0).
 ;
 ; SPEICHERPLAN
-;   $1001 BASIC-Starter, danach main, die Prüfroutinen, die Kacheldaten und -karten (data_*.inc) und die Laufzeit der Bibliothek
-;   (tiles_runtime).  Das Programm bleibt unter $4000 (.assert am Ende); bei TILE_MAPRAM liegt der Kartenpuffer bei $3000.
-;   Zeropage: Kachelgruppe $F7-$FE (TILE_ZP der Bibliothek), Prüfroutinen $22-$28; die .vctest-Datei verbietet $02-$21.
+;   $1001 BASIC-Starter, danach main, die Prüfroutinen, die Tile-Daten und -Maps (data_*.inc) und die Laufzeit der Bibliothek
+;   (tiles_runtime).  Das Programm bleibt unter $4000 (.assert am Ende); bei TILE_MAPRAM liegt der Map-Puffer bei $3000.
+;   Zeropage: Tile-Gruppe $F7-$FE (TILE_ZP der Bibliothek), Prüfroutinen $22-$28; die .vctest-Datei verbietet $02-$21.
 ; =====================================================================================================================
 .target c16
 .cpu 7501 { illegals = deny }
 #include <plus4/tiles.asm>
 
-; ZP für die Prüfroutinen (außerhalb der Kachelgruppe $F7-$FE)
+; ZP für die Prüfroutinen (außerhalb der Tile-Gruppe $F7-$FE)
 .const ZP_CRC = $22             ; CRC-16 (2 Byte, Low/High): Ergebnis von crc_area
 .const ZP_PTR = $24             ; Zeiger auf die zu prüfenden Daten (2 Byte)
 .const ZP_X   = $26             ; Retter für X (Maske in crc_area; Spalte in t_map_get/t_prop)
@@ -45,8 +45,8 @@
 start:  jmp main                ; (eigene Marke, damit der Einsprung unabhängig vom Starter bleibt)
 
 ; ---------------------------------------------------------------- Daten und Bibliothek
-; data_*.inc: Kachelsatz hg (planare Zellentabellen hg_c0.., Farbe hg_col, Eigenschaften hg_props) und Screen-Bank levels (Karten, 3 Screens);
-; expect_*.inc: erwartete CRC-16 je Prüfszenario und die Größe der Karte (MAP_TILES_W) sowie die Lage des Rechtecks (DEMO_FX/FY).
+; data_*.inc: Tileset hg (planare Zellentabellen hg_c0.., Farbe hg_col, Eigenschaften hg_props) und Screen-Bank levels (Maps, 3 Screens);
+; expect_*.inc: erwartete CRC-16 je Prüfszenario und die Größe der Map (MAP_TILES_W) sowie die Lage des Rechtecks (DEMO_FX/FY).
 .if DEMO_SET == 3
 .include "data_3x2.inc"
 .include "expect_3x2.inc"
@@ -56,11 +56,11 @@ start:  jmp main                ; (eigene Marke, damit der Einsprung unabhängig
 .endif
 
         tiles_use hg_c0, hg_col, hg_props, hg_tw, hg_th, hg_count, levels_screens_lo, levels_screens_hi, levels_tiles_w, levels_tiles_h
-                                    ; verbindet Kachelsatz und Screen-Bank mit der Bibliothek (Makro, erzeugt keinen Code, nur Zeiger/Konstanten)
-.const FX = DEMO_FX                 ; Position (Kachelspalte/-zeile) des 2x2-Rechtecks in main: aus expect_*.inc
+                                    ; verbindet Tileset und Screen-Bank mit der Bibliothek (Makro, erzeugt keinen Code, nur Zeiger/Konstanten)
+.const FX = DEMO_FX                 ; Position (Tile-Spalte/-zeile) des 2x2-Rechtecks in main: aus expect_*.inc
 .const FY = DEMO_FY
 
-; ---------------------------------------------------------------- Programm: zeigt Screen 0, dann ein paar Einzelkacheln
+; ---------------------------------------------------------------- Programm: zeigt Screen 0, dann ein paar Einzel-Tiles
 main:
         sei                         ; keine Interrupts: das Beispiel läuft ohne KERNAL
         lda #0
@@ -68,13 +68,13 @@ main:
         sta $ff15                  ; Hintergrund schwarz
         jsr clear_all
         screen_draw lv1_id          ; Screen 0 wählen und zeichnen
-        tile_draw 3, 5, 2           ; Kachel 3 an Kachelposition (5, 2), nur Konstanten
-        tile_draw_color 1, 0, 0, 119 ; Kachel 1 oben links mit Farbe $77 (Gelb, Helligkeit 7) statt der Kachelfarbe
-        tile_fill 4, FX, FY, 2, 2   ; 2 x 2 Kacheln der Kachel 4
+        tile_draw 3, 5, 2           ; Tile 3 an Tile-Position (5, 2), nur Konstanten
+        tile_draw_color 1, 0, 0, 119 ; Tile 1 oben links mit Farbe $77 (Gelb, Helligkeit 7) statt der Tile-Farbe
+        tile_fill 4, FX, FY, 2, 2   ; 2 x 2 Tiles des Tiles 4
         lda #1
         ldx #4
         ldy #6
-        jsr tile_put                ; Laufzeit: A = Kachel, X = Spalte, Y = Zeile
+        jsr tile_put                ; Laufzeit: A = Tile, X = Spalte, Y = Zeile
         jmp *
 
 ; ---------------------------------------------------------------- Prüfroutinen (Aufruf durch vcc test, siehe tiles_*.vctest)
@@ -189,7 +189,7 @@ t_draw_only:                        ; nur das Zeichnen (für die Zyklenmessung)
         screen_draw lv2_id
         rts
 
-t_rows:                             ; Kachelzeilen 3..5 von Screen-Nummer 2 (lv3_id) mit screen_draw_rows (A = erste Zeile, X = Anzahl)
+t_rows:                             ; Tile-Zeilen 3..5 von Screen-Nummer 2 (lv3_id) mit screen_draw_rows (A = erste Zeile, X = Anzahl)
         jsr clear_all
         screen_select lv3_id
         lda #3
@@ -204,7 +204,7 @@ t_macros:                           ; die Makros tile_draw, tile_draw_color und 
         tile_fill 4, FX, FY, 2, 2
         check EXP_MACRO_SCR, EXP_MACRO_COL
 
-t_puts:                             ; tile_put zur Laufzeit: Kachel 5 an (2,3), Kachel 0 in der letzten Ecke, Kachel 3 oben links
+t_puts:                             ; tile_put zur Laufzeit: Tile 5 an (2,3), Tile 0 in der letzten Ecke, Tile 3 oben links
         jsr clear_all
         lda #5
         ldx #2
@@ -220,7 +220,7 @@ t_puts:                             ; tile_put zur Laufzeit: Kachel 5 an (2,3), 
         jsr tile_put
         check EXP_PUT_SCR, EXP_PUT_COL
 
-t_map_get:                          ; X = Spalte, Y = Zeile (in Kacheln) von Screen-Nummer 1 (lv2_id) -> A = Kachelnummer (screen_map_get)
+t_map_get:                          ; X = Spalte, Y = Zeile (in Tiles) von Screen-Nummer 1 (lv2_id) -> A = Tile-Nummer (screen_map_get)
         stx ZP_X
         sty ZP_Y
         screen_select lv2_id
@@ -228,7 +228,7 @@ t_map_get:                          ; X = Spalte, Y = Zeile (in Kacheln) von Scr
         ldy ZP_Y
         jmp screen_map_get
 
-t_prop:                             ; X = Spalte, Y = Zeile von Screen-Nummer 1 (lv2_id) -> A = Eigenschaftenbyte der Kachel (tile_prop)
+t_prop:                             ; X = Spalte, Y = Zeile von Screen-Nummer 1 (lv2_id) -> A = Eigenschaftenbyte des Tiles (tile_prop)
         stx ZP_X
         sty ZP_Y
         screen_select lv2_id
@@ -239,4 +239,4 @@ t_prop:                             ; X = Spalte, Y = Zeile von Screen-Nummer 1 
 ; ---------------------------------------------------------------- Laufzeit der Bibliothek (einmal, hinter dem Programm)
 ; Enthält tile_put, screen_draw, screen_select_a usw. als Unterprogramme (Zeiger- oder SMC-Version je nach TILE_SMC).
         tiles_runtime
-        .assert * <= $4000, "Programm überschreitet die Grenze des freien Speichers (Bildschirm, Display-Liste oder Karte)"
+        .assert * <= $4000, "Programm überschreitet die Grenze des freien Speichers (Bildschirm, Display-Liste oder Map)"

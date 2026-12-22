@@ -13,6 +13,7 @@ diag-ide-e330-target-unsupported = Target '{ $target }' is not supported yet (av
 diag-ide-e330-wrong-extension = Only .bas, .lst, or .tur files (native BASIC) can be converted
 diag-ide-e330-io = { $path }: { $error }
 diag-ide-e330-output-extension = Output file '{ $file }' must end in .asm
+diag-ide-e330-plus4-memory = basic2asm works on the Plus/4 with 64 KB only; this project has { $memory } KB (this includes the C16 and C116)
 diag-ide-e330-not-generated = '{ $file }' exists and was not created by basic2asm – it will not be overwritten (choose another name)
 diag-ide-b114-forbidden-area = #asm '{ $name }': the code ({ "$" }{ $start }-{ "$" }{ $end }) is not within the allowed RAM of the system (allowed: { $ranges })
 diag-ide-b114-overlap-programs = #asm '{ $name }': the code ({ "$" }{ $start }-{ "$" }{ $end }) overlaps the program '{ $other }'

@@ -24,7 +24,7 @@ pub fn ausfuehren(a: Aufruf) {
         }
         Aufruf::ImOrdnerZeigen(p) => {
             #[cfg(target_os = "macos")] { let _ = std::process::Command::new("open").arg("-R").arg(&p).spawn(); }
-            #[cfg(target_os = "windows")] { let _ = std::process::Command::new("explorer").arg(format!("/select,{}", p.display())).spawn(); }
+            #[cfg(target_os = "windows")] { use std::os::windows::process::CommandExt; let _ = std::process::Command::new("explorer").raw_arg(vc_ide::launch::explorer_argument(&p)).spawn(); }
             #[cfg(all(unix, not(target_os = "macos")))] { if let Some(d) = p.parent() { let _ = std::process::Command::new("xdg-open").arg(d).spawn(); } }
         }
     }

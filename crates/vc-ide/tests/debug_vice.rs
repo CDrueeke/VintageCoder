@@ -40,6 +40,88 @@ fn vice_conditions_and_data_watchpoints() {
     s.backend.stop();
 }
 
+/// Rasterzeilen-Haltepunkt gegen echtes VICE 3.10 (x64sc, PAL): hält je Bild genau einmal in der gewählten Zeile (Taktabstand ein Bild), nicht je Befehl der Zeile;
+/// mit Zyklus ab diesem; nach dem Löschen läuft das Programm durch. Nur mit VC_EMU_TESTS=1.
+#[test]
+fn vice_rasterzeilen_haltepunkt_haelt_einmal_je_bild() {
+    if std::env::var("VC_EMU_TESTS").is_err() { eprintln!("übersprungen (VC_EMU_TESTS=1 setzen)"); return; }
+    let mut s = session();
+    let Some(lines) = s.raster_lines() else { eprintln!("dieses VICE kann keinen Rasterzeilen-Haltepunkt (Version?)"); s.backend.stop(); return; };
+    assert_eq!(lines, 312, "PAL");
+    let lin_cyc = |st: &serde_json::Value| { let e = st["regs"]["extra"].as_array().unwrap(); let g = |n: &str| e.iter().find(|x| x["name"] == n).and_then(|x| x["value"].as_u64()).unwrap(); (g("LIN"), g("CYC")) };
+    let takt = |s: &mut Session| s.backend.cpu_history(1).unwrap().eintraege.last().unwrap().takt;
+    assert!(s.set_raster(312, None, None, 0).is_err(), "Zeile 312 gibt es bei PAL nicht");
+    s.set_raster(100, None, None, 0).unwrap();
+    let mut takte = vec![];
+    for i in 0..6 {
+        s.cont().unwrap();
+        let st = wait_stopped(&mut s, 10);
+        assert_eq!(lin_cyc(&st).0, 100, "Halt {i}: Zeile {st}");
+        assert_eq!(st["stoppedAt"], st["points"][0]["id"], "{st}");
+        takte.push(takt(&mut s));
+    }
+    eprintln!("Takte der Halte: {takte:?}");
+    for w in takte.windows(2) { let d = w[1] - w[0]; assert!((19656 - 40..=19656 + 40).contains(&d), "Abstand zweier Halte {d} Takte, erwartet ein Bild (19656): {takte:?}"); }
+    assert_eq!(s.state()["points"][0]["hits"], 6);
+    // ab Zyklus 30: erster Befehl, der ab Zyklus 30 beginnt
+    s.set_raster(100, Some(30), None, 0).unwrap();
+    for i in 0..4 { s.cont().unwrap(); let st = wait_stopped(&mut s, 10); let (l, c) = lin_cyc(&st); eprintln!("Zyklus-Halt {i}: Zeile {l} Zyklus {c}"); assert_eq!(l, 100, "{st}"); assert!((30..=34).contains(&c), "Halt {i}: Zyklus {c}"); }
+    // Bedingung der Sitzung wirkt zusätzlich (A ist hier nie 99): hält nie, läuft
+    s.set_raster(100, None, Some("a == 99"), 0).unwrap();
+    s.cont().unwrap(); std::thread::sleep(Duration::from_millis(600));
+    assert_eq!(s.state()["state"], "running");
+    s.pause().unwrap();
+    // löschen: läuft durch
+    let id = s.state()["points"][0]["id"].as_u64().unwrap() as u32; s.clear_point(id).unwrap();
+    s.cont().unwrap(); std::thread::sleep(Duration::from_millis(500));
+    assert_eq!(s.state()["state"], "running");
+    s.backend.stop();
+}
+
+/// **Messwerte** je Videonorm gegen echtes VICE 3.10 (x64sc, macOS arm64, 2026-12-13; Modelle `-model pal|ntsc|oldntsc|drean`): Zeilen, Zyklen je Zeile, Takte je Bild
+/// (Abstand zweier Halte in derselben Zeile), Halt in der letzten Zeile und im letzten Zyklus, Ablehnung der Zeile und des Zyklus dahinter.
+/// PAL 63 × 312 = 19 656; NTSC (6567R8) 65 × 263 = 17 095; altes NTSC (6567R56A) 64 × 262 = 16 768; PAL-N (Drean) 65 × 312 = 20 280. Nur mit VC_EMU_TESTS=1.
+#[test]
+fn vice_rasterzeilen_messwerte_je_videonorm() {
+    if std::env::var("VC_EMU_TESTS").is_err() { eprintln!("übersprungen (VC_EMU_TESTS=1 setzen)"); return; }
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let prg = root.join("build/border.prg"); assert!(prg.exists(), "build/border.prg fehlt (vcc asm testdata/beispiele/c64/border/border.asm -o build/border.prg)");
+    let cpu = vc_target::load_cpu(&root.join("data"), "6510").unwrap();
+    // (Modell, MachineVideoStandard, Zyklen je Zeile, Zeilen je Bild)
+    for (modell, norm, cpl, lines) in [("pal", 1i64, 63u32, 312u32), ("ntsc", 2, 65, 263), ("oldntsc", 3, 64, 262), ("drean", 4, 65, 312)] {
+        let extra = vec!["-model".to_string(), modell.to_string()];
+        let mut v = Vice::launch_with("x64sc", prg.to_str().unwrap(), None, &extra).expect("VICE starten");
+        let mut n = None; for _ in 0..10 { if let Ok(x) = v.resource_int("MachineVideoStandard") { n = Some(x); break; } std::thread::sleep(Duration::from_millis(300)); }
+        assert_eq!(n, Some(norm), "{modell}: Videonorm laut VICE");
+        let mut s = Session::new(Box::new(v), cpu.clone(), "c64".into(), HashMap::new());
+        if s.raster_lines().is_none() { eprintln!("dieses VICE kann keinen Rasterzeilen-Haltepunkt (Version?)"); s.backend.stop(); return; }
+        assert_eq!((s.raster_lines(), s.backend.raster_cycles()), (Some(lines), Some(cpl)), "{modell}");
+        let lin_cyc = |st: &serde_json::Value| { let e = st["regs"]["extra"].as_array().unwrap(); let g = |n: &str| e.iter().find(|x| x["name"] == n).and_then(|x| x["value"].as_u64()).unwrap(); (g("LIN") as u32, g("CYC") as u32) };
+        let takt = |s: &mut Session| s.backend.cpu_history(1).unwrap().eintraege.last().unwrap().takt;
+        let halt = |s: &mut Session, ln: u32, c: Option<u32>| -> Option<(u32, u32, u64)> {
+            s.set_raster(ln, c, None, 0).unwrap(); s.cont().unwrap();
+            let end = Instant::now() + Duration::from_secs(3);
+            while Instant::now() < end { let st = s.state(); if st["state"] == "stopped" { let (l, cy) = lin_cyc(&st); return Some((l, cy, takt(s))); } std::thread::sleep(Duration::from_millis(20)); }
+            s.pause().unwrap(); None
+        };
+        // je Bild genau ein Halt: Abstand = Zeilen × Zyklen (±40 Takte Spielraum für den Befehl, der gerade läuft)
+        let t: Vec<u64> = (0..6).map(|_| { let (l, _, t) = halt(&mut s, 100, None).expect("Halt"); assert_eq!(l, 100, "{modell}"); t }).collect();
+        let bild = (cpl * lines) as u64;
+        for w in t.windows(2) { let d = w[1] - w[0]; eprintln!("{modell}: Halteabstand {d} (Bild {bild})"); assert!((bild - 40..=bild + 40).contains(&d), "{modell}: Abstand zweier Halte {d} Takte, erwartet ein Bild ({bild}): {t:?}"); }
+        // Takte je Zeile: Zeile 20 → 220 im selben Bild
+        let (a, b) = (halt(&mut s, 20, None).unwrap().2, halt(&mut s, 220, None).unwrap().2);
+        assert!(((200 * cpl as u64) - 40..=(200 * cpl as u64) + 40).contains(&(b - a)), "{modell}: 200 Zeilen = {} Takte", b - a);
+        // letzte Zeile hält, die Zeile dahinter gibt es nicht (Kern lehnt sie ab; der Halt der letzten zeigt LIN = Zeilen − 1)
+        assert_eq!(halt(&mut s, lines - 1, None).map(|h| h.0), Some(lines - 1), "{modell}: letzte Zeile");
+        assert!(s.set_raster(lines, None, None, 0).is_err(), "{modell}: Zeile {lines} gibt es nicht");
+        // letzter Zyklus: Halt bei CYC = cpl − 1 (der erste Befehl ab dort); der Zyklus dahinter wird abgelehnt
+        let h = halt(&mut s, 100, Some(cpl - 1)).expect("Halt im letzten Zyklus"); assert_eq!(h.0, 100); assert!(h.1 >= cpl - 1 && h.1 < cpl + 1 + 1, "{modell}: CYC {}", h.1);
+        assert!(s.set_raster(100, Some(cpl), None, 0).is_err(), "{modell}: Zyklus {cpl} gibt es nicht");
+        s.backend.stop();
+        std::thread::sleep(Duration::from_millis(500));
+    }
+}
+
 #[test]
 fn atari800_condition_on_the_single_breakpoint() {
     if std::env::var("VC_EMU_TESTS").is_err() { eprintln!("übersprungen (VC_EMU_TESTS=1 setzen)"); return; }
@@ -109,7 +191,7 @@ fn mega65_in_xemu_write_watch() {
     m.stop();
 }
 
-/// C128 (x128) und Plus/4 (xplus4): Vorlagenprogramm bauen, im VICE starten und am `inc` der Schleife anhalten.
+/// C128 (x128) und Plus/4 (xplus4): Build des Vorlagenprogramms, im VICE starten und am `inc` der Schleife anhalten.
 #[test]
 fn vice_c128_and_plus4_breakpoint() {
     if std::env::var("VC_EMU_TESTS").is_err() { eprintln!("übersprungen (VC_EMU_TESTS=1 setzen)"); return; }
@@ -174,7 +256,7 @@ fn vice_reads_ram_under_rom_and_io() {
     assert_eq!(io.len(), 1);
 }
 
-/// VC-20 (xvic): Vorlagenprogramm im Grundausbau und mit +8 KB bauen (BASIC-Start $1001 bzw. $1201), im VICE starten und am Rasterwart-Zyklus anhalten.
+/// VC-20 (xvic): Vorlagenprogramm im Grundausbau und mit +8 KB im Build (BASIC-Start $1001 bzw. $1201), im VICE starten und am Rasterwart-Zyklus anhalten.
 #[test]
 fn vice_vic20_memory_configs() {
     if std::env::var("VC_EMU_TESTS").is_err() { eprintln!("übersprungen (VC_EMU_TESTS=1 setzen)"); return; }
@@ -205,7 +287,7 @@ fn vice_vic20_memory_configs() {
     }
 }
 
-/// VC-20-Steckmodul: Vorlage bauen (.a0), per Debug-Starter als Modul einlegen, das Modul initialisiert das System und schreibt auf den Bildschirm.
+/// VC-20-Steckmodul: Build der Vorlage (.a0), per Debug-Starter als Modul einlegen, das Modul initialisiert das System und schreibt auf den Bildschirm.
 #[test]
 fn vice_vic20_cartridge_template() {
     if std::env::var("VC_EMU_TESTS").is_err() { eprintln!("übersprungen (VC_EMU_TESTS=1 setzen)"); return; }
@@ -228,4 +310,87 @@ fn vice_vic20_cartridge_template() {
     let screen = s.backend.read_mem(0x1E00, 22).unwrap();
     assert_eq!(&screen[..5], &[8, 1, 12, 12, 15], "HALLO auf dem Bildschirm: {screen:?}");
     s.backend.stop();
+}
+
+/// dev#131: „Schritt hinaus“ aus einer Warteschleife auf einen Interrupt (System-IRQ zählt `$A2`) endet beim Aufrufer, nicht am `rti` des Interrupts in derselben
+/// Routine; ebenso, wenn die Routine seit dem Anhalten noch etwas vom Stack holt. VICE ohne Fenster (`-console`). Nur mit VC_EMU_TESTS=1.
+#[test]
+fn vice_schritt_hinaus_trotz_interrupt() {
+    if std::env::var("VC_EMU_TESTS").is_err() { eprintln!("übersprungen (VC_EMU_TESTS=1 setzen)"); return; }
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let cpu = vc_target::load_cpu(&root.join("data"), "6510").unwrap();
+    let v = Vice::launch_with("x64sc", "", None, &["-console".into()]).expect("VICE starten");
+    let mut s = Session::new(Box::new(v), cpu, "c64".into(), HashMap::new());
+    s.backend.cont().unwrap(); std::thread::sleep(Duration::from_secs(4)); s.pause().unwrap();      // BASIC ist bereit, System-IRQ läuft
+    // $0810: jsr $0900 · jmp $0810;  $0900: pha · lda $a2 · cmp $a2 · beq $0903 · pla · rts
+    s.backend.write_mem(0x0810, &[0x20, 0x00, 0x09, 0x4C, 0x10, 0x08]).unwrap();
+    s.backend.write_mem(0x0900, &[0x48, 0xA5, 0xA2, 0xC5, 0xA2, 0xF0, 0xFC, 0x68, 0x60]).unwrap();
+    let mut r = s.backend.registers().unwrap(); r.pc = 0x0810; s.backend.set_regs(&r).unwrap();
+    // Runde 0/1: Haltepunkt nur zum Anhalten, dann entfernt; Runde 2/3: er bleibt in der Warteschleife stehen und wird übergangen
+    for runde in 0..4 {
+        s.set_breakpoint(0x0905, true, None, 0).unwrap();
+        s.cont().unwrap(); wait_stopped(&mut s, 10);
+        if runde < 2 { s.set_breakpoint(0x0905, false, None, 0).unwrap(); }
+        let vorher = s.backend.registers().unwrap();
+        let t0 = Instant::now();
+        s.step("out").unwrap_or_else(|e| panic!("Runde {runde}: {e}"));
+        eprintln!("Runde {runde}: {:?}", t0.elapsed());
+        let nach = s.backend.registers().unwrap();
+        assert_eq!((nach.pc, nach.sp), (0x0813, vorher.sp.wrapping_add(3)), "Runde {runde}: hinter dem jsr beim Aufrufer");
+    }
+    // aus der Interruptroutine des Systems ($EA31) hinaus: zurück in den unterbrochenen Code
+    s.set_breakpoint(0x0905, false, None, 0).unwrap();
+    for runde in 0..3 {
+        s.set_breakpoint(0xEA31, true, None, 0).unwrap();
+        s.cont().unwrap(); wait_stopped(&mut s, 10);
+        s.set_breakpoint(0xEA31, false, None, 0).unwrap();
+        s.step("out").unwrap_or_else(|e| panic!("Interrupt {runde}: {e}"));
+        let pc = s.backend.registers().unwrap().pc;
+        assert!((0x0810..0x0909).contains(&pc), "Interrupt {runde}: {pc:04X}");
+    }
+    // ohne Rücksprung (Schleife ganz oben): Meldung nach 10 s, die Maschine steht
+    s.backend.write_mem(0x0A00, &[0x4C, 0x00, 0x0A]).unwrap();
+    let mut r = s.backend.registers().unwrap(); r.pc = 0x0A00; s.backend.set_regs(&r).unwrap();
+    assert!(s.step("out").is_err());
+    assert_eq!(s.state()["state"], "stopped");
+    s.backend.stop();
+}
+
+/// dev#131 mit atari800: „Schritt hinaus“ aus einer Warteschleife auf den VBI (`RTCLOK+2`, $14) endet beim Aufrufer, nicht am `rti` des NMI
+/// oder gar nicht. Nur mit VC_EMU_TESTS=1.
+#[test]
+fn atari800_schritt_hinaus_trotz_interrupt() {
+    if std::env::var("VC_EMU_TESTS").is_err() { eprintln!("übersprungen (VC_EMU_TESTS=1 setzen)"); return; }
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let cpu = vc_target::load_cpu(&root.join("data"), "sally").unwrap();
+    // XEX ab $2000: jsr $2010 · jmp $2000;  $2010: lda $14 · cmp $14 · beq $2012 · rts
+    let mut xex = vec![0xFF, 0xFF, 0x00, 0x20, 0x16, 0x20];
+    let mut code = vec![0x20, 0x10, 0x20, 0x4C, 0x00, 0x20]; code.resize(0x10, 0xEA); code.extend([0xA5, 0x14, 0xC5, 0x14, 0xF0, 0xFC, 0x60]);
+    xex.extend(&code); xex.extend([0xE0, 0x02, 0xE1, 0x02, 0x00, 0x20]);      // Startadresse
+    let dir = std::env::temp_dir().join(format!("vc-hinaus-a8-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("w.xex"); std::fs::write(&file, xex).unwrap();
+    let v: Box<dyn Backend> = Box::new(vc_emu::Atari800::launch(file.to_str().unwrap(), None).expect("atari800 starten"));
+    let mut s = Session::new(v, cpu, "atari8".into(), HashMap::new());
+    s.set_breakpoint(0x2014, true, None, 0).unwrap();                           // am `beq` in der Schleife
+    s.cont().unwrap(); wait_stopped(&mut s, 30);
+    for runde in 0..3 {
+        let vorher = s.backend.registers().unwrap();
+        assert!((0x2010..0x2017).contains(&vorher.pc), "Runde {runde}: {:04X}", vorher.pc);
+        let t0 = Instant::now();
+        s.step("out").unwrap_or_else(|e| panic!("Runde {runde}: {e}"));
+        eprintln!("Runde {runde}: {:?}", t0.elapsed());
+        let nach = s.backend.registers().unwrap();
+        assert_eq!((nach.pc, nach.sp), (0x2003, vorher.sp.wrapping_add(2)), "Runde {runde}: hinter dem jsr beim Aufrufer");
+        s.cont().unwrap(); wait_stopped(&mut s, 30);
+    }
+    // ohne Rücksprung (Schleife ganz oben): Meldung nach 10 s, die Maschine steht
+    s.set_breakpoint(0x2014, false, None, 0).unwrap();
+    s.backend.write_mem(0x0600, &[0x4C, 0x00, 0x06]).unwrap();
+    let mut r = s.backend.registers().unwrap(); r.pc = 0x0600; s.backend.set_regs(&r).unwrap();
+    assert!(s.step("out").is_err());
+    assert_eq!(s.state()["state"], "stopped");
+    assert_eq!(s.backend.registers().unwrap().pc, 0x0600);
+    s.backend.stop();
+    std::fs::remove_dir_all(&dir).ok();
 }

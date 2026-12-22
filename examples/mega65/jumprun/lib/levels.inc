@@ -1,6 +1,6 @@
 ; levels.inc - ERZEUGT von tools/gen_jumprun_c64.py (Spielwege aus tools/jumprun_art.py) - nicht von Hand ändern
 
-; Kacheleigenschaften je Kachelnummer: 0 leer, 1 tragend, 2 Leiter
+; Tile-Eigenschaften je Tile-Nummer: 0 leer, 1 tragend, 2 Leiter
 tile_attr:
         .byte 0,1,1,1,1,2,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0
 lvl_mc1:

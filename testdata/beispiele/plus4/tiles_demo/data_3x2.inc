@@ -1,4 +1,4 @@
-; Kachelsatz hg (3x2) und Screen-Bank levels, von Hand im Exportformat des Kachel-Editors (Konzept, Anhang A).
+; Tileset hg (3x2) und Screen-Bank levels, von Hand im Exportformat des Tile-Editors (Konzept, Anhang A).
 ; Erzeugt von tools/gen_tiles_demo.py (die Daten sind frei erfunden, kein Bildinhalt).
 
 hg_c0:  .byte $11,$18,$1f,$26,$2d,$34

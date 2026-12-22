@@ -1,0 +1,24 @@
+{
+  "system": "mega65",
+  "style": "mega65",
+  "dialects": ["basic65"],
+  "kinds": ["sprite", "charset", "screen", "palette", "play"],
+  "protect": "mem",
+  "sources": {
+    "measured": "docs/data-loader-s4.md (Xemu, ROM 920413)",
+    "readUsPerByte": "gemessen mit dem erzeugten Loader in Xemu: 2048 Byte in 0,41 s (docs/data-loader-s4.md, Ladezeiten)",
+    "sprites": "$1800-$1EFF: von BASIC und KERNAL unbenutzt (BASIC 65 Reference)",
+    "banks": "Bank 5 ($50000): frei, MEM haelt sie gegen die Grafikbefehle frei (BASIC 65 Reference, MEM)",
+    "screen": "40 Spalten (ESC 4) ab $0800, Farb-RAM $FF80000"
+  },
+  "basicTop": 63232,
+  "graphicsWindow": [6144, 7936],
+  "protectRange": [262144, 393216],
+  "charsets": [327680, 329728],
+  "screen": 2048,
+  "colorRam": 267911168,
+  "screenSize": [40, 25],
+  "buffers": [331776, 344064],
+  "ramAt": [[6144, 7936], [262144, 393216]],
+  "readUsPerByte": 200
+}

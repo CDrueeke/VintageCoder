@@ -31,12 +31,12 @@
 ;   L Ball langsamer, F schneller, K Ball klebt, + Extraball, P 500 Punkte, M Mehrball, G Laser, D Durchschlag.
 ;   Alle 8 Schlaegertreffer steigt die Ballgeschwindigkeit um eine Stufe (16 Stufen, Richtungstabelle lib/dirtable.inc).
 ;
-; BAUEN
+; BUILD
 ;   vcc build .   (Projekt prallball.vcprj: Ziel c128, CPU 8502, Diskettenabbild d64)   oder einzeln:
 ;   vcc asm prallball.asm --target c128 --cpu 8502 -o prallball.prg
 ;   Start im 80-Spalten-Modus, z. B. x128 -80col -autostart prallball.prg (Beschreibung und Testlauf: README.md).
 ;
-; TESTFASSUNGEN (Schalter  -D NAME=1  beim Bauen; im normalen Spiel nicht gesetzt)
+; TESTFASSUNGEN (Schalter  -D NAME=1  beim Build; im normalen Spiel nicht gesetzt)
 ;   AUTOPLAY    der Rechner spielt von Anfang an und ohne Ende (Demo-Modus, Titel ohne Wartezeit, keine Soundeffekte)
 ;   STARTLEVEL=n  das Spiel beginnt mit Level n (0-basiert: 0 = Level 1)
 ;   TESTMULTI   jeder zerstoerte Stein ergibt sofort Mehrball (spawn_cap ruft multiball; Kapselart immer M)
@@ -214,7 +214,7 @@
 ;   Character sprites are placed to the accuracy of 1 logical pixel (= 2 pixels of the VDC).
 ; =====================================================================================================================
 ;
-; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Bauen):
+; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Build):
 ;   .target      für welches System übersetzt wird
 ;   .cpu         Prozessor; illegals = deny/warn/allow regelt undokumentierte Befehle
 ;   .org         ab dieser Adresse liegt der folgende Code im Speicher

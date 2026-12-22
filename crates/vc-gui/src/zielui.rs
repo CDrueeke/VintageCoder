@@ -17,7 +17,7 @@ use vc_ide::targets::{self, EmulatorCfg};
 pub enum Probe { Laeuft, Ok(String), Fehler(String) }
 
 #[derive(Clone, Debug)]
-pub enum Feld { Name, Host, Passwort, Geraet, Baud, EthSchnittstelle, Etherload, FtpTool, SdOrdner }
+pub enum Feld { Name, Host, Passwort, Geraet, Baud, EthSchnittstelle }
 #[derive(Clone, Copy, Debug)]
 pub enum Haken { RunNach, ResetVor }
 
@@ -103,7 +103,7 @@ impl App {
             ZielAkt::EmuTest(id) => { if let Some(e) = self.satz.entwurf.target(&sys).and_then(|t| t.emulators.iter().find(|e| e.id == id)).cloned() { return self.ziel_probe(emu_key(&id), move || aussen::emulator_test(&e)) } }
             ZielAkt::MaschPlus(k) => { self.satz.entwurf.add_machine(&sys, &k); }
             ZielAkt::MaschWeg(id) => { self.satz.entwurf.remove_machine(&id); self.satz.ziel.proben.remove(&hw_key(&id)); }
-            ZielAkt::MaschFeld(id, f, v) => self.masch_mut(&id, |m| match f { Feld::Name => m.name = v, Feld::Host => m.host = v, Feld::Passwort => m.password = v, Feld::Geraet => m.device = v, Feld::Baud => m.baud = v, Feld::EthSchnittstelle => m.eth_iface = v, Feld::Etherload => m.etherload = v, Feld::FtpTool => m.ftp_tool = v, Feld::SdOrdner => m.sd_dir = v }),
+            ZielAkt::MaschFeld(id, f, v) => self.masch_mut(&id, |m| match f { Feld::Name => m.name = v, Feld::Host => m.host = v, Feld::Passwort => m.password = v, Feld::Geraet => m.device = v, Feld::Baud => m.baud = v, Feld::EthSchnittstelle => m.eth_iface = v, }),
             ZielAkt::MaschVerb(id, v) => self.masch_mut(&id, |m| m.link = v),
             ZielAkt::MaschVerbFuer(id, was, v) => self.masch_mut(&id, |m| match was { "start" => m.link_start = v, "copy" => m.link_copy = v, _ => m.link_debug = v }),
             ZielAkt::MaschHaken(id, h, an) => self.masch_mut(&id, |m| match h { Haken::RunNach => m.run_after = an, Haken::ResetVor => m.reset_before = an }),
@@ -279,9 +279,7 @@ impl App {
             let bauds: Vec<Element<Msg>> = platform::BAUD_RATES.iter().map(|b| { let on = m.baud == *b; let (id2, b2) = (id.clone(), b.to_string()); button(text(*b).size(12).color(pal.text)).padding([3, 8]).on_press(z(ZielAkt::BaudWahl(id2, b2))).style(move |_, _| button::Style { background: Some(if on { pal.sel.into() } else { pal.panel2.into() }), border: Border { color: if on { pal.accent } else { pal.line }, width: 1.0, radius: 6.0.into() }, text_color: pal.text, ..Default::default() }).into() }).collect();
             k.push(zeile2(pal, schmal, vc_i18n::t!("zielui-baudrate"), column![f(Feld::Baud, "2000000", &m.baud, Length::Fixed(140.0)), row(bauds).spacing(5).wrap().vertical_spacing(5)].spacing(6).into()));
             k.push(zeile2(pal, schmal, vc_i18n::t!("zielui-ethernet"), column![text(vc_i18n::t!("zielui-p1-nur-gegen-attrappen-getestet-voraussetzung", p1 = vc_ide::mega65net::unchecked())).size(11.5).color(pal.warn),
-                zeile2(pal, schmal, vc_i18n::t!("zielui-netzwerkschnittstelle"), f(Feld::EthSchnittstelle, &if cfg!(windows) { vc_i18n::t!("zielui-index-z-b-5") } else if cfg!(target_os = "macos") { "en0".to_string() } else { "eth0".to_string() }, &m.eth_iface, Length::Fixed(200.0))),
-                zeile2(pal, schmal, "etherload", f(Feld::Etherload, &vc_i18n::t!("zielui-leer-im-path-suchen"), &m.etherload, Length::Fill)), zeile2(pal, schmal, "mega65_ftp", f(Feld::FtpTool, &vc_i18n::t!("zielui-leer-im-path-suchen"), &m.ftp_tool, Length::Fill)),
-                zeile2(pal, schmal, vc_i18n::t!("zielui-sd-ordner"), f(Feld::SdOrdner, &vc_i18n::t!("zielui-leer-oberste-ebene-z-b-vintagecoder"), &m.sd_dir, Length::Fixed(260.0)))].spacing(6).into()));
+                zeile2(pal, schmal, vc_i18n::t!("zielui-netzwerkschnittstelle"), f(Feld::EthSchnittstelle, &if cfg!(windows) { vc_i18n::t!("zielui-index-z-b-5") } else if cfg!(target_os = "macos") { "en0".to_string() } else { "eth0".to_string() }, &m.eth_iface, Length::Fixed(200.0)))].spacing(6).into()));
         }
         let mut start = row![checkbox(m.run_after).label(vc_i18n::t!("zielui-nach-uebertragung-run-ausfuehren")).on_toggle({ let id = id.clone(); move |b| z(ZielAkt::MaschHaken(id.clone(), Haken::RunNach, b)) }).size(16).text_size(13)].spacing(16);
         if m.kind == "ultimate64" { start = start.push(checkbox(m.reset_before).label(vc_i18n::t!("zielui-maschine-vorher-zuruecksetzen")).on_toggle({ let id = id.clone(); move |b| z(ZielAkt::MaschHaken(id.clone(), Haken::ResetVor, b)) }).size(16).text_size(13)) }

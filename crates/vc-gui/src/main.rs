@@ -2916,7 +2916,7 @@ mod tests {
     }
     /// i18n I1: In der Pseudo-Sprache `xx` ist jeder übersetzte Text verfremdet (`[…]`). Was ohne Klammer bleibt und Buchstabenwörter enthält,
     /// ist ein fester deutscher Rest (oder ein Eigenname aus `XX_ERLAUBT`).
-    const XX_ERLAUBT: &[&str] = &["VintageCoder", "VCASM", "BASIC", "Assembler", "Markdown", "Tracker", "Sprite", "Sprites", "Studio", "MEGA65", "Commodore", "Atari", "VICE", "Xemu", "Ultimate", "PETSCII", "ASCII", "Hex", "Hires", "Multicolor", "Text", "Code", "Frame", "Screen", "PAL", "NTSC", "PRG", "Tool", "Cmd", "Ctrl", "Alt", "Shift", "Enter", "Esc", "Tab", "Space", "Doppelklick", "Inter", "POKEY", "SID", "TED", "VDC", "MOS", "ANTIC", "GTIA", "Plus", "Mono", "Debug", "Hardware", "sprite", "vcasm", "macOS", "arm"];
+    const XX_ERLAUBT: &[&str] = &["VintageCoder", "VCASM", "BASIC", "Assembler", "Markdown", "Tracker", "Sprite", "Sprites", "Studio", "MEGA65", "Commodore", "Atari", "VICE", "Xemu", "Ultimate", "PETSCII", "ASCII", "Hex", "Hires", "Multicolor", "Text", "Code", "Frame", "Screen", "PAL", "NTSC", "PRG", "Tool", "Cmd", "Ctrl", "Alt", "Shift", "Enter", "Esc", "Tab", "Space", "Doppelklick", "Inter", "POKEY", "SID", "TED", "VDC", "MOS", "ANTIC", "GTIA", "Plus", "Mono", "Debug", "Hardware", "sprite", "vcasm", "macOS", "arm", "Ubuntu", "Windows", "Linux", "Denise"];   // Betriebssystemnamen der Systemzeile im Feedback (Windows: dev#144)
     /// Ausnahme „Bereit“: die erste Protokollzeile ist Verlauf und bleibt in der Sprache, in der sie entstand.
     /// Texte aus Datendateien (Vorlagen, Emulator-Katalog): kommen mit den Daten in Etappe I3 in den Katalog
     const XX_DATEN: &[&str] = &["VICE x", "Xemu", "atari800", "Altirra", "Assembler-Programm", "Assemblerprogramm", "Steckmodul", "Leeres Projekt", "8-KB-Modul", "Deutsch", "English", "Ordner mit", "Nur die Projektdatei"];
@@ -3586,7 +3586,7 @@ mod tests {
         let taste = |app: &mut App, z: &str| { let (ev, key, mods) = kuerzel_ev(z); let (msgs, st) = ui_status(app, ev, Point::new(500.0, 300.0)); for m in msgs { let _ = app.update(m); } if st.iter().all(|s| *s == iced::event::Status::Ignored) { let _ = app.update(Msg::Taste(key, mods)); } };
         let gitter = |app: &App| app.banken[rel].doc.bank.screens[0].grid.clone();
         // Kachel in der Palette wählen, in den Screen malen; rechte Taste nimmt die Kachel auf
-        let (lx, ly) = ort(&mut app, "Kachel 0*"); 'pal: for dy in (0..140).step_by(8) { for dx in (-100..140).step_by(8) { klick(&mut app, lx + dx as f32, ly - 12.0 - dy as f32, mouse::Button::Left); if app.banken[rel].doc.pinsel == 1 { break 'pal } } } assert_eq!(app.banken[rel].doc.pinsel, 1, "Klick in die Kachelpalette");
+        let (lx, ly) = ort(&mut app, "Tile 0*"); 'pal: for dy in (0..140).step_by(8) { for dx in (-100..140).step_by(8) { klick(&mut app, lx + dx as f32, ly - 12.0 - dy as f32, mouse::Button::Left); if app.banken[rel].doc.pinsel == 1 { break 'pal } } } assert_eq!(app.banken[rel].doc.pinsel, 1, "Klick in die Kachelpalette");
         let (bx0, by0, bk) = bank_gitter(&mut app, rel); let tw = app.banken[rel].doc.ts.as_ref().unwrap().tw as f32; let kachel_mitte = move |tx: usize, ty: usize| (bx0 + (tx as f32 * tw + tw / 2.0) * bk, by0 + (ty as f32 * tw + tw / 2.0) * bk); let zelle_mitte = move |cx: usize, cy: usize| (bx0 + (cx as f32 + 0.5) * bk, by0 + (cy as f32 + 0.5) * bk);
         assert_eq!(gitter(&app)[3][5], 0); { let (x, y) = kachel_mitte(5, 3); klick(&mut app, x, y, mouse::Button::Left); } assert_eq!(gitter(&app)[3][5], 1, "Klick malt die Kachel"); assert!(app.banken[rel].doc.dirty());
         { let (x, y) = kachel_mitte(0, 10); klick(&mut app, x, y, mouse::Button::Right); } assert_eq!(app.banken[rel].doc.pinsel, gitter(&app)[10][0], "rechte Taste nimmt die Kachel unter dem Zeiger auf");
@@ -3649,7 +3649,7 @@ mod tests {
         let (mut app, tmp) = screen_app(); let rel = "graphics/title.vcscreen"; assert!(app.screens.contains_key(rel));
         let vor = std::fs::read(tmp.join(rel)).unwrap(); let _ = app.update(Msg::ScreenAkt(rel.into(), screenstudio::SAkt::Zerlegen(2, 2)));
         assert!(tmp.join("graphics/title_tiles.vctiles").is_file() && tmp.join("graphics/title_bank.vcscreen").is_file(), "{:?}", app.log.last()); assert_eq!(std::fs::read(tmp.join(rel)).unwrap(), vor, "der Bildschirm selbst bleibt unverändert");
-        assert!(app.banken.contains_key("graphics/title_bank.vcscreen") && app.name().as_deref() == Some("graphics/title_bank.vcscreen"), "die neue Bank öffnet im Studio"); assert!(app.log.iter().any(|l| l.starts_with("In Kacheln zerlegt (2×2)")), "{:?}", app.log);
+        assert!(app.banken.contains_key("graphics/title_bank.vcscreen") && app.name().as_deref() == Some("graphics/title_bank.vcscreen"), "die neue Bank öffnet im Studio"); assert!(app.log.iter().any(|l| l.starts_with("In Tiles zerlegt (2×2)")), "{:?}", app.log);
         // zweites Mal: vorhandene Dateien bleiben unberührt, Meldung statt Überschreiben
         let _ = app.update(Msg::ScreenAkt(rel.into(), screenstudio::SAkt::Zerlegen(2, 2))); assert!(app.log.last().is_some_and(|l| l.starts_with("Zerlegen nicht möglich") && l.contains("gibt es schon")), "{:?}", app.log.last());
         let _ = std::fs::remove_dir_all(&tmp);
@@ -3666,7 +3666,7 @@ mod tests {
         let _ = app.update(Msg::ScreenAkt(rel.into(), SAkt::Einpassen)); assert!(app.screens[rel].zoomansicht.zoom.is_none());
         // Zerlegen-Dialog mit Vorschau: öffnet, zeigt „n Kacheln …“, Größe wählbar, Abbrechen schreibt nichts, Zerlegen legt Satz und Bank an
         let vor = std::fs::read(tmp.join(rel)).unwrap();
-        let _ = app.update(Msg::ScreenAkt(rel.into(), SAkt::ZerlegenDialog(Some((2, 2))))); let t = texte(&mut app); assert!(t.iter().any(|x| x == "In Kacheln zerlegen") && t.iter().any(|x| x.contains("Kacheln,") && x.contains("Byte")), "Vorschau: {t:?}");
+        let _ = app.update(Msg::ScreenAkt(rel.into(), SAkt::ZerlegenDialog(Some((2, 2))))); let t = texte(&mut app); assert!(t.iter().any(|x| x == "In Tiles zerlegen") && t.iter().any(|x| x.contains("Tiles,") && x.contains("Byte")), "Vorschau: {t:?}");
         let _ = app.update(Msg::ScreenAkt(rel.into(), SAkt::ZerlegenDialog(Some((3, 3))))); assert_eq!(app.screens[rel].zerlegen, Some((3, 3)));
         let _ = app.update(Msg::ScreenAkt(rel.into(), SAkt::ZerlegenDialog(None))); assert!(app.screens[rel].zerlegen.is_none()); assert!(!tmp.join("graphics/title_tiles.vctiles").exists(), "Abbrechen schreibt nichts");
         let _ = app.update(Msg::ScreenAkt(rel.into(), SAkt::ZerlegenDialog(Some((2, 2))))); let (zx, zy) = ort(&mut app, "Zerlegen"); let p = Point::new(zx, zy);
@@ -3682,8 +3682,8 @@ mod tests {
         use tilestudio::TAkt;
         let (mut app, tmp) = screen_app(); let rel = "graphics/level_tiles.vctiles"; app.oeffne(rel); let _ = simuliere(&mut app, &[]); let _ = simuliere(&mut app, &[]);
         let t: Vec<String> = knoten_sammeln(&mut app, 1280, 800).into_iter().filter(|k| k.art == "text").map(|k| k.text).collect();
-        for n in ["MAP", "level_tiles.vctiles", "Exportieren …", "Speichern", "Füllstand", "Werkzeug", "Eigenschaften", "Kachel", "Info", "Einpassen", "Kacheln · 4"] { assert!(t.iter().any(|x| x == n), "{n} sichtbar: {t:?}") }
-        assert!(t.iter().any(|x| x.contains("von 256 Zeichen belegt")) && t.iter().any(|x| x.contains("Kacheln") && x.starts_with("4 von")), "Füllstand der Zeichen und der Kacheln: {t:?}");
+        for n in ["MAP", "level_tiles.vctiles", "Exportieren …", "Speichern", "Füllstand", "Werkzeug", "Eigenschaften", "Tile", "Info", "Einpassen", "Tiles · 4"] { assert!(t.iter().any(|x| x == n), "{n} sichtbar: {t:?}") }
+        assert!(t.iter().any(|x| x.contains("von 256 Zeichen belegt")) && t.iter().any(|x| x.contains("Tiles") && x.starts_with("4 von")), "Füllstand der Zeichen und der Kacheln: {t:?}");
         assert!(t.iter().any(|x| x == "eigene Marken, die dein Programm abfragen kann"), "Erklärung der Eigenschaften"); assert!(!t.iter().any(|x| x == "Größe für den ganzen Satz" && false));
         // Einpassen in ganzen Stufen, Zoom von Hand, Einpassen setzt zurück
         assert!(app.tilesets[rel].zoomansicht.zoom.is_none()); let sk = app.tilesets[rel].skala.get(); assert!(sk >= 1);
@@ -3698,7 +3698,7 @@ mod tests {
         let (mut app, tmp) = screen_app(); let rel = "graphics/level.vcscreen"; app.oeffne(rel); let _ = simuliere(&mut app, &[]); let _ = simuliere(&mut app, &[]);
         let texte = |app: &mut App| -> Vec<String> { knoten_sammeln(app, 1280, 800).into_iter().filter(|k| k.art == "text").map(|k| k.text).collect() };
         let _ = texte(&mut app); assert_eq!(app.banken[rel].minis.borrow().1.len(), app.banken[rel].doc.bank.screens.len(), "Miniatur je Screen"); let st0 = app.banken[rel].minis.borrow().0; { let d = &mut app.banken.get_mut(rel).unwrap().doc; d.cur = 0; } let _ = texte(&mut app); assert_eq!(app.banken[rel].minis.borrow().0, st0, "Inhalt unverändert: Miniaturen werden nicht neu gerechnet");
-        let t = texte(&mut app); for n in ["BNK", "level.vcscreen", "Exportieren …", "Speichern", "Werkzeug", "Dokument", "Info", "Einpassen", "Screens · 1", "Kacheln", "Zeichen"] { assert!(t.iter().any(|x| x == n), "{n} sichtbar: {t:?}") }
+        let t = texte(&mut app); for n in ["BNK", "level.vcscreen", "Exportieren …", "Speichern", "Werkzeug", "Dokument", "Info", "Einpassen", "Screens · 1", "Tiles", "Zeichen"] { assert!(t.iter().any(|x| x == n), "{n} sichtbar: {t:?}") }
         let _ = app.update(Msg::BankAkt(rel.into(), BAkt::Mehr)); let t = texte(&mut app); assert!(t.iter().any(|x| x == "Stift"), "Werkzeuge im ⋯-Menü (Studio unter 1180 px): {t:?}"); let _ = app.update(Msg::BankAkt(rel.into(), BAkt::Mehr));
         assert!(!t.iter().any(|x| x == "Duplizieren"), "die dritte Leistenreihe (Screen-Reiter) ist weg: Screens stehen in der Liste");
         // Einpassen in ganzen Stufen, Zoom von Hand, Einpassen setzt zurück
@@ -3922,7 +3922,7 @@ mod tests {
         let d = app.export.as_ref().expect("Dialog"); assert_eq!(d.kachel, Some(vc_media::tiles::TilesLayout::default())); assert!(d.cache.tiles_use.starts_with("tiles_use level_tiles_c0,"), "{}", d.cache.tiles_use);
         let (a, z) = d.speicher.clone().expect("Speicher"); assert_eq!(z.karten, a.karten * 2);
         let k = knoten_sammeln(&mut app, 1280, 900); let t: Vec<&str> = k.iter().filter(|k| k.art == "text").map(|k| k.text.as_str()).collect();
-        assert!(t.contains(&"Kachel-Layout") && t.contains(&"interleaved") && t.contains(&"spaltenweise") && t.contains(&"16 Bit"), "{t:?}"); assert!(t.iter().any(|x| x.starts_with("Speicher ") && x.contains("mit 16-Bit-Index")), "Speicherzeile");
+        assert!(t.contains(&"Tile-Layout") && t.contains(&"interleaved") && t.contains(&"spaltenweise") && t.contains(&"16 Bit"), "{t:?}"); assert!(t.iter().any(|x| x.starts_with("Speicher ") && x.contains("mit 16-Bit-Index")), "Speicherzeile");
         let _ = app.update(Msg::ExportFormat("bin".into())); let _ = app.update(Msg::ExportKachel(exportdlg::KachelAkt::Index(true))); let _ = app.update(Msg::ExportKachel(exportdlg::KachelAkt::Karte(true)));
         assert!(app.export.as_ref().unwrap().cache.files.iter().any(|f| f.0.contains("map0_hi")), "Hochbyte-Ebene in der Vorschau: {:?}", app.export.as_ref().unwrap().cache.files);
         let _ = app.update(Msg::ExportAus(exportdlg::ExportAus::Speichern)); assert!(tmp.join("build/export/level.map0_hi.bin").is_file(), "Datei mit 16-Bit-Index geschrieben: {:?}", app.log.last());
@@ -4131,7 +4131,7 @@ mod tests {
     /// Flackern beim Überfahren: Bildebenen dürfen bei Mausbewegungen kein neues Bild-Handle bekommen (neue Kennung = neue Textur = Flackern)
     #[test] fn mausbewegung_ueber_der_flaeche_erzeugt_keine_neuen_bild_handles_in_bildschirm_kachelsatz_und_bank() {
         use iced::{mouse, Event, Point};
-        for (rel, art) in [("graphics/title.vcscreen", "Bildschirm"), ("graphics/level_tiles.vctiles", "Kachelsatz"), ("graphics/level.vcscreen", "Bank")] {
+        for (rel, art) in [("graphics/title.vcscreen", "Bildschirm"), ("graphics/level_tiles.vctiles", "Tileset"), ("graphics/level.vcscreen", "Bank")] {
             let (mut app, tmp) = screen_app(); app.oeffne(rel); let _ = simuliere(&mut app, &[]); let _ = simuliere(&mut app, &[]);
             for i in 0..3 { let p = Point::new(430.0 + (i * 9) as f32, 260.0); let _ = simuliere(&mut app, &[(Event::Mouse(mouse::Event::CursorMoved { position: p }), p)]); } // Einschwingen (erste Ansicht in der endgültigen Größe)
             let vor = bildcache::erzeugt();
@@ -4198,7 +4198,7 @@ mod tests {
         // Eintrag wählen führt aus: Werkzeug Füllen
         let _ = app.update(Msg::Taste(Key::Named(Named::ContextMenu), Modifiers::empty())); let z = app.kontext_zeilen(app.kontext.as_ref().unwrap()).0; let i = z.iter().position(|x| x.name == "Werkzeug: Füllen").unwrap(); let _ = app.update(Msg::KontextAuf(Art::FlaecheStudio, iced::Point::new(500.0, 300.0), Some("graphics/title.vcscreen".into()))); let m = z[i].msg.clone().unwrap(); let _ = app.update(m); assert_eq!(app.screens["graphics/title.vcscreen"].doc.werkzeug, vc_ide_model::screendoc::Werkzeug::Fuellen, "Menüeintrag wählt das Werkzeug"); assert!(app.kontext.is_none());
         // Kachelsatz
-        app.oeffne("graphics/level_tiles.vctiles"); let _ = simuliere(&mut app, &[]); pruefe(&mut app, "Kachelsatz", "Neue Kachel", "Um 90° drehen");
+        app.oeffne("graphics/level_tiles.vctiles"); let _ = simuliere(&mut app, &[]); pruefe(&mut app, "Tileset", "Neues Tile", "Um 90° drehen");
         // Bank
         app.oeffne("graphics/level.vcscreen"); let _ = simuliere(&mut app, &[]); pruefe(&mut app, "Bank", "Modus: Zeichen", "Neuer Screen");
         let _ = std::fs::remove_dir_all(&tmp);
@@ -4984,8 +4984,8 @@ mod tests {
         let (mut app, _t0) = studio_app(); let tmp = kopie_von_beispiel("testdata/beispiele/c64/sprite_demo"); app.root = tmp.clone(); app.projekt_neu_laden(); let _ = app.befehl(Cmd::ProjektEinstellungen);
         let texte = |app: &mut App| -> Vec<String> { knoten_sammeln(app, 1280, 800).into_iter().filter(|k| k.art == "text").map(|k| k.text).collect() };
         let t = texte(&mut app); for n in ["Allgemein", "Targets 1", "Quellen 1", "Diskette aus", "Übersicht"] { assert!(t.iter().any(|x| x == n), "{n} sichtbar: {t:?}") }
-        assert!(t.iter().any(|x| x == "Projektname") || t.iter().any(|x| x == "Name"), "Reiter Allgemein zeigt seine Felder"); assert!(!t.iter().any(|x| x.starts_with("Beim Projektbau ein Diskettenabbild")), "Diskette steht nicht mehr unten auf derselben Seite");
-        let _ = app.update(Msg::ProjEinst(PeAkt::Reiter(PeReiter::Diskette))); let t = texte(&mut app); assert!(t.iter().any(|x| x.starts_with("Beim Projektbau ein Diskettenabbild")), "{t:?}"); assert!(!t.iter().any(|x| x == "Videonorm"));
+        assert!(t.iter().any(|x| x == "Projektname") || t.iter().any(|x| x == "Name"), "Reiter Allgemein zeigt seine Felder"); assert!(!t.iter().any(|x| x.starts_with("Beim Projekt-Build ein Diskettenabbild")), "Diskette steht nicht mehr unten auf derselben Seite");
+        let _ = app.update(Msg::ProjEinst(PeAkt::Reiter(PeReiter::Diskette))); let t = texte(&mut app); assert!(t.iter().any(|x| x.starts_with("Beim Projekt-Build ein Diskettenabbild")), "{t:?}"); assert!(!t.iter().any(|x| x == "Videonorm"));
         let _ = app.update(Msg::ProjEinst(PeAkt::DiskAn(true))); let t = texte(&mut app); assert!(t.iter().any(|x| x == "Diskette an"), "Zähler folgt dem Zustand: {t:?}"); assert!(t.iter().any(|x| x.starts_with("d64 ·")), "Übersicht nennt die Diskette: {t:?}");
         let _ = app.update(Msg::ProjEinst(PeAkt::Reiter(PeReiter::Targets))); assert!(texte(&mut app).iter().any(|x| x == "Videonorm"));
         let _ = std::fs::remove_dir_all(&tmp);
@@ -5125,7 +5125,7 @@ mod tests {
         // Öffnen einer älteren Kachelkarte: Rückfrage „Ältere Kachelkarte umwandeln?“ (nie stumm als Text); Abbrechen ändert nichts
         let vorher = std::fs::read(tmp.join("graphics/lv1.vctiles")).unwrap();
         app.oeffne("graphics/lv1.vctiles"); assert_eq!(app.rueckfrage, Some(Rueckfrage::Kachelkarte("graphics/lv1.vctiles".into())), "Rückfrage statt Textöffnen"); assert!(!app.tilesets.contains_key("graphics/lv1.vctiles") && !app.editoren.contains_key("graphics/lv1.vctiles"));
-        let t: Vec<String> = knoten_sammeln(&mut app, 1280, 800).into_iter().map(|k| k.text).collect(); assert!(t.iter().any(|x| x == "Ältere Kachelkarte umwandeln?") && t.iter().any(|x| x == "Umwandeln"), "{t:?}");
+        let t: Vec<String> = knoten_sammeln(&mut app, 1280, 800).into_iter().map(|k| k.text).collect(); assert!(t.iter().any(|x| x == "Ältere Tilemap umwandeln?") && t.iter().any(|x| x == "Umwandeln"), "{t:?}");
         let _ = app.update(Msg::RueckfrageNein); assert!(app.rueckfrage.is_none()); assert_eq!(std::fs::read(tmp.join("graphics/lv1.vctiles")).unwrap(), vorher, "unverändert");
         // Umwandeln: Satz und Bank entstehen, die Bank öffnet im Studio, die alte Datei liegt gesichert unter .vcbackup/
         app.oeffne("graphics/lv1.vctiles"); let _ = app.update(Msg::RueckfrageJa);
@@ -5159,7 +5159,7 @@ mod tests {
         use tilestudio::{TAkt, TMaus}; use vc_ide_model::tilesetdoc::PinselModus as PM; use vc_media::tiles::ColorMode;
         let (mut app, tmp) = kachel_app(); let rel = "graphics/level_tiles.vctiles"; let akt = |app: &mut App, a: TAkt| { let _ = app.update(Msg::TileAkt(rel.into(), a)); }; let _ = simuliere(&mut app, &[]);
         let k = knoten_sammeln(&mut app, 1280, 800); assert!(k.iter().any(|k| k.art == "text" && k.text == "Füllstand des Zeichensatzes"), "Füllstand mit klarer Überschrift"); let pos = |n: &str| k.iter().find(|k| k.art == "text" && k.text == n).map(|k| k.grenzen.y).unwrap_or(1e9); assert!(pos("Füllstand des Zeichensatzes") < 1e9, "Füllstand in der Seitenspalte (Karte, nach dem Mockup unter Kachel und Eigenschaften)");
-        akt(&mut app, TAkt::Farbmodus(ColorMode::Cell)); let k = knoten_sammeln(&mut app, 1280, 800); assert!(k.iter().any(|k| k.text == "Ein Klick in die Kachel setzt:") && k.iter().any(|k| k.text == "Farbe") && k.iter().any(|k| k.text == "Zeichen"), "Modus-Auswahl sichtbar bei „je Zelle“");
+        akt(&mut app, TAkt::Farbmodus(ColorMode::Cell)); let k = knoten_sammeln(&mut app, 1280, 800); assert!(k.iter().any(|k| k.text == "Ein Klick in das Tile setzt:") && k.iter().any(|k| k.text == "Farbe") && k.iter().any(|k| k.text == "Zeichen"), "Modus-Auswahl sichtbar bei „je Zelle“");
         let zelle = |app: &App, z: usize| app.tilesets[rel].doc.ts.tiles[0].cells[z].clone(); let vor = zelle(&app, 0);
         // Farbpinsel: nur die Farbe der Zelle ändert sich
         akt(&mut app, TAkt::Modus(PM::Farbe)); akt(&mut app, TAkt::Pinselfarbe(7)); let _ = app.update(Msg::TileMaus(rel.into(), TMaus::Unten { k: 0, rechts: false })); let _ = app.update(Msg::TileMaus(rel.into(), TMaus::Los));
@@ -5198,11 +5198,11 @@ mod tests {
             let hat = |ts: &[String], z: &str| ts.iter().any(|t| t.contains(z));
             assert!(hat(&t0, "▶"), "{b}: Starten fehlt: {t0:?}"); assert!(hat(&t0, "⚙"), "{b}: Einstellungen fehlen");
             assert!(hat(&t0, "⌕") || hat(&t0, "Suchen") || hat(&t0, &t::suchfeld()), "{b}: Suche fehlt: {t0:?}");
-            if stufe < 3 { assert!(hat(&t0, "▣") && !hat(&t0, "⋯") || hat(&t0, "Debuggen") && hat(&t0, "Bauen"), "{b}: Debuggen/Bauen fehlen: {t0:?}") }
+            if stufe < 3 { assert!(hat(&t0, "▣") && !hat(&t0, "⋯") || hat(&t0, "Debuggen") && hat(&t0, "Build"), "{b}: Debuggen/Bauen fehlen: {t0:?}") }
             else {
                 assert!(hat(&t0, "⋯"), "{b}: Überlaufknopf fehlt");
                 let _ = app.update(Msg::KopfMenue); let t1 = knoten_sammeln(&mut app, b, 800).into_iter().filter(|k| k.art == "text").map(|k| k.text).collect::<Vec<_>>();
-                assert!(hat(&t1, "Debuggen") && hat(&t1, "Bauen"), "{b}: Menü enthält nicht Debuggen und Bauen: {t1:?}");
+                assert!(hat(&t1, "Debuggen") && hat(&t1, "Build"), "{b}: Menü enthält nicht Debuggen und Build: {t1:?}");
             }
             // Projektname gekürzt, nie breiter als der Platz: kein Befund in der Kopfzeile
             let k = knoten_sammeln(&mut app, b, 800); let kopf_befunde: Vec<String> = layout_befunde(&k, b as f32, 800.0, false).into_iter().filter(|f| f.contains("Starten") || f.contains("⚙") || f.contains("Referenz") || f.contains("⌕")).collect();

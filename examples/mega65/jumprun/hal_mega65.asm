@@ -6,12 +6,12 @@
 ; die Chips des MEGA65.
 ;
 ; SCHNITTSTELLE (vollstaendig in core.asm beschrieben; hier, was diese HAL dazu liefert und braucht)
-;   fuer den Kern:           hal_sfx (A = Effekt 0..7), hal_put_tile (X = Spalte, Y = Zeile, A = Kachel), hal_score_draw,
+;   fuer den Kern:           hal_sfx (A = Effekt 0..7), hal_put_tile (X = Spalte, Y = Zeile, A = Tile), hal_score_draw,
 ;                            sfx_on (Byte: ungleich 0, solange ein Effekt klingt; die Musik liest es hier nicht)
 ;   fuer das Hauptprogramm:  hal_init, hal_wait_frame, hal_blank, hal_unblank, hal_title, hal_load_level (A = Bild),
 ;                            hal_update_sprites (liest h_px_l/h/h_py/h_fr und e_px_l/h/e_py/e_fr); ausserdem SCREEN, COLOR und die
 ;                            Tabelle skyc (von show_title direkt benutzt)
-;   interne Hilfen:          hal_draw_level (alle 240 Kacheln aus LMAP zeichnen, benutzt get_tile des Kerns), hal_hud, put_bcd,
+;   interne Hilfen:          hal_draw_level (alle 240 Tiles aus LMAP zeichnen, benutzt get_tile des Kerns), hal_hud, put_bcd,
 ;                            copy1000, sfx_update, irq
 ;   Die HAL liest vom Kern: lvl, sc0..sc2 und die Ausgabewerte; aus lib/levels.inc: lvl_mc1/2, lvl_sky0..5, txt_hud, txt_lv_lo/hi,
 ;   CH_DIGIT0, CH_STAR; aus jumprun.asm: maps_lo/hi; aus dem Export: title_chars, title_attrs, lv1_tiles, lv1_colors.  Sie veraendert nur
@@ -20,7 +20,7 @@
 ;
 ; Sie ist die Schwester von hal_c64.asm: Der MEGA65 enthaelt einen C64-kompatiblen Bildchip
 ; (VIC-IV, der im VIC-II-Modus wie der C64-VIC arbeitet) und mehrere SID-Klangchips, deshalb bleibt der Grossteil
-; (Rasterbalken, Kacheln, Sprites, Effekttabelle) Zeile fuer Zeile gleich.  Der MEGA65 startet aber nicht in einem
+; (Rasterbalken, Tiles, Sprites, Effekttabelle) Zeile fuer Zeile gleich.  Der MEGA65 startet aber nicht in einem
 ; C64-Zustand, sondern in der Umgebung von BASIC 65.  Die ANPASSUNGEN gegenueber dem C64 sind darum:
 ;
 ;   * CPU 45GS02 statt 6510: Der Befehlssatz ist eine Obermenge des 6502; unser Code benutzt nur 6502-Befehle.  Neu ist
@@ -56,7 +56,7 @@
 ; SPEICHERPLAN (MEGA65, VIC-Bank 1: der VIC sieht $4000-$7FFF; $D018 und die Sprite-Zeiger zaehlen von $4000 an)
 ;     $4400-$47E7  Bildschirmspeicher         $47F8-$47FF  Sprite-Zeiger (Blocknummer = Adresse in der Bank / 64)
 ;     $6000-$67FF  Zeichensatz                $6800-$71FF  Sprites (Held 14+14 Bilder, Gegner 6+6 Bilder)
-;     $D800-$DBE7  Farb-RAM                   $9000-$90EF  Bildkarte (LMAP, von der Spiellogik benutzt)
+;     $D800-$DBE7  Farb-RAM                   $9000-$90EF  Bild-Map (LMAP, von der Spiellogik benutzt)
 ;   (Das Programm selbst liegt bei $2001-$2F2E, also unterhalb der VIC-Bank; die Bank-Daten werden von jumprun.asm
 ;   mit .org an die festen Adressen gelegt.)
 ;
@@ -69,7 +69,7 @@
 ; Zeiger fuer (indirekt),y-Zugriffe und Hilfsspeicher der HAL (Zeropage; die Spiellogik belegt $10-$43, die Musik $F7-$FA)
 .const sp  = $50                 ; Zeiger (2 Byte) auf Quelle bzw. Bildschirmzelle
 .const cp  = $52                 ; Zeiger (2 Byte) auf Ziel bzw. Farb-RAM-Zelle
-.const pt0 = $54                 ; Hilfsbyte 0 (Kachelnummer, Zwischenwerte)
+.const pt0 = $54                 ; Hilfsbyte 0 (Tile-Nummer, Zwischenwerte)
 .const pt1 = $55                 ; Hilfsbyte 1 (Zeile; Bit 8 der Held-x-Koordinate)
 .const pt2 = $56                 ; Hilfsbyte 2 (Spalte; Bit 8 der Gegner-x-Koordinate)
 
@@ -255,10 +255,10 @@ hal_unblank:
         sta $d011
         rts
 
-; ---------------------------------------------------------------- Kacheln
-; Eine Kachel besteht aus 2 x 2 Zeichen (16 x 16 Bildpunkte).  Kachel (Spalte c, Zeile k) liegt auf dem Bildschirm
+; ---------------------------------------------------------------- Tiles
+; Ein Tile besteht aus 2 x 2 Zeichen (16 x 16 Bildpunkte).  Tile (Spalte c, Zeile k) liegt auf dem Bildschirm
 ; in den Zeichenzellen (2c, 2k), (2c+1, 2k), (2c, 2k+1), (2c+1, 2k+1).  Die Adresse der Zeichenzeile 2k ist
-; $4400 + 80 * k (jede Zeichenzeile hat 40 Byte, eine Kachelzeile also 80).  Die Tabellen row80_lo/hi liefern diese Adressen.
+; $4400 + 80 * k (jede Zeichenzeile hat 40 Byte, eine Tile-Zeile also 80).  Die Tabellen row80_lo/hi liefern diese Adressen.
 row80_lo:
     .repeat 12, i
         .byte <(SCREEN + i * 80)
@@ -268,21 +268,21 @@ row80_hi:
         .byte >(SCREEN + i * 80)
     .endrepeat
 
-; hal_put_tile: legt eine Kachel auf den Bildschirm.  Eingang X = Spalte (0..19), Y = Zeile (0..11), A = Kachelnummer.
+; hal_put_tile: legt ein Tile auf den Bildschirm.  Eingang X = Spalte (0..19), Y = Zeile (0..11), A = Tile-Nummer.
 ;   Schritte: (1) Zeiger sp auf die obere linke Zeichenzelle = row80[Zeile] + 2 * Spalte,
 ;             (2) Zeiger cp auf die gleiche Zelle im Farb-RAM = sp + $9400 (Farb-RAM $D800 minus Bildschirm $4400),
-;             (3) die vier Zeichennummern der Kachel aus lv1_tiles holen (4 Byte je Kachel: oben links, oben rechts,
+;             (3) die vier Zeichennummern des Tiles aus lv1_tiles holen (4 Byte je Tile: oben links, oben rechts,
 ;                 unten links, unten rechts) und an Offsets 0, 1, 40, 41 schreiben,
-;             (4) die Farbe der Kachel (lv1_colors, ein Byte je Kachel) in alle vier Farb-RAM-Zellen schreiben.
-;   Die Kachelbeschreibung stammt aus dem Tilemap-Export von lv1; sie ist fuer alle vier Bilder gleich.  Aendert A, X, Y, sp, cp, pt0.
+;             (4) die Farbe des Tiles (lv1_colors, ein Byte je Tile) in alle vier Farb-RAM-Zellen schreiben.
+;   Die Tile-Beschreibung stammt aus dem Tilemap-Export von lv1; sie ist fuer alle vier Bilder gleich.  Aendert A, X, Y, sp, cp, pt0.
 hal_put_tile:
-        sta pt0                         ; Kachelnummer merken
+        sta pt0                         ; Tile-Nummer merken
         lda row80_lo,y                  ; sp = Adresse der Zeichenzeile 2 * Zeile
         sta sp
         lda row80_hi,y
         sta sp+1
         txa
-        asl a                           ; Spalte * 2 = Zeichenspalte der Kachel (jede Kachel ist 2 Zeichen breit)
+        asl a                           ; Spalte * 2 = Zeichenspalte des Tiles (jedes Tile ist 2 Zeichen breit)
         clc
         adc sp
         sta sp
@@ -299,7 +299,7 @@ hal_put_tile:
         asl a
         tax
         ldy #0
-        lda lv1_tiles,x                 ; Zeichen oben links der Kachel (X = Kachelnummer * 4)
+        lda lv1_tiles,x                 ; Zeichen oben links des Tiles (X = Tile-Nummer * 4)
         sta (sp),y
         iny
         lda lv1_tiles+1,x               ; oben rechts
@@ -311,7 +311,7 @@ hal_put_tile:
         lda lv1_tiles+3,x               ; unten rechts
         sta (sp),y
         ldx pt0
-        lda lv1_colors,x                ; Farbe der Kachel (Farb-RAM-Wert: Bit 3 = Mehrfarbe, Bits 0-2 = Zeichenfarbe)
+        lda lv1_colors,x                ; Farbe des Tiles (Farb-RAM-Wert: Bit 3 = Mehrfarbe, Bits 0-2 = Zeichenfarbe)
         ldy #0
         sta (cp),y
         iny
@@ -322,15 +322,15 @@ hal_put_tile:
         sta (cp),y
         rts
 
-; hal_draw_level: zeichnet das ganze Bild aus der Karte im RAM (LMAP): 12 Zeilen x 20 Spalten, je Kachel get_tile + hal_put_tile.
-;   Dauert einige Bilder lang (240 Kacheln); deshalb laeuft sie bei abgeschaltetem Bildschirm.  pt1 = Zeile, pt2 = Spalte.
+; hal_draw_level: zeichnet das ganze Bild aus der Map im RAM (LMAP): 12 Zeilen x 20 Spalten, je Tile get_tile + hal_put_tile.
+;   Dauert einige Bilder lang (240 Tiles); deshalb laeuft sie bei abgeschaltetem Bildschirm.  pt1 = Zeile, pt2 = Spalte.
 ;   Aendert A, X, Y, sp, cp, pt0..pt2.
 hal_draw_level:
         lda #0
         sta pt1                  ; Zeile
 .row:   lda #0
         sta pt2                  ; Spalte
-.col:   ldx pt2                         ; get_tile (Spiellogik): liefert die Kachelnummer an (X, Y) in A
+.col:   ldx pt2                         ; get_tile (Spiellogik): liefert die Tile-Nummer an (X, Y) in A
         ldy pt1
         jsr get_tile
         ldx pt2
@@ -386,10 +386,10 @@ copy1000:                        ; 1000 Byte von (sp) nach (cp)
         bne -
         rts
 
-; ---------------------------------------------------------------- Bild laden: Farben, Karte, Statuszeile
-; hal_load_level: A = Bildnummer.  Setzt die Mehrfarb-Farben 1 und 2 des Bildes ($D022/$D023: so sehen dieselben Kachel-
+; ---------------------------------------------------------------- Bild laden: Farben, Map, Statuszeile
+; hal_load_level: A = Bildnummer.  Setzt die Mehrfarb-Farben 1 und 2 des Bildes ($D022/$D023: so sehen dieselben Tile-
 ;   zeichen auf Wiese, in der Hoehle, in der Burg und am Himmel verschieden aus), die sechs Himmelsbalken (skyc),
-;   kopiert die Kachelkarte nach LMAP ($9000), zeichnet sie und die Statuszeile.  Aendert alle Register.
+;   kopiert die Tilemap nach LMAP ($9000), zeichnet sie und die Statuszeile.  Aendert alle Register.
 hal_load_level:
         sta pt0
         tax                             ; X = Bildnummer als Tabellenindex
@@ -409,8 +409,8 @@ hal_load_level:
         sta skyc+4
         lda lvl_sky5,x
         sta skyc+5
-        ; Karte nach LMAP kopieren
-        lda maps_lo,x                   ; Zeiger auf die Kartendaten dieses Bildes (Tabelle im Hauptprogramm)
+        ; Map nach LMAP kopieren
+        lda maps_lo,x                   ; Zeiger auf die Map-Daten dieses Bildes (Tabelle im Hauptprogramm)
         sta sp
         lda maps_hi,x
         sta sp+1

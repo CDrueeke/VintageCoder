@@ -44,7 +44,7 @@ projeinst-zuruecksetzen = Zurücksetzen
 projeinst-speichern = Speichern
 
 # Kontext: projeinst.rs, knopf
-projeinst-speichern-projekt-bauen = Speichern & Projekt bauen
+projeinst-speichern-projekt-bauen = Speichern & Build starten
 
 # Kontext: projeinst.rs, text
 projeinst-achtung-x = Achtung: { $x }
@@ -143,7 +143,7 @@ projeinst-gruppe-loeschen = Gruppe löschen
 projeinst-basic-dialekt = BASIC-Dialekt
 
 # Kontext: projeinst.rs, label
-projeinst-beim-bauen-nach-assembler-konvertieren = Beim Bauen nach Assembler konvertieren
+projeinst-beim-bauen-nach-assembler-konvertieren = Beim Build nach Assembler konvertieren
 
 # Kontext: projeinst.rs, pe_zeile
 projeinst-laufzeit-fuer = Laufzeit für
@@ -173,13 +173,13 @@ projeinst-datei-hinzufuegen = Datei hinzufügen:
 projeinst-quellen-und-startprogramm-p1-programme = Quellen und Startprogramm ({ $p1 } Programme)
 
 # Kontext: projeinst.rs, abschnitt
-projeinst-projekt-bauen-baut-die-gruppen-von = „Projekt bauen“ baut die Gruppen von oben nach unten, innerhalb einer Gruppe die Dateien von oben nach unten; in dieser Reihenfolge erscheinen auch die Ergebnisse. Ist kein ★ gesetzt, gilt das erste Programm als Startprogramm. ★ = Startprogramm (F5 / F6).
+projeinst-projekt-bauen-baut-die-gruppen-von = „Build starten“ verarbeitet die Gruppen von oben nach unten, innerhalb einer Gruppe die Dateien von oben nach unten; in dieser Reihenfolge erscheinen auch die Ergebnisse. Ist kein ★ gesetzt, gilt das erste Programm als Startprogramm. ★ = Startprogramm (F5 / F6).
 
 # Kontext: projeinst.rs, knopf
 projeinst-quellgruppe-hinzufuegen = Quellgruppe hinzufügen
 
 # Kontext: projeinst.rs, label
-projeinst-beim-projektbau-ein-diskettenabbild-erzeugen = Beim Projektbau ein Diskettenabbild erzeugen
+projeinst-beim-projektbau-ein-diskettenabbild-erzeugen = Beim Projekt-Build ein Diskettenabbild erzeugen
 
 # Kontext: projeinst.rs, pe_zeile
 projeinst-format = Format

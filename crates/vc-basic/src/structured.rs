@@ -31,7 +31,7 @@ impl Options {
     }
 }
 
-/// `blob "player.asm" with "song.asm"`: Maschinencode, den der Bau hinter dem BASIC-Text ins PRG legt.
+/// `blob "player.asm" with "song.asm"`: Maschinencode, den der Build hinter dem BASIC-Text ins PRG legt.
 #[derive(Clone, Debug, PartialEq)]
 pub struct BlobReq { pub file: String, pub with: Vec<String>, pub src: (String, usize), /// Name des Programms (`#asm "datei" as name`): eigener Namensraum `asm.name.label` und eigener Loader `@asm_name`; `None` wie bisher
     pub name: Option<String>,
@@ -108,7 +108,7 @@ impl Env {
     pub(crate) fn new(system: Option<&str>, consts: &[(String, i64)]) -> Env {
         let mut defs: HashMap<String, i64> = consts.iter().map(|(n, v)| (n.to_ascii_lowercase(), *v)).collect();
         let sys = system.map(|s| s.to_ascii_lowercase());
-        for (name, id) in [("c64", "c64"), ("c128", "c128"), ("plus4", "plus4"), ("vic20", "vic20"), ("mega65", "mega65"), ("atari", "atari8")] {
+        for (name, id) in [("c64", "c64"), ("c128", "c128"), ("plus4", "plus4"), ("c16", "c16"), ("vic20", "vic20"), ("mega65", "mega65"), ("atari", "atari8")] {
             defs.insert(format!("system_{name}"), (sys.as_deref() == Some(id)) as i64);
         }
         Env { system: sys, defs }
@@ -218,7 +218,7 @@ pub fn find_blobs(src: &str, file: &str, dirs: &[PathBuf], system: Option<&str>,
     if errs.is_empty() { Ok(out) } else { Err(errs) }
 }
 
-/// Quelltext nach dem Einsetzen der `include`-Anweisungen (für das Bauprotokoll): der Text und je Datei die Zahl der beitragenden Zeilen
+/// Quelltext nach dem Einsetzen der `include`-Anweisungen (für das Build-Protokoll): der Text und je Datei die Zahl der beitragenden Zeilen
 pub fn expanded_source(text: &str, file: &str, dirs: &[PathBuf], system: Option<&str>) -> Result<(String, Vec<(String, usize)>), Vec<Diagnostic>> {
     let (mut out, mut errs) = (vec![], vec![]);
     expand(text, file, dirs, 0, &mut out, &mut errs, &Env::new(system, &[]));

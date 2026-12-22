@@ -1,6 +1,6 @@
 .\" Erzeugt von "vcc man"; nicht von Hand ändern (Quelle: data/cli/*.json).
 .\" -*- coding: UTF-8 -*-
-.TH VCC\-MEDIA 1 "" "VintageCoder 0.4.0" "VintageCoder Handbuch"
+.TH VCC\-MEDIA 1 "" "VintageCoder 0.5.0" "VintageCoder Handbuch"
 .SH NAME
 vcc\-media \- Sprites, Zeichensätze, Songs und andere Mediendateien bearbeiten
 .SH ÜBERSICHT
@@ -47,7 +47,7 @@ Name der Datei ohne Endung; erlaubt sind Buchstaben, Ziffern, _ und \-.
 \fBZiel\fR
 .TP
 \fB\-\-profile\fR \fIid\fR
-Profil, das Art und Aufbau bestimmt (Sprite, Zeichensatz, Screen, Kacheln, Song, Palette ...). Erforderlich.
+Profil, das Art und Aufbau bestimmt (Sprite, Zeichensatz, Screen, Tiles, Song, Palette ...). Erforderlich.
 .TP
 \fB\-\-dir\fR \fIordner\fR
 Zielordner im Projekt (relativ zum aktuellen Ordner). Standard: Standardordner der Art: music für Songs, sonst graphics.
@@ -298,7 +298,7 @@ Mediendatei im Projekt (.vcsprite, .vcpmg, .vcchar, .vcscreen, .vctiles, .vcpal,
 Ausgabeformat: asm (.byte\-Daten und .const), inc (nur .const für Länge und, mit \-\-address, Adresse), bin, prg (mit Ladeadresse, braucht \-\-address), data (BASIC\-DATA mit @label), sbas (DATA für strukturiertes BASIC). POKEY\-Songs: asm oder rmt; PLAY\-Songs: bas oder data. Werte: asm, inc, bin, prg, data, sbas, rmt, bas. Standard: asm.
 .TP
 \fB\-\-label\fR \fIname\fR
-Marke der Daten im Quelltext; Teile bekommen ein Suffix. Standard: Name der Datei, \- durch _ ersetzt.
+Label der Daten im Quelltext; Teile bekommen ein Suffix. Standard: Name der Datei, \- durch _ ersetzt.
 .TP
 \fB\-\-address\fR \fIadresse\fR
 Ladeadresse für prg, Adresse für inc, bei rmt Ladeadresse des Moduls ($hex, 0xhex oder dezimal). Standard: bei rmt: $4000.
@@ -308,7 +308,7 @@ Ladeadresse für prg, Adresse für inc, bei rmt Ladeadresse des Moduls ($hex, 0x
 \fB\-\-data\-dir\fR \fIpfad\fR
 Ordner der Hardware\-Datenbank; sonst VC_DATA oder neben dem Programm.
 .SS Form migrate\-tiles
-alte Kachelkarten in Kachelsatz und Screen\-Bank umwandeln
+alte Tilemaps in Tileset und Screen\-Bank umwandeln
 .PP
 .PP
 \fBAllgemein\fR
@@ -558,13 +558,13 @@ Die Datei wird an Ort und Stelle geändert.
 .PP
 Der Projektordner ist der aktuelle Ordner; Pfade zu Projektdateien sind relativ dazu. Eine vorhandene Zieldatei wird nie überschrieben (Fehler).
 .PP
-Die Dateien entstehen in build/export/; der Befehl gibt Pfad und Größe je Datei aus. Bei der Ausgabe in mehreren Teilen (Screens: chars/attrs, Kacheln: tiles/map/colors) gibt es je Teil eine Datei bzw. einen Abschnitt.
+Die Dateien entstehen in build/export/; der Befehl gibt Pfad und Größe je Datei aus. Bei der Ausgabe in mehreren Teilen (Screens: chars/attrs, Tiles: tiles/map/colors) gibt es je Teil eine Datei bzw. einen Abschnitt.
 .PP
 Mediendateien lassen sich auch direkt mit #include einbinden; dafür ist dieser Export nicht nötig.
 .PP
 Der Projektordner ist der aktuelle Ordner; Pfade zu Projektdateien sind relativ dazu. Eine vorhandene Zieldatei wird nie überschrieben (Fehler).
 .PP
-Sucht im aktuellen Projektordner nach alten Kachelkarten (*.vctiles der Art tilemap). Dateien eines Ordners mit gleichem Kachelsatz ergeben einen Kachelsatz und eine Screen\-Bank. Die alten Dateien werden entfernt.
+Sucht im aktuellen Projektordner nach alten Tilemaps (*.vctiles der Art tilemap). Dateien eines Ordners mit gleichem Tileset ergeben ein Tileset und eine Screen\-Bank. Die alten Dateien werden entfernt.
 .PP
 Der Projektordner ist der aktuelle Ordner; Pfade zu Projektdateien sind relativ dazu. Eine vorhandene Zieldatei wird nie überschrieben (Fehler).
 .PP

@@ -6,12 +6,12 @@
 ; den einzigen Chip des Plus/4 fuer Bild UND Klang.
 ;
 ; SCHNITTSTELLE (vollstaendig in core.asm beschrieben; hier, was diese HAL dazu liefert und braucht)
-;   fuer den Kern:           hal_sfx (A = Effekt 0..7), hal_put_tile (X = Spalte, Y = Zeile, A = Kachel), hal_score_draw,
+;   fuer den Kern:           hal_sfx (A = Effekt 0..7), hal_put_tile (X = Spalte, Y = Zeile, A = Tile), hal_score_draw,
 ;                            sfx_on (Byte: ungleich 0, solange ein Effekt klingt)
 ;   fuer das Hauptprogramm:  hal_init, hal_wait_frame, hal_blank, hal_unblank, hal_title, hal_load_level (A = Bild),
 ;                            hal_update_sprites (liest h_px_l/h/h_py/h_fr und e_px_l/h/e_py/e_fr); ausserdem SCREEN, BGS, CH_BLANK,
 ;                            TED_MC1/TED_MC2 und die Tabelle skyc (von show_title direkt benutzt)
-;   interne Hilfen:          hal_draw_level (alle 240 Kacheln aus LMAP zeichnen, benutzt get_tile des Kerns), hal_hud, put0/put23,
+;   interne Hilfen:          hal_draw_level (alle 240 Tiles aus LMAP zeichnen, benutzt get_tile des Kerns), hal_hud, put0/put23,
 ;                            put_bcd, set_ptrs, put_cell, restore, compose, char_addr, forget_figures, sfx_update, music_play, irq
 ;   Die HAL liest vom Kern: lvl, sc0..sc2 und die Ausgabewerte; aus lib/levels.inc: lvl_mc1/2, lvl_sky0..5, char_col, txt_hud,
 ;   txt_lv_lo/hi, CH_DIGIT0, CH_STAR, hero_lo/hi, enemy_lo/hi, sfx_tab, mus1_lo/hi, mus2_lo/hi; aus dem
@@ -46,7 +46,7 @@
 ;       Tonhoehe: ein 10-Bit-Wert N je Stimme ergibt die Frequenz  f = 110840,5 / (1024 - N)  Hz  (PAL-TED); je groesser N, desto hoeher
 ;       der Ton.  Der Generator rechnet die Notenfrequenzen mit genau dieser Formel in N um.
 ;
-; SPEICHERPLAN: $1001 Programm  $4000 Zeichensatz  $4800 Tabellen und Figurenbilder  $6800 Bilddaten  $9000 Bildkarte  $9400 Hintergrundkopie
+; SPEICHERPLAN: $1001 Programm  $4000 Zeichensatz  $4800 Tabellen und Figurenbilder  $6800 Bilddaten  $9000 Bild-Map  $9400 Hintergrundkopie
 ;               $0800 Farb-RAM  $0C00 Bildschirm  $FF00-$FF3F TED-Register (immer sichtbar, auch bei ausgeschaltetem ROM)
 ;               Der Plus/4 hat 64 KB RAM; nach dem Abschalten des ROMs ($FF3F) gehoert dieses ganze RAM dem Programm, auch $FFFA-$FFFF.
 ; ZEROPAGE:    $80-$B3 Spiellogik, $C0-$E3 diese Datei (der Plus/4 braucht nach dem Abschalten des Betriebssystems keine Zeropage mehr).
@@ -290,12 +290,12 @@ put_cell:
         sta (cp),y
         rts
 
-; hal_put_tile: X = Spalte (0..19), Y = Zeile (0..11), A = Kachelnummer: die vier Zeichen der Kachel (aus der exportierten Kachelliste) in die
-;   2 x 2 Zellen schreiben.  Aendert alle Register, sp, bp, cp, pt0.  Der Kachelsatz hg (Export graphics/hg.vctiles) gilt fuer alle vier Bilder.
-;   Das Spiel denkt in Kacheln zu 2 x 2 Zeichen (20 x 12 Kacheln = 40 x 24 Zellen); die Zeichentabellen hg_c0..hg_c3 des Kachelsatzes
-;   enthalten je Kachel die vier Zeichencodes (oben links, oben rechts, unten links, unten rechts), je Tabelle ein Byte je Kachel.  Versatz 40 = naechste Zeile.
+; hal_put_tile: X = Spalte (0..19), Y = Zeile (0..11), A = Tile-Nummer: die vier Zeichen des Tiles (aus der exportierten Tile-Liste) in die
+;   2 x 2 Zellen schreiben.  Aendert alle Register, sp, bp, cp, pt0.  Der Tileset hg (Export graphics/hg.vctiles) gilt fuer alle vier Bilder.
+;   Das Spiel denkt in Tiles zu 2 x 2 Zeichen (20 x 12 Tiles = 40 x 24 Zellen); die Zeichentabellen hg_c0..hg_c3 des Tilesets
+;   enthalten je Tile die vier Zeichencodes (oben links, oben rechts, unten links, unten rechts), je Tabelle ein Byte je Tile.  Versatz 40 = naechste Zeile.
 hal_put_tile:
-        sta pt0                  ; Kachelnummer = Index in die vier Zeichentabellen hg_c0..hg_c3
+        sta pt0                  ; Tile-Nummer = Index in die vier Zeichentabellen hg_c0..hg_c3
         txa
         asl a
         tax                      ; Zellspalte = 2 * Spalte
@@ -320,7 +320,7 @@ hal_put_tile:
         ldy #41
         jmp put_cell
 
-; hal_draw_level: alle 20 x 12 Kacheln aus der Bildkarte LMAP auf den Bildschirm zeichnen (get_tile liest sie aus der Spiellogik).
+; hal_draw_level: alle 20 x 12 Tiles aus der Bild-Map LMAP auf den Bildschirm zeichnen (get_tile liest sie aus der Spiellogik).
 ;   pt3 = Zeile, pt2 = Spalte.  Aendert alle Register, sp, bp, cp, pt0..pt3.
 hal_draw_level:
         lda #0
@@ -389,7 +389,7 @@ forget_figures:
         rts
 
 ; ---------------------------------------------------------------- Bild laden: A = Bildnummer
-; hal_load_level: Farben (Farbe 1, Farbe 2, Himmelsbalken), Karte nach LMAP, Bild und Statuszeile zeichnen.  Aendert alle Register.
+; hal_load_level: Farben (Farbe 1, Farbe 2, Himmelsbalken), Map nach LMAP, Bild und Statuszeile zeichnen.  Aendert alle Register.
 hal_load_level:
         tax
         lda lvl_mc1,x
@@ -408,7 +408,7 @@ hal_load_level:
         sta skyc+4
         lda lvl_sky5,x
         sta skyc+5
-        lda levels_screens_lo,x  ; Kachelkarte des Bildes (240 Byte = 20 x 12) aus der Screen-Bank levels ...
+        lda levels_screens_lo,x  ; Tilemap des Bildes (240 Byte = 20 x 12) aus der Screen-Bank levels ...
         sta dp
         lda levels_screens_hi,x
         sta dp+1
@@ -437,8 +437,8 @@ put23:  sta SCREEN+920,x
         sta COLORRAM+920,x
         rts
 
-; hal_hud: Statuszeile (Zeile 0) und Laufschrift (Zeile 23, die letzte; sie ist die untere Zeichenzeile der Kachelzeile 11 und
-;   ueberschreibt dort die Kacheln).  Schreibt in Bildschirm, Hintergrundkopie und Farb-RAM.  Aendert alle Register, pt0, pt1, dp.
+; hal_hud: Statuszeile (Zeile 0) und Laufschrift (Zeile 23, die letzte; sie ist die untere Zeichenzeile der Tile-Zeile 11 und
+;   ueberschreibt dort die Tiles).  Schreibt in Bildschirm, Hintergrundkopie und Farb-RAM.  Aendert alle Register, pt0, pt1, dp.
 hal_hud:
         ldx #0
 -       lda txt_hud,x            ; "HUGO 000000   BILD 1/4   LEBEN": 30 Zeichen

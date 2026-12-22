@@ -20,6 +20,7 @@ export const SUBS: Partial<Record<Mode, Section[]>> = {
     { id: "einstellungen", label: "nav-projekt-einstellungen", title: "view-title-projekt-einstellungen", stage: "P2" },
     { id: "ausgabe", label: "nav-projekt-ausgabe", title: "view-title-projekt-ausgabe", stage: "P3" },
     { id: "export", label: "nav-projekt-export", title: "view-title-projekt-export", stage: "P3" },
+    { id: "struktur", label: "nav-projekt-struktur", title: "view-title-projekt-struktur", stage: "P4" },
   ],
   grafik: [
     { id: "sprites", label: "nav-grafik-sprites", title: "view-title-sprites", stage: "E3", feature: "sprite" },
@@ -33,6 +34,7 @@ export const SUBS: Partial<Record<Mode, Section[]>> = {
     { id: "disk", label: "nav-daten-disk", title: "view-title-disk", stage: "E2", feature: "disk" },
     { id: "hex", label: "nav-daten-hex", title: "view-title-hex", stage: "E11", feature: "hex" },
     { id: "speicher", label: "nav-daten-speicher", title: "view-title-speicher", stage: "E11", feature: "memmap" },
+    { id: "register", label: "nav-daten-register", title: "view-title-register", stage: "E14" },
   ],
 };
 

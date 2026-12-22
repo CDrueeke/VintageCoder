@@ -1,0 +1,56 @@
+{
+  "system": "vic20",
+  "style": "vic20",
+  "dialects": ["vic_basic_2"],
+  "kinds": ["charset", "screen"],
+  "protect": "top",
+  "sources": {
+    "measured": "docs/data-loader-s1.md und docs/data-loader-s4.md (VICE 3.10, xvic PAL)",
+    "readUsPerByte": "gemessen mit dem erzeugten Loader: 512 Byte in 3,3 s (docs/data-loader-s4.md, Ladezeiten)",
+    "charset": "Zeichensatz bei $1C00: 64 Zeichen bis $1DFF, darueber liegt der Bildschirm",
+    "expanded": "ab 8 KB: Bildschirm $1000, Farb-RAM $9400, kein eigener Zeichensatz"
+  },
+  "basicTop": 7680,
+  "graphicsWindow": [4096, 7680],
+  "charsets": [7168],
+  "charsetChars": 64,
+  "screen": 7680,
+  "colorRam": 38400,
+  "screenSize": [22, 23],
+  "ramAt": [[7168, 7680]],
+  "readUsPerByte": 6400,
+  "memory": {
+    "8k": {
+      "screen": 4096,
+      "colorRam": 37888,
+      "basicTop": 16384,
+      "graphicsWindow": [8192, 16384],
+      "charsets": [],
+      "ramAt": [[8192, 16384]]
+    },
+    "16k": {
+      "screen": 4096,
+      "colorRam": 37888,
+      "basicTop": 24576,
+      "graphicsWindow": [8192, 24576],
+      "charsets": [],
+      "ramAt": [[8192, 24576]]
+    },
+    "24k": {
+      "screen": 4096,
+      "colorRam": 37888,
+      "basicTop": 32768,
+      "graphicsWindow": [8192, 32768],
+      "charsets": [],
+      "ramAt": [[8192, 32768]]
+    },
+    "35k": {
+      "screen": 4096,
+      "colorRam": 37888,
+      "basicTop": 32768,
+      "graphicsWindow": [8192, 32768],
+      "charsets": [],
+      "ramAt": [[8192, 32768]]
+    }
+  }
+}

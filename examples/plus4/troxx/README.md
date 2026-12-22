@@ -60,7 +60,7 @@ Am Kopf von `main.asm` stehen die Schalter (`.const`, mit `-D NAME=0` überschre
 | `FX_FLASH` | 1 | Aufblitzen beim Füllen |
 | `FX_SHADE` | 1 | Helligkeitsverlauf der Füllungen und Farbband je Rechteckzeile |
 
-Test- und Dauerlaufschalter: `AUTOPLAY=1` (der Rechner spielt selbst, kein Titelbild), `AUTO_PLAYERS=2` (dabei zwei Spieler), `AUTOGOD=1` (unverwundbar), `TESTDEMO=1` (Zähler im RAM ab `$5030` und hexadezimal in Zeile 1: Bilder, Spiele, höchste Stufe), `LIVES0=n`, `START_SPEED=n`, `LAYOUT2_LEVEL=n`, `TESTSCORE=$nn` (Startpunkte), `SCRIPT=1` oder `2` (Joystickeingaben aus `tools/script*.inc`), `TESTPAD=1` (Hüllen für die kurzen Testroutinen). Bauen einer Variante:
+Test- und Dauerlaufschalter: `AUTOPLAY=1` (der Rechner spielt selbst, kein Titelbild), `AUTO_PLAYERS=2` (dabei zwei Spieler), `AUTOGOD=1` (unverwundbar), `TESTDEMO=1` (Zähler im RAM ab `$5030` und hexadezimal in Zeile 1: Bilder, Spiele, höchste Stufe), `LIVES0=n`, `START_SPEED=n`, `LAYOUT2_LEVEL=n`, `TESTSCORE=$nn` (Startpunkte), `SCRIPT=1` oder `2` (Joystickeingaben aus `tools/script*.inc`), `TESTPAD=1` (Hüllen für die kurzen Testroutinen). Build einer Variante:
 
 ```bash
 vcc asm main.asm --target plus4 --cpu 7501 --illegals deny -o troxx_auto.prg -D AUTOPLAY=1 -D AUTOGOD=1 -D TESTDEMO=1
@@ -104,7 +104,7 @@ TED: Bildschirm `$0C00`, Farbspeicher `$0800` (`$FF14` = `$08`), Zeichensatz `$4
 | `hiscore.asm`, `disk.asm` | Bestenliste und Plattenzugriff über das KERNAL |
 | `data.inc`, `charset.asm` | Tabellen, Grafikzeichen (erzeugt) |
 | `KOPIEN.txt` | Liste der aus der Referenzfassung kopierten Routinen |
-| `troxx.vctest`, `troxx_kurz.vctest`, `troxx_regel0.vctest` | Tests (die letzte Datei mit `ENEMY_DESTROYS_LINES=0`, gebaut von `tools/build_regel0.sh`) |
+| `troxx.vctest`, `troxx_kurz.vctest`, `troxx_regel0.vctest` | Tests (die letzte Datei mit `ENEMY_DESTROYS_LINES=0`, erzeugt von `tools/build_regel0.sh`) |
 | `tools/` | `gen_charset.py`, `gen_tests.py`, `build_pad.sh`, `build_regel0.sh`, `testpad.inc`, Eingabeskripte |
 
 Die Texte auf dem Bildschirm sind englisch und kurz (wie im Mockup); sie stehen an einer Stelle in `hud.asm`.
@@ -122,10 +122,10 @@ Das Werkzeug vergleicht die Kopien nach Entfernen von Kommentaren und Leerzeilen
 ## Tests
 
 ```bash
-vcc build                                   # baut build/main.prg und build/disk.d64
+vcc build                                   # erzeugt build/main.prg und build/disk.d64
 python3 tools/gen_tests.py                  # erzeugt troxx.vctest und troxx_kurz.vctest neu (nur nötig nach Änderungen an den Adressen in main.asm)
 vcc test --backend vice                     # troxx.vctest: statische Prüfungen (Größe, Überlappung, Zeropage) und Routinen im Emulator (xplus4)
-tools/build_pad.sh vcc                      # baut build/pad.prg (mit Hüllen, siehe tools/testpad.inc)
+tools/build_pad.sh vcc                      # erzeugt build/pad.prg (mit Hüllen, siehe tools/testpad.inc)
 vcc test troxx_kurz.vctest --backend vice   # sehr kurze Routinen
 tools/build_regel0.sh vcc                   # baut build0/main.prg mit ENEMY_DESTROYS_LINES=0
 vcc test troxx_regel0.vctest --backend vice # dieselben Fälle der Regel 16.2 mit abgeschalteter Regel

@@ -1,1121 +1,1211 @@
 {
- "hinweis": "Quelle der Wahrheit für Handbuchbilder. id, kapitel, status (vorhanden = PNG in diesem Ordner und Bild im Text; offen = noch nicht aufgenommen, im Text steht der Platzhalter), alt/caption (deutsch), alt_en/caption_en (englisch), optional mangel (Hinweis für die Neuaufnahme). Bilder entstehen mit ui/tools/handbuchbilder.sh; Prüfung: tools/check_bildplatzhalter.py.",
- "bilder": [
-  {
-   "id": "ui-gesamt",
-   "kapitel": "oberflaeche",
-   "alt": "Das Hauptfenster im Bereich „Code“. Oben die Kopfzeile mit dem Projektnamen und den Hauptbereichen von „Startseite“ bis „Debug“. Links die Seitenleiste „PROJEKT“ mit dem Dateibaum, in der Mitte der Editor mit jumprun.asm, darunter die Ablage mit dem Reiter „Ausgabe“, rechts das Panel „Maschine“, ganz unten die Statusleiste.",
-   "caption": "Das Hauptfenster im Überblick: Kopfzeile, Seitenleiste, Editor, Ablage, Panel Maschine und Statusleiste.",
-   "status": "vorhanden",
-   "alt_en": "The main window in the area 'Code'. At the top is the header with the project name and the main areas from 'Home' to 'Debug'. On the left is the sidebar 'PROJECT' with the file tree, in the middle the editor with jumprun.asm, below it the tray with the tab 'Output', on the right the panel 'Machine', and at the bottom the status bar.",
-   "caption_en": "The main window at a glance: header, sidebar, editor, tray, machine panel and status bar."
-  },
-  {
-   "id": "editor-syntax",
-   "kapitel": "editor",
-   "alt": "Der Code-Bereich mit der Datei jumprun.asm: links die Seitenleiste mit dem Projektbaum, in der Mitte der Assembler-Quelltext mit Zeilennummern und farbiger Hervorhebung für Kommentare, Befehle, Zahlen und Namen. Unten die Statusleiste mit Zeile und Spalte.",
-   "caption": "Der Editor färbt Befehle, Zahlen, Namen und Kommentare unterschiedlich.",
-   "status": "vorhanden",
-   "alt_en": "The Code area with the file jumprun.asm: the sidebar with the project tree on the left, and in the middle the assembler source with line numbers and colored highlighting for comments, instructions, numbers, and names. The status bar at the bottom shows line and column.",
-   "caption_en": "The editor colors instructions, numbers, names, and comments differently."
-  },
-  {
-   "id": "editor-vervollstaendigung",
-   "kapitel": "editor",
-   "alt": "Der Code-Editor mit der Dateiliste links und dem Quelltext jumprun.asm. In der letzten Zeile steht „lda“ und darunter ist eine Vorschlagsliste offen mit „lda“ (Akkumulator laden), Konstanten wie TILE_CYC_LDA und Makros wie tile_draw.",
-   "caption": "Die Vorschlagsliste erscheint beim Tippen.",
-   "status": "vorhanden",
-   "alt_en": "The code editor with the file list on the left and the source jumprun.asm. The last line contains 'lda' and a suggestion list is open below it with lda (load accumulator), constants such as TILE_CYC_LDA and macros such as tile_draw.",
-   "caption_en": "The suggestion list appears while you type."
-  },
-  {
-   "id": "editor-falten",
-   "kapitel": "editor",
-   "alt": "Der Editor mit einem eingeklappten Abschnitt: In der Rinne neben den Zeilennummern steht ein Pfeil, die versteckten Zeilen fehlen.",
-   "caption": "Ein gefalteter Abschnitt: Der Pfeil in der Rinne klappt ihn wieder auf.",
-   "status": "vorhanden",
-   "alt_en": "The editor with one folded section: an arrow sits in the gutter next to the line numbers and the hidden lines are missing.",
-   "caption_en": "A folded section: the arrow in the gutter opens it again."
-  },
-  {
-   "id": "editor-kontextmenue",
-   "kapitel": "editor",
-   "alt": "Der Code-Editor mit der BASIC-Datei hello_basic.bas und geöffnetem Kontextmenü, der Cursor steht in Zeile 31. Die Einträge sind Ausschneiden und Kopieren (ausgegraut), Einfügen (markiert), Alles auswählen, Gehe zu Definition und Korrigieren (Quick-Fix) (beide ausgegraut), Kommentar umschalten, Gehe zu Zeile, Lesezeichen umschalten, Alles falten, Alles entfalten, Haltepunkt umschalten und die drei BASIC-Einträge zum Umwandeln und Neu nummerieren.",
-   "caption": "Das Kontextmenü des Editors in einer BASIC-Datei mit den drei BASIC-Einträgen am Ende.",
-   "status": "vorhanden",
-   "alt_en": "The code editor with the BASIC file hello_basic.bas and an open context menu, with the cursor in line 31. The entries are Cut and Copy (grayed out), Paste (highlighted), Select all, Go to definition and Quick fix (both grayed out), Toggle comment, Go to line, Toggle bookmark, Fold all, Unfold all, Toggle breakpoint and the three BASIC entries for converting and renumbering.",
-   "caption_en": "The editor context menu in a BASIC file with the three BASIC entries at the end."
-  },
-  {
-   "id": "editor-zeichenwaehler",
-   "kapitel": "editor",
-   "alt": "Der Zeichenwähler über dem Editor: ein Raster mit den Zeichen des Zeichensatzes, ein Zeichen ist ausgewählt, darunter die Wahl, ob es als Wert oder als Text eingefügt wird.",
-   "caption": "Der Zeichenwähler fügt ein Bildschirmzeichen als Wert oder als Text in den Quelltext ein.",
-   "status": "offen",
-   "alt_en": "The character picker over the editor: a grid of characters from the character set with one selected, and below it the choice to insert it as a value or as text.",
-   "caption_en": "The character picker inserts a screen character into the source as a value or as text."
-  },
-  {
-   "id": "editor-hilfe-f1",
-   "kapitel": "editor",
-   "alt": "Der Reiter „Code“ mit der Datei jumprun.asm. Über dem Quelltext steht ein kleines Fenster zum Befehl JSR („Unterprogramm aufrufen“) mit Adressierungsart, Opcode $20, 3 Bytes und 6 Zyklen.",
-   "caption": "Der Editor zeigt zum Befehl JSR eine Kurzinfo mit Opcode, Bytes und Zyklen.",
-   "status": "vorhanden",
-   "alt_en": "The 'Code' tab with the file jumprun.asm. Above the source text a small window describes the JSR instruction, with addressing mode, opcode $20, 3 bytes and 6 cycles.",
-   "caption_en": "The editor shows a short info box for the JSR instruction with opcode, bytes and cycles."
-  },
-  {
-   "id": "editor-suchen",
-   "kapitel": "editor",
-   "alt": "Die Code-Ansicht mit jumprun.asm und geöffneter Suchleiste über dem Text. Das Suchfeld enthält „jsr“, daneben stehen „Weiter“, „Zurück“, „Alle“ und die Optionen „Groß/Klein“, „Regulärer Ausdruck“ und „Ganzes Wort“. Darunter liegt das Feld „Ersetzen durch“ mit „Ersetzen“ und „Alle ersetzen“.",
-   "caption": "Die Suchleiste mit Ersetzen über dem Quelltext.",
-   "status": "vorhanden",
-   "alt_en": "The code view with jumprun.asm and the search bar open above the text. The search field contains jsr, next to it are the buttons next, previous and all and the options match case, regexp and by word. Below is the field Replace with and the buttons replace and replace all.",
-   "caption_en": "The search bar with replace, above the source text."
-  },
-  {
-   "id": "bauprotokoll",
-   "kapitel": "bauen-starten",
-   "alt": "Der Code-Bereich mit geöffneter Ablage auf der Seite Ausgabe. Sie zeigt oben die Knöpfe Kopieren und Leeren, dann Warnungen, die Schritte Ausgabe schreiben und Zwischendateien, das Format prg mit 16605 Bytes und in Grün die Zeile Fertig: 16.605 Bytes in build/jumprun.prg.",
-   "caption": "Das Bauprotokoll auf der Seite Ausgabe nach einem erfolgreichen Bau.",
-   "status": "vorhanden",
-   "alt_en": "The Code area with the tray below the editor open on the Ausgabe page. It shows the buttons Kopieren and Leeren at the top, then warnings, the steps Ausgabe schreiben and Zwischendateien, the format prg with 16605 bytes, and a green line Fertig: 16.605 Bytes in build/jumprun.prg.",
-   "caption_en": "The build log on the Ausgabe page after a successful build."
-  },
-  {
-   "id": "befehlspalette",
-   "kapitel": "oberflaeche",
-   "alt": "Die Befehlspalette über dem Code-Editor: oben das Suchfeld „Befehl oder Datei suchen ...“, darunter unter BEFEHLE eine Liste mit Einträgen wie „Über VintageCoder“, „Konfigurationsassistent ...“ und mehreren Markdown-Befehlen, teils mit Tastenkürzeln. Unten steht der Hinweis zur Bedienung mit Pfeiltasten und Esc.",
-   "caption": "Die Befehlspalette findet jeden Befehl und jede Datei.",
-   "status": "vorhanden",
-   "alt_en": "The command palette open over the code editor. The search field at the top reads 'Search for a command or file ...'. Below it, under COMMANDS, is a list with entries such as 'About VintageCoder', 'Setup assistant ...' and several Markdown commands, some with keyboard shortcuts. A hint line at the bottom explains arrow keys, Enter and Esc.",
-   "caption_en": "The command palette finds every command and file."
-  },
-  {
-   "id": "einstellungen",
-   "kapitel": "03",
-   "alt": "Die Einstellungen auf der Seite „Allgemein“: links die Seitenliste (Allgemein, Ziele und Hardware, ROMs, Aussehen, Editor, Toolchain, Tastenkürzel, Sicherung, Info und Update), rechts die Karten Sprache (Deutsch gewählt), Updates, Startbild, Hilfe, Projektordner und Einrichtung. Unten stehen die Knöpfe „Speichern“ und „Verwerfen“.",
-   "caption": "Die Einstellungen, Seite „Allgemein“.",
-   "status": "vorhanden",
-   "alt_en": "The settings on the General page: on the left the page list, on the right the cards for language (English selected), updates, splash screen, help, projects folder and setup. The buttons Save and Discard are at the bottom.",
-   "caption_en": "The settings, General page."
-  },
-  {
-   "id": "projekt-einstellungen",
-   "kapitel": "projekte",
-   "alt": "Der Bereich Projekt mit den Unterreitern Übersicht, Allgemein, Ziele, Quellen, Bauen und Starten, Diskette und Weitergeben; „Allgemein“ ist gewählt. Die Seite „Projekt: Allgemein“ zeigt die Felder „Name“ und „Beschreibung“, die Auswahl „Start-Programm“ mit jumprun.asm und einen ausgeschalteten Schalter zum Wiederherstellen der zuletzt geöffneten Dateien.",
-   "caption": "Die Projekt-Seite „Allgemein“ mit Name, Beschreibung und Start-Programm.",
-   "status": "vorhanden",
-   "alt_en": "The Projekt area with the sub tabs Uebersicht, Allgemein, Ziele, Quellen, Bauen und Starten, Diskette and Weitergeben; Allgemein is selected. The page Projekt: Allgemein shows the fields Name and Beschreibung, the choice Start-Programm set to jumprun.asm, and a switch (off) for restoring the last opened files.",
-   "caption_en": "The general project page with name, description and start program."
-  },
-  {
-   "id": "memory-map",
-   "kapitel": "09 · 19",
-   "alt": "Der Bereich Daten mit der Seite Speicher: links die Bereiche (Zeropage, Stack, BASIC, ROM, E/A, frei), in der Mitte eine Matrix aus 16 mal 16 Kästchen, nach Art gefärbt, rechts die Angaben zur gewählten Seite $08 mit Prüfungen und die Auswahl des Prozessorports.",
-   "caption": "Beispielansicht: die Speicherkarte mit 256 Seiten, nach Art gefärbt, und den Angaben zur gewählten Seite.",
-   "status": "vorhanden",
-   "alt_en": "The 'Data' area with the 'Memory' page: the areas (Zero page, Stack, BASIC, ROM, I/O, free (RAM)) on the left, a matrix of 16 by 16 squares colored by type in the middle, and on the right the details of the selected page $08 with checks and the choice of processor port.",
-   "caption_en": "Example view: the memory map with 256 pages colored by type and the details of the selected page."
-  },
-  {
-   "id": "debug-ueberblick",
-   "kapitel": "09",
-   "alt": "Die Debug-Ansicht (Reiter Debug aktiv): links die Spalte mit HALTEPUNKTE, BEOBACHTEN, SNAPSHOT und CHIPS, in der Mitte die Werkzeugleiste, der Disassembler ab $0AB1 und darunter der Speicher ab $0400, rechts REGISTER mit dem Zustand ANGEHALTEN, Stack und BILDSCHIRM mit dem Bild des Spiels.",
-   "caption": "Die Debug-Ansicht mit Haltepunkten, Disassembler, Speicher und Registern.",
-   "status": "vorhanden",
-   "alt_en": "The debug view with the Debug tab active. On the left are BREAKPOINTS, WATCH, SNAPSHOT and CHIPS. In the middle are the toolbar, the disassembly from $0AB1 and the memory from $0400. On the right are REGISTERS with the state PAUSED, STACK and SCREEN with the picture of the game.",
-   "caption_en": "The debug view with breakpoints, disassembly, memory and registers."
-  },
-  {
-   "id": "willkommen-seite",
-   "kapitel": "01 · 00 · 04",
-   "alt": "Die Startseite ohne offenes Projekt: der Titel VintageCoder, die Karten Neues Projekt, Projekt öffnen, Beispiel öffnen und Paket öffnen, der Link Projektdatei (.vcprj) wählen, der Abschnitt Zuletzt geöffnete Projekte (noch leer) und die Beispielprojekte mit Filtern je System und Karten mit Öffnen und Kopieren.",
-   "caption": "Die Startseite erscheint, solange kein Projekt offen ist.",
-   "status": "vorhanden",
-   "alt_en": "The start page with no project open: the title VintageCoder, the cards 'New project', 'Open project', 'Open example' and 'Open package', the link 'Choose project file (.vcprj) ...', the section 'Recently opened projects' (still empty), and the 'Example projects' with filters per system and cards with 'Open' and 'Copy ...'.",
-   "caption_en": "The start page appears as long as no project is open."
-  },
-  {
-   "id": "wizard-system",
-   "kapitel": "02",
-   "alt": "Der Projekt-Assistent im ersten Schritt: links die Liste der Zielsysteme mit einem gewählten System, darunter das Hardware-Profil mit der Anzeige „gültig“.",
-   "caption": "Im Assistenten das Zielsystem wählen.",
-   "status": "offen",
-   "alt_en": "The project wizard on its first step: the list of target systems on the left with one system selected, and below it the hardware profile with the status 'valid'.",
-   "caption_en": "Choose the target system in the wizard."
-  },
-  {
-   "id": "wizard-sprache",
-   "kapitel": "02",
-   "alt": "Der Dialog zum Anlegen eines Projekts, mittlere Spalte: oben die Wahl der Sprache, darunter die Vorlagenkarten.",
-   "caption": "Erst die Sprache, dann die Vorlage.",
-   "status": "offen",
-   "alt_en": "The dialog for creating a project, middle column: the language choice on top and the template cards below it.",
-   "caption_en": "First the language, then the template."
-  },
-  {
-   "id": "wizard-details",
-   "kapitel": "00 · 02",
-   "alt": "Der Projekt-Assistent auf der Seite mit den Projekt-Details: Projektname, Speicherort, Videonorm, Standard-Emulator, Startziel, Diskette und Zeichensatz, rechts die Vorschau der Dateistruktur.",
-   "caption": "Projektname, Speicherort und die Vorschau der Dateien im Projekt-Assistenten.",
-   "status": "offen",
-   "alt_en": "The project wizard on the project details page: project name, location, video standard, default emulator, start target, disk and character set, with a preview of the file structure on the right.",
-   "caption_en": "Project name, location and the file preview in the project wizard."
-  },
-  {
-   "id": "einstellungen-emulator",
-   "kapitel": "installation",
-   "alt": "Einstellungen, Seite „Ziele und Hardware“ mit gewähltem System Commodore 64. Die Karte „Emulatoren“ zeigt VICE x64sc (taktgenau) als Standard, das Programmfeld mit „automatisch“, die Knöpfe „Suchen“ und „Testen“ und die grüne Meldung „Gefunden“ mit dem Pfad. Darunter stehen „Startparameter“ (eingeklappt), „Entfernen“, „Emulator hinzufügen ...“ und unter „ECHTE HARDWARE“ der Knopf „Ultimate 64 / II+ (Netzwerk) anbinden“.",
-   "caption": "Die Emulator-Karte: Programm suchen und mit „Testen“ prüfen.",
-   "status": "vorhanden",
-   "alt_en": "Settings, page Targets and hardware with the Commodore 64 selected. The EMULATORS card shows VICE x64sc as the default, the program field set to automatic, the buttons Search and Test, and a green Found message with the path. Below are the collapsed Start parameters, the button Remove, Add emulator ... and, under REAL HARDWARE, the button Connect Ultimate 64 / II+ (network).",
-   "caption_en": "The emulator card: find the program and check it with Test."
-  },
-  {
-   "id": "einstellungen-mega65-hardware",
-   "kapitel": "20",
-   "alt": "Einstellungen, Seite „Ziele und Hardware“ mit gewähltem MEGA65: die Karte einer angebundenen Maschine mit dem Feld „Verbindung“ auf „Automatisch (empfohlen)“, dem Schalter „Ethernet nutzen“, der seriellen Schnittstelle und dem Knopf „Verbindung testen“.",
-   "caption": "Die Maschinenkarte eines echten MEGA65.",
-   "status": "vorhanden",
-   "alt_en": "Settings, page for targets and hardware with the MEGA65 selected: the card of a connected machine with the field Connection set to Automatic (recommended), the switch Use Ethernet, the serial port and the button Test connection.",
-   "caption_en": "The machine card of a real MEGA65."
-  },
-  {
-   "id": "einstellungen-roms",
-   "kapitel": "installation",
-   "alt": "Einstellungen, Seite ROMs. Links die Liste der Seiten, rechts die Knöpfe ROM-Ordner öffnen und Neu prüfen, der Schalter zum Mitbenutzen der ROMs anderer Programme, darunter ROM-Datei oder Zip wählen, ROMs anderer Programme suchen und Fundliste kopieren. Reiter je System (C64 gewählt) und je Rolle der Status Fehlt mit erwarteter Größe.",
-   "caption": "Die Seite ROMs zeigt je System und Rolle, ob eine Datei gefunden wurde; hier fehlen noch alle ROMs des C64.",
-   "status": "vorhanden",
-   "alt_en": "Settings, ROMs page. The list of pages is on the left. On the right are the buttons Open ROM folder and Check again, the switch for using the ROMs of other programs, then Choose ROM file or zip, Search ROMs of other programs and Copy list of finds. Tabs for each system (C64 selected) and for each role the status Missing with the expected size.",
-   "caption_en": "The ROMs page shows for each system and role whether a file was found; here all C64 ROMs are still missing."
-  },
-  {
-   "id": "argumente",
-   "kapitel": "08",
-   "alt": "Einstellungen, Seite „Ziele und Hardware“ mit gewähltem System Commodore 64. Der Bereich „Startparameter“ ist aufgeklappt und zeigt die eingeklappten Gruppen Ablauf, Bild, Ton, Laufwerk und Start von Datei, Eingabe, Monitor und Fehlersuche sowie Protokoll und Einstellungen, darunter das Feld „Weitere Parameter“ und Knöpfe zum Einfügen von Variablen wie {project} und {output}.",
-   "caption": "Die Startparameter des Emulators mit ihren Gruppen und den Variablen zum Einfügen.",
-   "status": "vorhanden",
-   "alt_en": "Settings, page Ziele und Hardware (targets and hardware) with the Commodore 64 selected. The section Startparameter (start parameters) is open and shows collapsed groups such as Ablauf, Bild and Ton, then the field Weitere Parameter and buttons for inserting variables like {project} and {output}.",
-   "caption_en": "The start parameters of the emulator with their groups and the variables you can insert."
-  },
-  {
-   "id": "ui-zonen",
-   "kapitel": "03",
-   "alt": "Hauptfenster mit ausgeblendeter Seitenleiste und ausgeblendetem Panel Maschine: der Editor nutzt die ganze Breite.",
-   "caption": "Bereiche lassen sich ausblenden.",
-   "status": "offen",
-   "alt_en": "Main window with the sidebar and the machine panel hidden: the editor uses the full width.",
-   "caption_en": "Areas can be hidden."
-  },
-  {
-   "id": "datei-neu-dialog",
-   "kapitel": "04",
-   "alt": "Der Dialog „Neue Datei“ liegt über dem Quelltext von jumprun.asm. Er hat ein Eingabefeld „Name (Pfad relativ zum gewählten Ordner)“, die Auswahl „Art“ mit dem Eintrag „Assembler (.asm)“ und die Knöpfe „Abbrechen“ und „Anlegen“.",
-   "caption": "Der Dialog „Neue Datei“ mit Name und Art.",
-   "status": "vorhanden",
-   "alt_en": "The dialog Neue Datei (new file) lies over the source of jumprun.asm. It has a name field, a choice called Art (type) set to Assembler (.asm), and the buttons Abbrechen and Anlegen.",
-   "caption_en": "The new file dialog with name and type."
-  },
-  {
-   "id": "datei-umbenennen-dialog",
-   "kapitel": "04",
-   "alt": "Über dem Code-Editor mit der Datei jumprun.asm liegt der kleine Dialog „Umbenennen“. Das Feld „Name (Pfad relativ zum gewählten Ordner)“ enthält den markierten Namen hal_c64.asm, darunter stehen die Knöpfe „Abbrechen“ und „Umbenennen“.",
-   "caption": "Der Dialog zum Umbenennen einer Datei.",
-   "status": "vorhanden",
-   "alt_en": "The small 'Rename' (rename) dialog over the code editor with the file jumprun.asm. The field 'Name (path relative to the chosen folder)' holds the selected name hal_c64.asm. Below it are the buttons 'Cancel' and 'Rename'.",
-   "caption_en": "The dialog for renaming a file."
-  },
-  {
-   "id": "drag-drop-rueckfrage",
-   "kapitel": "04",
-   "alt": "Die Rückfrage beim Ablegen von zwei Dateien auf das Fenster: je eine Zeile mit Haken, Name, Art, Ordner und Ziel, unten die Knöpfe zum Übernehmen und Abbrechen.",
-   "caption": "Beim Ablegen von Dateien fragt VintageCoder nach Name, Art und Ordner.",
-   "status": "offen",
-   "alt_en": "The question shown when two files are dropped on the window: one row per file with a check box, name, kind, folder and target, and the buttons to accept and cancel below.",
-   "caption_en": "When you drop files, VintageCoder asks for name, kind and folder."
-  },
-  {
-   "id": "projekt-uebersicht",
-   "kapitel": "04",
-   "alt": "Die Übersicht des Projekts: eine Karte mit Projektname, System, den Knöpfen „Bauen“ und „Starten“, Ort, Start-Programm und Emulator, darunter die Karte „Letzter Bau erfolgreich“ mit der Tabelle der erzeugten Dateien.",
-   "caption": "Die Übersicht des Projekts mit dem letzten Bau.",
-   "status": "vorhanden",
-   "alt_en": "The project overview: a card with project name, system, the buttons 'Build' and 'Run', location, start program and emulator, below it the card 'Last build succeeded' with the table of generated files.",
-   "caption_en": "The project overview with the last build."
-  },
-  {
-   "id": "bauen-knopf",
-   "kapitel": "02 · 08",
-   "alt": "Ausschnitt der Kopfzeile: das Symbol Bauen (Schraubenschlüssel), das Symbol Starten (Dreieck) und rechts daneben das Zielfeld C64.",
-   "caption": "Bauen und Starten in der Kopfzeile.",
-   "status": "vorhanden",
-   "alt_en": "Part of the header: the Build icon (wrench), the Run icon (triangle) and to their right the target field C64.",
-   "caption_en": "Build and Run in the header."
-  },
-  {
-   "id": "ui-reiter",
-   "kapitel": "03",
-   "alt": "Reiterleiste im Editor mit mehreren Reitern, einem Punkt für ungespeicherte Änderungen und dem Schließen-Kreuz.",
-   "caption": "Reiter im Editor.",
-   "status": "offen",
-   "alt_en": "Tab bar in the editor with several tabs, a dot for unsaved changes and the close cross.",
-   "caption_en": "Tabs in the editor."
-  },
-  {
-   "id": "projektbaum",
-   "kapitel": "04",
-   "alt": "Die Seitenleiste im Bereich Code mit dem Projektbaum: die Ordner graphics, lib (aufgeklappt) und music, darunter die Dateien, jumprun.asm ist hervorgehoben; oben die Knöpfe der Seitenleiste.",
-   "caption": "Der Projektbaum in der Seitenleiste.",
-   "status": "vorhanden",
-   "alt_en": "The sidebar in the Code area with the project tree: the folders graphics, lib (expanded) and music, below them the files, with jumprun.asm highlighted; the buttons of the sidebar are at the top.",
-   "caption_en": "The project tree in the sidebar."
-  },
-  {
-   "id": "ui-modus-code",
-   "kapitel": "03",
-   "alt": "Der Arbeitsbereich für Code: links die Seitenleiste mit dem Projektbaum, in der Mitte der Editor, rechts das Maschinen-Panel mit Gliederung und Memory Map, unter dem Editor die Ablage mit Ausgabe, Bauprotokoll, Probleme und Tests.",
-   "caption": "Der Arbeitsbereich für Code mit Editor, Maschinen-Panel und der Ablage darunter.",
-   "status": "offen",
-   "alt_en": "The code workspace: the sidebar with the project tree on the left, the editor in the middle, the machine panel on the right with outline and memory map, and below the editor the tray with output, build log, problems and tests.",
-   "caption_en": "The code workspace with the editor, the machine panel and the tray below the editor."
-  },
-  {
-   "id": "ui-modus-debug",
-   "kapitel": "03",
-   "alt": "Das Hauptfenster im Debug-Modus: rechts Register, Beobachten und Haltepunkte, unter dem Editor die Ablage mit Disassembler, Speicher und Emulator.",
-   "caption": "Der Debug-Modus (Beispielansicht).",
-   "status": "offen",
-   "alt_en": "The main window in debug mode: registers, watches and breakpoints on the right, and the tray below the editor with disassembler, memory and emulator.",
-   "caption_en": "The debug mode (example view)."
-  },
-  {
-   "id": "theme-hell-dunkel",
-   "kapitel": "03",
-   "alt": "Dasselbe Fenster links im dunklen und rechts im hellen Erscheinungsbild, durch eine Diagonale getrennt.",
-   "caption": "Dunkel und Hell.",
-   "status": "offen",
-   "alt_en": "The same window in the dark appearance on the left and the light appearance on the right, split by a diagonal line.",
-   "caption_en": "Dark and light."
-  },
-  {
-   "id": "roms-einrichten",
-   "kapitel": "installation",
-   "alt": "Der Assistent zum Einrichten der ROMs, Schritt Dateien ablegen: eine Ablagezone, der ROM-Ordner und die Knöpfe ROM-Ordner öffnen und Neu prüfen.",
-   "caption": "ROM-Dateien legst du in den ROM-Ordner oder ziehst sie auf die Ablagezone.",
-   "status": "offen",
-   "alt_en": "The ROM setup wizard at the step for placing files: a drop zone, the ROM folder, and the buttons to open the ROM folder and to check again.",
-   "caption_en": "Put ROM files in the ROM folder or drop them on the drop zone."
-  },
-  {
-   "id": "editor-ersetzen",
-   "kapitel": "05",
-   "alt": "Die Suchleiste im Editor mit einem zweiten Feld zum Ersetzen und den Knöpfen zum Ersetzen und für Alle.",
-   "caption": "Ersetzen mit Cmd/Strg+Alt+F.",
-   "status": "offen",
-   "alt_en": "The search bar in the editor with a second field for the replacement text and the buttons for Replace and Replace all.",
-   "caption_en": "Replace with Cmd/Ctrl+Alt+F."
-  },
-  {
-   "id": "editor-gehe-zu",
-   "kapitel": "05",
-   "alt": "Über dem Quelltext von jumprun.asm liegt der Dialog Gehe zu Zeile mit dem Feld Zeilennummer (1 bis 266), in dem 22 steht, und den Knöpfen Abbrechen und Gehe zu. Im Editor ist Zeile 22 markiert.",
-   "caption": "Der Dialog Gehe zu Zeile springt zu einer Zeilennummer.",
-   "status": "vorhanden",
-   "alt_en": "A dialog called Gehe zu Zeile lies over the source of jumprun.asm. It has the field Zeilennummer (1 bis 266) containing 22, and the buttons Abbrechen and Gehe zu. Line 22 is highlighted in the editor.",
-   "caption_en": "The Gehe zu Zeile dialog jumps to a line number."
-  },
-  {
-   "id": "editor-referenz",
-   "kapitel": "05",
-   "alt": "Der Referenz-Reiter im Tray unter dem Editor zum Befehl am Cursor: Erklärung, Adressierung, Opcode und Zyklen.",
-   "caption": "Die Referenz zum Befehl am Cursor.",
-   "status": "offen",
-   "alt_en": "The reference tab in the tray below the editor for the instruction at the cursor: explanation, addressing, opcode and cycles.",
-   "caption_en": "The reference for the instruction at the cursor."
-  },
-  {
-   "id": "debug-haltepunkt-gutter",
-   "kapitel": "09",
-   "alt": "Der Editor mit jumprun.asm: links an Zeile 69 (start: jsr hal_init) ein roter Haltepunkt-Punkt, die Zeile ist hervorgehoben. Die Statusleiste meldet „Debug: angehalten bei $0801“.",
-   "caption": "Beispielansicht: der rote Punkt links neben der Zeilennummer ist ein Haltepunkt.",
-   "status": "vorhanden",
-   "alt_en": "The editor with jumprun.asm: a red breakpoint dot at line 69 (start: jsr hal_init), and the line is highlighted. The status bar reads 'Debug: halted at $0801'.",
-   "caption_en": "Example view: the red dot to the left of the line number is a breakpoint."
-  },
-  {
-   "id": "debug-pc-zeile",
-   "kapitel": "09",
-   "alt": "Der Editor mit einer angehaltenen Zeile, die einen hellen Streifen trägt.",
-   "caption": "Beispielansicht: der helle Streifen zeigt die Zeile, an der das Programm steht; der Befehl in dieser Zeile ist noch nicht ausgeführt.",
-   "status": "offen",
-   "alt_en": "The editor with a paused line that has a bright stripe.",
-   "caption_en": "Example view: the bright stripe shows the line where the program stops; the instruction on that line has not run yet."
-  },
-  {
-   "id": "debug-register",
-   "kapitel": "09",
-   "alt": "Schmale Seitenspalte mit den Registern PC $081B, A $1B, X $00, Y $00 und SP $F6, der Flag-Leiste N, V, -, B, D, I, Z, C mit hervorgehobenem B und I, dem Stack von $01F7 bis $01FF, der noch leeren Bildschirmanzeige und Schaltern. Oben rechts steht „ANGEHALTEN“.",
-   "caption": "Die Debug-Spalte mit Registern, Flags, Stack und Bildschirm.",
-   "status": "vorhanden",
-   "alt_en": "A narrow side column with the registers PC $081B, A $1B, X $00, Y $00 and SP $F6, the flag bar N, V, -, B, D, I, Z, C with B and I highlighted, the stack from $01F7 to $01FF, the still empty screen area and some switches. At the top right it says 'PAUSED'.",
-   "caption_en": "The debug column with registers, flags, stack and screen."
-  },
-  {
-   "id": "debug-disassembler",
-   "kapitel": "09",
-   "alt": "Der Disassembler als Liste: pro Zeile ein Haltepunkt-Kreis, Adresse, Bytes, Befehl und rechts die Zyklenzahl. Die Zeile bei $081B ist hervorgehoben und trägt den Verweis programmtest.asm:55; dazwischen stehen Labels wie irq_handler:, next_color: und clear_text:.",
-   "caption": "Der Disassembler mit Adresse, Bytes, Befehl und Zyklen je Zeile.",
-   "status": "vorhanden",
-   "alt_en": "The disassembly as a list: each line has a breakpoint circle, address, bytes, instruction and the cycle count on the right. The line at $081B is highlighted and links to programmtest.asm:55; labels such as irq_handler:, next_color: and clear_text: stand between the lines.",
-   "caption_en": "The disassembly with address, bytes, instruction and cycles on each line."
-  },
-  {
-   "id": "debug-speicher",
-   "kapitel": "09",
-   "alt": "Oben die Werkzeugleiste und der Disassembler, darunter „Speicher ab $0400“ mit einem Hexdump: Adressen von 0400 bis 04F0 und 16 Bytes je Zeile, alle 20 (Leerzeichen), die Zeichenspalte bleibt deshalb leer.",
-   "caption": "Der Speicher unter dem Disassembler: je Zeile die Adresse und 16 Bytes in Hex.",
-   "status": "vorhanden",
-   "alt_en": "At the top the toolbar and the disassembly, below them 'Memory from $0400' with a hex dump: addresses 0400 to 04F0 and 16 bytes per row, all 20 (spaces), so the character column stays blank.",
-   "caption_en": "The memory below the disassembly: address and 16 bytes in hex on each line."
-  },
-  {
-   "id": "debug-beobachten",
-   "kapitel": "09",
-   "alt": "Schmale Seitenspalte der Debug-Ansicht mit den Bereichen „Haltepunkte“, „Beobachten“, „Snapshot“ und „Chips“. Unter „Beobachten“ stehen die Ausdrücke a, x und $d020 mit den Werten „$1B · 27“, „$00 · 0“ und „$F0 · 240“, jeweils mit einem Knopf zum Entfernen, darunter ein Eingabefeld und der Knopf „Hinzufügen“.",
-   "caption": "Der Bereich Beobachten mit drei Ausdrücken und ihren Werten in hexadezimaler und dezimaler Schreibweise.",
-   "status": "vorhanden",
-   "alt_en": "Narrow side column of the debug view with the sections 'Breakpoints', 'Watch', 'Snapshot' and 'Chips'. Under 'Watch' are the expressions a, x and $d020 with the values '$1B / 27', '$00 / 0' and '$F0 / 240', each with a button to remove it, then an input field and the button 'Add'.",
-   "caption_en": "The watch section with three expressions and their values in hexadecimal and decimal."
-  },
-  {
-   "id": "debug-bedingung",
-   "kapitel": "09",
-   "alt": "Die linke Spalte der Debug-Ansicht: unter Haltepunkte ein bedingter Haltepunkt der Art Ausführen an $080D mit der Bedingung if ($fb) == 9, darunter das Formular mit Art, Adresse, Bedingung und Ignorieren.",
-   "caption": "Ein bedingter Haltepunkt.",
-   "status": "vorhanden",
-   "alt_en": "The left column of the debug view: under Breakpoints one conditional breakpoint of the kind Execute at $080D with the condition if ($fb) == 9, below it the form with kind, address, condition and Ignore.",
-   "caption_en": "A conditional breakpoint."
-  },
-  {
-   "id": "debug-datenhaltepunkt",
-   "kapitel": "09",
-   "alt": "Die Liste der Haltepunkte mit einem Daten-Haltepunkt auf eine Zeropage-Adresse, der beim Schreiben anhält und als getroffen markiert ist.",
-   "caption": "Beispielansicht: ein Datenhaltepunkt hält bei jedem Schreiben auf die Adresse an.",
-   "status": "offen",
-   "alt_en": "The list of breakpoints with a data breakpoint on a zero page address that stops on write and is marked as hit.",
-   "caption_en": "Example view: a data breakpoint stops on every write to the address."
-  },
-  {
-   "id": "debug-momentaufnahme",
-   "kapitel": "09",
-   "alt": "Die linke Spalte der Debug-Ansicht mit dem Abschnitt Snapshot nach dem Erkennen: Bildschirm bei $0400, Zeichensatz im ROM, 0 Sprites, die Schalter „Sprites übernehmen“, „Kacheln aus dem Bildschirm bilden“ und „Zeichensatz aus dem ROM holen“, ein Namensfeld und der Knopf „Als Dateien sichern“.",
-   "caption": "Ein Snapshot sichert Bildschirm, Zeichensatz und Sprites aus dem angehaltenen Programm.",
-   "status": "vorhanden",
-   "alt_en": "The left column of the debug view with the Snapshot section after detection: screen at $0400, charset in ROM, 0 sprites, the switches 'Include sprites', 'Build tiles from the screen' and 'Fetch charset from ROM', a name field and the button 'Save as files'.",
-   "caption_en": "A snapshot saves screen, character set and sprites from the stopped program."
-  },
-  {
-   "id": "emulator-reiter",
-   "kapitel": "08 · 09",
-   "alt": "Das Maschinen-Panel rechts mit dem Reiter Bild in einer Debug-Sitzung vor dem ersten Bild: der Knopf zum Holen eines Bildes, zwei Optionen und der Hinweis, dass noch kein Bild da ist.",
-   "caption": "Beispielansicht, es läuft kein Emulator: der Reiter Bild vor dem ersten Bild.",
-   "status": "offen",
-   "alt_en": "The machine panel on the right with the Image tab in a debug session before the first image: the button to fetch an image, two options and the note that there is no image yet.",
-   "caption_en": "Example view, no emulator is running: the Image tab before the first image."
-  },
-  {
-   "id": "live-bild",
-   "kapitel": "09",
-   "alt": "Die rechte Spalte des Debug-Bereichs: Register, Stack und darunter der Bildschirm des angehaltenen Emulators mit dem Knopf „Bild aktualisieren“ und den Schaltern für laufende Aktualisierung.",
-   "caption": "Der Bildschirm des Emulators steht unter Registern und Stack.",
-   "status": "vorhanden",
-   "alt_en": "The right column of the Debug area: registers, stack and below them the screen of the paused emulator with the button to refresh the picture and the switches for continuous updates.",
-   "caption_en": "The emulator screen sits below registers and stack."
-  },
-  {
-   "id": "tests-panel",
-   "kapitel": "10",
-   "alt": "Der Code-Editor mit der Datei programmtest.asm. Unter dem Editor ist die Ablage mit dem Reiter „Tests“ geöffnet: Knöpfe „Alle ausführen“ und „Fehlgeschlagene“, die Auswahl „Ziel“ mit „VICE x64sc“, ein Filterfeld, das Häkchen „nur Fehler“ und die Angabe „8 von 20 bestanden“. Darunter stehen die statischen Prüfungen mit grünen Punkten und dem Wort „bestanden“.",
-   "caption": "Der Reiter „Tests“ in der Ablage mit der Liste der Prüfungen und ihren Ergebnissen.",
-   "status": "vorhanden",
-   "alt_en": "The code editor with the file programmtest.asm. Below the editor the tray is open on the tab 'Tests': buttons 'Run all' and 'Failed', the choice 'Target' set to 'VICE x64sc', a filter field, the checkbox 'errors only' and the text '8 of 20 passed'. Below that are the static checks with green dots and the word 'passed'.",
-   "caption_en": "The 'Tests' tab in the tray with the list of checks and their results."
-  },
-  {
-   "id": "tests-ergebnis",
-   "kapitel": "10",
-   "alt": "Der Bereich Code mit der Datei programmtest.asm und unten der Seite „Tests“. Die Liste zeigt Prüfungen mit grünen Punkten („bestanden“), einen gelben Eintrag „fehlgeschlagen“ und zwei „übersprungen“; oben steht „8 von 20 bestanden“. Rechts daneben stehen Zustand, Meldung und gemessener Wert des gewählten Tests und die Knöpfe „Zur Quelle“ und „Testdatei öffnen“.",
-   "caption": "Die Seite „Tests“ mit der Liste der Prüfungen und dem Ergebnis des gewählten Tests.",
-   "status": "vorhanden",
-   "alt_en": "The Code area with the file programmtest.asm and the 'Tests' page at the bottom. The list shows checks with green dots (passed), one yellow entry (failed) and two skipped ones; at the top it says that 8 of 20 passed. On the right are the state, message and measured value of the chosen test and the buttons 'Go to source' and 'Open test file'.",
-   "caption_en": "The 'Tests' page with the list of checks and the result of the chosen test."
-  },
-  {
-   "id": "zeichensatz-ueberblick",
-   "kapitel": "12",
-   "alt": "Der Zeichensatz-Editor im Bereich „Grafik“ mit der Datei chars.vcchar. Links die Zeichenmatrix „CHARS“ mit 256 Zeichen und den Bereichen „Alle“, „Buchstaben“, „Ziffern“, „Satzzeichen“ und „Frei“. In der Mitte die große Zeichenfläche mit Werkzeugleiste, rechts die Karten „VORSCHAU IM BILD“, „VORLAGE“, „ZEICHEN“, „FARBEN“ und „VERSCHIEBEN“.",
-   "caption": "Der Zeichensatz-Editor mit Zeichenmatrix, Zeichenfläche und den Karten rechts.",
-   "status": "vorhanden",
-   "alt_en": "The character set editor in the area 'Graphics' with the file chars.vcchar. On the left is the character matrix 'CHARS' with 256 characters and the ranges 'All', 'Letters', 'Digits', 'Punctuation' and 'Custom'. In the middle is the large drawing area with a toolbar. On the right are the cards 'PREVIEW IN THE PICTURE', 'TEMPLATE', 'CHARACTER', 'COLORS' and 'SHIFT'.",
-   "caption_en": "The character set editor with the character matrix, drawing area and the cards on the right."
-  },
-  {
-   "id": "zeichensatz-multicolor",
-   "kapitel": "12",
-   "alt": "Der Zeichensatz-Editor mit einem Multicolor-Zeichen: die Punkte sind doppelt so breit, rechts die Karte „Farben“ mit den vier Pixelwerten.",
-   "caption": "Im Multicolor-Modus sind die Punkte doppelt so breit; rechts wählst du die vier Farben.",
-   "status": "vorhanden",
-   "alt_en": "The character set editor with a multicolor character: the pixels are twice as wide, on the right the Colors card with the four pixel values.",
-   "caption_en": "In multicolor mode the pixels are twice as wide; you choose the four colors on the right."
-  },
-  {
-   "id": "sprite-c64",
-   "kapitel": "13",
-   "alt": "Der Reiter Grafik mit der Seite „Sprites“ und der Datei bit.vcsprite: links die Sprite-Dateien und vier Bilder, in der Mitte das 12x21 Pixel große Multicolor-Sprite einer Roboterfigur in Blau und Weiß, rechts die Karten „Farben“, „Sprite“ (Mehrfarbig an), „Vorschau im Spiel“ und „Verschieben“. Unter der Zeichenfläche steht der Hinweis „Keine Animation“.",
-   "caption": "Der Sprite-Editor mit einem Multicolor-Sprite.",
-   "status": "vorhanden",
-   "alt_en": "The 'Graphics' area with the 'Sprites' page and the file bit.vcsprite: on the left the sprite files and four frames, in the middle the 12x21 pixel multicolor sprite of a robot figure in blue and white, on the right the cards 'Colors', 'Sprite' ('Multicolor' on), 'Preview in the game' and 'Shift'. Below the drawing area a note says there is no animation.",
-   "caption_en": "The sprite editor with a multicolor sprite."
-  },
-  {
-   "id": "sprite-c64-multicolor",
-   "kapitel": "13",
-   "alt": "Die Seitenleiste des Sprite-Editors mit dem Schalter Mehrfarbig für das gewählte Bild, den Pixelwerten mit den beiden gemeinsamen Farben und den Sprite-Flags des Chips.",
-   "caption": "Modus, Pixelwerte und Flags eines Bildes.",
-   "status": "vorhanden",
-   "alt_en": "The sidebar of the sprite editor with the multicolor switch for the selected frame, the pixel values with the two shared colors and the sprite flags of the chip.",
-   "caption_en": "Mode, pixel values and flags of one frame."
-  },
-  {
-   "id": "sprite-atari-pmg",
-   "kapitel": "13",
-   "alt": "Der PMG-Editor für Atari: links die Sprite-Dateien und die Player P0 bis P3, in der Mitte das Raster eines Frames mit der Werkzeugleiste darüber, rechts die Farben, die Atari-Palette und die Breiten der Player.",
-   "caption": "Der PMG-Editor: links die Player, in der Mitte das Frame, rechts die Farben.",
-   "status": "vorhanden",
-   "alt_en": "The PMG editor for Atari: the sprite files and the players P0 to P3 on the left, the grid of one frame with the toolbar above it in the middle, and the colors, the Atari palette and the player widths on the right.",
-   "caption_en": "The PMG editor: players on the left, the frame in the middle, colors on the right."
-  },
-  {
-   "id": "bildschirm-editor",
-   "kapitel": "14",
-   "alt": "Der Bildschirm-Editor im Bereich Grafik mit der Datei title.vcscreen: links die Zeichenauswahl und die Liste der Bildschirm-Dateien, in der Mitte die 40 mal 25 große Textbildschirm-Fläche mit dem Titelbild „Hugo & Gumbo“ auf türkisem Grund, rechts die Karten für Größe, Farben des Systems, Zeichensatz und Ausgabe.",
-   "caption": "Der Bildschirm-Editor mit Zeichenauswahl, Bildschirm-Fläche und Einstellungen.",
-   "status": "vorhanden",
-   "alt_en": "The screen editor in the Graphics area with the file title.vcscreen. On the left are the character picker and the list of screen files. In the middle is the 40 by 25 text screen with the title picture 'Hugo & Gumbo' on a cyan background. On the right are the cards for size, system colors, character set and output.",
-   "caption_en": "The screen editor with character picker, screen area and settings."
-  },
-  {
-   "id": "kachel-editor",
-   "kapitel": "14",
-   "alt": "Der Kachel-Editor im Bereich Grafik mit der Datei hg.vctiles: links der Kachelsatz mit den Kacheln leer, gras, erde, ziegel und weiteren, in der Mitte die große 2 mal 2 Kachel und der Zeichenwähler mit einem Raster, rechts die Karten Kachel, Farbe, Eigenschaften, Größe der Kacheln, Zielzeichensatz und Kachel.",
-   "caption": "Der Kachel-Editor mit Kachelsatz, Kachelfläche und Zeichenwähler.",
-   "status": "vorhanden",
-   "alt_en": "The tile editor in the Graphics area with the file hg.vctiles. On the left is the tile set with the tiles leer, gras, erde, ziegel and more. In the middle are the large 2 by 2 tile and the character picker with a grid. On the right are the sections 'Tile', 'Color', 'Properties', 'Size of the tiles', 'Target charset' and 'Tile'.",
-   "caption_en": "The tile editor with tile set, tile area and character picker."
-  },
-  {
-   "id": "kachel-bank",
-   "kapitel": "14",
-   "alt": "Der Kachel-Editor: rechts die Auswahl des Zeichensatzes und das Zeichenraster der Kachelbank.",
-   "caption": "Zeichensatz und Bank der Kacheln.",
-   "status": "offen",
-   "alt_en": "The tile editor: on the right the character set selection and the character grid of the tile bank.",
-   "caption_en": "Character set and bank of the tiles."
-  },
-  {
-   "id": "kachel-karte",
-   "kapitel": "14",
-   "alt": "Der Bereich „Grafik“ mit dem Reiter „Karten“ im Projekt jumprun. Links die Kacheln des Kachelsatzes und die Schalter für Ebenen, in der Mitte die Karte „lv1“ mit Boden, Plattformen, Leitern und Münzen, rechts die Felder zu Name, Größe, Farben und Ausgabe. Unter der Karte stehen die vier Screens.",
-   "caption": "Der Karten-Editor mit Kachelsatz, Karte und den Einstellungen zur Karte.",
-   "status": "vorhanden",
-   "alt_en": "The 'Graphics' area with the tab 'Maps' in the project jumprun. On the left the tiles of the tile set and the switches for layers, in the middle the map 'lv1' with ground, platforms, ladders and coins, on the right the fields for name, size, colors and output. The four screens are listed below the map.",
-   "caption_en": "The map editor with tile set, map and the map settings."
-  },
-  {
-   "id": "palette-mega65",
-   "kapitel": "15",
-   "alt": "Der Paletten-Editor im Bereich „Grafik“ für die MEGA65-Palette pal mit 256 Farben. In der Mitte ein Raster aus 16 mal 16 Farbfeldern, das erste Feld ist gewählt. Rechts die Karten „FARBE 0“ mit Vorschau, Reglern „ROT“, „GRÜN“, „BLAU“, dem Feld „HEXWERT“ mit #000000, „IM EINSATZ“ und „AUSGABE“.",
-   "caption": "Der Paletten-Editor des MEGA65 mit 256 Farbfeldern und der Karte für den gewählten Eintrag.",
-   "status": "vorhanden",
-   "alt_en": "The palette editor in the area 'Graphics' for the MEGA65 palette pal with 256 colors. In the middle is a grid of 16 by 16 color cells with the first cell selected. On the right are 'COLOR 0' with a preview, the sliders 'RED', 'GREEN' and 'BLUE', the field 'HEX VALUE' with #000000, 'IN USE' and 'OUTPUT'.",
-   "caption_en": "The MEGA65 palette editor with 256 color cells and the card for the selected entry."
-  },
-  {
-   "id": "palette-atari",
-   "kapitel": "15",
-   "alt": "Die Farbkarte im Sprite-Editor für den Atari: die gewählte Spielerfarbe und darunter das Raster der 128 festen Farben mit der Palettenansicht Projekt, PAL oder NTSC.",
-   "caption": "Beim Atari wählst du eine von 128 festen Farben; die Videonorm ändert, wie sie aussehen.",
-   "status": "vorhanden",
-   "alt_en": "The color card in the sprite editor for the Atari: the selected player color and below it the grid of the 128 fixed colors with the palette view Project, PAL or NTSC.",
-   "caption_en": "On the Atari you pick one of 128 fixed colors; the video standard changes how they look."
-  },
-  {
-   "id": "tracker-ueberblick",
-   "kapitel": "16",
-   "alt": "Der Reiter Musik mit der Datei tune.vcsong: links Reihenfolge (Muster 1, 2, 1, 2), Instrumente Puls, Bass und Snare, in der Mitte die Werkzeugleiste mit Mitscrollen, Tempo, Zeilen, Oktave und Schritt und das Raster mit drei Stimmen, rechts die Karten „Instrument 00 · Puls“, „Klaviatur“ und „Lautstärke“. Der Cursor steht in Stimme 1 auf Zeile 00.",
-   "caption": "Der Tracker mit Reihenfolge, Raster mit drei Stimmen und Instrumenten.",
-   "status": "vorhanden",
-   "alt_en": "The 'Music' tab with the file tune.vcsong: on the left the order list (pattern 1, 2, 1, 2) and the instruments Puls, Bass and Snare, in the middle the toolbar with 'Follow playback', tempo, rows, octave and step and the grid with three voices, on the right the cards for instrument 00 Puls, keyboard and volume. The cursor is in voice 1 on row 00.",
-   "caption_en": "The tracker with order list, grid with three voices and instruments."
-  },
-  {
-   "id": "tracker-muster",
-   "kapitel": "16",
-   "alt": "Der Reiter „Musik“ mit tune.vcsong. Links Reihenfolge und Instrumente, in der Mitte die Werkzeugleiste, die Stimmen 1 bis 3 und das Muster-Raster mit Noten wie C-4 00 und C-2 01; der Cursor steht in Stimme 3, Reihe 01. Rechts das Instrument „Puls“ mit Klangform, Reglern und der Klaviatur mit Computertasten.",
-   "caption": "Das Muster-Raster mit drei Stimmen und rechts die Klaviatur.",
-   "status": "vorhanden",
-   "alt_en": "The 'Music' tab with tune.vcsong. On the left the order list and the instruments, in the middle the toolbar, voices 1 to 3 and the pattern grid with notes like C-4 00 and C-2 01; the cursor is in voice 3, row 01. On the right the instrument 'Puls' with waveform, sliders and the keyboard with computer keys.",
-   "caption_en": "The pattern grid with three voices and the keyboard on the right."
-  },
-  {
-   "id": "tracker-instrument",
-   "kapitel": "16",
-   "alt": "Der Reiter „Musik“ mit tune.vcsong. Rechts die Spalte „Instrument 01 · Bass“ mit den Klangformen (Säge gewählt), den Reglern Anschlag, Abfall, Halten und Ausklang, der Klaviatur und der Lautstärke. Links Reihenfolge und Instrumente, in der Mitte das Muster mit drei Stimmen.",
-   "caption": "Die rechte Spalte des Trackers mit Klangform, Hüllkurve, Klaviatur und Lautstärke.",
-   "status": "vorhanden",
-   "alt_en": "The 'Music' tab with tune.vcsong. On the right the column 'Instrument 01 - Bass' with the waveforms ('Saw' selected), the sliders 'Attack', 'Decay', 'Sustain' and 'Release', the keyboard and the volume. On the left the order list and instruments, in the middle the pattern with three voices.",
-   "caption_en": "The right column of the tracker with waveform, envelope, keyboard and volume."
-  },
-  {
-   "id": "tracker-huellkurve",
-   "kapitel": "16",
-   "alt": "Der Bereich Musik im Projekt musik mit der Reihenfolge und den Instrumenten links, dem Muster mit drei Stimmen in der Mitte und rechts der Karte „INSTRUMENT 00 · PULS“. Dort sind die Klangform „Rechteck“ gewählt und die Regler Anschlag, Abfall, Halten, Ausklang und Pulsbreite sowie die Klaviatur zu sehen. Eine gezeichnete Hüllkurve gibt es nicht.",
-   "caption": "Der Musik-Bereich: die Hüllkurve des Instruments stellst du rechts mit vier Reglern ein.",
-   "status": "vorhanden",
-   "alt_en": "The Musik (music) area in the project musik with the order list and instruments on the left, the pattern with three voices in the middle, and on the right the card INSTRUMENT 00 - PULS. The waveform Rechteck (pulse) is selected, and the sliders Anschlag, Abfall, Halten, Ausklang and Pulsbreite and the keyboard are visible. No drawn envelope curve is shown.",
-   "caption_en": "The music area: you set the envelope of the instrument on the right with four sliders."
-  },
-  {
-   "id": "tracker-hoerprobe",
-   "kapitel": "16",
-   "alt": "Der Reiter „Musik“ mit tune.vcsong. Über dem Muster-Raster stehen die Knöpfe der Stimmen 1, 2 und 3 und „Alle einblenden“. In Stimme 1 steht in Reihe 01 die Note C-3, der Cursor ist in Reihe 02; rechts ist auf der Karte „Klaviatur“ die Taste Z hervorgehoben.",
-   "caption": "Der Tracker mit der Stimmen-Leiste über dem Raster und der Klaviatur rechts.",
-   "status": "vorhanden",
-   "alt_en": "The 'Music' tab with tune.vcsong. Above the pattern grid are the buttons for voices 1, 2 and 3 and 'Show all'. Voice 1 has the note C-3 in row 01 and the cursor is in row 02; on the right the key Z is highlighted on the 'Keyboard' card.",
-   "caption_en": "The tracker with the voice bar above the grid and the keyboard on the right."
-  },
-  {
-   "id": "tracker-pokey",
-   "kapitel": "16",
-   "alt": "Ein POKEY-Instrument im Tracker: die Wahl der Verzerrung, die Hüllkurve je Bild als Reihe von Reglern und darunter das Feld „Hüllkurve wiederholt ab Bild“.",
-   "caption": "POKEY-Instrumente haben eine Verzerrung und eine Hüllkurve je Bild.",
-   "status": "vorhanden",
-   "alt_en": "A POKEY instrument in the tracker: the distortion choice, the per-frame envelope as a row of sliders and below it the field 'Envelope repeats from frame'.",
-   "caption_en": "POKEY instruments have a distortion and a per-frame envelope."
-  },
-  {
-   "id": "play-tracker",
-   "kapitel": "17",
-   "alt": "Der Editor für PLAY-Dateien: sechs Stimmen als Spalten, ein Schritt je Zeile, rechts die Einstellungen der Hüllkurve mit Klaviatur und Lautstärke.",
-   "caption": "Der PLAY-Tracker: sechs Stimmen als Spalten, ein Schritt pro Zeile.",
-   "status": "vorhanden",
-   "alt_en": "The editor for PLAY files: six voices as columns, one step per row, and on the right the envelope settings with keyboard and volume.",
-   "caption_en": "The PLAY tracker: six voices as columns, one step per row."
-  },
-  {
-   "id": "disk-studio",
-   "kapitel": "18",
-   "alt": "Der Bereich „Daten“ mit der Seite „Disk“ und dem Diskettenabbild beispiel.d64. Links die Karten „DISKETTE“, „BELEGUNG“ und „AKTIONEN“, in der Mitte das Verzeichnis mit den drei Dateien HUGO, GUMBO und MUSIK und die Belegungskarte, rechts die Sektoranzeige „SEKTOR 18/0“ als Hexdump.",
-   "caption": "Der Disk-Editor mit Verzeichnis, Belegungskarte und Sektoranzeige.",
-   "status": "vorhanden",
-   "alt_en": "The area 'Data' with the page 'Disk' and the disk image beispiel.d64. On the left are the sections 'DISK', 'USAGE' and 'ACTIONS'. In the middle are the directory with the three files HUGO, GUMBO and MUSIK and the allocation map. On the right is the sector view 'SECTOR 18/0' as a hex dump.",
-   "caption_en": "The disk editor with directory, allocation map and sector view."
-  },
-  {
-   "id": "disk-validieren",
-   "kapitel": "18",
-   "alt": "Der Disk-Editor nach dem Prüfen: Unter den Aktionen meldet der Prüfbericht „Keine Probleme gefunden.“",
-   "caption": "Prüfen untersucht BAM, Verzeichnis und Dateiketten und meldet die Befunde.",
-   "status": "vorhanden",
-   "alt_en": "The disk editor after the check: below the actions the Check report says 'No problems found.'",
-   "caption_en": "The check examines the BAM, the directory and the file chains and reports what it finds."
-  },
-  {
-   "id": "segmente-baenke",
-   "kapitel": "06",
-   "alt": "Das Panel „Maschine“ rechts neben dem Editor: System, Startziel und Zustand, die Knöpfe „Bauen“, „Starten“ und „Beenden“ und unter „Letzter Bau“ Quelle, Programm, Größe und die Tabelle der vier Segmente mit Nummer, von, bis und Länge.",
-   "caption": "Das Panel Maschine listet nach einem Bau die Segmente mit Anfangs- und Endadresse und Länge.",
-   "status": "vorhanden",
-   "alt_en": "The panel 'Machine' next to the editor: system, start target and state, the buttons 'Build', 'Run' and 'Stop', and under 'Last build' the source, program, size and the table of the four segments with number, from, to and length.",
-   "caption_en": "After a build, the Machine panel lists the segments with start and end address and length."
-  },
-  {
-   "id": "rom-verzeichnis",
-   "kapitel": "18",
-   "alt": "Einstellungen, Seite ROMs: je System ein Reiter, je Rolle der Status, die erwartete Größe und der Knopf „Auswählen …“.",
-   "caption": "Einstellungen, ROMs: Status je Rolle und Knopf „Auswählen …“.",
-   "status": "offen",
-   "alt_en": "Settings, ROMs page: one tab per system, and for each role the status, the expected size and the button 'Choose ...'.",
-   "caption_en": "Settings, ROMs: status for each role and the button 'Choose ...'."
-  },
-  {
-   "id": "projekt-neu-ergebnis",
-   "kapitel": "02",
-   "alt": "Das frisch angelegte Projekt hallo im Bereich Code: in der Seitenleiste der Ordner graphics, die Projektdatei hallo.vcprj und main.asm, in der Mitte der geöffnete Quelltext, unten der Tray unter dem Editor.",
-   "caption": "Das neue Projekt direkt nach dem Anlegen.",
-   "status": "vorhanden",
-   "alt_en": "The newly created project hallo in the Code area: the folder graphics, the project file hallo.vcprj and main.asm in the sidebar, the open source text in the middle and the tray below the editor.",
-   "caption_en": "The new project right after it was created."
-  },
-  {
-   "id": "asm-erstes-programm",
-   "kapitel": "06",
-   "alt": "Der Quelltext main.asm eines neuen Projekts im Editor, links in der Seitenleiste der Projektbaum.",
-   "caption": "main.asm aus der Vorlage, vor dem Ersetzen.",
-   "status": "vorhanden",
-   "alt_en": "The source file main.asm of a new project in the editor, with the project tree in the sidebar on the left.",
-   "caption_en": "main.asm from the template, before you replace it."
-  },
-  {
-   "id": "ausgabe-panel",
-   "kapitel": "08",
-   "alt": "Die Ablage unter dem Editor, Reiter Ausgabe, mit den Knöpfen Kopieren und Leeren und dem Protokoll eines Baus: Warnungen, Ausgabe schreiben, Zwischendateien und zuletzt „Fertig: 16.605 Bytes in build/jumprun.prg“.",
-   "caption": "Der Reiter Ausgabe meldet Bauen, Starten und Debuggen.",
-   "status": "vorhanden",
-   "alt_en": "The tray below the editor, Output tab, with the buttons Copy and Clear and the log of a build: warnings, Writing output, Intermediate files and finally 'Done: 16,605 bytes in build/jumprun.prg'.",
-   "caption_en": "The Output tab reports building, starting and debugging."
-  },
-  {
-   "id": "asm-fehler",
-   "kapitel": "06",
-   "alt": "Der Code-Bereich mit dem Quelltext jumprun.asm. Unter dem Editor zeigt die Ablage die Seite Probleme mit zwei roten Fehlern (E202 ungültige Hex-Zahl, E205 unbekannter Befehl) samt Zeilennummern und darunter zwei Hinweisen.",
-   "caption": "Die Seite Probleme listet Fehler mit Code, Beschreibung und Zeile.",
-   "status": "vorhanden",
-   "alt_en": "The Code area with the source file jumprun.asm. The tray below the editor shows the Problems page with two red errors (E202 invalid hex number, E205 unknown instruction) with line numbers, and two notes below them.",
-   "caption_en": "The Problems page lists errors with code, description, and line."
-  },
-  {
-   "id": "editor-fehlerzeile",
-   "kapitel": "05",
-   "alt": "Die Code-Ansicht mit jumprun.asm, gescrollt bis Zeile 301. In den Zeilen 299 und 300 stehen „lda #$zz“ und „xyz 5“, beide rot unterstrichen und mit einem roten Punkt am Rand. Die Statusleiste unten zeigt „2 Fehler · 2 Meldungen in anderen Dateien“.",
-   "caption": "Fehlerhafte Zeilen sind rot unterstrichen und am Rand markiert, die Statusleiste zählt die Fehler.",
-   "status": "vorhanden",
-   "alt_en": "The code view with jumprun.asm scrolled to line 301. Lines 299 and 300 contain lda #$zz and xyz 5, both underlined in red and marked with a red dot in the margin. The status bar at the bottom shows '2 errors - 2 messages in other files'.",
-   "caption_en": "Faulty lines are underlined in red and marked in the margin, and the status bar counts the errors."
-  },
-  {
-   "id": "basic-marken",
-   "kapitel": "07",
-   "alt": "Der BASIC-Quelltext hello_basic.bas ohne Zeilennummern: oben erklärende Kommentare, die Zeilen #numbering, #longnames und #define, weiter unten das Label @neu.",
-   "caption": "Labels (@name) im Quelltext; die Zeilennummern vergibt der Bau.",
-   "status": "vorhanden",
-   "alt_en": "The BASIC source hello_basic.bas without line numbers: explanatory comments at the top, the lines #numbering, #longnames and #define, and further down the label @neu.",
-   "caption_en": "Labels (@name) in the source; the build assigns the line numbers."
-  },
-  {
-   "id": "basic-langenamen",
-   "kapitel": "07",
-   "alt": "Der BASIC-Quelltext punkte.bas mit langen Variablennamen wie zaehler% und punkte; der Kommentar am Anfang erklärt, welche Kurznamen der Bau daraus bildet.",
-   "caption": "Lange Namen im Quelltext; beim Bauen entstehen eindeutige Kurznamen.",
-   "status": "vorhanden",
-   "alt_en": "The BASIC source punkte.bas with long variable names such as zaehler% and punkte; the comment at the top explains which short names the build makes of them.",
-   "caption_en": "Long names in the source; the build creates unique short names."
-  },
-  {
-   "id": "basic-nach-asm",
-   "kapitel": "07",
-   "alt": "Der Dialog zum Umwandeln von BASIC in Assembler mit Ausgabedatei, Zielsystem und den Optionen der Umwandlung.",
-   "caption": "BASIC in Assembler umwandeln.",
-   "status": "offen",
-   "alt_en": "The dialog for converting BASIC to assembly with output file, target system and the conversion options.",
-   "caption_en": "Convert BASIC to assembly."
-  },
-  {
-   "id": "zeichensatz-standard",
-   "kapitel": "12",
-   "alt": "Der Zeichensatz-Editor für font.vcchar: links FONT mit dem Raster der 256 Zeichen, den Knöpfen für BEREICHE (Alle, Buchstaben, Ziffern, Satzzeichen, Frei) und den ZEICHENSATZ-DATEIEN, in der Mitte die große Zeichenfläche für Zeichen 1 (A), rechts VORSCHAU IM BILD, die Karte VORLAGE mit einem C64-Zeichensatz zur Auswahl und „Vorlage laden“, der Satz „Selbst gestaltet, keine Vorlage geladen“ sowie ZEICHEN und FARBEN.",
-   "caption": "Der Zeichensatz-Editor mit der Karte Vorlage rechts; im Bild ein selbst begonnener Satz mit erst wenigen Zeichen.",
-   "status": "vorhanden",
-   "alt_en": "The character set editor for font.vcchar. On the left is the grid of 256 characters with the range buttons 'All', 'Letters', 'Digits', 'Punctuation' and 'Custom' and the character set files. In the middle is the large drawing area for character 1 (A). On the right are the preview, the template card with a C64 character set choice and a 'Load template' button, the note 'Designed by you, no template loaded', and the character and color cards.",
-   "caption_en": "The character set editor with the Template card on the right; shown here is a set of your own with only a few characters so far."
-  },
-  {
-   "id": "zeichensatz-png-import",
-   "kapitel": "12",
-   "alt": "Der Dialog zum Hinzufügen eines Zeichensatzes im Reiter Aus PNG-Raster mit Name, Dateiwahl, Profil und dem Häkchen, dass dunkle Pixel gesetzt sind.",
-   "caption": "Ein Zeichensatz als PNG-Raster: 16 Zeichen je Zeile.",
-   "status": "offen",
-   "alt_en": "The dialog for adding a character set on the tab From PNG grid with name, file choice, profile and the check box that dark pixels are set.",
-   "caption_en": "A character set as a PNG grid: 16 characters per row."
-  },
-  {
-   "id": "system-vergleich-c64",
-   "kapitel": "19",
-   "alt": "Das Beispielprojekt hello im Editor: links in der Seitenleiste der Projektbaum, in der Mitte der Quelltext, oben in der Kopfzeile das Zielsystem C64.",
-   "caption": "Das C64-Beispiel hello: Projektbaum, Quelltext und das Zielsystem in der Kopfzeile.",
-   "status": "vorhanden",
-   "alt_en": "The example project hello in the editor: the project tree in the sidebar on the left, the source in the middle, and the C64 target system in the header.",
-   "caption_en": "The C64 example hello: project tree, source and the target system in the header."
-  },
-  {
-   "id": "system-vergleich-atari",
-   "kapitel": "19",
-   "alt": "Ein Atari-Beispielprojekt im Editor mit Quelltext für die Chips ANTIC und GTIA; in der Kopfzeile ist das Zielsystem Atari gewählt.",
-   "caption": "Ein Atari-Beispiel: Quelltext mit ANTIC und GTIA, oben das Zielsystem.",
-   "status": "offen",
-   "alt_en": "An Atari example project in the editor with source code for the ANTIC and GTIA chips; the target system Atari is chosen in the header.",
-   "caption_en": "An Atari example: source code with ANTIC and GTIA, with the target system at the top."
-  },
-  {
-   "id": "system-vergleich-mega65",
-   "kapitel": "19",
-   "alt": "Das MEGA65-Beispielprojekt hello im Bereich Code: der Quelltext mit dem Makro zum Freischalten des VIC-IV, in der Kopfzeile das Zielsystem MEGA65.",
-   "caption": "Das MEGA65-Beispiel hello mit dem Makro zum Freischalten des VIC-IV.",
-   "status": "offen",
-   "alt_en": "The MEGA65 example project hello in the Code area: the source with the macro that unlocks the VIC-IV, with the target system MEGA65 in the header.",
-   "caption_en": "The MEGA65 example hello with the macro that unlocks the VIC-IV."
-  },
-  {
-   "id": "emulator-bild-projektbild",
-   "kapitel": "08",
-   "alt": "Die Knopfleiste im Emulator-Reiter mit dem Knopf Als Projektbild setzen.",
-   "caption": "Das Emulator-Bild als Projektbild setzen.",
-   "status": "offen",
-   "alt_en": "The button bar in the emulator tab with the button to set the picture as the project image.",
-   "caption_en": "Set the emulator picture as the project image."
-  },
-  {
-   "id": "probleme-panel",
-   "kapitel": "08",
-   "alt": "Der Reiter Code mit der Datei jumprun.asm und dem geöffneten Fach unter dem Editor, Reiter „Probleme“ aktiv (daneben Ausgabe, Tests, Suche, Gliederung). Es steht dort „Projekt: 2 Meldungen in 2 Dateien, davon 0 Fehler“ und zwei Hinweise zu lib/core.asm und lib/music.inc über automatisch verlängerte Sprünge.",
-   "caption": "Das Fach unter dem Editor mit dem Reiter „Probleme“ (hier nur Hinweise, keine Fehler).",
-   "status": "vorhanden",
-   "alt_en": "The Code area with the file jumprun.asm and the tray below the editor open, tab 'Problems' active (next to Output, Tests, Search, Outline). It shows 2 messages in 2 files, 0 of them errors, and two notes for lib/core.asm and lib/music.inc about automatically extended branches.",
-   "caption_en": "The tray below the editor with the Problems tab (only notes here, no errors)."
-  },
-  {
-   "id": "disk-neu",
-   "kapitel": "18",
-   "alt": "Der Dialog „Neue Diskette“ über dem Disk-Editor: Format D64, D71, D81 oder ATR, Name der Diskette und Kennung, unten „Abbrechen“ und „Anlegen“.",
-   "caption": "Neue Diskette: im Disk-Editor „Neue Diskette …“ wählen, Format, Name und Kennung angeben.",
-   "status": "vorhanden",
-   "alt_en": "The dialog 'New disk' above the disk editor: format D64, D71, D81 or ATR, name of the disk and ID, with the buttons 'Cancel' and 'Create' at the bottom.",
-   "caption_en": "New disk: choose 'New disk ...' in the disk editor, then enter format, name and ID."
-  },
-  {
-   "id": "grafik-exportieren",
-   "kapitel": "11",
-   "alt": "Der Dialog „Exportieren“ über dem Sprite-Editor für graphics/bit.vcsprite. Oben die Formate Assembler, Konstanten, Binär, PRG und BASIC DATA (Assembler gewählt), darunter das Feld Name mit „bit“ und der erzeugte Assembler-Text. Unten stehen die bereiten Dateien, die Auswahl „Ziel im Quelltext“ mit figur.asm und die Knöpfe „Abbrechen“, „Im Emulator testen“, „In Projekt speichern“, „Als Include einfügen“ und „In Quelltext kopieren“.",
-   "caption": "Der Export-Dialog mit Format, Name, erzeugtem Text und Zielwahl.",
-   "status": "vorhanden",
-   "alt_en": "The 'Export' dialog over the sprite editor for graphics/bit.vcsprite. At the top are the formats Assembler, Constants, Binary, PRG and BASIC DATA (Assembler selected), below that the name field with 'bit' and the generated assembler text. At the bottom are the ready files, the choice 'Target in the source' with figur.asm and the buttons 'Cancel', 'Test in emulator', 'Save in project', 'Insert as include' and 'Copy into source'.",
-   "caption_en": "The export dialog with format, name, generated text and target choice."
-  },
-  {
-   "id": "editor-zweiter-bereich",
-   "kapitel": "05",
-   "alt": "Der geteilte Editor: links jumprun.asm, rechts music.inc, jeder Bereich mit eigener Reiterleiste.",
-   "caption": "Der zweite Editorbereich: zwei Dateien nebeneinander.",
-   "status": "vorhanden",
-   "alt_en": "The split editor: jumprun.asm on the left and music.inc on the right, each pane with its own tab bar.",
-   "caption_en": "The second editor pane: two files side by side."
-  },
-  {
-   "id": "asm-makro",
-   "kapitel": "06",
-   "alt": "Der Quelltext mit einem Makro, das bei jedem Aufruf als Befehlsfolge eingesetzt wird.",
-   "caption": "Ein Makro wird bei jedem Aufruf eingesetzt.",
-   "status": "offen",
-   "alt_en": "The source with a macro that is inserted as a sequence of instructions at every call.",
-   "caption_en": "A macro is inserted at every call."
-  },
-  {
-   "id": "sprite-animation",
-   "kapitel": "13",
-   "alt": "Der Sprite-Editor mit bit.vcsprite, Reiter „Animationen“. Links die Animation „laufen“ mit Schleife, Tempo 8,3 und zwei Bildern, in der Mitte die vergrößerte Figur, darunter die Zeitleiste mit der Animation und zwei Bildern, rechts Farben und die Vorschau im Spiel.",
-   "caption": "Der Reiter „Animationen“ mit der Animation „laufen“ und der Zeitleiste unter der Zeichenfläche.",
-   "status": "vorhanden",
-   "alt_en": "The sprite editor with bit.vcsprite, tab 'Animations'. On the left the animation 'laufen' with loop, speed 8.3 and two frames, in the middle the enlarged figure, below it the timeline with the animation and two frames, on the right the colors and the preview in the game.",
-   "caption_en": "The 'Animations' tab with the animation 'laufen' and the timeline below the drawing area."
-  },
-  {
-   "id": "tracker-sid-pokey",
-   "kapitel": "16",
-   "alt": "Der Dialog „Song aus anderem System übernehmen“ mit der Quelle tune_pokey.vcsong (POKEY, Atari), dem Namen der neuen Datei, dem Zielsystem C64 SID-Song und den Knöpfen „Abbrechen“ und „Übernehmen“.",
-   "caption": "Ein Song aus einem anderen System wird für den Chip dieses Trackers umgewandelt.",
-   "status": "vorhanden",
-   "alt_en": "The dialog 'Convert a song from another system' with the source tune_pokey.vcsong (POKEY, Atari), the name of the new file, the target system C64 SID song and the buttons 'Cancel' and 'Convert'.",
-   "caption_en": "A song from another system is converted for the chip of this tracker."
-  },
-  {
-   "id": "start-splash",
-   "kapitel": "installation",
-   "alt": "Ein hellgrauer Bildschirm mit dem Schriftzug „VintageCoder“ in Violett und Schwarz mit gelbem Punkt und darunter der Zeile „Assembler-Entwicklung für 8-Bit-Computer“. Weitere Bedienelemente sind nicht zu sehen.",
-   "caption": "Der Startbildschirm mit dem Namen VintageCoder.",
-   "status": "vorhanden",
-   "alt_en": "A light gray screen with the VintageCoder logo in purple and black with a yellow dot, and below it the line Assembler-Entwicklung fuer 8-Bit-Computer (assembler development for 8-bit computers). No other controls are visible.",
-   "caption_en": "The start screen with the VintageCoder name."
-  },
-  {
-   "id": "assistent-weg-waehlen",
-   "kapitel": "installation",
-   "alt": "Erster Schritt „1. Willkommen“ des Einrichtungsassistenten: links die Schrittleiste, rechts die Sprachwahl „Automatisch“, „Deutsch“, „English“ und die Wahl zwischen „Schnelleinrichtung (7 Schritte)“ (gewählt) und „Alles selbst einstellen (12 Schritte)“.",
-   "caption": "Der Willkommen-Schritt: Sprache wählen und zwischen Schnelleinrichtung und „Alles selbst einstellen“ entscheiden.",
-   "status": "vorhanden",
-   "alt_en": "First step, 1. Welcome, of the setup wizard: on the left the step list, on the right the language choice Automatic, Deutsch, English and the choice between 'Quick setup (7 steps)' (selected) and 'Set everything myself (12 steps)'.",
-   "caption_en": "The welcome step: pick the language and choose between 'Quick setup' and 'Set everything myself'."
-  },
-  {
-   "id": "assistent-design",
-   "kapitel": "installation",
-   "alt": "Der Einrichtungsassistent im Schritt „2. Design“: links die Schrittliste mit den Gruppen Start, Systeme, Arbeitsplatz und Abschluss, rechts drei Karten FARBSCHEMA (System, Dunkel, Hell, Dunkel gewählt), ZOOM (100 %) und EDITOR-SCHRIFT (13 pt). Unten stehen die Knöpfe Abbrechen, Später fortsetzen, Zurück und Weiter.",
-   "caption": "Im Schritt Design stellst du Farbschema, Zoom und Editor-Schrift ein.",
-   "status": "vorhanden",
-   "alt_en": "The setup wizard at step 2, Design. The step list is on the left. On the right are three cards: color scheme (System, Dark, Light, with Dark selected), zoom (100 %) and editor font (13 pt). The buttons Abbrechen, Spaeter fortsetzen, Zurueck and Weiter are at the bottom.",
-   "caption_en": "The Design step sets the color scheme, zoom and editor font."
-  },
-  {
-   "id": "assistent-systeme",
-   "kapitel": "installation",
-   "alt": "Konfigurationsassistent, Schritt 3 Zielsysteme. Links die Schrittliste, rechts sieben Schalter für Commodore 64, 128, Plus/4, 16 / 116, VC-20, Atari 800 XL / XE und MEGA65; nur der Commodore 64 ist eingeschaltet. Unten die Knöpfe Abbrechen, Später fortsetzen, Zurück und Weiter.",
-   "caption": "Im Schritt Zielsysteme schaltest du die Systeme ein, für die du programmieren willst.",
-   "status": "vorhanden",
-   "alt_en": "Setup wizard, step 3 Zielsysteme. The step list is on the left. On the right are seven switches for Commodore 64, 128, Plus/4, 16 / 116, VC-20, Atari 800 XL / XE, and MEGA65. Only the Commodore 64 is on. The buttons Abbrechen, Spaeter fortsetzen, Zurueck, and Weiter are at the bottom.",
-   "caption_en": "In the Zielsysteme step you switch on the systems you want to program for."
-  },
-  {
-   "id": "assistent-toolchain",
-   "kapitel": "installation",
-   "alt": "Der Einrichtungsassistent im Schritt „4. Toolchain“: oben der Hinweis „Eingebaut (vc-asm). Kein weiteres Programm nötig.“, links die Liste ZIELSYSTEME mit Commodore 64, rechts die Karten STARTZIEL und EMULATOREN mit VICE x64sc (taktgenau), dem grün markierten Fund des Programms, den Knöpfen Suchen und Testen sowie dem Knopf „Ultimate 64 / II+ (Netzwerk) anbinden“ unter ECHTE HARDWARE.",
-   "caption": "Die Toolchain zeigt, welcher Emulator gefunden wurde.",
-   "status": "vorhanden",
-   "alt_en": "The setup wizard at step 4, Toolchain. A note at the top says the assembler is built in. On the left is the list of target systems with Commodore 64. On the right are the start target and emulator cards, with VICE x64sc (cycle exact) found and marked in green, the buttons Suchen and Testen, and a button to connect an Ultimate 64 under real hardware.",
-   "caption_en": "The Toolchain step shows which emulator was found."
-  },
-  {
-   "id": "assistent-projekte",
-   "kapitel": "installation",
-   "alt": "Einrichtungsassistent, Schritt „5. Projekte“. Oben das Feld „Projektordner“ mit dem Knopf „Wählen ...“, darunter der Bereich „Beispiele“ mit einem eingeschalteten Schalter „Beispielprojekte der gewählten Systeme kopieren“ und einer Liste angehakter C64-Beispiele. Unten stehen „Abbrechen“, „Später fortsetzen“, „Zurück“ und „Weiter“.",
-   "caption": "Der Assistent wählt den Projektordner und die Beispielprojekte.",
-   "status": "vorhanden",
-   "alt_en": "Setup wizard, step 5 'Projects'. At the top is the field for the project folder with a button to choose it, below it the section for the examples with a switch turned on to copy the example projects and a list of checked C64 examples. The buttons to cancel, continue later, go back and go on are at the bottom.",
-   "caption_en": "The wizard step for the project folder and the example projects."
-  },
-  {
-   "id": "assistent-zusammenfassung",
-   "kapitel": "installation",
-   "alt": "Einrichtungsassistent, Schritt „6. Zusammenfassung“. Eine Karte nennt, was geändert wird: unter „SYSTEM“ das Zielsystem Commodore 64 mit VICE x64sc und unter „PROJEKTE“ das Kopieren von 10 Beispielen, jeweils mit gesetztem Haken. Unten rechts stehen „Zurück“ und „Übernehmen“.",
-   "caption": "Die Zusammenfassung listet jede Änderung mit Haken, geschrieben wird erst nach „Übernehmen“.",
-   "status": "vorhanden",
-   "alt_en": "Setup wizard, step 6. Summary. One card lists what will change: under SYSTEM the target system Commodore 64 with VICE x64sc, and below it the copying of 10 examples, each with a checked box. The buttons Back and Apply are at the bottom right.",
-   "caption_en": "The summary lists every change with a checkbox; nothing is written until you click Apply."
-  },
-  {
-   "id": "assistent-fertig",
-   "kapitel": "installation",
-   "alt": "Letzter Schritt „7. Fertig“ des Einrichtungsassistenten: links die Schrittleiste mit den Gruppen Start, Systeme, Arbeitsplatz und Abschluss, rechts die Meldung „Die Einrichtung ist fertig.“ und die Karte „Erstes Projekt“ mit den Knöpfen „Neues Projekt anlegen ...“ und „Beispiel öffnen: c64/jumprun“.",
-   "caption": "Der letzte Schritt „Fertig“ bietet ein neues Projekt oder ein Beispiel an.",
-   "status": "vorhanden",
-   "alt_en": "Last step, 7. Fertig (Done), of the setup wizard: on the left the step list with the groups Start, Systeme, Arbeitsplatz and Abschluss, on the right the message that setup is finished and a card for the first project with the buttons New project and Open example c64/jumprun.",
-   "caption_en": "The last step offers a new project or an example."
-  },
-  {
-   "id": "assistent-wiederaufruf",
-   "kapitel": "installation",
-   "alt": "Der Einrichtungs-Assistent beim erneuten Aufruf zum Prüfen der Konfiguration: links die Schrittleiste mit Statusmarken, rechts der gespeicherte Stand, die Liste der Probleme mit Schritt öffnen und die Knöpfe zum Exportieren, Importieren und Zurücksetzen.",
-   "caption": "Wiederaufruf: Statusmarken, Probleme und Teil-Assistenten.",
-   "status": "offen",
-   "alt_en": "The setup wizard when it is opened again to check the configuration: the step list with status marks on the left, the saved state on the right, the list of problems with an open-step button and the buttons to export, import and reset.",
-   "caption_en": "Opening the wizard again: status marks, problems and partial wizards."
-  },
-  {
-   "id": "include-ziehen",
-   "kapitel": "editor",
-   "alt": "Eine Datei wird aus dem Projektbaum in den Quelltext gezogen; eine blaue Linie zwischen zwei Zeilen zeigt, wo die neue Zeile entsteht.",
-   "caption": "Beim Ziehen zeigt die Linie, wo die Zeile entsteht.",
-   "status": "offen",
-   "alt_en": "A file is dragged from the project tree into the source; a blue line between two lines shows where the new line will appear.",
-   "caption_en": "While dragging, the line shows where the new line appears."
-  },
-  {
-   "id": "include-eingefuegt",
-   "kapitel": "editor",
-   "alt": "Nach dem Einfügen steht eine Include-Zeile im Quelltext; unten rechts meldet ein Hinweis die eingefügte Zeile und dass Cmd/Strg+Z sie zurücknimmt.",
-   "caption": "Die eingefügte Zeile und der Hinweis zum Zurücknehmen.",
-   "status": "vorhanden",
-   "alt_en": "After inserting, an include line is in the source; at the bottom right a notice names the inserted line and says that Cmd/Ctrl+Z undoes it.",
-   "caption_en": "The inserted line and the notice on undoing it."
-  },
-  {
-   "id": "include-abgelehnt",
-   "kapitel": "editor",
-   "alt": "Das Ziehen der Projektdatei rasterbars.vcprj in den Quelltext: Am Mauszeiger steht in Rot, dass sich Projektdateien und Diskettenimages nicht in Quelltext einbinden lassen.",
-   "caption": "Abgelehnt: Projektdateien lassen sich nicht einbinden.",
-   "status": "offen",
-   "alt_en": "Dragging the project file rasterbars.vcprj into the source text: next to the pointer a red note says that project files and disk images cannot be included in source text.",
-   "caption_en": "Refused: project files cannot be included."
-  },
-  {
-   "id": "menueleiste",
-   "kapitel": "03",
-   "alt": "Die Menüleiste im Fenster mit den Titeln Datei, Bearbeiten, Ansicht, Projekt und Hilfe; das Menü Bearbeiten ist geöffnet und zeigt Kürzel und Untermenüs, nicht mögliche Einträge sind grau.",
-   "caption": "Die Menüleiste im Fenster, hier mit geöffnetem Menü Bearbeiten.",
-   "status": "offen",
-   "alt_en": "The menu bar in the window with the titles File, Edit, View, Project and Help; the Edit menu is open and shows shortcuts and submenus, and entries that are not possible are grayed out.",
-   "caption_en": "The menu bar in the window, here with the Edit menu open."
-  },
-  {
-   "id": "einstellungen-info",
-   "status": "vorhanden",
-   "alt": "Die Einstellungen, Seite „Info und Update“. Oben die Karte „Über VintageCoder“ mit Name, Version 0.4.0, Copyright, Lizenz und den Knöpfen „Webseite“, „Quelltext“ und „Feedback …“. Darunter die Karte „Danksagungen“ mit einer Liste von Programmen und Bibliotheken.",
-   "caption": "Die Seite „Info und Update“ mit der Karte „Über VintageCoder“ und den Danksagungen.",
-   "alt_en": "The settings, page 'Info and update'. At the top the card 'About VintageCoder' with name, version 0.4.0, copyright, license and the buttons 'Website', 'Source code' and 'Feedback ...'. Below it the card 'Acknowledgements' with a list of programs and libraries.",
-   "caption_en": "The 'Info and update' page with the 'About VintageCoder' card and the acknowledgements.",
-   "kapitel": ""
-  },
-  {
-   "id": "basic-medium-include",
-   "status": "vorhanden",
-   "alt": "Der Export-Dialog über dem Sprite-Editor mit der Datei graphics/bit.vcsprite im Format BASIC DATA, dem Ziel hello_basic.bas und den Knöpfen „Als Include einfügen“ und „In Quelltext kopieren“.",
-   "caption": "Der Export-Dialog fügt die Include-Zeile in den Quelltext ein.",
-   "alt_en": "The export dialog over the sprite editor with the file graphics/bit.vcsprite in the format BASIC DATA, the target hello_basic.bas and the buttons 'Insert as include' and 'Copy into source'.",
-   "caption_en": "The export dialog inserts the include line into the source.",
-   "kapitel": ""
-  },
-  {
-   "id": "basic-asm-direktive",
-   "status": "vorhanden",
-   "alt": "Der Code-Editor mit der BASIC-Datei test.bas, die Zeilen mit #define, #if, #else und #asm mit der Datei code.asm enthält. Über dem Text steht eine Hilfekarte zu „#asm datei.asm“, die erklärt, dass Maschinencode eingebunden wird und asm.name die Adresse eines Labels ergibt.",
-   "caption": "Die Hilfekarte zur Direktive #asm im BASIC-Editor.",
-   "alt_en": "The code editor with the BASIC file test.bas, which contains lines with #define, #if, #else and #asm with the file code.asm. Above the text is a help card for the '#asm' directive that explains that machine code is included and that asm.name gives the address of a label.",
-   "caption_en": "The help card for the #asm directive in the BASIC editor.",
-   "kapitel": ""
-  },
-  {
-   "id": "basic-karte-nummerierung",
-   "status": "vorhanden",
-   "alt": "Die Karte BASIC der Projekteinstellungen: unter Zeilennummern die Felder Start und Schrittweite, darunter Kompakt bauen, Syntaxprüfung beim Bauen, die abgeschalteten Meldungen und Speichern.",
-   "caption": "Die Karte BASIC mit Start und Schrittweite der Zeilennummern.",
-   "alt_en": "The BASIC card of the project settings: under Line numbers the fields Start and Step, below them Build compact, Syntax check when building, Disabled messages and Save.",
-   "caption_en": "The BASIC card with start and step of the line numbers.",
-   "kapitel": ""
-  },
-  {
-   "id": "basic-umwandeln-dialog",
-   "status": "vorhanden",
-   "alt": "Der Reiter „Code“ mit test.bas und darüber der Dialog „In Nummern umwandeln“. Er erklärt den Vorgang, nennt Modus „Labels“, Start 10 und Schrittweite 10 und zeigt eine Vorschau mit sieben Zeilen, links alt, rechts neu. Unten die Knöpfe „Abbrechen“ und „Anwenden“.",
-   "caption": "Der Dialog „In Nummern umwandeln“ mit Vorschau der geänderten Zeilen.",
-   "alt_en": "The 'Code' tab with test.bas and above it the dialog 'Convert to line numbers'. It explains the step, shows mode 'labels', start 10 and step 10, and a preview of seven lines, old on the left and new on the right. At the bottom the buttons 'Cancel' and 'Apply'.",
-   "caption_en": "The 'Convert to line numbers' dialog with a preview of the changed lines.",
-   "kapitel": ""
-  },
-  {
-   "id": "feedback-dialog",
-   "status": "vorhanden",
-   "alt": "Der Dialog „Feedback senden“ über der Seite „Info und Update“. Er zeigt einen Hinweis, das Feld „Betreff“ mit Versionsangabe, das Feld „Text“ mit technischen Angaben zur Installation, einen Schalter für das Debug-Protokoll und die Knöpfe „Abbrechen“, „In die Zwischenablage“ und „Mail vorbereiten“.",
-   "caption": "Der Dialog „Feedback senden“ mit Betreff, Text und Mail-Knopf.",
-   "alt_en": "The dialog 'Send feedback' on top of the 'Info and update' page. It shows a notice, the 'Subject' field with version information, the 'Text' field with technical installation details, a switch for the debug log and the buttons 'Cancel', 'To the clipboard' and 'Prepare mail'.",
-   "caption_en": "The 'Send feedback' dialog with subject, text and the mail button.",
-   "kapitel": ""
-  },
-  {
-   "id": "einstellungen-sicherung",
-   "status": "vorhanden",
-   "alt": "Die Einstellungen mit der Liste links (Allgemein bis „Info und Update“), „Sicherung“ ist gewählt. Rechts die Karte „SICHERUNG“ mit einem kurzen Erklärtext und den Knöpfen „Konfiguration exportieren ...“, „Konfiguration importieren ...“ und „Auf Vorgabe zurücksetzen ...“.",
-   "caption": "Die Karte „Sicherung“ in den Einstellungen mit Export, Import und Zurücksetzen.",
-   "alt_en": "The settings with the list on the left (from 'General' to 'Info and update'), with 'Backup' selected. On the right is the card 'BACKUP' with a short explanatory text and the buttons 'Export configuration ...', 'Import configuration ...' and 'Reset to default ...'.",
-   "caption_en": "The 'Backup' card in the settings with export, import and reset.",
-   "kapitel": ""
-  },
-  {
-   "id": "turbo-karte-diskette",
-   "status": "vorhanden",
-   "alt": "Der Bereich Projekt, Seite Ausgabe, mit der Karte „Turbo BASIC XL“ („Diskette fehlt“), den Knöpfen „Bereitstellen …“, „Prüfen“, „Verkleinern …“ und „Im Disk-Editor öffnen“ und dem Programmnamen AUTORUN.BAS.",
-   "caption": "Die Karte Turbo BASIC XL auf der Seite Ausgabe des Bereichs Projekt.",
-   "alt_en": "The 'Project' area, page 'Output', with the card 'Turbo BASIC XL' ('Disk missing'), the buttons 'Provide ...', 'Check', 'Reduce ...' and 'Open in the Disk Editor' and the program name AUTORUN.BAS.",
-   "caption_en": "The Turbo BASIC XL card on the Output page of the Project area.",
-   "kapitel": ""
-  },
-  {
-   "id": "einstellungen-update",
-   "status": "vorhanden",
-   "alt": "Die Karte „Updates“ mit der Auswahl „Noch nicht gefragt“, „Nur auf Wunsch“, „Täglich“ und „Wöchentlich“ (gewählt ist „Noch nicht gefragt“), dem Feld „Adresse der Versionsliste“ und dem Hinweis, dass ohne deine Zustimmung nichts gesendet wird.",
-   "caption": "Die Karte „Updates“ mit der Wahl, wann nach Updates gesucht wird.",
-   "alt_en": "The 'Updates' card with the choices 'Not asked yet', 'On request', 'Daily' and 'Weekly' ('Not asked yet' is selected), the field 'Address of the version list' and the note that nothing is sent without your consent.",
-   "caption_en": "The 'Updates' card with the choice of when to check for updates.",
-   "kapitel": ""
-  },
-  {
-   "id": "neues-projekt-dialog",
-   "status": "vorhanden",
-   "alt": "Der Dialog „Neues Projekt erstellen“ mit den vier Abschnitten Zielsystem, Sprache und Vorlage, Name und Ort, der eingeklappten Zeile Weitere Einstellungen und dem Dateibaum. Unten das Ziel und die Knöpfe „Abbrechen“ und „Projekt erstellen und öffnen“.",
-   "caption": "Der Dialog „Neues Projekt erstellen“.",
-   "alt_en": "The dialog Create new project with the four sections target system, language and template, name and location, the collapsed line More settings and the file tree. At the bottom the target and the buttons Cancel and Create and open project.",
-   "caption_en": "The dialog Create new project.",
-   "kapitel": ""
-  },
-  {
-   "id": "turbo-diskette-assistent",
-   "status": "vorhanden",
-   "alt": "Der Dialog „Turbo-BASIC-Diskette bereitstellen“ mit einem Hinweis zur Herkunft der Diskette, dem Schritt „1 · Datei wählen“ mit dem Knopf „Datei wählen …“ und den Knöpfen „Abbrechen“ und „Kopieren“.",
-   "caption": "Der Dialog stellt die Turbo-BASIC-XL-Diskette für das Projekt bereit.",
-   "alt_en": "The dialog 'Provide Turbo BASIC disk' with a note on where the disk comes from, the step '1 - Choose file' with the button 'Choose file ...' and the buttons 'Cancel' and 'Copy'.",
-   "caption_en": "The dialog provides the Turbo BASIC XL disk for the project.",
-   "kapitel": ""
-  },
-  {
-   "id": "panel-maschine",
-   "status": "vorhanden",
-   "alt": "Das Panel „Maschine“ mit System Commodore 64, Startziel VICE x64sc (taktgenau) und Zustand „bereit“, den Knöpfen „Bauen“, „Starten“ und „Beenden“. Unter „Letzter Bau“ stehen Quelle jumprun.asm, Programm build/jumprun.prg, Größe 16.605 Bytes und eine Tabelle mit vier Segmenten.",
-   "caption": "Das Panel „Maschine“ mit dem letzten Bau und seinen Segmenten.",
-   "alt_en": "The 'Machine' panel with system Commodore 64, run target VICE x64sc (cycle exact) and state 'ready', and the buttons 'Build', 'Run' and 'Stop'. Under 'Last build' are the source jumprun.asm, the program build/jumprun.prg, the size 16,605 bytes and a table with four segments.",
-   "caption_en": "The 'Machine' panel with the last build and its segments.",
-   "kapitel": ""
-  },
-  {
-   "id": "hex-ansicht",
-   "status": "vorhanden",
-   "alt": "Der Bereich „Daten“ mit der Seite „Hex“. Links die Liste „BINÄRDATEIEN“ mit jumprun.prg gewählt, in der Mitte ein Hexdump der Datei mit Adressen, Bytewerten und Textspalte, darüber ein Suchfeld, „16 Byte“, „8 Byte“ und „Nur lesen“. Rechts die Karte „AUSWAHL“ mit Dateiname, Größe, Ladeadresse $0801 und Seitenwahl 1 / 5.",
-   "caption": "Die Hex-Ansicht zeigt eine Binärdatei Byte für Byte, nur zum Lesen.",
-   "alt_en": "The area 'Data' with the page 'Hex'. On the left is the list 'BINARY FILES' with jumprun.prg selected. In the middle is a hex dump of the file with addresses, byte values and a text column, with a search field, '16 bytes', '8 bytes' and 'Read only' above it. On the right is the card 'SELECTION' with file name, size, load address $0801 and page selector 1 / 5.",
-   "caption_en": "The hex view shows a binary file byte by byte, read only.",
-   "kapitel": ""
-  },
-  {
-   "id": "debug-test-sitzung",
-   "status": "vorhanden",
-   "alt": "Der Bereich Debug mit dem Hinweis Test-Sitzung neben dem Status; das Programm hält am Anfang des gewählten Tests an.",
-   "caption": "Eine Debug-Sitzung für einen einzelnen Test.",
-   "alt_en": "The debug area with the note 'Test session' next to the status 'Stopped at $C000'; the program is stopped at the start of the selected test.",
-   "caption_en": "A debug session for a single test.",
-   "kapitel": ""
-  },
-  {
-   "id": "disk-editor-uebernahme",
-   "status": "vorhanden",
-   "alt": "Der Disk-Editor nach dem Klick auf „Ins Projekt übernehmen“: die Liste Übernahme zeigt, welche Dateien ins Projekt geschrieben wurden.",
-   "caption": "Die Liste Übernahme nach dem Übernehmen ins Projekt.",
-   "alt_en": "The disk editor after clicking 'Import into project': the Import list shows which files were written to the project.",
-   "caption_en": "The Import list after importing into the project.",
-   "kapitel": "18"
-  },
-  {
-   "id": "disketten-zwei-reiter",
-   "kapitel": "18",
-   "alt": "Die Karte Disketten mit den zwei Reitern der Übung zweidisk: gewählt ist die zweite Diskette DATEN mit der Datei GRUSS als SEQ und Laufwerk 9.",
-   "caption": "Zwei Disketten im Projekt.",
-   "status": "vorhanden",
-   "alt_en": "The card Disks with the two tabs of the exercise zweidisk: the second disk DATA is selected, with the file GRUSS as SEQ and Drive 9.",
-   "caption_en": "Two disks in the project."
-  },
-  {
-   "id": "mega65-hello-geraet",
-   "kapitel": "20",
-   "alt": "Foto eines MEGA65 mit Monitor: Auf dem Bildschirm läuft das Beispiel examples/mega65/hello mit drei Textzeilen ab „HALLO MEGA65!“ und Farbstreifen oben und unten im Rahmen, davor die Tastatur des Rechners.",
-   "caption": "Das Beispiel hello auf dem echten MEGA65.",
-   "status": "vorhanden",
-   "alt_en": "Photo of a MEGA65 with its monitor: the screen runs the example examples/mega65/hello with three lines of text and colour bars at the top and bottom of the border, the computer's keyboard in front.",
-   "caption_en": "The example hello on a real MEGA65 (the photo shows the German version of the example)."
-  },
-  {
-   "id": "einstellungen-ultimate",
-   "kapitel": "20",
-   "alt": "Die Maschinenkarte „Ultimate 64“ (Ultimate 64 / II+ (Netzwerk)) mit der Adresse 192.168.1.50 als Beispiel, verdecktem Netzwerkpasswort mit dem Knopf „Zeigen“, den beiden Schaltern und den Knöpfen „Verbindung testen“ und „Entfernen“.",
-   "caption": "Die Maschinenkarte einer Ultimate.",
-   "status": "vorhanden",
-   "alt_en": "The machine card 'Ultimate 64' (Ultimate 64 / II+ (network)) with the address 192.168.1.50 as an example, a hidden network password with the button 'Show', the two switches and the buttons 'Test connection' and 'Remove'.",
-   "caption_en": "The machine card of an Ultimate."
-  }
- ]
+  "hinweis": "Quelle der Wahrheit für Handbuchbilder. id, kapitel, status (vorhanden = PNG in diesem Ordner und Bild im Text; offen = noch nicht aufgenommen, im Text steht der Platzhalter), alt/caption (deutsch), alt_en/caption_en (englisch), optional mangel (Hinweis für die Neuaufnahme). Bilder entstehen mit ui/tools/handbuchbilder.sh; Prüfung: tools/check_bildplatzhalter.py.",
+  "bilder": [
+    {
+      "id": "ui-gesamt",
+      "kapitel": "oberflaeche",
+      "alt": "Das Hauptfenster im Bereich „Code“. Oben die Kopfzeile mit dem Projektnamen und den Hauptbereichen von „Startseite“ bis „Debug“. Links die Seitenleiste „PROJEKT“ mit dem Dateibaum, in der Mitte der Editor mit jumprun.asm, darunter die Ablage mit dem Reiter „Ausgabe“, rechts das Panel „Maschine“, ganz unten die Statusleiste.",
+      "caption": "Das Hauptfenster im Überblick: Kopfzeile, Seitenleiste, Editor, Ablage, Panel Maschine und Statusleiste.",
+      "status": "vorhanden",
+      "alt_en": "The main window in the area 'Code'. At the top is the header with the project name and the main areas from 'Home' to 'Debug'. On the left is the sidebar 'PROJECT' with the file tree, in the middle the editor with jumprun.asm, below it the tray with the tab 'Output', on the right the panel 'Machine', and at the bottom the status bar.",
+      "caption_en": "The main window at a glance: header, sidebar, editor, tray, machine panel and status bar."
+    },
+    {
+      "id": "editor-syntax",
+      "kapitel": "editor",
+      "alt": "Der Code-Bereich mit der Datei jumprun.asm: links die Seitenleiste mit dem Projektbaum, in der Mitte der Assembler-Quelltext mit Zeilennummern und farbiger Hervorhebung für Kommentare, Befehle, Zahlen und Namen. Unten die Statusleiste mit Zeile und Spalte.",
+      "caption": "Der Editor färbt Befehle, Zahlen, Namen und Kommentare unterschiedlich.",
+      "status": "vorhanden",
+      "alt_en": "The Code area with the file jumprun.asm: the sidebar with the project tree on the left, and in the middle the assembler source with line numbers and colored highlighting for comments, instructions, numbers, and names. The status bar at the bottom shows line and column.",
+      "caption_en": "The editor colors instructions, numbers, names, and comments differently."
+    },
+    {
+      "id": "editor-vervollstaendigung",
+      "kapitel": "editor",
+      "alt": "Der Code-Editor mit der Dateiliste links und dem Quelltext jumprun.asm. In der letzten Zeile steht „lda“ und darunter ist eine Vorschlagsliste offen mit „lda“ (Akkumulator laden), Konstanten wie TILE_CYC_LDA und Makros wie tile_draw.",
+      "caption": "Die Vorschlagsliste erscheint beim Tippen.",
+      "status": "vorhanden",
+      "alt_en": "The code editor with the file list on the left and the source jumprun.asm. The last line contains 'lda' and a suggestion list is open below it with lda (load accumulator), constants such as TILE_CYC_LDA and macros such as tile_draw.",
+      "caption_en": "The suggestion list appears while you type."
+    },
+    {
+      "id": "editor-falten",
+      "kapitel": "editor",
+      "alt": "Der Editor mit einem eingeklappten Abschnitt: In der Rinne neben den Zeilennummern steht ein Pfeil, die versteckten Zeilen fehlen.",
+      "caption": "Ein gefalteter Abschnitt: Der Pfeil in der Rinne klappt ihn wieder auf.",
+      "status": "vorhanden",
+      "alt_en": "The editor with one folded section: an arrow sits in the gutter next to the line numbers and the hidden lines are missing.",
+      "caption_en": "A folded section: the arrow in the gutter opens it again."
+    },
+    {
+      "id": "editor-kontextmenue",
+      "kapitel": "editor",
+      "alt": "Der Code-Editor mit der BASIC-Datei hello_basic.bas und geöffnetem Kontextmenü, der Cursor steht in Zeile 31. Die Einträge sind Ausschneiden und Kopieren (ausgegraut), Einfügen (markiert), Alles auswählen, Gehe zu Definition und Korrigieren (beide ausgegraut), Kommentar umschalten, Gehe zu Zeile, Lesezeichen umschalten, Alles falten, Alles entfalten, Haltepunkt umschalten, „Register aus dem Quelltext im Designer bearbeiten“ und die BASIC-Einträge zum Umwandeln und Neu nummerieren.",
+      "caption": "Das Kontextmenü des Editors in einer BASIC-Datei mit den drei BASIC-Einträgen am Ende.",
+      "status": "vorhanden",
+      "alt_en": "The code editor with the BASIC file hello_basic.bas and an open context menu, with the cursor in line 31. The entries are Cut and Copy (grayed out), Paste (highlighted), Select all, Go to definition and Quick fix (both grayed out), Toggle comment, Go to line, Toggle bookmark, Fold all, Unfold all, Toggle breakpoint and the three BASIC entries for converting and renumbering.",
+      "caption_en": "The editor context menu in a BASIC file with the three BASIC entries at the end."
+    },
+    {
+      "id": "editor-zeichenwaehler",
+      "kapitel": "editor",
+      "alt": "Der Zeichenwähler über dem Editor: ein Raster mit den Zeichen des Zeichensatzes, ein Zeichen ist ausgewählt, darunter die Wahl, ob es als Wert oder als Text eingefügt wird.",
+      "caption": "Der Zeichenwähler fügt ein Bildschirmzeichen als Wert oder als Text in den Quelltext ein.",
+      "status": "offen",
+      "alt_en": "The character picker over the editor: a grid of characters from the character set with one selected, and below it the choice to insert it as a value or as text.",
+      "caption_en": "The character picker inserts a screen character into the source as a value or as text."
+    },
+    {
+      "id": "editor-hilfe-f1",
+      "kapitel": "editor",
+      "alt": "Der Bereich „Hilfe“ im Code-Bereich mit der Seite „JSR“: eine Tabelle mit Adressierung (Absolut), Schreibweise (jsr $nnnn), Opcode $20, 3 Bytes und 6 Zyklen, darunter die Zyklenregel und der Verweis auf die Befehlsübersicht. Links stehen die Touren und das Handbuch.",
+      "caption": "F1 öffnet die Hilfe zum Befehl unter dem Cursor, hier JSR mit Opcode, Bytes und Zyklen.",
+      "status": "vorhanden",
+      "alt_en": "The Help panel next to the Code area showing the page 'JSR': a table with addressing (absolute), syntax (jsr $nnnn), opcode $20, 3 bytes and 6 cycles, below it the cycle rule and a link to the instruction overview. The tours and the manual are listed on the left.",
+      "caption_en": "F1 opens the help for the instruction under the cursor, here JSR with opcode, bytes and cycles."
+    },
+    {
+      "id": "editor-suchen",
+      "kapitel": "editor",
+      "alt": "Die Code-Ansicht mit jumprun.asm und geöffneter Suchleiste über dem Text. Das Suchfeld enthält „jsr“, daneben stehen „Weiter“, „Zurück“, „Alle“ und die Optionen „Groß/Klein“, „Regulärer Ausdruck“ und „Ganzes Wort“. Darunter liegt das Feld „Ersetzen durch“ mit „Ersetzen“ und „Alle ersetzen“.",
+      "caption": "Die Suchleiste mit Ersetzen über dem Quelltext.",
+      "status": "vorhanden",
+      "alt_en": "The code view with jumprun.asm and the search bar open above the text. The search field contains jsr, next to it are the buttons next, previous and all and the options match case, regexp and by word. Below is the field Replace with and the buttons replace and replace all.",
+      "caption_en": "The search bar with replace, above the source text."
+    },
+    {
+      "id": "bauprotokoll",
+      "kapitel": "bauen-starten",
+      "alt": "Der Code-Bereich mit geöffneter Ablage auf der Seite Ausgabe. Sie zeigt oben die Knöpfe Kopieren und Leeren, dann Warnungen, die Schritte Ausgabe schreiben und Zwischendateien, das Format prg mit 16605 Bytes und in Grün die Zeile Fertig: 16.605 Bytes in build/jumprun.prg.",
+      "caption": "Das Build-Protokoll auf der Seite Ausgabe nach einem erfolgreichen Build.",
+      "status": "vorhanden",
+      "alt_en": "The Code area with the tray below the editor open on the Ausgabe page. It shows the buttons Kopieren and Leeren at the top, then warnings, the steps Ausgabe schreiben and Zwischendateien, the format prg with 16605 bytes, and a green line Fertig: 16.605 Bytes in build/jumprun.prg.",
+      "caption_en": "The build log on the Ausgabe page after a successful build."
+    },
+    {
+      "id": "befehlspalette",
+      "kapitel": "oberflaeche",
+      "alt": "Die Befehlspalette über dem Code-Editor: oben das Suchfeld „Befehl oder Datei suchen ...“, darunter unter BEFEHLE eine Liste mit Einträgen wie „Über VintageCoder“, „Konfigurationsassistent ...“ und mehreren Markdown-Befehlen, teils mit Tastenkürzeln. Unten steht der Hinweis zur Bedienung mit Pfeiltasten und Esc.",
+      "caption": "Die Befehlspalette findet jeden Befehl und jede Datei.",
+      "status": "vorhanden",
+      "alt_en": "The command palette open over the code editor. The search field at the top reads 'Search for a command or file ...'. Below it, under COMMANDS, is a list with entries such as 'About VintageCoder', 'Setup assistant ...' and several Markdown commands, some with keyboard shortcuts. A hint line at the bottom explains arrow keys, Enter and Esc.",
+      "caption_en": "The command palette finds every command and file."
+    },
+    {
+      "id": "einstellungen",
+      "kapitel": "03",
+      "alt": "Die Einstellungen auf der Seite „Allgemein“: links die Seitenliste (Allgemein, Ziele und Hardware, ROMs, Aussehen, Editor, Syntaxfarben, Toolchain, Tastenkürzel, Sicherung, Info und Update), rechts die Karten Sprache (Deutsch gewählt), Updates, Startbild, Hilfe, Projektordner und Einrichtung. Unten stehen die Knöpfe „Speichern“ und „Verwerfen“.",
+      "caption": "Die Einstellungen, Seite „Allgemein“.",
+      "status": "vorhanden",
+      "alt_en": "The settings on the General page: on the left the page list (General, Targets and hardware, ROMs, Appearance, Editor, Syntax colors, Toolchain, Shortcuts, Backup, Info and update), on the right the cards for language (English selected), updates, splash screen, help, projects folder and setup. The buttons Save and Discard are at the bottom.",
+      "caption_en": "The settings, General page."
+    },
+    {
+      "id": "projekt-einstellungen",
+      "kapitel": "projekte",
+      "alt": "Die Seite „Projekt: Einstellungen“: links die Karten „PROJEKT“ (Name, Beschreibung), „SYSTEM UND START“ (Zielsystem Commodore 64, Videonorm PAL, Emulator, Start-Ziel, Start-Programm jumprun.asm) und eine eingeklappte Karte „Erweitert“, rechts „WEITERE PROGRAMME“, „ROMS IM PROJEKT“ und „EDITOREN“ mit den Schaltern für Sprite-, Zeichensatz-, Tile-, Bildschirm-, Paletten-, Disk-, Tracker-, Speicher- und Hex-Editor.",
+      "caption": "Die Projekt-Seite „Einstellungen“ mit Name, Zielsystem, Start-Programm und den Editoren des Projekts.",
+      "status": "vorhanden",
+      "alt_en": "The page 'Project: Settings': on the left the cards PROJECT (name, description), SYSTEM AND START (target system Commodore 64, video standard PAL, emulator, run target, start program jumprun.asm) and a collapsed 'Advanced' card; on the right OTHER PROGRAMS, ROMS IN THE PROJECT and EDITORS with the switches for the sprite, character set, tile and map, screen, palette, disk, tracker, memory and hex editors.",
+      "caption_en": "The project settings page with name, target system, start program and the project's editors."
+    },
+    {
+      "id": "memory-map",
+      "kapitel": "09 · 19",
+      "alt": "Der Bereich Daten mit der Seite Speicher: links die Bereiche (Zeropage, Stack, BASIC, ROM, E/A, frei), in der Mitte eine Matrix aus 16 mal 16 Kästchen, nach Art gefärbt, rechts die Angaben zur gewählten Seite $08 mit Prüfungen und die Auswahl des Prozessorports.",
+      "caption": "Beispielansicht: die Speicherkarte mit 256 Seiten, nach Art gefärbt, und den Angaben zur gewählten Seite.",
+      "status": "vorhanden",
+      "alt_en": "The 'Data' area with the 'Memory' page: the areas (Zero page, Stack, BASIC, ROM, I/O, free (RAM)) on the left, a matrix of 16 by 16 squares colored by type in the middle, and on the right the details of the selected page $08 with checks and the choice of processor port.",
+      "caption_en": "Example view: the memory map with 256 pages colored by type and the details of the selected page."
+    },
+    {
+      "id": "debug-ueberblick",
+      "kapitel": "09",
+      "alt": "Der Bereich Debug bei angehaltenem Programm. Oben in der Kopfzeile die Lauf-Gruppe: Build und Starten sind blass, Beenden ist rot hervorgehoben. Darunter der Titel „jumprun.asm · Angehalten bei $0AAE“ mit den Knöpfen „Snapshot …“ und „Debuggen beenden“, dann die Debug-Leiste mit Weiter, Anhalten, Beenden, Über, Hinein, Hinaus, Rückblick, den Ansichten Code, Code + Disassembly, Bild und Takte und rechts dem Schalter Namen. Links stehen Aufrufkette, Haltepunkte und Beobachten, in der Mitte der Quelltext hal_c64.asm mit hervorgehobener Zeile 161 und darunter die Ablage mit dem Speicher, rechts die Kästen Bildschirm, Takte und CPU.",
+      "caption": "Der Bereich Debug mit Lauf-Gruppe, Debug-Leiste, Aufrufkette, Quelltext, Speicher und den Kästen Bildschirm, Takte und CPU.",
+      "status": "vorhanden",
+      "alt_en": "The Debug area with the program stopped. In the header the run group: Build and Run are dimmed, Stop is highlighted in red. Below it the title 'jumprun.asm - Stopped at $0AB1' with the buttons 'Snapshot ...' and 'Stop debugging', then the debug bar with Continue, Pause, Stop, Over, Into, Out, Look back, the views Code, Code + Disassembly, Picture and Cycles, and the switch Names on the right. On the left are the call chain, breakpoints and watch, in the middle the source hal_c64.asm with line 162 highlighted and below it the tray with the memory, on the right the boxes Screen, Cycles and CPU.",
+      "caption_en": "The Debug area with run group, debug bar, call chain, source, memory and the boxes Screen, Cycles and CPU."
+    },
+    {
+      "id": "willkommen-seite",
+      "kapitel": "01 · 00 · 04",
+      "alt": "Die Startseite ohne offenes Projekt: der Titel VintageCoder, die Karten Neues Projekt, Projekt öffnen, Beispiel öffnen und Paket öffnen, der Link Projektdatei (.vcprj) wählen, der Abschnitt Zuletzt geöffnete Projekte (noch leer), rechts daneben die Karte „TOUREN“ mit der Schnellübersicht und den Filtern Alles, Aufbau, Projekt, Code, Grafik, Musik, Daten und Debug, darunter die Beispielprojekte mit Filtern je System und Karten mit Öffnen und Kopieren.",
+      "caption": "Die Startseite erscheint, solange kein Projekt offen ist.",
+      "status": "vorhanden",
+      "alt_en": "The start page with no project open: the title VintageCoder, the cards 'New project', 'Open project', 'Open example' and 'Open package', the link 'Choose project file (.vcprj)', the section 'Recently opened projects' (still empty), next to it the card TOURS with the quick tour and the filters Everything, Layout, Project, Code, Graphics, Music, Data and Debug, and below it the example projects with filters per system and cards with 'Open' and 'Copy'.",
+      "caption_en": "The start page appears as long as no project is open."
+    },
+    {
+      "id": "wizard-system",
+      "kapitel": "02",
+      "alt": "Der Projekt-Assistent im ersten Schritt: links die Liste der Zielsysteme mit einem gewählten System, darunter das Hardware-Profil mit der Anzeige „gültig“.",
+      "caption": "Im Assistenten das Zielsystem wählen.",
+      "status": "offen",
+      "alt_en": "The project wizard on its first step: the list of target systems on the left with one system selected, and below it the hardware profile with the status 'valid'.",
+      "caption_en": "Choose the target system in the wizard."
+    },
+    {
+      "id": "wizard-sprache",
+      "kapitel": "02",
+      "alt": "Der Dialog zum Anlegen eines Projekts, mittlere Spalte: oben die Wahl der Sprache, darunter die Vorlagenkarten.",
+      "caption": "Erst die Sprache, dann die Vorlage.",
+      "status": "offen",
+      "alt_en": "The dialog for creating a project, middle column: the language choice on top and the template cards below it.",
+      "caption_en": "First the language, then the template."
+    },
+    {
+      "id": "wizard-details",
+      "kapitel": "00 · 02",
+      "alt": "Der Projekt-Assistent auf der Seite mit den Projekt-Details: Projektname, Speicherort, Videonorm, Standard-Emulator, Startziel, Diskette und Zeichensatz, rechts die Vorschau der Dateistruktur.",
+      "caption": "Projektname, Speicherort und die Vorschau der Dateien im Projekt-Assistenten.",
+      "status": "offen",
+      "alt_en": "The project wizard on the project details page: project name, location, video standard, default emulator, start target, disk and character set, with a preview of the file structure on the right.",
+      "caption_en": "Project name, location and the file preview in the project wizard."
+    },
+    {
+      "id": "einstellungen-emulator",
+      "kapitel": "installation",
+      "alt": "Einstellungen, Seite „Ziele und Hardware“ mit gewähltem System Commodore 64. Die Karte „Emulatoren“ zeigt VICE x64sc (taktgenau) als Standard, das Programmfeld mit „automatisch“, die Knöpfe „Suchen“ und „Testen“ und die grüne Meldung „Gefunden“ mit dem Pfad. Darunter stehen „Startparameter“ (eingeklappt), „Entfernen“, „Emulator hinzufügen ...“ und unter „ECHTE HARDWARE“ der Knopf „Ultimate 64 / II+ (Netzwerk) anbinden“.",
+      "caption": "Die Emulator-Karte: Programm suchen und mit „Testen“ prüfen.",
+      "status": "vorhanden",
+      "alt_en": "Settings, page Targets and hardware with the Commodore 64 selected. The EMULATORS card shows VICE x64sc as the default, the program field set to automatic, the buttons Search and Test, and a green Found message with the path. Below are the collapsed Start parameters, the button Remove, Add emulator ... and, under REAL HARDWARE, the button Connect Ultimate 64 / II+ (network).",
+      "caption_en": "The emulator card: find the program and check it with Test."
+    },
+    {
+      "id": "einstellungen-mega65-hardware",
+      "kapitel": "20",
+      "alt": "Einstellungen, Seite „Ziele und Hardware“ mit gewähltem MEGA65: die Karte einer angebundenen Maschine mit dem Feld „Verbindung“ auf „Automatisch (empfohlen)“, dem Schalter „Ethernet nutzen“, der seriellen Schnittstelle und dem Knopf „Verbindung testen“.",
+      "caption": "Die Maschinenkarte eines echten MEGA65.",
+      "status": "vorhanden",
+      "alt_en": "Settings, page for targets and hardware with the MEGA65 selected: the card of a connected machine with the field Connection set to Automatic (recommended), the switch Use Ethernet, the serial port and the button Test connection.",
+      "caption_en": "The machine card of a real MEGA65."
+    },
+    {
+      "id": "einstellungen-roms",
+      "kapitel": "installation",
+      "alt": "Einstellungen, Seite ROMs. Links die Liste der Seiten, rechts die Knöpfe ROM-Ordner öffnen und Neu prüfen, der Schalter zum Mitbenutzen der ROMs anderer Programme, darunter ROM-Datei oder Zip wählen, ROMs anderer Programme suchen und Fundliste kopieren. Reiter je System (C64 gewählt) und je Rolle der Status Fehlt mit erwarteter Größe.",
+      "caption": "Die Seite ROMs zeigt je System und Rolle, ob eine Datei gefunden wurde; hier fehlen noch alle ROMs des C64.",
+      "status": "vorhanden",
+      "alt_en": "Settings, ROMs page. The list of pages is on the left. On the right are the buttons Open ROM folder and Check again, the switch for using the ROMs of other programs, then Choose ROM file or zip, Search ROMs of other programs and Copy list of finds. Tabs for each system (C64 selected) and for each role the status Missing with the expected size.",
+      "caption_en": "The ROMs page shows for each system and role whether a file was found; here all C64 ROMs are still missing."
+    },
+    {
+      "id": "argumente",
+      "kapitel": "08",
+      "alt": "Einstellungen, Seite „Ziele und Hardware“ mit gewähltem System Commodore 64. Der Bereich „Startparameter“ ist aufgeklappt und zeigt die eingeklappten Gruppen Ablauf, Bild, Ton, Laufwerk und Start von Datei, Eingabe, Monitor und Fehlersuche sowie Protokoll und Einstellungen, darunter das Feld „Weitere Parameter“ und Knöpfe zum Einfügen von Variablen wie {project} und {output}.",
+      "caption": "Die Startparameter des Emulators mit ihren Gruppen und den Variablen zum Einfügen.",
+      "status": "vorhanden",
+      "alt_en": "Settings, page 'Targets and hardware' with the Commodore 64 selected. The 'Start parameters' section is open and shows collapsed groups such as Flow, Picture and Sound, then the field 'More parameters' and buttons for inserting variables like {project} and {output}.",
+      "caption_en": "The start parameters of the emulator with their groups and the variables you can insert."
+    },
+    {
+      "id": "ui-zonen",
+      "kapitel": "03",
+      "alt": "Hauptfenster mit ausgeblendeter Seitenleiste und ausgeblendetem Panel Maschine: der Editor nutzt die ganze Breite.",
+      "caption": "Bereiche lassen sich ausblenden.",
+      "status": "offen",
+      "alt_en": "Main window with the sidebar and the machine panel hidden: the editor uses the full width.",
+      "caption_en": "Areas can be hidden."
+    },
+    {
+      "id": "datei-neu-dialog",
+      "kapitel": "04",
+      "alt": "Der Dialog „Neue Datei“ liegt über dem Quelltext von jumprun.asm. Er hat ein Eingabefeld „Name (Pfad relativ zum gewählten Ordner)“, die Auswahl „Art“ mit dem Eintrag „Assembler (.asm)“ und die Knöpfe „Abbrechen“ und „Anlegen“.",
+      "caption": "Der Dialog „Neue Datei“ mit Name und Art.",
+      "status": "vorhanden",
+      "alt_en": "The 'New file' dialog lies over the source of jumprun.asm. It has a name field (path relative to the chosen folder), a choice called 'Type' set to Assembler (.asm), and the buttons Cancel and Create.",
+      "caption_en": "The new file dialog with name and type."
+    },
+    {
+      "id": "datei-umbenennen-dialog",
+      "kapitel": "04",
+      "alt": "Über dem Code-Editor mit der Datei jumprun.asm liegt der kleine Dialog „Umbenennen“. Das Feld „Name (Pfad relativ zum gewählten Ordner)“ enthält den markierten Namen hal_c64.asm, darunter stehen die Knöpfe „Abbrechen“ und „Umbenennen“.",
+      "caption": "Der Dialog zum Umbenennen einer Datei.",
+      "status": "vorhanden",
+      "alt_en": "The small 'Rename' (rename) dialog over the code editor with the file jumprun.asm. The field 'Name (path relative to the chosen folder)' holds the selected name hal_c64.asm. Below it are the buttons 'Cancel' and 'Rename'.",
+      "caption_en": "The dialog for renaming a file."
+    },
+    {
+      "id": "drag-drop-rueckfrage",
+      "kapitel": "04",
+      "alt": "Die Rückfrage beim Ablegen von zwei Dateien auf das Fenster: je eine Zeile mit Haken, Name, Art, Ordner und Ziel, unten die Knöpfe zum Übernehmen und Abbrechen.",
+      "caption": "Beim Ablegen von Dateien fragt VintageCoder nach Name, Art und Ordner.",
+      "status": "offen",
+      "alt_en": "The question shown when two files are dropped on the window: one row per file with a check box, name, kind, folder and target, and the buttons to accept and cancel below.",
+      "caption_en": "When you drop files, VintageCoder asks for name, kind and folder."
+    },
+    {
+      "id": "projekt-uebersicht",
+      "kapitel": "04",
+      "alt": "Die Übersicht des Projekts: eine Karte mit Projektname, System, den Knöpfen „Build“ und „Starten“, Ort, Start-Programm und Emulator, darunter die Karte „Letzter Build erfolgreich“ mit der Tabelle der erzeugten Dateien.",
+      "caption": "Die Übersicht des Projekts mit dem letzten Build.",
+      "status": "vorhanden",
+      "alt_en": "The project overview: a card with project name, system, the buttons 'Build' and 'Run', location, start program and emulator, below it the card 'Last build succeeded' with the table of generated files.",
+      "caption_en": "The project overview with the last build."
+    },
+    {
+      "id": "bauen-knopf",
+      "kapitel": "02 · 08",
+      "alt": "Ausschnitt der Kopfzeile: die Lauf-Gruppe mit den Knöpfen Build (F7), Starten (F5) und Debuggen (F6) und rechts daneben das Zielfeld C64.",
+      "caption": "Build, Starten und Debuggen in der Kopfzeile.",
+      "status": "vorhanden",
+      "alt_en": "Part of the header: the run group with the buttons Build (F7), Run (F5) and Debug (F6) and to their right the target field C64.",
+      "caption_en": "Build, Run and Debug in the header."
+    },
+    {
+      "id": "ui-reiter",
+      "kapitel": "03",
+      "alt": "Reiterleiste im Editor mit mehreren Reitern, einem Punkt für ungespeicherte Änderungen und dem Schließen-Kreuz.",
+      "caption": "Reiter im Editor.",
+      "status": "offen",
+      "alt_en": "Tab bar in the editor with several tabs, a dot for unsaved changes and the close cross.",
+      "caption_en": "Tabs in the editor."
+    },
+    {
+      "id": "projektbaum",
+      "kapitel": "04",
+      "alt": "Die Seitenleiste im Bereich Code mit dem Projektbaum: die Ordner graphics, lib (aufgeklappt) und music, darunter die Dateien, jumprun.asm ist hervorgehoben; oben die Knöpfe der Seitenleiste.",
+      "caption": "Der Projektbaum in der Seitenleiste.",
+      "status": "vorhanden",
+      "alt_en": "The sidebar in the Code area with the project tree: the folders graphics, lib (expanded) and music, below them the files, with jumprun.asm highlighted; the buttons of the sidebar are at the top.",
+      "caption_en": "The project tree in the sidebar."
+    },
+    {
+      "id": "ui-modus-code",
+      "kapitel": "03",
+      "alt": "Der Arbeitsbereich für Code: links die Seitenleiste mit dem Projektbaum, in der Mitte der Editor, rechts das Maschinen-Panel mit Gliederung und Memory Map, unter dem Editor die Ablage mit Ausgabe, Build-Protokoll, Probleme und Tests.",
+      "caption": "Der Arbeitsbereich für Code mit Editor, Maschinen-Panel und der Ablage darunter.",
+      "status": "offen",
+      "alt_en": "The code workspace: the sidebar with the project tree on the left, the editor in the middle, the machine panel on the right with outline and memory map, and below the editor the tray with output, build log, problems and tests.",
+      "caption_en": "The code workspace with the editor, the machine panel and the tray below the editor."
+    },
+    {
+      "id": "ui-modus-debug",
+      "kapitel": "03",
+      "alt": "Das Hauptfenster im Debug-Modus: rechts Register, Beobachten und Haltepunkte, unter dem Editor die Ablage mit Disassembler, Speicher und Emulator.",
+      "caption": "Der Debug-Modus (Beispielansicht).",
+      "status": "offen",
+      "alt_en": "The main window in debug mode: registers, watches and breakpoints on the right, and the tray below the editor with disassembler, memory and emulator.",
+      "caption_en": "The debug mode (example view)."
+    },
+    {
+      "id": "theme-hell-dunkel",
+      "kapitel": "03",
+      "alt": "Dasselbe Fenster links im dunklen und rechts im hellen Erscheinungsbild, durch eine Diagonale getrennt.",
+      "caption": "Dunkel und Hell.",
+      "status": "offen",
+      "alt_en": "The same window in the dark appearance on the left and the light appearance on the right, split by a diagonal line.",
+      "caption_en": "Dark and light."
+    },
+    {
+      "id": "roms-einrichten",
+      "kapitel": "installation",
+      "alt": "Der Assistent zum Einrichten der ROMs, Schritt Dateien ablegen: eine Ablagezone, der ROM-Ordner und die Knöpfe ROM-Ordner öffnen und Neu prüfen.",
+      "caption": "ROM-Dateien legst du in den ROM-Ordner oder ziehst sie auf die Ablagezone.",
+      "status": "offen",
+      "alt_en": "The ROM setup wizard at the step for placing files: a drop zone, the ROM folder, and the buttons to open the ROM folder and to check again.",
+      "caption_en": "Put ROM files in the ROM folder or drop them on the drop zone."
+    },
+    {
+      "id": "editor-ersetzen",
+      "kapitel": "05",
+      "alt": "Die Suchleiste im Editor mit einem zweiten Feld zum Ersetzen und den Knöpfen zum Ersetzen und für Alle.",
+      "caption": "Ersetzen mit Cmd/Strg+Alt+F.",
+      "status": "offen",
+      "alt_en": "The search bar in the editor with a second field for the replacement text and the buttons for Replace and Replace all.",
+      "caption_en": "Replace with Cmd/Ctrl+Alt+F."
+    },
+    {
+      "id": "editor-gehe-zu",
+      "kapitel": "05",
+      "alt": "Über dem Quelltext von jumprun.asm liegt der Dialog „Gehe zu Zeile“ mit dem Feld „Zeilennummer (1 bis 298)“, in dem 60 steht, und den Knöpfen Abbrechen und Gehe zu. Im Editor ist Zeile 60 markiert.",
+      "caption": "Der Dialog Gehe zu Zeile springt zu einer Zeilennummer.",
+      "status": "vorhanden",
+      "alt_en": "Over the source of jumprun.asm lies the 'Go to line' dialog with the field 'Line number (1 to 298)' containing 60, and the buttons Cancel and Go to. Line 60 is highlighted in the editor.",
+      "caption_en": "The Gehe zu Zeile dialog jumps to a line number."
+    },
+    {
+      "id": "editor-referenz",
+      "kapitel": "05",
+      "alt": "Der Referenz-Reiter im Tray unter dem Editor zum Befehl am Cursor: Erklärung, Adressierung, Opcode und Zyklen.",
+      "caption": "Die Referenz zum Befehl am Cursor.",
+      "status": "offen",
+      "alt_en": "The reference tab in the tray below the editor for the instruction at the cursor: explanation, addressing, opcode and cycles.",
+      "caption_en": "The reference for the instruction at the cursor."
+    },
+    {
+      "id": "debug-haltepunkt-gutter",
+      "kapitel": "09",
+      "alt": "Der Editor mit jumprun.asm im Bereich Code: links an Zeile 69 (start: jsr hal_init) ein roter Haltepunkt-Punkt, die Zeile ist hervorgehoben. In der Kopfzeile stehen Build, Starten und Debuggen (F7, F5, F6).",
+      "caption": "Der rote Punkt links neben der Zeilennummer ist ein Haltepunkt.",
+      "status": "vorhanden",
+      "alt_en": "The editor with jumprun.asm in the Code area: a red breakpoint dot at line 69 (start: jsr hal_init), and the line is highlighted. The header shows Build, Run and Debug (F7, F5, F6).",
+      "caption_en": "The red dot to the left of the line number is a breakpoint."
+    },
+    {
+      "id": "debug-pc-zeile",
+      "kapitel": "09",
+      "alt": "Der Editor mit einer angehaltenen Zeile, die einen hellen Streifen trägt.",
+      "caption": "Beispielansicht: der helle Streifen zeigt die Zeile, an der das Programm steht; der Befehl in dieser Zeile ist noch nicht ausgeführt.",
+      "status": "offen",
+      "alt_en": "The editor with a paused line that has a bright stripe.",
+      "caption_en": "Example view: the bright stripe shows the line where the program stops; the instruction on that line has not run yet."
+    },
+    {
+      "id": "debug-register",
+      "kapitel": "09",
+      "alt": "Der Kasten CPU in der Seitenspalte: PC $081B, A $1B, X $00, Y $00 und SP $F6, darunter die Flag-Leiste n, v, -, b, d, i, z, c mit hervorgehobenen Flags b und i, eine Zeile mit Rohwerten und der Stack von $01F7 bis $01FD.",
+      "caption": "Der Kasten CPU mit Registern, Flags und Stack.",
+      "status": "vorhanden",
+      "alt_en": "The CPU box in the side column: PC $081B, A $1B, X $00, Y $00 and SP $F6, below it the flag bar n, v, -, b, d, i, z, c with the flags b and i highlighted, a line of raw values and the stack from $01F7 to $01FD.",
+      "caption_en": "The CPU box with registers, flags and stack."
+    },
+    {
+      "id": "debug-disassembler",
+      "kapitel": "09",
+      "alt": "Die schmale Disassembly als Liste: je Zeile Adresse, Befehl und rechts die Zeile im Quelltext. Die Zeile bei $081B (jmp back, Quellzeile 55) ist hervorgehoben; dazwischen stehen Labels wie back:, irq_handler:, next_color: und clear_text: als Überschriften.",
+      "caption": "Die Disassembly neben dem Quelltext: Adresse, Befehl und Quellzeile; Labels als Überschriften.",
+      "status": "vorhanden",
+      "alt_en": "The narrow disassembly as a list: each line has the address, the instruction and, on the right, the line in the source. The line at $081B (jmp back, source line 55) is highlighted; labels such as back:, irq_handler:, next_color: and clear_text: appear as headings between the lines.",
+      "caption_en": "The disassembly next to the source: address, instruction and source line; labels as headings."
+    },
+    {
+      "id": "debug-speicher",
+      "kapitel": "09",
+      "alt": "Die Ablage unter dem Quelltext mit den Reitern „Speicher“ (gewählt) und „Stack“ und der Adresse $0400, rechts der Schalter „Folgen“, das Feld „Adresse oder Symbol“ und der Knopf „Anzeigen“. Darunter ein Hexdump von 0400 bis 0480 mit 16 Bytes je Zeile, alle 20 (Leerzeichen).",
+      "caption": "Die Ablage mit dem Reiter Speicher: je Zeile die Adresse und 16 Bytes in Hex.",
+      "status": "vorhanden",
+      "alt_en": "The tray below the source with the tabs 'Memory' (selected) and 'Stack' and the address $0400; on the right the switch 'Follow', the field 'Address or symbol' and the button 'Show'. Below it a hex dump from 0400 to 0480 with 16 bytes per row, all 20 (spaces).",
+      "caption_en": "The tray with the Memory tab: address and 16 bytes in hex on each line."
+    },
+    {
+      "id": "debug-beobachten",
+      "kapitel": "09",
+      "alt": "Die linke Spalte des Bereichs Debug mit Aufrufkette (eine Ebene: back, programmtest.asm:55), Haltepunkten (noch keine) und Beobachten. Unter Beobachten stehen die Ausdrücke a, x und $d020 mit den Werten „$1B · 27“, „$00 · 0“ und „$F0 · 240“, jeweils mit einem Knopf zum Entfernen; neben der Überschrift steht ein Plus zum Anlegen.",
+      "caption": "Die linke Spalte mit dem Bereich Beobachten: drei Ausdrücke mit ihren Werten in hexadezimaler und dezimaler Schreibweise.",
+      "status": "vorhanden",
+      "alt_en": "The left column of the Debug area with the call chain (one level: back, programmtest.asm:55), breakpoints (none yet) and watch. Under watch are the expressions a, x and $d020 with the values '$1B - 27', '$00 - 0' and '$F0 - 240', each with a button to remove it; next to the heading is a plus to add one.",
+      "caption_en": "The left column with the watch section: three expressions with their values in hexadecimal and decimal."
+    },
+    {
+      "id": "debug-bedingung",
+      "kapitel": "09",
+      "alt": "Die linke Spalte des Bereichs Debug: unter Haltepunkte ein bedingter Haltepunkt der Art Ausführen (programmtest.asm:47, start) mit der Bedingung if ($fb) == 9 und „Treffer 0“, darunter das aufgeklappte Formular mit Art, Adresse, Bedingung, Ignorieren und dem Knopf Hinzufügen; darüber die Aufrufkette, darunter Beobachten.",
+      "caption": "Ein bedingter Haltepunkt in der linken Spalte, darunter das Formular.",
+      "status": "vorhanden",
+      "alt_en": "The left column of the Debug area: under breakpoints one conditional breakpoint of the kind Execute (programmtest.asm:47, start) with the condition if ($fb) == 9 and 'Hits 0', below it the opened form with kind, address, condition, ignore count and the button Add; the call chain is above it and watch below.",
+      "caption_en": "A conditional breakpoint in the left column, with the form below it."
+    },
+    {
+      "id": "debug-datenhaltepunkt",
+      "kapitel": "09",
+      "alt": "Die Liste der Haltepunkte mit einem Daten-Haltepunkt auf eine Zeropage-Adresse, der beim Schreiben anhält und als getroffen markiert ist.",
+      "caption": "Beispielansicht: ein Datenhaltepunkt hält bei jedem Schreiben auf die Adresse an.",
+      "status": "offen",
+      "alt_en": "The list of breakpoints with a data breakpoint on a zero page address that stops on write and is marked as hit.",
+      "caption_en": "Example view: a data breakpoint stops on every write to the address."
+    },
+    {
+      "id": "debug-momentaufnahme",
+      "kapitel": "09",
+      "alt": "Der Dialog „Snapshot“ nach dem Erkennen: Text · VIC-Bank 0 ($0000–$3FFF) · Bildschirm bei $0400, Zeichensatz im ROM, 0 Sprites; die Schalter „Sprites übernehmen“ (an), „Tiles aus dem Bildschirm bilden“ und „Zeichensatz aus dem ROM holen“ (aus), ein Namensfeld mit „momentaufnahme“ und der Knopf „Als Dateien sichern“.",
+      "caption": "Ein Snapshot sichert Bildschirm, Zeichensatz und Sprites aus dem angehaltenen Programm.",
+      "status": "vorhanden",
+      "alt_en": "The 'Snapshot' dialog after detection: text - VIC bank 0 ($0000-$3FFF) - screen at $0400, charset in ROM, 0 sprites; the switches 'Include sprites' (on), 'Build tiles from the screen' and 'Fetch charset from ROM' (off), a name field with 'snapshot' and the button 'Save as files'.",
+      "caption_en": "A snapshot saves screen, character set and sprites from the stopped program."
+    },
+    {
+      "id": "emulator-reiter",
+      "kapitel": "08 · 09",
+      "alt": "Das Maschinen-Panel rechts mit dem Reiter Bild in einer Debug-Sitzung vor dem ersten Bild: der Knopf zum Holen eines Bildes, zwei Optionen und der Hinweis, dass noch kein Bild da ist.",
+      "caption": "Beispielansicht, es läuft kein Emulator: der Reiter Bild vor dem ersten Bild.",
+      "status": "offen",
+      "alt_en": "The machine panel on the right with the Image tab in a debug session before the first image: the button to fetch an image, two options and the note that there is no image yet.",
+      "caption_en": "Example view, no emulator is running: the Image tab before the first image."
+    },
+    {
+      "id": "live-bild",
+      "kapitel": "09",
+      "alt": "Der Kasten Bildschirm der Seitenspalte mit dem Bild des angehaltenen Spiels samt Rasterstrahl-Angabe „Strahl: Zeile 0 · Zyklus 2“, den Knöpfen „Bild aktualisieren“, „Vergrößern“ und „Mehr“ und dem Schalter „Strahl anzeigen“.",
+      "caption": "Der Kasten Bildschirm zeigt das Bild des Emulators neben dem Quelltext.",
+      "status": "vorhanden",
+      "alt_en": "The Screen box of the side column with the picture of the stopped game, the beam note 'Beam: line 0 - cycle 2', the buttons 'Refresh picture', 'Enlarge' and 'More' and the switch 'Show beam'.",
+      "caption_en": "The Screen box shows the emulator picture next to the source."
+    },
+    {
+      "id": "tests-panel",
+      "kapitel": "10",
+      "alt": "Der Code-Editor mit der Datei programmtest.asm. Unter dem Editor ist die Ablage mit dem Reiter „Tests“ geöffnet: Knöpfe „Alle ausführen“ und „Fehlgeschlagene“, die Auswahl „Ziel“ mit „VICE x64sc“, ein Filterfeld, das Häkchen „nur Fehler“ und die Angabe „8 von 20 bestanden“. Darunter stehen die statischen Prüfungen mit grünen Punkten und dem Wort „bestanden“.",
+      "caption": "Der Reiter „Tests“ in der Ablage mit der Liste der Prüfungen und ihren Ergebnissen.",
+      "status": "vorhanden",
+      "alt_en": "The code editor with the file programmtest.asm. Below the editor the tray is open on the tab 'Tests': buttons 'Run all' and 'Failed', the choice 'Target' set to 'VICE x64sc', a filter field, the checkbox 'errors only' and the text '8 of 20 passed'. Below that are the static checks with green dots and the word 'passed'.",
+      "caption_en": "The 'Tests' tab in the tray with the list of checks and their results."
+    },
+    {
+      "id": "tests-ergebnis",
+      "kapitel": "10",
+      "alt": "Der Bereich Code mit der Datei programmtest.asm und unten der Seite „Tests“. Die Liste zeigt Prüfungen mit grünen Punkten („bestanden“), einen gelben Eintrag „fehlgeschlagen“ und zwei „übersprungen“; oben steht „8 von 20 bestanden“. Rechts daneben stehen Zustand, Meldung und gemessener Wert des gewählten Tests und die Knöpfe „Zur Quelle“ und „Testdatei öffnen“.",
+      "caption": "Die Seite „Tests“ mit der Liste der Prüfungen und dem Ergebnis des gewählten Tests.",
+      "status": "vorhanden",
+      "alt_en": "The Code area with the file programmtest.asm and the 'Tests' page at the bottom. The list shows checks with green dots (passed), one yellow entry (failed) and two skipped ones; at the top it says that 8 of 20 passed. On the right are the state, message and measured value of the chosen test and the buttons 'Go to source' and 'Open test file'.",
+      "caption_en": "The 'Tests' page with the list of checks and the result of the chosen test."
+    },
+    {
+      "id": "zeichensatz-ueberblick",
+      "kapitel": "12",
+      "alt": "Der Zeichensatz-Editor im Bereich „Grafik“ mit der Datei chars.vcchar. Links die Zeichenmatrix „ZEICHEN“ mit 256 Zeichen und den „BEREICHEN“ Alle, Buchstaben, Ziffern, Satzzeichen und Frei. In der Mitte die große Zeichenfläche mit Werkzeugleiste und den Nachbarzeichen darunter, rechts die Karten „ZEICHENFARBE“, „ZEICHENSATZ“ mit Vorlage sowie „VORSCHAU UND BELEGUNG“.",
+      "caption": "Der Zeichensatz-Editor mit Zeichenmatrix, Zeichenfläche und den Karten rechts.",
+      "status": "vorhanden",
+      "alt_en": "The character set editor in the Graphics area with the file chars.vcchar. On the left the character matrix CHARACTERS with 256 characters and the RANGES All, Letters, Digits, Punctuation and Custom. In the middle the large drawing area with a toolbar and the neighbor characters below it, on the right the cards DRAWING COLOR, CHARSET with a template, and PREVIEW AND USAGE.",
+      "caption_en": "The character set editor with the character matrix, drawing area and the cards on the right."
+    },
+    {
+      "id": "zeichensatz-multicolor",
+      "kapitel": "12",
+      "alt": "Der Zeichensatz-Editor mit einem Multicolor-Zeichen: die Punkte sind doppelt so breit, rechts die Karte „ZEICHENFARBE“ mit den vier Pixelwerten Hintergrund, Multicolor 1, Multicolor 2 und Zeichen.",
+      "caption": "Im Multicolor-Modus sind die Punkte doppelt so breit; rechts wählst du die vier Farben.",
+      "status": "vorhanden",
+      "alt_en": "The character set editor with a multicolor character: the pixels are twice as wide; on the right the DRAWING COLOR card with the four pixel values Background, Multicolor 1, Multicolor 2 and Character.",
+      "caption_en": "In multicolor mode the pixels are twice as wide; you choose the four colors on the right."
+    },
+    {
+      "id": "sprite-c64",
+      "kapitel": "13",
+      "alt": "Der Bereich „Grafik“ mit der Seite „Sprites“ und der Datei bit.vcsprite: links die vier Bilder (Frames) und die Liste der Animationen (noch leer), in der Mitte das 12x21 Pixel große Multicolor-Sprite einer Roboterfigur in Blau und Weiß, rechts die Karten „ZEICHENFARBE“, „SPRITE“ (Mehrfarbig an) und „VORSCHAU UND SPEICHER“. Unter der Zeichenfläche steht der Hinweis „Keine Animation“.",
+      "caption": "Der Sprite-Editor mit einem Multicolor-Sprite.",
+      "status": "vorhanden",
+      "alt_en": "The Graphics area with the Sprites page and the file bit.vcsprite: on the left the four frames and the (still empty) list of animations, in the middle the 12x21 pixel multicolor sprite of a robot figure in blue and white, on the right the cards DRAWING COLOR, SPRITE (Multicolor on) and PREVIEW AND MEMORY. A note below the drawing area says there is no animation.",
+      "caption_en": "The sprite editor with a multicolor sprite."
+    },
+    {
+      "id": "sprite-c64-multicolor",
+      "kapitel": "13",
+      "alt": "Die Seitenleiste des Sprite-Editors mit dem Schalter Mehrfarbig für das gewählte Bild, den Pixelwerten mit den beiden gemeinsamen Farben und den Sprite-Flags des Chips.",
+      "caption": "Modus, Pixelwerte und Flags eines Bildes.",
+      "status": "vorhanden",
+      "alt_en": "The sidebar of the sprite editor with the multicolor switch for the selected frame, the pixel values with the two shared colors and the sprite flags of the chip.",
+      "caption_en": "Mode, pixel values and flags of one frame."
+    },
+    {
+      "id": "sprite-atari-pmg",
+      "kapitel": "13",
+      "alt": "Der PMG-Editor für Atari: links die Sprite-Dateien und die Player P0 bis P3, in der Mitte das Raster eines Frames mit der Werkzeugleiste darüber, rechts die Farben, die Atari-Palette und die Breiten der Player.",
+      "caption": "Der PMG-Editor: links die Player, in der Mitte das Frame, rechts die Farben.",
+      "status": "vorhanden",
+      "alt_en": "The PMG editor for Atari: the sprite files and the players P0 to P3 on the left, the grid of one frame with the toolbar above it in the middle, and the colors, the Atari palette and the player widths on the right.",
+      "caption_en": "The PMG editor: players on the left, the frame in the middle, colors on the right."
+    },
+    {
+      "id": "bildschirm-editor",
+      "kapitel": "14",
+      "alt": "Der Bildschirm-Editor im Bereich Grafik mit der Datei title.vcscreen: links die Zeichenauswahl und die Liste der Bildschirm-Dateien, in der Mitte die 40 mal 25 große Textbildschirm-Fläche mit dem Titelbild „Hugo & Gumbo“ auf türkisem Grund, rechts die Karten „ZEICHENFARBE“, „BILDSCHIRM“ mit den Systemfarben und dem Zeichensatz und „AUSGABE“.",
+      "caption": "Der Bildschirm-Editor mit Zeichenauswahl, Bildschirm-Fläche und Einstellungen.",
+      "status": "vorhanden",
+      "alt_en": "The screen editor in the Graphics area with the file title.vcscreen. On the left are the character picker and the list of screen files. In the middle is the 40 by 25 text screen with the title picture 'Hugo & Gumbo' on a cyan background. On the right are the cards CHARACTER COLOR, SCREEN with the system colors and the charset, and OUTPUT.",
+      "caption_en": "The screen editor with character picker, screen area and settings."
+    },
+    {
+      "id": "kachel-editor",
+      "kapitel": "14",
+      "alt": "Der Tile-Editor im Bereich Grafik mit der Datei hg.vctiles: links die Tiles (ziegel markiert, dazu leer, gras, erde und weitere), in der Mitte das große 2 mal 2 Tile, rechts die Karten „ZEICHEN UND FARBE“ mit dem Zeichenwähler, „TILESET“ mit dem Tile-Namen und „Farbe gilt: Je Tile, Je Zelle, Ohne“ sowie „EIGENSCHAFTEN“.",
+      "caption": "Der Tile-Editor mit Tileset, Tile-Fläche und Zeichenwähler.",
+      "status": "vorhanden",
+      "alt_en": "The tile editor in the Graphics area with the file hg.vctiles: on the left the tiles (ziegel selected, plus leer, gras, erde and more), in the middle the large 2 by 2 tile, on the right the cards CHARACTER AND COLOUR with the character picker, TILE SET with the tile name and 'Color applies: Per tile, Per cell, None', and PROPERTIES.",
+      "caption_en": "The tile editor with tile set, tile area and character picker."
+    },
+    {
+      "id": "kachel-bank",
+      "kapitel": "14",
+      "alt": "Der Tile-Editor: rechts die Auswahl des Zeichensatzes und das Zeichenraster der Tile-Bank.",
+      "caption": "Zeichensatz und Bank der Tiles.",
+      "status": "offen",
+      "alt_en": "The tile editor: on the right the character set selection and the character grid of the tile bank.",
+      "caption_en": "Character set and bank of the tiles."
+    },
+    {
+      "id": "kachel-karte",
+      "kapitel": "14",
+      "alt": "Der Bereich „Grafik“ mit dem Reiter „Maps“ im Projekt jumprun. Links die Tiles des Tilesets und die Schalter für Ebenen, in der Mitte die Map „lv1“ mit Boden, Plattformen, Leitern und Münzen, rechts die Felder zu Name, Größe, Farben und Ausgabe. Unter der Map stehen die vier Screens.",
+      "caption": "Der Map-Editor mit Tileset, Map und den Einstellungen zur Map.",
+      "status": "vorhanden",
+      "alt_en": "The 'Graphics' area with the tab 'Maps' in the project jumprun. On the left the tiles of the tile set and the switches for layers, in the middle the map 'lv1' with ground, platforms, ladders and coins, on the right the fields for name, size, colors and output. The four screens are listed below the map.",
+      "caption_en": "The map editor with tile set, map and the map settings."
+    },
+    {
+      "id": "palette-mega65",
+      "kapitel": "15",
+      "alt": "Der Paletten-Editor im Bereich „Grafik“ für die MEGA65-Palette pal mit 256 Farben. In der Mitte ein Raster aus 16 mal 16 Farbfeldern, das erste Feld ist gewählt. Rechts die Karten „FARBE 0“ mit Vorschau, Reglern „ROT“, „GRÜN“, „BLAU“, dem Feld „HEXWERT“ mit #000000, „IM EINSATZ“ und „AUSGABE“.",
+      "caption": "Der Paletten-Editor des MEGA65 mit 256 Farbfeldern und der Karte für den gewählten Eintrag.",
+      "status": "vorhanden",
+      "alt_en": "The palette editor in the area 'Graphics' for the MEGA65 palette pal with 256 colors. In the middle is a grid of 16 by 16 color cells with the first cell selected. On the right are 'COLOR 0' with a preview, the sliders 'RED', 'GREEN' and 'BLUE', the field 'HEX VALUE' with #000000, 'IN USE' and 'OUTPUT'.",
+      "caption_en": "The MEGA65 palette editor with 256 color cells and the card for the selected entry."
+    },
+    {
+      "id": "palette-atari",
+      "kapitel": "15",
+      "alt": "Die Farbkarte „PLAYER/MISSILE“ im Sprite-Editor für den Atari: das Raster der 128 festen Farben mit der Palettenansicht Projekt, PAL oder NTSC, darunter die Breiten der Player 0 bis 3 und die Priorität.",
+      "caption": "Beim Atari wählst du eine von 128 festen Farben; die Videonorm ändert, wie sie aussehen.",
+      "status": "vorhanden",
+      "alt_en": "The PLAYER/MISSILE card in the sprite editor for the Atari: the grid of the 128 fixed colors with the palette view Project, PAL or NTSC, below it the widths of players 0 to 3 and the priority.",
+      "caption_en": "On the Atari you pick one of 128 fixed colors; the video standard changes how they look."
+    },
+    {
+      "id": "tracker-ueberblick",
+      "kapitel": "16",
+      "alt": "Der Bereich Musik mit der Datei tune.vcsong: links Reihenfolge (Muster 1, 2, 1, 2), Muster und Instrumente Puls, Bass und Snare, in der Mitte die Werkzeugleiste (Muster, Halbton hoch und runter, Instrument anwenden, Mitscrollen) und das Raster mit drei Stimmen, rechts die Karten „EINGABE“, „STIMMEN“, „KLAVIATUR“, „SONG“ und „INSTRUMENT 00 · PULS“. Der Cursor steht in Stimme 1 auf Zeile 00.",
+      "caption": "Der Tracker mit Reihenfolge, Raster mit drei Stimmen und Instrumenten.",
+      "status": "vorhanden",
+      "alt_en": "The Music area with the file tune.vcsong: on the left the order list (pattern 1, 2, 1, 2), the patterns and the instruments Puls, Bass and Snare, in the middle the toolbar (Pattern, Semitone up and down, Apply instrument, Follow playback) and the grid with three voices, on the right the cards INPUT, VOICES, KEYBOARD, SONG and INSTRUMENT 00 - PULS. The cursor is in voice 1 on row 00.",
+      "caption_en": "The tracker with order list, grid with three voices and instruments."
+    },
+    {
+      "id": "tracker-muster",
+      "kapitel": "16",
+      "alt": "Der Bereich „Musik“ mit tune.vcsong. Links Reihenfolge und Instrumente, in der Mitte die Werkzeugleiste, die Stimmen 1 bis 3 und das Muster-Raster mit Noten wie C-4 00 und C-2 01; der Cursor steht in Stimme 3, Reihe 01. Rechts die Karten „EINGABE“ mit der Klaviatur und den Computertasten, „SONG“ und das Instrument „Puls“ mit Klangform und Reglern.",
+      "caption": "Das Muster-Raster mit drei Stimmen und rechts die Klaviatur.",
+      "status": "vorhanden",
+      "alt_en": "The 'Music' area with tune.vcsong. On the left the order list and the instruments, in the middle the toolbar, voices 1 to 3 and the pattern grid with notes like C-4 00 and C-2 01; the cursor is in voice 3, row 01. On the right the INPUT card with the keyboard and computer keys, the SONG card and the instrument 'Puls' with waveform and sliders.",
+      "caption_en": "The pattern grid with three voices and the keyboard on the right."
+    },
+    {
+      "id": "tracker-instrument",
+      "kapitel": "16",
+      "alt": "Der Reiter „Musik“ mit tune.vcsong. Rechts die Spalte „Instrument 01 · Bass“ mit den Klangformen (Säge gewählt), den Reglern Anschlag, Abfall, Halten und Ausklang, der Klaviatur und der Lautstärke. Links Reihenfolge und Instrumente, in der Mitte das Muster mit drei Stimmen.",
+      "caption": "Die rechte Spalte des Trackers mit Klangform, Hüllkurve, Klaviatur und Lautstärke.",
+      "status": "vorhanden",
+      "alt_en": "The 'Music' tab with tune.vcsong. On the right the column 'Instrument 01 - Bass' with the waveforms ('Saw' selected), the sliders 'Attack', 'Decay', 'Sustain' and 'Release', the keyboard and the volume. On the left the order list and instruments, in the middle the pattern with three voices.",
+      "caption_en": "The right column of the tracker with waveform, envelope, keyboard and volume."
+    },
+    {
+      "id": "tracker-huellkurve",
+      "kapitel": "16",
+      "alt": "Der Bereich Musik im Projekt musik. Links stehen Reihenfolge, Muster und Instrumente (Instrument 00 Puls gewählt), in der Mitte das Muster mit drei Stimmen und rechts die Karte „INSTRUMENT 00 · PULS“ mit der Klangform Rechteck und den Reglern Anschlag, Abfall, Halten und Ausklang. Eine gezeichnete Hüllkurve gibt es nicht.",
+      "caption": "Der Musik-Bereich: die Hüllkurve des Instruments stellst du rechts mit vier Reglern ein.",
+      "status": "vorhanden",
+      "alt_en": "The Music area in the project musik. The order list, patterns and instruments are on the left (instrument 00 Puls selected), the pattern with three voices in the middle and on the right the card INSTRUMENT 00 - PULS with the waveform pulse and the sliders Attack, Decay, Sustain and Release. There is no drawn envelope curve.",
+      "caption_en": "The music area: you set the envelope of the instrument on the right with four sliders."
+    },
+    {
+      "id": "tracker-hoerprobe",
+      "kapitel": "16",
+      "alt": "Der Reiter „Musik“ mit tune.vcsong. Über dem Muster-Raster stehen die Knöpfe der Stimmen 1, 2 und 3 und „Alle einblenden“. In Stimme 1 steht in Reihe 01 die Note C-3, der Cursor ist in Reihe 02; rechts ist auf der Karte „Klaviatur“ die Taste Z hervorgehoben.",
+      "caption": "Der Tracker mit der Stimmen-Leiste über dem Raster und der Klaviatur rechts.",
+      "status": "vorhanden",
+      "alt_en": "The 'Music' tab with tune.vcsong. Above the pattern grid are the buttons for voices 1, 2 and 3 and 'Show all'. Voice 1 has the note C-3 in row 01 and the cursor is in row 02; on the right the key Z is highlighted on the 'Keyboard' card.",
+      "caption_en": "The tracker with the voice bar above the grid and the keyboard on the right."
+    },
+    {
+      "id": "tracker-pokey",
+      "kapitel": "16",
+      "alt": "Ein POKEY-Instrument im Tracker: die Wahl der Verzerrung, die Hüllkurve je Bild als Reihe von Reglern und darunter das Feld „Hüllkurve wiederholt ab Bild“.",
+      "caption": "POKEY-Instrumente haben eine Verzerrung und eine Hüllkurve je Bild.",
+      "status": "vorhanden",
+      "alt_en": "A POKEY instrument in the tracker: the distortion choice, the per-frame envelope as a row of sliders and below it the field 'Envelope repeats from frame'.",
+      "caption_en": "POKEY instruments have a distortion and a per-frame envelope."
+    },
+    {
+      "id": "play-tracker",
+      "kapitel": "17",
+      "alt": "Der Editor für PLAY-Dateien: sechs Stimmen als Spalten, ein Schritt je Zeile, rechts die Einstellungen der Hüllkurve mit Klaviatur und Lautstärke.",
+      "caption": "Der PLAY-Tracker: sechs Stimmen als Spalten, ein Schritt pro Zeile.",
+      "status": "vorhanden",
+      "alt_en": "The editor for PLAY files: six voices as columns, one step per row, and on the right the envelope settings with keyboard and volume.",
+      "caption_en": "The PLAY tracker: six voices as columns, one step per row."
+    },
+    {
+      "id": "disk-studio",
+      "kapitel": "18",
+      "alt": "Der Bereich „Daten“ mit der Seite „Disk“ und dem Diskettenabbild beispiel.d64. Links die Liste „DISKETTEN DES PROJEKTS“, in der Mitte das Verzeichnis mit den drei Dateien HUGO, GUMBO und MUSIK und die Belegungskarte, rechts die Karten „ÜBERNAHME“, „DISKETTE“, „BELEGUNG“ und „SEKTOR 18/0“ als Hexdump.",
+      "caption": "Der Disk-Editor mit Verzeichnis, Belegungskarte und Sektoranzeige.",
+      "status": "vorhanden",
+      "alt_en": "The area 'Data' with the page 'Disk' and the disk image beispiel.d64. On the left the list DISKS IN THE PROJECT, in the middle the directory with the three files HUGO, GUMBO and MUSIK and the allocation map, on the right the cards IMPORT, DISK, USAGE and SECTOR 18/0 as a hex dump.",
+      "caption_en": "The disk editor with directory, allocation map and sector view."
+    },
+    {
+      "id": "disk-validieren",
+      "kapitel": "18",
+      "alt": "Der Disk-Editor nach dem Prüfen: In der rechten Spalte unter „BELEGUNG“ meldet der „PRÜFBERICHT“ „Keine Probleme gefunden.“",
+      "caption": "Prüfen untersucht BAM, Verzeichnis und Dateiketten und meldet die Befunde.",
+      "status": "vorhanden",
+      "alt_en": "The disk editor after the check: in the right column below USAGE the CHECK REPORT says 'No problems found.'",
+      "caption_en": "The check examines the BAM, the directory and the file chains and reports what it finds."
+    },
+    {
+      "id": "segmente-baenke",
+      "kapitel": "06",
+      "alt": "Das Panel „Maschine“ rechts neben dem Editor: System, Startziel und Zustand, die Knöpfe „Build“, „Starten“ und „Beenden“ und unter „Letzter Build“ Quelle, Programm, Größe und die Tabelle der vier Segmente mit Nummer, von, bis und Länge.",
+      "caption": "Das Panel Maschine listet nach einem Build die Segmente mit Anfangs- und Endadresse und Länge.",
+      "status": "vorhanden",
+      "alt_en": "The panel 'Machine' next to the editor: system, start target and state, the buttons 'Build', 'Run' and 'Stop', and under 'Last build' the source, program, size and the table of the four segments with number, from, to and length.",
+      "caption_en": "After a build, the Machine panel lists the segments with start and end address and length."
+    },
+    {
+      "id": "rom-verzeichnis",
+      "kapitel": "18",
+      "alt": "Einstellungen, Seite ROMs: je System ein Reiter, je Rolle der Status, die erwartete Größe und der Knopf „Auswählen …“.",
+      "caption": "Einstellungen, ROMs: Status je Rolle und Knopf „Auswählen …“.",
+      "status": "offen",
+      "alt_en": "Settings, ROMs page: one tab per system, and for each role the status, the expected size and the button 'Choose ...'.",
+      "caption_en": "Settings, ROMs: status for each role and the button 'Choose ...'."
+    },
+    {
+      "id": "projekt-neu-ergebnis",
+      "kapitel": "02",
+      "alt": "Das frisch angelegte Projekt hallo im Bereich Code: in der Seitenleiste der Ordner graphics und die Datei main.asm, in der Mitte der geöffnete Quelltext, unten der Tray mit dem Reiter „Ausgabe“ und dem Hinweis „Noch keine Ausgabe. Build mit F7.“",
+      "caption": "Das neue Projekt direkt nach dem Anlegen.",
+      "status": "vorhanden",
+      "alt_en": "The newly created project hallo in the Code area: the folder graphics and the file main.asm in the sidebar, the open source text in the middle, below it the tray with the Output tab and the note 'No output yet. Build with F7.'",
+      "caption_en": "The new project right after it was created."
+    },
+    {
+      "id": "asm-erstes-programm",
+      "kapitel": "06",
+      "alt": "Der Quelltext main.asm eines neuen Projekts im Editor, links in der Seitenleiste der Projektbaum.",
+      "caption": "main.asm aus der Vorlage, vor dem Ersetzen.",
+      "status": "vorhanden",
+      "alt_en": "The source file main.asm of a new project in the editor, with the project tree in the sidebar on the left.",
+      "caption_en": "main.asm from the template, before you replace it."
+    },
+    {
+      "id": "ausgabe-panel",
+      "kapitel": "08",
+      "alt": "Die Ablage unter dem Editor, Reiter Ausgabe, mit den Knöpfen Kopieren und Leeren und dem Protokoll eines Builds: Warnungen, Ausgabe schreiben, Zwischendateien und zuletzt „Fertig: 16.605 Bytes in build/jumprun.prg“.",
+      "caption": "Der Reiter Ausgabe meldet Build, Starten und Debuggen.",
+      "status": "vorhanden",
+      "alt_en": "The tray below the editor, Output tab, with the buttons Copy and Clear and the log of a build: warnings, Writing output, Intermediate files and finally 'Done: 16,605 bytes in build/jumprun.prg'.",
+      "caption_en": "The Output tab reports building, starting and debugging."
+    },
+    {
+      "id": "asm-fehler",
+      "kapitel": "06",
+      "alt": "Der Code-Bereich mit dem Quelltext jumprun.asm. Unter dem Editor zeigt die Ablage die Seite Probleme mit zwei roten Fehlern (E202 ungültige Hex-Zahl, E205 unbekannter Befehl) samt Zeilennummern und darunter zwei Hinweisen.",
+      "caption": "Die Seite Probleme listet Fehler mit Code, Beschreibung und Zeile.",
+      "status": "vorhanden",
+      "alt_en": "The Code area with the source file jumprun.asm. The tray below the editor shows the Problems page with two red errors (E202 invalid hex number, E205 unknown instruction) with line numbers, and two notes below them.",
+      "caption_en": "The Problems page lists errors with code, description, and line."
+    },
+    {
+      "id": "editor-fehlerzeile",
+      "kapitel": "05",
+      "alt": "Die Code-Ansicht mit jumprun.asm, gescrollt bis Zeile 301. In den Zeilen 299 und 300 stehen „lda #$zz“ und „xyz 5“, beide rot unterstrichen und mit einem roten Punkt am Rand. Die Statusleiste unten zeigt „2 Fehler · 2 Meldungen in anderen Dateien“.",
+      "caption": "Fehlerhafte Zeilen sind rot unterstrichen und am Rand markiert, die Statusleiste zählt die Fehler.",
+      "status": "vorhanden",
+      "alt_en": "The code view with jumprun.asm scrolled to line 301. Lines 299 and 300 contain lda #$zz and xyz 5, both underlined in red and marked with a red dot in the margin. The status bar at the bottom shows '2 errors - 2 messages in other files'.",
+      "caption_en": "Faulty lines are underlined in red and marked in the margin, and the status bar counts the errors."
+    },
+    {
+      "id": "basic-marken",
+      "kapitel": "07",
+      "alt": "Der BASIC-Quelltext hello_basic.bas ohne Zeilennummern: oben erklärende Kommentare, die Zeilen #numbering, #longnames und #define, weiter unten das Label @neu.",
+      "caption": "Labels (@name) im Quelltext; die Zeilennummern vergibt der Build.",
+      "status": "vorhanden",
+      "alt_en": "The BASIC source hello_basic.bas without line numbers: explanatory comments at the top, the lines #numbering, #longnames and #define, and further down the label @neu.",
+      "caption_en": "Labels (@name) in the source; the build assigns the line numbers."
+    },
+    {
+      "id": "basic-langenamen",
+      "kapitel": "07",
+      "alt": "Der BASIC-Quelltext punkte.bas mit langen Variablennamen wie zaehler% und punkte; der Kommentar am Anfang erklärt, welche Kurznamen der Build daraus bildet.",
+      "caption": "Lange Namen im Quelltext; beim Build entstehen eindeutige Kurznamen.",
+      "status": "vorhanden",
+      "alt_en": "The BASIC source punkte.bas with long variable names such as zaehler% and punkte; the comment at the top explains which short names the build makes of them.",
+      "caption_en": "Long names in the source; the build creates unique short names."
+    },
+    {
+      "id": "basic-nach-asm",
+      "kapitel": "07",
+      "alt": "Der Dialog zum Umwandeln von BASIC in Assembler mit Ausgabedatei, Zielsystem und den Optionen der Umwandlung.",
+      "caption": "BASIC in Assembler umwandeln.",
+      "status": "offen",
+      "alt_en": "The dialog for converting BASIC to assembly with output file, target system and the conversion options.",
+      "caption_en": "Convert BASIC to assembly."
+    },
+    {
+      "id": "zeichensatz-standard",
+      "kapitel": "12",
+      "alt": "Der Zeichensatz-Editor für font.vcchar: links das Raster der 256 Zeichen mit den Bereichen, in der Mitte die große Zeichenfläche für Zeichen 1 (A), rechts die Karten „ZEICHENFARBE“, „ZEICHENSATZ“ mit der Vorlage „C64 Zeichensatz: Großschrift“ und „Vorlage laden“ sowie „VORSCHAU UND BELEGUNG“ mit den Zeichen H, A und B.",
+      "caption": "Der Zeichensatz-Editor mit der Karte Vorlage rechts; im Bild ein selbst begonnener Satz mit erst wenigen Zeichen.",
+      "status": "vorhanden",
+      "alt_en": "The character set editor for font.vcchar: on the left the grid of 256 characters with the ranges, in the middle the large drawing area for character 1 (A), on the right the cards DRAWING COLOR, CHARSET with the template 'C64 Character set: Uppercase' and 'Load template', and PREVIEW AND USAGE showing the characters H, A and B.",
+      "caption_en": "The character set editor with the Template card on the right; shown here is a set of your own with only a few characters so far."
+    },
+    {
+      "id": "zeichensatz-png-import",
+      "kapitel": "12",
+      "alt": "Der Dialog zum Hinzufügen eines Zeichensatzes im Reiter Aus PNG-Raster mit Name, Dateiwahl, Profil und dem Häkchen, dass dunkle Pixel gesetzt sind.",
+      "caption": "Ein Zeichensatz als PNG-Raster: 16 Zeichen je Zeile.",
+      "status": "offen",
+      "alt_en": "The dialog for adding a character set on the tab From PNG grid with name, file choice, profile and the check box that dark pixels are set.",
+      "caption_en": "A character set as a PNG grid: 16 characters per row."
+    },
+    {
+      "id": "system-vergleich-c64",
+      "kapitel": "19",
+      "alt": "Das Beispielprojekt hello im Editor: links in der Seitenleiste der Projektbaum, in der Mitte der Quelltext, oben in der Kopfzeile das Zielsystem C64.",
+      "caption": "Das C64-Beispiel hello: Projektbaum, Quelltext und das Zielsystem in der Kopfzeile.",
+      "status": "vorhanden",
+      "alt_en": "The example project hello in the editor: the project tree in the sidebar on the left, the source in the middle, and the C64 target system in the header.",
+      "caption_en": "The C64 example hello: project tree, source and the target system in the header."
+    },
+    {
+      "id": "system-vergleich-atari",
+      "kapitel": "19",
+      "alt": "Ein Atari-Beispielprojekt im Editor mit Quelltext für die Chips ANTIC und GTIA; in der Kopfzeile ist das Zielsystem Atari gewählt.",
+      "caption": "Ein Atari-Beispiel: Quelltext mit ANTIC und GTIA, oben das Zielsystem.",
+      "status": "offen",
+      "alt_en": "An Atari example project in the editor with source code for the ANTIC and GTIA chips; the target system Atari is chosen in the header.",
+      "caption_en": "An Atari example: source code with ANTIC and GTIA, with the target system at the top."
+    },
+    {
+      "id": "system-vergleich-mega65",
+      "kapitel": "19",
+      "alt": "Das MEGA65-Beispielprojekt hello im Bereich Code: der Quelltext mit dem Makro zum Freischalten des VIC-IV, in der Kopfzeile das Zielsystem MEGA65.",
+      "caption": "Das MEGA65-Beispiel hello mit dem Makro zum Freischalten des VIC-IV.",
+      "status": "offen",
+      "alt_en": "The MEGA65 example project hello in the Code area: the source with the macro that unlocks the VIC-IV, with the target system MEGA65 in the header.",
+      "caption_en": "The MEGA65 example hello with the macro that unlocks the VIC-IV."
+    },
+    {
+      "id": "emulator-bild-projektbild",
+      "kapitel": "08",
+      "alt": "Die Knopfleiste im Emulator-Reiter mit dem Knopf Als Projektbild setzen.",
+      "caption": "Das Emulator-Bild als Projektbild setzen.",
+      "status": "offen",
+      "alt_en": "The button bar in the emulator tab with the button to set the picture as the project image.",
+      "caption_en": "Set the emulator picture as the project image."
+    },
+    {
+      "id": "probleme-panel",
+      "kapitel": "08",
+      "alt": "Der Reiter Code mit der Datei jumprun.asm und dem geöffneten Fach unter dem Editor, Reiter „Probleme“ aktiv (daneben Ausgabe, Tests, Suche, Gliederung). Es steht dort „Projekt: 2 Meldungen in 2 Dateien, davon 0 Fehler“ und zwei Hinweise zu lib/core.asm und lib/music.inc über automatisch verlängerte Sprünge.",
+      "caption": "Das Fach unter dem Editor mit dem Reiter „Probleme“ (hier nur Hinweise, keine Fehler).",
+      "status": "vorhanden",
+      "alt_en": "The Code area with the file jumprun.asm and the tray below the editor open, tab 'Problems' active (next to Output, Tests, Search, Outline). It shows 2 messages in 2 files, 0 of them errors, and two notes for lib/core.asm and lib/music.inc about automatically extended branches.",
+      "caption_en": "The tray below the editor with the Problems tab (only notes here, no errors)."
+    },
+    {
+      "id": "disk-neu",
+      "kapitel": "18",
+      "alt": "Der Dialog „Neue Diskette“ über dem Disk-Editor: Format D64, D71, D81 oder ATR, Name der Diskette und Kennung, unten „Abbrechen“ und „Anlegen“.",
+      "caption": "Neue Diskette: im Disk-Editor „Neue Diskette …“ wählen, Format, Name und Kennung angeben.",
+      "status": "vorhanden",
+      "alt_en": "The dialog 'New disk' above the disk editor: format D64, D71, D81 or ATR, name of the disk and ID, with the buttons 'Cancel' and 'Create' at the bottom.",
+      "caption_en": "New disk: choose 'New disk ...' in the disk editor, then enter format, name and ID."
+    },
+    {
+      "id": "grafik-exportieren",
+      "kapitel": "11",
+      "alt": "Der Dialog „Exportieren“ über dem Sprite-Editor für graphics/bit.vcsprite. Oben die Formate Assembler, Konstanten, Binär, PRG und BASIC DATA (Assembler gewählt), darunter das Feld Name mit „bit“ und der erzeugte Assembler-Text. Unten stehen die bereiten Dateien, die Auswahl „Ziel im Quelltext“ mit figur.asm und die Knöpfe „Abbrechen“, „Im Emulator testen“, „In Projekt speichern“, „Als Include einfügen“ und „In Quelltext kopieren“.",
+      "caption": "Der Export-Dialog mit Format, Name, erzeugtem Text und Zielwahl.",
+      "status": "vorhanden",
+      "alt_en": "The 'Export' dialog over the sprite editor for graphics/bit.vcsprite. At the top are the formats Assembler, Constants, Binary, PRG and BASIC DATA (Assembler selected), below that the name field with 'bit' and the generated assembler text. At the bottom are the ready files, the choice 'Target in the source' with figur.asm and the buttons 'Cancel', 'Test in emulator', 'Save in project', 'Insert as include' and 'Copy into source'.",
+      "caption_en": "The export dialog with format, name, generated text and target choice."
+    },
+    {
+      "id": "editor-zweiter-bereich",
+      "kapitel": "05",
+      "alt": "Der geteilte Editor: links jumprun.asm, rechts music.inc, jeder Bereich mit eigener Reiterleiste.",
+      "caption": "Der zweite Editorbereich: zwei Dateien nebeneinander.",
+      "status": "vorhanden",
+      "alt_en": "The split editor: jumprun.asm on the left and music.inc on the right, each pane with its own tab bar.",
+      "caption_en": "The second editor pane: two files side by side."
+    },
+    {
+      "id": "asm-makro",
+      "kapitel": "06",
+      "alt": "Der Quelltext mit einem Makro, das bei jedem Aufruf als Befehlsfolge eingesetzt wird.",
+      "caption": "Ein Makro wird bei jedem Aufruf eingesetzt.",
+      "status": "offen",
+      "alt_en": "The source with a macro that is inserted as a sequence of instructions at every call.",
+      "caption_en": "A macro is inserted at every call."
+    },
+    {
+      "id": "sprite-animation",
+      "kapitel": "13",
+      "alt": "Der Sprite-Editor mit bit.vcsprite. Links zwei markierte Bilder und die Animation „laufen“ mit Schleife, Tempo 8,3 und zwei Bildern, in der Mitte die vergrößerte Figur, darunter die Zeitleiste mit der Animation, rechts Farben, Sprite-Einstellungen und die Vorschau im Spiel.",
+      "caption": "Die Animation „laufen“ mit der Zeitleiste unter der Zeichenfläche.",
+      "status": "vorhanden",
+      "alt_en": "The sprite editor with bit.vcsprite. On the left two selected frames and the animation 'laufen' with loop, speed 8.3 and two frames, in the middle the enlarged figure, below it the timeline with the animation, on the right the colors, sprite settings and the preview in the game.",
+      "caption_en": "The animation 'laufen' with the timeline below the drawing area."
+    },
+    {
+      "id": "tracker-sid-pokey",
+      "kapitel": "16",
+      "alt": "Der Dialog „Song aus anderem System übernehmen“ mit der Quelle tune_pokey.vcsong (POKEY, Atari), dem Namen der neuen Datei, dem Zielsystem C64 SID-Song und den Knöpfen „Abbrechen“ und „Übernehmen“.",
+      "caption": "Ein Song aus einem anderen System wird für den Chip dieses Trackers umgewandelt.",
+      "status": "vorhanden",
+      "alt_en": "The dialog 'Convert a song from another system' with the source tune_pokey.vcsong (POKEY, Atari), the name of the new file, the target system C64 SID song and the buttons 'Cancel' and 'Convert'.",
+      "caption_en": "A song from another system is converted for the chip of this tracker."
+    },
+    {
+      "id": "start-splash",
+      "kapitel": "installation",
+      "alt": "Ein dunkler Bildschirm mit dem Schriftzug „VintageCoder“ in Violett und Weiß mit gelbem Punkt und darunter der Zeile „Assembler-Entwicklung für 8-Bit-Computer“. Weitere Bedienelemente sind nicht zu sehen.",
+      "caption": "Der Startbildschirm mit dem Namen VintageCoder.",
+      "status": "vorhanden",
+      "alt_en": "A dark screen with the VintageCoder logo in purple and white with a yellow dot, and below it the line 'Assembler development for 8-bit computers'. No other controls are visible.",
+      "caption_en": "The start screen with the VintageCoder name."
+    },
+    {
+      "id": "assistent-weg-waehlen",
+      "kapitel": "installation",
+      "alt": "Erster Schritt „1. Willkommen“ des Einrichtungsassistenten: links die Schrittleiste, rechts die Sprachwahl „Automatisch“, „Deutsch“, „English“ und die Wahl zwischen „Schnelleinrichtung (7 Schritte)“ (gewählt) und „Alles selbst einstellen (12 Schritte)“.",
+      "caption": "Der Willkommen-Schritt: Sprache wählen und zwischen Schnelleinrichtung und „Alles selbst einstellen“ entscheiden.",
+      "status": "vorhanden",
+      "alt_en": "First step, 1. Welcome, of the setup wizard: on the left the step list, on the right the language choice Automatic, Deutsch, English and the choice between 'Quick setup (7 steps)' (selected) and 'Set everything myself (12 steps)'.",
+      "caption_en": "The welcome step: pick the language and choose between 'Quick setup' and 'Set everything myself'."
+    },
+    {
+      "id": "assistent-design",
+      "kapitel": "installation",
+      "alt": "Der Einrichtungsassistent im Schritt „2. Design“: links die Schrittliste mit den Gruppen Start, Systeme, Arbeitsplatz und Abschluss, rechts drei Karten FARBSCHEMA (System, Dunkel, Hell, Dunkel gewählt), ZOOM (100 %) und EDITOR-SCHRIFT (13 pt). Unten stehen die Knöpfe Abbrechen, Später fortsetzen, Zurück und Weiter.",
+      "caption": "Im Schritt Design stellst du Farbschema, Zoom und Editor-Schrift ein.",
+      "status": "vorhanden",
+      "alt_en": "The setup wizard at step 2, Design. The step list is on the left. On the right are three cards: color scheme (System, Dark, Light, with Dark selected), zoom (100 %) and editor font size (13 pt). The buttons Cancel, Continue later, Back and Next are at the bottom.",
+      "caption_en": "The Design step sets the color scheme, zoom and editor font."
+    },
+    {
+      "id": "assistent-systeme",
+      "kapitel": "installation",
+      "alt": "Konfigurationsassistent, Schritt 3 Zielsysteme. Links die Schrittliste, rechts sechs Schalter für Commodore 64, 128, Plus/4 / C16, VC-20, Atari 800 XL / XE und MEGA65; nur der Commodore 64 ist eingeschaltet. Unten die Knöpfe Abbrechen, Später fortsetzen, Zurück und Weiter.",
+      "caption": "Im Schritt Zielsysteme schaltest du die Systeme ein, für die du programmieren willst.",
+      "status": "vorhanden",
+      "alt_en": "Setup wizard, step 3 Target systems. The step list is on the left. On the right are six switches for Commodore 64, 128, Plus/4 / C16, VC-20, Atari 800 XL / XE and MEGA65. Only the Commodore 64 is on. The buttons Cancel, Continue later, Back and Next are at the bottom.",
+      "caption_en": "In the Zielsysteme step you switch on the systems you want to program for."
+    },
+    {
+      "id": "assistent-toolchain",
+      "kapitel": "installation",
+      "alt": "Der Einrichtungsassistent im Schritt „4. Toolchain“: oben der Hinweis „Eingebaut (vc-asm). Kein weiteres Programm nötig.“, links die Liste ZIELSYSTEME mit Commodore 64, rechts die Karten STARTZIEL und EMULATOREN mit VICE x64sc (taktgenau), dem grün markierten Fund des Programms, den Knöpfen Suchen und Testen sowie dem Knopf „Ultimate 64 / II+ (Netzwerk) anbinden“ unter ECHTE HARDWARE.",
+      "caption": "Die Toolchain zeigt, welcher Emulator gefunden wurde.",
+      "status": "vorhanden",
+      "alt_en": "The setup wizard at step 4, Toolchain. A note at the top says the assembler is built in. On the left is the list of target systems with Commodore 64. On the right are the start target and emulator cards, with VICE x64sc (cycle exact) found and marked in green, the buttons Suchen and Testen, and a button to connect an Ultimate 64 under real hardware.",
+      "caption_en": "The Toolchain step shows which emulator was found."
+    },
+    {
+      "id": "assistent-projekte",
+      "kapitel": "installation",
+      "alt": "Einrichtungsassistent, Schritt „5. Projekte“. Oben das Feld „Projektordner“ mit dem Knopf „Wählen ...“, darunter der Bereich „Beispiele“ mit einem eingeschalteten Schalter „Beispielprojekte der gewählten Systeme kopieren“ und einer Liste angehakter C64-Beispiele. Unten stehen „Abbrechen“, „Später fortsetzen“, „Zurück“ und „Weiter“.",
+      "caption": "Der Assistent wählt den Projektordner und die Beispielprojekte.",
+      "status": "vorhanden",
+      "alt_en": "Setup wizard, step 5 'Projects'. At the top is the field for the project folder with a button to choose it, below it the section for the examples with a switch turned on to copy the example projects and a list of checked C64 examples. The buttons to cancel, continue later, go back and go on are at the bottom.",
+      "caption_en": "The wizard step for the project folder and the example projects."
+    },
+    {
+      "id": "assistent-zusammenfassung",
+      "kapitel": "installation",
+      "alt": "Einrichtungsassistent, Schritt „6. Zusammenfassung“. Eine Karte nennt, was geändert wird: unter „SYSTEM“ das Zielsystem Commodore 64 mit VICE x64sc und unter „PROJEKTE“ das Kopieren von 12 Beispielen, jeweils mit gesetztem Haken. Unten rechts stehen „Zurück“ und „Übernehmen“.",
+      "caption": "Die Zusammenfassung listet jede Änderung mit Haken, geschrieben wird erst nach „Übernehmen“.",
+      "status": "vorhanden",
+      "alt_en": "Setup wizard, step 6. Summary. One card lists what will change: under SYSTEM the target system Commodore 64 with VICE x64sc, and below it the copying of 12 examples, each with a checked box. The buttons Back and Apply are at the bottom right.",
+      "caption_en": "The summary lists every change with a checkbox; nothing is written until you click Apply."
+    },
+    {
+      "id": "assistent-fertig",
+      "kapitel": "installation",
+      "alt": "Letzter Schritt „7. Fertig“ des Einrichtungsassistenten: links die Schrittleiste mit den Gruppen Start, Systeme, Arbeitsplatz und Abschluss, rechts die Meldung „Die Einrichtung ist fertig.“ und die Karte „Erstes Projekt“ mit den Knöpfen „Neues Projekt anlegen ...“ und „Beispiel öffnen: c64/hello“.",
+      "caption": "Der letzte Schritt „Fertig“ bietet ein neues Projekt oder ein Beispiel an.",
+      "status": "vorhanden",
+      "alt_en": "Last step, 7. Done, of the setup wizard: on the left the step list with the groups Start, Systems, Workplace and Finish, on the right the message that setup is finished and a card for the first project with the buttons 'New project ...' and 'Open example: c64/hello'.",
+      "caption_en": "The last step offers a new project or an example."
+    },
+    {
+      "id": "assistent-wiederaufruf",
+      "kapitel": "installation",
+      "alt": "Der Einrichtungs-Assistent beim erneuten Aufruf zum Prüfen der Konfiguration: links die Schrittleiste mit Statusmarken, rechts der gespeicherte Stand, die Liste der Probleme mit Schritt öffnen und die Knöpfe zum Exportieren, Importieren und Zurücksetzen.",
+      "caption": "Wiederaufruf: Statusmarken, Probleme und Teil-Assistenten.",
+      "status": "offen",
+      "alt_en": "The setup wizard when it is opened again to check the configuration: the step list with status marks on the left, the saved state on the right, the list of problems with an open-step button and the buttons to export, import and reset.",
+      "caption_en": "Opening the wizard again: status marks, problems and partial wizards."
+    },
+    {
+      "id": "include-ziehen",
+      "kapitel": "editor",
+      "alt": "Eine Datei wird aus dem Projektbaum in den Quelltext gezogen; eine blaue Linie zwischen zwei Zeilen zeigt, wo die neue Zeile entsteht.",
+      "caption": "Beim Ziehen zeigt die Linie, wo die Zeile entsteht.",
+      "status": "offen",
+      "alt_en": "A file is dragged from the project tree into the source; a blue line between two lines shows where the new line will appear.",
+      "caption_en": "While dragging, the line shows where the new line appears."
+    },
+    {
+      "id": "include-eingefuegt",
+      "kapitel": "editor",
+      "alt": "Nach dem Einfügen steht eine Include-Zeile im Quelltext; unten rechts meldet ein Hinweis die eingefügte Zeile und dass Cmd/Strg+Z sie zurücknimmt.",
+      "caption": "Die eingefügte Zeile und der Hinweis zum Zurücknehmen.",
+      "status": "vorhanden",
+      "alt_en": "After inserting, an include line is in the source; at the bottom right a notice names the inserted line and says that Cmd/Ctrl+Z undoes it.",
+      "caption_en": "The inserted line and the notice on undoing it."
+    },
+    {
+      "id": "include-abgelehnt",
+      "kapitel": "editor",
+      "alt": "Das Ziehen der Projektdatei rasterbars.vcprj in den Quelltext: Am Mauszeiger steht in Rot, dass sich Projektdateien und Diskettenimages nicht in Quelltext einbinden lassen.",
+      "caption": "Abgelehnt: Projektdateien lassen sich nicht einbinden.",
+      "status": "offen",
+      "alt_en": "Dragging the project file rasterbars.vcprj into the source text: next to the pointer a red note says that project files and disk images cannot be included in source text.",
+      "caption_en": "Refused: project files cannot be included."
+    },
+    {
+      "id": "menueleiste",
+      "kapitel": "03",
+      "alt": "Die Menüleiste im Fenster mit den Titeln Datei, Bearbeiten, Ansicht, Projekt und Hilfe; das Menü Bearbeiten ist geöffnet und zeigt Kürzel und Untermenüs, nicht mögliche Einträge sind grau.",
+      "caption": "Die Menüleiste im Fenster, hier mit geöffnetem Menü Bearbeiten.",
+      "status": "offen",
+      "alt_en": "The menu bar in the window with the titles File, Edit, View, Project and Help; the Edit menu is open and shows shortcuts and submenus, and entries that are not possible are grayed out.",
+      "caption_en": "The menu bar in the window, here with the Edit menu open."
+    },
+    {
+      "id": "einstellungen-info",
+      "status": "vorhanden",
+      "alt": "Die Einstellungen, Seite „Info und Update“. Oben die Karte „Über VintageCoder“ mit Name, Version 0.5.0, Copyright, Lizenz und den Knöpfen „Webseite“, „Quelltext“ und „Feedback …“. Darunter die Karte „Updates“ mit dem Knopf „Jetzt nach Updates suchen“ und die Karte „Danksagungen“ mit einer Liste von Programmen und Bibliotheken.",
+      "caption": "Die Seite „Info und Update“ mit den Karten „Über VintageCoder“ und „Updates“ und den Danksagungen.",
+      "alt_en": "The settings, page 'Info and update'. At the top the card 'About VintageCoder' with name, version 0.5.0, copyright, license and the buttons 'Website', 'Source code' and 'Feedback ...'. Below it the card 'Updates' with the button 'Check for updates now' and the card 'Acknowledgements' with a list of programs and libraries.",
+      "caption_en": "The 'Info and update' page with the cards 'About VintageCoder' and 'Updates' and the acknowledgements.",
+      "kapitel": ""
+    },
+    {
+      "id": "basic-medium-include",
+      "status": "vorhanden",
+      "alt": "Der Export-Dialog über dem Sprite-Editor mit der Datei graphics/bit.vcsprite im Format BASIC DATA, dem Ziel hello_basic.bas, dem ausgeschalteten Schalter „Loader mitliefern“ und den Knöpfen „Als Include einfügen“ und „In Quelltext kopieren“.",
+      "caption": "Der Export-Dialog fügt die Include-Zeile in den Quelltext ein.",
+      "alt_en": "The export dialog over the sprite editor with the file graphics/bit.vcsprite in the format BASIC DATA, the target hello_basic.bas, the switch 'Include loader' (off) and the buttons 'Insert as include' and 'Copy into source'.",
+      "caption_en": "The export dialog inserts the include line into the source.",
+      "kapitel": ""
+    },
+    {
+      "id": "basic-asm-direktive",
+      "status": "vorhanden",
+      "alt": "Der Code-Editor mit der BASIC-Datei test.bas, die Zeilen mit #define, #if, #else, #endif und #asm mit der Datei code.asm enthält. In der letzten Zeile steht der Cursor hinter der gerade getippten Direktive #asm code.asm.",
+      "caption": "Die Direktive #asm bindet eine Assembler-Datei in das BASIC-Programm ein.",
+      "alt_en": "The code editor with the BASIC file test.bas, which contains lines with #define, #if, #else, #endif and #asm with the file code.asm. The cursor in the last line is behind the directive #asm code.asm that was just typed.",
+      "caption_en": "The #asm directive includes an assembler file in the BASIC program.",
+      "kapitel": ""
+    },
+    {
+      "id": "basic-karte-nummerierung",
+      "status": "vorhanden",
+      "alt": "Die Karte BASIC der Projekteinstellungen: unter Zeilennummern die Felder Start und Schrittweite, darunter Kompakt-Build, Syntaxprüfung beim Build, die abgeschalteten Meldungen und Speichern.",
+      "caption": "Die Karte BASIC mit Start und Schrittweite der Zeilennummern.",
+      "alt_en": "The BASIC card of the project settings: under Line numbers the fields Start and Step, below them Build compact, Syntax check when building, Disabled messages and Save.",
+      "caption_en": "The BASIC card with start and step of the line numbers.",
+      "kapitel": ""
+    },
+    {
+      "id": "basic-umwandeln-dialog",
+      "status": "vorhanden",
+      "alt": "Der Reiter „Code“ mit test.bas und darüber der Dialog „In Nummern umwandeln“. Er erklärt den Vorgang, nennt Modus „Labels“, Start 10 und Schrittweite 10 und zeigt eine Vorschau mit sieben Zeilen, links alt, rechts neu. Unten die Knöpfe „Abbrechen“ und „Anwenden“.",
+      "caption": "Der Dialog „In Nummern umwandeln“ mit Vorschau der geänderten Zeilen.",
+      "alt_en": "The 'Code' tab with test.bas and above it the dialog 'Convert to line numbers'. It explains the step, shows mode 'labels', start 10 and step 10, and a preview of seven lines, old on the left and new on the right. At the bottom the buttons 'Cancel' and 'Apply'.",
+      "caption_en": "The 'Convert to line numbers' dialog with a preview of the changed lines.",
+      "kapitel": ""
+    },
+    {
+      "id": "feedback-dialog",
+      "status": "vorhanden",
+      "alt": "Der Dialog „Feedback senden“ über der Seite „Info und Update“. Er zeigt einen Hinweis, das Feld „Betreff“ mit Versionsangabe, das Feld „Text“ mit technischen Angaben zur Installation, einen Schalter für das Debug-Protokoll und die Knöpfe „Abbrechen“, „In die Zwischenablage“ und „Mail vorbereiten“.",
+      "caption": "Der Dialog „Feedback senden“ mit Betreff, Text und Mail-Knopf.",
+      "alt_en": "The dialog 'Send feedback' on top of the 'Info and update' page. It shows a notice, the 'Subject' field with version information, the 'Text' field with technical installation details, a switch for the debug log and the buttons 'Cancel', 'To the clipboard' and 'Prepare mail'.",
+      "caption_en": "The 'Send feedback' dialog with subject, text and the mail button.",
+      "kapitel": ""
+    },
+    {
+      "id": "einstellungen-sicherung",
+      "status": "vorhanden",
+      "alt": "Die Einstellungen mit der Liste links (Allgemein bis „Info und Update“), „Sicherung“ ist gewählt. Rechts die Karte „SICHERUNG“ mit einem kurzen Erklärtext und den Knöpfen „Konfiguration exportieren ...“, „Konfiguration importieren ...“ und „Auf Vorgabe zurücksetzen ...“.",
+      "caption": "Die Karte „Sicherung“ in den Einstellungen mit Export, Import und Zurücksetzen.",
+      "alt_en": "The settings with the list on the left (from 'General' to 'Info and update'), with 'Backup' selected. On the right is the card 'BACKUP' with a short explanatory text and the buttons 'Export configuration ...', 'Import configuration ...' and 'Reset to default ...'.",
+      "caption_en": "The 'Backup' card in the settings with export, import and reset.",
+      "kapitel": ""
+    },
+    {
+      "id": "turbo-karte-diskette",
+      "status": "vorhanden",
+      "alt": "Der Bereich Projekt, Seite Ausgabe, mit der Karte „Turbo BASIC XL“ („Diskette fehlt“), den Knöpfen „Bereitstellen …“, „Prüfen“, „Verkleinern …“ und „Im Disk-Editor öffnen“ und dem Programmnamen AUTORUN.BAS.",
+      "caption": "Die Karte Turbo BASIC XL auf der Seite Ausgabe des Bereichs Projekt.",
+      "alt_en": "The 'Project' area, page 'Output', with the card 'Turbo BASIC XL' ('Disk missing'), the buttons 'Provide ...', 'Check', 'Reduce ...' and 'Open in the Disk Editor' and the program name AUTORUN.BAS.",
+      "caption_en": "The Turbo BASIC XL card on the Output page of the Project area.",
+      "kapitel": ""
+    },
+    {
+      "id": "einstellungen-update",
+      "status": "vorhanden",
+      "alt": "Die Karte „Updates“ mit der Auswahl „Noch nicht gefragt“, „Nur auf Wunsch“, „Täglich“ und „Wöchentlich“ (gewählt ist „Noch nicht gefragt“), dem Feld „Adresse der Versionsliste“ und dem Hinweis, dass ohne deine Zustimmung nichts gesendet wird.",
+      "caption": "Die Karte „Updates“ mit der Wahl, wann nach Updates gesucht wird.",
+      "alt_en": "The 'Updates' card with the choices 'Not asked yet', 'On request', 'Daily' and 'Weekly' ('Not asked yet' is selected), the field 'Address of the version list' and the note that nothing is sent without your consent.",
+      "caption_en": "The 'Updates' card with the choice of when to check for updates.",
+      "kapitel": ""
+    },
+    {
+      "id": "neues-projekt-dialog",
+      "status": "vorhanden",
+      "alt": "Der Dialog „Neues Projekt erstellen“ mit den vier Abschnitten Zielsystem, Sprache und Vorlage, Name und Ort, der eingeklappten Zeile Weitere Einstellungen und dem Dateibaum. Unten das Ziel und die Knöpfe „Abbrechen“ und „Projekt erstellen und öffnen“.",
+      "caption": "Der Dialog „Neues Projekt erstellen“.",
+      "alt_en": "The dialog Create new project with the four sections target system, language and template, name and location, the collapsed line More settings and the file tree. At the bottom the target and the buttons Cancel and Create and open project.",
+      "caption_en": "The dialog Create new project.",
+      "kapitel": ""
+    },
+    {
+      "id": "turbo-diskette-assistent",
+      "status": "vorhanden",
+      "alt": "Der Dialog „Turbo-BASIC-Diskette bereitstellen“ mit einem Hinweis zur Herkunft der Diskette, dem Schritt „1 · Datei wählen“ mit dem Knopf „Datei wählen …“ und den Knöpfen „Abbrechen“ und „Kopieren“.",
+      "caption": "Der Dialog stellt die Turbo-BASIC-XL-Diskette für das Projekt bereit.",
+      "alt_en": "The dialog 'Provide Turbo BASIC disk' with a note on where the disk comes from, the step '1 - Choose file' with the button 'Choose file ...' and the buttons 'Cancel' and 'Copy'.",
+      "caption_en": "The dialog provides the Turbo BASIC XL disk for the project.",
+      "kapitel": ""
+    },
+    {
+      "id": "panel-maschine",
+      "status": "vorhanden",
+      "alt": "Das Panel „Maschine“ mit System Commodore 64, Startziel VICE x64sc (taktgenau) und Zustand „bereit“, den Knöpfen „Build“, „Starten“ und „Beenden“. Unter „Letzter Build“ stehen Quelle jumprun.asm, Programm build/jumprun.prg, Größe 16.605 Bytes und eine Tabelle mit vier Segmenten.",
+      "caption": "Das Panel „Maschine“ mit dem letzten Build und seinen Segmenten.",
+      "alt_en": "The 'Machine' panel with system Commodore 64, run target VICE x64sc (cycle exact) and state 'ready', and the buttons 'Build', 'Run' and 'Stop'. Under 'Last build' are the source jumprun.asm, the program build/jumprun.prg, the size 16,605 bytes and a table with four segments.",
+      "caption_en": "The 'Machine' panel with the last build and its segments.",
+      "kapitel": ""
+    },
+    {
+      "id": "hex-ansicht",
+      "status": "vorhanden",
+      "alt": "Der Bereich „Daten“ mit der Seite „Hex“. Links die Liste „BINÄRDATEIEN“ mit jumprun.prg gewählt, in der Mitte ein Hexdump der Datei mit Adressen, Bytewerten und Textspalte, darüber „16 Byte“ und „8 Byte“ und unten „Nur lesen“. Rechts die Karten „SUCHE“, „DATEI“ (Name, Größe, Ladeadresse $0801) und „AUSWAHL“.",
+      "caption": "Die Hex-Ansicht zeigt eine Binärdatei Byte für Byte, nur zum Lesen.",
+      "alt_en": "The area 'Data' with the page 'Hex'. On the left the list BINARY FILES with jumprun.prg selected, in the middle a hex dump of the file with addresses, byte values and a text column, above it '16 bytes' and '8 bytes', and 'Read only' at the bottom. On the right the cards SEARCH, FILE (name, size, load address $0801) and SELECTION.",
+      "caption_en": "The hex view shows a binary file byte by byte, read only.",
+      "kapitel": ""
+    },
+    {
+      "id": "debug-test-sitzung",
+      "status": "vorhanden",
+      "alt": "Der Bereich Debug mit „Angehalten bei $C000 · Test-Sitzung“ in der Titelzeile (programmtest.asm); das Programm hält am Anfang des gewählten Tests. Die Mitte zeigt die Ansicht Code + Disassembly ab $C000, links steht ein Haltepunkt der Art Ausführen auf $C003.",
+      "caption": "Eine Debug-Sitzung für einen einzelnen Test.",
+      "alt_en": "The Debug area with 'Stopped at $C000 - Test session' in the title line (programmtest.asm); the program is stopped at the start of the selected test. The middle shows the view Code + Disassembly from $C000, and on the left is an Execute breakpoint at $C003.",
+      "caption_en": "A debug session for a single test.",
+      "kapitel": ""
+    },
+    {
+      "id": "disk-editor-uebernahme",
+      "status": "vorhanden",
+      "alt": "Der Disk-Editor nach dem Klick auf „Ins Projekt übernehmen“: die Liste Übernahme zeigt, welche Dateien ins Projekt geschrieben wurden.",
+      "caption": "Die Liste Übernahme nach dem Übernehmen ins Projekt.",
+      "alt_en": "The disk editor after clicking 'Import into project': the Import list shows which files were written to the project.",
+      "caption_en": "The Import list after importing into the project.",
+      "kapitel": "18"
+    },
+    {
+      "id": "disketten-zwei-reiter",
+      "kapitel": "18",
+      "alt": "Die Karte Disketten mit den zwei Reitern der Übung zweidisk: gewählt ist die zweite Diskette DATEN mit der Datei GRUSS als SEQ und Laufwerk 9.",
+      "caption": "Zwei Disketten im Projekt.",
+      "status": "vorhanden",
+      "alt_en": "The card Disks with the two tabs of the exercise zweidisk: the second disk DATA is selected, with the file GRUSS as SEQ and Drive 9.",
+      "caption_en": "Two disks in the project."
+    },
+    {
+      "id": "mega65-hello-geraet",
+      "kapitel": "20",
+      "alt": "Foto eines MEGA65 mit Monitor: Auf dem Bildschirm läuft das Beispiel examples/mega65/hello mit drei Textzeilen ab „HALLO MEGA65!“ und Farbstreifen oben und unten im Rahmen, davor die Tastatur des Rechners.",
+      "caption": "Das Beispiel hello auf dem echten MEGA65.",
+      "status": "vorhanden",
+      "alt_en": "Photo of a MEGA65 with its monitor: the screen runs the example examples/mega65/hello with three lines of text and colour bars at the top and bottom of the border, the computer's keyboard in front.",
+      "caption_en": "The example hello on a real MEGA65 (the photo shows the German version of the example)."
+    },
+    {
+      "id": "einstellungen-ultimate",
+      "kapitel": "20",
+      "alt": "Die Maschinenkarte „Ultimate 64“ (Ultimate 64 / II+ (Netzwerk)) mit der Adresse 192.168.1.50 als Beispiel, verdecktem Netzwerkpasswort mit dem Knopf „Zeigen“, den beiden Schaltern und den Knöpfen „Verbindung testen“ und „Entfernen“.",
+      "caption": "Die Maschinenkarte einer Ultimate.",
+      "status": "vorhanden",
+      "alt_en": "The machine card 'Ultimate 64' (Ultimate 64 / II+ (network)) with the address 192.168.1.50 as an example, a hidden network password with the button 'Show', the two switches and the buttons 'Test connection' and 'Remove'.",
+      "caption_en": "The machine card of an Ultimate."
+    },
+    {
+      "id": "register-designer",
+      "status": "vorhanden",
+      "alt": "Der Bereich „Daten“ mit der Seite „Register“: links die Registerliste des Chips VIC-II, in der Mitte die Bitkästchen und Felder des gewählten Registers, rechts die Karten „Ausgabe“ mit dem erzeugten Code, „Ziel“ und „Vergleich“.",
+      "caption": "Der Register-Designer erzeugt Code für Hardwareregister.",
+      "alt_en": "The area 'Data' with the page 'Registers': on the left the register list of the VIC-II chip, in the middle the bit boxes and fields of the selected register, on the right the cards 'Output' with the generated code, 'Target' and 'Comparison'.",
+      "caption_en": "The register designer generates code for hardware registers.",
+      "kapitel": "debugger"
+    },
+    {
+      "id": "code-fenster",
+      "kapitel": "editor",
+      "status": "vorhanden",
+      "alt": "Das herausgelöste Code-Fenster: ein eigenes Fenster mit dem Reiter jumprun.asm, dem Assembler-Quelltext mit Zeilennummern und Faltpfeilen, einem Knopf oben rechts, der den Code wieder ins Hauptfenster zurückholt, und einer schmalen Fußzeile mit „Zeile 1, Spalte 1 · Assembler · LF · UTF-8 · Keine Probleme“.",
+      "caption": "Der Code-Editor in einem eigenen Fenster, zum Beispiel auf einem zweiten Bildschirm.",
+      "alt_en": "The detached code window: a window of its own with the tab jumprun.asm, the assembler source with line numbers and fold arrows, a button at the top right that brings the code back into the main window, and a narrow footer with 'Line 1, column 1 - Assembler - LF - UTF-8 - No problems'.",
+      "caption_en": "The code editor in a window of its own, for example on a second screen."
+    },
+    {
+      "id": "debugger-fenster",
+      "kapitel": "debugger",
+      "status": "vorhanden",
+      "alt": "Das herausgelöste Debug-Fenster: oben „Angehalten bei $080D“ mit den Knöpfen „Snapshot ...“ und „Debuggen beenden“, darunter die Debug-Leiste mit Weiter, Pause, Stopp, Drüber, Rein, Raus und Zurück. Links stehen Aufrufkette, Haltepunkte und Beobachten (a, x, $d020), in der Mitte der Quelltext mit der markierten Zeile 69 und das Speicherfenster, rechts die Karten Bildschirm, Takte und CPU. Ein Knopf oben rechts bringt das Fenster zurück.",
+      "caption": "Der Debugger in einem eigenen Fenster; das Hauptfenster bleibt für den Editor frei.",
+      "alt_en": "The detached debug window: at the top 'Stopped at $080D' with the buttons 'Snapshot ...' and 'Stop debugging', below it the debug bar with Continue, Pause, Stop, Over, Into, Out and Look back. On the left are the call chain, breakpoints and watch (a, x, $d020), in the middle the source with line 69 highlighted and the memory view, on the right the cards Screen, Cycles and CPU. A button at the top right brings the window back.",
+      "caption_en": "The debugger in a window of its own; the main window stays free for the editor."
+    },
+    {
+      "id": "debug-zeitlupe",
+      "kapitel": "debugger",
+      "status": "vorhanden",
+      "alt": "Der Debugger im Zeitlupen-Modus: über dem Quelltext steht „Zeitlupe: Stichprobe, kein Halt“, die Zeile 125 `lda #0` ist mit einem gestrichelten Rahmen markiert. Rechts auf der Karte „Bildschirm“ sind die Schalter „Strahl anzeigen“, „Bei jedem Halt aktualisieren“, „Live (Zeitlupe)“ und „Aktuelle Zeile mitlaufen lassen“ eingeschaltet.",
+      "caption": "In der Zeitlupe zeigt ein gestrichelter Rahmen die Zeile, die der Prozessor gerade im Stichprobenblick ausführt.",
+      "alt_en": "The debugger in slow motion: above the source it says 'Slow motion: sample, not a stop', and line 125 `lda #0` is marked with a dashed frame. On the Screen card on the right the switches 'Show beam', 'Refresh at every stop', 'Live (slow motion)' and 'Follow the current line' are on.",
+      "caption_en": "In slow motion a dashed frame shows the line the processor is executing at the moment of the sample."
+    },
+    {
+      "id": "scroll-karte",
+      "kapitel": "grafik",
+      "status": "vorhanden",
+      "alt": "Der Map-Editor mit der Datei level.vcscreen (160 mal 10 Zellen): oben der Überblicksstreifen der ganzen Karte mit dem Sichtfenster, darunter der Ausschnitt mit der Markierung „40 × 20“, links die Tiles, rechts die Karten „AUSWAHL UND EBENEN“, „KARTE“ mit Name, Tileset und Größe 320 mal 20 Zellen sowie die Farben. Unten ist der Abschnitt „Scrollen“ zu sehen.",
+      "caption": "Eine große Karte im Map-Editor: der Überblicksstreifen oben zeigt die ganze Karte, das Sichtfenster markiert, was der Bildschirm zeigt.",
+      "alt_en": "The map editor with the file level.vcscreen (160 by 10 cells): at the top the overview strip of the whole map with the viewport, below it the section with the marker '40 x 20', on the left the tiles, on the right the cards SELECTION AND LAYERS, MAP with name, tile set and size 320 by 20 cells, and the colors. The Scrolling section is visible at the bottom.",
+      "caption_en": "A large map in the map editor: the overview strip at the top shows the whole map, the viewport marks what the screen shows."
+    },
+    {
+      "id": "einstellungen-syntaxfarben",
+      "kapitel": "editor",
+      "status": "vorhanden",
+      "alt": "Die Einstellungen auf der Seite „Syntaxfarben“: das Farbschema Dunkel, Hell oder Hoher Kontrast, darunter elf Rollen (Kommentar, Zeichenkette, Zahl, Direktive, BASIC-Schlüsselwort, Mnemonic, Label, Register, Symbol und Operator, ToDo Aufgabe, ToDo Mangel) mit Farbwert und Kontrastwert und unten eine Vorschau mit TODO und FIXME im Quelltext.",
+      "caption": "Die Syntaxfarben: jede Rolle hat eine Farbe mit Kontrastwert; die Vorschau zeigt sofort, wie der Quelltext aussieht.",
+      "alt_en": "The settings on the Syntax colors page: the color scheme Dark, Light or High contrast, below it eleven roles (Comment, String, Number, Directive, BASIC keyword, Mnemonic, Label, Register, Symbol and operator, ToDo task, ToDo defect) with hex value and contrast value, and at the bottom a preview with TODO and FIXME in source text.",
+      "caption_en": "The syntax colors: every role has a color with a contrast value; the preview shows at once how the source will look."
+    },
+    {
+      "id": "editor-todo",
+      "kapitel": "editor",
+      "status": "vorhanden",
+      "alt": "Der Code-Editor mit der Datei notizen.asm: die Marken TODO, FIXME und NOTE in den Kommentaren sind farbig hervorgehoben. Unten zeigt der Tray den Reiter „ToDo“ mit dem Filter Alle, TODO, FIXME, HACK, XXX und NOTE, dem Schalter „Nur diese Datei“ und der Liste der Einträge mit Dateiname und Zeile.",
+      "caption": "ToDo-Anmerkungen im Quelltext werden farbig hervorgehoben und im Tray gesammelt.",
+      "alt_en": "The code editor with the file notizen.asm: the marks TODO, FIXME and NOTE in the comments are highlighted in color. At the bottom the tray shows the ToDo tab with the filter All, TODO, FIXME, HACK, XXX and NOTE, the switch 'This file only' and the list of entries with file name and line.",
+      "caption_en": "ToDo notes in the source are highlighted in color and collected in the tray."
+    },
+    {
+      "id": "ziel-menue-denise",
+      "kapitel": "bauen",
+      "status": "vorhanden",
+      "alt": "Ausschnitt der Kopfzeile mit dem geöffneten Zielmenü des Commodore 64: gewählt ist „VICE x64sc (taktgenau)“, darunter steht der Eintrag „Denise – kein Debuggen“.",
+      "caption": "Im Zielmenü wählst du den Emulator; Denise startet das Programm, kann es aber nicht debuggen.",
+      "alt_en": "Part of the header with the open target menu of the Commodore 64: 'VICE x64sc (cycle exact)' is selected, below it the entry 'Denise - no debugging'.",
+      "caption_en": "In the target menu you choose the emulator; Denise runs the program but cannot debug it."
+    },
+    {
+      "id": "export-data-loader",
+      "kapitel": "basic",
+      "status": "vorhanden",
+      "alt": "Der Export-Dialog für graphics/bit.vcsprite im Format BASIC DATA: Name und Ziel im Quelltext, die Schalter „Loader mitliefern“ und „Gleich aktivieren“ mit dem Hinweis „experimentell“, die Wahl des Speicherplatzes (Automatisch) und die Karte „Belegung“ mit Ziel $3F00-$3FFF, Schutz $3F00, Danach frei 12.650 Byte, Programm +1.146 Byte, Ladezeit etwa 2 s und Aufruf GOSUB @load_bit. Rechts steht der erzeugte BASIC-Text.",
+      "caption": "Mit „Loader mitliefern“ zeigt der Export-Dialog die Belegung des Speichers und den Aufruf des Loaders.",
+      "alt_en": "The export dialog for graphics/bit.vcsprite in the format BASIC DATA: name and target in the source, the switches 'Include loader' and 'Activate right away' with the note 'experimental', the memory location choice (Automatic) and the 'Memory use' card with target $3F00-$3FFF, protection $3F00, free afterwards 12,650 bytes, program +1,146 bytes, loading time about 2 s and call GOSUB @load_bit. The generated BASIC text is on the right.",
+      "caption_en": "With 'Include loader' the export dialog shows the memory use and the call of the loader."
+    },
+    {
+      "id": "tour-schritt",
+      "kapitel": "oberflaeche",
+      "status": "vorhanden",
+      "alt": "Die geführte Tour im Übungsprojekt: die Projektleiste links ist mit der Ziffer 2 markiert, unten rechts steht die Karte „Schnellübersicht · Schritt 2 von 7“ mit dem Titel „Dein Projekt“ und den Knöpfen „Zur Stelle springen“, „Später“, „Zurück“ und „Weiter“.",
+      "caption": "Ein Schritt der geführten Tour: die Karte erklärt die markierte Stelle der Oberfläche.",
+      "alt_en": "The guided tour in the practice project: the project bar on the left is marked with the number 2, at the bottom right the card 'Quick tour - Step 2 of 7' with the title 'Your project' and the buttons 'Jump to the spot', 'Later', 'Back' and 'Next'.",
+      "caption_en": "One step of the guided tour: the card explains the marked place in the interface."
+    }
+  ]
 }

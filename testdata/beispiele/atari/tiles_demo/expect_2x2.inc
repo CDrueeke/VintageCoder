@@ -9,7 +9,7 @@
 .const MAP_TILES_W = 20
 .const DEMO_FX = 6
 .const DEMO_FY = 6
-; Selbsttest: drei Stellen der Karte von Screen 1 (Spalte, Zeile, Kachelnummer, Eigenschaftenbyte)
+; Selbsttest: drei Stellen der Map von Screen 1 (Spalte, Zeile, Tile-Nummer, Eigenschaftenbyte)
 .const SELF_X0 = 0
 .const SELF_Y0 = 0
 .const SELF_T0 = 1

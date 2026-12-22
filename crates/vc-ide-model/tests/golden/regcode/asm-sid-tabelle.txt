@@ -1,0 +1,73 @@
+=== lautstaerke
+set_registers:
+        ldx #0                  ; designer: sid
+set_registers_loop:
+        lda set_registers_values,x
+        ldy set_registers_offsets,x
+        sta sid.v1_freq_lo,y
+        inx
+        cpx #1
+        bne set_registers_loop
+        rts
+; designer: sid: mode_vol
+set_registers_offsets:
+        .byte $18
+set_registers_values:
+        .byte %00001111
+; designer: 19 Bytes, 27 Takte
+!! sid.mode_vol: Das Register lässt sich nicht gefahrlos zurücklesen; die nicht gewählten Bits bekommen den Standardwert $00.
+=== filter
+set_registers:
+        ldx #0                  ; designer: sid
+set_registers_loop:
+        lda set_registers_values,x
+        ldy set_registers_offsets,x
+        sta sid.v1_freq_lo,y
+        inx
+        cpx #2
+        bne set_registers_loop
+        rts
+; designer: sid: mode_vol res_filt
+set_registers_offsets:
+        .byte $18, $17
+set_registers_values:
+        .byte %00011111, %10000001
+; designer: 21 Bytes, 47 Takte
+!! sid.mode_vol: Das Register lässt sich nicht gefahrlos zurücklesen; die nicht gewählten Bits bekommen den Standardwert $00.
+!! sid.res_filt: Das Register lässt sich nicht gefahrlos zurücklesen; die nicht gewählten Bits bekommen den Standardwert $00.
+=== stimme_1
+set_registers:
+        ldx #0                  ; designer: sid
+set_registers_loop:
+        lda set_registers_values,x
+        ldy set_registers_offsets,x
+        sta sid.v1_freq_lo,y
+        inx
+        cpx #5
+        bne set_registers_loop
+        rts
+; designer: sid: v1_ad v1_sr v1_freq_lo v1_freq_hi v1_ctrl
+set_registers_offsets:
+        .byte $05, $06, $00, $01, $04
+set_registers_values:
+        .byte %00001001, %00000000, %01100111, %00010001, %01000001
+; designer: 27 Bytes, 107 Takte
+!! sid.v1_ctrl: Das Register lässt sich nicht gefahrlos zurücklesen; die nicht gewählten Bits bekommen den Standardwert $00.
+=== nur_gate
+set_registers:
+        ldx #0                  ; designer: sid
+set_registers_loop:
+        lda set_registers_values,x
+        ldy set_registers_offsets,x
+        sta sid.v1_freq_lo,y
+        inx
+        cpx #1
+        bne set_registers_loop
+        rts
+; designer: sid: v2_ctrl
+set_registers_offsets:
+        .byte $0B
+set_registers_values:
+        .byte %00000000
+; designer: 19 Bytes, 27 Takte
+!! sid.v2_ctrl: Das Register lässt sich nicht gefahrlos zurücklesen; die nicht gewählten Bits bekommen den Standardwert $00.

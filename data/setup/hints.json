@@ -15,9 +15,13 @@
 
   { "program": "xemu", "os": "macos", "package_manager": "", "command": "", "url": "https://github.com/lgblgblgb/xemu", "note": "Die fertige Version „xmega65“ von der Webseite laden; macOS fragt beim ersten Start nach (Rechtsklick ▸ Öffnen)." },
   { "program": "xemu", "os": "windows", "package_manager": "", "command": "", "url": "https://github.com/lgblgblgb/xemu", "note": "Das fertige Paket „xmega65“ von der Webseite entpacken und den Pfad unter „Pfad wählen“ eintragen." },
-  { "program": "xemu", "os": "linux", "package_manager": "", "command": "", "url": "https://github.com/lgblgblgb/xemu", "note": "Je nach Verteilung als Paket oder zum Selbstbauen; die Webseite beschreibt beide Wege." },
+  { "program": "xemu", "os": "linux", "package_manager": "", "command": "", "url": "https://github.com/lgblgblgb/xemu", "note": "Je nach Verteilung als Paket oder zum Selbstkompilieren; die Webseite beschreibt beide Wege." },
 
   { "program": "altirra", "os": "windows", "package_manager": "", "command": "", "url": "https://www.virtualdub.org/altirra.html", "note": "Das ZIP entpacken; Altirra64.exe ist das 64-Bit-Programm." },
 
-  { "program": "serial", "os": "linux", "package_manager": "", "command": "sudo usermod -aG dialout $USER", "url": "", "note": "Gibt deinem Benutzer Zugriff auf serielle Schnittstellen (MEGA65). Danach ab- und wieder anmelden. Auf manchen Verteilungen heißt die Gruppe uucp. VintageCoder führt diesen Befehl nie selbst aus." }
+  { "program": "serial", "os": "linux", "package_manager": "", "command": "sudo usermod -aG dialout $USER", "url": "", "note": "Gibt deinem Benutzer Zugriff auf serielle Schnittstellen (MEGA65). Danach ab- und wieder anmelden. Auf manchen Verteilungen heißt die Gruppe uucp. VintageCoder führt diesen Befehl nie selbst aus." },
+
+  { "program": "denise", "os": "macos", "package_manager": "", "command": "", "url": "https://github.com/piciji/denise/releases", "note": "denise_macos_arm64_v3.0.dmg.bz2 laden (Intel: denise_macos_x64_v3.0.dmg.bz2), mit bunzip2 entpacken, das Abbild öffnen und Denise in „Programme“ ziehen; beim ersten Start über den Finder öffnen." },
+  { "program": "denise", "os": "windows", "package_manager": "", "command": "", "url": "https://github.com/piciji/denise/releases", "note": "Unter Einstellungen ▸ Ziele auf „Portabel installieren (3.0) …“ klicken oder denise_win64_v3.0.zip selbst entpacken und den Pfad zu denise.exe eintragen." },
+  { "program": "denise", "os": "linux", "package_manager": "apt", "command": "sudo apt install ./denise_ubuntu2204_v3.0.deb", "url": "https://github.com/piciji/denise/releases", "note": "Das Paket vorher von der Download-Seite laden (Ubuntu 22.04). Das Flatpak findet VintageCoder nicht von selbst: ein Startskript mit flatpak run als Programm eintragen." }
 ]

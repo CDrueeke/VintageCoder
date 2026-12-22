@@ -24,7 +24,7 @@
 {/if}
 
 <style>
-  .dz { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; background: rgb(0 0 0 / 0.35); pointer-events: none; }
-  .box { padding: 22px 34px; border-radius: 16px; background: var(--card); color: var(--text); border: 2px dashed var(--accent); font-size: 16px; }
-  .names { margin: 6px 0 0; padding-left: 18px; font-size: 12px; max-height: 160px; overflow: auto; }
+  .dz { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; background: var(--scrim-leicht); pointer-events: none; }
+  .box { /* design-ok: Überlagerung beim Ablegen, Dialogform, DESIGN 11.30 */ padding: var(--s-4); border-radius: var(--r-card); background: var(--card); color: var(--text); border: 2px dashed var(--accent); font-size: var(--fs-4); }
+  .names { margin: var(--s-1) 0 0; padding-left: var(--s-4); font-size: var(--fs-2); max-height: 160px; overflow: auto; }
 </style>

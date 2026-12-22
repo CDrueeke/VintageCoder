@@ -8,7 +8,7 @@ python3 tools/release.py plan                          # zeigt, was ausgeliefert
 python3 tools/release.py stage --os windows|macos|linux --out build/stage-<os> --build
 ```
 
-Die Kommandozeile `vcc` mit Assembler, BASIC, Bau, Test und dem Sprachserver `vc-lsp` ist **immer** dabei. Entwicklungsstände, Release-Kriterien und Lücken stehen in `STATUS.md`; die Technik (Abhängigkeiten, Dateien je Zeile) in `release/registry.json`. Eine Auswahl gilt für alle drei Betriebssysteme. Die Versionsnummer vergibt nur der Projektinhaber (`CHANGELOG.md`).
+Die Kommandozeile `vcc` mit Assembler, BASIC, Build, Test und dem Sprachserver `vc-lsp` ist **immer** dabei. Entwicklungsstände, Release-Kriterien und Lücken stehen in `STATUS.md`; die Technik (Abhängigkeiten, Dateien je Zeile) in `release/registry.json`. Eine Auswahl gilt für alle drei Betriebssysteme. Die Versionsnummer vergibt nur der Projektinhaber (`CHANGELOG.md`).
 
 **Stand 2026-12-07 (Auswahl für 0.4.0, mit dem Inhaber durchgegangen):** Gewählt (`[x]`) sind C64, Atari 8 Bit, MEGA65, Plus/4 mit C16/116, C128 und VC-20 mit Editoren, Anbindungen und Beispielen, neu auch der echte MEGA65 (in der Oberfläche als „experimentell“ gekennzeichnet; USB-Start vor dem Release am Gerät prüfen). Abgewählt bleiben PET/CBM, der Extraktor und Troxx (0.5.0). Vor dem Release Hugo & Gumbo auf Atari und MEGA65 ansehen. Die Stände sind keine vollständige manuelle Abnahme; was je Paket geprüft wurde, steht in `STATUS.md`. **Am 2026-12-10 erneut in vier Blöcken durchgegangen und unverändert bestätigt** (41 Beispiele; der echte MEGA65 bleibt „experimentell“).
 
@@ -54,7 +54,7 @@ Diese Tabelle hat keine Kennungen und keine Häkchen: Beide Sprachen sind in jed
 | `STU-SPRITE` | Sprites und Player/Missile | Stabil | [x] |
 | `STU-CHAR` | Zeichensätze | Stabil | [x] |
 | `STU-SCREEN` | Bildschirme | Stabil | [x] |
-| `STU-TILES` | Kacheln und Screen-Bank | Beta | [x] |
+| `STU-TILES` | Tiles und Screen-Bank | Beta | [x] |
 | `STU-PALETTE` | Paletten | Stabil | [x] |
 | `STU-TRACKER` | Tracker (SID, POKEY) | Beta | [x] |
 | `STU-PLAY` | PLAY-Tracker | Beta | [x] |
@@ -72,6 +72,7 @@ Gemeint ist die **Anbindung im Programm** (Erkennung, Parameterkatalog, Einstell
 | `EMU-ATARI800` | atari800 | Stabil | [x] |
 | `EMU-ALTIRRA` | Altirra | Beta | [x] |
 | `EMU-FUJISAN` | Fujisan | Beta | [x] |
+| `EMU-DENISE` | Denise (C64, nur Starten) | Beta | [x] |
 | `EMU-XEMU` | Xemu (MEGA65) | Beta | [x] |
 | `HW-ULTIMATE` | Ultimate 64/II+ (REST, Datenströme) | Beta | [x] |
 | `HW-MEGA65` | MEGA65 echtes Gerät (serieller Monitor) und Netz | Beta | [x] |
@@ -83,8 +84,7 @@ Gemeint ist die **Anbindung im Programm** (Erkennung, Parameterkatalog, Einstell
 | `SYS-C64` | Commodore 64 | Stabil | [x] |
 | `SYS-ATARI` | Atari 8 Bit | Stabil | [x] |
 | `SYS-MEGA65` | MEGA65 | Beta | [x] |
-| `SYS-PLUS4` | Commodore Plus/4 | Beta | [x] |
-| `SYS-C16` | Commodore 16 / 116 (16 KB, braucht `SYS-PLUS4`) | Beta | [x] |
+| `SYS-PLUS4` | Plus/4 und C16 / 116 (16, 32 oder 64 KB) | Beta | [x] |
 | `SYS-C128` | Commodore 128 | Beta | [x] |
 | `SYS-VC20` | VC-20 | Beta | [x] |
 | `SYS-PET` | PET/CBM (BASIC) | Spike | [ ] |
@@ -99,4 +99,5 @@ Ein Beispiel wird nur ausgeliefert, wenn sein Paket **und** das Zielsystem seine
 | `EX-JUMPRUN` | Hugo & Gumbo | Stabil | [x] |
 | `EX-PRALLBALL` | Prallball für alle sechs Systeme | Stabil | [x] |
 | `EX-TROXX` | Troxx für VC-20, C64, Plus/4, Atari und MEGA65 (erst 0.5.0) | Stabil | [ ] |
-| `EX-DEMOS` | Bewegbare Figur, Tracker-Musik, Programmtests, Assembler im BASIC (`figur`, `musik`, `programmtest`, `asm_block`, `asm_im_basic`) | Stabil | [x] |
+| `EX-MUENZPFAD` | Münzpfad für C64, waagerecht scrollendes Spiel mit der Scrollbibliothek (erst 0.5.0) | Stabil | [x] |
+| `EX-DEMOS` | Bewegbare Figur, Tracker-Musik, Programmtests, Assembler im BASIC, BASIC-Debugger (`figur`, `musik`, `programmtest`, `asm_block`, `asm_im_basic`, `basic_debug`) | Stabil | [x] |

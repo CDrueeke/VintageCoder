@@ -316,7 +316,7 @@
     {
       "id": "c64.tilemap.2x2",
       "kind": "tilemap",
-      "name": "C64 Kacheln 2×2 Zeichen",
+      "name": "C64 Tiles 2×2 Zeichen",
       "target": "c64",
       "tileWidth": 2,
       "tileHeight": 2,
@@ -331,7 +331,7 @@
     {
       "id": "vic20.tilemap.2x2",
       "extends": "c64.tilemap.2x2",
-      "name": "VC-20 Kacheln 2×2 Zeichen",
+      "name": "VC-20 Tiles 2×2 Zeichen",
       "target": "vic20",
       "width": 11,
       "height": 11,
@@ -344,7 +344,7 @@
     {
       "id": "atari.tilemap.2x2",
       "extends": "c64.tilemap.2x2",
-      "name": "Atari Kacheln 2×2 Zeichen",
+      "name": "Atari Tiles 2×2 Zeichen",
       "target": "atari8",
       "colorRam": false,
       "defaultColors": {
@@ -355,7 +355,7 @@
     {
       "id": "plus4.tilemap.2x2",
       "extends": "c64.tilemap.2x2",
-      "name": "Plus/4 Kacheln 2×2 Zeichen",
+      "name": "Plus/4 Tiles 2×2 Zeichen",
       "target": "plus4",
       "colorRam": false,
       "defaultColors": {
@@ -366,7 +366,7 @@
     {
       "id": "c64.tileset",
       "kind": "tileset",
-      "name": "C64 Kachelsatz (Größe B×H je Satz, Farb-RAM)",
+      "name": "C64 Tileset (Größe B×H je Satz, Farb-RAM)",
       "target": "c64",
       "tileWidth": 2,
       "tileHeight": 2,
@@ -379,7 +379,7 @@
     {
       "id": "vic20.tileset",
       "extends": "c64.tileset",
-      "name": "VC-20 Kachelsatz",
+      "name": "VC-20 Tileset",
       "target": "vic20",
       "defaultColors": {
         "border": 3,
@@ -390,7 +390,7 @@
     {
       "id": "atari.tileset",
       "extends": "c64.tileset",
-      "name": "Atari Kachelsatz (Farbwahl über Zeichenbit 7)",
+      "name": "Atari Tileset (Farbwahl über Zeichenbit 7)",
       "target": "atari8",
       "colorRam": false,
       "defaultColors": {
@@ -401,7 +401,7 @@
     {
       "id": "plus4.tileset",
       "extends": "c64.tileset",
-      "name": "Plus/4 Kachelsatz",
+      "name": "Plus/4 Tileset",
       "target": "plus4",
       "colorRam": true,
       "defaultColors": {
@@ -508,13 +508,13 @@
     {
       "id": "mega65.tilemap.2x2",
       "extends": "c64.tilemap.2x2",
-      "name": "MEGA65 Kacheln 2×2 Zeichen (VIC-II-Modus)",
+      "name": "MEGA65 Tiles 2×2 Zeichen (VIC-II-Modus)",
       "target": "mega65"
     },
     {
       "id": "mega65.tileset",
       "extends": "c64.tileset",
-      "name": "MEGA65 Kachelsatz (VIC-II-Modus)",
+      "name": "MEGA65 Tileset (VIC-II-Modus)",
       "target": "mega65"
     },
     {

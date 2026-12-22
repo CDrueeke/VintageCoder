@@ -21,7 +21,7 @@
 ; VCASM-DIREKTIVEN IN DIESER DATEI:
 ;   .target     für welches System übersetzt wird
 ;   .cpu        Prozessor; illegals = deny verbietet undokumentierte Befehle
-;   .include    Datei beim Bauen einfügen; hier die Testbibliothek mit ihren Makros
+;   .include    Datei beim Build einfügen; hier die Testbibliothek mit ihren Makros
 ;   .org        ab dieser Adresse liegt der folgende Code im Speicher
 ;   .basicstub  erzeugt die BASIC-Zeile mit SYS, damit RUN das Programm startet
 .target c64

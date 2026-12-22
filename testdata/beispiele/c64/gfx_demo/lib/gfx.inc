@@ -1,4 +1,4 @@
-; gfx.inc – C64: Zeichensätze, Bildschirme und Kachelkarten aus Exporten laden.
+; gfx.inc – C64: Zeichensätze, Bildschirme und Tilemaps aus Exporten laden.
 ;
 ; Benutzung:
 ;   .include "lib/gfx.inc"
@@ -8,18 +8,18 @@
 ;   gfx_load_screen title_chars, title_attrs
 ;   gfx_colors title_border, title_bg
 ;   tiles_use level_tiles_c0, level_tiles_col, level_tiles_props, level_tiles_tw, level_tiles_th, level_tiles_count, level_screens_lo, level_screens_hi, level_level_tiles_w, level_level_tiles_h
-;   gfx_draw_map level_level_id            ; Kachelkarte (Screen) der Bank zeichnen: dünner Mantel um screen_draw der Kachel-Bibliothek
+;   gfx_draw_map level_level_id            ; Tilemap (Screen) der Bank zeichnen: dünner Mantel um screen_draw der Tile-Bibliothek
 ;   ...
 ;   gfx_runtime                           ; EINMAL, an einer Stelle, die nicht ausgeführt wird (z. B. hinter dem Hauptprogramm)
-;   tiles_runtime                         ; EINMAL, nur wenn Kachelkarten gezeichnet werden (Unterprogramme der Kachel-Bibliothek)
+;   tiles_runtime                         ; EINMAL, nur wenn Tilemaps gezeichnet werden (Unterprogramme der Tile-Bibliothek)
 ;
-; Kachelkarten zeichnet die Kachel-Bibliothek (#include <c64/tiles.asm>, unten eingebunden): Kachelsatz (.vctiles) und Screen-Bank (.vcscreen)
+; Tilemaps zeichnet die Tile-Bibliothek (#include <c64/tiles.asm>, unten eingebunden): Tileset (.vctiles) und Screen-Bank (.vcscreen)
 ; mit dem Editor entwerfen, als Datei einbinden (`.include "graphics/<name>.vctiles"`) und mit tiles_use binden; Befehle und Schalter stehen im Kopf von common/tiles.asm.
 ;
 ; Überblick über die Makros:
 ;   gfx_copy src, dst, len      allgemeines Kopieren (benutzt gfx_memcpy)           gfx_clear char, color      Text und Farbe füllen
 ;   gfx_load_charset src, dst   2048 Bytes Zeichensatz kopieren                     gfx_colors border, bg      Rahmen und Hintergrund
-;   gfx_charset_at addr         $D018: Zeichensatzadresse einstellen                gfx_draw_map [sn]          Kachelkarte zeichnen
+;   gfx_charset_at addr         $D018: Zeichensatzadresse einstellen                gfx_draw_map [sn]          Tilemap zeichnen
 ;   gfx_screen_at addr          $D018 und $0288: Bildschirmadresse einstellen       gfx_load_screen chars, attrs  Bildschirm + Farb-RAM laden
 ;   gfx_vic_bank addr           VIC-Bank (16 KB) wählen                             gfx_load_screen_chars chars   nur die Zeichencodes laden
 ; Alle Makros erwarten Konstanten (Labels/Zahlen) als Argumente. Sie ändern A und die Flags; gfx_clear zusätzlich X, die Kopier-Makros
@@ -29,11 +29,11 @@
 ; Belegte Zeropage: $F7-$FE (Zeiger; die Bibliothek benutzt dieselbe Gruppe, nie gleichzeitig mit gfx_memcpy):
 ;   gfx_len $F7/$F8 (Länge), gfx_src $FB/$FC (Quelle), gfx_dst $FD/$FE (Ziel); $F9/$FA bleiben von diesen Makros unberührt.
 ; Der Bildschirm liegt bei gfx_screen (Standard $0400, vor dem Include änderbar mit .const GFX_SCREEN = $0800 oder -D GFX_SCREEN=$0800;
-; muss auf 256 Byte ausgerichtet sein). Das Farb-RAM ist fest $D800. Kartengröße: Grenzen der Kachel-Bibliothek.
+; muss auf 256 Byte ausgerichtet sein). Das Farb-RAM ist fest $D800. Map-Größe: Grenzen der Tile-Bibliothek.
 
 .ifdef GFX_SCREEN
 .const gfx_screen = GFX_SCREEN
-.const TILE_SCREEN = GFX_SCREEN    ; die Kachel-Bibliothek zeichnet in denselben Bildschirm
+.const TILE_SCREEN = GFX_SCREEN    ; die Tile-Bibliothek zeichnet in denselben Bildschirm
 .else
 .const gfx_screen = $0400
 .endif
@@ -138,9 +138,9 @@
         bne @l
 .endmacro
 
-; --- Kachelkarte ---------------------------------------------------------------------------------------------------
-; Die Karte zeichnet die Kachel-Bibliothek. Der Mantel bleibt, damit vorhandene Programme gfx_draw_map weiter benutzen können;
-; vorher muss tiles_use den Kachelsatz und die Screen-Bank binden. Zeichen und Farb-RAM entstehen wie zuvor ab Bildschirmposition 0/0.
+; --- Tilemap ---------------------------------------------------------------------------------------------------
+; Die Map zeichnet die Tile-Bibliothek. Der Mantel bleibt, damit vorhandene Programme gfx_draw_map weiter benutzen können;
+; vorher muss tiles_use das Tileset und die Screen-Bank binden. Zeichen und Farb-RAM entstehen wie zuvor ab Bildschirmposition 0/0.
 .macro gfx_draw_map(sn=255)         ; Screen sn der Bank zeichnen (ohne Angabe: den zuletzt gewählten)
         screen_draw sn
 .endmacro

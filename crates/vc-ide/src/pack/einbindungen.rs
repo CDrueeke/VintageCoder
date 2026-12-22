@@ -2,7 +2,7 @@
 //! Einbindungen von außerhalb des Projektordners (Konzept Projektpaket 4.3): sie kommen unter `extern/` ins Paket, mit unverändertem
 //! relativem Abstand zum Projekt. Quelltext wird nie umgeschrieben. Jede solche Datei erscheint in der Dateiliste und in der Prüfliste.
 //!
-//! Gesucht wird wie beim Bauen (neben der einbindenden Datei, dann im Projektordner), rein textlich und ohne zu übersetzen:
+//! Gesucht wird wie beim Build (neben der einbindenden Datei, dann im Projektordner), rein textlich und ohne zu übersetzen:
 //! `.include`, `#include`, `.incbin`, `.encoding "datei"`, BASIC `#include` und `#asm` sowie Pfade in Projektdatei und Medien.
 use super::{bekanntes_rom, endung, gesperrt, ignoriert, ist_disk, pfad_ok, Extern, Lauf, CREATE, ENDUNG};
 use std::collections::{BTreeMap, HashSet};

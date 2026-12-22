@@ -124,6 +124,10 @@ impl PixelDoc {
     #[allow(dead_code)] fn do_undo(&mut self) { if let Some(s) = self.undo.pop() { self.redo.push(self.snapshot_json()); self.restore(&s); } }
     #[allow(dead_code)] fn do_redo(&mut self) { if let Some(s) = self.redo.pop() { self.undo.push(self.snapshot_json()); self.restore(&s); } }
 
+    /// Die Datei des Dokuments wurde im Projekt umbenannt oder verschoben: ab jetzt gilt `neu` (Pfad unter `root`)
+    pub fn pfad_wechseln(&mut self, root: &std::path::Path, neu: &str) { self.rel = neu.to_string(); self.abs = root.join(neu); }
+    /// Datei, in die das Speichern schreibt
+    pub fn datei(&self) -> std::path::PathBuf { self.abs.clone() }
     pub fn save(&mut self) -> Result<(), String> {
         let v = self.to_value();
         // mit `base` auf ein ROM werden nur die eigenen Änderungen geschrieben (Format 2), nie die Original-Zeichen

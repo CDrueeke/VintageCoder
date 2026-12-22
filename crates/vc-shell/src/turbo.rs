@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Turbo BASIC XL in der Oberfläche (Konzept „Turbo BASIC XL starten“, Etappe E3): Zustand der Projektdiskette, Prüfung, Bereitstellen, Verkleinern,
-//! Einstellungen (`turbo` der Projektdatei) und Bauen/Starten. Alles Fachliche steht in `vc_ide::turbo`; hier wird nur für die Oberfläche in JSON gepackt.
+//! Einstellungen (`turbo` der Projektdatei) und Build/Starten. Alles Fachliche steht in `vc_ide::turbo`; hier wird nur für die Oberfläche in JSON gepackt.
 use serde_json::{json, Value};
 use std::path::Path;
 use vc_ide::projfile::{ProjectFile, TurboSpec};
@@ -103,7 +103,7 @@ pub fn einstellungen_setzen(root: &Path, program: &str, files: &[String]) -> Res
     pf.save(&pfile)
 }
 
-/// Baut ohne zu starten (F7 im Turbo-Projekt, Testläufe ohne Emulator): `Ok` mit dem Bauergebnis im Aufbau des Kerns (`turbo.file`, `turbo.line`, …)
+/// Baut ohne zu starten (F7 im Turbo-Projekt, Testläufe ohne Emulator): `Ok` mit dem Build-Ergebnis im Aufbau des Kerns (`turbo.file`, `turbo.line`, …)
 /// bzw. `Err((fehlt, Meldung))`; `fehlt` heißt: nur die Diskette fehlt (Hinweis, kein Fehler des Programms)
 pub fn bauen(root: &Path, data: &Path) -> Result<Value, (bool, String)> {
     let (_, pf) = laden(root).map_err(|e| (false, e))?;

@@ -6,7 +6,7 @@
 //! - Assembler: `.include "pfad"` für Quelltexte (`.asm`, `.inc`, `.s`), `.incbin "pfad"` für sonstige Dateien. Der Pfad wird
 //!   relativ zur Datei des Zieldokuments aufgelöst, die Zeichenkette kennt keine Escapes (ein `"` im Namen geht daher nicht).
 //! - Medien (Sprite, Zeichensatz, Bildschirm, Song …): im Assembler über die Mediendatei selbst (`.include "graphics/hero.vcsprite"`, der Assembler
-//!   wandelt sie beim Einbinden um); im BASIC ebenso `#include "pfad/name.vcsprite"` (der Bau erzeugt daraus DATA-Zeilen).
+//!   wandelt sie beim Einbinden um); im BASIC ebenso `#include "pfad/name.vcsprite"` (der Build erzeugt daraus DATA-Zeilen).
 //!   Eine Zeile mit dem alten Exportpfad gilt ebenfalls als „schon eingebunden“.
 //! - BASIC: nur `#include "x.bas"` (gleiche Endung) und exportierte DATA-Zeilen; kein `.incbin`.
 

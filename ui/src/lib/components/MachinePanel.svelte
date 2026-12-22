@@ -4,8 +4,9 @@
   import { bau, buildRun, loadTargets, runStop } from "../bau.svelte";
   import { t } from "../i18n.svelte";
   import { ui } from "../state.svelte";
-  import { aktiv, bildHolen, dbg, hex as hx } from "../debug.svelte";
-  // Maschine: Ziel, Zustand und Bauergebnis (Ladeadresse, Start, Segmente). Register, Flags und Bild kommen mit der Debug-Sitzung (E6).
+  import { aktiv, bildHolen, dbg, dbgOwn, fernText, hex as hx } from "../debug.svelte";
+  import { fensterName, fensterZeigen } from "../fenster-haupt.svelte";
+  // Maschine: Ziel, Zustand und Build-Ergebnis (Ladeadresse, Start, Segmente). Register, Flags und Bild kommen mit der Debug-Sitzung (E6).
   $effect(() => { if (ui.project) void loadTargets(); });
   const hex = (n: number) => "$" + n.toString(16).toUpperCase().padStart(4, "0");
   const info = $derived(bau.info);
@@ -35,6 +36,14 @@
         <button type="button" class="btn" data-mp="bild-holen" onclick={() => void bildHolen()}>{t("dbgui-bild-aktualisieren")}</button>
       {/if}
     </div>
+  {:else if !dbgOwn.abfragt}
+    <!-- Das Debugger-Fenster fragt die Sitzung ab: hier steht nur der Kurzzustand, das volle Panel (Register, Flags, Bild) steht dort -->
+    <h3>{t("machine-debug")}</h3>
+    <div data-mp="debug-fenster">
+      <p class="fern" role="status" data-mp="fern">{fernText()}</p>
+      <p class="none" data-mp="fern-hinweis">{t("machine-fern-hinweis")}</p>
+      <button type="button" class="btn" data-mp="fern-zeigen" onclick={() => void fensterZeigen("debugger")}>{t("fenster-zeigen", { name: fensterName("debugger") })}</button>
+    </div>
   {/if}
   <h3>{t("machine-bau")}</h3>
   {#if info}
@@ -44,22 +53,23 @@
       <dt>{t("machine-groesse")}</dt><dd>{t("machine-bytes", { n: info.size })}</dd>
       <dt>{t("machine-start")}</dt><dd class="mono">{info.run !== null ? hex(info.run) : "–"}</dd>
     </dl>
-    <table>
-      <thead><tr><th>{t("machine-segment")}</th><th>{t("machine-von")}</th><th>{t("machine-bis")}</th><th>{t("machine-laenge")}</th></tr></thead>
-      <tbody>{#each info.segments as [s, l], i (i)}<tr class="mono"><td>{i + 1}</td><td>{hex(s)}</td><td>{hex(s + l - 1)}</td><td>{l}</td></tr>{/each}</tbody>
+    <table class="tbl mt">
+      <thead><tr><th>{t("machine-segment")}</th><th class="r">{t("machine-von")}</th><th class="r">{t("machine-bis")}</th><th class="r">{t("machine-laenge")}</th></tr></thead>
+      <tbody>{#each info.segments as [s, l], i (i)}<tr class="mono"><td>{i + 1}</td><td class="r">{hex(s)}</td><td class="r">{hex(s + l - 1)}</td><td class="r">{l}</td></tr>{/each}</tbody>
     </table>
   {:else}<p class="none leer" data-mp="kein-bau">{t("machine-kein-bau")}</p>{/if}
-  {#if !aktiv()}<p class="note">{t("machine-spaeter")}</p>{/if}
+  {#if !aktiv() && dbgOwn.abfragt}<p class="note">{t("machine-spaeter")}</p>{/if}
 </div>
 
 <style>
   .mh { display: flex; align-items: center; justify-content: space-between; }
-  .m { padding: 10px 14px; font-size: 12.5px; overflow: auto; height: 100%; box-sizing: border-box; }
-  h2 { font-size: 13px; margin: 0 0 8px; } h3 { font-size: 12px; margin: 14px 0 6px; color: var(--dim); }
-  dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0; } dt { color: var(--dim); } dd { margin: 0; word-break: break-all; }
-  .act { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-  table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: 12px; } th, td { text-align: left; padding: 2px 8px 2px 0; border-bottom: 1px solid var(--line); } th { color: var(--dim); font-weight: 600; }
-  .leer { border: 1px dashed var(--line); border-radius: 6px; padding: 14px 12px; text-align: center; margin: 0; }
-  [data-mp=debug] .none { margin: 8px 0 6px; } [data-mp=debug] .bild { margin-top: 8px; } [data-mp=debug] .btn { margin-top: 6px; }
-  .none, .note { color: var(--dim); } .note { margin-top: 16px; font-size: 11.5px; }
+  .m { padding: var(--s-2) var(--s-3); font-size: var(--fs-2); overflow: auto; height: 100%; box-sizing: border-box; }
+  h2 { font-size: var(--fs-3); margin: 0 0 8px; } h3 { font-size: var(--fs-2); margin: var(--s-3) 0 var(--s-1); color: var(--dim); }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: var(--s-1) var(--s-3); margin: 0; } dt { color: var(--dim); } dd { margin: 0; word-break: break-all; }
+  .act { display: flex; gap: var(--s-1); margin-top: var(--s-2); flex-wrap: wrap; }
+  .mt { margin-top: var(--s-2); }
+  .leer { border: 1px dashed var(--line); border-radius: var(--r-sm); padding: var(--s-3) var(--s-3); text-align: center; margin: 0; }
+  [data-mp=debug-fenster] .fern { margin: 8px 0 4px; } [data-mp=debug-fenster] .none { margin: 0 0 var(--s-1); } [data-mp=debug-fenster] .btn { margin-top: 2px; }
+  [data-mp=debug] .none { margin: 8px 0 var(--s-1); } [data-mp=debug] .bild { margin-top: 8px; } [data-mp=debug] .btn { margin-top: var(--s-1); }
+  .none, .note { color: var(--dim); } .note { margin-top: 16px; font-size: var(--fs-1); }
 </style>

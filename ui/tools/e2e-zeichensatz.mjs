@@ -4,6 +4,7 @@
 import { webkit } from "playwright";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { auswahlEintraege, rahmenPruefen } from "./rahmen-pruefen.mjs";
 
 if (process.platform === "win32" && !process.env.VC_E2E_WIN) { console.log("übersprungen unter Windows (Playwright-WebKit verliert Mausfolgen)\n0 Prüfungen, 0 Fehler"); process.exit(0); }
 const [proj, shots] = process.argv.slice(2);
@@ -15,7 +16,7 @@ const fails = []; let n = 0;
 const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log("FEHLER:", m); } else console.log("ok:", m); };
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message); });
 const snap = async (name) => { if (shots) await page.screenshot({ path: join(shots, name + ".png") }); };
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await page.evaluate(async (p) => { await window.__vc.setLanguage("de"); await window.__vc.openProject(p); }, proj); await page.waitForTimeout(900);
 const sv = () => page.evaluate(() => window.__vc.sp.view);
 const geo = () => page.evaluate(() => { const c = document.querySelector("canvas[data-cw]"); const r = c.getBoundingClientRect(); return { l: r.left + +c.dataset.ox, t: r.top + +c.dataset.oy, cw: +c.dataset.cw, ch: +c.dataset.ch }; });
@@ -84,13 +85,14 @@ ok((await page.locator("[data-cs=from]").count()) === 1 && (await page.locator("
 await page.locator("[data-bereich=custom]").click(); await page.waitForTimeout(200); ok((await page.locator("[data-bereich=custom]").getAttribute("aria-pressed")) === "false", "Ein zweiter Klick hebt den Bereich auf");
 
 // 4c) Vorlage laden (eigener Satz), Abweichung anzeigen, Zeichen zurücksetzen, Rückgängig
-const opts = await page.locator("[data-cs=vorlage-wahl] option").evaluateAll((o) => o.map((x) => ({ v: x.value, d: x.disabled })));
+await page.locator("[data-cs=vorlage-wahl]").click();
+const opts = await page.locator("[role=listbox] [data-wert]").evaluateAll((o) => o.map((x) => ({ v: x.getAttribute("data-wert"), d: x.getAttribute("aria-disabled") === "true" })));
 const eig = opts.find((o) => o.v.startsWith("std:") && !o.d);
 ok(!!eig, "Die Vorlagenliste bietet einen eigenen Satz (Standard eigen): " + (eig ? eig.v : "–"));
-await page.locator("[data-cs=vorlage-wahl]").selectOption(eig.v); await page.locator("[data-act=vorlage]").click(); await page.waitForFunction((r) => window.__vc.sp.view.charset.vorlage === r, eig.v, { timeout: 8000 }).catch(() => {}); v = await sv();
+await page.locator(`[role=listbox] [data-wert="${eig.v}"]`).click(); await page.locator("[data-act=vorlage]").click(); await page.waitForFunction((r) => window.__vc.sp.view.charset.vorlage === r, eig.v, { timeout: 8000 }).catch(() => {}); v = await sv();
 ok(v.charset.vorlage === eig.v && v.charset.geaendert.every((g) => !g) && v.dirty, "Vorlage geladen: Satz entspricht ihr, Datei als geändert gekennzeichnet");
 ok((await page.locator("[data-cs=herkunft]").innerText()).length > 10, "Die Herkunftskarte nennt den Satz");
-{ await page.evaluate(() => { document.querySelector("[data-cs=grid]").closest(".col").scrollTop = 0; }); await page.waitForTimeout(100); const gb2 = await page.locator("[data-cs=grid]").boundingBox(); await page.mouse.click(gb2.x + 2.5 * (gb2.width / 16), gb2.y + 0.5 * (gb2.width / 16)); await page.waitForTimeout(300); }
+{ await page.evaluate(() => { document.querySelector("[data-cs=grid]").closest("[data-rahmen=liste]").scrollTop = 0; }); await page.waitForTimeout(100); const gb2 = await page.locator("[data-cs=grid]").boundingBox(); await page.mouse.click(gb2.x + 2.5 * (gb2.width / 16), gb2.y + 0.5 * (gb2.width / 16)); await page.waitForTimeout(300); }
 ok(/Wie die Vorlage/.test(await page.locator("[data-cs=abweichung-text]").innerText()), "Unveränderte Zeichen: „Wie die Vorlage“");
 await page.locator("[data-act=clear]").click(); await page.waitForTimeout(400); v = await sv();
 ok(v.charset.geaendert[2] === true && /Gegenüber der Vorlage geändert/.test(await page.locator("[data-cs=abweichung-text]").innerText()), "Zeichen geleert: es weicht ab (Hinweis und Markierung in der Übersicht)");
@@ -102,25 +104,29 @@ ok(!(await sv()).dirty, "Alles rückgängig: Datei wieder unverändert");
 
 // 4d) Neuer Zeichensatz
 await page.locator("[data-act=new]").first().click(); await page.waitForTimeout(400);
-const pf = await page.locator("[data-new=profil] option").count(); ok(pf >= 1, "Neuer Zeichensatz: Profile zur Wahl (" + pf + ")");
-await page.locator("[data-new=name]").fill("probe"); await page.locator("[data-new=anlegen]").click(); await page.waitForTimeout(900); v = await sv();
+const pf = (await auswahlEintraege(page, "[data-new=profil]")).length; ok(pf >= 1, "Neuer Zeichensatz: Profile zur Wahl (" + pf + ")");
+await page.locator("[data-new=name]").fill("probe"); await page.locator("[data-new=anlegen]").click(); await page.waitForFunction(() => window.__vc.sp.view?.rel === "graphics/probe.vcchar", null, { timeout: 8000 }).catch(() => {}); v = await sv();
 ok(v && v.kind === "charset" && v.rel === "graphics/probe.vcchar", "Der neue Zeichensatz öffnet im Zeichensatz-Editor: " + (v && v.rel));
 await snap("zeichensatz-3-neu");
 
 // 4e) Export (E4.3): derselbe Dialog wie bei Sprites, für 256 Zeichen = 2048 Byte
-await page.locator("[data-act=export]").click(); await page.waitForSelector("dialog[open] [data-ex=vorschau]"); await page.getByRole("radio", { name: "Assembler" }).click(); await page.waitForTimeout(700);
+await page.locator("[data-act=export]").click(); await page.waitForSelector("dialog[open] [data-ex=vorschau]"); await page.getByRole("radio", { name: "Assembler" }).click(); await page.waitForFunction(() => /probe/.test(document.querySelector("[data-ex=vorschau]")?.textContent ?? ""), null, { timeout: 8000 }).catch(() => {});
 { const vt = await page.locator("[data-ex=vorschau]").innerText(); ok(/probe/.test(vt) && /\.byte|\.db|\$[0-9a-f]{2}/i.test(vt), "Export-Dialog: Assembler-Vorschau des Zeichensatzes (" + vt.split("\n").length + " Zeilen)"); }
 await page.locator("[data-ex=save]").click(); await page.waitForTimeout(800);
 { const gesp = await page.evaluate(async () => { try { return (await window.__vc.call("file_read", { rel: "build/export/probe.asm" })).text; } catch { return ""; } }); ok(gesp.length > 500, "In Projekt speichern schreibt build/export/probe.asm (" + gesp.length + " Zeichen)"); }
 await page.getByRole("button", { name: "Abbrechen" }).first().click(); await page.waitForTimeout(300);
 
+// 4g) Gemeinsamer Rahmen
+await page.evaluate(() => window.__vc.openFile("graphics/font.vcchar")); await page.waitForFunction(() => window.__vc.sp.view?.rel === "graphics/font.vcchar" && document.querySelector("[data-cs=grid]"), null, { timeout: 8000 }).catch(() => {});
+await rahmenPruefen(page, ok, { datei: "font.vcchar" });
+
 // 4f) Minimalbeispiel für die VoiceOver-Prüfung (?vo-test): 256 Zellen, Roving Focus
 for (const v of ["a", "b", "c"]) {
-  await page.goto("http://127.0.0.1:1420/?vo-test=" + v); await page.waitForSelector("[aria-label='Zeichen 0, $00']");
+  await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?vo-test=` + v); await page.waitForSelector("[aria-label='Zeichen 0, $00']");
   await page.locator("[aria-label='Zeichen 0, $00']").focus(); await page.keyboard.press("ArrowRight"); await page.keyboard.press("ArrowDown"); await page.waitForTimeout(150);
   ok((await page.evaluate(() => document.activeElement?.getAttribute("aria-label"))) === "Zeichen 17, $11", "Minimalbeispiel " + v.toUpperCase() + ": 256 Zellen, Pfeile bewegen den Fokus (Zeichen 17)");
 }
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 
 // 5) Zurück zu Sprites: der Sprite-Editor zeigt keinen Zeichensatz
 await page.evaluate(() => window.__vc.runCommand("nav:grafik:sprites")); await page.waitForTimeout(400);

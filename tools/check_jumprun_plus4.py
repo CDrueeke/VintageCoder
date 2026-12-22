@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Prüft, dass das gebaute Plus/4-Beispiel jumprun jedes der vier Bilder so zeichnet, wie es die Kunstdaten (tools/jumprun_art.py) verlangen.
+"""Prüft, dass das Plus/4-Beispiel jumprun aus dem Build jedes der vier Bilder so zeichnet, wie es die Kunstdaten (tools/jumprun_art.py) verlangen.
 
 Das Programm läuft in VICE (xplus4, nur eine Instanz; sie wird danach beendet; TCP-Port 6512 muss frei sein). Über den Binary-Monitor hält der Läufer beim ersten
 Aufruf von hero_update je Bild an und liest Bildschirm ($0C00, 1000 Zeichen) und Farb-RAM ($0800, 1000 Attribut-Bytes). Die Zeichencodes rechnet das Skript aus den
-Kunstdaten (Kachel t: Zeichen 1+(t-1)*4+k, Kachel 0: Zeichen 0). Die Farben sind je Zeichen festgelegt (Tabelle char_col in lib/levels.inc); sie werden mit der Tabelle aus
+Kunstdaten (Tile t: Zeichen 1+(t-1)*4+k, Tile 0: Zeichen 0). Die Farben sind je Zeichen festgelegt (Tabelle char_col in lib/levels.inc); sie werden mit der Tabelle aus
 dem Speicher des laufenden Programms (char_col) verglichen. Mit --ref ref.json (vorher mit --dump geschrieben) werden Bildschirm und Farb-RAM zusätzlich byte-genau
 mit einem früheren Lauf verglichen. Zellen, in denen ein Zeichen-Sprite (Zeichen $E0 und höher) steht, bleiben außen vor. Verglichen wird ohne Statuszeile (Zeile 0, Spalten 1-33) und Laufschrift (Zeile 23, Spalten 7-31).
 Aufruf (im Repository-Wurzelverzeichnis, nach `vcc build examples/plus4/jumprun`):

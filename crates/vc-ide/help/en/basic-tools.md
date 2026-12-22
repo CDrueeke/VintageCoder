@@ -41,8 +41,8 @@ vcc basic --tokenize liste.lst --target c64 -o liste.prg
 ```
 
 - `vcc basic file.bas` (also `.lst`) builds a program in the native dialect of the target with everything described on these pages (labels, directives, long names). It prints `@name = line n` for each label and, with long names, the mapping table.
-- `--target c64|c128|plus4|mega65|vic20|atari8` chooses the system, `--dialect ID` the dialect (e.g. `turbo_basic_xl`), `--memory 8k` the VIC-20 memory expansion, `--start` and `--step` the start number and step, `-D NAME=wert` sets a constant like `#define`, and `--compact` removes superfluous spaces (Commodore only). `vcc basic` resolves `#include`, also media files (the project folder is the nearest folder with a project file).
-- `--check` only checks and prints the warnings of the syntax check (B150 to B159 and B167) without writing a file; `--no-check` switches the check off when translating, `--disable B152,B154` single warnings. Errors cannot be switched off.
+- `--target c64|c128|plus4|mega65|vic20|atari8` chooses the system, `--dialect ID` the dialect (e.g. `turbo_basic_xl`), `--memory 8k` the memory (VIC-20; Plus/4 and C16: `16k`, `32k`, `64k`), `--start` and `--step` the start number and step, `-D NAME=wert` sets a constant like `#define`, and `--compact` removes superfluous spaces (Commodore only). `vcc basic` resolves `#include`, also media files (the project folder is the nearest folder with a project file).
+- `--check` only checks and prints the warnings of the syntax check (B150 to B159, B167 and B202) without writing a file; `--no-check` switches the check off when translating, `--disable B152,B154` single warnings. Errors cannot be switched off.
 - `--to-labels`, `--to-numbers` and `--renumber` convert numbers and labels (see [Labels](help:basic-labels)).
 - `--detokenize` reads a program (PRG or Atari SAVE file) and prints the listing. For Atari files, give `--target atari8`.
 - `--tokenize` translates a **classically numbered** listing, without labels and without directives. Lines without a number are errors there (**B100**, `line does not start with a line number`). This path does not convert hex and binary numbers (only native BASIC does that); if `$FF` or `%1010` appears in a dialect without such numbers, it warns (**B140**).
@@ -70,7 +70,7 @@ programm.bas: OK (stage 1, 5 lines)
 
 | Switch | Effect |
 |---|---|
-| `--target c64`, `c128`, `plus4`, `atari8` | target system (default c64). Floating point exists for all four targets; `atari8` knows all three stages (see below) |
+| `--target c64`, `c128`, `plus4`, `atari8` | target system (default c64). On the Plus/4 with 64 KB only (with 16 or 32 KB the call stops with **E330**). Floating point exists for all four targets; `atari8` knows all three stages (see below) |
 | `-o file.asm` | output (default: same name with `.asm`) |
 | `--map file.json` | line map (default: same name with `.b2a.json`) |
 | `--stage 1` to `3` | highest allowed stage; the smallest stage that the program needs is chosen |

@@ -148,6 +148,9 @@ emu-m65-prg-zu-lang = The program extends beyond $FFFF and cannot be loaded
 emu-m65-start-verdeckt = Program loaded but not started: the CPU currently sees ROM at ${ $addr }. Build it from $2001 with a BASIC stub, or start it on the MEGA65 itself.
 
 # Kontext: mega65.rs, Err
+emu-m65-nicht-am-prompt = Program loaded but not started: a program is still running on the MEGA65 (BASIC is not at the prompt, maybe it is waiting for a key). End it or reset the MEGA65 (back to READY.) and start again.
+
+# Kontext: mega65.rs, Err
 emu-m65-run-nicht-gelesen = Program loaded but not started: the MEGA65 did not read RUN. Is a program still running there? Reset the MEGA65 (back to READY.) and start again.
 
 # Kontext: m65eth.rs, Err
@@ -173,15 +176,27 @@ emu-m65sd-partition-anzahl = MEGA65 SD card: expected exactly one FAT32 partitio
 emu-m65sd-dateisystem = MEGA65 SD card: this file system is not supported ({ $grund }). Aborted.
 emu-m65sd-fat-kaputt = MEGA65 SD card: the file system is not in order ({ $grund }). Check the card on the PC. Aborted.
 emu-m65sd-verschieden = “{ $name }” is already on the SD card and has different content. It is not replaced without confirmation; nothing was written.
-emu-m65sd-ungeprueft-ersetzen = With the third-party tools entered there is no way to check whether “{ $name }” is already on the SD card. Nothing is copied without confirmation; nothing was written.
 emu-m65sd-fat-ungleich = MEGA65 SD card: FAT 1 and FAT 2 differ, for example after an interrupted copy. Nothing was written. Put the card into your computer and have it repaired (Windows: chkdsk /f; macOS: Disk Utility, First Aid; Linux: fsck.vfat).
 emu-m65sd-name-ungueltig = “{ $name }” is not a valid name for the SD card.
+emu-m65sd-ordner-angabe = “Folder on the SD card” cannot be used like this: “{ $angabe }”. Each level needs an 8.3 name (at most 8 characters, plus a dot and at most 3 for an extension; letters, digits, _ and -), at most 6 levels, separated by /.
+emu-m65sd-ordner-fehlt = There is no folder “{ $ordner }” on the SD card. VintageCoder does not create folders: please create it on the PC or in the file manager of the MEGA65. Nothing was written.
+emu-m65sd-ordner-keine-datei = “{ $ordner }” is a file on the SD card, not a folder. Nothing was written.
+emu-m65sd-ordner-versteckt = The folder “{ $ordner }” is hidden or a system folder; the MEGA65 does not find it. Nothing was written.
+emu-m65sd-ordner-name = The folder “{ $ordner }” has a long name that differs from its short name; the MEGA65 and VintageCoder use only folders whose name fits 8.3. Nothing was written.
+emu-m65sd-einhaengen-ordner = The MEGA65 could not change into the folder “{ $ordner }” (hypervisor error { $code }); nothing was mounted.
 emu-m65sd-name-belegt = The SD card already has “{ $name }” as something else (folder, read-only or hidden file, different long name). Nothing was written.
 emu-m65sd-datei-anders = “{ $name }” is already on the SD card but has a different size or is not contiguous. Please delete or rename it there. Nothing was written.
 emu-m65sd-geschuetzt = “{ $name }” belongs to the MEGA65 system and is not replaced. Give the disk a different name.
 emu-m65sd-keine-d81 = “{ $name }” is not a D81 image of 819200 bytes.
+emu-m65sd-keine-d64 = “{ $name }” is not a D64 image of 174848 bytes (35 tracks without error bytes). Nothing was written.
+emu-m65sd-d64-cluster = “{ $name }”: the SD card is formatted with { $kb } KB clusters. The MEGA65 mounts a D64 only with 2 or 4 KB. Use a D81 or a card formatted on the MEGA65. Nothing was written.
+emu-m65usbsd-nicht-am-prompt = MEGA65: BASIC 65 is not at the READY prompt or the keyboard buffer is not empty. Stop the running program (or press reset) and try again. Nothing was written.
+emu-m65usbsd-laden = MEGA65: the helper program did not arrive unchanged over USB. It was not started; nothing was written to the SD card.
+emu-m65usbsd-startet-nicht = MEGA65: the helper program for the SD card does not report. Is the MEGA65 in MEGA65 mode (BASIC 65) at the READY prompt? Nothing was written to the SD card.
+emu-m65usbsd-keine-antwort = MEGA65: the helper program stopped answering. Aborted. Press reset and check the SD card on the PC if writing had already started.
+emu-m65usbsd-uebertragung = MEGA65: sector { $sektor } arrived damaged over USB. Aborted.
 emu-m65sd-kein-platz = The SD card has no contiguous free space for “{ $name }”. Nothing was written.
-emu-m65sd-verzeichnis-voll = The root directory of the SD card has no free entry. Please remove a file on the PC. Nothing was written.
+emu-m65sd-verzeichnis-voll = The target directory on the SD card has no free entry. Please remove a file from it on the PC. Nothing was written.
 emu-m65sd-bereich = Access to sector { $sektor } of the SD card refused (outside the FAT32 data areas).
 emu-m65sd-rueckgelesen-anders = Sector { $sektor } of the SD card reads back differently from what was written. Aborted; check the card on the PC.
 emu-m65sd-geraet = MEGA65 SD card: { $grund } (sector { $sektor }). Aborted.
@@ -192,8 +207,25 @@ emu-m65sd-grund-bereich = The sector is outside the permitted range
 emu-m65sd-grund-sdhc = The card is not in SDHC mode
 emu-m65sd-grund-unbekannt = Unexpected reply { $code }
 emu-m65sd-einhaengen = The MEGA65 could not mount “{ $name }” (hypervisor error { $code }: { $grund }).
+emu-m65sd-laufwerk9 = Drive 9, the program was not started: { $grund }
 emu-m65sd-hyppo-nicht-gefunden = file not found
 emu-m65sd-hyppo-laenge = wrong image length
 emu-m65sd-hyppo-zerstueckelt = the image is not contiguous
 emu-m65sd-hyppo-doppelt = already mounted in the other drive
 emu-m65sd-hyppo-sonst = unknown reason
+
+# Version lock (dev#83) and CPU history
+sperre-zu-alt = Needs { $komponente } { $ab } or newer (found: { $gefunden }).
+sperre-anderes-geraet = Not available with this device ({ $geraet }): this works only with { $komponente }.
+sperre-version-unbekannt = The version of { $komponente } could not be determined. This feature needs { $komponente } { $ab } or newer and may fail with an older version.
+emu-cpuverlauf-zu-kurz = VICE CPU history: reply too short
+emu-cpuverlauf-eintrag-unvollstaendig = VICE CPU history: entry { $i } is incomplete
+emu-cpuverlauf-nicht-verfuegbar = This VICE does not know the CPU history. It needs VICE 3.10 or newer, built with CPU history.
+emu-cpuverlauf-adapter = This device does not provide a CPU history.
+emu-rasterhalt-adapter = This device has no breakpoint on a raster line.
+emu-rasterhalt-zeile-ausser-bereich = Raster line { $line } does not exist: valid lines are 0 to { $max }.
+emu-rasterhalt-zyklus-ausser-bereich = Cycle { $cycle } does not exist: valid cycles are 0 to { $max }.
+emu-m65-haltepunkt-im-unterprogramm = The MEGA65 breakpoint after the call stops inside the subroutine (at ${ $addr }); return not reached
+
+emu-bedingungshaltepunkte-werden-von-diesem-adapter-nicht = This device does not support conditional breakpoints.
+emu-bedingung-zu-lang = The breakpoint condition is too long for the monitor.

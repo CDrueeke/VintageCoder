@@ -13,7 +13,7 @@ teil: Teil V: Disketten, Systeme, Hardware
 
 **Ziel:** Du erfährst, was die einzelnen Rechner voneinander unterscheidet, und kannst dir das System aussuchen, für das du programmieren willst. Zu jedem System findest du ein Beispielprojekt zum Ausprobieren.
 
-Ein **Zielsystem** ist der Rechner, für den dein Programm gebaut wird. Du wählst es im Dialog **Neues Projekt erstellen** (siehe [Dein erstes Projekt](kapitel:erstes-projekt)) aus, und es steht in der Projektdatei. Die Kopfzeile zeigt es im **Startziel**-Knopf zusammen mit dem Startziel. Mit `.target` im Quelltext legst du es für eine Datei fest (zum Beispiel `.target c64`).
+Ein **Zielsystem** ist der Rechner, für den der Build deines Programms läuft. Du wählst es im Dialog **Neues Projekt erstellen** (siehe [Dein erstes Projekt](kapitel:erstes-projekt)) aus, und es steht in der Projektdatei. Die Kopfzeile zeigt es im **Startziel**-Knopf zusammen mit dem Startziel. Mit `.target` im Quelltext legst du es für eine Datei fest (zum Beispiel `.target c64`).
 
 ## Das brauchst du
 
@@ -24,15 +24,14 @@ Ein **Zielsystem** ist der Rechner, für den dein Programm gebaut wird. Du wähl
 
 | System | Kennung | Prozessor | Grafik | Klang | Emulator in der IDE | Debugger |
 |---|---|---|---|---|---|---|
-| Commodore 64 | `c64` | 6510 | VIC-II | SID | VICE (x64sc, x64) | ja, mehrere Haltepunkte |
+| Commodore 64 | `c64` | 6510 | VIC-II | SID | VICE (x64sc, x64); Denise (nur Starten) | ja, mehrere Haltepunkte (VICE) |
 | Commodore 128 | `c128` | 8502 (C128-Modus) | VIC-IIe, VDC | SID | VICE (x128) | ja |
-| Plus/4 | `plus4` | 7501/8501 | TED | TED | VICE (xplus4) | ja |
-| C16 / C116 | `c16` | 7501 | TED | TED | VICE (xplus4, Modell c16) | ja |
+| Plus/4 / C16 (auch C116) | `plus4` | 7501/8501 | TED | TED | VICE (xplus4) | ja |
 | VC-20 (VIC-20) | `vic20` | 6502 | VIC-I | VIC-I | VICE (xvic) | ja |
 | Atari 800 XL / XE | `atari8` | 6502C (Sally) | ANTIC, GTIA | POKEY | atari800, Altirra | atari800: ein Haltepunkt |
 | MEGA65 | `mega65` | 45GS02 | VIC-IV | vier SIDs | Xemu | ein Haltepunkt |
 
-Für alle gilt: Baue mit **F7**, starte das Startprogramm mit **F5**, debugge es mit **F6**. Welcher Emulator startet, steht in den Einstellungen unter **Ziele und Hardware** (Abschnitt **Emulatoren**). Ein Klick auf den **Startziel**-Knopf in der Kopfzeile wählt statt des Standard-Emulators ein anderes Gerät, zum Beispiel eine Ultimate 64.
+Für alle gilt: Starte den Build mit **F7**, starte das Startprogramm mit **F5**, debugge es mit **F6**. Welcher Emulator startet, steht in den Einstellungen unter **Ziele und Hardware** (Abschnitt **Emulatoren**). Ein Klick auf den **Startziel**-Knopf in der Kopfzeile wählt statt des Standard-Emulators ein anderes Gerät, zum Beispiel eine Ultimate 64.
 
 ### Takt, Zeilen, Zyklen
 
@@ -53,7 +52,7 @@ Wer Rasterprogramme schreibt, braucht diese Werte (je Norm, aus den Zieldaten):
 Der Klassiker. Programme starten mit einem kleinen BASIC-Vorspann (`.basicstub`) bei `$0801`.
 
 - **Speicher:** 64 KB RAM. RAM von `$0000` bis `$9FFF`, BASIC-ROM bei `$A000`, freier Bereich `$C000` bis `$CFFF`, E/A bei `$D000` bis `$DFFF`, KERNAL-ROM bei `$E000`. Der Bildschirm liegt standardmäßig bei `$0400`. Die Speicherumschaltung geschieht im Prozessorport `$0001`; die Memory Map zeigt dazu Presets (zum Beispiel „Alles RAM“).
-- **Grafik:** VIC-II mit 8 Sprites, Textmodus und Bitmap. In der IDE gibt es dafür den Sprite-, Zeichensatz-, Bildschirm- und Kachel-Editor.
+- **Grafik:** VIC-II mit 8 Sprites, Textmodus und Bitmap. In der IDE gibt es dafür den Sprite-, Zeichensatz-, Bildschirm- und Tile-Editor.
 - **Klang:** SID, im Tracker mit drei Stimmen.
 - **Emulator:** VICE, wahlweise **x64sc** (taktgenau) oder **x64** (schnell).
 - **Debugger:** voller Umfang (mehrere Haltepunkte, Datenhaltepunkte, Emulator-Bild, Snapshot).
@@ -69,20 +68,20 @@ Der C128 startet in dieser IDE im **C128-Modus** mit CPU 8502 (derselbe Befehlss
 
 - **BASIC:** BASIC 7.0 (Dialekt `basic7`); Programme beginnen bei `$1C01`. `.basicstub` erzeugt bei `.org $1c01` den `SYS 7181`.
 - **Chips:** VIC-IIe (mit `$D02F` Tastatur und `$D030` 2-MHz-Modus), SID, zwei CIA, die Speichersteuerung MMU (`$D500`, `$FF00`) und der **VDC** für den 80-Spalten-Bildschirm (`$D600`, `$D601`).
-- **Grafik und Klang:** Die Profile des C64 (Sprites, Zeichensätze, Bildschirme, Kacheln, Tracker) gibt es auch im C128-Projekt. VDC-Grafik und eine MMU-Hilfe im Assembler gibt es noch nicht.
+- **Grafik und Klang:** Die Profile des C64 (Sprites, Zeichensätze, Bildschirme, Tiles, Tracker) gibt es auch im C128-Projekt. VDC-Grafik und eine MMU-Hilfe im Assembler gibt es noch nicht.
 - **Emulator:** VICE **x128**; der Debugger spricht dessen Binär-Monitor. Im Bereich **Debug** (nur in einer Debug-Sitzung) wählst du beim Bild des Emulators über **Bildquelle** zwischen **VIC-II** (40 Spalten) und **VDC** (80 Spalten).
 - **Tests:** Postfach bei `$0B00`.
 - **Disketten:** D64, D71 und D81.
 - **Beispiel:** `examples/c128/hello`, `examples/c128/figur`, `examples/c128/prallball`, `examples/c128/prallball_vdc`.
 
-## C16 und Plus/4 (`c16`, `plus4`)
+## Plus/4 / C16 (`plus4`)
 
 - **BASIC:** BASIC 3.5 (Dialekt `basic35`); Programme beginnen bei `$1001`. `.basicstub` erzeugt bei `.org $1001` den `SYS 4109`.
 - **Chip:** Der **TED** macht Bild und Ton in einem. Er hat **keine Sprites**, und es gibt keinen SID.
-- **Grafik und Klang:** Es gibt noch keine Editor-Profile für Sprites, Zeichensätze oder Songs dieses Systems. Dein Programm schreibst du also direkt gegen die TED-Register.
-- **Speicher:** Farb-RAM bei `$0800`, Bildschirm bei `$0C00`. Der **C16/C116** (Target `c16`) hat dieselbe Hardware, aber nur 16 KB RAM (Anwenderspeicher bis `$3FFF`). Wähle beim Neuen Projekt „Commodore 16 / 116“, dann startet F5 den Emulator als C16 (`-model c16`). Ein C16-Programm läuft auch auf dem Plus/4.
+- **Grafik und Klang:** Für Zeichensätze, Bildschirme, Tiles und Songs gibt es Editoren; sie gelten für alle Speichergrößen.
+- **Speicher:** Farb-RAM bei `$0800`, Bildschirm bei `$0C00`. Du wählst 16, 32 oder 64 KB unter **Projekt → Einstellungen** im Feld **Speicher** (Vorgabe 64 KB; frei für BASIC: 12277, 28661 oder 60671 Byte). **C16 und C116** sind das Ziel mit 16 KB; sie haben keinen Benutzerport. F5 startet VICE passend zur Wahl. `c16` gilt weiter als Alias für `plus4` mit 16 KB (`.target c16`, `--target c16`, ältere Projekte). Ein Programm, das in 16 KB passt, läuft auch auf dem Plus/4.
 - **Emulator:** VICE **xplus4**.
-- **Beispiel:** `examples/c16/hello`, `examples/c16/figur`, `examples/c16/musik` (laufen auf C16 und Plus/4), `examples/plus4/jumprun`, `examples/plus4/prallball`.
+- **Beispiel:** `examples/plus4/hello`, `examples/plus4/figur`, `examples/plus4/musik` (mit 16 KB, laufen auf C16 und Plus/4), `examples/plus4/jumprun`, `examples/plus4/prallball`.
 
 ## VC-20 (`vic20`)
 
@@ -99,7 +98,7 @@ In Deutschland hieß der VIC-20 „VC-20“.
 | 8, 16, 24 oder 35 KB | `$1201` | `$1000` | `$9400` |
 
   Schreibe dein Programm deshalb mit `.org BASIC_START` statt mit einer festen Adresse, damit es sich dem Ausbau anpasst. Die Systemdatei `#include <vic20/hardware.asm>` liefert `SCREEN_RAM`, `COLOR_RAM` und `BASIC_START`.
-- **Grafik und Klang:** Editoren für Zeichensätze (Hires, Multicolor), den Bildschirm (22×23 Zeichen) und Kacheln (11×11). Der Tracker hat vier Stimmen. Der Chip hat nur **eine gemeinsame Lautstärke**; Hüllkurven schalten die Stimmen deshalb nur ein oder aus.
+- **Grafik und Klang:** Editoren für Zeichensätze (Hires, Multicolor), den Bildschirm (22×23 Zeichen) und Tiles (11×11). Der Tracker hat vier Stimmen. Der Chip hat nur **eine gemeinsame Lautstärke**; Hüllkurven schalten die Stimmen deshalb nur ein oder aus.
 - **Steckmodule:** Mit `.cartridge "a0", "NAME"` entsteht ein rohes 8-KB-Abbild (nur ohne Bänke).
 - **Emulator:** VICE **xvic**, mit dem passenden `-memory`-Argument.
 - **Beispiel:** `examples/vic20/hello`, `examples/vic20/figur`, `examples/vic20/musik`, `examples/vic20/prallball`.
@@ -109,7 +108,7 @@ In Deutschland hieß der VIC-20 „VC-20“.
 Der Atari ist **kein Commodore**: Chips, Speicher und Programmformat sind anders, nur der Prozessor ist verwandt.
 
 - **Chips:** **ANTIC** (Display Lists) und **GTIA** (Farben, Player/Missiles) für das Bild, **POKEY** für den Ton, **PIA** für die Speicherumschaltung.
-- **Grafik:** Der ANTIC arbeitet mit einer **Display List**; der Snapshot im Debugger liest sie und die Farb-Schattenregister aus (nur ANTIC-Modus 2 und kein Bitmap). In der IDE gibt es einen Editor für Player/Missiles (PMG), für Zeichensätze, Bildschirme und Kacheln. Bei den Atari-Editoren wählst du rechts die Videonorm PAL oder NTSC.
+- **Grafik:** Der ANTIC arbeitet mit einer **Display List**; der Snapshot im Debugger liest sie und die Farb-Schattenregister aus (nur ANTIC-Modus 2 und kein Bitmap). In der IDE gibt es einen Editor für Player/Missiles (PMG), für Zeichensätze, Bildschirme und Tiles. Bei den Atari-Editoren wählst du rechts die Videonorm PAL oder NTSC.
 - **Klang:** POKEY, im Tracker.
 - **Programmformat:** Ausgabe als **XEX** (Standard), ATR (Diskettenabbild) oder BIN. Anders als beim C64 gibt es keinen BASIC-Vorspann: Du legst den Startpunkt mit `.run start` fest, zum Beispiel `.org $2000` … `.run start`.
 - **BASIC:** Atari BASIC oder Turbo BASIC XL. Die Dateien entstehen im SAVE-Format, das du mit `LOAD` oder `RUN` lädst. Turbo BASIC XL startet von einer Diskette, die du selbst bereitstellst (nicht im Lieferumfang); VintageCoder schreibt dein Programm als `AUTORUN.BAS` in eine Kopie davon. Siehe [Turbo BASIC XL starten](kapitel:basic).
@@ -145,9 +144,9 @@ Was über welche Verbindung geht, wie du die Maschine einrichtest und was du daf
 ## Schritt für Schritt: Ein Beispiel für jedes System ausprobieren
 
 1. Öffne ein Beispielprojekt aus dem Ordner `examples/` über die Startseite oder **Datei ▸ Projekt öffnen …** (**Cmd/Strg+Umschalt+O**), zum Beispiel `c64/hello`.
-2. Drücke **F7** (Bauen). Im Reiter **Ausgabe** der Ablage unter dem Editor siehst du das Ergebnis, zum Beispiel `hello.asm -> build/hello.prg` mit der Größe in Bytes.
+2. Drücke **F7** (Build). Im Reiter **Ausgabe** der Ablage unter dem Editor siehst du das Ergebnis, zum Beispiel `hello.asm -> build/hello.prg` mit der Größe in Bytes.
 3. Drücke **F5**, um das Programm im Emulator zu starten, oder **F6**, um es zu debuggen.
-4. Wiederhole das mit `c128/hello`, `c16/hello`, `atari/hello`, `mega65/hello` und `vic20/hello`. Diese Beispiele bauen fehlerfrei.
+4. Wiederhole das mit `c128/hello`, `plus4/hello`, `atari/hello`, `mega65/hello` und `vic20/hello`. Der Build dieser Beispiele läuft fehlerfrei.
 
 ## Fehlerfälle
 

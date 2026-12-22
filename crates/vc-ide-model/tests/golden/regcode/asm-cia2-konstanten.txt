@@ -1,0 +1,26 @@
+=== vic_bank_3
+CIA2_PRA_VICBANK = %00000000   ; designer: VICBANK=0
+CIA2_PRA_MASK = %00000011   ; designer: cia2.pra
+
+        lda cia2.pra            ; designer: VICBANK=0
+        and #~CIA2_PRA_MASK & $FF
+        sta cia2.pra            ; $DD00 Port A
+; designer: 8 Bytes, 10 Takte
+=== vic_bank_0
+CIA2_PRA_VICBANK = %00000011   ; designer: VICBANK=3
+CIA2_PRA_MASK = %00000011   ; designer: cia2.pra
+
+        lda cia2.pra            ; designer: VICBANK=3
+        ora #CIA2_PRA_VICBANK
+        sta cia2.pra            ; $DD00 Port A
+; designer: 8 Bytes, 10 Takte
+=== uhr_stunden
+CIA2_TOD_HR_PM = %10000000   ; designer: PM=1
+CIA2_TOD_HR_HOUR = %00001001   ; designer: HOUR=9
+CIA2_TOD_HR_MASK = %10011111   ; designer: cia2.tod_hr
+
+        lda cia2.tod_hr         ; designer: PM=1 HOUR=9
+        and #~CIA2_TOD_HR_MASK & $FF
+        ora #CIA2_TOD_HR_PM | CIA2_TOD_HR_HOUR
+        sta cia2.tod_hr         ; $DD0B Uhr: Stunden
+; designer: 10 Bytes, 12 Takte

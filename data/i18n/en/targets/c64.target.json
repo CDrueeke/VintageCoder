@@ -92,7 +92,7 @@
    "status": "maschinell"
   },
   "/target/asmRam/1/note": {
-   "de": "BASIC-RAM (der Bau prüft zusätzlich gegen den BASIC-Text)",
+   "de": "BASIC-RAM (der Build prüft zusätzlich gegen den BASIC-Text)",
    "en": "BASIC RAM (the build also checks against the BASIC text)",
    "status": "maschinell"
   },

@@ -37,7 +37,7 @@ pub const STUDIOS: &[StudioDef] = &[
     StudioDef { id: "sprite", title0: "Sprites / PMG", group: Some(Group::Sprite), kinds: &["sprite", "pmg"], help: &["sprite", "sprites"] },
     StudioDef { id: "char", title0: "Zeichensätze", group: Some(Group::Charset), kinds: &["charset"], help: &["charset", "zeichensatz"] },
     StudioDef { id: "screen", title0: "Bildschirme", group: Some(Group::Screen), kinds: &["screen"], help: &["screen", "bildschirm-kacheln"] },
-    StudioDef { id: "tiles", title0: "Kacheln", group: Some(Group::Tiles), kinds: &["tilemap", "tileset"], help: &["tiles", "bildschirm-kacheln"] },
+    StudioDef { id: "tiles", title0: "Tiles", group: Some(Group::Tiles), kinds: &["tilemap", "tileset"], help: &["tiles", "bildschirm-kacheln"] },
     StudioDef { id: "palette", title0: "Paletten", group: Some(Group::Palette), kinds: &["palette"], help: &["paletten"] },
     StudioDef { id: "tracker", title0: "Tracker", group: Some(Group::Song), kinds: &["song"], help: &["tracker", "envelope"] },
     StudioDef { id: "play", title0: "PLAY-Tracker", group: Some(Group::Play), kinds: &["play"], help: &["play", "play-tracker"] },

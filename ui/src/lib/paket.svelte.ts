@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Export und Import als VintageCoder-Paket (.vcpack): Zustand der beiden Dialoge. Prüfen, Packen und Entpacken macht der Kern (`vc_ide::pack`).
 import { call, CoreError, type PaketAngaben, type PaketOptionen, type PaketPlan } from "./api";
-import { confirmLeave, jumpTo, saveAll } from "./editor.svelte";
+import { codeSpeichern } from "./textfenster.svelte";
+import { confirmLeave, ed, jumpTo, saveAll } from "./editor.svelte";
 import { errorText, t } from "./i18n.svelte";
 import { flushSession } from "./sitzung.svelte";
 import { fail, openProject, toast, ui } from "./state.svelte";
 
 export type Vorgabe = "weitergabe" | "fehlerbericht" | "archiv";
-/** Voreinstellungen: Bauergebnisse, Disketten, reproduzierbar; ROMs sind überall an */
+/** Voreinstellungen: Build-Ergebnisse, Disketten, reproduzierbar; ROMs sind überall an */
 export const VORGABEN: Record<Vorgabe, { build: boolean; disks: boolean; reproducible: boolean }> = {
   weitergabe: { build: false, disks: false, reproducible: false },
   fehlerbericht: { build: true, disks: false, reproducible: false },
@@ -34,6 +35,7 @@ export async function openExportPaket(): Promise<void> {
   if (!ui.project) { toast(t("paketui-erst-projekt"), true); return; }
   try {
     await saveAll();
+    if (!(await codeSpeichern()) || ed.tabs.some((x) => x.dirty && !x.scratch)) { toast(t("paketui-erst-speichern"), true); return; }   // Speichern abgebrochen oder fehlgeschlagen
     Object.assign(exp, { vorgabe: "weitergabe", o: leer(), plan: null, accepted: false, busy: false, error: "" });
     await planen();
     exp.o.description = exp.plan?.description ?? "";

@@ -1,9 +1,9 @@
-﻿; =====================================================================================================================
+; =====================================================================================================================
 ; data.inc - Tabellen, zur Uebersetzungszeit erzeugt
 ; =====================================================================================================================
 ; Herkunft: Aufbau wie examples/c64/troxx/data.inc (Stand Commit 4697d074 der Referenz); angepasst an das MEGA65-Gitter (14 x 7 Rechtecke, Innenraum
 ;   4 x 5, 71 x 43 Zellen) und an den 80 x 50-Bildschirm.  Gleich geblieben: BITMASK, DIR_DX, DIR_DY.
-; Inhalt: Zeilenanfaenge (Bildschirm, Schattengitter), Teilertabellen, Kachelform je Zelle, Richtungen, Fuellfarben, Spritelage, Gegnerdaten, Tempo.
+; Inhalt: Zeilenanfaenge (Bildschirm, Schattengitter), Teilertabellen, Tile-Form je Zelle, Richtungen, Fuellfarben, Spritelage, Gegnerdaten, Tempo.
 ; =====================================================================================================================
 
 ; Zeilenanfaenge des Bildschirms: Zeile * 160 Byte (80 Zellen zu je 2 Byte), erst alle Low-Bytes, dann alle High-Bytes
@@ -39,7 +39,7 @@ BAR_N: .for n in range(NBOX + 1)
     .byte (n * 22) / NBOX
 .endfor
 
-; Kachelform je Zelle: Zeilenart rk (0 oben, 1 waagerechte Linie, 2 unten, 3 Innenzeile) und Spaltenart ck (0 links, 1 senkrechte Linie, 2 rechts, 3 innen)
+; Tile-Form je Zelle: Zeilenart rk (0 oben, 1 waagerechte Linie, 2 unten, 3 Innenzeile) und Spaltenart ck (0 links, 1 senkrechte Linie, 2 rechts, 3 innen)
 ;   -> Form (Nummer in assets.inc: 0 waagerecht, 1 senkrecht, 2 Kreuz, 3 Ecke oben links, 4 oben rechts, 5 unten links, 6 unten rechts, 7 T nach unten,
 ;   8 T nach oben, 9 T nach rechts, 10 T nach links; 255 = nichts)
 SHAPE: .byte 3, 7, 4, 0
@@ -90,7 +90,7 @@ KIND_OF:  .byte KIND_RUNNER, KIND_WANDER, KIND_RUNNER, KIND_WANDER, KIND_RUNNER
 .endif
 ENMASK:   .byte $03, $07, $0f, $1f, $3f ; Sprite-Freigabe: zwei Spieler und n Gegner (Sprites 0, 1 Spieler; 2..6 Gegner)
 
-; Fuellfarbe der Rechtecke nach Rechteckzeile r (0..6): Nummer der Kachelfarbe in assets.inc
+; Fuellfarbe der Rechtecke nach Rechteckzeile r (0..6): Nummer der Tile-Farbe in assets.inc
 BOX_COLOR: .byte 0, 1, 2, 3, 4, 5, 6
 
 ; Lage der Sprites: Gitterzelle (gx, gy) -> Bildpunkt links oben (640 x 400): x = 8 (gx + GRID_COL0), y = 8 gy; Sprite-Koordinaten X' = x + 79 - 4 (16 x 16

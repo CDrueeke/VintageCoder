@@ -22,8 +22,8 @@ status-tree-summary = { $n } Datei(en) · { $dirs } Ordner
 # Zusatz am Fuß des Dateibaums bei aktivem Filter
 status-tree-filtered = (gefiltert)
 
-# Protokollzeile nach einem fehlgeschlagenen Bau. Kontext: n = Zahl der Probleme
-build-failed = Bauen fehlgeschlagen: { $n } Problem(e)
+# Protokollzeile nach einem fehlgeschlagenen Build. Kontext: n = Zahl der Probleme
+build-failed = Build fehlgeschlagen: { $n } Problem(e)
 
 # Kontext: main.rs, Text
 gui-diskette-d71 = Diskette D71
@@ -47,7 +47,7 @@ gui-fuer-dieses-projekt-gibt-es-dafuer = Für dieses Projekt gibt es dafür kein
 gui-angelegt-rel = Angelegt: { $rel }
 
 # Kontext: main.rs, log.push
-gui-bildschirm-kachel-und-tracker-dateien-oeffnen = Bildschirm-, Kachel- und Tracker-Dateien öffnen sich mit ihren Editoren (folgt).
+gui-bildschirm-kachel-und-tracker-dateien-oeffnen = Bildschirm-, Tile- und Tracker-Dateien öffnen sich mit ihren Editoren (folgt).
 
 # Kontext: main.rs, Text
 gui-ordner-angelegt-r = Ordner angelegt: { $r }/
@@ -62,7 +62,7 @@ gui-umbenannt-alt-neu = Umbenannt: { $alt } → { $neu }
 gui-p1-rel = { $p1 } { $rel }
 
 # Kontext: main.rs, log.push
-gui-projekt-wechseln-erst-die-debug-sitzung = Projekt wechseln: erst die Debug-Sitzung beziehungsweise den Bau beenden.
+gui-projekt-wechseln-erst-die-debug-sitzung = Projekt wechseln: erst die Debug-Sitzung beziehungsweise den Build beenden.
 
 # Kontext: main.rs, Text
 gui-projekt-geoeffnet-p1 = Projekt geöffnet: { $p1 }
@@ -71,7 +71,7 @@ gui-projekt-geoeffnet-p1 = Projekt geöffnet: { $p1 }
 gui-rel-sicherung-fehlgeschlagen-nichts-umgewandelt-e = { $rel }: Sicherung fehlgeschlagen, nichts umgewandelt: { $e }
 
 # Kontext: main.rs, Text
-gui-kachelkarte-umgewandelt-sicherung-der-alten-datei = Kachelkarte umgewandelt; Sicherung der alten Datei: { $p1 }
+gui-kachelkarte-umgewandelt-sicherung-der-alten-datei = Tilemap umgewandelt; Sicherung der alten Datei: { $p1 }
 
 # Kontext: main.rs, Text
 gui-rel-umwandlung-fehlgeschlagen-e = { $rel }: Umwandlung fehlgeschlagen: { $e }
@@ -320,10 +320,10 @@ gui-n-nicht-gespeichert-die-datei-war = { $n }: nicht gespeichert, die Datei war
 gui-speichern-fehlgeschlagen-er = Speichern fehlgeschlagen: { $er }
 
 # Kontext: main.rs, log.push
-gui-keine-quelldatei-zum-bauen = Keine Quelldatei zum Bauen.
+gui-keine-quelldatei-zum-bauen = Keine Quelldatei für den Build.
 
 # Kontext: main.rs, Text
-gui-bauen-rel = Bauen: { $rel } …
+gui-bauen-rel = Build: { $rel } …
 
 # Kontext: main.rs, Text
 gui-fehler-e = Fehler: { $e }
@@ -341,7 +341,7 @@ gui-disk-p1-p2-bytes-p3 = Disk { $p1 } ({ $p2 } Bytes): { $p3 }
 gui-diskette-e = Diskette: { $e }
 
 # Kontext: main.rs, log.push
-gui-nichts-zum-starten-erst-bauen = Nichts zum Starten: erst bauen.
+gui-nichts-zum-starten-erst-bauen = Nichts zum Starten: erst den Build starten.
 
 # Kontext: main.rs, Text
 gui-starten-auf-p1 = Starten auf { $p1 } …
@@ -362,7 +362,7 @@ gui-emulator-p1 = Emulator ({ $p1 })
 gui-sname-p2 = { $sname } · { $p2 } ▾
 
 # Kontext: main.rs, log.push
-gui-nichts-zum-debuggen-erst-bauen = Nichts zum Debuggen: erst bauen.
+gui-nichts-zum-debuggen-erst-bauen = Nichts zum Debuggen: erst den Build starten.
 
 # Kontext: main.rs, log.push
 gui-testlauf-keine-debug-sitzung-gestartet = Testlauf: keine Debug-Sitzung gestartet
@@ -413,7 +413,7 @@ gui-starten = Starten
 gui-debuggen-2 = Debuggen
 
 # Kontext: main.rs, Text
-gui-bauen = Bauen
+gui-bauen = Build
 
 # Kontext: main.rs, Text
 gui-mehr = Mehr
@@ -437,7 +437,7 @@ gui-kurz = { $kurz } ▾
 gui-update-v-verfuegbar = Update { $v } verfügbar
 
 # Kontext: main.rs, text
-gui-baut = baut …
+gui-baut = Build läuft …
 
 # Kontext: main.rs, text
 gui-z-z-s-s-p3 = Z { $z } · S { $s }   { $p3 }
@@ -560,7 +560,7 @@ gui-suche-laeuft = Suche läuft …
 gui-eine-debug-sitzung-laeuft-beenden-und = Eine Debug-Sitzung läuft. Beenden und den Test „{ $n }“ debuggen?
 
 # Kontext: main.rs, Text
-gui-eine-debug-sitzung-laeuft-beenden-und-2 = Eine Debug-Sitzung läuft. Beenden und neu bauen und debuggen?
+gui-eine-debug-sitzung-laeuft-beenden-und-2 = Eine Debug-Sitzung läuft. Beenden, Build wiederholen und debuggen?
 
 # Kontext: main.rs, Text
 gui-reiter-schliessen = Reiter schließen
@@ -569,10 +569,10 @@ gui-reiter-schliessen = Reiter schließen
 gui-n-hat-inhalt-und-ist-nicht = „{ $n }“ hat Inhalt und ist nicht gespeichert (Cmd+S legt ihn als Datei an). Verwerfen?
 
 # Kontext: main.rs, Text
-gui-aeltere-kachelkarte-umwandeln = Ältere Kachelkarte umwandeln?
+gui-aeltere-kachelkarte-umwandeln = Ältere Tilemap umwandeln?
 
 # Kontext: main.rs, Text
-gui-n-ist-eine-aeltere-kachelkarte-kind = „{ $n }“ ist eine ältere Kachelkarte (kind „tilemap“). Das Kachelsatz-Editor liest Kachelsatz und Bildschirm: Umwandeln legt beides neben der Datei an und öffnet den Bildschirm. Die alte Datei wird vorher unter .vcbackup/ gesichert und dann durch die neuen ersetzt.
+gui-n-ist-eine-aeltere-kachelkarte-kind = „{ $n }“ ist eine ältere Tilemap (kind „tilemap“). Der Tile-Editor liest Tileset und Bildschirm: Umwandeln legt beides neben der Datei an und öffnet den Bildschirm. Die alte Datei wird vorher unter .vcbackup/ gesichert und dann durch die neuen ersetzt.
 
 # Kontext: main.rs, Text
 gui-umwandeln = Umwandeln

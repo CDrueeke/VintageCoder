@@ -12,6 +12,9 @@ export function t(key: string, args?: Args): string {
   return translator ? translator.t(key, args) : missingText(key);
 }
 
+/** Gibt es zu `key` einen Text (ohne Rückfall auf den Schlüssel)? */
+export function hasKey(key: string): boolean { void state.rev; return !!translator && translator.has(key); }
+
 export function currentLang(): LangCode { void state.rev; return state.lang; }
 
 /** Sprache laden (Quellen vom Kern holen) und alle Texte der Oberfläche umschalten */

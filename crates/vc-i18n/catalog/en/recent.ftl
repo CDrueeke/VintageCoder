@@ -5,7 +5,7 @@ recent-atari-8-bit = Atari 8-bit
 
 recent-gerade-eben = just now
 
-recent-plus-4 = Plus/4
+recent-plus-4 = Plus/4 / C16
 
 recent-vor-p1-min = { $p1 } min ago
 

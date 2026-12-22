@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Kachelsatz (`.vctiles`, Art `tileset`) ohne Oberfläche: Kacheln aus Zeichenzellen bearbeiten (Zellen setzen, spiegeln, drehen, rollen, kopieren),
-//! Größe ändern, Kacheln anlegen/duplizieren/löschen/zusammenführen (mit Anpassung der Screen-Bänke des Projekts), Zeichensätze, Farbmodus,
+//! Tileset (`.vctiles`, Art `tileset`) ohne Oberfläche: Tiles aus Zeichenzellen bearbeiten (Zellen setzen, spiegeln, drehen, rollen, kopieren),
+//! Größe ändern, Tiles anlegen/duplizieren/löschen/zusammenführen (mit Anpassung der Screen-Bänke des Projekts), Zeichensätze, Farbmodus,
 //! Eigenschaften, Füllstand des Zielzeichensatzes. Das Dateimodell (`TileSet`) ist `vc_media::tiles`.
 use crate::glyphs::{Bild, Glyphs, McCols};
 use serde_json::{json, Value};
@@ -20,7 +20,7 @@ pub struct Fill { pub used: usize, pub max: usize, pub doubles: usize, pub err: 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Frage { Loeschen(usize), Groesse(usize, usize) }
 
-/// Was ein Klick in die große Kachel setzt (nur bei Farbmodus „je Zelle“): das Zeichen, nur die Farbe der Zelle oder beides
+/// Was ein Klick in das große Tile setzt (nur bei Farbmodus „je Zelle“): das Zeichen, nur die Farbe der Zelle oder beides
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum PinselModus { Zeichen, Farbe, #[default] Beides }
 
@@ -32,11 +32,11 @@ pub struct TilesetDoc {
     pub fill: Option<Fill>, fill_key: String,
     /// benutzte (Zeichensatz, Code)-Paare
     pub benutzt: HashSet<(usize, u8)>,
-    /// je Kachel: Nummer einer früheren gleichen Kachel
+    /// je Tile: Nummer eines früheren gleichen Tiles
     pub doppelt: Vec<Option<usize>>,
     undo: Vec<String>, redo: Vec<String>, saved: String,
     pub status: String,
-    /// gewählte Kachel, gewählte Zelle, Pinsel, Pinselfarbe (bei Farbe je Zelle), gewählter Zeichensatz-Reiter
+    /// gewähltes Tile, gewählte Zelle, Pinsel, Pinselfarbe (bei Farbe je Zelle), gewählter Zeichensatz-Reiter
     pub sel: usize, pub cur: usize, pub pinsel: Cell, pub pinsel_modus: PinselModus, pub farbe: usize, pub reiter: usize,
     pub zwischen: Option<Vec<Cell>>,
     pub frage: Option<Frage>,
@@ -50,7 +50,7 @@ fn leer() -> Cell { Cell { code: 0, cs: 0, col: None, sel: false } }
 // -- Änderungen an Zellen (frei, testbar) --------------------------------------------------------------------------------
 pub fn spiegeln_h(c: &mut [Cell], w: usize, h: usize) { for y in 0..h { c[y * w..(y + 1) * w].reverse() } }
 pub fn spiegeln_v(c: &mut [Cell], w: usize, h: usize) { for y in 0..h / 2 { for x in 0..w { c.swap(y * w + x, (h - 1 - y) * w + x) } } }
-/// Um 90° im Uhrzeigersinn; nur bei quadratischer Kachel
+/// Um 90° im Uhrzeigersinn; nur bei quadratischem Tile
 pub fn drehen(c: &mut [Cell], n: usize) { let alt = c.to_vec(); for y in 0..n { for x in 0..n { c[y * n + x] = alt[(n - 1 - x) * n + y].clone() } } }
 /// Zellen rollen (am Rand wieder hinein)
 pub fn rollen(c: &mut [Cell], w: usize, h: usize, dx: i32, dy: i32) {
@@ -77,7 +77,7 @@ fn bank_dateien(root: &Path) -> Vec<PathBuf> {
     let mut v = vec![]; lauf(root, 0, &mut v); v.sort(); v
 }
 
-/// Alle Verweise auf den Kachelsatz `set_rel` in Screen-Bänken des Projekts
+/// Alle Verweise auf das Tileset `set_rel` in Screen-Bänken des Projekts
 pub fn banken_suchen(root: &Path, set_rel: &str, tile_count: usize) -> Vec<BankUse> {
     let mut out = vec![];
     for f in bank_dateien(root) {
@@ -96,7 +96,7 @@ pub fn banken_suchen(root: &Path, set_rel: &str, tile_count: usize) -> Vec<BankU
     out
 }
 
-/// Nach dem Löschen von Kachel `del`: Verweise auf `del` werden zu `nach` (beim Zusammenführen die gleiche Kachel, sonst 0), höhere Nummern rücken nach.
+/// Nach dem Löschen von Tile `del`: Verweise auf `del` werden zu `nach` (beim Zusammenführen das gleiche Tile, sonst 0), höhere Nummern rücken nach.
 /// Liefert die Zahl geänderter Bänke.
 pub fn banken_umnummerieren(root: &Path, set_rel: &str, del: usize, nach: usize) -> Result<usize, String> {
     let mut geaendert = 0;
@@ -164,6 +164,10 @@ impl TilesetDoc {
     pub fn kann_undo(&self) -> bool { !self.undo.is_empty() }
     pub fn kann_redo(&self) -> bool { !self.redo.is_empty() }
     pub fn media_text(&self) -> String { vc_media::project::format_media(&self.media) }
+    /// Die Datei des Dokuments wurde im Projekt umbenannt oder verschoben: ab jetzt gilt `neu` (Pfad unter `root`)
+    pub fn pfad_wechseln(&mut self, root: &std::path::Path, neu: &str) { self.rel = neu.to_string(); self.abs = root.join(neu); }
+    /// Datei, in die das Speichern schreibt
+    pub fn datei(&self) -> std::path::PathBuf { self.abs.clone() }
     pub fn speichern(&mut self) -> Result<(), String> {
         vc_core::atomar::schreiben(&self.abs, self.media_text()).map_err(|e| format!("{}: {e}", self.rel))?; self.saved = self.media.to_string(); self.status = vc_i18n::t!("tilesetdoc-gespeichert"); self.banken_lesen(); Ok(())
     }
@@ -184,7 +188,7 @@ impl TilesetDoc {
     pub fn gemalt(&self) -> Cell { Cell { col: (self.ts.color_mode == ColorMode::Cell).then_some(self.farbe as u8), ..self.pinsel.clone() } }
 
     // -- Zellen ---------------------------------------------------------------------------------------------------------
-    /// Pinselstrich in Zelle `k` der gewählten Kachel; `erster` = Rückgängig-Punkt (erster Punkt eines Zuges)
+    /// Pinselstrich in Zelle `k` des gewählten Tiles; `erster` = Rückgängig-Punkt (erster Punkt eines Zuges)
     pub fn malen(&mut self, k: usize, erster: bool) {
         self.cur = k; let s = self.sel; let Some(alt) = self.ts.tiles.get(s).and_then(|t| t.cells.get(k)).cloned() else { return };
         let z = match self.wirksamer_modus() { PinselModus::Beides => self.gemalt(), PinselModus::Zeichen => Cell { col: alt.col, ..self.pinsel.clone() }, PinselModus::Farbe => Cell { col: Some(self.farbe as u8), ..alt.clone() } };
@@ -219,7 +223,7 @@ impl TilesetDoc {
         if verliert_zellen(&self.ts, w, h) { self.frage = Some(Frage::Groesse(w, h)) } else { self.aendern(true, move |ts| neue_groesse(ts, w, h)) }
     }
 
-    // -- Kacheln --------------------------------------------------------------------------------------------------------
+    // -- Tiles --------------------------------------------------------------------------------------------------------
     pub fn kachel_neu(&mut self) {
         if self.ts.tiles.len() >= MAX_TILES { return }
         let n = self.ts.tiles.len(); self.sel = n;
@@ -236,7 +240,7 @@ impl TilesetDoc {
         if self.banken.is_empty() || (self.verwendung(s) == 0 && s + 1 == self.ts.tiles.len()) { self.entfernen(s) } else { self.frage = Some(Frage::Loeschen(s)) }
     }
     fn entfernen(&mut self, i: usize) { self.aendern(true, move |t| { if i < t.tiles.len() && t.tiles.len() > 1 { t.tiles.remove(i); } }) }
-    /// Rückfrage bestätigen; beim Löschen werden die Screen-Bänke angepasst (Verweise → Kachel 0, höhere Nummern rücken nach), der Satz wird gespeichert
+    /// Rückfrage bestätigen; beim Löschen werden die Screen-Bänke angepasst (Verweise → Tile 0, höhere Nummern rücken nach), der Satz wird gespeichert
     pub fn frage_bestaetigen(&mut self) -> Result<(), String> {
         match self.frage.take() {
             Some(Frage::Groesse(w, h)) => self.aendern(true, move |ts| neue_groesse(ts, w, h)),
@@ -246,7 +250,7 @@ impl TilesetDoc {
         Ok(())
     }
     pub fn frage_abbrechen(&mut self) { self.frage = None }
-    /// Doppelte Kachel mit der früheren gleichen zusammenführen: entfernt sie, Verweise in den Bänken zeigen danach auf die gleiche Kachel
+    /// Doppeltes Tile mit dem früheren gleichen zusammenführen: entfernt es, Verweise in den Bänken zeigen danach auf das gleiche Tile
     pub fn zusammenfuehren(&mut self) -> Result<(), String> {
         let s = self.sel; let Some(j) = self.doppelt.get(s).copied().flatten() else { return Ok(()) };
         self.entfernen(s);
@@ -284,7 +288,7 @@ impl TilesetDoc {
     // -- Bilder ---------------------------------------------------------------------------------------------------------
     fn zellfarbe(&self, t: &Tile, c: &Cell) -> usize { match self.ts.color_mode { ColorMode::Tile => t.col as usize, ColorMode::Cell => c.col.unwrap_or(t.col) as usize, ColorMode::None => self.media["colors"]["fg"].as_u64().map_or(14, |v| v as usize) } }
     pub fn hintergrundfarbe(&self) -> usize { self.media["colors"]["bg"].as_u64().map_or(6, |v| v as usize) }
-    /// Eine Kachel als Bild (`skala` Bildpunkte je Zeichenpixel)
+    /// Ein Tile als Bild (`skala` Bildpunkte je Zeichenpixel)
     pub fn kachel_bild(&self, i: usize, skala: usize, rgb: &dyn Fn(usize) -> [u8; 3]) -> Bild {
         let (tw, th, s) = (self.ts.tw, self.ts.th, skala.max(1));
         let mut b = Bild::neu(tw * 8 * s, th * 8 * s, rgb(self.hintergrundfarbe()));
@@ -360,7 +364,7 @@ mod tests {
         let bank_vorher = std::fs::read_to_string(dir.join("graphics/level.vcscreen")).unwrap();
         d.kachel_neu(); assert_eq!((d.ts.tiles.len(), d.sel), (5, 4)); d.kachel_duplizieren(); assert_eq!((d.ts.tiles.len(), d.sel, d.doppelt[5]), (6, 5, Some(4)), "Duplikat erkannt");
         d.zusammenfuehren().unwrap(); assert_eq!(d.ts.tiles.len(), 5, "Zusammenführen entfernt die Kopie"); assert_eq!(std::fs::read_to_string(dir.join("graphics/level.vcscreen")).unwrap(), bank_vorher, "Bank unverändert: Kachel 5 wurde nirgends benutzt");
-        // letzte unbenutzte Kachel löschen: sofort; benutzte Kachel (Stein = 1) mit Rückfrage, danach Banken angepasst
+        // letztes unbenutztes Tile löschen: sofort; benutztes Tile (Stein = 1) mit Rückfrage, danach Banken angepasst
         d.kachel_waehlen(4); d.kachel_loeschen(); assert_eq!((d.ts.tiles.len(), d.frage.clone()), (4, None), "unbenutzt und letzte: ohne Rückfrage");
         d.kachel_waehlen(1); d.kachel_loeschen(); assert_eq!(d.frage, Some(Frage::Loeschen(1)), "benutzt: Rückfrage");
         d.frage_abbrechen(); assert_eq!(d.ts.tiles.len(), 4); d.kachel_loeschen(); d.frage_bestaetigen().unwrap();

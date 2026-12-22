@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Lizenzhinweis beim Übersetzen: musik (Atari, RMT-Player unter GPL) löst L001 aus, prallball (MIT-0) nicht;
-//! `licenses.deny` in der Projektdatei lässt den Bau scheitern, `allow` unterdrückt den Hinweis.
+//! `licenses.deny` in der Projektdatei lässt den Build scheitern, `allow` unterdrückt den Hinweis.
 use std::path::{Path, PathBuf};
 use vc_ide::build::{build, Ctx};
 use vc_ide::projfile::ProjectFile;
@@ -36,7 +36,7 @@ fn rmt_player_gives_a_copyleft_note_but_no_error() {
     assert!(m.contains("GPL-3.0-only") && m.contains("rmtplayr.asm") && m.contains("Radek"), "{m}");
     let lic = v["licenses"].as_array().unwrap();
     assert!(lic.iter().any(|l| l["file"].as_str().unwrap().ends_with("rmt.inc") && l["copyleft"] == true));
-    // das Bauprotokoll nennt den Hinweis
+    // das Build-Protokoll nennt den Hinweis
     let log = v["log"].to_string();
     assert!(log.contains("Hinweis (L001)"), "{log}");
     std::fs::remove_dir_all(&dir).ok();

@@ -1,11 +1,11 @@
 <!-- Erzeugt von "vcc help --markdown" aus data/cli/*.json; nicht von Hand ändern. -->
 # Kommandozeile: vcc
 
-vcc ist das Kommandozeilenwerkzeug von VintageCoder. Es übersetzt Assembler und BASIC für C64, C128, Plus/4, VC-20, Atari 8 Bit und MEGA65, legt Projekte an, baut Disketten und führt Tests aus. `vcc --version` nennt die Programmversion und in einer eigenen Zeile die Version der Assemblersprache (VCASM 1.0).
+vcc steht für „VintageCoder Command“ und ist das Kommandozeilenwerkzeug von VintageCoder. Es übersetzt Assembler und BASIC für C64, C128, Plus/4, VC-20, Atari 8 Bit und MEGA65, legt Projekte an, erzeugt Disketten und führt Tests aus. `vcc --version` nennt die Programmversion und in einer eigenen Zeile die Version der Assemblersprache (VCASM 1.0).
 
 Hilfe im Programm: `vcc --help`, `vcc help <befehl>`, `vcc <befehl> --help`. Handbuchseiten: `vcc man <befehl>`; Vervollständigung: `vcc completion <shell>`.
 
-**Programme bauen:** [`asm`](#vcc-asm), [`basic`](#vcc-basic), [`basic2asm`](#vcc-basic2asm), [`build`](#vcc-build)
+**Build:** [`asm`](#vcc-asm), [`basic`](#vcc-basic), [`basic2asm`](#vcc-basic2asm), [`build`](#vcc-build)
 
 **Projekte:** [`add`](#vcc-add), [`migrate`](#vcc-migrate), [`new`](#vcc-new), [`organize`](#vcc-organize), [`pack`](#vcc-pack), [`unpack`](#vcc-unpack), [`turbo`](#vcc-turbo)
 
@@ -73,7 +73,7 @@ Assembler-Quelltext übersetzen
 
 Übersetzt eine einzelne Assembler-Datei und schreibt das Ergebnis im gewählten Ausgabeformat. Das Zielsystem kommt aus --target (Standard c64); ohne --cpu gilt die CPU des Ziels.
 
-Steht im Quelltext .cartridge, entsteht ohne --format ein Modul (crt beim C64, car beim Atari, vic20cart beim VC-20), sonst das Standardformat des Ziels. Ohne -o heißt die Ausgabe wie der Quelltext, mit der Endung des Formats. Ein ganzes Projekt baut vcc build.
+Steht im Quelltext .cartridge, entsteht ohne --format ein Modul (crt beim C64, car beim Atari, vic20cart beim VC-20), sonst das Standardformat des Ziels. Ohne -o heißt die Ausgabe wie der Quelltext, mit der Endung des Formats. Den Build eines ganzen Projekts übernimmt vcc build.
 
 ```
 vcc asm <datei.asm> [optionen]
@@ -86,16 +86,16 @@ vcc asm <datei.asm> [optionen]
 | Option | Bedeutung | Standard |
 |---|---|---|
 | `-o` `<datei>` | Ausgabedatei. | Quelltextname mit der Endung des Formats |
-| `--target` `<system>` | Zielsystem: bestimmt CPU, Chip-Symbole, Textcode und Standardformat. Werte: `atari8`, `c128`, `c64`, `mega65`, `pet`, `plus4`, `vic20`. | `c64` |
+| `--target` `<system>` | Zielsystem: bestimmt CPU, Chip-Symbole, Textcode und Standardformat. c16 ist ein Alias für plus4 mit 16 KB. Werte: `atari8`, `c128`, `c64`, `mega65`, `pet`, `plus4`, `vic20`. | `c64` |
 | `--cpu` `<cpu>` | CPU-Befehlssatz, wenn er vom Ziel abweicht. Werte: `45gs02`, `6510`, `7501`, `8502`, `nmos6502`, `sally`. | CPU des Zielsystems |
 | `--format` `<format>` | Ausgabeformat. d64, d71 und d81 packen das Programm als einzige Datei in ein neues Diskettenabbild; a0, 20, 40 und 60 erzeugen ein VC-20-Modul für den jeweiligen Speicherblock. Werte: `prg`, `bin`, `xex`, `crt`, `car`, `rom`, `d64`, `d71`, `d81`, `vic20cart`, `a0`, `20`, `40`, `60`. | Standardformat des Zielsystems; mit .cartridge im Quelltext ein Modul |
-| `--memory` `<ausbau>` | Speicherausbau des VC-20; bestimmt BASIC-Start, Bildschirm- und Farbspeicher. Bei anderen Zielen ohne Wirkung. Werte: `unexpanded`, `3k`, `8k`, `16k`, `24k`, `35k`. | unexpanded (nur VC-20) |
+| `--memory` `<ausbau>` | Speicher des Ziels. VC-20 (unexpanded, 3k, 8k, 16k, 24k, 35k): bestimmt BASIC-Start, Bildschirm- und Farbspeicher. Plus/4 und C16 (16k, 32k, 64k): ändert den erzeugten Code nicht. Bei anderen Zielen ohne Wirkung. Werte: `unexpanded`, `3k`, `8k`, `16k`, `24k`, `35k`. | unexpanded (nur VC-20) |
 | `--cart` `<typ>` | Modultyp für crt, car und rom; ersetzt die Angabe von .cartridge im Quelltext. Werte: `normal`, `8k`, `16k`, `ocean`, `magicdesk`, `easyflash`, `actionreplay`, `ar`, `ultimax`, `xegs`. | C64: normal; Atari: aus dem Code abgeleitet |
 | `--illegals` `<regel>` | Umgang mit undokumentierten Befehlen: deny meldet Fehler, warn eine Warnung, allow nichts. Werte: `deny`, `warn`, `allow`. | `warn` |
 | `-I` `<ordner>` | Zusätzlicher Suchordner für Include-Dateien; data/sys wird immer zuletzt durchsucht. Mehrfach möglich. |  |
 | `-D` `<name[=zahl]>` | Definiert eine Konstante für .if und .ifdef. Ohne =zahl gilt 1; Zahlen als 42, $2a, 0x2a oder %101010. Mehrfach möglich. |  |
 | `--labels` `<datei.vs>` | Schreibt die Labels als VICE-Labeldatei. |  |
-| `--export-symbols` `<datei.inc>` | Schreibt die Symbole als einbindbare Datei (nur .const-Zeilen), damit getrennt gebaute Blöcke Einsprünge und Tabellenadressen dieses Programms kennen. |  |
+| `--export-symbols` `<datei.inc>` | Schreibt die Symbole als einbindbare Datei (nur .const-Zeilen), damit getrennt per Build erzeugte Blöcke Einsprünge und Tabellenadressen dieses Programms kennen. |  |
 | `--no-warn` `<W218[,W219…]>` | Schaltet Assembler-Warnungen ab (Codes mit Komma oder mehrfach, z. B. W218,W219). Fehler lassen sich nie abschalten; ein unbekannter Code ergibt die Warnung W220. Im Projekt: "assembler": { "no_warn": ["W218"] } im Target der .vcprj. Mehrfach möglich. |  |
 | `--warn-deprecated` | Meldet veraltete Direktiven-Namen (zum Beispiel .rta, .pseudopc) mit der Warnung W222; ohne diesen Schalter kommt dazu nichts. Die Namen bleiben gültig. Im Projekt: "assembler": { "warn_deprecated": true } im Target der .vcprj. Liste: vcc help directives. |  |
 | `--debug` `<datei.vcdbg>` | Schreibt die Debug-Information (für Debugger und Tests). |  |
@@ -154,23 +154,24 @@ vcc basic <datei.bas|datei.lst|datei.tur> [optionen]
 
 | Option | Bedeutung | Standard |
 |---|---|---|
-| `--target` `<system>` | Zielsystem (Datei in data/targets), z. B. c64, c128, plus4, mega65, vic20, pet oder atari8. | `c64` |
+| `--target` `<system>` | Zielsystem (Datei in data/targets), z. B. c64, c128, plus4, mega65, vic20, pet oder atari8. c16 ist ein Alias für plus4 mit 16 KB. | `c64` |
 | `--dialect` `<id>` | BASIC-Dialekt (Datei in data/basic): cbm_v2, basic7, basic35, basic65, atari_basic oder turbo_basic_xl. | Dialekt des Zielsystems |
-| `--memory` `<ausbau>` | Speicherausbau des Ziels; bestimmt die BASIC-Startadresse. Gibt es nur beim VC-20 (unexpanded, 3k, 8k, 16k, 24k, 35k); andere Ziele ignorieren die Angabe. | Vorgabe des Ziels (VC-20: unexpanded) |
+| `--memory` `<ausbau>` | Speicher des Ziels. VC-20 (unexpanded, 3k, 8k, 16k, 24k, 35k): bestimmt die BASIC-Startadresse. Plus/4 und C16 (16k, 32k, 64k): bestimmt die Warnung B195 und SYSTEM_C16 bzw. SYSTEM_PLUS4. Andere Ziele ignorieren die Angabe. | Vorgabe des Ziels (VC-20: unexpanded) |
 | `--plain` | Quelltext als natives BASIC lesen, auch bei einer anderen Endung als .bas, .lst und .tur. |  |
 | `--data-dir` `<ordner>` | Ordner mit der Hardware-Datenbank (data). | VC_DATA oder neben dem Programm |
 | `-o` `<ausgabe>` | Ausgabedatei. Bei natives BASIC darf sie nicht die Quelldatei sein. | Quellname mit .prg (Commodore) bzw. .bas (Atari) |
 | `--start` `<n>` | Nummer der ersten Zeile ohne eigene Zeilennummer. Eine ungültige Zahl wird still durch den Standard ersetzt. Eine Zeile #numbering start=N step=N in der Datei hat Vorrang; Schrittweite mindestens 1, bei Überlauf schlägt B192 eine kleinere vor. | `10` |
 | `--step` `<n>` | Schrittweite der automatischen Zeilennummern. Eine ungültige Zahl wird still durch den Standard ersetzt. Eine Zeile #numbering start=N step=N in der Datei hat Vorrang; Schrittweite mindestens 1, bei Überlauf schlägt B192 eine kleinere vor. | `10` |
-| `--check` | Nur prüfen: Warnungen (B150–B159, B167) ausgeben, keine Datei schreiben. |  |
+| `--check` | Nur prüfen: Warnungen (B150–B159, B167, B202) ausgeben, keine Datei schreiben. |  |
 | `--compact` | Leerzeichen innerhalb der Anweisungen entfernen, wo es nichts ändert (nur Commodore; spart Speicher und Laufzeit). Zeichenketten, REM und DATA bleiben. |  |
+| `--strip-rem` | REM-Kommentare nicht ins Programm übernehmen. Reine REM-Zeilen entfallen; ist eine davon Sprungziel, bleibt sie als leeres REM. Zeichenketten und DATA bleiben, der Quelltext bleibt unverändert. |  |
 | `--no-check` | Die Syntaxprüfung beim Übersetzen auslassen. |  |
 | `--disable` `<codes>` | Einzelne Warnungen abschalten, Codes durch Komma getrennt (z. B. B150,B154). Fehler lassen sich nicht abschalten. |  |
 | `--warn-deprecated` | Meldet veraltete Direktiven-Namen in den mit #asm eingebundenen Assemblerquellen (Warnung W222). Die Ausgabe bleibt byte-gleich. |  |
 | `-I` `<ordner>` | Suchordner für eingebundene Dateien; der erste ist auch die Wurzel für Maschinencode-Einbindungen. Mehrfach möglich. | Arbeitsordner (Wurzel) |
 | `-D` `<NAME=zahl>` | Konstante für den Quelltext setzen (natives BASIC: wirkt wie ein #define NAME zahl). Mehrfach möglich. |  |
 | `--pack` | Zeilen zusammenfassen (nur Commodore). |  |
-| `--map` `<datei>` | Zuordnung Quellname zu BASIC-Name und Marke zu Zeile in eine Textdatei schreiben (nur Commodore). |  |
+| `--map` `<datei>` | Zuordnung Quellname zu BASIC-Name und Label zu Zeile in eine Textdatei schreiben (nur Commodore). |  |
 | `--labels` `<datei>` | VICE-Labeldatei lesen; ihre Adressen stehen im Quelltext als Konstanten asm.name (nur Commodore). |  |
 
 Beispiele:
@@ -197,9 +198,9 @@ vcc basic examples/c64/hello_basic/hello_basic.bas --target vic20 --memory 8k -o
 
 > **Hinweis:** #include bindet Dateien und Medien ein (z. B. #include "graphics/hero.vcsprite" als DATA, Projektordner = nächster Ordner mit Projektdatei); Medien werden bei der Umwandlung (--to-labels, --to-numbers, --renumber) mitgelesen, aber nie zurückgeschrieben.
 
-> **Hinweis:** Direktiven im nativen BASIC: #define NAME wert (Ersetzung vor der Nummerierung), #if SYSTEM_C64 / #else / #endif, #dialect <id> (Dialekt dieser Datei) und #asm "datei.asm" [with "song.asm"] (Maschinencode hinter dem BASIC-Text bzw. als DATA-Zeilen; die Marken stehen im Programm als asm.name).
+> **Hinweis:** Direktiven im nativen BASIC: #define NAME wert (Ersetzung vor der Nummerierung), #if SYSTEM_C64 / #else / #endif, #dialect <id> (Dialekt dieser Datei) und #asm "datei.asm" [with "song.asm"] (Maschinencode hinter dem BASIC-Text bzw. als DATA-Zeilen; die Labels stehen im Programm als asm.name).
 
-> **Hinweis:** Es werden die Marken (@name = Zeile n) und bei #longnames die Zuordnung der langen Namen ausgegeben. Eine .sbas-Datei wird abgelehnt.
+> **Hinweis:** Es werden die Labels (@name = Zeile n) und bei #longnames die Zuordnung der langen Namen ausgegeben. Eine .sbas-Datei wird abgelehnt.
 
 > **Hinweis:** Die Optionen -I, --pack, --map und --labels wirken nur beim Übersetzen von Quelltext mit anderer Endung als .bas, .lst und .tur ohne --plain; beim nativen BASIC werden sie angenommen, aber nicht benutzt. Die Option -D wirkt auch beim nativen BASIC (wie ein #define).
 
@@ -213,7 +214,7 @@ vcc basic --tokenize <liste.lst> [optionen]
 
 | Argument | Bedeutung |
 |---|---|
-| `liste` | Listing mit Zeilennummern in jeder Zeile, ohne Marken und ohne Direktiven. |
+| `liste` | Listing mit Zeilennummern in jeder Zeile, ohne Labels und ohne Direktiven. |
 
 | Option | Bedeutung | Standard |
 |---|---|---|
@@ -231,7 +232,7 @@ Beispiele:
 vcc basic --tokenize liste.lst --target c64 -o liste.prg
 ```
 
-> **Hinweis:** Eine Zeile ohne Zeilennummer ist ein Fehler (B100). Für Quelltext mit Marken und Direktiven die Form ohne --tokenize verwenden.
+> **Hinweis:** Eine Zeile ohne Zeilennummer ist ein Fehler (B100). Für Quelltext mit Labels und Direktiven die Form ohne --tokenize verwenden.
 
 ### Form `detokenize`
 
@@ -251,7 +252,7 @@ vcc basic --detokenize <datei.prg> [optionen]
 | `--target` `<system>` | Zielsystem (Datei in data/targets). Für Atari-Dateien atari8 angeben; ohne Angabe gilt das Commodore-PRG-Format. | `c64` |
 | `--dialect` `<id>` | BASIC-Dialekt (Datei in data/basic); die Wortliste für die Rückübersetzung der Token. | Dialekt des Zielsystems |
 | `--data-dir` `<ordner>` | Ordner mit der Hardware-Datenbank (data). | VC_DATA oder neben dem Programm |
-| `--structured` | Statt des klassischen Listings Text mit Marken (@L10) ausgeben; nur Commodore. |  |
+| `--structured` | Statt des klassischen Listings Text mit Labels (@L10) ausgeben; nur Commodore. |  |
 | `-o` `<ausgabe>` | Listing in eine Datei schreiben. | Ausgabe auf stdout |
 
 Beispiele:
@@ -451,9 +452,9 @@ vcc basic2asm examples/c64/hello_basic/hello_basic.bas --check
 
 ## `vcc build`
 
-Projekt laut .vcprj bauen
+Build des Projekts laut .vcprj
 
-Baut alle Quellen der Projektdatei in Baureihenfolge (Assembler und BASIC, einschließlich Umwandlung von BASIC in Assembler und von Mediendateien). Beschreibt die Projektdatei eine Diskette, legt der Befehl sie danach an. Die Ergebnisse liegen im Ordner build/ des Projekts.
+Erzeugt im Build alle Quellen der Projektdatei in Build-Reihenfolge (Assembler und BASIC, einschließlich Umwandlung von BASIC in Assembler und von Mediendateien). Beschreibt die Projektdatei eine Diskette, legt der Befehl sie danach an. Die Ergebnisse liegen im Ordner build/ des Projekts.
 
 Turbo-BASIC-XL-Projekte (Dialekt turbo_basic_xl, Atari) mit einer Diskette im Projekt (Abschnitt turbo, siehe vcc turbo provide) bekommen build/<name>.atr: eine Kopie der Diskette mit dem übersetzten Programm als AUTORUN.BAS. Fehlt die Diskette, bleibt es bei einem Hinweis (Exit-Code 0).
 
@@ -467,24 +468,24 @@ vcc build [projekt] [optionen]
 
 | Option | Bedeutung | Standard |
 |---|---|---|
-| `--main` | Baut nur das Startprogramm (main der Projektdatei); die Diskette entsteht dann nicht. |  |
+| `--main` | Erzeugt nur das Startprogramm (main der Projektdatei); die Diskette entsteht dann nicht. |  |
 | `--data-dir` `<ordner>` | Ordner der Hardware-Datenbank (data); ersetzt VC_DATA und die automatische Suche. |  |
 | `--strict` | Turbo BASIC XL: Fehlt die Diskette des Anwenders (Abschnitt turbo der Projektdatei), ist das ein Fehler (Exit-Code 1) statt eines Hinweises. |  |
 | `--license-report` | Gibt die Lizenzen aller übersetzten Quelltexte aus (Datei, Lizenz, Urheber, Fundstelle) und schreibt sie nach build/LICENSES.txt. |  |
 | `--json` | Mit --license-report: den Bericht als JSON auf der Standardausgabe (die Zeilen OK/FEHLER gehen dann auf die Fehlerausgabe). |  |
-| `--deny-license` `<liste>` | Der Bau scheitert (Code L002), wenn ein übersetzter Quelltext unter einer dieser SPDX-Lizenzen steht, z. B. GPL-3.0-only,GPL-3.0-or-later (Endung * als Platzhalter, z. B. GPL-*). Dauerhaft: "licenses": {"deny": [...]} in der Projektdatei. |  |
+| `--deny-license` `<liste>` | Der Build scheitert (Code L002), wenn ein übersetzter Quelltext unter einer dieser SPDX-Lizenzen steht, z. B. GPL-3.0-only,GPL-3.0-or-later (Endung * als Platzhalter, z. B. GPL-*). Dauerhaft: "licenses": {"deny": [...]} in der Projektdatei. |  |
 | `--no-warn` `<W218[,W219…]>` | Schaltet Assembler-Warnungen ab (zusätzlich zu "assembler": { "no_warn" } im Target der Projektdatei); Codes mit Komma oder mehrfach. Fehler lassen sich nie abschalten. Mehrfach möglich. |  |
 | `--warn-deprecated` | Meldet veraltete Direktiven-Namen mit der Warnung W222 (zusätzlich zu "assembler": { "warn_deprecated": true } im Target der Projektdatei). |  |
 
 Beispiele:
 
 ```bash
-# Projekt im aktuellen Ordner bauen
+# Build des Projekts im aktuellen Ordner
 vcc build
 ```
 
 ```bash
-# Projektordner bauen
+# Build eines Projektordners
 vcc build examples/c64/hello
 ```
 
@@ -504,7 +505,7 @@ vcc build examples/mega65/prallball/prallball.vcprj --main
 
 > **Hinweis:** Lizenzhinweis: Enthält ein Programm Quelltext unter einer Copyleft-Lizenz (GPL, LGPL, AGPL), steht auf der Fehlerausgabe ein Hinweis (L001); das ist kein Fehler. Gelesen wird die Zeile SPDX-License-Identifier im Kopf der Dateien; Dateien ohne Kennung bleiben neutral. In der Projektdatei erlaubt "licenses": {"allow": [...]} eine Lizenz (kein Hinweis), "deny" sperrt sie.
 
-Rückgabe: `0` = alles gebaut · `1` = eine Quelle oder die Diskette fehlgeschlagen, oder keine Projektdatei gefunden · `2` = falscher Aufruf
+Rückgabe: `0` = alle Builds erfolgreich · `1` = eine Quelle oder die Diskette fehlgeschlagen, oder keine Projektdatei gefunden · `2` = falscher Aufruf
 
 ## `vcc debuglog`
 
@@ -1064,7 +1065,7 @@ vcc inc --target <system> [optionen]
 
 | Option | Bedeutung | Standard |
 |---|---|---|
-| `--target` `<system>` | Zielsystem, dessen Chips ausgegeben werden. Werte: `atari8`, `c128`, `c64`, `mega65`, `pet`, `plus4`, `vic20`. Erforderlich. |  |
+| `--target` `<system>` | Zielsystem, dessen Chips ausgegeben werden. c16 ist ein Alias für plus4. Werte: `atari8`, `c128`, `c64`, `mega65`, `pet`, `plus4`, `vic20`. Erforderlich. |  |
 | `-o` `<datei.inc>` | Ausgabedatei; ohne die Option erscheint der Text auf dem Bildschirm. |  |
 | `--data-dir` `<ordner>` | Ordner der Hardware-Datenbank (data); ersetzt VC_DATA und die automatische Suche. |  |
 
@@ -1102,7 +1103,7 @@ vcc media new <name> --profile <id> [--dir <ordner>] [--blank]
 
 | Option | Bedeutung | Standard |
 |---|---|---|
-| `--profile` `<id>` | Profil, das Art und Aufbau bestimmt (Sprite, Zeichensatz, Screen, Kacheln, Song, Palette ...). Erforderlich. |  |
+| `--profile` `<id>` | Profil, das Art und Aufbau bestimmt (Sprite, Zeichensatz, Screen, Tiles, Song, Palette ...). Erforderlich. |  |
 | `--dir` `<ordner>` | Zielordner im Projekt (relativ zum aktuellen Ordner). | Standardordner der Art: music für Songs, sonst graphics |
 | `--blank` | Legt einen Zeichensatz leer an, statt mit einem Verweis auf den Standardzeichensatz des Systems. |  |
 | `--data-dir` `<pfad>` | Ordner der Hardware-Datenbank; sonst VC_DATA oder neben dem Programm. |  |
@@ -1501,7 +1502,7 @@ vcc media export <datei> [--format <asm|inc|bin|prg|data|sbas|rmt|bas>] [--label
 | Option | Bedeutung | Standard |
 |---|---|---|
 | `--format` `<format>` | Ausgabeformat: asm (.byte-Daten und .const), inc (nur .const für Länge und, mit --address, Adresse), bin, prg (mit Ladeadresse, braucht --address), data (BASIC-DATA mit @label), sbas (DATA für strukturiertes BASIC). POKEY-Songs: asm oder rmt; PLAY-Songs: bas oder data. Werte: `asm`, `inc`, `bin`, `prg`, `data`, `sbas`, `rmt`, `bas`. | `asm` |
-| `--label` `<name>` | Marke der Daten im Quelltext; Teile bekommen ein Suffix. | Name der Datei, - durch _ ersetzt |
+| `--label` `<name>` | Label der Daten im Quelltext; Teile bekommen ein Suffix. | Name der Datei, - durch _ ersetzt |
 | `--address` `<adresse>` | Ladeadresse für prg, Adresse für inc, bei rmt Ladeadresse des Moduls ($hex, 0xhex oder dezimal). | bei rmt: $4000 |
 | `--data-dir` `<pfad>` | Ordner der Hardware-Datenbank; sonst VC_DATA oder neben dem Programm. |  |
 
@@ -1527,7 +1528,7 @@ vcc media export music/tune.vcsong --format data --label tune
 vcc media export music/tune_pokey.vcsong --format rmt --address 0x4000
 ```
 
-> **Hinweis:** Die Dateien entstehen in build/export/; der Befehl gibt Pfad und Größe je Datei aus. Bei der Ausgabe in mehreren Teilen (Screens: chars/attrs, Kacheln: tiles/map/colors) gibt es je Teil eine Datei bzw. einen Abschnitt.
+> **Hinweis:** Die Dateien entstehen in build/export/; der Befehl gibt Pfad und Größe je Datei aus. Bei der Ausgabe in mehreren Teilen (Screens: chars/attrs, Tiles: tiles/map/colors) gibt es je Teil eine Datei bzw. einen Abschnitt.
 
 > **Hinweis:** Mediendateien lassen sich auch direkt mit #include einbinden; dafür ist dieser Export nicht nötig.
 
@@ -1535,7 +1536,7 @@ vcc media export music/tune_pokey.vcsong --format rmt --address 0x4000
 
 ### Form `migrate-tiles`
 
-alte Kachelkarten in Kachelsatz und Screen-Bank umwandeln
+alte Tilemaps in Tileset und Screen-Bank umwandeln
 
 ```
 vcc media migrate-tiles
@@ -1552,7 +1553,7 @@ Beispiele:
 vcc media migrate-tiles
 ```
 
-> **Hinweis:** Sucht im aktuellen Projektordner nach alten Kachelkarten (*.vctiles der Art tilemap). Dateien eines Ordners mit gleichem Kachelsatz ergeben einen Kachelsatz und eine Screen-Bank. Die alten Dateien werden entfernt.
+> **Hinweis:** Sucht im aktuellen Projektordner nach alten Tilemaps (*.vctiles der Art tilemap). Dateien eines Ordners mit gleichem Tileset ergeben ein Tileset und eine Screen-Bank. Die alten Dateien werden entfernt.
 
 > **Hinweis:** Der Projektordner ist der aktuelle Ordner; Pfade zu Projektdateien sind relativ dazu. Eine vorhandene Zieldatei wird nie überschrieben (Fehler).
 
@@ -1560,7 +1561,7 @@ vcc media migrate-tiles
 
 Projekt vom alten Dateischema auf das neue umstellen
 
-Benennt Dateien im alten Schema (*.asset.json) in <name>.vc<art> um, verschiebt assets/ nach graphics/ bzw. music/ und build/assets/ nach build/export/. Verweise in Quelltexten, Includes und Assets werden mitgezogen. Ausgegeben wird jede Umbenennung; build/export/ entsteht beim nächsten Bauen neu.
+Benennt Dateien im alten Schema (*.asset.json) in <name>.vc<art> um, verschiebt assets/ nach graphics/ bzw. music/ und build/assets/ nach build/export/. Verweise in Quelltexten, Includes und Assets werden mitgezogen. Ausgegeben wird jede Umbenennung; build/export/ entsteht beim nächsten Build neu.
 
 ### Grundform
 
@@ -1640,7 +1641,7 @@ vcc new <ordner> [optionen]
 
 | Option | Bedeutung | Standard |
 |---|---|---|
-| `--target` `<system[,system…]>` | Zielsysteme, durch Komma getrennt. Jedes bekommt eigene Quellen unter src/<system>/. Die Vorlage muss das System kennen. | `c64` |
+| `--target` `<system[,system…]>` | Zielsysteme, durch Komma getrennt. Jedes bekommt eigene Quellen unter src/<system>/. Die Vorlage muss das System kennen. c16 legt das Ziel plus4 mit 16 KB an. | `c64` |
 | `--template` `<vorlage>` | Dateivorlage: Assemblerprogramm, BASIC oder nur Projektdatei mit src/. Werte: `asm-hello`, `basic-hello`, `empty`. | `asm-hello` |
 | `--variant` `<variante>` | Variante der Vorlage. cartridge erzeugt ein 8-KB-Modul statt eines Programms (nur asm-hello; c64, atari8, vic20). Werte: `cartridge`. | keine |
 | `--structure` `<struktur>` | Projektstruktur: legt Ordner an und trägt das layout in die Projektdatei ein. Auch eigene Vorlagen aus structures.json sind möglich. Die früheren deutschen Namen (einfach, gross, mehrsystem, bibliothek, spiel) gelten weiter. Werte: `simple`, `standard`, `large`, `multisystem`, `library`, `game`. | keine |
@@ -1690,7 +1691,7 @@ Verschiebt Dateien des Projekts in die Ordner, die rules, layout und assets der 
 
 Es bleiben: Programme der Quellgruppen, Startprogramm, Disketten-Dateien, Studio-Dateien (ohne Ordner für studio in layout), .vctest-Dateien (außer in einem Ordner mit Rolle Tests), die Projektdatei, README, LICENSE, CHANGELOG und Dateien im Zielordner. Ist das Ziel belegt, wird die Datei übersprungen.
 
-Nach dem Verschieben baut ein Prüfbau das Projekt neu und vergleicht die Ergebnisdateien mit denen von vorher; weichen sie ab, endet der Befehl mit Exit-Code 1.
+Nach dem Verschieben führt ein Prüf-Build das Projekt neu aus und vergleicht die Ergebnisdateien mit denen von vorher; weichen sie ab, endet der Befehl mit Exit-Code 1.
 
 ```
 vcc organize [projekt] [optionen]
@@ -1706,8 +1707,8 @@ vcc organize [projekt] [optionen]
 | `-y`, `--yes` | Ohne Rückfrage ausführen. Ohne Terminal ist --yes nötig, sonst ändert der Befehl nichts. | Rückfrage im Terminal |
 | `--subdirs` | Auch Dateien in Unterordnern umordnen, nicht nur die im Projektordner. | nur Projektordner |
 | `--no-rewrite` | Pfade in .include/.incbin der Quelltexte nicht anpassen. | Pfade werden angepasst |
-| `--no-check` | Prüfbau vor und nach dem Verschieben auslassen. | Prüfbau läuft |
-| `--data-dir` `<ordner>` | Ordner der Hardware-Datenbank (data) für den Prüfbau. Wird sie nicht gefunden, entfällt der Prüfbau mit Hinweis. | VC_DATA, sonst neben dem Programm oder im Arbeitsordner |
+| `--no-check` | Prüf-Build vor und nach dem Verschieben auslassen. | Prüf-Build läuft |
+| `--data-dir` `<ordner>` | Ordner der Hardware-Datenbank (data) für den Prüf-Build. Wird sie nicht gefunden, entfällt der Prüf-Build mit Hinweis. | VC_DATA, sonst neben dem Programm oder im Arbeitsordner |
 
 Beispiele:
 
@@ -1726,11 +1727,11 @@ vcc organize spiel
 vcc organize spiel --subdirs --yes
 ```
 
-> **Hinweis:** Bei Abweichung im Prüfbau: Dateien aus .vcbackup/<Zeit>/ zurückkopieren und die in moves.txt genannten Dateien zurückverschieben. Die letzten fünf Sicherungen bleiben erhalten.
+> **Hinweis:** Bei Abweichung im Prüf-Build: Dateien aus .vcbackup/<Zeit>/ zurückkopieren und die in moves.txt genannten Dateien zurückverschieben. Die letzten fünf Sicherungen bleiben erhalten.
 
 > **Hinweis:** Ohne zu verschiebende Dateien meldet der Befehl „Nichts zu ordnen.“
 
-Rückgabe: `0` = fehlerfrei oder abgebrochen · `1` = Fehler, fehlende Bestätigung ohne Terminal oder abweichender Prüfbau
+Rückgabe: `0` = fehlerfrei oder abgebrochen · `1` = Fehler, fehlende Bestätigung ohne Terminal oder abweichender Prüf-Build
 
 ## `vcc pack`
 
@@ -1758,7 +1759,7 @@ vcc pack [projekt] [optionen]
 |---|---|---|
 | `-o` `<datei>` | Paketdatei; die Endung .vcpack wird ergänzt. Eine vorhandene Datei wird nicht überschrieben. | <Projektordner>.vcpack im Arbeitsordner, aus dem Projekt heraus daneben |
 | `--preset` `<name>` | Voreinstellung: share (Weitergabe), report (Fehlerbericht, mit build/), archive (mit build/ und Disketten, reproduzierbar). Werte: `share`, `report`, `archive`. | `share` |
-| `--build-results` | Bauergebnisse aus build/ mitnehmen. |  |
+| `--build-results` | Build-Ergebnisse aus build/ mitnehmen. |  |
 | `--include-disks` | Disketten-Abbilder außerhalb von build/ mitnehmen. |  |
 | `--no-disks` | Disketten-Abbilder weglassen, auch bei --preset archive. |  |
 | `--no-roms` | ROMs unter roms/ weglassen. | ROMs im Projekt sind enthalten |
@@ -2135,7 +2136,7 @@ vcc streams listen --host <host> <lied.vcsong> [optionen]
 | `--multicast` | Empfängt die Ströme per Multicast. |  |
 | `--secs` `<sekunden>` | Dauer der Wiedergabe in Sekunden; Werte außerhalb von 2 bis 120 werden darauf begrenzt. | `6` |
 | `--wav` `<datei.wav>` | Schreibt den empfangenen Ton als WAV-Datei (Quellrate). |  |
-| `--ntsc` | Baut das Abspielprogramm und rechnet die Rate für NTSC statt PAL. |  |
+| `--ntsc` | Erzeugt das Abspielprogramm und rechnet die Rate für NTSC statt PAL. |  |
 | `--keep` | Lässt die Ultimate nach dem Hören laufen, statt sie zurückzusetzen. |  |
 
 Beispiele:
@@ -2239,7 +2240,7 @@ Tests aus *.vctest prüfen und im Emulator oder auf Hardware ausführen
 
 Sucht unter dem Pfad alle Dateien *.vctest und führt zuerst ihre statischen Prüfungen aus. Mit --backend laufen zusätzlich die Einträge unter "tests": im Emulator (vice, atari800, fujisan, xemu) oder auf echter Hardware (u64, m65). Ohne --backend erscheinen diese Tests als übersprungen.
 
-Vorher bauen (vcc build): der Läufer lädt das gebaute Programm. Testdateien mit "mode": "mailbox" prüfen sich selbst und werden über das Postfach im RAM gelesen, solche mit "mode": "measure" messen Zyklen (nur auf der Ultimate 64).
+Vorher den Build starten (vcc build): der Läufer lädt das Programm aus dem Build. Testdateien mit "mode": "mailbox" prüfen sich selbst und werden über das Postfach im RAM gelesen, solche mit "mode": "measure" messen Zyklen (nur auf der Ultimate 64).
 
 Ergebnisse je Test: OK, FEHLER, HINWEIS, ZEIT (Zeitüberschreitung), ÜBERSPR. Am Ende steht eine Zusammenfassung.
 
@@ -2299,7 +2300,7 @@ Rückgabe: `0` = alle bestanden (Hinweise und übersprungene Tests zählen nicht
 
 Turbo BASIC XL: Diskette bereitstellen, prüfen, starten
 
-Turbo BASIC XL läuft auf dem Atari von einer Diskette, die du selbst besitzen musst; VintageCoder liefert keine aus. Das Projekt bekommt eine Kopie davon (turbo/), beim Bauen entsteht daraus build/<name>.atr mit dem Programm als AUTORUN.BAS (vcc build), und vcc turbo run startet sie im Emulator.
+Turbo BASIC XL läuft auf dem Atari von einer Diskette, die du selbst besitzen musst; VintageCoder liefert keine aus. Das Projekt bekommt eine Kopie davon (turbo/), beim Build entsteht daraus build/<name>.atr mit dem Programm als AUTORUN.BAS (vcc build), und vcc turbo run startet sie im Emulator.
 
 ### Form `check`
 
@@ -2393,7 +2394,7 @@ Rückgabe: `0` = fehlerfrei · `1` = keine Diskette im Projekt, nicht verkleiner
 
 ### Form `run`
 
-bauen und im Atari-Emulator starten
+Build und Start im Atari-Emulator
 
 ```
 vcc turbo run [projekt] [--data-dir <ordner>]
@@ -2414,9 +2415,9 @@ Beispiele:
 vcc turbo run mein_turbo_projekt
 ```
 
-> **Hinweis:** Baut das Hauptprogramm, schreibt es als AUTORUN.BAS auf eine Kopie der Diskette (build/<name>.atr) und bootet sie im Standard-Emulator des Atari (atari800; unter Windows auf Wunsch Altirra) in Laufwerk 1 ohne eingebautes BASIC. Nach dem Programmende (READY) wartet Turbo BASIC XL auf Eingaben. Altirra mit einer Turbo-BASIC-Diskette ist noch nicht geprüft.
+> **Hinweis:** Erzeugt im Build das Hauptprogramm, schreibt es als AUTORUN.BAS auf eine Kopie der Diskette (build/<name>.atr) und bootet sie im Standard-Emulator des Atari (atari800; unter Windows auf Wunsch Altirra) in Laufwerk 1 ohne eingebautes BASIC. Nach dem Programmende (READY) wartet Turbo BASIC XL auf Eingaben. Altirra mit einer Turbo-BASIC-Diskette ist noch nicht geprüft.
 
-Rückgabe: `0` = Emulator gestartet · `1` = Fehler beim Bauen, Diskette fehlt oder Emulator nicht gefunden · `2` = falscher Aufruf
+Rückgabe: `0` = Emulator gestartet · `1` = Fehler beim Build, Diskette fehlt oder Emulator nicht gefunden · `2` = falscher Aufruf
 
 ## `vcc update`
 

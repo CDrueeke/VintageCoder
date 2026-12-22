@@ -1,9 +1,44 @@
 {
  "source": "chips/vic2e.chip.json",
  "entries": {
+  "/groups/0/label": {
+   "de": "Tastatur",
+   "en": "Keyboard",
+   "status": "maschinell"
+  },
+  "/groups/1/label": {
+   "de": "Takt",
+   "en": "Clock",
+   "status": "maschinell"
+  },
+  "/regs/0/bits/0/doc": {
+   "de": "Tastaturleitung K0",
+   "en": "Keyboard line K0",
+   "status": "maschinell"
+  },
+  "/regs/0/bits/1/doc": {
+   "de": "Tastaturleitung K1",
+   "en": "Keyboard line K1",
+   "status": "maschinell"
+  },
+  "/regs/0/bits/2/doc": {
+   "de": "Tastaturleitung K2",
+   "en": "Keyboard line K2",
+   "status": "maschinell"
+  },
   "/regs/0/doc": {
    "de": "Zusätzliche Tastaturleitungen K0-K2 (Bit 0-2)",
    "en": "Additional keyboard lines K0-K2 (bits 0-2)",
+   "status": "maschinell"
+  },
+  "/regs/1/bits/0/doc": {
+   "de": "Testbit",
+   "en": "Test bit",
+   "status": "maschinell"
+  },
+  "/regs/1/bits/1/doc": {
+   "de": "2-MHz-Modus (VIC-Bildschirm aus)",
+   "en": "2 MHz mode (VIC screen off)",
    "status": "maschinell"
   },
   "/regs/1/doc": {

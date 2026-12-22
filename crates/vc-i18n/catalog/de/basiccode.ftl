@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Erklärtexte zu den Diagnosecodes B150 bis B196 des BASIC-Teils: Sie erscheinen im Problem-Panel beim Überfahren und Anklicken des Codes.
+# Erklärtexte zu den Diagnosecodes B150 bis B202 des BASIC-Teils: Sie erscheinen im Problem-Panel beim Überfahren und Anklicken des Codes.
 # Reiner Text (kurz, ein bis zwei Sätze); Befehle und Direktiven in Rückwärtsstrichen. Die Art (Fehler, Warnung, Hinweis) und die Abschaltbarkeit hängen die Karte in Rust an.
 
 # B150: Erklärung
@@ -23,7 +23,7 @@ basiccode-b158 = Nach `THEN` steht ein Doppelpunkt. In Commodore-BASIC gehört a
 # B159: Erklärung
 basiccode-b159 = Eine Funktion braucht ihr Argument in Klammern, hier fehlen sie.
 # B160: Erklärung
-basiccode-b160 = Die Dateien des Programms mischen Zeilennummern und Labels. Beim Bauen ist das möglich, aber schwer lesbar; wandle mit „In Labels umwandeln“ oder „In Nummern umwandeln“ einheitlich um.
+basiccode-b160 = Die Dateien des Programms mischen Zeilennummern und Labels. Beim Build ist das möglich, aber schwer lesbar; wandle mit „In Labels umwandeln“ oder „In Nummern umwandeln“ einheitlich um.
 # B161: Erklärung
 basiccode-b161 = Die Umwandlung oder das Neu-Nummerieren ist so nicht möglich (zum Beispiel berechnete Sprungziele oder ein Bereich, der die Reihenfolge ändern würde). Es wurde nichts geändert.
 # B162: Erklärung
@@ -41,11 +41,11 @@ basiccode-b167 = In diesem BASIC ist das Hochkomma kein Kommentarzeichen. Der Re
 # B168: Erklärung
 basiccode-b168 = Eine Markerzeile (`;@name`) ist ungültig oder doppelt vergeben. Labels müssen im Programm eindeutig sein.
 # B169: Erklärung
-basiccode-b169 = Das Programm hat lange Variablennamen, aber irgendwo klebt ein Befehl an einem Namen oder einer Zahl. Deshalb bleibt alles klassisch: nur die ersten zwei Zeichen eines Namens zählen.
+basiccode-b169 = Das Programm hat lange Variablennamen, aber irgendwo fehlt ein Leerzeichen vor oder nach einem Befehl (zum Beispiel `FORI=1TO10` statt `FOR I=1 TO 10`). Deshalb zählen nur die ersten zwei Zeichen eines Variablennamens. Setze Leerzeichen um die Befehle, dann gelten die langen Namen.
 # B170: Erklärung
-basiccode-b170 = Der gewählte Dialekt ist für das Zielsystem des Projekts nicht vorgesehen. Der Bau läuft, das Ergebnis passt vielleicht nicht zur Maschine.
+basiccode-b170 = Der gewählte Dialekt ist für das Zielsystem des Projekts nicht vorgesehen. Der Build läuft, das Ergebnis passt vielleicht nicht zur Maschine.
 # B171: Erklärung
-basiccode-b171 = Ein benötigter Programmteil des Dialekts fehlt (zum Beispiel eine Erweiterung). Der Bau kann nicht fortfahren.
+basiccode-b171 = Ein benötigter Programmteil des Dialekts fehlt (zum Beispiel eine Erweiterung). Der Build kann nicht fortfahren.
 # B172: Erklärung
 basiccode-b172 = Der Name für `#define` ist ein Schlüsselwort. Das würde jedes Vorkommen des Worts im Programm ersetzen; wähle einen anderen Namen.
 # B173: Erklärung
@@ -81,13 +81,25 @@ basiccode-b192 = Bei dieser Schrittweite reichen die Zeilennummern für das Prog
 # B193: Erklärung
 basiccode-b193 = Ein eingebundenes Medium (Sprite, Zeichensatz, Song …) konnte nicht gelesen oder umgewandelt werden. Die Meldung nennt den Grund.
 # B194: Erklärung
-basiccode-b194 = Der Pfad unter `build/export/` ist veraltet. Binde das Medium direkt ein, zum Beispiel `#include "graphics/hero.vcsprite"`; der Bau erzeugt die DATA-Zeilen selbst.
+basiccode-b194 = Der Pfad unter `build/export/` ist veraltet. Binde das Medium direkt ein, zum Beispiel `#include "graphics/hero.vcsprite"`; der Build erzeugt die DATA-Zeilen selbst.
 # B195: Erklärung
-basiccode-b195 = Das Programm ist größer als der freie Speicher des Zielsystems. Kürzen, `#asm` für Maschinencode nutzen oder die Option „Kompakt bauen“ einschalten.
+basiccode-b195 = Das Programm ist größer als der freie Speicher des Zielsystems. Kürzen, `#asm` für Maschinencode nutzen oder die Option „Kompakt-Build“ einschalten.
 # B196: Erklärung
 basiccode-b196 = Eingebundene Medien liegen als DATA-Zeilen vor, aber der Dialekt kennt kein `RESTORE` auf eine Zeile. `READ` liest streng der Reihe nach; die Reihenfolge der Medien ist wichtig.
+# B197: Erklärung
+basiccode-b197 = Der Zusatz hinter `#include "…"` wird nicht verstanden. Erlaubt sind `loader`, `at=$3000` und `noactivate`; `loader` geht nur bei Medien.
+# B198: Erklärung
+basiccode-b198 = Den DATA-Loader gibt es für dieses System oder Medium noch nicht, weil die Speicherplätze dort nicht geprüft sind oder BASIC dort zu wenig Speicher behielte. Ohne `loader` bindet `#include` nur die DATA-Zeilen ein.
+# B199: Erklärung
+basiccode-b199 = Der Loader findet keinen passenden Platz, die Adresse hinter `at=` passt nicht oder das Programm samt DATA reicht in das Ziel. Die Meldung nennt die Zahlen.
+# B200: Erklärung
+basiccode-b200 = Der Loader benutzt `ZA` und `ZB`. BASIC V2 unterscheidet nur zwei Zeichen, eine eigene Variable wie `ZAHL` wäre dieselbe.
+# B201: Erklärung
+basiccode-b201 = Zwischen Programmende und der Schutzgrenze bleibt wenig Speicher. Variablen, Felder und Zeichenketten müssen dort hineinpassen, sonst meldet BASIC `OUT OF MEMORY`.
 # Kartenzeilen unter dem Erklärtext im Problem-Panel | $code: Kennung | Beispiel: B152
 basiccode-anzeigen = Erklärung zu { $code } anzeigen
 basiccode-abschaltbar = Lässt sich in den Projekteinstellungen abschalten (BASIC, „Abgeschaltete Meldungen“).
 basiccode-fest = Ein Fehler lässt sich nicht abschalten.
 basiccode-b179 = Bei von selbst erkannten langen Namen werden nur Wörter umgesetzt, die irgendwo einen Wert bekommen (=, FOR, DIM, INPUT, READ, GET). Dieses Wort bekommt keinen: prüfe die Schreibweise. #longnames setzt jeden Namen um.
+# B202: Erklärung
+basiccode-b202 = Großbuchstaben in einer Zeichenkette werden zu Grafikzeichen, solange der Zeichensatz beim Start gilt. Kleinbuchstaben erscheinen als Großschrift. Wer mit `{"{"}lower{"}"}` oder `CHR$(14)` umschaltet, bekommt die Warnung nicht.

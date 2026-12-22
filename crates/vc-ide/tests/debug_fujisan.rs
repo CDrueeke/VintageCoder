@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Debug-Sitzung der IDE mit Fujisan als Atari-Debugger (Standardwahl). Nur mit `VC_FUJISAN_DIR` (Ordner mit ausgepacktem Fujisan,
-//! z. B. nach `vcc emulator install fujisan`) und dem gebauten `examples/atari/jumprun/build/jumprun.xex`; sonst übersprungen.
+//! z. B. nach `vcc emulator install fujisan`) und der Datei `examples/atari/jumprun/build/jumprun.xex` aus dem Build; sonst übersprungen.
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};

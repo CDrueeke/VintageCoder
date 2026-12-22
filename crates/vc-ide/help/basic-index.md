@@ -7,7 +7,7 @@ Kurzfassung zum Nachschlagen. Die ausführliche Erklärung steht auf den Seiten 
 ```
 100 @name: anweisung : anweisung     ; Zeilennummer, Label, mehrere Anweisungen
 @name:                               ; Label für die nächste Anweisung
-anweisung                            ; ohne Nummer: wird beim Bauen nummeriert
+anweisung                            ; ohne Nummer: wird beim Build nummeriert
 ; kommentar                          ; Kommentar, kommt nicht ins Programm
 #include "datei.bas"                 ; Datei oder Mediendatei einfügen
 #define NAME wert                    ; Konstante
@@ -67,9 +67,9 @@ Reservierte Variablen (Commodore): `ST`, `TI`, `DS`; ab BASIC 3.5 auch `ER`, `EL
 
 | Befehl | Wirkung |
 |---|---|
-| `vcc build` | Projekt bauen, auch BASIC-Quellen (`vcc build projekt`, `--main`) |
-| `vcc basic datei.bas` | eine `.bas`- oder `.lst`-Datei bauen (`--target`, `--dialect`, `--memory`, `--start`, `--step`, `-D`, `--compact`, `-o`) |
-| `vcc basic datei.bas --check` | nur prüfen: Warnungen B150 bis B167 ausgeben, nichts schreiben (`--no-check` schaltet die Prüfung aus, `--disable B152,B154` einzelne Warnungen) |
+| `vcc build` | Build des Projekts, auch der BASIC-Quellen (`vcc build projekt`, `--main`) |
+| `vcc basic datei.bas` | Build einer `.bas`- oder `.lst`-Datei (`--target`, `--dialect`, `--memory`, `--start`, `--step`, `-D`, `--compact`, `-o`) |
+| `vcc basic datei.bas --check` | nur prüfen: Warnungen B150 bis B167 und B202 ausgeben, nichts schreiben (`--no-check` schaltet die Prüfung aus, `--disable B152,B154` einzelne Warnungen) |
 | `vcc basic --to-labels datei.bas` | Zeilennummern in Labels umwandeln (`--to-numbers`: Labels in Nummern, `--renumber`: neu nummerieren; `--preview`, `--write`, `--range von-bis`) |
 | `vcc basic --tokenize datei.lst` | klassisches Listing mit Zeilennummern tokenisieren |
 | `vcc basic --detokenize datei.prg` | Programm als Listing ausgeben |
@@ -102,15 +102,17 @@ Meldungen haben die Form `datei.bas:ZEILE: error CODE: text`. Bei eingebundenen 
 | B121 | `#include "x": zu tief verschachtelt oder zyklisch` | Dateien binden sich im Kreis ein, mehr als 8 Ebenen |
 | B131 | `Für den Namen 'x' ist kein freier Kurzname mehr übrig (zu viele Variablen)` | nur bei langen Namen |
 | B150 bis B159 | Warnungen der Syntaxprüfung | verdächtige Stellen, siehe [BASIC](help:basic) (Abschnitt Syntaxprüfung); abschaltbar |
-| B160, B161, B162, B166 | Zeilennummern und Labels gemischt; Umwandlung nicht möglich; berechnetes Sprungziel; Modus einer eingebundenen Datei passt nicht | beim Bauen und Umwandeln, siehe [Labels](help:basic-labels) |
+| B160, B161, B162, B166 | Zeilennummern und Labels gemischt; Umwandlung nicht möglich; berechnetes Sprungziel; Modus einer eingebundenen Datei passt nicht | beim Build und Umwandeln, siehe [Labels](help:basic-labels) |
 | B167, B168 | `'` ist kein Kommentarzeichen; ungültige Markerzeile `;@name` | Warnung |
-| B169 | lange Variablennamen bleiben aus, weil ein Befehl klebt | Warnung: Befehle trennen, siehe [Lange Namen](help:basic-names) |
+| B202 | Großbuchstaben in einer Zeichenkette | Warnung (Commodore), abschaltbar |
+| B169 | lange Variablennamen bleiben aus, weil ein Leerzeichen vor oder nach einem Befehl fehlt | Warnung: Befehle trennen, siehe [Lange Namen](help:basic-names) |
 | B170, B178 | Dialekt passt nicht zum Zielsystem; unbekannter Dialekt | `#dialect` oder Projekteinstellung |
 | B172, B174, B175, B176 | `#define` mit Schlüsselwort, falsche Schreibweise, `#if` falsch aufgebaut, `#define` zyklisch | siehe [Direktiven](help:basic-directives) |
 | B173, B177 | `#asm`: Zeilennummern reichen nicht für die DATA-Zeilen; Schreibweise, fehlendes Label, zu großer Code, alter Name `#blob` | siehe [Direktiven](help:basic-directives) |
 | B179 | Wort bekommt nirgends einen Wert | Warnung: Schreibweise prüfen, siehe [Lange Namen](help:basic-names) |
 | B190, B191, B192 | `#numbering` falsch geschrieben; Wertebereich; Nummern reichen nicht (mit Vorschlag für die Schrittweite) | siehe [Labels](help:basic-labels) |
 | B193, B194, B195, B196 | Medium nicht einbindbar; alter Pfad `build/export/…`; Programm größer als der freie Speicher; mehrere Medien und `RESTORE @label` in BASIC V2 | siehe [Direktiven](help:basic-directives) |
+| B197, B198, B199, B200, B201 | DATA-Loader: Zusatz nicht verstanden; für System oder Medium nicht vorhanden; kein Platz; Variable `ZA`/`ZB` doppelt; wenig freier Speicher | siehe [Direktiven](help:basic-directives) |
 | W313 | `'a', 'b' unterscheiden sich erst nach den ersten 2 Zeichen …` | Warnung: lange Namen mit gleichem Anfang, getrennt umgesetzt |
 
 Die Codes **E…** und **I…** gehören zu [basic2asm](help:basic-tools) (E3xx: nicht übersetzbare Konstrukte, I110–I113: Hinweise zur Ganzzahl-Stufe). Codes **E2…** und **W2…** stammen vom [Assembler](help:asm-index).

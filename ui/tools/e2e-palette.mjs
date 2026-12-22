@@ -4,6 +4,7 @@
 import { webkit } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { rahmenPruefen } from "./rahmen-pruefen.mjs";
 
 if (process.platform === "win32" && !process.env.VC_E2E_WIN) { console.log("übersprungen unter Windows\n0 Prüfungen, 0 Fehler"); process.exit(0); }
 const [proj, shots] = process.argv.slice(2);
@@ -16,7 +17,7 @@ const ok = (c, m) => { n++; if (!c) { fails.push(m); console.log("FEHLER:", m); 
 page.on("pageerror", (e) => { fails.push("Seitenfehler " + e.message); console.log("Seitenfehler", e.message); });
 const snap = async (name) => { if (shots) await page.screenshot({ path: join(shots, name + ".png") }); };
 writeFileSync(join(proj, "graphics", "uses.vcsprite"), JSON.stringify({ format: 1, kind: "sprite", colors: { sprite: 5, mc1: 2 }, frames: [] }));
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await page.evaluate(async (p) => { await window.__vc.setLanguage("de"); await window.__vc.openProject(p); }, proj); await page.waitForTimeout(900);
 const pv = () => page.evaluate(() => window.__vc.pal.view);
 
@@ -29,6 +30,7 @@ ok((await page.locator("[data-pal=farbe][role=option]").count()) === 256 && (awa
 const o9 = page.locator("[data-pal=farbe]").nth(9); const l9 = await o9.getAttribute("aria-label");
 ok(/^Farbe 9, \$09, #[0-9A-F]{6}$/.test(l9) && (await o9.getAttribute("aria-posinset")) === "10" && (await o9.getAttribute("aria-setsize")) === "256", "Farbfeld sagt Nummer, Hexnummer und Farbwert an: " + l9);
 await snap("palette-1-offen");
+await rahmenPruefen(page, ok, { datei: "pal65.vcpal", liste: false });
 
 // 2) Farbe wählen: Klick und Tastatur
 await page.locator("[data-pal=farbe][data-i='87']").click(); await page.waitForTimeout(300); v = await pv();

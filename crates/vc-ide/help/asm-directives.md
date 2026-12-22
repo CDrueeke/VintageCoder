@@ -424,7 +424,7 @@ Willst du auch den *Wert* prüfen (`-D DEBUG=0`), nimm `.if DEBUG`. `.ifdef` fra
 
 - `.assert` bricht mit **E207** ab, wenn die Bedingung 0 ist. Gut, um Annahmen festzuschreiben („Tabelle passt in eine Seite“).
 - `.error` meldet immer **E207**; gedacht für unmögliche Zweige in `.if`/`.else`.
-- `.warning` erzeugt nur die Warnung **W200**; das Programm wird trotzdem gebaut.
+- `.warning` erzeugt nur die Warnung **W200**; der Build läuft trotzdem durch.
 
 ```asm fehler
 tab:    .fill 300
@@ -618,10 +618,10 @@ Eine Mediendatei aus den Editoren (Endung `.vcsprite`, `.vcpmg`, `.vcchar`, `.vc
 .include "graphics/hero.vcsprite"
 ```
 
-Du musst nichts exportieren. Beim Bauen wandelt der Assembler das Medium selbst in Assembler-Text um (Daten, Labels und Konstanten wie `hero_sprite`; bei Sprites mit Animationen stehen die Tabellen im selben Text) und setzt ihn an die Stelle der Zeile. `#include` und `as name` funktionieren ebenso. Mit `.org` davor legst du fest, wohin die Daten kommen (zum Beispiel ein Vielfaches von 64 für ein C64-Sprite).
+Du musst nichts exportieren. Beim Build wandelt der Assembler das Medium selbst in Assembler-Text um (Daten, Labels, Konstanten wie `hero_sprite`, siehe [Mediendateien](help:asm-media); bei Sprites mit Animationen stehen die Tabellen im selben Text) und setzt ihn an die Stelle der Zeile. `#include` und `as name` funktionieren ebenso. Mit `.org` davor legst du fest, wohin die Daten kommen (zum Beispiel ein Vielfaches von 64 für ein C64-Sprite).
 
 - Das Ergebnis liegt zur Beschleunigung im Zwischenspeicher `build/.media-cache/`; dort steht auch eine lesbare Kopie `<name>.asm`. Der Ordner darf jederzeit gelöscht werden.
-- Gehört das Medium zu einem anderen Zielsystem als dem des Baus, ist die Datei kein Medium oder lässt sich nicht umwandeln, meldet der Assembler **E219** mit dem Grund. Fehlt die Datei, meldet er **E212**.
+- Gehört das Medium zu einem anderen Zielsystem als dem des Builds, ist die Datei kein Medium oder lässt sich nicht umwandeln, meldet der Assembler **E219** mit dem Grund. Fehlt die Datei, meldet er **E212**.
 - Der **alte Weg** über `build/export/hero.asm` (und `hero.anim.asm`) funktioniert noch, warnt aber mit **W208** und nennt die Mediendatei, die du stattdessen einbinden sollst. Eine Zeile mit `hero.anim.asm` hinter dem Include entfällt: Die Mediendatei liefert Daten und Tabellen zusammen. `vcc migrate includes` stellt alte Projekte um (ohne `--apply` zeigt es nur, was sich ändern würde).
 - Im Export-Dialog (Cmd/Strg+Umschalt+E) fügt **Als Include einfügen** die Zeile in den geöffneten Quelltext ein (siehe [Export](help:export)).
 
@@ -773,7 +773,7 @@ Der 6502 arbeitet im Takt. Jeder Befehl braucht eine feste Zahl von **Zyklen** (
 | Teil | Bedeutung |
 |---|---|
 | `name` | frei gewählter Name des Blocks (ein Wort); erscheint in Meldungen und im Test. Ohne Namen ist er leer |
-| `max=budget` | **Budget** (erlaubte Höchstzahl) in Zyklen, ein Ausdruck. Überschreitet der ungünstigste Fall das Budget, gibt es die Warnung **W201** – der Bau gelingt trotzdem |
+| `max=budget` | **Budget** (erlaubte Höchstzahl) in Zyklen, ein Ausdruck. Überschreitet der ungünstigste Fall das Budget, gibt es die Warnung **W201** – der Build gelingt trotzdem |
 
 **Was wird gezählt?** Der Assembler addiert die Zyklen jedes Befehls, der **zwischen den beiden Zeilen im Quelltext steht**, genau einmal – in der Reihenfolge des Quelltextes. Er führt das Programm nicht aus und folgt keinen Sprüngen. Das hat Folgen:
 
@@ -794,9 +794,9 @@ Eine **Seitengrenze** (Page) liegt alle 256 Bytes: Ein Sprung oder ein Zugriff w
 
 Ergebnis ansehen:
 
-- im [Bauprotokoll](help:build) steht je Block eine Zeile `Zyklen „name“: min–max (Budget n)`;
+- im [Build-Protokoll](help:build) steht je Block eine Zeile `Zyklen „name“: min–max (Budget n)`;
 - die Debug-Datei `.vcdbg` enthält die Blöcke (`cycleBlocks`);
-- ein Test mit `"check": "cycles", "block": "name"` prüft den Block bei `vcc test` (siehe [Tests](help:tests)). Dort wird der gebaute Code *wirklich verfolgt* (alle Wege bis `rts`/`rti`); Schleifen und `jsr` meldet er als „nicht bestimmbar“. `.cycles` im Quelltext ist dagegen die einfache Summe.
+- ein Test mit `"check": "cycles", "block": "name"` prüft den Block bei `vcc test` (siehe [Tests](help:tests)). Dort wird der Code aus dem Build *wirklich verfolgt* (alle Wege bis `rts`/`rti`); Schleifen und `jsr` meldet er als „nicht bestimmbar“. `.cycles` im Quelltext ist dagegen die einfache Summe.
 
 Beispiel: ein Interrupt-Block mit Budget. Das Budget passt, es gibt keine Meldung.
 
@@ -890,7 +890,7 @@ warning[W203]: Sprung zu weit für BEQ: lange Form (5 Bytes) verwendet
 .target c64
 ```
 
-Schreibt das Zielsystem in den Quelltext (`c64`, `c128`, `plus4`, `c16`, `vic20`, `pet`, `atari8`, `mega65`). `vcc asm` ohne `--target` nimmt dieses Ziel; widerspricht es `--target`, warnt **W215**, ein unbekanntes Ziel meldet **W217**. Auch die Oberfläche liest die Zeile: Steht in der IDE das Ziel auf „automatisch“, nimmt der Bau dieses Ziel (im Bauprotokoll: „aus .target“). In einem Projekt (`.vcprj`) bestimmt die Projektdatei das Ziel; auf der Kommandozeile gilt `--target`, und **ohne diesen Schalter nimmt `vcc asm` die erste `.target`-Zeile des Quelltextes**. Widerspricht `--target` der Zeile, meldet `vcc asm` die Warnung **W215** (unbekanntes Ziel: **W217**) und baut für das Ziel der Befehlszeile.
+Schreibt das Zielsystem in den Quelltext (`c64`, `c128`, `plus4`, `vic20`, `pet`, `atari8`, `mega65`; `c16` ist ein Alias für `plus4` mit 16 KB). `vcc asm` ohne `--target` nimmt dieses Ziel; widerspricht es `--target`, warnt **W215**, ein unbekanntes Ziel meldet **W217**. Auch die Oberfläche liest die Zeile: Steht in der IDE das Ziel auf „automatisch“, nimmt der Build dieses Ziel (im Build-Protokoll: „aus .target“). In einem Projekt (`.vcprj`) bestimmt die Projektdatei das Ziel; auf der Kommandozeile gilt `--target`, und **ohne diesen Schalter nimmt `vcc asm` die erste `.target`-Zeile des Quelltextes**. Widerspricht `--target` der Zeile, meldet `vcc asm` die Warnung **W215** (unbekanntes Ziel: **W217**) und erzeugt den Build für das Ziel der Befehlszeile.
 
 ### `.cpu`
 
@@ -910,7 +910,7 @@ error[E201]: undokumentierter Opcode LAX (illegals=deny)
 
 ## Alte Namen
 
-Alle früheren Schreibweisen **bleiben gültig**: sie liefern dieselben Bytes und dieselben Meldungen. Ein Teil davon ist **veraltet**: diese Namen sollten nicht mehr benutzt werden und können frühestens mit einer neuen Major-Version der Sprache VCASM entfallen. Der Editor streicht sie durch, zeigt beim Daraufzeigen „Veraltet, nimm …“ und bietet den Quick-Fix „Kanonischen Namen verwenden“ an; auf der Kommandozeile nennt sie `vcc help directives`. Beim Bauen meldet der Assembler sie **nur auf Wunsch** mit der Warnung **W222** (`--warn-deprecated` oder im Projekt `"assembler": { "warn_deprecated": true }` im Target). Neue Namen brauchen eine Version ab 0.3.0; ältere Versionen melden bei ihnen **E208**.
+Alle früheren Schreibweisen **bleiben gültig**: sie liefern dieselben Bytes und dieselben Meldungen. Ein Teil davon ist **veraltet**: diese Namen sollten nicht mehr benutzt werden und können frühestens mit einer neuen Major-Version der Sprache VCASM entfallen. Der Editor streicht sie durch, zeigt beim Daraufzeigen „Veraltet, nimm …“ und bietet den Quick-Fix „Kanonischen Namen verwenden“ an; auf der Kommandozeile nennt sie `vcc help directives`. Beim Build meldet der Assembler sie **nur auf Wunsch** mit der Warnung **W222** (`--warn-deprecated` oder im Projekt `"assembler": { "warn_deprecated": true }` im Target). Neue Namen brauchen eine Version ab 0.3.0; ältere Versionen melden bei ihnen **E208**.
 
 | Neuer Name | Veralteter Name |
 |---|---|
@@ -923,13 +923,6 @@ Alle früheren Schreibweisen **bleiben gültig**: sie liefern dieselben Bytes un
 | `.be16` | `.dbyt` |
 | `.dword` | `.long` (**vier** Byte; in anderen Assemblern oft 3 Byte) |
 
-Gleichwertige Schreibweisen, **nicht** veraltet:
-
-| Kanonischer Name | Ebenso gültig |
-|---|---|
-| `.endfor` | `.next` |
-| `.byte`, `.word`, `.const` | `.db`, `.dw` und `.addr`, `.equ` |
-
-Direktivennamen werden nie übersetzt; sie sind in jeder Sprache gleich.
+**Nicht** veraltet sind die gleichwertigen Schreibweisen `.next` (für `.endfor`), `.db` (für `.byte`), `.dw` und `.addr` (für `.word`) und `.equ` (für `.const`). Direktivennamen werden nie übersetzt; sie sind in jeder Sprache gleich.
 
 Weiter mit: [Makros, Scopes und Strukturen](help:asm-macros), [Texte und Zeichensätze](help:asm-text), [Spickzettel](help:asm-index).

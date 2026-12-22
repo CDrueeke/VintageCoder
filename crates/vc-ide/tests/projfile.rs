@@ -209,7 +209,7 @@ fn zwei_disketten_werden_gebaut_und_gespeichert() {
 #[test]
 fn einzelbau_baut_nur_was_die_diskette_braucht() {
     let (root, mut pf) = zwei_disketten("einzeln");
-    // c.asm steht auf keiner Diskette und ist fehlerhaft: es darf den Einzelbau der anderen nicht stören
+    // c.asm steht auf keiner Diskette und ist fehlerhaft: es darf den Einzel-Build der anderen nicht stören
     std::fs::write(root.join("c.asm"), ".target c64\n kaputt\n").unwrap(); std::fs::write(root.join("d.asm"), PRG).unwrap();
     pf.sources[0].files.extend(["c.asm".to_string(), "d.asm".to_string()]);
     let data = data(); let c = Ctx { root: &root, data: &data };
@@ -309,10 +309,18 @@ fn startargumente_fuer_weitere_laufwerke() {
     let l = laufwerke(&root, &pf, "c64", "vice", prg);
     assert_eq!(l.vor, ["-drive8type", "1541", "-8", &erste, "-drive9type", "1541", "-9", &zweite, "-autostartprgmode", "1"]);
     assert!(l.nach.is_empty() && l.hinweise.is_empty(), "{l:?}");
-    for (target, emu) in [("c64", "Altirra"), ("mega65", "Xemu"), ("pet", "vice")] {
+    for (target, emu) in [("c64", "Altirra"), ("mega65", "MEGA65"), ("pet", "vice")] {
         let l = laufwerke(&root, &pf, target, emu, prg);
         assert!(l.vor.is_empty() && l.nach.is_empty() && l.hinweise.len() == 1, "{target} {emu}: {l:?}");
     }
+    // Xemu: nur Laufwerk 9 (die Startdiskette legt es nicht ein)
+    let l = laufwerke(&root, &pf, "mega65", "Xemu", prg);
+    assert_eq!(l.vor, ["-9", &zweite]);
+    assert!(l.hinweise.is_empty() && l.nach.is_empty(), "{l:?}");
+    pf.disks[0].drive = 10;
+    let l = laufwerke(&root, &pf, "mega65", "Xemu", prg);
+    assert!(l.vor.is_empty() && l.hinweise.len() == 1 && l.hinweise[0].contains("10"), "{l:?}");
+    pf.disks[0].drive = 9;
     // Formate bestimmen den Laufwerkstyp; ein fehlendes Abbild wird gemeldet
     pf.disks.push(DiskSpec { format: "d81".into(), drive: 11, ..Default::default() });
     let l = laufwerke(&root, &pf, "c64", "vice", prg);

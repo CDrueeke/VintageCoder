@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Bauen und Starten (E1.3): Bauen im Hintergrund über `vc_ide::projfile::build_gui` (Ereignisse `build:started`, `build:done`),
+//! Build und Starten (E1.3): Build im Hintergrund über `vc_ide::projfile::build_gui` (Ereignisse `build:started`, `build:done`),
 //! Starten des Ergebnisses im Emulator oder auf einer eingerichteten Maschine (`run:started`, `run:failed`), Beenden (`run_stop`).
-//! Das Ergebnis des letzten Baus (Ziel, Artefakt, Segmente, Zeilenadressen, Marken) bleibt für Statuszeile, „Ab hier starten“ und Debug erhalten.
+//! Das Ergebnis des letzten Builds (Ziel, Artefakt, Segmente, Zeilenadressen, Marken) bleibt für Statuszeile, „Ab hier starten“ und Debug erhalten.
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 
-/// Was vom letzten gelungenen Bau gebraucht wird
+/// Was vom letzten gelungenen Build gebraucht wird
 #[derive(Clone, Debug, Default)]
 pub struct Info {
     pub rel: String,
@@ -23,12 +23,14 @@ pub struct Info {
     pub segmente: Vec<(u32, usize)>,
     /// (Datei, Zeile ab 1, kleinste, größte Zyklenzahl der Anweisung)
     pub zyklen: Vec<(String, usize, u8, u8)>,
-    /// Der Bau hat die Disketten des Projekts geschrieben
+    /// Der Build hat die Disketten des Projekts geschrieben
     pub disk_neu: bool,
+    /// Zuordnung BASIC-Zeile → Quellzeile (nur natives BASIC), Grundlage des BASIC-Debuggers
+    pub bmap: Option<PathBuf>,
 }
 
 impl Info {
-    /// Aus dem Bauergebnis (`ok: true`); `None` bei Fehlschlag
+    /// Aus dem Build-Ergebnis (`ok: true`); `None` bei Fehlschlag
     pub fn aus(root: &Path, v: &Value) -> Option<Info> {
         if v["ok"] != true { return None; }
         let art = v["artifact"].as_str()?;
@@ -39,6 +41,7 @@ impl Info {
             zeilen: v["lines"].as_array().map(|a| a.iter().filter_map(|l| Some((l["file"].as_str()?.to_string(), l["line"].as_u64()? as usize, l["addr"].as_u64()? as u16, l["len"].as_u64()? as usize))).collect()).unwrap_or_default(),
             zyklen: v["lines"].as_array().map(|a| a.iter().filter_map(|l| Some((l["file"].as_str()?.to_string(), l["line"].as_u64()? as usize, l["cyc"][0].as_u64()? as u8, l["cyc"][1].as_u64()? as u8))).collect()).unwrap_or_default(),
             disk_neu: !v["disk"].is_null() && v["disk_error"].is_null(),
+            bmap: v["bmap"].as_str().map(|p| root.join(p)),
             segmente: v["segments"].as_array().map(|a| a.iter().filter_map(|s| Some((s["start"].as_u64()? as u32, s["length"].as_u64()? as usize))).collect()).unwrap_or_default(),
         })
     }
@@ -64,15 +67,15 @@ impl Info {
 pub struct Bau { pub laeuft: AtomicBool, pub info: Mutex<Option<Info>>, pub ziel: Mutex<String>, /** Es läuft eine Starterkennung (nur eine) */ pub wacht: AtomicBool, /** Starten nacheinander */ pub starten: Mutex<()> }
 
 impl Bau {
-    /// Beginnt einen Bau; `false`, wenn schon einer läuft
+    /// Beginnt einen Build; `false`, wenn schon einer läuft
     pub fn beginnen(&self) -> bool { !self.laeuft.swap(true, Ordering::SeqCst) }
     pub fn ende(&self) { self.laeuft.store(false, Ordering::SeqCst); }
-    /// Anderes oder kein Projekt: letzter Bau und gewähltes Startziel gehören zum bisherigen und gelten nicht weiter
+    /// Anderes oder kein Projekt: letzter Build und gewähltes Startziel gehören zum bisherigen und gelten nicht weiter
     pub fn vergessen(&self) {
         *self.info.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = None;
         self.ziel.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clear();
     }
-    /// Führt den Bau-Thread-Rumpf mit Panikschutz aus: bei einer Panik endet der Bau (sonst bliebe er für immer „läuft“); `Some(Meldung)` für `build:done`
+    /// Führt den Build-Thread-Rumpf mit Panikschutz aus: bei einer Panik endet der Build (sonst bliebe er für immer „läuft“); `Some(Meldung)` für `build:done`
     pub fn geschuetzt(&self, f: impl FnOnce()) -> Option<String> {
         match std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)) {
             Ok(()) => None,
@@ -85,14 +88,14 @@ impl Bau {
     }
 }
 
-/// Quelldatei zum Bauen: mit `nur_aktiv` die aktive, sonst das Start-Programm des Projekts; `None`, wenn keine in Frage kommt
+/// Quelldatei zum Build: mit `nur_aktiv` die aktive, sonst das Start-Programm des Projekts; `None`, wenn keine in Frage kommt
 pub fn quelle(pf: Option<&vc_ide::projfile::ProjectFile>, dateien: &[String], aktiv: Option<&str>, nur_aktiv: bool) -> Option<String> {
     // baubar: Assembler und natives BASIC (`.bas`, `.lst`, `.tur`); `.sbas` ist abgeschaltet
     let baubar = |s: &String| { let l = s.to_ascii_lowercase(); [".asm", ".bas", ".lst", ".tur"].iter().any(|e| l.ends_with(e)) };
     let asm = |s: &String| s.to_ascii_lowercase().ends_with(".asm");
     let aktiv = aktiv.map(String::from).filter(baubar);
     if nur_aktiv { return aktiv; }
-    // F5/F7: immer das Start-Programm, egal was offen ist (für die offene Datei gibt es „Aktive Datei bauen“); ohne Projekt die aktive Datei
+    // F5/F7: immer das Start-Programm, egal was offen ist (für die offene Datei gibt es „Build der aktiven Datei“); ohne Projekt die aktive Datei
     pf.and_then(|p| p.main_file()).filter(|m| baubar(m) && dateien.contains(m)).or(aktiv)
         .or_else(|| dateien.iter().find(|d| asm(d) && !d.contains('/')).cloned())
         .or_else(|| dateien.iter().find(|d| baubar(d) && !d.contains('/')).cloned())
@@ -123,9 +126,8 @@ pub fn starten(root: &Path, data: &Path, info: &Info, ziel: &str, ersetzen: Opti
     let maschine = vc_ide::settings::effective().start_machine(ziel, &info.target).cloned();
     let herkunft = vc_ide::launch::Herkunft { rel: &info.rel, disk_neu: info.disk_neu };
     match maschine {
-        Some(m) => vc_ide::launch::start_auf_maschine(&m, &info.artifact, &info.target, herkunft, ersetzen)
-            .map(|(s, mut w)| { w.extend(vc_ide::launch::laufwerke_fuer(&info.artifact, &info.target, m.display_name()).hinweise); (s, w) }),
-        None => Ok((vc_ide::launch::spawn_von(&info.artifact, &info.target, &vc_ide::launch::atari_variant(root), &vc_ide::launch::project_args(data, root, &info.target), Some(herkunft))?, vec![])),
+        Some(m) => vc_ide::launch::start_auf_maschine(&m, &info.artifact, &info.target, herkunft, ersetzen),
+        None => Ok((vc_ide::launch::spawn_mit(&info.artifact, &info.target, &vc_ide::launch::atari_variant(root), &vc_ide::launch::project_args(data, root, &info.target), Some(herkunft), (ziel == "@denise").then_some("denise"))?, vec![])),
     }
 }
 
@@ -138,18 +140,80 @@ fn zielname(m: &vc_ide::settings::Machine) -> String {
     format!("{n} ({wege})")
 }
 
-pub fn ziele(system: &str, wahl: &str) -> Value {
-    let einst = vc_ide::settings::effective();
+pub fn ziele(system: &str, wahl: &str) -> Value { ziele_aus(&vc_ide::settings::effective(), system, wahl) }
+fn ziele_aus(einst: &vc_ide::settings::Settings, system: &str, wahl: &str) -> Value {
     let emu = { let k = einst.emulator_for(system).kind; if k.is_empty() { vc_i18n::t!("gui-emulator").to_string() } else { vc_ide::targets::kind_label(&k).to_string() } };
-    let mut v = vec![json!({ "id": "@emulator", "name": emu })];
-    for m in einst.machines_for(system) { v.push(json!({ "id": m.id, "name": zielname(m) })); }
-    let name = einst.start_machine(wahl, system).map(zielname).unwrap_or_else(|| emu.clone());
-    json!({ "system": vc_ide::targets::system(system).map(|s| s.name()).unwrap_or_else(|| system.to_uppercase()), "current": if wahl.is_empty() { "@emulator" } else { wahl }, "name": name, "targets": v })
+    // Debuggen nur, wo das Ziel es kann: sonst bleibt der Knopf aus und nennt den Grund (nie still ein anderes Ziel starten); dieselbe Regel gilt je Eintrag der Zielauswahl („kein Debuggen“)
+    let grund_zu = |id: &str, name: &str| -> Option<String> {
+        let art = if id == "@denise" { Some("denise".to_string()) } else if id == "@emulator" { Some(einst.emulator_for(system).kind) } else { None };
+        match art {
+            Some(k) => (!k.is_empty() && vc_ide::emulators::for_kind(&k).is_some_and(|e| !e.caps.can_debug())).then(|| vc_i18n::t!("dbgui-ziel-ohne-debug", ziel = name).to_string()),
+            None => einst.machine(id).filter(|m| m.kind == "mega65" && matches!(vc_ide::mega65net::debug_schnittstelle(m), Err(vc_ide::mega65net::DebugSperre::NurUsb))).map(|_| vc_i18n::t!("dbgui-ziel-ohne-debug", ziel = name).to_string()),
+        }
+    };
+    let eintrag = |id: &str, name: String| { let kann = grund_zu(id, &name).is_none(); json!({ "id": id, "name": name, "debug": kann }) };
+    let mut v = vec![eintrag("@emulator", emu.clone())];
+    // Denise (nur C64, nur Starten): zusätzlich wählbar, solange es nicht ohnehin der Standard-Emulator ist
+    let denise = system == "c64" && vc_ide::emulators::enabled("denise") && einst.emulator_for("c64").kind != "denise";
+    if denise { v.push(eintrag("@denise", vc_ide::targets::kind_label("denise").to_string())); }
+    for m in einst.machines_for(system) { v.push(eintrag(&m.id, zielname(m))); }
+    let start = einst.start_machine(wahl, system);
+    let denise_gewaehlt = denise && wahl == "@denise";
+    let name = if denise_gewaehlt { vc_ide::targets::kind_label("denise").to_string() } else { start.map(zielname).unwrap_or_else(|| emu.clone()) };
+    let gewaehlt = einst.machine(wahl).map_or(wahl, |m| m.id.as_str());   // zusammengeführter Eintrag: die neue Kennung
+    // ohne Wahl in der Kopfzeile gilt das eingestellte Startziel des Systems: der Haken steht dort, wo auch der Knopf hinweist (dev#125)
+    let aktuell = if wahl.is_empty() { start.map_or("@emulator", |m| m.id.as_str()) } else if wahl == "@denise" && !denise { "@emulator" } else { gewaehlt };
+    let grund = grund_zu(aktuell, &name);
+    json!({ "system": vc_ide::targets::system(system).map(|s| s.name()).unwrap_or_else(|| system.to_uppercase()), "current": aktuell, "name": name, "targets": v, "debug": grund.is_none(), "debugGrund": grund })
+}
+
+/// Warum das gewählte Startziel nicht debuggt werden kann (`None`: es geht)
+pub fn debug_grund(einst: &vc_ide::settings::Settings, system: &str, wahl: &str) -> Option<String> {
+    ziele_aus(einst, system, wahl)["debugGrund"].as_str().map(String::from)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test] fn ohne_wahl_steht_der_haken_beim_eingestellten_startziel() {
+        let m = vc_ide::settings::Machine { id: "m1".into(), name: "MEGA65".into(), kind: "mega65".into(), target: "mega65".into(), ..Default::default() };
+        let mut e = vc_ide::settings::Settings::default(); e.add_target("mega65"); e.machines.push(m);
+        assert_eq!(ziele_aus(&e, "mega65", "")["current"], "@emulator", "ohne eingestelltes Startziel gilt der Emulator");
+        e.target_mut("mega65").unwrap().start_on = "m1".into();
+        let z = ziele_aus(&e, "mega65", "");
+        assert_eq!(z["current"], "m1", "Haken und Knopf nennen dasselbe Ziel"); assert!(z["name"].as_str().unwrap().contains("MEGA65"));
+        assert_eq!(ziele_aus(&e, "mega65", "@emulator")["current"], "@emulator", "die Wahl in der Kopfzeile geht vor");
+    }
+    #[test] fn denise_ist_im_zielmenue_des_c64_wenn_es_nicht_der_standard_ist() {
+        let mut e = vc_ide::settings::Settings::default(); e.add_target("c64");
+        let z = ziele_aus(&e, "c64", "");
+        let ids: Vec<&str> = z["targets"].as_array().unwrap().iter().map(|t| t["id"].as_str().unwrap()).collect();
+        assert_eq!(ids, ["@emulator", "@denise"]);
+        assert_eq!((z["current"].as_str(), z["name"].as_str().is_some_and(|n| n.contains("VICE"))), (Some("@emulator"), true));
+        let z = ziele_aus(&e, "c64", "@denise");
+        assert_eq!((z["current"].as_str(), z["name"].as_str()), (Some("@denise"), Some("Denise")));
+        // andere Systeme kennen Denise nicht
+        e.add_target("atari8");
+        assert!(ziele_aus(&e, "atari8", "")["targets"].as_array().unwrap().iter().all(|t| t["id"] != "@denise"));
+        // ist Denise der Standard-Emulator, steht es schon als „Emulator“ da: kein zweiter Eintrag
+        let t = e.target_mut("c64").unwrap(); let id = t.add_emulator("denise"); t.set_standard(&id);
+        let ids: Vec<String> = ziele_aus(&e, "c64", "")["targets"].as_array().unwrap().iter().map(|t| t["id"].as_str().unwrap().to_string()).collect();
+        assert_eq!(ids, ["@emulator"]);
+    }
+    #[test] fn ziel_ohne_debugger_sperrt_das_debuggen() {
+        let mut e = vc_ide::settings::Settings::default(); e.add_target("c64");
+        assert_eq!(ziele_aus(&e, "c64", "")["debug"], true, "VICE kann debuggen");
+        let z = ziele_aus(&e, "c64", "@denise");
+        assert_eq!(z["debug"], false); assert!(z["debugGrund"].as_str().unwrap().contains("Denise"));
+        assert!(debug_grund(&e, "c64", "@denise").is_some() && debug_grund(&e, "c64", "@emulator").is_none());
+        // jedes Ziel der Auswahl trägt sein eigenes `debug` (Anzeige „kein Debuggen“ im Menü), unabhängig vom gewählten
+        let je: Vec<(String, bool)> = z["targets"].as_array().unwrap().iter().map(|t| (t["id"].as_str().unwrap().to_string(), t["debug"].as_bool().unwrap())).collect();
+        assert_eq!(je, [("@emulator".to_string(), true), ("@denise".to_string(), false)]);
+        assert_eq!(ziele_aus(&e, "c64", "@emulator")["targets"], z["targets"], "die Wahl ändert die Einträge nicht");
+        // ist Denise der Standard-Emulator, gilt es auch für „Emulator“
+        let t = e.target_mut("c64").unwrap(); let id = t.add_emulator("denise"); t.set_standard(&id);
+        assert!(debug_grund(&e, "c64", "@emulator").is_some());
+    }
     #[test] fn projektwechsel_vergisst_bau_und_startziel() {
         let b = Bau::default(); *b.ziel.lock().unwrap() = "u64".into(); *b.info.lock().unwrap() = Info::aus(Path::new("/p"), &json!({ "ok": true, "file": "a.asm", "target": "c64", "artifact": "build/a.prg" }));
         assert!(b.info.lock().unwrap().is_some());

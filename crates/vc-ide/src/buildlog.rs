@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Bauprotokoll: der Ablauf eines Builds als Folge von Stufen (mit Dauer, Meldungen und den beteiligten Dateien, auch Zwischendateien).
+//! Build-Protokoll: der Ablauf eines Builds als Folge von Stufen (mit Dauer, Meldungen und den beteiligten Dateien, auch Zwischendateien).
 use serde_json::{json, Value};
 use std::path::Path;
 use std::time::Instant;

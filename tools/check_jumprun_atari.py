@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Prüft, dass das gebaute Atari-Beispiel jumprun jedes der vier Bilder so zeichnet, wie es die Kunstdaten (tools/jumprun_art.py) verlangen.
+"""Prüft, dass das Atari-Beispiel jumprun aus dem Build jedes der vier Bilder so zeichnet, wie es die Kunstdaten (tools/jumprun_art.py) verlangen.
 
 Das Programm läuft in atari800 (Text-Monitor über stdin/stdout, nur eine Instanz; sie wird danach beendet). Der Läufer setzt einen Haltepunkt auf hero_update
 und liest bei jedem Halt den Bildschirmspeicher ($4000, 24 x 40 Zeichencodes) und die Bildnummer (lvl); sind alle vier Bilder gelesen, endet der Lauf.
-Die Sollwerte rechnet das Skript selbst aus den Kunstdaten (Kachel t: Zeichen 1+(t-1)*4+k, mit gesetztem Bit 7 bei Gras und Busch, Kachel 0: Zeichen 0).
+Die Sollwerte rechnet das Skript selbst aus den Kunstdaten (Tile t: Zeichen 1+(t-1)*4+k, mit gesetztem Bit 7 bei Gras und Busch, Tile 0: Zeichen 0).
 Verglichen werden die Zeilen 1 bis 22 ganz sowie Zeile 0 (Spalte 0 und 34-39) und Zeile 23 (Spalten 0-6 und 32-39); den Rest schreibt die HAL (Statuszeile, Laufschrift).
 Aufruf (im Repository-Wurzelverzeichnis, nach `vcc build examples/atari/jumprun`):
     python3 tools/check_jumprun_atari.py [--xex build/jumprun.xex] [--sym build/jumprun.sym.txt] [--atari800 pfad/zu/atari800] [--dump ref.json]

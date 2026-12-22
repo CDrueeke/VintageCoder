@@ -26,7 +26,7 @@ const warte = (ms = 600) => page.waitForTimeout(ms);
 const befehl = async (id) => { await page.evaluate((x) => { void window.__vc.runCommand(x); }, id); await warte(); };
 const dlg = () => page.locator("dialog[open]");
 
-await page.goto("http://127.0.0.1:1420/?bridge=17420"); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
+await page.goto(`http://127.0.0.1:${process.env.VC_E2E_VITE ?? 1420}/?bridge=${process.env.VC_E2E_BRIDGE ?? 17420}`); await page.waitForFunction(() => window.__vc && window.__vc.ui.ready);
 await page.evaluate(async () => { await window.__vc.setLanguage("de"); });
 ok((await page.locator("[data-start=paket]").count()) === 1, "Startseite: Karte „Paket öffnen“");
 await snap("paket-startseite");
@@ -56,7 +56,7 @@ await dlg().locator("[data-pk=roms]").uncheck(); await warte(700);
 ok(!/kernal\.rom/.test(await dlg().locator("[data-pk=liste]").innerText()), "Ohne ROMs fehlt die Datei in der Liste");
 await dlg().locator("[data-pk=roms]").check(); await warte(700);
 await dlg().locator("[data-pk-vorgabe=fehlerbericht]").click(); await warte(700);
-ok((await dlg().locator("[data-pk=bericht]").count()) === 1 && (await dlg().locator("[data-pk=build]").isChecked()), "Fehlerbericht: Textfeld und Bauergebnisse");
+ok((await dlg().locator("[data-pk=bericht]").count()) === 1 && (await dlg().locator("[data-pk=build]").isChecked()), "Fehlerbericht: Textfeld und Build-Ergebnisse");
 await snap("paket-dialog-fehlerbericht");
 await dlg().locator("[data-pk-vorgabe=weitergabe]").click(); await warte(700);
 await dlg().locator("[data-pk=bestaetigt]").check(); await snap("paket-dialog-export");
@@ -86,7 +86,7 @@ ok(!existsSync(join(neu, "roms/c64/kernal.rom")) && existsSync(join(work, "src",
 
 // Englisch
 await page.evaluate(async () => { await window.__vc.setLanguage("en"); }); await warte(900);
-ok(/ROMs in the project/.test(await page.locator("[data-pj-karte=roms]").innerText()), "Englisch: ROM-Karte");
+ok(/ROMs in the project/i.test(await page.locator("[data-pj-karte=roms]").innerText()), "Englisch: ROM-Karte");
 await befehl("nav:projekt:export");
 await page.locator("[data-pj=paket-sichern]").click(); await warte(900);
 ok(/Save project as package/.test(await dlg().innerText()) && !/paketui-/.test(await dlg().innerText()), "Englisch: Exportdialog");

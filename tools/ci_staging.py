@@ -3,7 +3,7 @@
 """Staging-Pruefung je Testauswahl (Konzept Release-Auswahl, Abschnitt 9, Etappe 5).
 
 Fuer jede Datei unter tools/testdata/*.md (Testauswahlen, keine benannten Voreinstellungen): `release.py stage` fuer das eigene
-Betriebssystem mit --verify-build (jedes auszuliefernde Beispiel wird gebaut, Verbotsscan), dann mit dem Staging-`vcc`:
+Betriebssystem mit --verify-build (für jedes auszuliefernde Beispiel läuft der Build, Verbotsscan), dann mit dem Staging-`vcc`:
   * data/release.json nennt genau die gewaehlten Anbindungen und Zielsysteme,
   * `vcc emulator list` zeigt genau die gewaehlten Emulatoren, abgewaehlte melden „nicht im Paket enthalten“ (Rueckgabewert 1),
   * `vcc new` + `vcc build` je gewaehltem Zielsystem gelingt, ein abgewaehltes Zielsystem wird mit Rueckgabewert 2 abgelehnt,
@@ -15,7 +15,7 @@ import argparse, glob, json, os, shutil, subprocess, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import release  # noqa: E402  (stage_layout: Linux hat einen FHS-Baum, sonst liegen data/ und bin/ im Staging-Ordner)
-EMULATORS = ["vice", "atari800", "altirra", "fujisan", "xemu"]
+EMULATORS = ["vice", "atari800", "altirra", "fujisan", "xemu", "denise"]
 TARGETS = ["c64", "atari8", "mega65", "plus4", "c128", "vic20", "pet"]
 HOST = {"darwin": "macos", "win32": "windows"}.get(sys.platform, "linux")
 
@@ -41,7 +41,7 @@ def check_selection(path, bin_dir, verbose, oberflaeche="egui"):
         links, targets = set(sel["links"]), set(sel["targets"])
         vcc = os.path.join(lay["bin"], release.exe_name("vcc", HOST))
         env = {k: v for k, v in os.environ.items() if not k.startswith("VC_")}
-        env.update(HOME=tmp, USERPROFILE=tmp, APPDATA=os.path.join(tmp, "appdata"), XDG_CONFIG_HOME=os.path.join(tmp, "cfg"), XDG_DATA_HOME=os.path.join(tmp, "data"))
+        env.update(VC_LANG="de", HOME=tmp, USERPROFILE=tmp, APPDATA=os.path.join(tmp, "appdata"), XDG_CONFIG_HOME=os.path.join(tmp, "cfg"), XDG_DATA_HOME=os.path.join(tmp, "data"))
 
         def vcc_run(*a):
             return run([vcc] + list(a), env, tmp)

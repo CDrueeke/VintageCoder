@@ -27,7 +27,7 @@ fn eingebettet(name: &str) -> Vec<u8> { std::fs::read(Path::new(env!("CARGO_MANI
 
 #[test]
 fn eingebettete_ethlets_sind_die_uebersetzten_quellen() {
-    for (name, code) in [("echo", ethlet::CODE_ECHO), ("schreiben", ethlet::CODE_SCHREIBEN), ("springen", ethlet::CODE_SPRINGEN), ("basicstart", ethlet::CODE_BASICSTART), ("sdlesen", ethlet::CODE_SDLESEN), ("sdschreiben", ethlet::CODE_SDSCHREIBEN), ("einhaengen", ethlet::CODE_EINHAENGEN)] {
+    for (name, code) in [("echo", ethlet::CODE_ECHO), ("schreiben", ethlet::CODE_SCHREIBEN), ("springen", ethlet::CODE_SPRINGEN), ("basicstart", ethlet::CODE_BASICSTART), ("sdlesen", ethlet::CODE_SDLESEN), ("sdschreiben", ethlet::CODE_SDSCHREIBEN), ("einhaengen", ethlet::CODE_EINHAENGEN), ("einhaengen9", ethlet::CODE_EINHAENGEN9), ("einhaengenordner", ethlet::CODE_EINHAENGEN_ORDNER), ("einhaengenordner9", ethlet::CODE_EINHAENGEN_ORDNER9)] {
         let (bin, _) = assemble(name);
         assert_eq!(bin, code, "{name}: crates/vc-emu/ethlets/{name}.bin ist veraltet (neu übersetzen: vcc asm data/mega65/ethlets/{name}.asm --target mega65 --format bin -o …)");
         assert_eq!(eingebettet(name), bin);
@@ -47,6 +47,10 @@ fn lage_der_felder_stimmt_mit_den_marken_ueberein() {
     assert_eq!(marke(&inc, "folge"), ethlet::FOLGE);
     assert_eq!(marke(&inc, "daten"), ethlet::DATEN);
     assert_eq!(bin[ethlet::SCHREIBEN_ZIEL_MB - 1], 0x81, "vor dem Ziel-Megabyte steht der Optionscode $81");
+    for n in ["einhaengenordner", "einhaengenordner9"] {
+        let (_, inc) = assemble(n);
+        assert_eq!((marke(&inc, "name"), marke(&inc, "zahl"), marke(&inc, "ordner")), (ethlet::DATEN, ethlet::ORDNER_ZAHL, ethlet::ORDNER), "{n}");
+    }
     let (_, inc) = assemble("springen");
     assert_eq!(marke(&inc, "ziel_ende") - 2, ethlet::SPRINGEN_ZIEL);
 }

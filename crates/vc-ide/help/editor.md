@@ -15,12 +15,15 @@ Dateien mit der Endung `.md` oder `.markdown` (Notizen, `README.md`) zeigt der E
 Pfeile neben den Zeilennummern falten Blöcke (`.macro`, `.if`, `.repeat`, `while`, `for` …); ein Klick klappt zu oder wieder auf. **Alles falten** und **Alles entfalten** klappen alle Abschnitte auf einmal zu oder auf (Befehlspalette und Rechtsklick, ohne Kürzel).
 
 ## Weitere Bedienung
-- Klick auf die schmale Spalte neben den Zeilennummern setzt einen Haltepunkt; **F9** schaltet ihn in der Cursorzeile um. Der Haltepunkt wirkt beim Debuggen, siehe [Haltepunkte](help:breakpoints).
-- **F12** (Bearbeiten ▸ Suchen und Ersetzen ▸ Gehe zu Definition) springt zur Definition des Symbols unter dem Cursor, auch in andere Dateien (nur Assembler).
+- Klick auf die Zeilennummer setzt einen Haltepunkt (rote Kapsel hinter der Nummer), Umschalt-Klick ein Lesezeichen (blauer Balken unter der Nummer); **F9** schaltet den Haltepunkt in der Cursorzeile um. Fehler zeigt eine Wellenlinie unter der Nummer, Warnungen eine Doppellinie. Der Haltepunkt wirkt beim Debuggen, siehe [Haltepunkte](help:breakpoints).
+- **F12** (Bearbeiten ▸ Suchen und Ersetzen ▸ Gehe zu Definition) springt zur Definition des Symbols unter dem Cursor, auch in andere Dateien (nur Assembler). Dateien der Systembibliothek (`#include <system/datei>`) öffnen sich schreibgeschützt.
 - **Cmd/Strg+.** bietet Korrekturen zu einer Meldung an.
 - **Lesezeichen** setzt du mit Cmd/Strg+Alt+K; Cmd/Strg+Alt+J springt zum nächsten, Cmd/Strg+Alt+H zum vorigen.
 - **Kommentar umschalten:** Cmd/Strg+Alt+C.
 - **Cmd/Strg+S** speichert die Datei, **Cmd/Strg+Alt+S** alle geänderten Dateien.
+
+## Reiter in einem eigenen Fenster
+Einen Reiter kannst du aus dem Fenster **herausziehen**: Fasse ihn mit der Maus, ziehe ihn über die Fensterkante hinaus und lass ihn dort los. Solange du außerhalb bist, zeigt der Reiter einen gestrichelten Rahmen mit dem Symbol „herauslösen“, und neben den Reitern steht, was beim Loslassen geschieht („Loslassen: eigenes Fenster“). Loslassen außerhalb schickt den Reiter immer ins **andere Fenster**: aus dem Hauptfenster ins Code-Fenster (es öffnet sich bei Bedarf), aus dem Code-Fenster zurück ins Hauptfenster; der letzte Reiter schließt das Code-Fenster. **Esc** bricht das Ziehen ab, ohne etwas zu ändern. Text, Rückgängig und der Punkt „ungespeichert“ ziehen mit; schreibgeschützte Reiter bleiben. Ohne Maus: **Cmd/Strg+Alt+A** oder der Eintrag „In eigenem Fenster öffnen“ im Kontextmenü des Reiters.
 
 ## Dateien ins Projekt ziehen
 Dateien aus Finder oder Explorer auf das Fenster ziehen: Eine Fläche „Dateien hier ablegen, um sie zu öffnen“ erscheint. Textdateien aus dem Projekt öffnen gleich; liegt eine Datei außerhalb des Projekts, fragt VintageCoder „Ins Projekt kopieren und öffnen?“ (**Kopieren und öffnen**). Eine Projektdatei (`.vcprj`) öffnet das Projekt, ein Diskettenabbild öffnet im [Disk-Editor](help:disks). Ohne geöffnetes Projekt lassen sich Dateien nicht ablegen.
@@ -36,6 +39,15 @@ Verlässt du eine **bearbeitete** Zeile (Cursor in eine andere Zeile, Enter, Mau
 
 **BASIC (`.bas`, `.lst`)**
 - Ein Leerzeichen hinter der Zeilennummer, Mehrfachleerzeichen außerhalb von Strings zusammengefasst; der Text hinter `REM` bleibt unverändert. Keine Einrückung.
+
+## ToDo-Anmerkungen
+Ein Kommentar, der mit einer **Marke** beginnt, wird im Editor eingefärbt und in der Ablage unter **ToDo** aufgelistet. Die Marken sind `TODO`, `FIXME`, `HACK`, `XXX` und `NOTE`; sie müssen großgeschrieben, ein ganzes Wort und der Anfang des Kommentars sein (`; TODO: Ton einbauen`, `REM FIXME falsche Zeile`). Ein „TODO“ mitten im Kommentar zählt nicht.
+
+- **Zwei Farben:** *Aufgabe* (TODO, NOTE) und *Mangel* (FIXME, HACK, XXX). Zusätzlich unterscheidet die Form: Marken sind fett und hinterlegt, FIXME ist gepunktet unterstrichen. Die Farben änderst du unter **Einstellungen ▸ Syntaxfarben**.
+- **Liste:** Die Ablage **ToDo** durchsucht das ganze Projekt. Filterknöpfe zeigen eine Marke, **Nur diese Datei** beschränkt auf den aktiven Reiter. Ein Klick springt zur Zeile; Rechtsklick kopiert einen Eintrag. Die Zahl steht am Reiter und in der Statuszeile. ToDo-Anmerkungen erscheinen nicht als Problem.
+- **Springen:** **Nächstes ToDo** (Cmd/Strg+Alt+L) und **Voriges ToDo** (Cmd/Strg+Alt+Umschalt+L), Menü **Projekt ▸ ToDo**.
+- **ToDo-Datei erzeugen:** schreibt die Liste als Markdown ins Projekt (Voreinstellung `TODO.md`, nach Marke gruppiert, `- [ ] datei.asm:42 – Text`). Ersetzt wird nur der Bereich zwischen den beiden Markierungszeilen `<!-- vintagecoder:todo:anfang -->` und `<!-- vintagecoder:todo:ende -->`; dein Text darum bleibt. Abhaken in der Datei wird beim nächsten Erzeugen überschrieben.
+- **Einstellungen:** unter **Einstellungen ▸ Editor**: ToDo ein oder aus, eigene Marken, Dateiname, je Marke eine Datei sowie automatisches Erzeugen beim Speichern oder beim Build (beides standardmäßig aus).
 
 ## Zeichenkodierung und Zeilenenden
 

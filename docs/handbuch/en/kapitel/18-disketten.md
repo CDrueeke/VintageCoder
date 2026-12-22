@@ -8,7 +8,7 @@ siehe_auch: [projekte, bauen-starten, hardware, weitergeben, systeme]
 referenz: [disks, build, cli]
 teil: Part V: Disks, systems, hardware
 i18n_status: maschinell
-i18n_quelle: f9730748d10c
+i18n_quelle: c62ed2972e79
 ---
 
 # Disks
@@ -32,7 +32,7 @@ In VintageCoder you meet disks in two places. They do different things:
 | Place | Where | What for |
 |---|---|---|
 | **Disks of the project** | main section **Project**, page **Output**, card **Disks** | define which images are created when building and what is on them |
-| **Disk editor** | main section **Data**, second row **Disk** | open any image, look at it, check it, change it and take files out of it |
+| **Disk editor** | main section **Data**, menu **Disk** | open any image, look at it, check it, change it and take files out of it |
 
 > **Caution:** The images of a project are **build results**. Every build (**F7** and also **F5**) writes them anew from the list in the project file. Whatever you put into such an image with the disk editor, or whatever your program saves on it while running, is gone after the next build. If you want to keep it, copy the image file somewhere else first or save it in the disk editor with **Save as …**.
 
@@ -117,7 +117,7 @@ This is how you create an empty image:
 
 ### The layout
 
-![The area 'Data' with the page 'Disk' and the disk image beispiel.d64. On the left are the sections 'DISK', 'USAGE' and 'ACTIONS'. In the middle are the directory with the three files HUGO, GUMBO and MUSIK and the allocation map. On the right is the sector view 'SECTOR 18/0' as a hex dump.](bild:disk-studio "The disk editor with directory, allocation map and sector view.")
+![The area 'Data' with the page 'Disk' and the disk image beispiel.d64. On the left the list DISKS IN THE PROJECT, in the middle the directory with the three files HUGO, GUMBO and MUSIK and the allocation map, on the right the cards IMPORT, DISK, USAGE and SECTOR 18/0 as a hex dump.](bild:disk-studio "The disk editor with directory, allocation map and sector view.")
 
 | Area | Content |
 |---|---|
@@ -141,11 +141,11 @@ The buttons of the **Disk** card:
 
 **Checking a disk:** After **Check**, the field **Check report** says "No problems found." or has one line per finding.
 
-![The disk editor after the check: below the actions the Check report says 'No problems found.'](bild:disk-validieren "The check examines the BAM, the directory and the file chains and reports what it finds.")
+![The disk editor after the check: in the right column below USAGE the CHECK REPORT says 'No problems found.'](bild:disk-validieren "The check examines the BAM, the directory and the file chains and reports what it finds.")
 
 ### Add, sort and delete files
 
-1. **Add:** Click **Add files …** or drag a file from the project tree or the file manager onto the disk editor. *Expected:* The file is in the directory and “Image not saved” appears.
+1. **Add:** Click **Add files …** or drag a file from the project tree or the file manager onto the disk editor. If the disk editor is in its own window, drag a file from the project tree in the main window onto the note “Disk editor is in its own window”; it goes onto the disk that is open there. *Expected:* The file is in the directory and “Image not saved” appears.
 2. **Sort:** Drag a row to the place you want, use **Move up** and **Move down** or **Alt+Arrow up/down**.
 3. **Delete:** Select the row and press **Delete file** (key **Del**). Locked files, partitions and MyDOS folders with content stay.
 4. **Take back:** **Undo** and **Redo**.
@@ -224,8 +224,10 @@ What **Make start disk** does: the two disks swap places. Each keeps its image f
 |---|---|---|
 | **VICE** (C64, C128, Plus/4, C16, VIC-20) | is in drive 8, the program is started from it | in drive 9, 10 or 11, as set |
 | **atari800** | is in D1:; the program is started as without a disk | D2: to D4:, without gaps (D3: only if D2: is used too) |
-| **Altirra**, **Xemu** | is not inserted, only the program starts (with a note) | are not inserted |
-| real devices | see [Real hardware](kapitel:hardware) | are not inserted |
+| **Altirra** | is not inserted, only the program starts (with a note) | are not inserted |
+| **Xemu** (MEGA65) | is not inserted, only the program starts (with a note) | drive 9 only (D81 or D64) |
+| real MEGA65 | see [Real hardware](kapitel:hardware) | drive 9 only (Ethernet, built-in transfer) |
+| other real hardware | see [Real hardware](kapitel:hardware) | are not inserted |
 | Debugging (**F6**) | only the program, without a disk | are not inserted |
 
 If the started program is not on the start disk, VICE loads it straight into memory and still puts the disk in drive 8. Projects with Turbo BASIC XL boot their own disk, and modules (cartridges) start without the project disk.

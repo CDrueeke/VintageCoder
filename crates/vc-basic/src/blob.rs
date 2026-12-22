@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Maschinencode im nativen BASIC (Konzept „BASIC-Editor und Dialekte“, 6.3, Entscheidung B14): Direktive
-//! `#asm "datei.asm" [with "song.asm"]` und Marken des Codes im Programmtext als `asm.name` (wird beim Bauen durch die Dezimaladresse ersetzt).
+//! `#asm "datei.asm" [with "song.asm"]` und Marken des Codes im Programmtext als `asm.name` (wird beim Build durch die Dezimaladresse ersetzt).
 //!
 //! Der Kern hier ist **assemblerfrei**: Der Aufrufer reicht eine Funktion herein, die den Code übersetzt (in der IDE und in `vcc` ist das
 //! `vc_ide::blob::assemble_blobs`, die Technik des strukturierten BASIC). Die Platzierung:
@@ -44,6 +44,8 @@ pub enum Placement {
 /// Ergebnis mit Maschinencode
 pub struct Blobbed<T> {
     pub built: T,
+    /// Speicher, den Code aus `#asm` … `data` belegt (Adresse, Länge); leer, wenn er hinter dem BASIC-Text liegt
+    pub chunks: Vec<(u16, usize)>,
     /// Bytes hinter dem BASIC-Text (nur `Behind`; sie sind in `built.prg` schon enthalten)
     pub behind: Vec<u8>,
     pub base: usize,
@@ -135,6 +137,27 @@ pub fn find_blobs(src: &str, file: &str) -> Result<Vec<BlobReq>, Vec<Diagnostic>
         }
     }
     if errs.is_empty() { Ok(out) } else { Err(errs) }
+}
+
+/// Marken, die erst der Build anlegt (`@asm_name`, `@asm_name_data`, `@asm_data`): Sie stehen in keiner Quellzeile, ein Verweis darauf ist trotzdem gültig.
+/// Die Umwandlungen (`labels`) lassen solche Verweise stehen; ersetzt werden sie beim Übersetzen.
+pub(crate) fn build_labels<'a>(sources: impl IntoIterator<Item = &'a str>) -> std::collections::HashSet<String> {
+    let mut out = std::collections::HashSet::new();
+    for src in sources {
+        if src.lines().any(|l| matches!(crate::loader::parse_directive(l), crate::loader::Tail::Loader(_))) { out.insert(LOADER_LABELS.to_string()); }
+        for b in find_blobs(src, "").unwrap_or_default() {
+            match b.name { Some(n) => { out.insert(format!("asm_{n}_data")); out.insert(format!("asm_{n}")); } None => { out.insert("asm_data".to_string()); } }
+        }
+    }
+    out
+}
+
+/// Eintrag in [`build_labels`]: das Programm hat DATA-Loader, deren Marken `load_…` und `show_…` erst der Build anlegt
+pub(crate) const LOADER_LABELS: &str = "*loader";
+
+/// Ist `name` eine Marke, die erst der Build anlegt?
+pub(crate) fn is_build_label(built: &std::collections::HashSet<String>, name: &str) -> bool {
+    built.contains(name) || (built.contains(LOADER_LABELS) && (name.starts_with("load_") || name.starts_with("show_")))
 }
 
 /// Namen hinter `asm.` im Programmtext (klein, ohne Wiederholung), außer in Zeichenketten, nach `REM` und in `DATA`
@@ -261,7 +284,7 @@ fn check_range(text: &str, lines: usize, o: &PlainOptions, at: &BlobReq) -> Resu
 pub fn compile_plain_cbm_blobs(src: &str, d: &crate::Dialect, o: &PlainOptions, load: u16, place: Placement, asm: &mut AsmFn) -> Result<Blobbed<PlainCbm>, Vec<Diagnostic>> {
     let reqs = find_blobs(src, &o.file)?;
     let text = strip(src);
-    if reqs.is_empty() { return compile_plain_cbm(&text, d, o, load).map(|built| Blobbed { built, behind: vec![], base: 0, size: 0, symbols: vec![] }); }
+    if reqs.is_empty() { return compile_plain_cbm(&text, d, o, load).map(|built| Blobbed { built, chunks: vec![], behind: vec![], base: 0, size: 0, symbols: vec![] }); }
     let refs = asm_refs(&text);
     let place = match place {
         Placement::BehindOrTop { ceiling } if reqs.iter().any(|r| r.data) => return compile_cbm_top(&reqs, &text, &refs, d, o, load, ceiling, asm),
@@ -283,7 +306,7 @@ pub fn compile_plain_cbm_blobs(src: &str, d: &crate::Dialect, o: &PlainOptions, 
                 if end == addr {
                     if end + a.bytes.len() > 0xFFFF { return Err(vec![Diagnostic::error("B177", &reqs[0].src.0, reqs[0].src.1, msg!("diag-basic-b177-too-large", end = format!("{:05X}", end + a.bytes.len())))]); }
                     c.prg.extend_from_slice(&a.bytes);
-                    return Ok(Blobbed { size: a.bytes.len(), behind: a.bytes, base: addr, symbols: a.symbols, built: c });
+                    return Ok(Blobbed { chunks: vec![], size: a.bytes.len(), behind: a.bytes, base: addr, symbols: a.symbols, built: c });
                 }
                 addr = end;
             }
@@ -299,10 +322,12 @@ pub fn compile_plain_cbm_blobs(src: &str, d: &crate::Dialect, o: &PlainOptions, 
             let anfang = anfang(&a, base);
             let built = compile_plain_cbm(&full, d, &with_symbols(o, &refs, &a.symbols, anfang, &reqs[0], true)?, load)?;
             ueberlappt_text(&built.prg, load, &a, &reqs[0])?;
-            Ok(Blobbed { size: a.chunks.iter().map(|c| c.1.len()).sum(), behind: vec![], base: anfang, symbols: a.symbols, built })
+            Ok(Blobbed { chunks: ranges(&a), size: a.chunks.iter().map(|c| c.1.len()).sum(), behind: vec![], base: anfang, symbols: a.symbols, built })
         }
     }
 }
+
+fn ranges(a: &Assembled) -> Vec<(u16, usize)> { a.chunks.iter().map(|c| (c.0, c.1.len())).collect() }
 
 /// Anfang des Codes bei DATA-Zeilen: der tiefste Block (mit festem `.org` nicht der Standardplatz `base`)
 fn anfang(a: &Assembled, base: usize) -> usize { a.chunks.iter().map(|c| c.0 as usize).min().unwrap_or(base) }
@@ -330,14 +355,14 @@ fn compile_cbm_top(reqs: &[BlobReq], text: &str, refs: &[String], d: &crate::Dia
     let anfang = anfang(&a, base);
     let built = compile_plain_cbm(&full, d, &with_symbols(o, refs, &a.symbols, anfang, &reqs[0], true)?, load)?;
     ueberlappt_text(&built.prg, load, &a, &reqs[0])?;
-    Ok(Blobbed { size: a.chunks.iter().map(|c| c.1.len()).sum(), behind: vec![], base: anfang, symbols: a.symbols, built })
+    Ok(Blobbed { chunks: ranges(&a), size: a.chunks.iter().map(|c| c.1.len()).sum(), behind: vec![], base: anfang, symbols: a.symbols, built })
 }
 
 /// Natives Atari-BASIC mit `#asm`: der Code kommt als DATA-Zeilen (`Placement::Data(None)`: unter `$A000`, an einer Seitengrenze)
 pub fn compile_plain_atari_blobs(src: &str, d: &crate::atari::AtariDialect, o: &PlainOptions, asm: &mut AsmFn) -> Result<Blobbed<PlainAtari>, Vec<Diagnostic>> {
     let reqs = find_blobs(src, &o.file)?;
     let text = strip(src);
-    if reqs.is_empty() { return compile_plain_atari(&text, d, o).map(|built| Blobbed { built, behind: vec![], base: 0, size: 0, symbols: vec![] }); }
+    if reqs.is_empty() { return compile_plain_atari(&text, d, o).map(|built| Blobbed { built, chunks: vec![], behind: vec![], base: 0, size: 0, symbols: vec![] }); }
     let refs = asm_refs(&text);
     let probe = asm(&reqs, 0x6000, false)?;
     let base = (0xA000usize.saturating_sub(probe.bytes.len())) & 0xFF00;
@@ -347,5 +372,5 @@ pub fn compile_plain_atari_blobs(src: &str, d: &crate::atari::AtariDialect, o: &
     check_range(&text, block.lines().count(), o, &reqs[0])?;
     let full = format!("{}{}{}", text, if text.ends_with('\n') || text.is_empty() { "" } else { "\n" }, block);
     let built = compile_plain_atari(&full, d, &with_symbols(o, &refs, &a.symbols, base, &reqs[0], true)?)?;
-    Ok(Blobbed { size: a.chunks.iter().map(|c| c.1.len()).sum(), behind: vec![], base, symbols: a.symbols, built })
+    Ok(Blobbed { chunks: ranges(&a), size: a.chunks.iter().map(|c| c.1.len()).sum(), behind: vec![], base, symbols: a.symbols, built })
 }

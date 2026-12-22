@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Palette-Editor (E7): eine geöffnete Palettendatei (.vcpal) als Dokument im Kern; die Oberfläche hält nur den Anzeigezustand und sendet Absichten (nacheinander).
 // Die Befehle `pixel_apply`/`pixel_view`/`pixel_close` sind allgemein (DocStore), nur das Öffnen ist eigen (`palette_open`).
+import { externDokument, istExtern } from "./extern";
+import { fensterWirt } from "./fensterwirt";
 import { onLangChange } from "./i18n.svelte";
 import { call, callAny, type PaletteView, type TreeNode } from "./api";
-import { fail, setMode, setSub, toast, ui } from "./state.svelte";
+import { fail, schreibschutzMelden, setMode, setSub, toast, ui } from "./state.svelte";
 
 export const pal = $state({ docId: null as number | null, view: null as PaletteView | null, pending: 0, /** Rückfrage bei ungespeicherter Datei: danach auszuführen */ ask: null as null | (() => void | Promise<void>) });
 onLangChange(async () => { const id = pal.docId; if (id === null) return; try { pal.view = (await callAny("pixel_view", { docId: id })) as PaletteView; } catch { /* Ansicht bleibt */ } });   // Kern-Texte der Ansicht folgen der Sprache
@@ -16,6 +18,7 @@ export function paletteDateien(tree: TreeNode[] | undefined): string[] {
 }
 
 export async function openPalette(rel: string): Promise<void> {
+  if (await fensterWirt.umleiten("palette", { rel })) return;   // die Datei gehört in ein anderes Fenster (dev#116)
   if (pal.view?.rel === rel) { setMode("grafik"); setSub("grafik", "palette"); return; }
   if (pal.view?.dirty) { pal.ask = () => openPalette(rel); return; }
   try {
@@ -38,11 +41,20 @@ export function paletteOp(op: Record<string, unknown>): Promise<boolean> {
   const id = pal.docId; if (id === null) return Promise.resolve(false);
   pal.pending++;
   const r = kette.then(async () => {
+    void schreibschutzMelden();
     try { neueste = (await callAny("pixel_apply", { docId: id, op })) as PaletteView; return true; }
-    catch (e) { fail(e); try { neueste = (await callAny("pixel_view", { docId: id })) as PaletteView; } catch { /* weg */ } return false; }
+    catch (e) { if (!istExtern(e)) fail(e); try { neueste = (await callAny("pixel_view", { docId: id })) as PaletteView; } catch { /* weg */ } return istExtern(e) ? "extern" as const : false; }
   });
   kette = r;
-  return r.finally(() => { pal.pending--; if (pal.pending === 0 && neueste && pal.docId === id) { pal.view = neueste; neueste = null; } });
+  const fertig = r.finally(() => { pal.pending--; if (pal.pending === 0 && neueste && pal.docId === id) { pal.view = neueste; neueste = null; } });
+  return fertig.then((x) => {
+    if (x !== "extern") return x;
+    const rel = pal.view?.rel ?? "";
+    return externDokument(rel, () => paletteOp({ ...op, force: true }), async () => {
+      try { await closePalette(); const n = await callAny("palette_open", { rel }) as { docId: number; view: PaletteView }; pal.docId = n.docId; pal.view = n.view; return true; }
+      catch (e) { fail(e); return false; }
+    });
+  });
 }
 export const setSel = (i: number): Promise<boolean> => paletteOp({ kind: "sel", i });
 export const setKanal = (k: number, v: number): Promise<boolean> => paletteOp({ kind: "kanal", k, v });

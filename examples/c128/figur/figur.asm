@@ -4,10 +4,10 @@
 ; Bit besteht aus ZWEI Sprites übereinander: unten ein mehrfarbiges (12 breite Punkte, 3 Farben) für den Körper,
 ; darüber ein einfarbiges mit doppelter Auflösung (24 Punkte) für Umriss, Augen und Mund. Zwei Laufbilder wechseln,
 ; solange du ihn bewegst.
-; Bedienung: F5 baut und startet. Joystick (Port 2) oder die Tasten Z (links), X (rechts), Q (hoch), A (runter).
+; Bedienung: F5 startet den Build und dann das Programm. Joystick (Port 2) oder die Tasten Z (links), X (rechts), Q (hoch), A (runter).
 ; Mit der Leertaste oder dem Feuerknopf geht es zurück zum BASIC.
 ; DIESE DIREKTIVEN UND FUNKTIONEN VON VINTAGECODER (VCASM) KOMMEN VOR:
-;   .include "….vcsprite"  Mediendatei: der Assembler wandelt das Sprite aus dem Sprite-Editor beim Bauen selbst um
+;   .include "….vcsprite"  Mediendatei: der Assembler wandelt das Sprite aus dem Sprite-Editor beim Build selbst um
 ;                          und legt Konstanten an: bit_sprite, bit_mc1, bit_mc2 (Farben), bit_count (Bilder)
 ;   #include <...>         Systembibliothek: Eingabe (input_poll, IN_LEFT ...) und Zeit (wait_frame)
 ;   ld16                   Makro aus <common/types.asm>: einen 16-Bit-Wert in zwei Bytes schreiben
@@ -218,6 +218,6 @@ keys:   .byte 0
 #include <c128/timing.asm>
 
 .assert * <= $2000, "Programm reicht in die Sprite-Daten"
-; Sprite-Daten auf einer 64-Byte-Grenze. .include mit einer .vcsprite-Datei legt die Marke "bit" an.
+; Sprite-Daten auf einer 64-Byte-Grenze. .include mit einer .vcsprite-Datei legt das Label "bit" an.
 .org $2000
 .include "graphics/bit.vcsprite"

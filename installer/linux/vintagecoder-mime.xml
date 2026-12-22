@@ -21,7 +21,7 @@
   <mime-type type="application/x-vintagecoder-pack">
     <comment>VintageCoder package</comment>
     <comment xml:lang="de">VintageCoder-Paket</comment>
-    <icon name="vintagecoder"/>
+    <icon name="application-x-vintagecoder-pack"/>
     <glob pattern="*.vcpack"/>
   </mime-type>
 </mime-info>

@@ -1,12 +1,12 @@
-; Gemeinsamer Teil des Beispiels tiles_demo (C128 (VIC-IIe, 40 Spalten)): zeigt die Kachel-Bibliothek (#include <c128/tiles.asm>) und enthält die
-; Prüfroutinen für vcc test. Die vier Programme tiles_demo_*.asm unterscheiden sich nur in Kachelgröße (DEMO_SET = 3 für
+; Gemeinsamer Teil des Beispiels tiles_demo (C128 (VIC-IIe, 40 Spalten)): zeigt die Tile-Bibliothek (#include <c128/tiles.asm>) und enthält die
+; Prüfroutinen für vcc test. Die vier Programme tiles_demo_*.asm unterscheiden sich nur in Tile-Größe (DEMO_SET = 3 für
 ; 3x2, 2 für 2x2), TILE_SMC und TILE_MAPRAM; sie legen diese Schalter fest und binden dann diese Datei ein.
 ; Erzeugt von tools/gen_tiles_demo.py (nicht von Hand ändern).
 .target c128
 .cpu 8502 { illegals = deny }
 #include <c128/tiles.asm>
 
-; ZP für die Prüfroutinen (außerhalb der Kachelgruppe $F7-$FE)
+; ZP für die Prüfroutinen (außerhalb der Tile-Gruppe $F7-$FE)
 .const ZP_CRC = $22             ; CRC-16 (2 Byte)
 .const ZP_PTR = $24             ; Zeiger auf die zu prüfenden Daten (2 Byte)
 .const ZP_X   = $26
@@ -28,7 +28,7 @@ start:  jmp main
 .endif
 
 .ifndef DEMO_RLE
-.const DEMO_RLE = 0                ; 1 = Karten lauflängenkodiert (levels_rle_*), TILE_RLE und TILE_MAPRAM kommen aus der Programmdatei
+.const DEMO_RLE = 0                ; 1 = Maps lauflängenkodiert (levels_rle_*), TILE_RLE und TILE_MAPRAM kommen aus der Programmdatei
 .endif
 .if DEMO_RLE
         tiles_use hg_c0, hg_col, hg_props, hg_tw, hg_th, hg_count, levels_rle_lo, levels_rle_hi, levels_tiles_w, levels_tiles_h
@@ -46,13 +46,13 @@ main:
         sta VIC_BGCOLOR0
         jsr clear_all
         screen_draw lv1_id          ; Screen 0 wählen und zeichnen
-        tile_draw 3, 5, 2           ; Kachel 3 an Kachelposition (5, 2), nur Konstanten
+        tile_draw 3, 5, 2           ; Tile 3 an Tile-Position (5, 2), nur Konstanten
         tile_draw_color 1, 0, 0, 7
-        tile_fill 4, FX, FY, 2, 2   ; 2 x 2 Kacheln der Kachel 4
+        tile_fill 4, FX, FY, 2, 2   ; 2 x 2 Tiles des Tiles 4
         lda #1
         ldx #4
         ldy #6
-        jsr tile_put                ; Laufzeit: A = Kachel, X = Spalte, Y = Zeile
+        jsr tile_put                ; Laufzeit: A = Tile, X = Spalte, Y = Zeile
         jmp *
 
 ; ---------------------------------------------------------------- Prüfroutinen (Aufruf durch vcc test, siehe tiles_*.vctest)
@@ -162,7 +162,7 @@ t_draw_only:                        ; nur das Zeichnen (für die Zyklenmessung)
         screen_draw lv2_id
         rts
 
-t_rows:                             ; Kachelzeilen 3..5 von Screen 3
+t_rows:                             ; Tile-Zeilen 3..5 von Screen 3
         jsr clear_all
         screen_select lv3_id
         lda #3
@@ -193,7 +193,7 @@ t_puts:
         jsr tile_put
         check EXP_PUT_SCR, EXP_PUT_COL
 
-; t_erase - tile_erase: Screen 1 (lv2_id) wählen, nur die Karten-Kacheln bei (3,4) und rechts unten zeichnen; Ausgabe wie t_screen1.
+; t_erase - tile_erase: Screen 1 (lv2_id) wählen, nur die Map-Tiles bei (3,4) und rechts unten zeichnen; Ausgabe wie t_screen1.
 t_erase:
         jsr clear_all
         screen_select lv2_id
@@ -205,19 +205,19 @@ t_erase:
         jsr tile_erase
         check EXP_ERASE_SCR, EXP_ERASE_COL
 
-; t_erase_at - tile_erase einzeln für den Test: ZP_X, ZP_Y = Kachelposition (Screen 1 ist schon gewählt, siehe setup mem).
+; t_erase_at - tile_erase einzeln für den Test: ZP_X, ZP_Y = Tile-Position (Screen 1 ist schon gewählt, siehe setup mem).
 t_erase_at:
         jsr tile_erase
         rts
 
-; t_restore - tile_restore (Rechteck 4 x 3 ab (2,1) aus der Karte von Screen 1); Ausgabe wie t_screen1.
+; t_restore - tile_restore (Rechteck 4 x 3 ab (2,1) aus der Map von Screen 1); Ausgabe wie t_screen1.
 t_restore:
         jsr clear_all
         screen_select lv2_id
         tile_restore 2, 1, 4, 3
         check EXP_RESTORE_SCR, EXP_RESTORE_COL
 
-; t_restore_bg - Hintergrundwiederherstellung: Screen 1 zeichnen, eine Figur (Kachel 4, 3 x 2) darüber setzen, dann das Rechteck neu
+; t_restore_bg - Hintergrundwiederherstellung: Screen 1 zeichnen, eine Figur (Tile 4, 3 x 2) darüber setzen, dann das Rechteck neu
 ;   zeichnen; das Ergebnis muss wieder Screen 1 sein.
 t_restore_bg:
         jsr clear_all
@@ -226,14 +226,14 @@ t_restore_bg:
         tile_restore 2, 2, 3, 2
         check EXP_S1_SCR, EXP_S1_COL
 
-; t_row - tile_row: Kachelzeile 5 mit Kachel 3 füllen; Ausgabe wie t_screen1.
+; t_row - tile_row: Tile-Zeile 5 mit Tile 3 füllen; Ausgabe wie t_screen1.
 t_row:
         jsr clear_all
         tile_row 5, 3
         check EXP_ROW_SCR, EXP_ROW_COL
 
 
-t_map_get:                          ; X = Spalte, Y = Zeile von Screen 2 (lv2_id) -> A = Kachelnummer
+t_map_get:                          ; X = Spalte, Y = Zeile von Screen 2 (lv2_id) -> A = Tile-Nummer
         stx ZP_X
         sty ZP_Y
         screen_select lv2_id
@@ -251,4 +251,4 @@ t_prop:
 
 ; ---------------------------------------------------------------- Laufzeit der Bibliothek (einmal, hinter dem Programm)
         tiles_runtime
-        .assert * <= $3000, "Programm überschreitet die Grenze des freien Speichers (Bildschirm, Display-Liste oder Karte)"
+        .assert * <= $3000, "Programm überschreitet die Grenze des freien Speichers (Bildschirm, Display-Liste oder Map)"

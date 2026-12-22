@@ -1,4 +1,4 @@
-﻿; script1.inc - Eingabeskript fuer den Testbetrieb (-D SCRIPT=1): Titelbild: zwei Spieler, gleichzeitig (zwei Joysticks), Tempo 6, Start; dann Figur 0
+; script1.inc - Eingabeskript fuer den Testbetrieb (-D SCRIPT=1): Titelbild: zwei Spieler, gleichzeitig (zwei Joysticks), Tempo 6, Start; dann Figur 0
 ; (Anschluss 1) laeuft nach rechts, Figur 1 (Anschluss 2) nach links, danach beide hoch.  Eintraege: Bilder, Maske Anschluss 1, Maske Anschluss 2
 ; (IN_UP 1, IN_DOWN 2, IN_LEFT 4, IN_RIGHT 8, IN_FIRE 16); Dauer 0 beendet das Skript.
         .byte 60, 0, 0                  ; warten

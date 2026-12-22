@@ -171,7 +171,8 @@ fn prec(op: &str) -> Option<u8> {
     })
 }
 
-pub fn is_builtin(n: &str) -> bool { func_arity(n).is_some() }
+/// `next` und `align` stehen nicht in `func_arity`: sie werden in `unary` eigens behandelt, weil sie den Programmzähler brauchen.
+pub fn is_builtin(n: &str) -> bool { func_arity(n).is_some() || matches!(n, "next" | "align") }
 
 /// Anzahl der Argumente (min, max) der eingebauten Funktionen
 fn func_arity(n: &str) -> Option<(usize, usize)> {

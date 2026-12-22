@@ -261,6 +261,96 @@ loop:   jsr init            ; main.loop - no conflict with init.loop
 ;= a9 01
 ```
 
+### How a name is looked up
+
+The assembler looks for a name in the innermost scope first, then in the surrounding ones, and globally last. This also holds for names that come further down: a label in your own block takes precedence over a label of the same name outside.
+
+```asm
+K = 1
+outer: {
+K = 2
+        .byte K, outer.K       ; your own name hides the outer one
+}
+        .byte K, outer.K
+;= 02 02 01 02
+```
+
+```asm
+target: nop
+block:  {
+        jmp target             ; means block.target although it only comes later
+target: nop
+}
+;= ea 4c 04 c0 ea
+```
+
+Local labels are only seen by the scope they are in. A local label from outside does not reach into an inner block; from outside you address it by its full name (`routine.l`).
+
+```asm error
+routine: nop
+.l:      nop
+{
+        jmp .l
+}
+```
+
+```text
+error[E202]: unknown symbol '.l' in '.l'
+```
+
+### What opens a scope and what does not
+
+| Construct | own scope |
+|---|---|
+| `name: {` ... `}` and `{` ... `}` | yes |
+| `.scope` ... `.endscope`, `.namespace` | yes |
+| `.include "file" as name` | yes |
+| `.if`, `.repeat`, `.for` | **no** |
+| macro call | no; for unique labels in the body use `@name` |
+
+So a label in a loop would be defined twice at every pass (**E204**). An anonymous block in the body solves this:
+
+```asm
+.for i in range(3)
+{
+loop:   dex
+        bne loop
+}
+.endfor
+;= ca d0 fd ca d0 fd ca d0 fd
+```
+
+Macros and your own functions are not bound to scopes: what is defined in a block applies everywhere afterwards. The anonymous labels `+` and `-` do not respect scope boundaries either. `.struct` and `.enum`, on the other hand, belong to the scope (`block.Point.size`).
+
+```asm
+block: {
+.macro twice
+        nop
+        nop
+.endmacro
+}
+        twice
+;= ea ea
+```
+
+### Variables in scopes
+
+`.var` in a block creates a new variable that only applies there. An assignment (`n = 2` or `.set n = 2`), however, changes the variable the assembler finds, so an outer one too.
+
+```asm
+.var n = 1
+{
+.var n = 2
+        .byte n
+}
+        .byte n
+{
+        n = 3
+}
+        .byte n
+;= 02 01 03
+```
+
 ### Include with a namespace
 
 `.include "lib/music.inc" as music` puts the content of the file in the scope `music`. From outside, the symbols are called `music.play`, `music.SPEED`. The file itself sees all global names (chip registers, your constants). You can include the same file several times under different names. Macros stay global. There is an example at [.include](help:asm-directives).

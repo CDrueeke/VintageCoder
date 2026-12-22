@@ -232,7 +232,7 @@ build-tokenisieren-und-ausgabe-schreiben = Tokenisieren und Ausgabe schreiben
 build-p1-bytes-prg-ladeadresse-load = { $p1 } Bytes (PRG, Ladeadresse ${ $load })
 
 # Kontext: build.rs, Err
-build-rel-dateityp-ext-ist-nicht-baubar = { $rel }: Dateityp '.{ $ext }' ist nicht baubar (unterstützt: .asm, .bas, .lst)
+build-rel-dateityp-ext-ist-nicht-baubar = { $rel }: Für den Dateityp '.{ $ext }' ist kein Build möglich (unterstützt: .asm, .bas, .lst)
 
 # Kontext: build.rs, Text
 build-gewaehlt = (gewählt)
@@ -259,13 +259,32 @@ build-bank-p1-2 = Bank { $p1 }
 build-expanded-head = ; Quelltext nach dem Einsetzen der Includes (erzeugt von VintageCoder, nur zum Nachlesen)
 build-sym-head = ; Symbole (Name, Wert hexadezimal, dezimal)
 build-nummerierung-start-p1-schritt-p2-projekt = Nummerierung aus dem Projekt: Start { $p1 }, Schrittweite { $p2 }
-build-bauoption-kompakt-aus-der-projektdatei = Bauoption „kompakt“ aus der Projektdatei
+build-bauoption-kompakt-aus-der-projektdatei = Build-Option „kompakt“ aus der Projektdatei
+build-bauoption-rem-weglassen = Build-Option „REM weglassen“ aus der Projektdatei
 
-# Kontext: Bauprotokoll, Medium beim Einbinden umgewandelt
+# Kontext: Build-Protokoll, Medium beim Einbinden umgewandelt
 # $p1: Mediendatei im Projekt | Beispiel: graphics/hero.vcsprite
 build-medium-umgewandelt-p1 = Medium umgewandelt: { $p1 }
 
-# Kontext: Bauprotokoll, Medium aus dem Zwischenspeicher
+# Kontext: Build-Protokoll, Medium aus dem Zwischenspeicher
 # $p1: Mediendatei im Projekt | Beispiel: graphics/hero.vcsprite
 build-medium-aus-zwischenspeicher-p1 = Medium aus dem Zwischenspeicher: { $p1 }
 build-medium-als-data-zeilen-eingebunden-p1 = Medium als DATA-Zeilen eingebunden: { $p1 }
+
+# Kontext: Build und Speichern in einem schreibgeschützten Projektordner (#59)
+# $path: Projektordner | Beispiel: /usr/share/vintagecoder/examples/c64/asm_block
+schreibschutz-klartext = Dieses Projekt liegt in einem schreibgeschützten Ordner ({ $path }). Build und Speichern sind dort nicht möglich. Lege eine Kopie an (Startseite: „Kopieren“) und arbeite in der Kopie.
+
+# Kontext: Build, DATA-Loader je Medium | $name: Name, $ziele: Adressbereiche
+build-loader-medium = Loader load_{ $name }: { $ziele }
+
+# VC-20: nur ein Teil des Zeichensatzes
+build-loader-zeichen = Zeichensatz: nur die ersten { $n } Zeichen werden geladen (Codes 0 bis 63)
+# Kontext: Build, DATA-Loader mit Schutzgrenze
+build-loader-schutz = Loader schützt den Speicher ({ $grenze }); frei bis dorthin: { $frei } Byte
+# Kontext: Build, DATA-Loader ohne Schutz
+build-loader-ohne-schutz = Loader braucht keinen Speicherschutz; frei: { $frei } Byte
+# Kontext: Build, geschätzte Ladezeit aller Loader
+build-loader-ladezeit = Laden dauert etwa { $sekunden } s
+
+build-zwischendatei-bmap = Zwischendatei: BASIC-Zeilen → Quelltext

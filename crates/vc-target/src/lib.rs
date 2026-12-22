@@ -6,6 +6,8 @@ use std::collections::HashMap;
 use std::path::Path;
 
 mod bank;
+mod chip;
+pub use chip::{chip_from_json, load_chip, load_chip_in, Bit, Chip, EnumVal, Group, Pair, Reg, Split, SplitPart};
 pub use bank::{BankBit, BankPreset, BankRegion, BankRegister, Banking, Page, PageCategory, PageKind};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -167,8 +169,18 @@ pub struct Op {
     pub cycles: u8,
     pub page_cross: bool,
     pub branch: bool,
+    /// Zuschlag bei genommenem Sprung, fest und ohne Seitenwechsel-Zuschlag (Flag `t` = +1, `T` = +2; 45GS02, am Gerät gemessen)
+    pub taken: u8,
     pub affects: String,
     pub group: String,
+}
+
+impl Op {
+    /// Zyklen als Text für Tabellen und Hover: `4`, `4+1` (Seitenwechsel), `2+1/+2` (6502-Sprung), `5/6` (nicht genommen/genommen, 45GS02)
+    pub fn cycles_text(&self) -> String {
+        if self.taken > 0 { return format!("{}/{}", self.cycles, self.cycles + self.taken); }
+        format!("{}{}{}", self.cycles, if self.page_cross { "+1" } else { "" }, if self.branch { "+1/+2" } else { "" })
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -181,6 +193,8 @@ pub struct Cpu {
     pub quad_prefix: Vec<u8>,
     /// Q-Mnemonic → Grundbefehl (LDQ → LDA)
     pub quad_ops: Vec<(String, String)>,
+    /// Gemessene Zyklen der Q-Formen: (Q-Mnemonic, Form `acc`/`zp`/`abs`/`izz`/`flat`) → Zyklen inklusive Präfix
+    pub quad_cycles: HashMap<(String, String), u8>,
     by_name: HashMap<(String, Mode), usize>,
 }
 
@@ -195,6 +209,11 @@ impl Cpu {
     /// Grundbefehl eines Q-Mnemonics (`LDQ` → `LDA`), falls die CPU Q-Befehle hat
     /// Name des Q-Befehls zum Grundbefehl (`LDA` → `LDQ`, `ASL` → `ASLQ`); unbekannt: Grundname mit `Q`
     pub fn quad_name(&self, base: &str) -> String { self.quad_ops.iter().find(|(_, b)| b == base).map(|(q, _)| q.clone()).unwrap_or_else(|| format!("{base}Q")) }
+    /// Gemessene Zyklen einer Q-Form (`None`, wenn für diese Form nichts gemessen ist)
+    pub fn quad_cycle(&self, q: &str, mode: Mode, flat: bool) -> Option<u8> {
+        let key = if flat { "flat" } else { match mode { Mode::Imp | Mode::Acc => "acc", Mode::Zp => "zp", Mode::Abs => "abs", Mode::Izz => "izz", _ => return None } };
+        self.quad_cycles.get(&(q.to_string(), key.to_string())).copied()
+    }
     pub fn quad_base(&self, mnemonic: &str) -> Option<&str> { self.quad_ops.iter().find(|(q, _)| q == mnemonic).map(|(_, b)| b.as_str()) }
     pub fn has_mnemonic(&self, mnemonic: &str) -> bool {
         self.ops.iter().any(|o| o.mnemonic == mnemonic)
@@ -236,6 +255,8 @@ struct CpuFile {
     prefixes: HashMap<String, String>,
     #[serde(default, rename = "quadOps")]
     quad_ops: HashMap<String, String>,
+    #[serde(default, rename = "quadCycles")]
+    quad_cycles: HashMap<String, HashMap<String, u8>>,
 }
 
 pub fn parse_num(s: &str) -> Option<i64> {
@@ -254,7 +275,7 @@ fn parse_row(row: &[Value]) -> Result<Op, String> {
         mnemonic: s(0)?.to_string(), mode,
         opcode: parse_num(s(2)?).ok_or_else(|| vc_i18n::t!("target-row-opcode-invalid"))? as u8,
         bytes: n(3)? as u8, cycles: n(4)? as u8,
-        page_cross: flags.contains('p'), branch: flags.contains('b'), affects: s(6)?.to_string(),
+        page_cross: flags.contains('p'), branch: flags.contains('b'), taken: if flags.contains('T') { 2 } else if flags.contains('t') { 1 } else { 0 }, affects: s(6)?.to_string(),
         group: s(7)?.to_string(),
     })
 }
@@ -265,13 +286,14 @@ pub fn load_cpu(data_dir: &Path, id: &str) -> Result<Cpu, String> {
     let file: CpuFile = serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
     let mut cpu = match &file.extends {
         Some(parent) => load_cpu(data_dir, parent)?,
-        None => Cpu { id: String::new(), features: vec![], ops: vec![], nop32: None, quad_prefix: vec![], quad_ops: vec![], by_name: HashMap::new() },
+        None => Cpu { id: String::new(), features: vec![], ops: vec![], nop32: None, quad_prefix: vec![], quad_ops: vec![], quad_cycles: HashMap::new(), by_name: HashMap::new() },
     };
     cpu.id = file.id;
     let bytes = |s: &str| -> Vec<u8> { s.split_whitespace().filter_map(|b| parse_num(b).map(|v| v as u8)).collect() };
     if let Some(p) = file.prefixes.get("nop32") { cpu.nop32 = bytes(p).first().copied(); }
     if let Some(p) = file.prefixes.get("quad") { cpu.quad_prefix = bytes(p); }
     let mut q: Vec<(String, String)> = file.quad_ops.into_iter().collect(); q.sort(); cpu.quad_ops.extend(q);
+    for (q, formen) in file.quad_cycles { for (f, z) in formen { cpu.quad_cycles.insert((q.clone(), f), z); } }
     cpu.features.extend(file.features);
     for row in file.ops.iter().chain(file.override_ops.iter()) {
         let op = parse_row(row).map_err(|e| format!("{}: {e}", path.display()))?;
@@ -318,8 +340,48 @@ pub struct MemConfig {
     pub basic_load: Option<u16>,
     pub screen: Option<u16>,
     pub color_ram: Option<u16>,
-    /// Argument für VICE `-memory`
+    /// Argument für VICE `-memory` (VC-20)
     pub vice: String,
+    /// VICE-Modell (`-model`; Plus/4 und C16), PAL-Name; für NTSC kommt `ntsc` dahinter
+    pub vice_model: String,
+    /// RAM in KB für VICE `-ramsize`
+    pub vice_ramsize: Option<u32>,
+    /// Freier BASIC-Speicher dieser Stufe in Byte (Warnung `B195`); `None`: Vorgabe des Systems
+    pub basic_free: Option<u32>,
+}
+
+/// Kennung, unter der ein Zielsystem geführt wird: `c16` ist ein Alias für `plus4` mit 16 KB
+pub fn canonical_id(id: &str) -> &str { if id == "c16" { "plus4" } else { id } }
+
+/// Speicherstufe, die eine alte Kennung mitbringt (`c16` → `16k`)
+pub fn alias_memory(id: &str) -> Option<&'static str> { (id == "c16").then_some("16k") }
+
+/// Eintrag der Projektdatei (`targets`) für `tid`: erst genau nach `id` oder `system`, sonst über den Alias (`c16` = `plus4`)
+pub fn project_target<'a>(v: &'a Value, tid: &str) -> Option<&'a Value> {
+    let a = v["targets"].as_array()?;
+    a.iter().find(|t| t["id"] == tid || t["system"] == tid)
+        .or_else(|| a.iter().find(|t| entry_system(t).is_some_and(|s| canonical_id(s) == canonical_id(tid))))
+}
+
+fn entry_system(t: &Value) -> Option<&str> { t["system"].as_str().filter(|s| !s.is_empty()).or_else(|| t["id"].as_str()) }
+
+/// Speicherstufe, die der Eintrag `t` der Projektdatei bestimmt: `memory`, sonst die der alten Kennung; ein `plus4`-Eintrag ohne Angabe hat 64 KB.
+/// `None`: der Eintrag legt nichts fest (Vorgabe des Ziels).
+pub fn entry_memory(t: &Value) -> Option<String> {
+    if let Some(m) = t["memory"].as_str().filter(|m| !m.is_empty()) { return Some(m.to_string()); }
+    let s = entry_system(t)?;
+    alias_memory(s).or_else(|| (s == "plus4").then_some("64k")).map(String::from)
+}
+
+/// Speicherstufe des Projekts im Ordner `root` für `tid`; `None` ohne Projektdatei oder Eintrag (dann bestimmt die Kennung die Stufe).
+/// Das Projekt geht der Kennung im Quelltext vor.
+pub fn project_memory(root: &Path, tid: &str) -> Option<String> {
+    entry_memory(project_target(&project_json(root)?, tid)?)
+}
+
+fn project_json(root: &Path) -> Option<Value> {
+    let file = std::fs::read_dir(root).ok()?.flatten().map(|e| e.path()).find(|p| p.extension().map_or(false, |e| e == "vcprj"))?;
+    serde_json::from_str(&std::fs::read_to_string(file).ok()?).ok()
 }
 
 impl Target {
@@ -350,6 +412,10 @@ impl Target {
         if let Some(a) = self.test_debug_reg { v.push(("TEST_DEBUGREG".to_string(), a as i64)); }
         v
     }
+    /// Name des Systems für `#if SYSTEM_…` und `{system}` in `include`-Pfaden: Plus/4 mit 16 KB heißt `c16`, sonst gilt die Kennung
+    pub fn system_name(&self) -> &str {
+        if self.id == "plus4" && self.memory_config().is_some_and(|m| m.id == "16k") { "c16" } else { &self.id }
+    }
     /// Der gewählte Speicherausbau (Vorgabe, solange `apply_memory` nicht aufgerufen wurde)
     pub fn memory_config(&self) -> Option<&MemConfig> {
         let id = self.memory_sel.as_deref().or(self.memory_default.as_deref())?;
@@ -366,7 +432,7 @@ pub fn missing_message(id: &str) -> String {
 
 /// Ist die Target-Datei des Systems vorhanden (also im Release geliefert)?
 pub fn target_available(data_dir: &Path, id: &str) -> bool {
-    !id.is_empty() && !id.contains(['/', '\\']) && data_dir.join("targets").join(format!("{id}.target.json")).is_file()
+    !id.is_empty() && !id.contains(['/', '\\']) && data_dir.join("targets").join(format!("{}.target.json", canonical_id(id))).is_file()
 }
 
 /// Kennungen aller gelieferten Targets (Dateien `data/targets/<id>.target.json`), sortiert
@@ -381,15 +447,16 @@ pub fn available_targets(data_dir: &Path) -> Vec<String> {
 /// Reihenfolge, danach alphabetisch); `None`, wenn kein Target vorhanden ist.
 pub fn default_target(data_dir: &Path) -> Option<String> {
     let all = available_targets(data_dir);
-    ["c64", "c128", "plus4", "c16", "vic20", "atari8", "mega65"].iter().find(|id| all.iter().any(|a| a == *id)).map(|s| s.to_string()).or_else(|| all.into_iter().next())
+    ["c64", "c128", "plus4", "vic20", "atari8", "mega65"].iter().find(|id| all.iter().any(|a| a == *id)).map(|s| s.to_string()).or_else(|| all.into_iter().next())
 }
 
 /// Wie [`default_target`]; ohne Datenordner oder ohne Target `"c64"` (die spätere Fehlermeldung nennt dann das fehlende Target)
 pub fn default_target_or_c64(data_dir: Option<&Path>) -> String { data_dir.and_then(default_target).unwrap_or_else(|| "c64".into()) }
 
-pub fn load_target(data_dir: &Path, id: &str) -> Result<Target, String> {
+pub fn load_target(data_dir: &Path, wanted: &str) -> Result<Target, String> {
+    let id = canonical_id(wanted);
     let path = data_dir.join("targets").join(format!("{id}.target.json"));
-    if !path.exists() { return Err(missing_message(id)); }
+    if !path.exists() { return Err(missing_message(wanted)); }
     let text = vc_core::read_static(&path).map_err(|e| format!("{}: {e}", path.display()))?;
     let mut v: Value = serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
     vc_i18n::localize_json(&mut v, &format!("targets/{id}.target.json"));
@@ -415,43 +482,13 @@ pub fn load_target(data_dir: &Path, id: &str) -> Result<Target, String> {
         default_format: v["outputs"][0]["format"].as_str().unwrap_or("bin").into(),
         text_encoding: t["textEncoding"].as_str().unwrap_or("petscii").into(),
         memory_sel: None,
-        memory_default: v["memory"]["default"].as_str().map(String::from),
+        memory_default: alias_memory(wanted).map(String::from).or_else(|| v["memory"]["default"].as_str().map(String::from)),
         memory: v["memory"]["configs"].as_object().map(|m| m.iter().map(|(id, c)| {
             let a = |k: &str| c[k].as_str().and_then(parse_num).map(|n| n as u16);
-            MemConfig { id: id.clone(), label: c["label"].as_str().unwrap_or(id).into(), basic_load: a("basicLoad"), screen: a("screen"), color_ram: a("colorRam"), vice: c["vice"].as_str().unwrap_or("").into() }
+            MemConfig { id: id.clone(), label: c["label"].as_str().unwrap_or(id).into(), basic_load: a("basicLoad"), screen: a("screen"), color_ram: a("colorRam"), vice: c["vice"].as_str().unwrap_or("").into(),
+                vice_model: c["viceModel"].as_str().unwrap_or("").into(), vice_ramsize: c["viceRamsize"].as_u64().map(|n| n as u32), basic_free: c["basicFree"].as_u64().map(|n| n as u32) }
         }).collect()).unwrap_or_default(),
     })
-}
-
-#[derive(Debug, Clone)]
-pub struct Reg {
-    pub name: String,
-    pub addr: u32,
-    pub access: String,
-    pub doc: String,
-}
-
-#[derive(Debug, Clone)]
-pub struct Chip {
-    pub id: String,
-    pub name: String,
-    pub regs: Vec<Reg>,
-}
-
-pub fn load_chip(data_dir: &Path, id: &str) -> Result<Chip, String> {
-    let path = data_dir.join("chips").join(format!("{id}.chip.json"));
-    let text = vc_core::read_static(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-    let mut v: Value = serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
-    vc_i18n::localize_json(&mut v, &format!("chips/{id}.chip.json"));
-    let regs = v["regs"].as_array().ok_or_else(|| vc_i18n::t!("target-chip-regs-missing"))?.iter().map(|r| {
-        Ok(Reg {
-            name: r["name"].as_str().ok_or_else(|| vc_i18n::t!("target-chip-reg-name-missing"))?.into(),
-            addr: r["addr"].as_str().and_then(parse_num).ok_or_else(|| vc_i18n::t!("target-chip-reg-addr-invalid"))? as u32,
-            access: r["access"].as_str().unwrap_or("rw").into(),
-            doc: r["doc"].as_str().unwrap_or("").into(),
-        })
-    }).collect::<Result<Vec<_>, String>>().map_err(|e| format!("{}: {e}", path.display()))?;
-    Ok(Chip { id: v["id"].as_str().unwrap_or(id).into(), name: v["name"].as_str().unwrap_or(id).into(), regs })
 }
 
 /// Assembler-Konstanten des Projekt-Targets `tid` aus `"defines": { "NAME": Zahl }` in der `.vcprj` im Ordner `root`
@@ -459,7 +496,7 @@ pub fn load_chip(data_dir: &Path, id: &str) -> Result<Chip, String> {
 pub fn project_defines(root: &Path, tid: &str) -> Vec<(String, i64)> {
     let Some(file) = std::fs::read_dir(root).ok().and_then(|rd| rd.flatten().map(|e| e.path()).find(|p| p.extension().map_or(false, |e| e == "vcprj"))) else { return vec![] };
     let Some(v) = std::fs::read_to_string(file).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()) else { return vec![] };
-    let Some(t) = v["targets"].as_array().and_then(|a| a.iter().find(|t| t["id"] == tid || t["system"] == tid)) else { return vec![] };
+    let Some(t) = project_target(&v, tid) else { return vec![] };
     t["defines"].as_object().map(|m| m.iter().filter_map(|(k, x)| x.as_i64().or_else(|| x.as_bool().map(i64::from)).map(|n| (k.clone(), n))).collect()).unwrap_or_default()
 }
 
@@ -468,7 +505,7 @@ pub fn project_defines(root: &Path, tid: &str) -> Vec<(String, i64)> {
 pub fn project_no_warn(root: &Path, tid: &str) -> Vec<String> {
     let Some(file) = std::fs::read_dir(root).ok().and_then(|rd| rd.flatten().map(|e| e.path()).find(|p| p.extension().map_or(false, |e| e == "vcprj"))) else { return vec![] };
     let Some(v) = std::fs::read_to_string(file).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()) else { return vec![] };
-    let Some(t) = v["targets"].as_array().and_then(|a| a.iter().find(|t| t["id"] == tid || t["system"] == tid)) else { return vec![] };
+    let Some(t) = project_target(&v, tid) else { return vec![] };
     t["assembler"]["no_warn"].as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.trim().to_string())).filter(|s| !s.is_empty()).collect()).unwrap_or_default()
 }
 
@@ -476,7 +513,7 @@ pub fn project_no_warn(root: &Path, tid: &str) -> Vec<String> {
 pub fn project_warn_deprecated(root: &Path, tid: &str) -> bool {
     let Some(file) = std::fs::read_dir(root).ok().and_then(|rd| rd.flatten().map(|e| e.path()).find(|p| p.extension().map_or(false, |e| e == "vcprj"))) else { return false };
     let Some(v) = std::fs::read_to_string(file).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()) else { return false };
-    v["targets"].as_array().and_then(|a| a.iter().find(|t| t["id"] == tid || t["system"] == tid)).and_then(|t| t["assembler"]["warn_deprecated"].as_bool()).unwrap_or(false)
+    project_target(&v, tid).and_then(|t| t["assembler"]["warn_deprecated"].as_bool()).unwrap_or(false)
 }
 
 /// Alle Chip-Register eines Targets als (`chip.reg`, Adresse) – vordefinierte Symbole für den Assembler.
@@ -645,7 +682,7 @@ mod tests {
 
     #[test]
     fn alle_targets_laden_und_presets_stimmig() {
-        for id in ["c64", "c128", "atari8", "plus4", "c16", "vic20", "mega65"] {
+        for id in ["c64", "c128", "atari8", "plus4", "vic20", "mega65"] {
             let t = load_target(&data(), id).unwrap();
             if let Some(b) = &t.banking {
                 assert!(b.default_preset().is_some(), "{id}");
@@ -668,5 +705,58 @@ mod i18n_tests {
         for m in Mode::ALL { assert_eq!(m.name_l(), m.name()); assert_eq!(m.erklaerung_l(), m.erklaerung()); }
         assert_eq!(Mode::Zpx.label_l(), Mode::Zpx.label());
         assert_eq!(missing_message("x16"), "Zielsystem „x16“ ist in diesem Release nicht enthalten");
+    }
+}
+
+#[cfg(test)]
+mod c16_alias_tests {
+    use super::*;
+    fn data() -> std::path::PathBuf { std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data") }
+
+    #[test]
+    fn c16_ist_plus4_mit_16_kb() {
+        let mut t = load_target(&data(), "c16").unwrap();
+        assert_eq!((t.id.as_str(), t.system_name(), t.memory_config().unwrap().id.as_str()), ("plus4", "c16", "16k"));
+        t.apply_memory(None).unwrap();
+        assert_eq!(t.memory_config().unwrap().basic_free, Some(12277));
+        t.apply_memory(Some("64k")).unwrap();   // ausdrückliche Angabe geht dem Alias vor
+        assert_eq!(t.system_name(), "plus4");
+        assert!(target_available(&data(), "c16"));
+        assert!(!available_targets(&data()).contains(&"c16".to_string()));
+    }
+
+    #[test]
+    fn plus4_stufen() {
+        let mut t = load_target(&data(), "plus4").unwrap();
+        assert_eq!(t.memory.iter().map(|m| (m.id.as_str(), m.vice_model.as_str(), m.vice_ramsize, m.basic_free)).collect::<Vec<_>>(),
+            [("16k", "c16", Some(16), Some(12277)), ("32k", "c16", Some(32), Some(28661)), ("64k", "plus4", Some(64), Some(60671))]);
+        assert_eq!(t.system_name(), "plus4");
+        assert!(t.memory_symbols().is_empty(), "keine neuen Assembler-Symbole");
+        t.apply_memory(Some("32k")).unwrap();
+        assert_eq!(t.system_name(), "plus4");
+        t.apply_memory(Some("16k")).unwrap();
+        assert_eq!(t.system_name(), "c16");
+        assert_eq!(t.basic_load_addr, Some(0x1001));
+    }
+
+    #[test]
+    fn projekt_bestimmt_die_stufe() {
+        let d = std::env::temp_dir().join(format!("vc-target-c16-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        let schreiben = |t: &str| std::fs::write(d.join("p.vcprj"), format!("{{\"targets\":[{t}]}}")).unwrap();
+        schreiben(r#"{"id":"c16","system":"c16","defines":{"X":1}}"#);
+        assert_eq!(project_memory(&d, "c16").as_deref(), Some("16k"));
+        assert_eq!(project_memory(&d, "plus4").as_deref(), Some("16k"), "Quelltext `.target plus4`, Projekt c16");
+        assert_eq!(project_defines(&d, "plus4"), [("X".to_string(), 1)]);
+        schreiben(r#"{"id":"plus4","system":"plus4"}"#);
+        assert_eq!(project_memory(&d, "c16").as_deref(), Some("64k"), "`.target c16`, Projekt mit mehr RAM: das Projekt gilt");
+        schreiben(r#"{"id":"c16","system":"c16","memory":"32k"}"#);
+        assert_eq!(project_memory(&d, "c16").as_deref(), Some("32k"));
+        schreiben(r#"{"id":"c16","system":"c16"},{"id":"plus4","system":"plus4"}"#);
+        assert_eq!((project_memory(&d, "c16"), project_memory(&d, "plus4")), (Some("16k".into()), Some("64k".into())));
+        schreiben(r#"{"id":"c64","system":"c64"}"#);
+        assert_eq!(project_memory(&d, "c16"), None);
+        assert_eq!(project_memory(&d, "c64"), None);
+        std::fs::remove_dir_all(&d).ok();
     }
 }

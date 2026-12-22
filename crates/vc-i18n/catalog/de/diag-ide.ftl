@@ -39,6 +39,9 @@ diag-ide-e330-io = { $path }: { $error }
 # Fehler E330: Ausgabedatei hat nicht die Endung .asm
 # $file: Name der Ausgabedatei | Beispiel: spiel.txt
 diag-ide-e330-output-extension = Ausgabedatei '{ $file }' muss auf .asm enden
+# Fehler E330: basic2asm ist beim Plus/4 nur mit 64 KB geprüft
+# $memory: gewählter Speicher in KB | Beispiel: 16
+diag-ide-e330-plus4-memory = basic2asm gibt es beim Plus/4 nur mit 64 KB; dieses Projekt hat { $memory } KB (C16 und C116 gehören dazu)
 # Fehler E330: Ausgabedatei existiert und ist nicht erzeugt
 # $file: Name der Ausgabedatei | Beispiel: spiel.asm
 diag-ide-e330-not-generated = '{ $file }' existiert und wurde nicht von basic2asm erzeugt – wird nicht überschrieben (anderen Namen wählen)

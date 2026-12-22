@@ -17,7 +17,8 @@ export default defineConfig({
   plugins: [svelte()],
   clearScreen: false,
   server: { port: 1420, strictPort: true, host: "127.0.0.1", headers: releaseCsp() },
-  // Alle Anfragen bleiben lokal; im Bau liegen keine Schriften oder Skripte von außen
-  build: { target: "safari16", outDir: "dist", emptyOutDir: true, assetsInlineLimit: 0, modulePreload: { polyfill: false } },
+  // Alle Anfragen bleiben lokal; im Build liegen keine Schriften oder Skripte von außen
+  // zwei Einstiege: das Hauptfenster und die schlanken Zusatzfenster (dev#116)
+  build: { target: "safari16", outDir: "dist", emptyOutDir: true, assetsInlineLimit: 0, modulePreload: { polyfill: false }, rolldownOptions: { input: ["index.html", "fenster.html"] } },
   test: { environment: "node", include: ["src/**/*.test.ts"] },
 });

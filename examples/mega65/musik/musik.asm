@@ -11,7 +11,7 @@
 ;   * Der Song wird beim `.include "music/tune4.vcsong"` selbst umgewandelt (von Hand: `vcc media export music/tune4.vcsong`)
 ;     (Labels tune4_order, tune4_patterns, tune4_ins und die Konstanten tune4_speed, tune4_rows, tune4_patsize).  `vcc build` im
 ;     Projektordner braucht dafür keinen Export.
-;   * Bauen von Hand: vcc asm musik.asm --target mega65 --cpu 45gs02 -o musik.prg   (Ladeadresse $2000, kein BASIC-Starter:
+;   * Build von Hand: vcc asm musik.asm --target mega65 --cpu 45gs02 -o musik.prg   (Ladeadresse $2000, kein BASIC-Starter:
 ;     im Emulator/Monitor laden und mit `g 2000` bzw. `SYS 8192` starten).  Für NTSC-Maschinen -D NTSC=1 angeben (andere Frequenztabelle).
 ;   * Hauptschleife: einmal je Bild (Rasterzeile $FF, also bei 50 Hz PAL / 60 Hz NTSC) ruft sie `music_play` auf.  Ein Aufruf ist ein
 ;     Takt des Players; der Song hat 6 Takte (Bilder) je Zeile (tune4_speed) und 32 Zeilen je Muster.
@@ -26,7 +26,7 @@
 ;   Das Programm läuft ohne KERNAL-Interrupts (SEI) und kehrt nie zurück.
 ; =====================================================================================================================
 ;
-; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Bauen):
+; VCASM-DIREKTIVEN IN DIESEM PROJEKT (die eigenen Anweisungen des Assemblers; sie wirken beim Build):
 ;   .target      für welches System übersetzt wird
 ;   .cpu         Prozessor; illegals = deny/warn/allow regelt undokumentierte Befehle
 ;   .org         ab dieser Adresse liegt der folgende Code im Speicher

@@ -125,6 +125,13 @@ class ScanTests(TreeCase):
         for p in ["assets/docs/x.md", ".claude/settings.json", "examples/c64/hello/build/out.prg", "docs/konzept-layout.html", "docs/Mockup-1.svg", "sub/.DS_Store"]:
             self.assertIn(p, found)
 
+    def test_private_referenz_faellt_auf(self):
+        self.put("docs/referenz/mega65/texte/00.md", "x\n")
+        self.put("docs/VintageCoder-Systemreferenz-C64.pdf.txt", "x\n")
+        self.put("docs/befehlsreferenz.md", "x\n")
+        found = sorted(r[0] for r in self.rules() if r[2] == "private-referenz")
+        self.assertEqual(found, ["docs/VintageCoder-Systemreferenz-C64.pdf.txt", "docs/referenz/mega65/texte/00.md"])
+
     def test_zu_grosse_datei(self):
         self.put("big.txt", "a" * (ec.MAX_SIZE + 1))
         self.assertEqual(self.rules(), [("big.txt", 0, "zu-gross")])
@@ -184,6 +191,13 @@ class ExcludeTests(TreeCase):
     def test_echte_ausschlussliste_nennt_ci_local(self):
         pats = ec.read_excludes(os.path.join(HERE, "export-exclude.txt"))
         self.assertIn(".github/workflows/ci-local.yml", pats)
+
+    def test_echte_ausschlussliste_entfernt_die_systemreferenz(self):
+        pats = ec.read_excludes(os.path.join(HERE, "export-exclude.txt"))
+        for p in ["docs/referenz/erzeuger.py", "docs/referenz/mega65/daten/rom.txt", "tools/check_referenz.py", "docs/cli.md"]:
+            self.put(p, "x\n")
+        removed, _ = ec.apply_excludes(self.root, pats)
+        self.assertEqual(removed, ["docs/referenz/erzeuger.py", "docs/referenz/mega65/daten/rom.txt", "tools/check_referenz.py"])
 
     def test_unterbefehl(self):
         self.put("x/y.txt", "x\n")

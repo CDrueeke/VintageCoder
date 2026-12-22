@@ -64,6 +64,28 @@ lsp-hover-register-short = Register **{ $chip }.{ $reg }** – { $doc }
 lsp-hover-access-read = lesen
 lsp-hover-access-write = schreiben
 lsp-hover-access-rw = lesen/schreiben
+# Spaltenköpfe der Bitfeld-Tabelle im Register-Hover
+lsp-hover-col-field = Feld
+lsp-hover-col-bits = Bits
+lsp-hover-col-value = Wert
+lsp-hover-col-meaning = Bedeutung
+# $value: Standardwert in Hex | Beispiel: $9B
+lsp-hover-reg-default-kernal = Standardwert nach dem Start (KERNAL): `{ $value }`
+lsp-hover-reg-default-reset = Standardwert nach dem Reset: `{ $value }`
+# $value: Wert aus dem Befehl davor, in Hex | Beispiel: $3B
+lsp-hover-reg-value-from = Wert aus dem Befehl davor: `{ $value }`
+# $doc: Bedeutung beim Lesen | Beispiel: Interrupt-Status (Lesen löscht alle Flags)
+lsp-hover-reg-read = Beim Lesen: { $doc }
+# $warn: Hinweis aus der Hardware-Datenbank
+lsp-hover-reg-warn = Hinweis: { $warn }
+# $name: Name des Werts | Beispiel: SP0X
+# $width: Breite in Bit | Beispiel: 9
+# $doc: Beschreibung | Beispiel: Sprite 0 X-Position (9 Bit)
+lsp-hover-reg-split = Teil des Werts **{ $name }** ({ $width } Bit) über mehrere Register: { $doc }
+# $names: Namen der Felder, durch Komma getrennt | Beispiel: CB, IRQ
+lsp-hover-reg-unverified = Nicht gegen die Quelle geprüft: { $names }
+# $source: Quelle der Angaben
+lsp-hover-reg-source = *Quelle: { $source }*
 # $file: Dateiname | Beispiel: lib.asm
 # $line: Zeilennummer | Beispiel: 12
 lsp-hover-defined-in = Definiert in `{ $file }`:{ $line }
@@ -285,12 +307,12 @@ lsp-mnemonic-alr = AND, dann LSR (undokumentiert)
 lsp-mnemonic-arr = AND, dann ROR (undokumentiert)
 lsp-mnemonic-axs = (A AND X) minus Operand nach X (undokumentiert)
 lsp-mnemonic-las = Speicher AND Stackpointer nach A, X, SP (undokumentiert)
-lsp-mnemonic-xaa = instabil: X nach A, AND Operand (undokumentiert)
+lsp-mnemonic-xaa = instabil: (A ODER chipabhängiger Wert) UND X UND Operand nach A (undokumentiert)
 lsp-mnemonic-lxa = instabil: A und X laden (undokumentiert)
 lsp-mnemonic-sha = instabil: A AND X AND (H+1) speichern (undokumentiert)
 lsp-mnemonic-shx = instabil: X AND (H+1) speichern (undokumentiert)
 lsp-mnemonic-shy = instabil: Y AND (H+1) speichern (undokumentiert)
-lsp-mnemonic-tas = instabil: A AND X nach SP (undokumentiert)
+lsp-mnemonic-tas = instabil: A UND X nach SP, speichert zusätzlich A UND X UND (High-Byte + 1) (undokumentiert)
 lsp-mnemonic-jam = Prozessor bleibt stehen (undokumentiert)
 
 lsp-directive-bank =
@@ -417,7 +439,11 @@ lsp-directive-align =
 
     - `.align 256, skip` – ohne Füllbytes springen und ein neues Segment beginnen (früher `.page`)
 lsp-directive-const = Konstante definieren: `.const NAME = ausdruck`
-lsp-directive-include = Datei einbinden: `.include "lib/vic2.inc"`
+lsp-directive-include =
+    Datei einbinden. Schreibweisen:
+
+    - `.include "lib/vic2.inc"` – Datei im Projekt (auch `#include "lib/vic2.inc"`)
+    - `#include <c64/vic2.asm>` – Datei der Systembibliothek
 lsp-directive-incbin =
     Binärdatei einbinden. Schreibweisen:
 
@@ -478,4 +504,4 @@ lsp-directive-cpu =
     - `warn` – Warnung
 
     - `allow` – erlaubt
-diag-export-wird-beim-bauen-erzeugt = Die Datei '{ $name }' entsteht beim Bauen aus '{ $quelle }'.
+diag-export-wird-beim-bauen-erzeugt = Die Datei '{ $name }' entsteht beim Build aus '{ $quelle }'.

@@ -85,7 +85,7 @@ fn errors() {
     // ohne Anbindung des Assemblers
     let e = compile_plain_cbm("#asm \"p.asm\"\nPRINT\n", &d, &o, d.load_addr).err().unwrap();
     assert_eq!(e[0].code, "B177");
-    // ohne #asm ist es der gewöhnliche Bau
+    // ohne #asm ist es der gewöhnliche Build
     let r = compile_plain_cbm_blobs("PRINT 1\n", &d, &o, d.load_addr, Placement::Behind, &mut fake).unwrap();
     assert_eq!(r.built.prg, compile_plain_cbm("PRINT 1\n", &d, &o, d.load_addr).unwrap().prg);
 }
